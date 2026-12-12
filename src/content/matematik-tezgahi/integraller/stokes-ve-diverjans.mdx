@@ -1,0 +1,95 @@
+---
+baslik: Stokes ve diverjans teoremleri
+ozet: Sınırdaki dolaşım, yüzeyden geçen rotasyonelin akısına; kapalı yüzeyden çıkan akı, içerideki diverjansın toplamına eşit. Sonunda nokta yük ve Gauss yasası.
+seviye: giris
+sira: 4
+etiketler: [Stokes teoremi, diverjans teoremi, Gauss teoremi, Gauss yasası, akı, dolaşım, rotasyonel, diverjans]
+onceki: [matematik-tezgahi/integraller/cizgi-ve-yuzey-integralleri, matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
+---
+
+import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<AlanIntegrali mod="stokes" ornek="donen" sekil="yarim-kure" katmanlar={['ok', 'normal', 'halka']} baslik="Stokes teoremi" />
+
+Bir yüzeyin sınırı boyunca dolaşım, yüzeyden geçen rotasyonelin akısına eşit: Stokes teoremi (Stokes' theorem). Panel iki sayıyı yan yana yazıyor. Yön sağ el kuralıyla bağlı: başparmak normal yönündeyken parmaklar sınırın dolaşıldığı yönü gösteriyor. "Yönü ters çevir" ikisini birlikte çeviriyor, iki sayı birlikte işaret değiştiriyor.
+
+$$
+\oint_{\partial S}\vec F\cdot d\vec r = \iint_S(\nabla\times\vec F)\cdot\hat n\,dA
+$$
+
+"Kapak değiştir"e bas: aynı çember için disk, yarım küre ve paraboloit arasında geçiyor. Yüzey değişiyor, rotasyonelin akısı değişmiyor; paneldeki tablo üçünü yan yana yazıyor. Sağ taraf yüzeye değil, sadece sınıra bağlı. Küçük halkalar bunun nedenini gösteriyor: komşu halkaların ortak kenarları birbirini götürüyor, geriye sadece dış kenar kalıyor.
+
+## Diverjans teoremi
+
+<AlanIntegrali mod="diverjans" ornek="konum" sekil="kure" katmanlar={['ok', 'normal', 'div']} baslik="Diverjans teoremi" />
+
+Kapalı bir yüzeyden dışarı çıkan akı, içerideki diverjansın hacim integraline eşit: diverjans teoremi (divergence theorem, Gauss teoremi de deniyor). İçerideki noktalar diverjansa göre boyalı: kaynak sıcak, kuyu soğuk. Konum vektörü $\vec r$ için $\nabla\cdot\vec r = 3$; $R$ yarıçaplı kürede iki taraf da $3\cdot\tfrac43\pi R^3 = 4\pi R^3$. Yüzeyi büyüt, küçült, kaydır: iki sayı birlikte değişiyor.
+
+$$
+\oiint_S\vec F\cdot\hat n\,dA = \iiint_V\nabla\cdot\vec F\,dV
+$$
+
+"Küçük kutular"ı aç: hacim koordinatlarında kutulara bölünüyor, her kutu kendi net akısına göre boyalı. İki komşu kutunun ortak yüzünden çıkan akı birinde artı, ötekinde eksi sayılıyor; toplamda sadece dış yüzler kalıyor.
+
+## Gauss yasası: nokta yük
+
+<AlanIntegrali mod="diverjans" ornek="nokta-yuk" sekil="kutu" params={{ cx: 0.55, cy: -0.35, cz: 0.3, a: 2.2, b: 1.6, c: 1.4 }} katmanlar={['ok', 'normal']} baslik="Nokta yük" />
+
+Nokta yükün alanı $\hat r/r^2$. Orijin dışında her yerde $\nabla\cdot\vec F = 0$, ama orijini içine alan her kapalı yüzeyde akı $4\pi$: kürede, kayık kutuda, elipsoitte. Kutuyu kaydırıp orijini dışarıda bırak: akı 0. Orijin içerideyken hacim integralini tezgâh alamıyor, çünkü $\nabla\cdot\vec F$ orijinde sonsuz; neden yine de $4\pi$ çıktığı aşağıda. Elektrikte alan $\vec E = \frac{q}{4\pi\varepsilon_0}\frac{\hat r}{r^2}$, akısı $q/\varepsilon_0$: Gauss yasası (Gauss's law).
+
+<NedenBoyle baslik="Stokes: küçük halkalardan büyük eğriye">
+
+<Turetme baslik="Stokes teoremi" id="stokes">
+  <Adim baslik="Küçük halka" denklem="\oint_{\text{halka}}\vec F\cdot d\vec r \approx (\nabla\times\vec F)\cdot\hat n\,\Delta A">
+    Rotasyonelin tanımı bu: küçük bir halkadaki dolaşımın halkanın alanına oranı, halka küçülürken $(\nabla\times\vec F)\cdot\hat n$'ye gidiyor. [grad-div-curl](/matematik-tezgahi/koordinat-sistemleri/grad-div-curl/) sayfasındaki dolaşım halkası tam olarak bunu ölçüyor.
+  </Adim>
+  <Adim baslik="Yüzeyi halkalara böl" denklem="\sum_i\oint_{\text{halka}_i}\vec F\cdot d\vec r \approx \sum_i(\nabla\times\vec F)\cdot\hat n_i\,\Delta A_i \;\to\; \iint_S(\nabla\times\vec F)\cdot\hat n\,dA">
+    Yüzeyi küçük yamalara bölüp her birinin kenarında aynı yönde (normale göre sağ el) dolaşıyoruz. Sağ taraf, halkalar küçülünce rotasyonelin akısı.
+  </Adim>
+  <Adim baslik="İç kenarlar götürüyor" denklem="\sum_i\oint_{\text{halka}_i}\vec F\cdot d\vec r = \oint_{\partial S}\vec F\cdot d\vec r">
+    İki komşu halkanın ortak kenarı, birinde bir yönde, ötekinde ters yönde dolaşılıyor; bu kenarın iki katkısı birbirini götürüyor. Sadece hiçbir komşusu olmayan kenarlar kalıyor: yüzeyin sınırı. Sol taraf sınırdaki dolaşım. Tezgâhta halka sayısını artır: halkaların toplamı hep aynı.
+  </Adim>
+  <Adim baslik="Kapak neden fark etmiyor" denklem="\iint_{S_1}(\nabla\times\vec F)\cdot\hat n\,dA - \iint_{S_2}(\nabla\times\vec F)\cdot\hat n\,dA = \oiint(\nabla\times\vec F)\cdot\hat n\,dA = \iiint\nabla\cdot(\nabla\times\vec F)\,dV = 0">
+    Aynı sınırı paylaşan iki kapak birlikte kapalı bir yüzey oluşturuyor (birinin normali dışa, ötekininki içe). Aradaki fark bu kapalı yüzeyden geçen rotasyonel akısı; diverjans teoremiyle içerideki $\nabla\cdot(\nabla\times\vec F)$'nin toplamı. Bir rotasyonelin diverjansı her zaman 0, fark 0.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Diverjans: küçük kutulardan büyük hacme">
+
+<Turetme baslik="Diverjans teoremi" id="diverjans">
+  <Adim baslik="Küçük kutu" denklem="\oiint_{\text{kutu}}\vec F\cdot\hat n\,dA \approx (\nabla\cdot\vec F)\,\Delta V">
+    Diverjansın tanımı: küçük bir kutudan çıkan akının kutunun hacmine oranı, kutu küçülürken $\nabla\cdot\vec F$'ye gidiyor (alan tezgâhındaki diverjans kutusu).
+  </Adim>
+  <Adim baslik="Hacmi kutulara böl" denklem="\sum_i\oiint_{\text{kutu}_i}\vec F\cdot\hat n\,dA \approx \sum_i(\nabla\cdot\vec F)_i\,\Delta V_i \;\to\; \iiint_V\nabla\cdot\vec F\,dV">
+    Sağ taraf, kutular küçülünce diverjansın hacim integrali.
+  </Adim>
+  <Adim baslik="İç yüzler götürüyor" denklem="\sum_i\oiint_{\text{kutu}_i}\vec F\cdot\hat n\,dA = \oiint_S\vec F\cdot\hat n\,dA">
+    Komşu iki kutunun ortak yüzü, birinde dışa doğru normalle, ötekinde ters normalle sayılıyor: akıları birbirini götürüyor. Geriye dış yüzler, yani $S$ kalıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Nokta yükte ∇·F = 0 iken akı neden 4π">
+
+<Turetme baslik="Nokta yük" id="nokta-yuk">
+  <Adim baslik="Orijin merkezli küre" denklem="\oiint\frac{\hat r}{r^2}\cdot\hat r\,dA = \frac{1}{R^2}\cdot 4\pi R^2 = 4\pi">
+    Kürenin her yerinde $\vec F\cdot\hat n = 1/R^2$, alanı $4\pi R^2$. $R$ sadeleşiyor: alan $1/r^2$ ile azalıyor, kürenin alanı $r^2$ ile büyüyor.
+  </Adim>
+  <Adim baslik="Orijin dışında diverjans 0" denklem="\nabla\cdot\frac{\hat r}{r^2} = \frac{1}{r^2}\frac{\partial}{\partial r}\left(r^2\cdot\frac{1}{r^2}\right) = 0 \quad (r \neq 0)">
+    Küresel diverjans formülünde $r^2 F_r = 1$ sabit, türevi 0.
+  </Adim>
+  <Adim baslik="Herhangi bir yüzey" denklem="\oiint_S\vec F\cdot\hat n\,dA - \oiint_{\text{küçük küre}}\vec F\cdot\hat n\,dA = \iiint_{\text{arada}}\nabla\cdot\vec F\,dV = 0">
+    Orijini saran bir $S$ yüzeyinin içine orijin merkezli küçük bir küre koy. Aradaki bölgede alan düzgün ve diverjansı 0; diverjans teoremi orada geçerli. $S$'nin akısı küçük kürenin akısına, $4\pi$'ye eşit. Orijin $S$'nin dışındaysa içeride tekil yer yok, akı doğrudan 0.
+  </Adim>
+  <Adim baslik="Bütün akı tek noktadan" denklem="\nabla\cdot\frac{\hat r}{r^2} = 4\pi\,\delta^3(\vec r)">
+    Diverjans orijin dışında her yerde 0, ama orijini içeren her hacimde integrali $4\pi$. Bunu yazmanın yolu Dirac deltası (Dirac delta): her yerde 0 olan, integrali 1 olan "fonksiyon". Tezgâh sayısal integral aldığı için bu noktayı toplayamıyor, "tanımsız" diyor; yüzey integrali ise orijine hiç değmediği için sorunsuz.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>

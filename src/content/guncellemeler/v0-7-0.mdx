@@ -1,0 +1,23 @@
+---
+surum: 0.7.0
+tarih: 2026-12-12
+baslik: Alan integralleri
+ozet: Alan integrali tezgâhı (çizgi integrali, akı, Stokes, diverjans) ve İntegraller dersine iki yeni sayfa.
+---
+
+**Görünen değişiklikler**
+
+- **Alan integrali tezgâhı** (`/tezgah/alan-integrali`): alanı alan tezgâhındaki gibi yazıyorsun, sonra dört moddan birini seçiyorsun. Kendi sayfasında ve tam ekran açılıyor; mod, alan, şekil ve ayarlar adreste saklanıyor. Alan tezgâhındaki "Bu alanın integralini al" bağlantısı alanı buraya taşıyor.
+- **Çizgi integrali:** vektör alanında $\int_C \vec F\cdot d\vec r$, skaler alanda $\int_C f\,ds$. Hazır eğriler (doğru parçası, çember, sarmal, kare yol, iki yol) ya da kendi $\vec r(t)$'n. Eğri $\vec F$'nin teğet bileşenine göre boyalı, yönü oklarla. Boncuk eğri boyunca yürüyor, biriken değer grafikte büyüyor. Parça sayısı kaydırıcısı eğriyi doğru parçalarına bölüyor (az parçada her parçanın katkısı üstünde yazıyor), toplamın kesin değere yaklaşması grafikte. "|r′(t)|'yi unut" skaler alanda parça boyunu kapatıyor. "İki yol": gradyan alanında iki sonuç eşit ve $f(B) - f(A)$; dönen alanda farklı.
+- **Akı:** disk, dikdörtgen, yarım küre, paraboloit, silindir, küre, elipsoit, kapalı kutu, kapalı silindir ya da kendi $\vec r(u, v)$'n. Yamalar $\vec F\cdot\hat n$ işaretine göre boyalı, normaller oklarla. Yama sayısı ve yakınsama grafiği; bir yamaya tıklayınca kenarları ve alanı yazıyor. "Yüzey elemanını unut" $|\partial_u\vec r\times\partial_v\vec r|$ çarpanını kapatıyor.
+- **Stokes:** sınırdaki dolaşım ve yüzeyden geçen rotasyonelin akısı yan yana. "Kapak değiştir" aynı çember için disk, yarım küre ve paraboloit arasında geçiyor; tablo üçünü yan yana yazıyor. Küçük halkalar katmanı iç kenarların birbirini götürdüğünü gösteriyor. "Yönü ters çevir" eğriyi ve normali birlikte çeviriyor.
+- **Diverjans:** kapalı yüzeyden çıkan akı ve içerideki diverjansın hacim integrali yan yana; içerideki noktalar diverjansa göre boyalı, "Küçük kutular" hacmi kutulara bölüyor. "Gauss yasası" nokta yükü orijini içine alan kayık bir kutuyla açıyor: akı $4\pi$, kutu orijinden uzaklaşınca 0. Orijin içerideyken tezgâh hacim integralinin neden alınamadığını yazıyor.
+- Alan tekil bir yerden (orijin, eksen) geçen bir eğri ya da yüzeyde integral alınmıyor; panel bunu söylüyor.
+- **Matematik Tezgâhı › İntegraller:** iki yeni ders sayfası, "Çizgi ve yüzey integralleri" ve "Stokes ve diverjans teoremleri" (sonunda nokta yük ve Gauss yasası). Türetmeler "Neden böyle?" içinde: eğri ve yüzey elemanı, yoldan bağımsızlık, halka ve kutularla ispat fikri, nokta yükte akının neden $4\pi$ çıktığı.
+- Alan tezgâhına yeni örnek: "Gradyan alanı ∇(xyz)".
+
+**Altyapı**
+
+- `src/scripts/tezgah/alanIntegral.ts` (saf hesap): eğri ve yüzey tanımları (parça parça), hazır şekiller ve ortak parametreleri, kendi eğri ve yüzey ifadelerinin derlenmesi (hata kutusu ve yeriyle), çizgi integrali ve akı (integral.ts'teki uyarlamalı Gauss–Kronrod, yüzeyde iç içe), rotasyonel ve diverjans (5 noktalı merkezi fark), hacim integrali (`katliIntegral`, gövdenin kendi Jakobiyeniyle), parça, yama, halka ve kutu toplamları, tekil yer kontrolü.
+- `AlanIntegrali.astro` + `alanIntegraliTezgahi.ts`; araç kaydı `araclar/alan-integrali.mdx`.
+- `tests/alan-integral.test.ts` (13 test): dönen alanda birim çemberde $2\pi$, gradyan alanında iki yol ve $f(B) - f(A)$, nokta yükte her kürede ve kayık kutuda $4\pi$ (dışarıda 0), konum vektörü $4\pi = 3\cdot\tfrac43\pi$, Stokes'ta üç kapak ve kendi yüzey, diverjans teoremi dört alan ve dört kapalı yüzeyde, yön çevirince işaret, kendi ifadelerde hata mesajları. `npm test`: 68 test geçiyor.
