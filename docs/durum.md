@@ -1,10 +1,9 @@
 # Durum
 
-Son güncelleme: 12 Aralık 2026 (v0.2 · Altyapı sohbeti).
+Son güncelleme: 12 Aralık 2026 (v0.3 sohbetinin başı: v0.2 sonrası temizlik).
 
 ## Sürüm
-v0.2.0. Git etiketleri: `v0.1.0` → `31b5966` (ilk yükleme, geriye dönük), `v0.2.0` → `0c6de9a`.
-Etiketler Claude'un oturumunda hazır ama GitHub'a çıkamadı (oturumun git bağlantısı etiket push'unu 403 ile reddetti). Osman'ın bilgisayarından iki komutla konur; komutlar aşağıda "Osman'ın yapacakları"nda.
+v0.2.0. Git etiketi: `v0.2.0` → `dd0f3ff` (GitHub'da, Osman koydu). `v0.1.0` için etiket konmadı, bilerek atlandı; Güncellemeler sayfasındaki v0.1.0 kaydı duruyor.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -33,17 +32,11 @@ Etiketler Claude'un oturumunda hazır ama GitHub'a çıkamadı (oturumun git ba�
 ## Kararlar
 - Büyük resim ve bölüm kararları `docs/vizyon.md`'de.
 - Çalışma biçimi: Merkez sohbetinde kararlar; her aşama ayrı sohbet; önce plan, onaydan sonra kod; aşama sonunda bu dosya güncellenir.
-- v0.2'de onaylanan dört nokta uygulandı: ifade ayrıştırıcı kendimiz; Three.js sayfa başına; commit'leri Claude attı ve push etti (etiketler yukarıdaki nedenle Osman'da); `docs/` taşındı.
+- v0.2'de onaylanan dört nokta uygulandı: ifade ayrıştırıcı kendimiz; Three.js sayfa başına; commit'leri Claude attı ve push etti (etiketi Osman koydu, çünkü oturumun git bağlantısı etiket push'unu reddediyor); `docs/` taşındı.
 - Commit yazarı olarak deponun mevcut kimliği (Alien38) kullanıldı, Vercel yayınları engellemesin diye; her commit'te Claude ortak yazar satırı var.
 
 ## Osman'ın yapacakları
-- claude.ai proje ayarlarında GitHub eşitlemesine `/docs` klasörünü ekle; projedeki eski `vizyon.md` ve `durum.md`'yi sil.
-- Git etiketlerini koy (deponun klasöründe, `git pull` sonrası):
-  ```bash
-  git tag -a v0.1.0 31b5966 -m "v0.1.0 · İlk yükleme (17 Kasım 2026)"
-  git tag -a v0.2.0 0c6de9a -m "v0.2.0 · Altyapı (12 Aralık 2026)"
-  git push origin v0.1.0 v0.2.0
-  ```
+Şu an bekleyen bir şey yok. Proje eşitlemesi (`/docs` klasörü) ve `v0.2.0` etiketi tamam.
 
 ## Sıradaki adım
 v0.3 · Matematik Tezgâhı I – Koordinat sistemleri (ayrı sohbet, önce plan): üç sistem tek 3B sahnede, sürüklenen nokta, birim vektörler, açıların ölçüldüğü yaylar, hacim ve yüzey elemanlarının türetme oynatıcısıyla kurulumu (küresel deneme sayfası asıl haline geçer, silindirik dV = s ds dφ dz eklenir), grad-div-curl her sistemde. Matematik Tezgâhı `yayinda: false` kaldırılınca menüye gelir.
