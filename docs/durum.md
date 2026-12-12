@@ -104,17 +104,17 @@ v0.8.0 (`v0.8-fonksiyon` dalında, PR #11 bekliyor). Yayında v0.7.0 (`e40a3cc`)
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. https://github.com/ozerosman/aliensite/pull/11 (PR #11, "v0.8.0: fonksiyon çizici…") sayfasında "Squash and merge" ile birleştir, sonra "Delete branch". (`merkez-v0.7-plan` dalı hâlâ duruyor: https://github.com/ozerosman/aliensite/branches sayfasında çöp kutusuyla sil.)
-2. Birleşince Release: https://github.com/ozerosman/aliensite/releases/new, etiket `v0.8.0`, hedef `main`.
-3. Proje eşitlemesi: "Sync now".
-4. Yayında dene: `/tezgah/fonksiyon` (beş mod, kendi fonksiyonların, parametreler) ve Matematik Tezgâhı › Fonksiyonlar, limit ve türev (üç sayfa). "Kullanışlı değil" hissi varsa söyle.
+1. `merkez-v0.9-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.9 · Karmaşık düzlem ve seriler".
+4. Yayındaki siteyi dene (v0.5–v0.8 Osman denemeden birleşti): ana sayfadaki kara delik, `/tezgah/integral`, `/integraller`, `/tezgah/alan-integrali`, `/tezgah/fonksiyon`. Sorun ya da "kullanışlı değil" hissi varsa söyle.
 5. v0.6, v0.7 ve v0.8 sayfa metinlerini oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
 - Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
-- Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 ek araçlar, v0.10 Günlük Düşünce, v1.0.0 Kepler + EMT.
+- Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.9 · Ek araçlar (karmaşık düzlem, Fourier, seriler; fonksiyon çiziciye parametrik ve kutupsal eğriler). Plan Merkez sohbetinde hazırlanacak. Taylor sayfasındaki 1/(1 + x²) ve ±i konusu karmaşık düzlem aracına köprü. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
+v0.9 · Matematik Tezgâhı VI – Karmaşık düzlem ve seriler (ayrı sohbet). Plan hazır: `docs/planlar/v0.9-karmasik-seriler.md`; dört onay noktası var. Dal adı `v0.9-karmasik`. Etiketler: `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
