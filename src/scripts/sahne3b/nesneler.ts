@@ -238,3 +238,53 @@ export function kureselNokta(r: number, theta: number, phi: number): THREE.Vecto
 
 /** Silindirikten kartezyene: s eksene uzaklık, φ açı, z yükseklik. */
 export const silindirikNokta = (s: number, phi: number, z: number) => new THREE.Vector3(s * Math.cos(phi), s * Math.sin(phi), z);
+
+// ---------- Yüzeyler (sabit koordinat yüzeyleri) ----------
+
+/** Parametrik yüzey: f(u, v) → nokta, u ve v ∈ [0, 1]. Yarı saydam, iki yüzlü. */
+export function yuzey(
+  f: (u: number, v: number) => THREE.Vector3,
+  renk: Renk,
+  { opaklik = 0.16, bolumU = 48, bolumV = 24, tel = false } = {},
+): THREE.Mesh {
+  const konum: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= bolumU; i++)
+    for (let j = 0; j <= bolumV; j++) {
+      const p = f(i / bolumU, j / bolumV);
+      konum.push(p.x, p.y, p.z);
+    }
+  for (let i = 0; i < bolumU; i++)
+    for (let j = 0; j < bolumV; j++) {
+      const a = i * (bolumV + 1) + j;
+      idx.push(a, a + bolumV + 1, a + 1, a + 1, a + bolumV + 1, a + bolumV + 2);
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(konum, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(
+    geo,
+    new THREE.MeshLambertMaterial({ color: renk, transparent: true, opacity: opaklik, side: THREE.DoubleSide, depthWrite: false, wireframe: tel }),
+  );
+}
+
+/** Merkezde r yarıçaplı küre (r = sabit yüzeyi). */
+export const kureYuzeyi = (r: number, renk: Renk, opaklik = 0.12) =>
+  yuzey((u, v) => kureselNokta(r, v * Math.PI, u * 2 * Math.PI), renk, { opaklik });
+
+/** Tepesi merkezde, z ekseninden θ açılı koni (θ = sabit yüzeyi), r ∈ [0, boy]. */
+export const koniYuzeyi = (theta: number, boy: number, renk: Renk, opaklik = 0.12) =>
+  yuzey((u, v) => kureselNokta(v * boy, theta, u * 2 * Math.PI), renk, { opaklik, bolumV: 6 });
+
+/** z ekseninden φ açısıyla çıkan yarım düzlem (φ = sabit yüzeyi): s ∈ [0, genislik], z ∈ [-yukseklik, yukseklik]. */
+export const yarimDuzlem = (phi: number, genislik: number, yukseklik: number, renk: Renk, opaklik = 0.12) =>
+  yuzey((u, v) => silindirikNokta(u * genislik, phi, (2 * v - 1) * yukseklik), renk, { opaklik, bolumU: 2, bolumV: 2 });
+
+/** z ekseni etrafında s yarıçaplı silindir (s = sabit yüzeyi), z ∈ [-yukseklik, yukseklik]. */
+export const silindirYuzeyi = (s: number, yukseklik: number, renk: Renk, opaklik = 0.12) =>
+  yuzey((u, v) => silindirikNokta(s, u * 2 * Math.PI, (2 * v - 1) * yukseklik), renk, { opaklik, bolumV: 2 });
+
+/** Yatay düzlem z = sabit (kare, kenar 2·yari). */
+export const yatayDuzlem = (z: number, yari: number, renk: Renk, opaklik = 0.1) =>
+  yuzey((u, v) => new THREE.Vector3((2 * u - 1) * yari, (2 * v - 1) * yari, z), renk, { opaklik, bolumU: 1, bolumV: 1 });
