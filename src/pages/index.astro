@@ -2,7 +2,6 @@
 // ANA SAYFA: kara delik, tanıtım, yörüngedeki istasyonlar (kapılar) ve diğer bölümlerin kartları.
 // Hangi bölümün "istasyon" olacağını site.config.ts içindeki `kapi: true` belirler.
 import Base from '../layouts/Base.astro';
-import KaraDelik from '../components/KaraDelik.astro';
 import { site, ekSayfalar } from '../site.config';
 import { agac, sektorNo, yol } from '../lib/icerik';
 
@@ -11,11 +10,8 @@ const kapilar = bolumler.filter((b) => b.kapi);
 const digerleri = bolumler.filter((b) => !b.kapi);
 ---
 
-<Base>
-  <!-- Kara delik: ekrana sabitlenmiş sahne. İçerik bunun önünden kayar. -->
-  <div slot="sahne" class="sahne" id="sahne">
-    <KaraDelik />
-  </div>
+<!-- kahraman: Uzay sahnesi kara deliği de çizer (src/sahneler/kara-delik/Sahne.astro). -->
+<Base kahraman>
 
   <section class="giris" id="giris">
     <div class="tanitim">
@@ -97,12 +93,6 @@ const digerleri = bolumler.filter((b) => !b.kapi);
 </Base>
 
 <style>
-  .sahne {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
   .giris {
     position: relative;
     height: calc(100svh - 56px);

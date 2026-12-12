@@ -1,0 +1,39 @@
+---
+baslik: Aydınlık palet denemesi
+ozet: Kadim Dünya'nın günışığı paletini sitenin parçaları üzerinde denemek için yerel sayfa.
+taslak: true
+---
+
+import Not from '@/components/Not.astro';
+
+Bu sayfa sadece bilgisayarda (`npm run dev`) görünür. Kadim Dünya'nın paleti burada sitenin bütün parçalarıyla yan yana duruyor: başlık, düz yazı, bağlantı, not kutuları, denklem, kod ve kartlar. Sahnesi (taş ve tapınak) Katman 2'de gelecek; o zamana kadar zemin düz.
+
+## Yazı ve bağlantı
+
+Göbeklitepe'nin T biçimli dikilitaşları yaklaşık on bir bin yıllık. [Ana sayfaya dön](/) bağlantısı vurgu rengini, **kalın yazı** metin rengini, `satır içi kod` kod zeminini gösteriyor.
+
+<Not tur="bilgi">Bilgi kutusu: metin ne diyor, ana kaynak.</Not>
+
+<Not tur="ipucu">İpucu kutusu: tarihsel bağlam.</Not>
+
+<Not tur="dikkat">Dikkat kutusu: spekülatif yorum, ayrı etiketle.</Not>
+
+## Denklem
+
+Güneşin öğle yüksekliği, enlem $\varphi$ ve güneşin sapması $\delta$ ile:
+
+$$
+h = 90^\circ - \varphi + \delta
+$$
+
+## Kod
+
+```js
+const dunya = document.documentElement.dataset.dunya; // 'kadim'
+```
+
+## Liste
+
+- Medeniyetler: Göbeklitepe, Sümer, Mısır, Antik Hint, Yunan
+- Metinler ve inançlar
+- Gizemler

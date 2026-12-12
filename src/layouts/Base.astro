@@ -5,7 +5,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { site, ekSayfalar } from '../site.config';
-import { agac, yol, dosya } from '../lib/icerik';
+import { agac, yol, dosya, dunyaBul } from '../lib/icerik';
 import { enYeniSurum } from '../lib/surum';
 
 interface Props {
@@ -15,8 +15,17 @@ interface Props {
   sakin?: boolean;
   /** HUD'un sağ alt köşesinde görünen yazı. */
   konum?: string;
+  /** Sayfanın dünyası (site.config.ts → dunyalar). Bölüm sayfaları bölümün dünyasını verir. */
+  dunya?: string;
+  /** Sahnenin tam halini ister (Uzay'da: kara delik). Ana sayfa kullanır. */
+  kahraman?: boolean;
 }
-const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS' } = Astro.props;
+const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS', kahraman = false } = Astro.props;
+
+// Dünya → palet ve sahne. Sahne dosyası src/sahneler/<sahne>/Sahne.astro; yoksa düz zemin.
+const dunya = dunyaBul(Astro.props.dunya);
+const sahneDosyalari = import.meta.glob<{ default: any }>('../sahneler/*/Sahne.astro', { eager: true });
+const Sahne = dunya.sahne ? sahneDosyalari[`../sahneler/${dunya.sahne}/Sahne.astro`]?.default : undefined;
 const surum = await enYeniSurum();
 const tamBaslik = baslik ? `${baslik} · ${site.ad}` : site.baslik;
 const su_an = Astro.url.pathname;
@@ -28,7 +37,7 @@ const menu = [
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -52,13 +61,9 @@ const menu = [
     <slot name="head" />
   </head>
   <body data-sakin={sakin ? '' : undefined}>
-    <!-- Arka plan: bulutsu + yıldız alanı -->
-    <div class="uzay" aria-hidden="true">
-      <div class="bulutsu"></div>
-      <canvas id="yildiz-alani"></canvas>
-    </div>
-
-    <!-- Ana sayfada kara delik buraya (yıldızların önüne, içeriğin arkasına) yerleşir -->
+    <!-- Dünyanın arka plan sahnesi (varsa). İçeriğin arkasında durur. -->
+    {Sahne && <Sahne kahraman={kahraman} />}
+    <!-- Sayfaya özel ek sahne katmanı (isteğe bağlı) -->
     <slot name="sahne" />
 
     <!-- Kokpit çerçevesi -->
@@ -109,9 +114,7 @@ const menu = [
 
     <script>
       import { ayarPaneliKur } from '../scripts/ayarlar.js';
-      import { yildizAlaniKur } from '../scripts/yildiz-alani.js';
       ayarPaneliKur();
-      yildizAlaniKur(document.getElementById('yildiz-alani'));
     </script>
   </body>
 </html>

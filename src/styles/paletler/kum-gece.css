@@ -1,0 +1,16 @@
+/* Kuran: sade, sakin; gece mavisi zemin, kum tonu vurgular. Bölüm Katman 3'te açılacak. */
+:root[data-palet='kum-gece'] {
+  --zemin: #0a0c13;
+  --zemin-2: #121520;
+  --panel: rgba(24, 26, 36, 0.6);
+  --panel-koyu: rgba(12, 13, 20, 0.85);
+  --cizgi: rgba(216, 186, 128, 0.2);
+  --cizgi-parlak: rgba(216, 186, 128, 0.5);
+  --metin: #ebe5d6;
+  --soluk: #a39c8a;
+  --vurgu: #d9ba7f; /* kum */
+  --vurgu-2: #93a6c9; /* ay ışığı */
+  --sicak: #e2b56a;
+  --parilti: 0 0 16px rgba(217, 186, 127, 0.18);
+  color-scheme: dark;
+}

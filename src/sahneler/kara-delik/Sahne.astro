@@ -1,0 +1,78 @@
+---
+// UZAY DÜNYASININ SAHNESİ (sahne: 'kara-delik').
+// Her Uzay sayfasında: bulutsu + canlı yıldız alanı. Ana sayfada (kahraman) bunların önüne
+// ekrana sabitlenmiş kara delik gelir. Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+import KaraDelik from '../../components/KaraDelik.astro';
+
+interface Props {
+  /** true ise kara delik de çizilir (ana sayfa). */
+  kahraman?: boolean;
+}
+const { kahraman = false } = Astro.props;
+---
+
+<!-- Arka plan: bulutsu + yıldız alanı -->
+<div class="uzay" aria-hidden="true">
+  <div class="bulutsu"></div>
+  <canvas id="yildiz-alani"></canvas>
+</div>
+
+{
+  kahraman && (
+    <div class="sahne" id="sahne">
+      <KaraDelik />
+    </div>
+  )
+}
+
+<style is:global>
+/* ---------- Arka plan katmanları ---------- */
+.uzay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.uzay canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Bulutsu: üç yumuşak renk lekesi, çok yavaş dalgalanır. */
+.bulutsu {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 22% 28%, rgba(110, 70, 220, 0.2), transparent 70%),
+    radial-gradient(45% 40% at 78% 65%, rgba(30, 150, 200, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 55% 10%, rgba(30, 50, 150, 0.2), transparent 70%);
+  animation: bulutsu 70s ease-in-out infinite alternate;
+}
+@keyframes bulutsu {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.12);
+  }
+}
+/* İçerik sayfalarında arka plan daha sakin ve koyu. */
+body[data-sakin] .uzay {
+  opacity: 0.5;
+}
+:root[data-anim='kapali'] .bulutsu {
+  animation: none;
+}
+/* Ana sayfadaki kara delik: ekrana sabit, içerik önünden kayar. */
+.sahne {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+</style>
+
+<script>
+  import { yildizAlaniKur } from '../../scripts/yildiz-alani.js';
+  yildizAlaniKur(document.getElementById('yildiz-alani') as HTMLCanvasElement);
+</script>

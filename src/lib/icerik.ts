@@ -1,7 +1,7 @@
 // İçerik yardımcıları: bölüm → ders → konu ağacını site.config.ts ile MDX dosyalarından kurar.
 // Sayfalar ve menü hep bu dosyadaki fonksiyonları kullanır; hiçbir yerde ders adı elle yazılmaz.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { bolumler, seviyeler, type BolumAyar, type DersAyar } from '../site.config';
+import { bolumler, seviyeler, dunyalar, varsayilanDunya, type BolumAyar, type DersAyar, type DunyaAyar } from '../site.config';
 
 export interface Konu {
   /** Dosya yolu = adres. Ör: fizik/klasik-mekanik/basit-sarkac */
@@ -28,6 +28,8 @@ export interface Ders extends DersAyar {
 
 export interface Bolum extends BolumAyar {
   url: string;
+  /** Bölümün dünyası (yazılmadıysa varsayılan dünya). */
+  dunya: string;
   sektor: number;
   dersler: Ders[];
   /** Bir derse bağlı olmayan sayfalar (ör. projeler/utuyle-pcb). */
@@ -69,11 +71,14 @@ const sirala = (liste: Konu[]) =>
 
 let onbellek: Promise<Konu[]> | undefined;
 
+const gizliBolumler = new Set(bolumler.filter((b) => b.yayinda === false).map((b) => b.id));
+
 /** Bütün içerik sayfaları. Taslaklar yayında gizlenir, geliştirme modunda görünür. */
 export function tumKonular(): Promise<Konu[]> {
   onbellek ??= getCollection('icerik').then((girdiler) =>
     girdiler
-      .filter((e) => import.meta.env.DEV || !e.data.taslak)
+      // Yayında: taslaklar ve `yayinda: false` bölümlerin sayfaları çıkmaz. Geliştirme modunda hepsi görünür.
+      .filter((e) => import.meta.env.DEV || (!e.data.taslak && !gizliBolumler.has(e.data.bolum ?? e.id.split('/')[0])))
       .map((entry) => {
         const parcalar = entry.id.split('/');
         const d = entry.data;
@@ -103,8 +108,10 @@ export async function agac(): Promise<Bolum[]> {
   const konular = await tumKonular();
 
   // Önce yapılandırmadaki sıra, sonra içerikte olup yapılandırmada olmayan bölümler.
-  const bolumIdleri = bolumler.map((b) => b.id);
-  for (const k of konular) if (!bolumIdleri.includes(k.bolum)) bolumIdleri.push(k.bolum);
+  // `yayinda: false` olan bölümler (ve içerikleri) sadece geliştirme modunda var.
+  const gizli = import.meta.env.DEV ? new Set<string>() : gizliBolumler;
+  const bolumIdleri = bolumler.map((b) => b.id).filter((id) => !gizli.has(id));
+  for (const k of konular) if (!bolumIdleri.includes(k.bolum) && !gizli.has(k.bolum)) bolumIdleri.push(k.bolum);
 
   return bolumIdleri.map((id, i) => {
     const ayar: BolumAyar = bolumler.find((b) => b.id === id) ?? { id, baslik: baslikYap(id) };
@@ -120,6 +127,7 @@ export async function agac(): Promise<Bolum[]> {
 
     return {
       ...ayar,
+      dunya: ayar.dunya ?? varsayilanDunya,
       sektor: i + 1,
       url: yol(id),
       dersler,
@@ -127,6 +135,13 @@ export async function agac(): Promise<Bolum[]> {
       toplam: benim.length,
     };
   });
+}
+
+/** Dünya ayarını bulur; bilinmeyen bir id yazılmışsa derleme anlaşılır bir hatayla durur. */
+export function dunyaBul(id: string = varsayilanDunya): DunyaAyar {
+  const d = dunyalar.find((x) => x.id === id);
+  if (!d) throw new Error(`"${id}" adında bir dünya yok. site.config.ts içindeki dunyalar listesine bak.`);
+  return d;
 }
 
 /** İki haneli sektör numarası: 3 → "03" */

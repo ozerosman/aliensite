@@ -1,0 +1,17 @@
+/* Koyu uzay paleti: sitenin varsayılanı. Uzay, Atölye, Kütüphane, Gözlem şimdilik bunu kullanıyor. */
+:root,
+:root[data-palet='koyu'] {
+  --zemin: #04050b;
+  --zemin-2: #0a0e1c;
+  --panel: rgba(13, 19, 38, 0.55);
+  --panel-koyu: rgba(7, 10, 22, 0.82);
+  --cizgi: rgba(125, 205, 255, 0.2);
+  --cizgi-parlak: rgba(125, 225, 255, 0.55);
+  --metin: #dde5f4;
+  --soluk: #8e9bb8;
+  --vurgu: #5fe3ff; /* camgöbeği */
+  --vurgu-2: #a98bff; /* mor */
+  --sicak: #ffb86b; /* disk turuncusu */
+  --parilti: 0 0 18px rgba(95, 227, 255, 0.25);
+  color-scheme: dark;
+}

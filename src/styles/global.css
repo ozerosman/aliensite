@@ -1,28 +1,20 @@
 /* ==========================================================================
-   Genel stil dosyası. Renkler ve ölçüler en üstteki değişkenlerde durur;
-   temayı değiştirmek için çoğu zaman sadece bu değişkenlere dokunman yeter.
+   Genel stil dosyası. Renkler paletlerde (src/styles/paletler/), yazı tipleri ve
+   ölçüler aşağıdaki :root içinde. Görünüm buradaki kurallardan gelir.
    ========================================================================== */
 
-/* ---- Koyu uzay paleti (sitenin tek teması; dünyalar src/styles/paletler/ ile kendi değişkenlerini ezer) ---- */
+/* ---- Renkler paletlerde: src/styles/paletler/<palet>.css. Sayfanın dünyası <html data-palet> değerini seçer. ---- */
+@import './paletler/koyu.css';
+@import './paletler/aydinlik-yesil.css';
+@import './paletler/kum-gece.css';
+
+/* ---- Yazı tipleri ve ölçüler (bütün paletlerde aynı) ---- */
 :root {
-  --zemin: #04050b;
-  --zemin-2: #0a0e1c;
-  --panel: rgba(13, 19, 38, 0.55);
-  --panel-koyu: rgba(7, 10, 22, 0.82);
-  --cizgi: rgba(125, 205, 255, 0.2);
-  --cizgi-parlak: rgba(125, 225, 255, 0.55);
-  --metin: #dde5f4;
-  --soluk: #8e9bb8;
-  --vurgu: #5fe3ff; /* camgöbeği */
-  --vurgu-2: #a98bff; /* mor */
-  --sicak: #ffb86b; /* disk turuncusu */
-  --parilti: 0 0 18px rgba(95, 227, 255, 0.25);
   --yazi-baslik: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   --yazi-metin: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --yazi-hud: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   --genislik: 1120px;
   --okuma: 760px;
-  color-scheme: dark;
 }
 
 *,
@@ -79,43 +71,7 @@ svg {
   max-width: 100%;
 }
 
-/* ---------- Arka plan katmanları ---------- */
-.uzay {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.uzay canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-/* Bulutsu: üç yumuşak renk lekesi, çok yavaş dalgalanır. */
-.bulutsu {
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(40% 35% at 22% 28%, rgba(110, 70, 220, 0.2), transparent 70%),
-    radial-gradient(45% 40% at 78% 65%, rgba(30, 150, 200, 0.14), transparent 70%),
-    radial-gradient(50% 45% at 55% 10%, rgba(30, 50, 150, 0.2), transparent 70%);
-  animation: bulutsu 70s ease-in-out infinite alternate;
-}
-@keyframes bulutsu {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, 2%, 0) scale(1.12);
-  }
-}
-/* İçerik sayfalarında arka plan daha sakin ve koyu. */
-body[data-sakin] .uzay {
-  opacity: 0.5;
-}
-:root[data-anim='kapali'] .bulutsu {
-  animation: none;
-}
+/* Arka plan katmanları (yıldız alanı, bulutsu) Uzay sahnesinde: src/sahneler/kara-delik/Sahne.astro */
 
 /* ---------- HUD (kokpit) çerçevesi ---------- */
 .hud {
@@ -172,6 +128,7 @@ body[data-sakin] .uzay {
 }
 /* Sürüm etiketi: HUD'un tıklanabilen tek parçası. Tıklayınca Güncellemeler açılır. */
 .hud .hud-surum {
+  text-transform: none;
   pointer-events: auto;
   color: var(--vurgu);
   border: 1px solid var(--cizgi);

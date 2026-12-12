@@ -1,0 +1,17 @@
+/* Kadim Dünya: sitenin tek aydınlık dünyası. Yeşil, sıcak, günışığı; taş ve toprak tonları.
+   Bu bir tema değil, o dünyanın atmosferi: sadece Kadim Dünya sayfalarında devreye girer. */
+:root[data-palet='aydinlik-yesil'] {
+  --zemin: #efeadb; /* güneşte ağarmış taş */
+  --zemin-2: #f7f3e8;
+  --panel: rgba(255, 251, 238, 0.72);
+  --panel-koyu: rgba(247, 242, 226, 0.92);
+  --cizgi: rgba(74, 92, 52, 0.22);
+  --cizgi-parlak: rgba(52, 112, 60, 0.55);
+  --metin: #1e2618;
+  --soluk: #5d6650;
+  --vurgu: #2e7a3c; /* yaprak yeşili */
+  --vurgu-2: #9a5b2a; /* pişmiş toprak */
+  --sicak: #c07a1c; /* öğle güneşi */
+  --parilti: 0 0 0 rgba(0, 0, 0, 0);
+  color-scheme: light;
+}

@@ -13,10 +13,33 @@ export interface DersAyar {
   aciklama?: string;
 }
 
+export interface MuzikAyar {
+  /** 'acik' ise müzik ilk tıklamayla kendiliğinden başlar (tarayıcılar sessiz başlatmayı engeller). */
+  varsayilan: 'acik' | 'kapali';
+  /** public/muzik/<dunya>/ altındaki parça adları. Çalar bileşeni Kuran aşamasında gelecek. */
+  parcalar: string[];
+}
+
+export interface DunyaAyar {
+  /** data-dunya değeri ve adres dışı kimlik. Küçük harf, Türkçe karakter yok. */
+  id: string;
+  ad: string;
+  /** Arka plan sahnesi: src/sahneler/<sahne>/Sahne.astro. Dosya yoksa ya da null ise düz zemin. */
+  sahne: string | null;
+  /** Renk paleti: src/styles/paletler/<palet>.css */
+  palet: string;
+  /** Ambiyans müziği; null ise yok. */
+  muzik: MuzikAyar | null;
+}
+
 export interface BolumAyar {
   id: string;
   baslik: string;
   aciklama?: string;
+  /** Bölümün ait olduğu dünya (dunyalar listesindeki id). Yazmazsan varsayılan dünya. */
+  dunya?: string;
+  /** false ise bölüm yayında hiç görünmez (menü, ana sayfa, sayfası yok); sadece npm run dev ile görünür. */
+  yayinda?: boolean;
   /** true ise ana sayfada kara deliğin yörüngesinde dönen "istasyon" olarak görünür. */
   kapi?: boolean;
   /** Menüde gizlemek istersen false yap. */
@@ -38,6 +61,23 @@ export const site = {
 };
 
 /**
+ * Dünyalar. Her dünya = bir grup bölüm + ortak görünüm (sahne, palet, müzik).
+ * Yeni dünya: bu listeye bir satır + istersen src/sahneler/<sahne>/Sahne.astro + src/styles/paletler/<palet>.css.
+ * Sahnesi henüz yazılmamış dünyalar düz zeminle çalışır.
+ */
+export const dunyalar: DunyaAyar[] = [
+  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null },
+  { id: 'atolye', ad: 'Atölye', sahne: null, palet: 'koyu', muzik: null },
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
+  { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
+  { id: 'kutuphane', ad: 'Kütüphane', sahne: null, palet: 'koyu', muzik: null },
+  { id: 'gozlem', ad: 'Gözlem', sahne: null, palet: 'koyu', muzik: null },
+];
+
+/** Bölüme bağlı olmayan sayfaların (ana sayfa, Hakkımda, Güncellemeler) ve dünyası yazılmamış bölümlerin dünyası. */
+export const varsayilanDunya = 'uzay';
+
+/**
  * Seviyeler. Tamamen isteğe bağlı: bir sayfanın başına `seviye: giris` yazarsan rozet ve filtre çıkar,
  * yazmazsan hiçbir şey çıkmaz. Yeni seviye eklemek için bu listeye bir satır eklemen yeterli.
  */
@@ -56,6 +96,7 @@ export const bolumler: BolumAyar[] = [
     id: 'fizik',
     baslik: 'Fizik',
     aciklama: 'Ders notları, sezgi, matematik ve simülasyonlar.',
+    dunya: 'uzay',
     kapi: true,
     dersler: [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
@@ -72,6 +113,7 @@ export const bolumler: BolumAyar[] = [
     id: 'elektronik',
     baslik: 'Elektronik',
     aciklama: 'Komponentlerden PCB’ye: ne işe yarar, nasıl bağlanır.',
+    dunya: 'atolye',
     kapi: true,
     dersler: [
       { id: 'temel-komponentler', baslik: 'Temel Komponentler', aciklama: 'Direnç, kondansatör, bobin, diyot, LED, buzzer' },
@@ -87,17 +129,36 @@ export const bolumler: BolumAyar[] = [
     id: 'sorular',
     baslik: 'Sorular ve Paradokslar',
     aciklama: 'Soru, ipucu, çözüm ve varsa simülasyon.',
+    dunya: 'uzay',
   },
   {
     id: 'okumalar',
     baslik: 'Okumalar',
     aciklama: 'Kitap özetleri ve okuma notları.',
+    dunya: 'kutuphane',
     dersler: [{ id: 'schutz', baslik: 'Schutz · A First Course in General Relativity' }],
   },
   {
     id: 'projeler',
     baslik: 'Projeler',
     aciklama: 'Yaptıklarım: amaç, malzeme, adımlar, sonuç.',
+    dunya: 'atolye',
+  },
+  {
+    id: 'matematik-tezgahi',
+    baslik: 'Matematik Tezgâhı',
+    aciklama: 'Fizik için gereken matematik, görerek ve temelden.',
+    dunya: 'uzay',
+    // v0.3'te açılacak; o zamana kadar sadece yerelde (npm run dev) görünür.
+    yayinda: false,
+  },
+  {
+    id: 'kadim',
+    baslik: 'Kadim Dünya',
+    aciklama: 'Medeniyetler, metinler ve inançlar, gizemler.',
+    dunya: 'kadim',
+    // Katman 2'de açılacak; şimdilik sadece aydınlık paletin denendiği yerel taslak sayfası var.
+    yayinda: false,
   },
 ];
 

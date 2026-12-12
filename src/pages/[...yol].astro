@@ -71,7 +71,7 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
 {/* ---------------- BÖLÜM SAYFASI ---------------- */}
 {
   tur === 'bolum' && (
-    <Base baslik={bolum.baslik} aciklama={bolum.aciklama} konum={konum}>
+    <Base baslik={bolum.baslik} aciklama={bolum.aciklama} konum={konum} dunya={bolum.dunya}>
       <div class="sarici">
         <header class="sayfa-bas">
           <span class="etiket">SEKTÖR {sektorNo(bolum.sektor)}</span>
@@ -113,7 +113,7 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
 {/* ---------------- DERS SAYFASI ---------------- */}
 {
   tur === 'ders' && ders && (
-    <Base baslik={`${ders.baslik} · ${bolum.baslik}`} aciklama={ders.aciklama} konum={konum}>
+    <Base baslik={`${ders.baslik} · ${bolum.baslik}`} aciklama={ders.aciklama} konum={konum} dunya={bolum.dunya}>
       <div class="sarici">
         <header class="sayfa-bas">
           <nav class="iz">
@@ -134,7 +134,7 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
 {/* ---------------- KONU SAYFASI ---------------- */}
 {
   tur === 'konu' && konu && Icerik && (
-    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} sakin>
+    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin>
       <div class="sarici dar">
         <header class="sayfa-bas">
           <nav class="iz">
