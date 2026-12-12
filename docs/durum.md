@@ -3,12 +3,12 @@
 Son güncelleme: 12 Aralık 2026 (Merkez sohbeti, v0.4.1 düzeltmesi).
 
 ## Sürüm
-v0.4.1 (`package.json` ve Güncellemeler kaydı hazır; `v0.4.1` dalında, Osman birleştirince yayına çıkar). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`. `v0.4.1` etiketi birleştirmeden sonra Osman'ın Release'iyle gelecek. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.4.1 (yayında). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.5-kara-delik`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
-- Yayında v0.4.0 var (PR #3, `22f3166`).
+- Yayında v0.4.1 var (PR #4, `7e8e6df`).
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Koordinat Sistemleri (5 sayfa, yeni kalıpta); Araçlar (`/tezgah/`: Alan tezgâhı, Koordinat aracı); Hakkımda; Güncellemeler (v0.1.0–v0.4.1); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü ve aydınlık palet deneme sayfası.
@@ -37,7 +37,7 @@ v0.4.1 (`package.json` ve Güncellemeler kaydı hazır; `v0.4.1` dalında, Osman
 - Parçacıklar 23³ ızgaradan ara değerle akıyor; tekil alanlarda (r̂/r² merkezinin yanında) hız kırpılıyor, akış orada yaklaşık. Doğma/kaybolma için diverjans ızgara farklarıyla (kaba) hesaplanıyor; nokta yükte merkez komşusu hücreler "kaynak" görünüyor, bu da fiziğe uygun.
 - Kesitte gradyan oklarının sadece düzlemdeki bileşeni çiziliyor (konturlara dik görünsün diye).
 - Atölye, Kütüphane ve Gözlem şimdilik `koyu` paletini kullanıyor; kendi paletleri ve sahneleri kendi aşamalarında.
-- Kara delik koyu zeminde, özellikle halesiyle iyi durmuyor (Claude söyledi, Osman onayladı). Halenin kaynağı büyük ihtimalle shader'daki foton halkasını yapay olarak güçlendiren terim. `donme` parametresi şimdilik sadece diskin iç kenarını değiştiriyor. Yenilenmesi Katman 2'nin ilk işi (vizyon.md, bölüm 8).
+- Kara delik koyu zeminde, özellikle halesiyle iyi durmuyor (Claude söyledi, Osman onayladı). Halenin kaynağı büyük ihtimalle shader'daki foton halkasını yapay olarak güçlendiren terim. `donme` parametresi şimdilik sadece diskin iç kenarını değiştiriyor. Yenilenmesi v0.5 (vizyon.md, bölüm 8).
 - 3B parça (Three.js + KaTeX) yaklaşık 800 kB; sadece araç ve türetme sayfalarında, ekrana yaklaşınca (ve "Neden böyle?" içindeyse bölüm açılınca) iniyor.
 - Sayfa metinleri Osman'ın ağzından, etken çatıyla; v0.3 metinleri silinmeden katlandı, üstteki kısa metinler yeni. Osman'ın okuyup düzeltmesi bekleniyor.
 
@@ -49,16 +49,15 @@ v0.4.1 (`package.json` ve Güncellemeler kaydı hazır; `v0.4.1` dalında, Osman
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.4.1` dalının PR'ını "Squash and merge" ile birleştir.
-2. GitHub'da `v0.4.1` Release'ini (etiketiyle) koy.
-3. Yayında `/tezgah/alan`'ı dene; ders sayfalarının yeni kısa metinlerini oku, düzeltmek istediğin yerleri söyle.
-4. Proje eşitlemesi: "Sync now".
+1. `merkez-v0.5-plan` dalının PR'ını "Squash and merge" ile birleştir, sonra dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.5 · Kara delik".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
-- Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek; Katman 2'nin ilk işi, v1.0.0'dan hemen sonra. Disk dokusu ve sürükleme aynı aşamada.
+- Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
-- Sıra: v0.5 integraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.6 fonksiyon çizici, v0.7 ek araçlar, v0.8 Günlük Düşünce.
+- Sıra: v0.5 kara delik, v0.6 integraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.7 fonksiyon çizici, v0.8 ek araçlar, v0.9 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.5 · Matematik Tezgâhı III – İntegraller (ayrı sohbet). Önce Merkez'de plan.
+v0.5 · Kara delik (ayrı sohbet). Plan hazır: `docs/planlar/v0.5-kara-delik.md`; dört onay noktası var.
