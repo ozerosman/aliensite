@@ -1,0 +1,136 @@
+---
+baslik: Üç koordinat sistemi
+ozet: Aynı noktayı üç farklı üçlüyle yazmak. Kutupsal koordinatlardan başlayıp silindirik ve küresele çıkıyor, açıların nereden ölçüldüğünü 3B sahnede görüyoruz.
+seviye: giris
+sira: 1
+etiketler: [koordinat sistemleri, kutupsal, silindirik, küresel]
+---
+
+import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import Not from '@/components/Not.astro';
+
+## Ne?
+
+Uzayda bir nokta tek bir şeydir; onu yazmak için kullandığımız üç sayı ise bizim seçimimiz. Kartezyen koordinatlarda üç dik eksen boyunca ne kadar gittiğimizi yazıyoruz: $(x, y, z)$. Ama fizikte problemlerin çoğunun bir simetrisi var. Bir telin etrafındaki manyetik alan telin çevresinde döner, bir yükün elektrik alanı her yöne eşit yayılır. Bu durumlarda kartezyen koordinatlar simetriyi gizler; doğru koordinat sistemini seçince denklemler sadeleşir.
+
+Bu sayfada aynı $P$ noktasını üç sistemde yazıyoruz: kartezyen $(x, y, z)$, silindirik $(s, \varphi, z)$ ve küresel $(r, \theta, \varphi)$. Düzlemdeki kutupsal koordinatlarla başlıyoruz, çünkü diğer ikisi onun üstüne kuruluyor.
+
+## Düzlemde: kutupsal koordinatlar
+
+Önce $z$'yi unutalım ve $xy$ düzleminde kalalım. Aşağıdaki araç $z = 0$'a kilitli: $P$'yi sürükleyince sadece düzlemde kayıyor. Kilidi aracın altındaki düğmeyle açabilirsin.
+
+<KoordinatAraci kilit sistemler={['kartezyen', 'silindirik']} katmanlar={['olcu', 'izdusum']} nokta={[1.8, 1.2, 0]} baslik="Kutupsal koordinatlar" />
+
+Düzlemdeki bir noktayı iki şekilde tarif edebiliriz:
+
+- **Kartezyen:** $x$ ekseni boyunca $x$ kadar, sonra $y$ ekseni boyunca $y$ kadar git.
+- **Kutupsal (polar):** merkezden $s$ kadar uzakta ol ve $x$ ekseninden saat yönünün tersine $\varphi$ açısı kadar dön.
+
+İkisi arasındaki köprü bir dik üçgen. Hipotenüs merkezden $P$'ye uzanan $s$ uzunluğundaki doğru parçası; $x$ eksenine komşu kenar $x$, karşı kenar $y$:
+
+$$
+x = s\cos\varphi, \qquad y = s\sin\varphi
+$$
+
+Ters yöne gitmek için Pisagor bağıntısı uzunluğu veriyor:
+
+$$
+s = \sqrt{x^2 + y^2}
+$$
+
+Açı için akla ilk gelen $\tan\varphi = y/x$, yani $\varphi = \arctan(y/x)$. Ama bu formül yarı yarıya yanlış. $(1, -1)$ ve $(-1, 1)$ noktalarında $y/x$ aynı ($-1$), oysa birincisi dördüncü bölgede ($\varphi = 315^\circ$), ikincisi ikinci bölgede ($\varphi = 135^\circ$). $\arctan$ sadece $-90^\circ$ ile $90^\circ$ arasında değer verir; bölmeyi yaptığın anda $x$ ve $y$'nin ayrı ayrı işaretlerini kaybedersin. Doğrusu, iki sayıyı ayrı ayrı alıp bölgeyi de hesaba katan $\operatorname{atan2}(y, x)$ fonksiyonu:
+
+$$
+\varphi = \operatorname{atan2}(y, x)
+$$
+
+Araçta $P$'yi dört bölgede de gezdir; panel $\varphi$'yi her zaman $0^\circ$ ile $360^\circ$ arasında yazıyor.
+
+<Not tur="ipucu" baslik="Neden s, neden r değil?">
+Kutupsal koordinatlarda uzunluğa çoğu kitap $r$ der. Biz silindirik koordinatlarla aynı harfi kullanmak için $s$ diyoruz: birazdan $r$'yi küresel koordinatlarda merkeze olan uzaklık için ayıracağız ve iki uzaklık genelde farklı. Griffiths de bu gösterimi kullanıyor.
+</Not>
+
+## Silindirik koordinatlar: kutupsal + yükseklik
+
+Kutupsal koordinatlara bir yükseklik eklersek silindirik koordinatları elde ederiz. $P$'nin $xy$ düzlemine izdüşümünü kutupsal koordinatlarla yazıp üstüne $z$'yi aynen koyuyoruz:
+
+$$
+x = s\cos\varphi, \qquad y = s\sin\varphi, \qquad z = z
+$$
+
+Burada $s$, $P$'nin **$z$ eksenine** olan uzaklığı, merkeze olan uzaklığı değil. "Silindirik" adı da buradan geliyor: $s$'yi sabit tutup $\varphi$ ve $z$'yi değiştirirsen $z$ ekseni etrafında $s$ yarıçaplı bir silindirin üstünde gezersin. Kablolar, borular, dönen akışkanlar gibi bir eksen etrafında simetrisi olan problemler bu sistemde kolaylaşır.
+
+## Küresel koordinatlar
+
+Küresel koordinatlarda $P$'yi merkeze olan uzaklığı ve iki açıyla veriyoruz:
+
+- $r$: merkezden $P$'ye olan uzaklık,
+- $\theta$: kutup açısı (polar angle), $z$ ekseninden **aşağı doğru** ölçülüyor,
+- $\varphi$: azimut açısı (azimuthal angle), silindirikteki açının aynısı.
+
+Kartezyen koordinatlara geçmek için iki dik üçgen yetiyor. İlki $z$ ekseni, $P$ ve $P$'nin $z$ eksenine izdüşümünden oluşan dik üçgen: hipotenüs $r$, $z$ eksenine bitişik açı $\theta$. Komşu kenar yükseklik, karşı kenar eksene uzaklık:
+
+$$
+z = r\cos\theta, \qquad s = r\sin\theta
+$$
+
+İkinci üçgen az önceki kutupsal üçgen: $x = s\cos\varphi$, $y = s\sin\varphi$. İkincide $s$ yerine $r\sin\theta$ yazınca:
+
+$$
+x = r\sin\theta\cos\varphi, \qquad y = r\sin\theta\sin\varphi, \qquad z = r\cos\theta
+$$
+
+Tersi:
+
+$$
+r = \sqrt{x^2 + y^2 + z^2}, \qquad \theta = \operatorname{atan2}(s, z), \qquad \varphi = \operatorname{atan2}(y, x)
+$$
+
+$\theta$ için kitaplarda genelde $\arccos(z/r)$ yazar; iki formül aynı sonucu verir. Araç $\operatorname{atan2}$ kullanıyor, çünkü $P$ $z$ eksenine çok yakınken $\arccos$ yuvarlama hatalarına karşı hassaslaşıyor.
+
+## Araç: üç sistem bir arada
+
+Aşağıda $P$ üç sistemde birden yazılıyor. Bir sistemin kutularına değer yazınca diğer ikisi birlikte değişiyor. Katman düğmeleriyle birim vektörleri ve sabit koordinat yüzeylerini açabilir, "Noktayı gezdir" ile $P$'yi $z$ ekseni etrafında bir tur döndürebilirsin.
+
+<KoordinatAraci />
+
+Denemeye değer birkaç şey:
+
+- $P$'yi $z$ ekseni etrafında gezdir. Kartezyen birim vektörler $\hat x, \hat y, \hat z$ yerinden kıpırdamıyor; $\hat s$, $\hat\varphi$, $\hat r$ ve $\hat\theta$ ise noktayla birlikte dönüyor. Silindirik ve küresel birim vektörler **noktaya bağlı**. Bir sonraki sayfa bunun nedenini ve sonuçlarını anlatıyor.
+- Sabit koordinat yüzeylerini aç. Küreselde $P$ üç yüzeyin kesiştiği yerde duruyor: $r$ = sabit bir küre, $\theta$ = sabit bir koni ve $\varphi$ = sabit bir yarım düzlem. Silindirikte küre yerine silindir, koni yerine yatay düzlem var.
+- $\theta$ kutusuna $90$ yaz: $P$ $xy$ düzlemine iner ve $r = s$ olur.
+
+## Aralıklar
+
+Her noktanın tek bir yazılışı olsun diye koordinatların aralığını sınırlıyoruz:
+
+$$
+s \ge 0, \qquad r \ge 0, \qquad 0 \le \theta \le \pi, \qquad 0 \le \varphi < 2\pi
+$$
+
+$\theta$'nın neden sadece $\pi$'ye ($180^\circ$) kadar gittiğini görmek için $\varphi$'nin zaten bir tam tur attığını düşün. $\theta$, $z$ ekseninin tepesinden ($\theta = 0$) dibine ($\theta = \pi$) kadar inince $\varphi$ ile birlikte bütün küreyi tarar. $\theta$'yı $\pi$'den öteye götürmek, karşı taraftaki bir noktayı ikinci kez saymak olur.
+
+## Tekil yerler
+
+Bazı noktalarda açılar tanımsız kalıyor:
+
+- **$z$ ekseninin üstünde** $s = 0$. Merkeze olan yatay uzaklık sıfır olduğu için hangi $\varphi$'yi yazarsan yaz aynı noktaya varırsın: $\varphi$ tanımsız.
+- **Merkezde** $r = 0$; $\theta$ da tanımsız.
+
+Araçta $P$'yi $z$ eksenine götür (kartezyende $x = 0$, $y = 0$ yaz). Panel açı kutularını kesikli çizgiyle işaretliyor ve açıya bağlı birim vektörleri soluk çiziyor: bu vektörlerin yönü orada belirsiz. Bu bir hata değil, koordinat sisteminin kendisinden gelen bir özellik. İleride formüllerde $1/s$ ya da $1/\sin\theta$ gördüğünde aynı tekil yerlerin işini yapıyor olacak.
+
+<Not tur="dikkat" baslik="Harf geleneği">
+Burada fizik geleneğini (ISO 80000-2) kullanıyoruz: $\theta$ $z$ ekseninden ölçülen kutup açısı, $\varphi$ ise $xy$ düzlemindeki azimut açısı. Matematik kitaplarının çoğu (Stewart, Thomas) iki harfin yerini değiştirir: orada $\theta$ azimut, $\varphi$ kutup açısı. Bazıları da $r$ yerine $\rho$ yazar. Bir formülü başka kaynaktan alırken önce hangi harfin hangi açı olduğuna bak.
+</Not>
+
+## Özet
+
+| | Kartezyen | Silindirik | Küresel |
+| --- | --- | --- | --- |
+| Koordinatlar | $(x, y, z)$ | $(s, \varphi, z)$ | $(r, \theta, \varphi)$ |
+| Kartezyene | | $x = s\cos\varphi,\ y = s\sin\varphi$ | $x = r\sin\theta\cos\varphi,\ y = r\sin\theta\sin\varphi,\ z = r\cos\theta$ |
+| Kartezyenden | | $s = \sqrt{x^2+y^2},\ \varphi = \operatorname{atan2}(y,x)$ | $r = \sqrt{x^2+y^2+z^2},\ \theta = \operatorname{atan2}(s,z)$ |
+| Sabit yüzeyler | üç düzlem | silindir, yarım düzlem, yatay düzlem | küre, koni, yarım düzlem |
+| Uygun olduğu yer | kutu şekilli problemler | eksen simetrisi (tel, boru) | merkez simetrisi (nokta yük, gezegen) |
+
+Örnek olarak $P = (1, 1, \sqrt2)$: $s = \sqrt2$, $\varphi = 45^\circ$; $r = \sqrt{1 + 1 + 2} = 2$, $\theta = \operatorname{atan2}(\sqrt2, \sqrt2) = 45^\circ$. Aracın kartezyen kutularına $1$, $1$, $1.414$ yazıp kontrol edebilirsin.

@@ -151,6 +151,9 @@ export const bolumler: BolumAyar[] = [
     dunya: 'uzay',
     // v0.3'te açılacak; o zamana kadar sadece yerelde (npm run dev) görünür.
     yayinda: false,
+    dersler: [
+      { id: 'koordinat-sistemleri', baslik: 'Koordinat Sistemleri', aciklama: 'Kartezyen, silindirik, küresel; birim vektörler, hacim elemanları, grad-div-curl' },
+    ],
   },
   {
     id: 'kadim',
