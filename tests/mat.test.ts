@@ -126,7 +126,9 @@ test('KaTeX çevirisi', () => {
   assert.equal(k('sqrt(x^2+1)/2'), '\\frac{\\sqrt{x^{2} + 1}}{2}');
   assert.equal(k('2x'), '2\\,x');
   assert.equal(k('2*3'), '2 \\cdot 3');
-  assert.equal(k('sin(theta)^2'), '\\left(\\sin\\left(\\theta\\right)\\right)^{2}');
+  assert.equal(k('sin(theta)^2'), '\\sin^{2}\\left(\\theta\\right)');
+  assert.equal(k('sin(theta)^0.5'), '\\left(\\sin\\left(\\theta\\right)\\right)^{0.5}');
+  assert.equal(k('-b*x'), '-b \\cdot x');
   assert.equal(k('(a+b)*c'), '\\left(a + b\\right) \\cdot c');
   assert.equal(k('a - (b - c)'), 'a - \\left(b - c\\right)');
   assert.equal(k('-(x+1)'), '-\\left(x + 1\\right)');

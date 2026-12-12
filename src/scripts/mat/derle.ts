@@ -40,7 +40,15 @@ const var_ = (o: object, ad: string) => Object.hasOwn(o, ad);
 const fonksiyonMu = (ad: string) => var_(FONKSIYONLAR, ad);
 
 export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
-  const agac = ayristir(kaynak, fonksiyonMu);
+  return derleAgac(ayristir(kaynak, fonksiyonMu), ayar, kaynak);
+}
+
+/**
+ * Hazır bir ifade ağacını derler. Ağaç metinden değil de başka yoldan geldiyse kullanılır:
+ * sembolik türevin ağacı ya da fonksiyon çizicide g(x) = f(x)^2 gibi iç içe yazılmış fonksiyonlar.
+ * `kaynak` sadece hata mesajında yer göstermek için.
+ */
+export function derleAgac(agac: Dugum, ayar: DerleAyar = {}, kaynak = ''): Derlenmis {
   const sabitler: Record<string, Deger> = { ...SABITLER, ...ayar.sabitler };
   const izinli = ayar.degiskenler ? new Set(ayar.degiskenler) : null;
   const esler = ayar.esler ?? {};

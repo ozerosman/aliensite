@@ -154,11 +154,12 @@ export const bolumler: BolumAyar[] = [
     dunya: 'uzay',
     kapi: true,
     dersler: [
+      { id: 'fonksiyonlar', baslik: 'Fonksiyonlar, limit ve türev', aciklama: 'Limit ve süreklilik, ε–δ; türev, kesenden teğete; Taylor serisi' },
       { id: 'koordinat-sistemleri', baslik: 'Koordinat Sistemleri', aciklama: 'Kartezyen, silindirik, küresel; birim vektörler, hacim elemanları, grad-div-curl' },
       { id: 'integraller', baslik: 'İntegraller', aciklama: 'Çok katlı integral, Jakobiyen, çizgi ve yüzey integralleri, Stokes ve diverjans teoremleri' },
     ],
     ekler: [
-      { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Alan tezgâhı, koordinat aracı, integral ve alan integrali tezgâhı: tek başına ve tam ekran.' },
+      { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Fonksiyon çizici, alan tezgâhı, koordinat aracı, integral ve alan integrali tezgâhı: tek başına ve tam ekran.' },
       { baslik: 'İntegraller kütüphanesi', yol: 'integraller', aciklama: 'Fizikte sık çıkan integraller: formül, kontrol aracı, türetme.' },
     ],
   },

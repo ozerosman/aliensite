@@ -1,0 +1,630 @@
+---
+// FONKSİYON ÇİZİCİ. Tek değişkenli fonksiyonları yazıp çizmek; limit, türev, Taylor serisi ve
+// integrali grafiğin üstünde elle oynayarak görmek için.
+//
+//   import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+//   <FonksiyonCizici />
+//   <FonksiyonCizici ornek="sinc" mod="limit" />
+//   <FonksiyonCizici mod="taylor" f="1/(1 + x^2)" a={0} />
+//
+// ornek: başlangıç örneği (src/scripts/tezgah/fonksiyon.ts → FORNEKLER'deki id)
+// mod: ciz | limit | turev | taylor | integral
+// f, g, h, k: örneğin yerine kendi fonksiyonların
+// a: modun başlangıç noktası (limitte x → a, türevde P, Taylor'da merkez, integralde alt sınır)
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/fonksiyon/; orada yazdığın her şey adrese yazılır.
+import Arac from './Arac.astro';
+import { FORNEKLER, MODLAR, YONTEMLER, FADLAR, type Mod } from '../../scripts/tezgah/fonksiyon';
+
+interface Props {
+  ornek?: string;
+  mod?: Mod;
+  f?: string;
+  g?: string;
+  h?: string;
+  k?: string;
+  a?: number;
+  baslik?: string;
+}
+const { ornek = 'sonumlu', mod = 'ciz', f, g, h, k, a, baslik } = Astro.props;
+if (!FORNEKLER.some((o) => o.id === ornek))
+  throw new Error(`FonksiyonCizici: "${ornek}" adında hazır örnek yok. Olanlar: ${FORNEKLER.map((o) => o.id).join(', ')}`);
+if (!MODLAR.some((m) => m.id === mod)) throw new Error(`FonksiyonCizici: mod "${mod}" yok. Olanlar: ${MODLAR.map((m) => m.id).join(', ')}`);
+const kendi = [f, g, h, k].some((s) => s !== undefined);
+const ayar = JSON.stringify({ ornek, mod, a, fonksiyonlar: kendi ? { f, g, h, k } : null });
+const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
+---
+
+<Arac id="fonksiyon" baslik={baslik}>
+  <label slot="ornek" class="fc-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek fonksiyon">
+      {FORNEKLER.map((o) => <option value={o.id} selected={!kendi && o.id === ornek}>{o.ad}</option>)}
+      <option value="" selected={kendi}>Kendi fonksiyonum</option>
+    </select>
+  </label>
+
+  <div class="fc" data-fonksiyon-cizici data-ayar={ayar} data-mod={mod}>
+    <div class="fc-govde">
+      <div class="fc-sol">
+        <div class="fc-ust">
+          <div class="fc-modlar" role="group" aria-label="Mod">
+            {MODLAR.map((m) => <button class="dugme" type="button" data-mod-sec={m.id} aria-pressed={m.id === mod ? 'true' : 'false'}>{m.ad}</button>)}
+          </div>
+          <label class="fc-aktif" data-mod-ic="limit turev taylor integral">
+            <span class="etiket soluk">FONKSİYON</span>
+            <select data-aktif aria-label="Modun uygulandığı fonksiyon"></select>
+          </label>
+        </div>
+
+        <div class="fc-sahne" data-sahne>
+          <canvas data-tuval aria-label="Fonksiyonların grafiği. Sürükleyerek kaydır, tekerlekle yakınlaştır."></canvas>
+          <div class="fc-imlec" data-imlec hidden></div>
+          <div class="fc-sahne-isler">
+            <button class="dugme" type="button" data-is="sigdir" title="Dikey aralığı görünen eğrilere göre ayarla">Sığdır</button>
+            <button class="dugme" type="button" data-is="bastan" title="Görünümü başlangıca döndür">Baştan</button>
+          </div>
+        </div>
+
+        <!-- Limit -->
+        <div class="fc-kontrol" data-mod-ic="limit">
+          <label class="fc-satir">
+            <span class="fc-etiket">x → a</span>
+            <input class="fc-kisa" type="text" data-girdi="la" spellcheck="false" autocomplete="off" aria-label="Limit noktası a (sayı, pi/2, inf, -inf)" />
+            <small class="soluk">sayı, <code>pi/2</code>, <code>inf</code>, <code>-inf</code></small>
+          </label>
+          <pre class="fc-hata" data-hata="la" hidden></pre>
+          <label class="fc-kaydirici">
+            <span>Uzaklık</span>
+            <input type="range" data-girdi="lh" min="0" max="1" step="0.001" value="0.25" aria-label="Yaklaşan noktaların a'ya uzaklığı" />
+            <output data-cikti="lh"></output>
+            <button class="dugme" type="button" data-is="yaklas" aria-pressed="false">Yaklaş</button>
+          </label>
+          <label class="fc-kaydirici">
+            <span>ε</span>
+            <input type="range" data-girdi="le" min="-3" max="1" step="0.01" value="-0.6" aria-label="Epsilon: L etrafındaki bandın yarı genişliği" />
+            <output data-cikti="le"></output>
+            <button class="dugme" type="button" data-secim="bant" aria-pressed="true">ε–δ bandı</button>
+          </label>
+        </div>
+
+        <!-- Türev -->
+        <div class="fc-kontrol" data-mod-ic="turev">
+          <label class="fc-kaydirici">
+            <span>P</span>
+            <input type="range" data-girdi="tx" min="-10" max="10" step="any" value="1" aria-label="P noktasının x değeri" />
+            <output data-cikti="tx"></output>
+          </label>
+          <label class="fc-kaydirici">
+            <span>h</span>
+            <input type="range" data-girdi="th" min="-4" max="0.5" step="0.01" value="0" aria-label="Kesenin P'den uzaklığı h (logaritmik)" />
+            <output data-cikti="th"></output>
+            <button class="dugme" type="button" data-is="h0" aria-pressed="false">h → 0</button>
+          </label>
+          <div class="fc-dugmeler" role="group" aria-label="Türev katmanları">
+            <button class="dugme" type="button" data-tkatman="kesen" aria-pressed="true">Kesen</button>
+            <button class="dugme" type="button" data-tkatman="teget" aria-pressed="true">Teğet</button>
+            <button class="dugme" type="button" data-tkatman="d1" aria-pressed="true">f′</button>
+            <button class="dugme" type="button" data-tkatman="d2" aria-pressed="false">f″</button>
+            <button class="dugme" type="button" data-tkatman="sayisal" aria-pressed="false" title="Sayısal türevi formülden çizilen f′'nün üstüne koy">Sayısal f′</button>
+            <button class="dugme" type="button" data-tkatman="artan" aria-pressed="false">Artan / azalan</button>
+            <button class="dugme" type="button" data-tkatman="bukey" aria-pressed="false">Dışbükey / içbükey</button>
+          </div>
+        </div>
+
+        <!-- Taylor -->
+        <div class="fc-kontrol" data-mod-ic="taylor">
+          <label class="fc-kaydirici">
+            <span>a</span>
+            <input type="range" data-girdi="sa" min="-10" max="10" step="any" value="0" aria-label="Taylor serisinin merkezi a" />
+            <output data-cikti="sa"></output>
+          </label>
+          <label class="fc-kaydirici">
+            <span>n</span>
+            <input type="range" data-girdi="sn" min="0" max="20" step="1" value="5" aria-label="Taylor polinomunun derecesi n" />
+            <output data-cikti="sn"></output>
+          </label>
+        </div>
+
+        <!-- İntegral -->
+        <div class="fc-kontrol" data-mod-ic="integral">
+          <label class="fc-kaydirici">
+            <span>a</span>
+            <input type="range" data-girdi="ia" min="-10" max="10" step="any" value="0" aria-label="Alt sınır a" />
+            <output data-cikti="ia"></output>
+          </label>
+          <label class="fc-kaydirici">
+            <span>b</span>
+            <input type="range" data-girdi="ib" min="-10" max="10" step="any" value="1" aria-label="Üst sınır b" />
+            <output data-cikti="ib"></output>
+          </label>
+          <div class="fc-dugmeler" role="group" aria-label="Riemann yöntemi">
+            {YONTEMLER.map((y) => <button class="dugme" type="button" data-yontem={y.id} aria-pressed={y.id === 'orta' ? 'true' : 'false'}>{y.ad}</button>)}
+          </div>
+          <label class="fc-kaydirici">
+            <span>n</span>
+            <input type="range" data-girdi="in" min="1" max="100" step="1" value="8" aria-label="Parça sayısı n" />
+            <output data-cikti="in"></output>
+            <button class="dugme" type="button" data-secim="birikim" aria-pressed="false" title="F(x) = ∫ₐˣ f(t) dt">Birikim F(x)</button>
+          </label>
+        </div>
+      </div>
+
+      <div class="fc-panel">
+        <section class="fc-kutu">
+          <header class="fc-baslik"><span class="etiket">FONKSİYONLAR</span></header>
+          {
+            FADLAR.map((ad) => (
+              <div class="fc-f" data-fsatir={ad} style={`--renk: var(--fc-${ad})`}>
+                <button class="fc-goz" type="button" data-goz={ad} aria-pressed="true" title={`${ad}'yi gizle / göster`}>
+                  <span class="fc-renk" />
+                </button>
+                <label class="fc-ifade">
+                  <span class="fc-ad">{ADLAR_TR[ad]}(x) =</span>
+                  <input type="text" data-fkutu={ad} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label={`${ad}(x) fonksiyonu`} />
+                </label>
+                <div class="fc-onizleme" data-onizleme={ad} />
+                <pre class="fc-hata" data-hata={ad} hidden />
+              </div>
+            ))
+          }
+          <p class="fc-yardim soluk">
+            Bir fonksiyon ötekini kullanabilir: <code>f(x)^2</code>, <code>f(g(x))</code>. x dışındaki tek harfler (<code>a</code>, <code>b</code>, <code>ω</code>, <code>v0</code>) parametre olur, altlarında kaydırıcı çıkar. Mutlak değer <code>abs(x)</code>, kök <code>sqrt(x)</code>, <code>e^x</code>, <code>ln</code>, <code>sin</code>, <code>atan</code>…
+          </p>
+        </section>
+
+        <section class="fc-kutu" data-param-kutu hidden>
+          <header class="fc-baslik"><span class="etiket">PARAMETRELER</span></header>
+          <div class="fc-parametreler" data-parametreler></div>
+        </section>
+
+        <section class="fc-kutu">
+          <header class="fc-baslik"><span class="etiket">İŞARETLER</span></header>
+          <div class="fc-dugmeler" role="group" aria-label="Otomatik işaretler">
+            <button class="dugme" type="button" data-isaret="kok" aria-pressed="true">Kökler</button>
+            <button class="dugme" type="button" data-isaret="ekstremum" aria-pressed="true">Ekstremumlar</button>
+            <button class="dugme" type="button" data-isaret="bukum" aria-pressed="false">Büküm</button>
+            <button class="dugme" type="button" data-isaret="kesisim" aria-pressed="true">Kesişimler</button>
+          </div>
+        </section>
+
+        <section class="fc-kutu" data-mod-ic="limit">
+          <header class="fc-baslik"><span class="etiket">LİMİT</span></header>
+          <div class="fc-sonuc" data-sonuc="limit" aria-live="polite"></div>
+          <div class="fc-tablolar" data-limit-tablo></div>
+        </section>
+
+        <section class="fc-kutu" data-mod-ic="turev">
+          <header class="fc-baslik"><span class="etiket">TÜREV</span></header>
+          <div class="fc-sonuc" data-sonuc="turev" aria-live="polite"></div>
+        </section>
+
+        <section class="fc-kutu" data-mod-ic="taylor">
+          <header class="fc-baslik"><span class="etiket">TAYLOR</span><small class="soluk" data-taylor-not></small></header>
+          <div class="fc-sonuc" data-sonuc="taylor"></div>
+          <div class="fc-terimler" data-terimler role="group" aria-label="Taylor terimleri (tıklayınca açılır/kapanır)"></div>
+          <canvas class="fc-grafik" data-grafik="taylor" aria-label="Hata |f − Tₙ|, logaritmik ölçekte"></canvas>
+        </section>
+
+        <section class="fc-kutu" data-mod-ic="integral">
+          <header class="fc-baslik"><span class="etiket">İNTEGRAL</span></header>
+          <div class="fc-sonuc" data-sonuc="integral" aria-live="polite"></div>
+          <canvas class="fc-grafik" data-grafik="riemann" aria-label="Parça sayısı arttıkça Riemann toplamının hatası"></canvas>
+          <a class="dugme fc-bag" data-integral-bag href="#">İntegral tezgâhında aç ↗</a>
+        </section>
+      </div>
+    </div>
+    <p class="fc-ipucu soluk">
+      Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaştır · Noktaları ve sınırları tutup sürükleyebilirsin · İşaretlerin üstüne gelince koordinatı yazar.
+    </p>
+    <noscript><p class="soluk">Fonksiyon çizici JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .fc {
+    --fc-f: var(--vurgu);
+    --fc-g: var(--sicak);
+    --fc-h: var(--vurgu-2);
+    --fc-k: #7ee08a;
+    --fc-artan: #7ee08a;
+    --fc-azalan: #ff8a8a;
+    margin-top: 0.8rem;
+  }
+  .fc-ornek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+  }
+  .fc-ornek select {
+    max-width: min(60vw, 22rem);
+  }
+  .fc select,
+  .fc-ornek select,
+  .fc input[type='text'],
+  .fc input[type='number'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.28rem 0.45rem;
+    min-width: 0;
+  }
+  .fc input[type='text']:focus,
+  .fc input[type='number']:focus {
+    outline: none;
+    border-color: var(--cizgi-parlak);
+  }
+  .fc-govde {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .fc-govde {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .fc-sol,
+  .fc-panel {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .fc-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .fc-modlar,
+  .fc-dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .fc-aktif {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .fc-sahne {
+    position: relative;
+    height: var(--sahne-yukseklik);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    overflow: hidden;
+  }
+  .fc-sahne canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  .fc-sahne canvas.tut {
+    cursor: grabbing;
+  }
+  .fc-sahne canvas.tutamak {
+    cursor: ew-resize;
+  }
+  .fc-sahne-isler {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    display: flex;
+    gap: 0.3rem;
+  }
+  .fc-sahne-isler .dugme {
+    background: var(--panel-koyu);
+  }
+  .fc-imlec {
+    position: absolute;
+    pointer-events: none;
+    padding: 0.25rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: nowrap;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+  }
+  .fc-kontrol {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .fc-satir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .fc-kisa {
+    width: 9rem;
+  }
+  .fc-etiket,
+  .fc-kaydirici > span {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--vurgu);
+    min-width: 4.2rem;
+  }
+  .fc-kaydirici {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr) 5.6rem auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .fc-kaydirici output {
+    font-family: var(--yazi-hud);
+    font-size: 0.8rem;
+    color: var(--soluk);
+    text-align: right;
+  }
+  @media (max-width: 520px) {
+    .fc-kaydirici {
+      grid-template-columns: auto minmax(0, 1fr) 4.6rem;
+    }
+    .fc-kaydirici > span {
+      min-width: 1.5rem;
+    }
+    .fc-kaydirici .dugme {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+  .fc input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .fc-kutu {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+    min-width: 0;
+  }
+  .fc-kutu[hidden] {
+    display: none;
+  }
+  .fc-baslik {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .fc-f {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+  }
+  .fc-goz {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .fc-renk {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--renk);
+    box-shadow: 0 0 8px var(--renk);
+  }
+  .fc-goz[aria-pressed='false'] .fc-renk {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--renk);
+    opacity: 0.55;
+  }
+  .fc-ifade {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .fc-ifade input {
+    flex: 1;
+    width: 100%;
+  }
+  .fc-ad {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--renk);
+    white-space: nowrap;
+  }
+  .fc-onizleme,
+  .fc-hata {
+    grid-column: 2;
+  }
+  .fc-onizleme {
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .fc-onizleme:empty {
+    display: none;
+  }
+  .fc-hata {
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .fc-hata[hidden] {
+    display: none;
+  }
+  .fc-yardim {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .fc-parametreler {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .fc-parametreler :global(.fc-param) {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 4.6rem 1.7rem;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .fc-parametreler :global(.fc-pad) {
+    color: var(--vurgu);
+    text-align: center;
+  }
+  .fc-parametreler :global(.fc-param-aralik) {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+  }
+  .fc-parametreler :global(.fc-param-aralik input) {
+    width: 4.4rem;
+  }
+  .fc-parametreler :global(.fc-param-aralik[hidden]) {
+    display: none;
+  }
+  .fc-parametreler :global(.fc-mini) {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    font-size: 13px;
+  }
+  .fc-sonuc {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    min-width: 0;
+  }
+  .fc-sonuc :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.1rem 0;
+  }
+  .fc-sonuc :global(.not) {
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .fc-sonuc :global(.iyi) {
+    font-size: 0.82rem;
+    color: var(--vurgu);
+  }
+  .fc-sonuc :global(.uyari) {
+    font-size: 0.82rem;
+    color: var(--sicak);
+  }
+  .fc-tablolar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .fc-tablolar :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--yazi-hud);
+    font-size: 0.72rem;
+  }
+  .fc-tablolar :global(caption) {
+    text-align: left;
+    color: var(--soluk);
+    padding-bottom: 0.2rem;
+  }
+  .fc-tablolar :global(td),
+  .fc-tablolar :global(th) {
+    padding: 0.12rem 0.25rem;
+    text-align: right;
+    border-bottom: 1px solid var(--cizgi);
+    white-space: nowrap;
+  }
+  .fc-tablolar :global(th) {
+    color: var(--soluk);
+    font-weight: normal;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .fc-tablolar :global(tr.simdi td) {
+    color: var(--vurgu);
+  }
+  .fc-terimler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .fc-terimler :global(button) {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.4rem;
+    color: var(--metin);
+    background: transparent;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .fc-terimler :global(button[aria-pressed='false']) {
+    opacity: 0.4;
+    border-style: dashed;
+  }
+  .fc-terimler :global(button.sifir) {
+    border-color: var(--cizgi);
+    color: var(--soluk);
+  }
+  .fc-grafik {
+    width: 100%;
+    height: 170px;
+    display: block;
+  }
+  .fc-bag {
+    justify-self: start;
+    text-decoration: none;
+  }
+  .fc-ipucu {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+  }
+  /* Mod içerikleri: data-mod-ic'te adı geçen modlarda görünür */
+  .fc[data-mod='ciz'] [data-mod-ic]:not([data-mod-ic~='ciz']),
+  .fc[data-mod='limit'] [data-mod-ic]:not([data-mod-ic~='limit']),
+  .fc[data-mod='turev'] [data-mod-ic]:not([data-mod-ic~='turev']),
+  .fc[data-mod='taylor'] [data-mod-ic]:not([data-mod-ic~='taylor']),
+  .fc[data-mod='integral'] [data-mod-ic]:not([data-mod-ic~='integral']) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-fonksiyon-cizici]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/fonksiyonCizici');
+      kur(kok);
+    });
+  });
+</script>
