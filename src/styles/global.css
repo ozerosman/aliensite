@@ -160,7 +160,7 @@ body[data-sakin] .uzay {
   border-left: 0;
   border-top: 0;
 }
-.hud span {
+.hud > span {
   position: absolute;
   bottom: 6px;
 }
@@ -170,9 +170,28 @@ body[data-sakin] .uzay {
 .hud .hud-sag {
   right: 34px;
 }
+/* Sürüm etiketi: HUD'un tıklanabilen tek parçası. Tıklayınca Güncellemeler açılır. */
+.hud .hud-surum {
+  pointer-events: auto;
+  color: var(--vurgu);
+  border: 1px solid var(--cizgi);
+  padding: 1px 6px;
+  margin-right: 0.8em;
+  border-radius: 3px;
+  background: var(--panel-koyu);
+}
+.hud .hud-surum:hover {
+  text-decoration: none;
+  border-color: var(--cizgi-parlak);
+}
 @media (max-width: 720px) {
-  .hud span {
+  .hud .hud-sag,
+  .hud .hud-koord {
     display: none;
+  }
+  .hud .hud-sol {
+    left: 20px;
+    bottom: 4px;
   }
   .hud {
     inset: 5px;

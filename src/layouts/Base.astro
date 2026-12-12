@@ -6,6 +6,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { site, ekSayfalar } from '../site.config';
 import { agac, yol, dosya } from '../lib/icerik';
+import { enYeniSurum } from '../lib/surum';
 
 interface Props {
   baslik?: string;
@@ -16,6 +17,7 @@ interface Props {
   konum?: string;
 }
 const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS' } = Astro.props;
+const surum = await enYeniSurum();
 const tamBaslik = baslik ? `${baslik} · ${site.ad}` : site.baslik;
 const su_an = Astro.url.pathname;
 // Menü: yapılandırmadaki bölümler + içerikte kendiliğinden bulunan yeni bölümler + tekil sayfalar
@@ -62,7 +64,10 @@ const menu = [
     <!-- Kokpit çerçevesi -->
     <div class="hud" aria-hidden="true">
       <i></i><i></i><i></i><i></i>
-      <span class="hud-sol">{site.koordinat}</span>
+      <span class="hud-sol">
+        <a class="hud-surum" href={yol('guncellemeler')} title="Güncellemeler" aria-label={`Sürüm ${surum}, güncellemeler`}>v{surum}</a>
+        <span class="hud-koord">{site.koordinat}</span>
+      </span>
       <span class="hud-sag">{konum}</span>
     </div>
 

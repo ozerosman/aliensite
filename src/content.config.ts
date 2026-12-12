@@ -1,4 +1,6 @@
-// İçerik koleksiyonu: src/content altındaki bütün .md / .mdx dosyaları tek koleksiyonda toplanır.
+// İçerik koleksiyonları.
+//   icerik        : src/content altındaki bütün .md / .mdx dosyaları (guncellemeler/ hariç)
+//   guncellemeler : src/content/guncellemeler/ altındaki sürüm kayıtları (her sürüm bir dosya)
 // Aşağıdaki şema, dosyaların başındaki bilgilerin (frontmatter) hangi alanları taşıyabileceğini söyler.
 // "optional" olanları yazmak zorunda değilsin.
 import { defineCollection } from 'astro:content';
@@ -8,7 +10,7 @@ import { z } from 'astro/zod';
 const birYaDaCok = z.union([z.string(), z.array(z.string())]).optional();
 
 const icerik = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**'], base: './src/content' }),
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
@@ -33,4 +35,22 @@ const icerik = defineCollection({
   }),
 });
 
-export const collections = { icerik };
+/**
+ * Sürüm kayıtları. Yeni sürüm = bu klasöre yeni bir MDX dosyası (ör. v0-3-0.mdx).
+ * Köşedeki sürüm etiketi ve Güncellemeler sayfası buradan üretilir.
+ * package.json'daki "version" en yeni kayıtla aynı olmak zorunda (derlemede kontrol edilir).
+ */
+const guncellemeler = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/guncellemeler' }),
+  schema: z.object({
+    /** Sürüm numarası, başında v olmadan: 0.2.0 */
+    surum: z.string().regex(/^\d+\.\d+\.\d+$/, 'Sürüm 0.2.0 biçiminde olmalı'),
+    /** Yayın tarihi: 2026-12-12 */
+    tarih: z.coerce.date(),
+    baslik: z.string(),
+    /** Listede başlığın altında görünen tek cümle. */
+    ozet: z.string(),
+  }),
+});
+
+export const collections = { icerik, guncellemeler };

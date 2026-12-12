@@ -1,0 +1,80 @@
+---
+// GÜNCELLEMELER: src/content/guncellemeler/ altındaki kayıtlardan üretilir, en yeni en üstte.
+// Yeni sürüm için bu dosyaya dokunma; o klasöre yeni bir MDX dosyası ekle.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { guncellemeler, tarihYaz } from '../lib/surum';
+
+const kayitlar = await Promise.all(
+  (await guncellemeler()).map(async (g) => ({ ...g.data, Icerik: (await render(g)).Content })),
+);
+---
+
+<Base baslik="Güncellemeler" aciklama="Sitenin sürüm geçmişi." konum="KAYIT · GÜNCELLEMELER" sakin>
+  <div class="sarici dar">
+    <header class="sayfa-bas">
+      <span class="etiket">// SEYİR DEFTERİ</span>
+      <h1>Güncellemeler</h1>
+      <p>Her sürüm bir kayıt. En yeni en üstte.</p>
+    </header>
+
+    <ol class="surumler">
+      {
+        kayitlar.map((k, i) => (
+          <li id={`v${k.surum}`} class="surum panel">
+            <div class="surum-bas">
+              <span class="surum-no">v{k.surum}</span>
+              {i === 0 && <span class="rozet">güncel</span>}
+              <time datetime={k.tarih.toISOString().slice(0, 10)}>{tarihYaz(k.tarih)}</time>
+            </div>
+            <h2>{k.baslik}</h2>
+            <p class="surum-ozet">{k.ozet}</p>
+            <div class="yazi">
+              <k.Icerik />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .surumler {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.2rem;
+  }
+  .surum {
+    display: block;
+  }
+  .surum-bas {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--soluk);
+  }
+  .surum-no {
+    color: var(--vurgu);
+    font-size: 15px;
+  }
+  .surum-bas time {
+    margin-left: auto;
+  }
+  .surum h2 {
+    margin: 0.5rem 0 0.2rem;
+    font-size: 1.5rem;
+  }
+  .surum-ozet {
+    color: var(--soluk);
+    margin: 0 0 0.6rem;
+  }
+  .surum .yazi :global(ul) {
+    margin-top: 0.3rem;
+  }
+</style>

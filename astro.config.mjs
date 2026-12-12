@@ -3,11 +3,13 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { surumKontrol } from './src/lib/surum-kontrol.mjs';
 
 export default defineConfig({
   // Kendi domain'ini bağlayınca burayı 'https://alanadin.com' yap.
   site: 'https://aliensite.vercel.app',
-  integrations: [mdx()],
+  // surumKontrol: package.json sürümü en yeni Güncellemeler kaydıyla aynı değilse derleme durur.
+  integrations: [surumKontrol(), mdx()],
   markdown: {
     // $...$ ve $$...$$ içindeki LaTeX'i KaTeX ile çizer.
     remarkPlugins: [remarkMath],
