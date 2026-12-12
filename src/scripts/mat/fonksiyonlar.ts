@@ -35,6 +35,17 @@ export function gama(x: number): number {
   return Math.sqrt(2 * Math.PI) * t ** (x + 0.5) * Math.exp(-t) * a;
 }
 
+/**
+ * Aritmetik-geometrik ortalama: a ile b'nin aritmetik ve geometrik ortalamasını alıp aynısını
+ * tekrar et; iki dizi aynı sayıya çok hızlı yaklaşır (her adımda doğru basamak sayısı ikiye katlanır).
+ * Tam eliptik integral bununla tek satır: K(k) = π / (2 · agm(1, √(1 − k²))).
+ */
+export function agm(a: number, b: number): number {
+  if (!(a >= 0 && b >= 0)) return NaN;
+  for (let i = 0; i < 60 && Math.abs(a - b) > 1e-15 * Math.max(a, b); i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)];
+  return (a + b) / 2;
+}
+
 const tamsayiyaYuvarla = (x: number) => (Math.abs(x - Math.round(x)) < 1e-9 * Math.max(1, Math.abs(x)) ? Math.round(x) : x);
 export const faktoriyel = (n: number) => (Number.isInteger(n) && n >= 0 && n < 171 ? tamsayiyaYuvarla(gama(n + 1)) : gama(n + 1));
 
@@ -85,6 +96,7 @@ export const FONKSIYONLAR: Record<string, FonksiyonTanim> = {
   max: { arg: [1, Infinity], sayi: true, f: Math.max, aciklama: 'en büyük' },
   hypot: { arg: [1, Infinity], sayi: true, f: Math.hypot, aciklama: '√(a² + b² + …)' },
   gamma: s1(gama, 'gama fonksiyonu Γ(x)'),
+  agm: { arg: 2, sayi: true, f: agm, aciklama: 'agm(a, b): aritmetik-geometrik ortalama (eliptik integralde)' },
   // ---- Vektör ve matris ----
   dot: { arg: 2, f: L.nokta, aciklama: 'nokta çarpım a·b' },
   cross: { arg: 2, f: L.capraz, aciklama: 'vektörel çarpım a×b (3 boyut)' },

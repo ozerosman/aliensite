@@ -97,6 +97,18 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
           {bolum.aciklama && <p>{bolum.aciklama}</p>}
         </header>
 
+        {bolum.ekler && bolum.ekler.length > 0 && (
+          <div class="izgara" style="margin-bottom:2rem">
+            {bolum.ekler.map((e) => (
+              <a class="panel" href={yol(e.yol)}>
+                <span class="etiket soluk">AÇ →</span>
+                <h3>{e.baslik}</h3>
+                {e.aciklama && <p>{e.aciklama}</p>}
+              </a>
+            ))}
+          </div>
+        )}
+
         {bolum.dersler.map((d) => (
           <section>
             <div class="bolum-baslik">

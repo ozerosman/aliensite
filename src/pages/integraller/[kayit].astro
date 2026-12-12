@@ -1,0 +1,106 @@
+---
+// KÜTÜPHANE KAYDININ SAYFASI: /integraller/<id>/. Her kayıt src/content/integraller/<id>.mdx.
+// Sayfanın başında kontrol aracı (frontmatter'dan), altında formül; dosyanın gövdesinde
+// "Neden böyle?" türetmesi ve "Fizikte nerede çıkar". Yeni kayıt için bu dosyaya dokunma.
+import { getCollection, render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import IntegralKontrol from '../../components/tezgah/IntegralKontrol.astro';
+import { tumKonular, yol } from '../../lib/icerik';
+import { IORNEKLER, ornekAdresi } from '../../scripts/tezgah/integral';
+
+export async function getStaticPaths() {
+  const kayitlar = (await getCollection('integraller')).sort((a, b) => a.data.sira - b.data.sira);
+  return kayitlar.map((kayit, i) => ({ params: { kayit: kayit.id }, props: { kayit, onceki: kayitlar[i - 1], sonraki: kayitlar[i + 1] } }));
+}
+
+const { kayit, onceki, sonraki } = Astro.props;
+const { Content } = await render(kayit);
+const d = kayit.data;
+const konular = await tumKonular();
+const baglantilar = [d.baglantilar ?? []]
+  .flat()
+  .map((id) => konular.find((k) => k.id === id.replace(/^\/+|\/+$/g, '')))
+  .filter((k) => !!k);
+const ornek = d.tezgahOrnegi ? IORNEKLER.find((o) => o.id === d.tezgahOrnegi) : undefined;
+if (d.tezgahOrnegi && !ornek) throw new Error(`${kayit.id}: tezgahOrnegi "${d.tezgahOrnegi}" integral.ts → IORNEKLER'de yok.`);
+const veri = {
+  integrand: d.integrand,
+  alt: d.alt,
+  ust: d.ust,
+  kapali: d.kapali,
+  parametreler: d.parametreler,
+  cizim: d.cizim,
+  varyantlar: d.varyantlar,
+  formul: d.formul,
+};
+---
+
+<Base baslik={d.baslik} aciklama={d.ozet} konum="TEZGÂH · İNTEGRALLER" sakin>
+  <div class="sarici dar">
+    <header class="sayfa-bas">
+      <nav class="iz">
+        <a href={yol('matematik-tezgahi')}>Matematik Tezgâhı</a> / <a href={yol('integraller')}>İntegraller kütüphanesi</a> /
+      </nav>
+      <h1>{d.baslik}</h1>
+      <p>{d.ozet}</p>
+    </header>
+    <IntegralKontrol veri={veri} />
+    <article class="yazi">
+      <Content />
+    </article>
+    {
+      (baglantilar.length > 0 || ornek) && (
+        <aside class="ilgili">
+          <span class="etiket soluk">SİTEDE</span>
+          <ul>
+            {ornek && (
+              <li>
+                <a href={`${yol('tezgah/integral')}?${ornekAdresi(ornek.tanim)}`}>İntegral tezgâhında: {ornek.ad}</a>
+              </li>
+            )}
+            {baglantilar.map((k) => (
+              <li>
+                <a href={k!.url}>{k!.baslik}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+    <nav class="komsu">
+      {onceki ? <a href={yol(`integraller/${onceki.id}`)}>← {onceki.data.baslik}</a> : <span />}
+      {sonraki ? <a href={yol(`integraller/${sonraki.id}`)}>{sonraki.data.baslik} →</a> : <span />}
+    </nav>
+    <p style="margin-top:1.5rem">
+      <a href={yol('integraller')}>← Bütün integraller</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .ilgili {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.9rem;
+    margin-top: 2rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--cizgi);
+  }
+  .ilgili ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .komsu {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    font-size: 0.92rem;
+  }
+</style>

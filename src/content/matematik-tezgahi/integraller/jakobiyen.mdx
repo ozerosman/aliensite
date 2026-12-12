@@ -1,0 +1,57 @@
+---
+baslik: Koordinat değişimi ve Jakobiyen
+ozet: Kutupsal, silindirik ya da küreselde integral alırken eleman dr dθ değil r dr dθ. Fazladan çarpan Jakobiyen; elemanın gerçek alanı ya da hacmi ondan geliyor.
+seviye: giris
+sira: 2
+etiketler: [integral, Jakobiyen, koordinat değişimi, hacim elemanı]
+onceki: [matematik-tezgahi/integraller/cok-katli-integral, matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani]
+---
+
+import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<IntegralTezgahi ornek="kure" jakobiyen adim={0} baslik="Koordinat değişimi ve Jakobiyen" />
+
+Eğri koordinatlarda eleman bir kutu değil: küreselde kenarları $dr$, $r\,d\theta$ ve $r\sin\theta\,d\varphi$ olan bir kama. "Eleman" adımında kenarlar üstünde yazıyor. Hacmi üç kenarın çarpımı, $r^2\sin\theta\,dr\,d\theta\,d\varphi$; $dr\,d\theta\,d\varphi$'nin önündeki çarpana Jakobiyen (Jacobian) diyoruz. "Jakobiyeni unut"a bas: çarpan kapanınca her eleman aynı boyda sayılıyor, sonuç yanlış çıkıyor.
+
+| sistem | Jakobiyen $J$ | eleman |
+| --- | --- | --- |
+| kutupsal | $r$ | $dA = r\,dr\,d\theta$ |
+| silindirik | $s$ | $dV = s\,ds\,d\varphi\,dz$ |
+| küresel | $r^2\sin\theta$ | $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$ |
+
+<NedenBoyle baslik="Jakobiyen genel olarak: türevlerin determinantı">
+
+<Turetme baslik="Jakobiyen" id="jakobiyen">
+  <Adim baslik="Koordinat değişimi" denklem="x = x(u, v), \qquad y = y(u, v)">
+    Yeni koordinatlar $(u, v)$; kutupsalda $u = r$, $v = \theta$, $x = r\cos\theta$, $y = r\sin\theta$. $(u, v)$ düzleminde küçük bir dikdörtgen alıp $xy$ düzleminde neye dönüştüğüne bakacağız.
+  </Adim>
+  <Adim baslik="Küçük dikdörtgen paralelkenara gider" denklem="\vec a = \frac{\partial \vec r}{\partial u}\,du, \qquad \vec b = \frac{\partial \vec r}{\partial v}\,dv">
+    $u$'yu $du$ kadar artırınca nokta $\frac{\partial\vec r}{\partial u}du$ kadar kayıyor; $v$ için de aynısı. Artışlar küçükken eğrilik ihmal edilebilir: dikdörtgen, kenarları $\vec a$ ve $\vec b$ olan bir paralelkenar oluyor.
+  </Adim>
+  <Adim baslik="Paralelkenarın alanı" denklem="dA = |\vec a \times \vec b| = \left|\det\begin{pmatrix} \partial x/\partial u & \partial x/\partial v \\ \partial y/\partial u & \partial y/\partial v\end{pmatrix}\right| du\,dv">
+    İki kenar vektörünün vektörel çarpımının büyüklüğü alan. 2B'de bu, türevlerden oluşan matrisin determinantı. Bu matrise Jakobiyen matrisi, determinantının mutlak değerine Jakobiyen diyoruz.
+  </Adim>
+  <Adim baslik="Kutupsalda" denklem="\det\begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta\end{pmatrix} = r\cos^2\theta + r\sin^2\theta = r">
+    $\partial x/\partial r = \cos\theta$, $\partial x/\partial\theta = -r\sin\theta$, $\partial y/\partial r = \sin\theta$, $\partial y/\partial\theta = r\cos\theta$. Determinant $r$: halka diliminin kenarları $dr$ ve $r\,d\theta$, alanı $r\,dr\,d\theta$.
+  </Adim>
+  <Adim baslik="Üç boyutta" denklem="dV = \left|\det\frac{\partial(x, y, z)}{\partial(r, \theta, \varphi)}\right| dr\,d\theta\,d\varphi = r^2\sin\theta\,dr\,d\theta\,d\varphi">
+    3B'de üç kenar vektörü bir paralelyüz kuruyor; hacmi $3\times 3$ determinant. Küreselde sonuç $r^2\sin\theta$. Kenar kenar kurulduğu hali [küresel hacim elemanı](/matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani/) sayfasında; silindirikte $s$ ([silindirik hacim elemanı](/matematik-tezgahi/koordinat-sistemleri/silindirik-hacim-elemani/)). Bu sistemlerde birim vektörler birbirine dik olduğu için determinant, ölçek çarpanlarının çarpımına eşit.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Jakobiyeni unutunca ne oluyor">
+
+Tezgâh küre örneğinde açılıyor: $r$ 0'dan 1'e, $\theta$ 0'dan $\pi$'ye, $\varphi$ 0'dan $2\pi$'ye. Jakobiyenle hacim $\frac43\pi \approx 4.18879$.
+
+Jakobiyeni unutunca her eleman $\Delta r\,\Delta\theta\,\Delta\varphi$ boyunda sayılıyor ve toplam $1\cdot\pi\cdot 2\pi = 2\pi^2 \approx 19.739$ çıkıyor. Bu sayı kürenin hacmi değil, $(r, \theta, \varphi)$ uzayındaki kutunun hacmi: koordinat uzayında bölge düz bir kutu, gerçek uzayda bir küre.
+
+Sahnedeki kırmızı küp, seçili elemanın bu varsayılan boyunu gerçek kamanın üstüne koyuyor; konumu kaydırıp elemanı gezdir. Bu kürede $r \le 1$ olduğu için $r^2\sin\theta \le 1$: küp hemen her yerde gerçek kamadan büyük, en çok merkezde ve kutuplarda; sadece dış yüzeyin ekvatorunda neredeyse eşit. Toplamın $\frac43\pi$ yerine $2\pi^2$ çıkması bundan. Jakobiyen her elemanın küpünü gerçek boyuna çeviren çarpan.
+
+Aynı şeyi kutupsalda görmek için örneklerden "Diskin eylemsizlik momenti"ni seç: halkanın dışındaki dilimler içtekilerden uzun, $r$ çarpanı bunu sayıyor. [Gauss integralinin](/integraller/gauss/) kutupsal hilesi de bu çarpana dayanıyor: $\int e^{-r^2}\,r\,dr$ alınabiliyor, $\int e^{-r^2}\,dr$ alınamıyor.
+
+</NedenBoyle>

@@ -46,6 +46,8 @@ export interface BolumAyar {
   menude?: boolean;
   /** Dersler bu sırayla listelenir. Boş bırakılabilir. */
   dersler?: DersAyar[];
+  /** Bölüm sayfasının başında kart olarak görünen, ders olmayan sayfalar (ör. araçlar, kütüphane). */
+  ekler?: { baslik: string; yol: string; aciklama?: string }[];
 }
 
 export const site = {
@@ -153,6 +155,11 @@ export const bolumler: BolumAyar[] = [
     kapi: true,
     dersler: [
       { id: 'koordinat-sistemleri', baslik: 'Koordinat Sistemleri', aciklama: 'Kartezyen, silindirik, küresel; birim vektörler, hacim elemanları, grad-div-curl' },
+      { id: 'integraller', baslik: 'İntegraller', aciklama: 'Çok katlı integral, integral sırası, koordinat değişimi ve Jakobiyen' },
+    ],
+    ekler: [
+      { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Alan tezgâhı, koordinat aracı, integral tezgâhı: tek başına ve tam ekran.' },
+      { baslik: 'İntegraller kütüphanesi', yol: 'integraller', aciklama: 'Fizikte sık çıkan integraller: formül, kontrol aracı, türetme.' },
     ],
   },
   {
@@ -168,5 +175,6 @@ export const bolumler: BolumAyar[] = [
 /** Bölüm olmayan tekil sayfalar (src/pages altındaki dosyalar). Menünün sonuna eklenir. */
 export const ekSayfalar = [
   { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.' },
+  { baslik: 'İntegraller', yol: 'integraller', aciklama: 'Sık kullanılan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır.' },
   { baslik: 'Hakkımda', yol: 'hakkimda', aciklama: 'Ben kimim, bu site ne.' },
 ];

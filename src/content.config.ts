@@ -2,6 +2,7 @@
 //   icerik        : src/content altındaki bütün .md / .mdx dosyaları (guncellemeler/ hariç)
 //   guncellemeler : src/content/guncellemeler/ altındaki sürüm kayıtları (her sürüm bir dosya)
 //   araclar       : src/content/araclar/ altındaki Matematik Tezgâhı araçları (her araç bir dosya)
+//   integraller   : src/content/integraller/ altındaki sık kullanılan integraller (her integral bir dosya)
 // Aşağıdaki şema, dosyaların başındaki bilgilerin (frontmatter) hangi alanları taşıyabileceğini söyler.
 // "optional" olanları yazmak zorunda değilsin.
 import { defineCollection } from 'astro:content';
@@ -11,7 +12,7 @@ import { z } from 'astro/zod';
 const birYaDaCok = z.union([z.string(), z.array(z.string())]).optional();
 
 const icerik = defineCollection({
-  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**'], base: './src/content' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**', '!integraller/**'], base: './src/content' }),
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
@@ -81,4 +82,55 @@ const araclar = defineCollection({
   }),
 });
 
-export const collections = { icerik, guncellemeler, araclar };
+/**
+ * Sık kullanılan integraller kütüphanesi. Yeni integral = bu klasöre yeni bir MDX dosyası.
+ * Dosya adı kaydın adresi: gauss.mdx → /integraller/gauss/. Sayfanın üstündeki kontrol aracı
+ * (parametreleri değiştir, formül ile sayısal integrali karşılaştır) bu alanlardan kurulur;
+ * dosyanın gövdesine "Neden böyle?" türetmesi ve "Fizikte nerede çıkar" yazılır.
+ * İfadeler matematik motorunun dilinde: exp(-a*x^2), sqrt(pi/a), inf = ∞.
+ */
+const parametre = z.object({
+  /** İfadelerdeki adı: a, n, k… */
+  ad: z.string(),
+  min: z.number(),
+  max: z.number(),
+  /** Kaydırıcının adımı; tam sayı parametrede 1. */
+  adim: z.number().optional(),
+  /** Başlangıç değeri. */
+  deger: z.number(),
+  /** Ekranda görünen LaTeX adı (yazılmazsa ad). */
+  tex: z.string().optional(),
+});
+const integraller = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/integraller' }),
+  schema: z.object({
+    baslik: z.string(),
+    /** Listede görünen bir cümle. */
+    ozet: z.string(),
+    /** Formülün LaTeX yazılışı (sayfanın üstünde büyük görünür). */
+    formul: z.string(),
+    /** "Nerede çıkar" etiketleri; listede aranabilir. */
+    nerede: z.array(z.string()).default([]),
+    /** Listedeki sıra. */
+    sira: z.number().default(999),
+    /** İntegrali alınan fonksiyon (değişken x, ve parametreler). */
+    integrand: z.string(),
+    alt: z.string(),
+    ust: z.string(),
+    /** Formülün verdiği değer; kontrol aracı bunu sayısal integralle karşılaştırır. */
+    kapali: z.string(),
+    parametreler: z.array(parametre).default([]),
+    /** Sınır sonsuzsa grafikte gösterilen x aralığı. */
+    cizim: z.tuple([z.number(), z.number()]).optional(),
+    /** Aynı kayıtta birden fazla integral (seçiciyle). */
+    varyantlar: z
+      .array(z.object({ ad: z.string(), integrand: z.string(), kapali: z.string(), formul: z.string().optional() }))
+      .optional(),
+    /** Sitedeki ilgili sayfalar, ör. fizik/klasik-mekanik/basit-sarkac */
+    baglantilar: birYaDaCok,
+    /** İntegral tezgâhında bu integrale bağlı hazır örnek (src/scripts/tezgah/integral.ts → IORNEKLER). */
+    tezgahOrnegi: z.string().optional(),
+  }),
+});
+
+export const collections = { icerik, guncellemeler, araclar, integraller };

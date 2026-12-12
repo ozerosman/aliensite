@@ -1,0 +1,64 @@
+---
+baslik: Çok katlı integral ve integral sırası
+ozet: Çift katlı integral, bölgeyi küçük elemanlara bölüp f çarpı alanı toplamak. Önce bir şerit boyunca, sonra şeritler boyunca topluyoruz; sırayı değiştirmek bölgeyi öbür yönden okumak demek.
+seviye: giris
+sira: 1
+etiketler: [integral, çift katlı integral, integral sırası, Riemann toplamı]
+---
+
+import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<IntegralTezgahi ornek="ceyrek-daire" sira baslik="Çok katlı integral ve sıra" />
+
+Bölgeyi küçük elemanlara böl, her elemanda $f$'nin değerini elemanın alanıyla çarp, hepsini topla: çift katlı integral bu toplamın elemanlar küçülürkenki limiti. Oynatıcı toplamayı iki adımda yapıyor: önce $x$ sabitken $y$ boyunca (iç integral, bir şeridin değeri), sonra şeritleri $x$ boyunca (dış integral).
+
+$$
+\iint_D f\,dA \;=\; \int_{a}^{b}\left(\int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\right)dx
+$$
+
+İçteki integralin sınırları dıştaki değişkene bağlı olabilir: şeridin nerede başlayıp bittiği $x$'e göre değişiyor. "Sırayı değiştir" bölümünde aynı bölgeyi $dx\,dy$ sırasıyla yaz. Bu sefer şeritler yatay; sınırları bölgeye öbür yönden bakarak bulman gerekiyor.
+
+<NedenBoyle baslik="Riemann toplamından iç içe integrale">
+
+Bölgeyi $n \times n$ elemana bölüyoruz. Eleman sayısı kaydırıcısı bu $n$. Her elemanın ortasında $f$'nin değerini alıp elemanın alanıyla çarpıyor ve topluyoruz:
+
+$$
+S_n = \sum_{i}\sum_{j} f(x_i, y_{ij})\,\Delta x\,\Delta y_i
+$$
+
+Burada önce $x$'i $n$ eşit parçaya bölüyoruz ($\Delta x$). Her parçanın ortasında $x_i$'de bölgenin alt ve üst sınırı $g_1(x_i)$ ve $g_2(x_i)$; o aralığı da $n$'e bölüyoruz ($\Delta y_i$, $x_i$'ye göre değişiyor). Sahnedeki kutuların merdiven gibi görünmesi bundan: her şeridin boyu kendi ortasındaki sınırlardan.
+
+Toplamı iki adımda yazmak iç içe integrali hazır veriyor. Önce $j$ üzerinden (sabit $x_i$'de $y$ boyunca) toplamak, $n$ büyüdükçe $\int_{g_1}^{g_2} f\,dy$'ye gidiyor: şeridin değeri. Sonra şeritleri $i$ üzerinden toplamak $\int_a^b (\ldots)\,dx$'e gidiyor. Panelin altındaki grafik $S_n$'nin $n$ büyüdükçe kesin değere yaklaştığını gösteriyor; orta nokta kuralında hata yaklaşık $1/n^2$ ile küçülüyor.
+
+Şeritler grafiği de aynı fikri gösteriyor: yatay eksen $x$, dikey eksen o $x$'teki şeridin değeri $A(x) = \int_{g_1(x)}^{g_2(x)} f\,dy$. İntegral bu eğrinin altındaki alan, yani tek katlı bir integral. Çift katlı integral, iç integrali yapıp tek katlıya indirmekten ibaret.
+
+Hangi sırayla topladığımızın önemli olmadığını söyleyen teoremin adı Fubini teoremi. $f$ bölgede sınırlı ve süreklisi olduğu sürece iki sıra aynı sonucu verir; sadece sınırlar farklı yazılır.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Sırayı değiştirince integral kolaylaşabilir">
+
+<Turetme baslik="Sırayı değiştirmek" id="sira">
+  <Adim baslik="Bu sırada alınamıyor" denklem="I = \int_0^1\!\!\int_x^1 e^{y^2}\,dy\,dx">
+    İçteki integral $e^{y^2}$'nin $y$'ye göre integrali. Bunun ilkeli temel fonksiyonlarla yazılamıyor ([Gauss integralindeki](/integraller/gauss/) $e^{-x^2}$ ile aynı dert). Bu sırayla elle ilerleyemiyoruz.
+  </Adim>
+  <Adim baslik="Bölgeyi çiz" denklem="D = \{\,0 \le x \le 1,\;\; x \le y \le 1\,\}">
+    Sınırlar bir bölge tarif ediyor: $x$ 0'dan 1'e, her $x$'te $y$ köşegenden ($y = x$) yukarı, 1'e kadar. Bu, köşeleri $(0,0)$, $(0,1)$, $(1,1)$ olan üçgen. Tezgâha yazıp bakabilirsin: $x$: 0 → 1, $y$: x → 1.
+  </Adim>
+  <Adim baslik="Öbür yönden oku" denklem="D = \{\,0 \le y \le 1,\;\; 0 \le x \le y\,\}">
+    Şimdi önce $y$'yi sabitliyoruz: $y$ 0'dan 1'e. Sabit bir $y$'de yatay şerit sol kenardan ($x = 0$) köşegene ($x = y$) uzanıyor. Aynı üçgen, bu sefer yatay şeritlerle. Tezgâhta "Sırayı değiştir"e bunu yazınca kırmızı ve mor kayboluyor.
+  </Adim>
+  <Adim baslik="İç integral artık kolay" denklem="I = \int_0^1\!\!\int_0^y e^{y^2}\,dx\,dy = \int_0^1 y\,e^{y^2}\,dy">
+    İçte $x$ üzerinden integral alıyoruz; $e^{y^2}$ $x$'e bağlı değil, sabit gibi dışarı çıkıyor ve şeridin boyu $y$ ile çarpılıyor.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="\int_0^1 y\,e^{y^2}\,dy = \Big[\tfrac12 e^{y^2}\Big]_0^1 = \frac{e - 1}{2}">
+    Gelen $y$ çarpanı $e^{y^2}$'nin türevinin parçası ($\frac{d}{dy}e^{y^2} = 2y\,e^{y^2}$), ilkel hazır. Sırayı değiştirmek, alınamayan integrali alınabilir yaptı. Sonuç $\approx 0.859141$; tezgâhta iki sıra da bunu veriyor.
+  </Adim>
+</Turetme>
+
+Üç katlı integralde aynı fikir bir kat daha: en içte bir çizgi boyunca, ortada çizgileri bir dilim boyunca, dışta dilimleri bölge boyunca topluyoruz. Üç değişkenin $3! = 6$ sırası var; tezgâhtaki sıra seçicisi hepsini veriyor.
+
+</NedenBoyle>

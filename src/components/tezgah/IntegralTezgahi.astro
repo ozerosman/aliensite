@@ -1,0 +1,442 @@
+---
+// İNTEGRAL TEZGÂHI. Tek, çift ya da üç katlı integrali kendin yazıp elemanlarına ayırarak görmek için.
+//
+//   import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
+//   <IntegralTezgahi />
+//   <IntegralTezgahi ornek="ceyrek-daire" sira />
+//   <IntegralTezgahi ornek="kure" jakobiyen />
+//
+// ornek: başlangıç integrali (src/scripts/tezgah/integral.ts → IORNEKLER'deki id)
+// sira: true ise "Sırayı değiştir" bölümü açık başlar
+// jakobiyen: true ise "Jakobiyeni unut" bölümü göze çarpar halde (düğme panelde hep var)
+// adim: süpürme oynatıcısının başlangıç adımı (0 = eleman)
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/integral/; orada yazdığın integral adrese yazılır.
+// 3B kısım ekrana yaklaşınca yüklenir.
+import Arac from './Arac.astro';
+import { IORNEKLER } from '../../scripts/tezgah/integral';
+
+interface Props {
+  ornek?: string;
+  sira?: boolean;
+  jakobiyen?: boolean;
+  adim?: number;
+  baslik?: string;
+}
+const { ornek = 'ceyrek-daire', sira = false, jakobiyen = false, adim = 0, baslik } = Astro.props;
+if (!IORNEKLER.some((o) => o.id === ornek))
+  throw new Error(`IntegralTezgahi: "${ornek}" adında hazır örnek yok. Olanlar: ${IORNEKLER.map((o) => o.id).join(', ')}`);
+const ayar = JSON.stringify({ ornek, sira, jakobiyen, adim });
+const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
+---
+
+<Arac id="integral" baslik={baslik}>
+  <label slot="ornek" class="it-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek integral">
+      <optgroup label="Tek katlı">{grup(1).map((o) => <option value={o.id} selected={o.id === ornek}>{o.ad}</option>)}</optgroup>
+      <optgroup label="Çift katlı">{grup(2).map((o) => <option value={o.id} selected={o.id === ornek}>{o.ad}</option>)}</optgroup>
+      <optgroup label="Üç katlı">{grup(3).map((o) => <option value={o.id} selected={o.id === ornek}>{o.ad}</option>)}</optgroup>
+      <option value="">Kendi integralim</option>
+    </select>
+  </label>
+
+  <div class="it" data-integral-tezgahi data-ayar={ayar} data-katlilik="2">
+    <div class="it-govde">
+      <div class="it-sol">
+        <div class="it-sahne" data-sahne>
+          <p class="it-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
+        </div>
+        <div class="it-kontrol">
+          <div class="it-oynatici">
+            <div class="it-adimlar" role="group" aria-label="Süpürme adımı" data-adimlar></div>
+            <button class="dugme" type="button" data-is="oynat" aria-pressed="false">Oynat</button>
+          </div>
+          <label class="it-kaydirici">
+            <span>Konum</span>
+            <input type="range" data-girdi="konum" min="0" max="1" step="0.001" value="0.5" aria-label="Süpürme konumu" />
+            <output data-cikti="konum"></output>
+          </label>
+          <p class="it-anlatim" data-anlatim aria-live="polite"></p>
+          <label class="it-kaydirici">
+            <span>Eleman sayısı</span>
+            <input type="range" data-girdi="n" min="1" max="60" step="1" value="12" aria-label="Her değişkende eleman sayısı" />
+            <output data-cikti="n"></output>
+          </label>
+          <div class="it-katmanlar" role="group" aria-label="Katmanlar">
+            <button class="dugme" type="button" data-katman="bolge" aria-pressed="true">Bölge</button>
+            <button class="dugme yalniz-2" type="button" data-katman="yuzey" aria-pressed="true">Yüzey f</button>
+            <button class="dugme yalniz-3" type="button" data-katman="yogunluk" aria-pressed="true">f renkleri</button>
+            <button class="dugme" type="button" data-katman="eleman" aria-pressed="true">Elemanlar</button>
+            <button class="dugme" type="button" data-katman="karsilastir" aria-pressed="false" hidden>Karşılaştırma</button>
+            <button class="dugme" type="button" data-is="bastan">Baştan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="it-panel">
+        <section class="it-kutu">
+          <div class="it-satir">
+            <div class="it-secici" role="group" aria-label="Katlılık">
+              <button class="dugme" type="button" data-katlilik-sec="1" aria-pressed="false">Tek</button>
+              <button class="dugme" type="button" data-katlilik-sec="2" aria-pressed="false">Çift</button>
+              <button class="dugme" type="button" data-katlilik-sec="3" aria-pressed="false">Üç katlı</button>
+            </div>
+            <div class="it-secici" role="group" aria-label="Koordinat sistemi" data-sistemler></div>
+          </div>
+          <label class="it-ifade">
+            <span class="it-ad">f =</span>
+            <input type="text" data-f spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="İntegrali alınan fonksiyon f" placeholder="1" />
+            <pre class="it-hata" data-hata="f" hidden></pre>
+          </label>
+          <label class="it-sira yalniz-cok">
+            <span class="etiket soluk">SIRA</span>
+            <select data-sira="A" aria-label="İntegral sırası"></select>
+          </label>
+          <div class="it-sinirlar" data-sinirlar="A"></div>
+          <p class="it-onizleme" data-onizleme aria-live="polite"></p>
+          <p class="it-yardim soluk">
+            Boş f = 1: alan ya da hacim. Dıştaki değişkenin sınırları sayı, içtekilerin sınırları dıştakilere bağlı olabilir (<code>sqrt(1 - x^2)</code>). Adlar: <code>x y z s r θ φ</code> (<code>theta</code>, <code>phi</code> da olur); f'de kartezyen adlar her sistemde kullanılabilir. Fonksiyonlar: <code>sin cos exp ln sqrt abs</code>…
+          </p>
+        </section>
+
+        <section class="it-kutu">
+          <header class="it-baslik"><span class="etiket">SONUÇ</span><small class="soluk" data-sure></small></header>
+          <div class="it-sonuc" data-sonuc aria-live="polite"></div>
+          <div class="it-jakobiyen yalniz-egri" data-jakobiyen-kutu>
+            <div class="it-sonuc" data-jakobiyen></div>
+            <button class="dugme" type="button" data-is="unut" aria-pressed="false">Jakobiyeni unut</button>
+          </div>
+          <canvas class="it-grafik" data-grafik="riemann" aria-label="Eleman sayısı arttıkça Riemann toplamı ve kesin değer"></canvas>
+        </section>
+
+        <section class="it-kutu">
+          <header class="it-baslik"><span class="etiket">ŞERİTLER</span><small class="soluk" data-serit-not></small></header>
+          <canvas class="it-grafik buyuk" data-grafik="serit" aria-label="Dış değişkene göre şeritlerin değeri; altındaki alan integral"></canvas>
+        </section>
+
+        <details class="it-kutu it-sira-kutu yalniz-cok" data-sira-kutu>
+          <summary><span class="etiket">SIRAYI DEĞİŞTİR</span> <small class="soluk">aynı bölgeyi öbür yönden oku</small></summary>
+          <div class="it-sira-ic">
+            <label class="it-sira">
+              <span class="etiket soluk">YENİ SIRA</span>
+              <select data-sira="B" aria-label="Yeni integral sırası"></select>
+            </label>
+            <div class="it-sinirlar" data-sinirlar="B"></div>
+            <div class="it-sonuc" data-karsilastirma aria-live="polite"></div>
+            <div class="it-secici" role="group" aria-label="Şeritler hangi sırayla">
+              <span class="etiket soluk">DİLİMLE</span>
+              <button class="dugme" type="button" data-gorunum="A" aria-pressed="true">Asıl sıra</button>
+              <button class="dugme" type="button" data-gorunum="B" aria-pressed="false">Yeni sıra</button>
+            </div>
+            <p class="it-yardim soluk">
+              Yeni sıranın sınırlarını sen yaz. Sahnede iki bölge üst üste: ortak kısım nötr, sadece asıl bölgede olan <b class="kirmizi">kırmızı</b>, sadece yeni bölgede olan <b class="mor">mor</b>. Sınırlar doğruysa kırmızı ve mor kaybolur, iki değer eşitlenir.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <p class="it-ipucu soluk">
+      Boş yeri sürükleyince sahne döner, tekerlek yakınlaştırır. Kesin değer iç içe uyarlamalı Gauss–Kronrod ile, Riemann toplamı her değişkende eşit parçaların orta noktasıyla. Hepsi sayısal; sonuçlar kesin değerden 8.–9. basamakta ayrılabilir.
+    </p>
+    <noscript><p class="soluk">İntegral tezgâhı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .it-ornek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .it-ornek select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  select,
+  .it input[type='text'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.3rem 0.45rem;
+    min-width: 0;
+  }
+  select {
+    max-width: 16rem;
+  }
+  .it input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--vurgu);
+  }
+  .it[data-katlilik='1'] .yalniz-cok,
+  .it:not([data-katlilik='2']) .yalniz-2,
+  .it:not([data-katlilik='3']) .yalniz-3,
+  .it[data-sistem='kartezyen'] .yalniz-egri {
+    display: none !important;
+  }
+  .it-govde {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.7rem;
+  }
+  .it-govde > * {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .it-govde {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .it-sahne {
+    position: relative;
+    height: var(--sahne-yukseklik, clamp(320px, 60vh, 560px));
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .it-yukleniyor {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+  }
+  .it-kontrol {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+  }
+  .it-oynatici,
+  .it-adimlar,
+  .it-katmanlar,
+  .it-secici {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .it-oynatici {
+    justify-content: space-between;
+  }
+  .it-kaydirici {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+  }
+  output {
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+    color: var(--soluk);
+    text-align: right;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .it-anlatim {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    min-height: 3em;
+    overflow-x: auto;
+  }
+  .it-panel {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .it-kutu {
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem 0.7rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .it-satir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+  }
+  .it-ifade {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  .it-ifade input {
+    width: 100%;
+  }
+  .it-ad {
+    color: var(--vurgu);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .it-sira {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .it-sinirlar {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .it-sinirlar :global(.it-sinir) {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.4rem;
+  }
+  .it-sinirlar :global(.it-sinir input) {
+    width: 100%;
+  }
+  .it-sinirlar :global(.it-ok) {
+    color: var(--soluk);
+    font-size: 0.85rem;
+  }
+  .it-sinirlar :global(.it-not) {
+    grid-column: 2 / -1;
+    font-size: 0.72rem;
+    color: var(--soluk);
+    margin-top: -0.15rem;
+  }
+  .it :global(input.hatali) {
+    border-color: var(--sicak);
+  }
+  .it :global(.it-hata) {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 6px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .it :global(.it-hata[hidden]) {
+    display: none;
+  }
+  .it-onizleme {
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-height: 2.6em;
+    font-size: 0.95rem;
+  }
+  .it-yardim {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  .it-yardim code {
+    font-size: 0.72rem;
+  }
+  .it-baslik {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .it-sonuc {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+  }
+  .it-sonuc :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .it-sonuc :global(small) {
+    color: var(--soluk);
+  }
+  .it-sonuc :global(.uyari) {
+    color: var(--sicak);
+    font-size: 0.82rem;
+  }
+  .it-jakobiyen {
+    display: grid;
+    gap: 0.45rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--cizgi);
+  }
+  .it-jakobiyen.vurgulu {
+    border-top-color: var(--vurgu-2);
+  }
+  .it-jakobiyen .dugme {
+    justify-self: start;
+  }
+  .it-grafik {
+    width: 100%;
+    height: 120px;
+    display: block;
+  }
+  .it-grafik.buyuk {
+    height: 150px;
+  }
+  .it-sira-kutu summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .it-sira-kutu summary::-webkit-details-marker {
+    display: none;
+  }
+  .it-sira-kutu summary::before {
+    content: '▸ ';
+    color: var(--vurgu-2);
+  }
+  .it-sira-kutu[open] summary::before {
+    content: '▾ ';
+  }
+  .it-sira-ic {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.55rem;
+  }
+  .kirmizi {
+    color: #ff6b6b;
+  }
+  .mor {
+    color: var(--vurgu-2);
+  }
+  .it-ipucu {
+    font-size: 0.8rem;
+    margin: 0.7rem 0 0;
+  }
+  .it:not(.hazir) .it-kontrol,
+  .it:not(.hazir) .it-ipucu {
+    display: none;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+  document.querySelectorAll<HTMLElement>('[data-integral-tezgahi]').forEach((kok) => {
+    const ayar = JSON.parse(kok.dataset.ayar!);
+    yakindaCalistir(kok, async () => {
+      try {
+        const { kur } = await import('../../scripts/tezgah/integralTezgahi');
+        await kur(kok, ayar);
+      } catch (e) {
+        console.error(e);
+        const y = kok.querySelector('.it-yukleniyor');
+        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+      }
+    });
+  });
+</script>

@@ -87,13 +87,13 @@ Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak
 - Sürüklenebilir P noktasında grad, div, curl ve Laplasyen değerleri, seçilen sistemin bileşenleriyle.
 - Diverjans kutusu P'ye taşınır: kutunun yüzlerinden çıkan akı canlı hesaplanır, kutu küçüldükçe akı/hacim div'e yaklaşır.
 - Hazır örnekler: nokta yük, düz tel, dönen alan, sabit alan, konum vektörü ve birkaç skaler alan.
-- İleride: çizgi ve yüzey integrali, Stokes ve diverjans teoremi görsel olarak (integral modu ile ortak).
+- v0.7'de: çizgi ve yüzey integrali, Stokes ve diverjans teoremi görsel olarak, alan tezgâhının üstüne kurulu (12 Aralık 2026, v0.6 planının 1. onay noktası).
 
 **3) İntegral modu (v0.6).** İntegralin nasıl alındığını 3B gösteren mod: bölgenin küçük elemanlara bölünmesi, iç integralin bir doğru/şerit boyunca toplanması, dış integralin bu şeritleri süpürmesi; integral sırası değişince bölgenin nasıl farklı dilimlendiği; koordinat değişiminde elemanın şeklinin değişmesi (Jakobiyen). İntegrali alınan fonksiyonu ve sınırları kendin yazarsın.
 
 **4) Sık kullanılan integraller kütüphanesi (v0.6).** Her kayıt: formül, adım adım türetme ("Neden böyle?" içinde), fizikte nerede çıktığı (bağlantılı) ve kendi parametrelerinle sayısal kontrol. Örnekler: Gauss integralleri ve momentleri, ∫ xⁿ e^(−ax) dx ve Gama fonksiyonu, ∫ dx/(x²+a²)^(3/2) (yük dağılımları), ∫ sinⁿ, cosⁿ, ortogonallik integralleri (Fourier), Planck integrali ∫ x³/(eˣ−1) dx, eliptik integraller (büyük açılı sarkaç). Yeni integral = yeni MDX dosyası.
 
-**5) Fonksiyon çizici (v0.7).** İfade yazılır (`sin(x)/x`, `x^2*exp(-x)`), grafik çizilir. Limit: x bir noktaya ya da sonsuza giderken değerlerin akışı, epsilon–delta kaydırıcısı. Türev: teğet doğrusu ve türev grafiği yan yana. Taylor serisi terim terim. Riemann toplamları. Birden fazla fonksiyonu üst üste koyup ilişkisini görme (f, f', ∫f, f∘g).
+**5) Fonksiyon çizici (v0.8).** İfade yazılır (`sin(x)/x`, `x^2*exp(-x)`), grafik çizilir. Limit: x bir noktaya ya da sonsuza giderken değerlerin akışı, epsilon–delta kaydırıcısı. Türev: teğet doğrusu ve türev grafiği yan yana. Taylor serisi terim terim. Riemann toplamları. Birden fazla fonksiyonu üst üste koyup ilişkisini görme (f, f', ∫f, f∘g).
 
 **6) Ek araçlar.**
 - **Karmaşık düzlem:** sayılar ok olarak, çarpma = döndürme + ölçekleme, e^(iθ), bir fonksiyonun düzlemi nasıl büktüğü (ızgara dönüşümü).
@@ -234,10 +234,11 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.3 · Matematik Tezgâhı I – Koordinat sistemleri** — tamamlandı.
 - **v0.4 · Matematik Tezgâhı II – Alan tezgâhı:** skaler ve vektör alanı yazma (kartezyen/silindirik/küresel değişkenlerle), eş-değer yüzeyler ve kontur, gradyan okları, 3B ok ızgarası, akan parçacıklar (div), dönen çarklar (curl), sürüklenebilir P'de grad/div/curl değerleri, diverjans kutusunu P'ye taşıma, hazır örnekler. Aynı aşamada araç kabuğu ve "Neden böyle?" bileşeni; v0.3 sayfaları temel ilkeye göre düzenlenir, grad-div-curl sayfası alan tezgâhını gömer.
 - **v0.5 · Kara delik:** ana sayfadaki kara deliğin yenilenmesi. Kara delik koyu zeminde, özellikle halesiyle iyi durmuyor (Claude söyledi, Osman onayladı). Haleyi yapay parlatan terim kalkar, halka sadece ışın izlemeden gelir; disk lifli, yörünge yönünde uzamış dokuyla ve kara cisim renkleriyle yenilenir (bölüm 5'teki ilhamlar); kara delik fareyle döndürülür. Ana sayfanın ilk görünen şeyi olduğu için Katman 2'den öne alındı (12 Aralık 2026). Plan: `docs/planlar/v0.5-kara-delik.md`.
-- **v0.6 · Matematik Tezgâhı III – İntegraller:** 3B integral modu + sık kullanılan integraller kütüphanesi (ilk parti).
-- **v0.7 · Matematik Tezgâhı IV – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
-- **v0.8 · Matematik Tezgâhı V – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
-- **v0.9 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v0.6 · Matematik Tezgâhı III – İntegraller:** integral tezgâhı (`/tezgah/integral`) + sık kullanılan integraller kütüphanesi (ilk parti, 8 kayıt) + iki ders sayfası. Plan: `docs/planlar/v0.6-integraller.md`.
+- **v0.7 · Matematik Tezgâhı IV – Alan integralleri:** çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali; alan tezgâhının üstüne kurulur. v0.6 planında ayrı aşama olarak önerildi, Osman onayladı (12 Aralık 2026).
+- **v0.8 · Matematik Tezgâhı V – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
+- **v0.9 · Matematik Tezgâhı VI – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
+- **v0.10 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
 - **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları (EMT, alan tezgâhının motorunu kullanır). Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)

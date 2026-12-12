@@ -1,0 +1,45 @@
+---
+baslik: "Planck integrali"
+ozet: "Kara cismin bütün frekanslarda yaydığı enerji. Kesri geometrik seriye açınca Gama integrallerinin toplamı oluyor: π⁴/15."
+formul: '\int_0^{\infty} \frac{x^3}{e^{x}-1}\,dx = \frac{\pi^4}{15}'
+nerede: [kara cisim ışıması, Stefan–Boltzmann yasası, foton gazı, kara delik diski]
+sira: 7
+integrand: x^3/(exp(a*x) - 1)
+alt: '0'
+ust: inf
+kapali: pi^4/(15*a^4)
+parametreler:
+  - { ad: a, min: 0.5, max: 3, adim: 0.05, deger: 1 }
+cizim: [0, 16]
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+Kontrol aracında integrand $\frac{x^3}{e^{ax}-1}$: $a$, sıcaklığın tersi gibi davranıyor ($a = h/kT$ alınınca $x$ frekans oluyor). Sonuç $\frac{\pi^4}{15a^4}$, yani toplam enerji $T^4$ ile büyüyor. Eğrinin tepesi $x \approx 2.82/a$'da: sıcaklık arttıkça sağa kayıyor (Wien yasası).
+
+<NedenBoyle baslik="Geometrik seri ve ζ(4)">
+
+<Turetme baslik="Planck integrali" id="planck">
+  <Adim baslik="Kesri seriye aç" denklem="\frac{1}{e^x - 1} = \frac{e^{-x}}{1 - e^{-x}} = \sum_{k=1}^{\infty} e^{-kx} \qquad (x > 0)">
+    Pay ve paydayı $e^{-x}$ ile çarpınca $\frac{q}{1-q}$ biçimi çıkıyor, $q = e^{-x} < 1$. Bu geometrik seri: $q + q^2 + q^3 + \dots$
+  </Adim>
+  <Adim baslik="Terim terim integral" denklem="\int_0^\infty \frac{x^3}{e^x-1}\,dx = \sum_{k=1}^{\infty}\int_0^\infty x^3 e^{-kx}\,dx = \sum_{k=1}^\infty \frac{3!}{k^4}">
+    Her terim [Gama kaydındaki](/integraller/gama/) integral: $n = 3$, $a = k$, sonuç $\frac{3!}{k^4}$. Bütün terimler pozitif olduğu için toplamla integralin yerini değiştirebiliyoruz.
+  </Adim>
+  <Adim baslik="ζ(4)" denklem="\sum_{k=1}^\infty \frac{1}{k^4} = \zeta(4) = \frac{\pi^4}{90}">
+    Bu toplam Riemann zeta fonksiyonunun 4'teki değeri. $\pi^4/90$ olduğu, $x^2$'nin $[-\pi, \pi]$'deki Fourier serisinden (Parseval eşitliğiyle) çıkıyor; orada [ortogonallik](/integraller/ortogonallik/) kullanılıyor.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="6\cdot\frac{\pi^4}{90} = \frac{\pi^4}{15}">
+    $a$'lı halde $x \to ax$ değişimi bir $a^{-4}$ çıkarıyor: $\frac{\pi^4}{15a^4}$.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Stefan–Boltzmann yasası:** kara cismin birim yüzeyden yaydığı güç $\sigma T^4$; $T^4$ ve $\sigma$'daki $\pi^4/15$ bu integralden.
+- **Foton gazı:** kutudaki ışımanın enerji yoğunluğu $\frac{8\pi^5 k^4}{15 h^3 c^3}T^4$.
+- **Kara delik diski:** [ana sayfadaki](/) kara deliğin disk renkleri her yarıçapta Planck dağılımından hesaplanıyor (v0.5).

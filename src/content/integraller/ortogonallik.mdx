@@ -1,0 +1,59 @@
+---
+baslik: "Sinüs ve kosinüs ortogonalliği"
+ozet: "Farklı frekanslı sinüslerin çarpımının bir periyottaki integrali sıfır. Fourier serisinin bütün katsayıları bundan çıkıyor."
+formul: '\int_0^{2\pi}\sin(mx)\sin(nx)\,dx = \pi\,\delta_{mn}'
+nerede: [Fourier serisi, titreşen tel, kuantum mekaniği, sinyal işleme]
+sira: 6
+integrand: sin(m*x)*sin(n*x)
+alt: '0'
+ust: 2*pi
+kapali: pi*(1 - sign(abs(m - n)))*sign(m)
+parametreler:
+  - { ad: m, min: 0, max: 8, adim: 1, deger: 2 }
+  - { ad: n, min: 0, max: 8, adim: 1, deger: 3 }
+varyantlar:
+  - ad: sin · sin
+    integrand: sin(m*x)*sin(n*x)
+    kapali: pi*(1 - sign(abs(m - n)))*sign(m)
+    formul: '\int_0^{2\pi}\sin(mx)\sin(nx)\,dx = \pi\,\delta_{mn}'
+  - ad: cos · cos
+    integrand: cos(m*x)*cos(n*x)
+    kapali: pi*(1 - sign(abs(m - n)))*(2 - sign(m))
+    formul: '\int_0^{2\pi}\cos(mx)\cos(nx)\,dx = \pi\,\delta_{mn} \quad (m = n = 0\text{ ise } 2\pi)'
+  - ad: sin · cos
+    integrand: sin(m*x)*cos(n*x)
+    kapali: '0'
+    formul: '\int_0^{2\pi}\sin(mx)\cos(nx)\,dx = 0'
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+$m, n$ pozitif tam sayılar; $\delta_{mn}$, $m = n$ ise 1, değilse 0 (Kronecker deltası). $m \ne n$ iken grafikte pozitif ve negatif alanlar birbirini tam götürüyor.
+
+<NedenBoyle baslik="Çarpımı toplama çevirmek">
+
+<Turetme baslik="Ortogonallik" id="ortogonallik">
+  <Adim baslik="Çarpımdan toplama" denklem="\sin(mx)\sin(nx) = \tfrac12\big[\cos((m-n)x) - \cos((m+n)x)\big]">
+    İki kosinüs toplama formülünü ($\cos(a\mp b) = \cos a\cos b \pm \sin a\sin b$) birbirinden çıkarınca geliyor. İki sinüsün çarpımı yerine iki kosinüsün farkı: tek tek integrali kolay.
+  </Adim>
+  <Adim baslik="Tam periyotta kosinüs" denklem="\int_0^{2\pi}\cos(kx)\,dx = \begin{cases} 2\pi & k = 0 \\ 0 & k \ne 0 \text{ tam sayı}\end{cases}">
+    $k$ sıfırdan farklı bir tam sayıysa $\cos(kx)$, $[0, 2\pi]$'de tam $|k|$ periyot atıyor; her periyotta pozitif ve negatif yarılar eşit. $k = 0$'da $\cos 0 = 1$ ve integral aralığın boyu.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="m \ne n:\ \tfrac12(0 - 0) = 0, \qquad m = n \ge 1:\ \tfrac12(2\pi - 0) = \pi">
+    $m \ne n$ ise iki kosinüsün de frekansı sıfır değil. $m = n$ ise ilki $\cos 0 = 1$ oluyor. Kosinüs çiftinde aynı yol $\tfrac12[\cos((m-n)x) + \cos((m+n)x)]$ ile; $m = n = 0$'da iki terim de 1 olduğu için $2\pi$. $\sin\cdot\cos$'ta çarpım sinüslerin toplamına dönüyor ve her zaman 0.
+  </Adim>
+  <Adim baslik="Neden 'ortogonal'" denklem="\langle f, g\rangle = \int_0^{2\pi} f(x)\,g(x)\,dx, \qquad a_n = \frac{1}{\pi}\int_0^{2\pi} f(x)\cos(nx)\,dx">
+    Fonksiyonları vektör, bu integrali iç çarpım gibi düşün: $\sin(mx)$ ve $\sin(nx)$ "dik", tıpkı $\hat x$ ile $\hat y$ gibi. Bir vektörün $\hat x$ bileşenini $\hat x$ ile iç çarpımla buluyoruz; bir fonksiyonun $\cos(nx)$ bileşenini (Fourier katsayısı) da onunla çarpıp integral alarak buluyoruz. Öbür bütün terimler ortogonallik yüzünden sıfırlanıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Fourier serisi:** periyodik bir sinyali sinüs ve kosinüslere ayırırken her katsayı tek bir integralle bulunuyor.
+- **Titreşen tel:** iki ucu bağlı telin modları $\sin(n\pi x/L)$; bir başlangıç şeklinin hangi modlardan oluştuğu bu integralle.
+- **Kuantum mekaniği:** kutudaki parçacığın enerji durumları ortogonal; farklı iki durumun örtüşmesi sıfır.
+- **Planck integrali:** $\sum 1/k^4 = \pi^4/90$, $x^2$'nin Fourier serisinden çıkıyor ([Planck integrali](/integraller/planck/)).

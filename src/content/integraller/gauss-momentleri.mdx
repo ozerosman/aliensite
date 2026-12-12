@@ -1,0 +1,46 @@
+---
+baslik: "Gauss momentleri"
+ozet: "x²ⁿ ile çarpılmış Gauss. Her türevde bir x² iniyor; a'ya göre türev alarak Gauss integralinden çıkıyor."
+formul: '\int_{-\infty}^{\infty} x^{2n} e^{-a x^2}\,dx = \frac{(2n-1)!!}{(2a)^n}\sqrt{\frac{\pi}{a}}'
+nerede: [istatistik mekanik, ortalama ve varyans, kuantum mekaniği, harmonik osilatör]
+sira: 2
+integrand: x^(2*n)*exp(-a*x^2)
+alt: -inf
+ust: inf
+kapali: gamma(n + 0.5)/a^(n + 0.5)
+parametreler:
+  - { ad: a, min: 0.2, max: 4, adim: 0.05, deger: 1 }
+  - { ad: n, min: 0, max: 6, adim: 1, deger: 1 }
+cizim: [-6, 6]
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+$(2n-1)!! = 1\cdot 3\cdot 5\cdots(2n-1)$, çift faktöriyel; $n = 0$'da 1 sayılıyor ve formül Gauss integralinin kendisine dönüyor. Tek kuvvetler ($x^{2n+1}$) sıfır: integrand tek fonksiyon, sol yarı sağ yarıyı götürüyor.
+
+<NedenBoyle baslik="a'ya göre türev almak">
+
+<Turetme baslik="Gauss momentleri" id="gauss-moment">
+  <Adim baslik="Başlangıç: Gauss integrali" denklem="I(a) = \int_{-\infty}^{\infty} e^{-a x^2}\,dx = \sqrt{\pi}\,a^{-1/2}">
+    Elimizde $a$'nın fonksiyonu olarak bir integral var. Fikir: $x$ üzerinden integrali almak yerine $a$'yı değiştirince integralin nasıl değiştiğine bakmak.
+  </Adim>
+  <Adim baslik="Türevi integralin içine sok" denklem="-\frac{dI}{da} = \int_{-\infty}^{\infty} x^2 e^{-a x^2}\,dx = \sqrt{\pi}\cdot\tfrac{1}{2}\,a^{-3/2}">
+    $\frac{\partial}{\partial a}e^{-ax^2} = -x^2 e^{-ax^2}$: $a$'ya göre her türev bir $-x^2$ indiriyor. Türevi integralin içine sokabiliyoruz (Leibniz kuralı), çünkü integrand pürüzsüz ve uçlarda hızla sönüyor. Sol tarafta $x^2$'li integral, sağ tarafta $\sqrt\pi\,a^{-1/2}$'nin türevi.
+  </Adim>
+  <Adim baslik="n kez tekrarla" denklem="\int_{-\infty}^{\infty} x^{2n} e^{-a x^2}\,dx = \left(-\frac{d}{da}\right)^{n}\sqrt{\pi}\,a^{-1/2} = \sqrt{\pi}\;\frac{1}{2}\cdot\frac{3}{2}\cdots\frac{2n-1}{2}\;a^{-n-1/2}">
+    Her türevde $a$'nın üssü $\tfrac12$ azalıyor ve önüne eski üssün mutlak değeri geliyor: $\tfrac12$, sonra $\tfrac32$, sonra $\tfrac52$… $n$ türevden sonra çarpanlar $\frac{1\cdot 3\cdots(2n-1)}{2^n} = \frac{(2n-1)!!}{2^n}$.
+  </Adim>
+  <Adim baslik="Düzenle" denklem="= \frac{(2n-1)!!}{(2a)^n}\sqrt{\frac{\pi}{a}} = \frac{\Gamma(n+\frac12)}{a^{n+1/2}}">
+    $a^{-n-1/2} = a^{-n}\cdot a^{-1/2}$; $2^n$ ile $a^n$ birleşip $(2a)^n$ oluyor. Aynı sonuç Gama fonksiyonuyla da yazılıyor: $\Gamma(n + \tfrac12) = \frac{(2n-1)!!}{2^n}\sqrt\pi$. Kontrol aracı bu ikinci biçimi kullanıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Varyans:** normal dağılımda $\langle x^2\rangle = \sigma^2$; $n = 1$ momentinin normalizasyona bölümü.
+- **Gazın enerjisi:** $\langle \tfrac12 m v_x^2\rangle = \tfrac12 kT$ (eşbölüşüm) bu integralden; üç bileşenle $\tfrac32 kT$.
+- **Harmonik osilatör:** taban durumda $\langle x^2\rangle$ ve $\langle x^4\rangle$, pertürbasyon hesaplarında sık geçiyor.

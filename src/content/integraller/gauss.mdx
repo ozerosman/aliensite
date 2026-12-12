@@ -1,0 +1,51 @@
+---
+baslik: "Gauss integrali"
+ozet: "Çan eğrisinin altındaki alan. İlkeli temel fonksiyonlarla yazılamıyor; karesini alıp kutupsala geçince tek satırda çıkıyor."
+formul: '\int_{-\infty}^{\infty} e^{-a x^2}\,dx = \sqrt{\frac{\pi}{a}}'
+nerede: [olasılık, normal dağılım, istatistik mekanik, kuantum mekaniği, ısı iletimi]
+sira: 1
+integrand: exp(-a*x^2)
+alt: -inf
+ust: inf
+kapali: sqrt(pi/a)
+parametreler:
+  - { ad: a, min: 0.1, max: 5, adim: 0.05, deger: 1 }
+cizim: [-4, 4]
+tezgahOrnegi: gauss-kare
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+$a$ büyüdükçe çan daralıyor ve alan $1/\sqrt a$ gibi küçülüyor. $a = 1$'de alan $\sqrt\pi \approx 1.7725$.
+
+<NedenBoyle baslik="Karesini alıp kutupsala geçmek">
+
+<Turetme baslik="Gauss integrali" id="gauss">
+  <Adim baslik="İntegrali iki kez yaz" denklem="I^2 = \int_{-\infty}^{\infty} e^{-a x^2}\,dx \int_{-\infty}^{\infty} e^{-a y^2}\,dy = \iint_{\mathbb{R}^2} e^{-a(x^2+y^2)}\,dx\,dy">
+    $e^{-a x^2}$'nin ilkeli (antiderivative) sin, üs, logaritma gibi temel fonksiyonlarla yazılamıyor; tek değişkenle doğrudan almanın yolu yok. Hile şu: aynı integrali bir kez $x$, bir kez $y$ harfiyle yazıp çarpıyoruz. İki ayrı integralin çarpımı, düzlemin tamamında tek bir çift katlı integral oluyor, çünkü $e^{-ax^2}e^{-ay^2} = e^{-a(x^2+y^2)}$.
+
+    Kazancımız üsteki $x^2 + y^2$: bu, orijine uzaklığın karesi. Kutupsal koordinatlarda tek harf.
+  </Adim>
+  <Adim baslik="Kutupsala geç" denklem="dx\,dy = r\,dr\,d\theta, \qquad I^2 = \int_0^{2\pi}\!\!\int_0^{\infty} e^{-a r^2}\,r\,dr\,d\theta">
+    $x^2 + y^2 = r^2$. Bütün düzlem kutupsalda $r$ 0'dan $\infty$'a, $\theta$ 0'dan $2\pi$'ye. Alan elemanı $dx\,dy$ değil $r\,dr\,d\theta$: halka diliminin bir kenarı $dr$, öbür kenarı yay, $r\,d\theta$. Bu $r$ Jakobiyen.
+  </Adim>
+  <Adim baslik="Jakobiyen işi çözüyor" denklem="\int_0^{\infty} e^{-a r^2}\,r\,dr = \Big[-\tfrac{1}{2a}e^{-a r^2}\Big]_0^{\infty} = \frac{1}{2a}">
+    Tek değişkende takıldığımız yer ilkeldi. Şimdi integrandın içinde fazladan bir $r$ var ve o, $e^{-ar^2}$'nin türevinin parçası: $\frac{d}{dr}e^{-ar^2} = -2ar\,e^{-ar^2}$. Bu yüzden ilkel hazır: $-\frac{1}{2a}e^{-ar^2}$. Sonsuzda 0, sıfırda $-\frac{1}{2a}$; fark $\frac{1}{2a}$.
+  </Adim>
+  <Adim baslik="Açı ve sonuç" denklem="I^2 = 2\pi\cdot\frac{1}{2a} = \frac{\pi}{a}, \qquad I = \sqrt{\frac{\pi}{a}}">
+    İç integral $\theta$'ya bağlı değil, dış integral sadece $2\pi$ ile çarpıyor. $I^2 = \pi/a$. İntegrand her yerde pozitif olduğu için $I$ de pozitif; karekökün artı olanı.
+  </Adim>
+</Turetme>
+
+Tezgâhta "Gauss integralinin karesi" örneği bu hesabı kutupsalda yapıyor: $r$'yi 4'te kesiyor (sonsuz çizilemiyor), kesilen kısım $\pi e^{-16}$ kadar.
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Normal dağılım:** $\frac{1}{\sqrt{2\pi}\,\sigma}e^{-x^2/2\sigma^2}$'nin toplam olasılığının 1 olması bu integralle ($a = 1/2\sigma^2$).
+- **Maxwell–Boltzmann:** gazdaki moleküllerin hız bileşeni $e^{-mv_x^2/2kT}$ ile dağılıyor; normalizasyon sabiti bu integral.
+- **Kuantum mekaniği:** harmonik osilatörün taban durumu ve Gauss dalga paketi $e^{-ax^2}$ biçiminde; normalize etmek için gerekiyor.
+- **Isı iletimi:** noktadan yayılan ısı zamanla genişleyen bir Gauss; toplam ısının korunduğunu bu integral gösteriyor.

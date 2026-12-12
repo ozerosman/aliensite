@@ -1,0 +1,126 @@
+---
+// İNTEGRALLER KÜTÜPHANESİ: /integraller/. src/content/integraller/ altındaki dosyalardan üretilir.
+// Arama kutusu adına, formülüne ve "nerede çıkar" etiketlerine göre süzer (tarayıcıda, sunucusuz).
+import { getCollection } from 'astro:content';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import { yol } from '../../lib/icerik';
+
+const kayitlar = (await getCollection('integraller')).sort((a, b) => a.data.sira - b.data.sira || a.data.baslik.localeCompare(b.data.baslik, 'tr'));
+const k = (s: string) => katex.renderToString(s, { throwOnError: false });
+// Arama metni: ad, özet, etiketler ve formüldeki okunur kelimeler (LaTeX komutları ayıklanmış)
+const arama = (d: (typeof kayitlar)[number]['data']) =>
+  [d.baslik, d.ozet, ...d.nerede, d.formul.replace(/\\[a-zA-Z]+/g, ' '), d.integrand]
+    .join(' ')
+    .toLocaleLowerCase('tr');
+---
+
+<Base baslik="İntegraller kütüphanesi" aciklama="Fizikte sık çıkan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır, türetmesine bak." konum="TEZGÂH · İNTEGRALLER" sakin>
+  <div class="sarici">
+    <header class="sayfa-bas">
+      <nav class="iz">
+        <a href={yol('matematik-tezgahi')}>Matematik Tezgâhı</a> /
+      </nav>
+      <h1>İntegraller kütüphanesi</h1>
+      <p>Her kayıt kendi kontrol aracıyla açılıyor: parametreleri değiştirip formülün verdiği değeri sayısal integralle karşılaştırabilirsin. Türetmeler "Neden böyle?" bölümünde.</p>
+    </header>
+    <label class="ara">
+      <span class="etiket soluk">ARA</span>
+      <input type="search" data-ara placeholder="ad, formül ya da nerede çıktığı: gauss, sarkaç, kara cisim…" aria-label="İntegrallerde ara" />
+    </label>
+    <p class="soluk bos" data-bos hidden>Bu aramayla eşleşen integral yok.</p>
+    <div class="izgara" data-liste>
+      {
+        kayitlar.map((x) => (
+          <a class="panel kayit" href={yol(`integraller/${x.id}`)} data-arama={arama(x.data)}>
+            <h3>{x.data.baslik}</h3>
+            <div class="formul" set:html={k(x.data.formul)} />
+            <p>{x.data.ozet}</p>
+            {x.data.nerede.length > 0 && (
+              <p class="etiketler">
+                {x.data.nerede.map((n) => (
+                  <span class="rozet">{n}</span>
+                ))}
+              </p>
+            )}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .ara {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.4rem;
+  }
+  .ara input {
+    flex: 1;
+    max-width: 34rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+  }
+  .ara input:focus {
+    outline: none;
+    border-color: var(--vurgu);
+  }
+  .kayit .formul {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.3rem 0 0.5rem;
+    font-size: 0.92rem;
+    color: var(--metin);
+  }
+  .etiketler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.5rem 0 0;
+  }
+  .kayit[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const kutu = document.querySelector<HTMLInputElement>('[data-ara]')!;
+  const kayitlar = [...document.querySelectorAll<HTMLElement>('[data-liste] [data-arama]')];
+  const bos = document.querySelector<HTMLElement>('[data-bos]')!;
+  // Türkçe harfleri sadeleştir: "sarkac" da "sarkaç"ı bulsun
+  const sade = (s: string) =>
+    s
+      .toLocaleLowerCase('tr')
+      .replace(/[çc]/g, 'c')
+      .replace(/[ğg]/g, 'g')
+      .replace(/[ıi̇i]/g, 'i')
+      .replace(/[öo]/g, 'o')
+      .replace(/[şs]/g, 's')
+      .replace(/[üu]/g, 'u');
+  const metinler = kayitlar.map((k) => sade(k.dataset.arama!));
+  const suz = () => {
+    const kelimeler = sade(kutu.value).split(/\s+/).filter(Boolean);
+    let gorunen = 0;
+    kayitlar.forEach((k, i) => {
+      const ok = kelimeler.every((w) => metinler[i].includes(w));
+      k.hidden = !ok;
+      if (ok) gorunen++;
+    });
+    bos.hidden = gorunen > 0;
+    const u = new URL(location.href);
+    if (kutu.value) u.searchParams.set('ara', kutu.value);
+    else u.searchParams.delete('ara');
+    history.replaceState(history.state, '', u);
+  };
+  kutu.value = new URLSearchParams(location.search).get('ara') ?? '';
+  kutu.addEventListener('input', suz);
+  suz();
+</script>
