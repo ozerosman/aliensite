@@ -1,0 +1,135 @@
+---
+// YALNIZ YERELDE GÖRÜNEN DENEME SAYFALARI (npm run dev). Yayında hiç üretilmez:
+// getStaticPaths yayın derlemesinde boş liste döndürüyor.
+//
+// /deneme/kara-delik: kara delik motorunun bütün parametreleri kaydırıcılarla. Geliştirirken,
+// seçenekleri karşılaştırırken kullanılıyor. Başlangıç değerleri adresten de verilebilir:
+//   /deneme/kara-delik?doku=bant&sicaklik=4500&salinim=0
+import Base from '../../layouts/Base.astro';
+import KaraDelik from '../../components/KaraDelik.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { sayfa: 'kara-delik' } }] : [];
+}
+---
+
+<Base baslik="Deneme · Kara delik" konum="DENEME · KARA DELİK">
+  <div class="kd-sahne" slot="sahne" id="kd-sahne">
+    <KaraDelik surukleAlani="#kd-alan" />
+  </div>
+
+  <div class="kd-alan" id="kd-alan">
+    <form class="kd-panel" id="kd-panel" data-surukleme-yok>
+      <strong>Kara delik · deneme</strong>
+      <label>Eğim <output></output><input type="range" name="egim" min="3" max="177" step="1" /></label>
+      <label>Azimut <output></output><input type="range" name="azimut" min="-180" max="180" step="1" /></label>
+      <label>Kütle <output></output><input type="range" name="kutle" min="0.5" max="2.5" step="0.05" /></label>
+      <label>Uzaklık <output></output><input type="range" name="uzaklik" min="8" max="40" step="0.5" /></label>
+      <label>Disk dış yarıçapı <output></output><input type="range" name="diskDis" min="4" max="20" step="0.5" /></label>
+      <label>Dönme a (ISCO) <output></output><input type="range" name="donme" min="0" max="0.998" step="0.01" /></label>
+      <label>Sıcaklık (K) <output></output><input type="range" name="sicaklik" min="2500" max="20000" step="100" /></label>
+      <label>Pozlama <output></output><input type="range" name="pozlama" min="0.3" max="4" step="0.05" /></label>
+      <label>Disk hızı <output></output><input type="range" name="diskHiz" min="-2" max="2" step="0.05" /></label>
+      <label>Salınım <output></output><input type="range" name="salinim" min="0" max="1" step="0.05" /></label>
+      <label>Doku
+        <select name="doku"><option value="lif">lif</option><option value="bant">bant</option><option value="karma">karma</option></select>
+      </label>
+      <label>Renk
+        <select name="renk"><option value="fiziksel">fiziksel (kara cisim)</option><option value="mavi">mavi (sinematik)</option></select>
+      </label>
+      <label class="kutu"><input type="checkbox" name="sinematik" /> Sinematik mod (Doppler ve kütleçekimsel kayma kapalı)</label>
+      <button type="button" id="kd-sifirla">Varsayılana dön</button>
+    </form>
+  </div>
+</Base>
+
+<style>
+  .kd-sahne {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .kd-alan {
+    position: relative;
+    z-index: 2;
+    min-height: calc(100svh - 120px);
+  }
+  .kd-panel {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: min(300px, calc(100vw - 2rem));
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem;
+    font: 0.78rem var(--yazi-hud);
+    background: rgba(8, 12, 24, 0.82);
+    border: 1px solid rgba(140, 180, 255, 0.25);
+    border-radius: 10px;
+    backdrop-filter: blur(6px);
+  }
+  .kd-panel label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.5rem;
+  }
+  .kd-panel input[type='range'],
+  .kd-panel select {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .kd-panel .kutu {
+    display: flex;
+    gap: 0.4rem;
+    align-items: start;
+  }
+  .kd-panel output {
+    opacity: 0.8;
+  }
+</style>
+
+<script>
+  import { VARSAYILAN } from '../../scripts/kara-delik.js';
+
+  const kdEl = document.querySelector<HTMLElement>('#kd-sahne [data-kara-delik]')!;
+  const form = document.getElementById('kd-panel') as HTMLFormElement;
+
+  function kur() {
+    const kd = (kdEl as any).karaDelik;
+    if (!kd) return;
+    // Adresteki değerler başlangıç değeri olur.
+    const adres = new URLSearchParams(location.search);
+    const bas: Record<string, unknown> = {};
+    for (const [ad, deger] of adres) {
+      const varsayilan = (VARSAYILAN as Record<string, unknown>)[ad];
+      if (typeof varsayilan === 'number') bas[ad] = Number(deger);
+      else if (typeof varsayilan === 'boolean') bas[ad] = deger === '1' || deger === 'true';
+      else bas[ad] = deger;
+    }
+    kd.ayarla(bas);
+
+    const yaz = () => {
+      for (const girdi of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) {
+        const v = kd.parametreler[girdi.name];
+        if (girdi instanceof HTMLInputElement && girdi.type === 'checkbox') girdi.checked = !!v;
+        else girdi.value = String(v ?? '');
+        const cikti = girdi.closest('label')?.querySelector('output');
+        if (cikti) cikti.textContent = String(v ?? '');
+      }
+    };
+    form.addEventListener('input', (e) => {
+      const girdi = e.target as HTMLInputElement;
+      const deger = girdi.type === 'checkbox' ? girdi.checked : girdi.type === 'range' ? Number(girdi.value) : girdi.value;
+      kd.ayarla({ [girdi.name]: deger });
+      yaz();
+    });
+    document.getElementById('kd-sifirla')!.addEventListener('click', () => {
+      kd.ayarla({ ...VARSAYILAN });
+      yaz();
+    });
+    yaz();
+  }
+  if ((kdEl as any).karaDelik) kur();
+  else kdEl.addEventListener('karadelik:hazir', kur, { once: true });
+</script>

@@ -4,6 +4,7 @@
 // Kullanım (herhangi bir .astro ya da .mdx sayfasında):
 //   <KaraDelik />                                         varsayılan ayarlarla
 //   <KaraDelik parametreler={{ egim: 60, donme: 0.9 }} />  özel ayarlarla
+//   <KaraDelik surukleAlani="#giris" />                   o alanda sürükleyince kamera döner
 //
 // Dışarıdan kontrol (ör. kaydırıcılarla): bileşenin dış <div>'i hazır olunca `karadelik:hazir`
 // olayını yayar ve motoru `el.karaDelik` üzerine koyar:
@@ -14,13 +15,18 @@ interface Props {
   parametreler?: Record<string, unknown>;
   /** WebGL yoksa gösterilecek durağan görüntü (public klasöründen). */
   yedek?: string;
+  /**
+   * Sürüklemeyi dinleyecek alanın CSS seçicisi. Verilmezse bileşenin kendisi.
+   * (Ana sayfada sahne içeriğin arkasında durduğu için alan, içeriğin bulunduğu #giris.)
+   */
+  surukleAlani?: string;
 }
-const { parametreler = {}, yedek = 'kara-delik.webp' } = Astro.props;
+const { parametreler = {}, yedek = 'kara-delik.webp', surukleAlani } = Astro.props;
 ---
 
-<div class="kara-delik" data-kara-delik data-parametreler={JSON.stringify(parametreler)}>
+<div class="kara-delik" data-kara-delik data-parametreler={JSON.stringify(parametreler)} data-surukle-alani={surukleAlani}>
   <img class="kd-yedek" src={dosya(yedek)} alt="" decoding="async" />
-  <canvas aria-label="Gerçek zamanlı kara delik simülasyonu" role="img"></canvas>
+  <canvas aria-label="Gerçek zamanlı kara delik simülasyonu; sürükleyerek çevresinde dönebilirsin" role="img"></canvas>
 </div>
 
 <style>
@@ -51,11 +57,29 @@ const { parametreler = {}, yedek = 'kara-delik.webp' } = Astro.props;
   .kara-delik:global(.hazir) .kd-yedek {
     display: none;
   }
+  /* Sürükleme alanı: boş yerlerde el imleci; telefonda dikey kaydırma tarayıcıda kalır. */
+  :global(.kd-surukle) {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  :global(.kd-surukle.kd-tutuldu) {
+    cursor: grabbing;
+    user-select: none;
+  }
+  :global(.kd-surukle :is(a, button, input, select, textarea, label, p)) {
+    cursor: auto;
+  }
+  :global(.kd-surukle :is(a, button, label)) {
+    cursor: pointer;
+  }
 </style>
 
 <script>
   import { karaDelikOlustur } from '../scripts/kara-delik.js';
   import { animAcik, ayarDegisince } from '../scripts/ayarlar.js';
+
+  // Bunların üstünde basınca sürükleme başlamaz (tıklama, yazı seçme, form).
+  const DOKUNMA = 'a, button, input, select, textarea, label, p, [data-surukleme-yok]';
 
   document.querySelectorAll<HTMLElement>('[data-kara-delik]').forEach((el) => {
     const canvas = el.querySelector('canvas')!;
@@ -78,6 +102,38 @@ const { parametreler = {}, yedek = 'kara-delik.webp' } = Astro.props;
     document.addEventListener('visibilitychange', guncelle);
     ayarDegisince(guncelle);
     el.addEventListener('karadelik:guncelle', guncelle);
+
+    // ---------- Sürükleyerek kamerayı döndürme ----------
+    const alan = (el.dataset.surukleAlani && document.querySelector<HTMLElement>(el.dataset.surukleAlani)) || el;
+    alan.classList.add('kd-surukle');
+    let tutan: number | null = null;
+    let sonX = 0;
+    let sonY = 0;
+    alan.addEventListener('pointerdown', (e) => {
+      if (tutan !== null || e.button !== 0) return;
+      if ((e.target as Element).closest(DOKUNMA)) return;
+      tutan = e.pointerId;
+      sonX = e.clientX;
+      sonY = e.clientY;
+      if (e.pointerType === 'mouse') e.preventDefault(); // yazı seçimi başlamasın
+      alan.setPointerCapture?.(e.pointerId);
+      alan.classList.add('kd-tutuldu');
+    });
+    alan.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== tutan) return;
+      kd.surukle(e.clientX - sonX, e.clientY - sonY, e.pointerType === 'touch');
+      sonX = e.clientX;
+      sonY = e.clientY;
+    });
+    const birak = (e: PointerEvent) => {
+      if (e.pointerId !== tutan) return;
+      tutan = null;
+      alan.classList.remove('kd-tutuldu');
+      kd.birak();
+    };
+    alan.addEventListener('pointerup', birak);
+    // Telefonda parmak dikey kayınca tarayıcı sayfayı kaydırır ve sürüklemeyi iptal eder.
+    alan.addEventListener('pointercancel', birak);
 
     (el as any).karaDelik = kd;
     kd.tekKare();

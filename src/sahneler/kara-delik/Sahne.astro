@@ -1,7 +1,8 @@
 ---
 // UZAY DÜNYASININ SAHNESİ (sahne: 'kara-delik').
 // Her Uzay sayfasında: bulutsu + canlı yıldız alanı. Ana sayfada (kahraman) bunların önüne
-// ekrana sabitlenmiş kara delik gelir. Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+// ekrana sabitlenmiş kara delik gelir. Ana sayfanın giriş bölümünde (#giris) boş bir yeri
+// sürükleyince kamera deliğin çevresinde döner, bırakınca varsayılan açıya geri gelir. Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
 import KaraDelik from '../../components/KaraDelik.astro';
 
 interface Props {
@@ -20,7 +21,7 @@ const { kahraman = false } = Astro.props;
 {
   kahraman && (
     <div class="sahne" id="sahne">
-      <KaraDelik />
+      <KaraDelik surukleAlani="#giris" />
     </div>
   )
 }
@@ -63,12 +64,14 @@ body[data-sakin] .uzay {
 :root[data-anim='kapali'] .bulutsu {
   animation: none;
 }
-/* Ana sayfadaki kara delik: ekrana sabit, içerik önünden kayar. */
+/* Ana sayfadaki kara delik: ekrana sabit, içerik önünden kayar. Arkasında hafif bir violet
+   ışıma var; motorun çizdiği merceklenmiş bulutsu da aynı tonda, ikisi birbirine karışıyor. */
 .sahne {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  background: radial-gradient(38% 34% at 50% 50%, rgba(125, 80, 235, 0.13), rgba(90, 50, 190, 0.05) 55%, transparent 75%);
 }
 </style>
 
