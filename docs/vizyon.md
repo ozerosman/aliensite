@@ -1,6 +1,6 @@
 # Uzaylı · Site vizyonu
 
-Son güncelleme: 12 Aralık 2026 (Merkez sohbetinin kararları işlendi). Bu dosya sitenin büyük resmidir: hangi bölümler var, her birinde ne olacak, hangi sırayla yapılacak.
+Son güncelleme: 12 Aralık 2026 (Merkez sohbeti: v0.3 sonrası kararlar — kullanışlı site ilkesi, alan tezgâhı öne alındı). Bu dosya sitenin büyük resmidir: hangi bölümler var, her birinde ne olacak, hangi sırayla yapılacak.
 
 Konum: v0.2 aşamasında bu dosya ve `durum.md` deponun `docs/` klasörüne taşındı. Asıl kopya artık `docs/vizyon.md`.
 
@@ -8,7 +8,18 @@ Site birkaç yılda büyüyecek; bölümler eklenecek, bazıları silinecek. Bu 
 
 ---
 
-## 0. Temel ilkeler
+## Temel ilke: okunan değil, kullanışlı bir site
+
+- **Her sayfa bir araçla açılır.** Sayfanın en üstünde oynatılabilen araç durur; metin onun altında ve kısa olur.
+- **Uzun açıklama katlanır.** Türetmeler ve uzun açıklamalar katlanabilir bir **"Neden böyle?"** bölümünde durur; isteyen açar, istemeyen aracı kullanmaya devam eder.
+- **Girdi benim.** Her araçta kendi girdimi (fonksiyon, alan, değer) yazabilirim. Hazır örnekler sadece başlangıç noktasıdır, aracın sınırı değil.
+- **Araçlar sayfadan bağımsız.** Matematik Tezgâhı'ndaki her aracın kendi adresi vardır ve tam ekran açılabilir. Ders sayfaları aynı aracı gömer; araç sayfaya bağlı yaşamaz.
+
+Bu ilke yeni yazılan her sayfa için geçerlidir; eski sayfalar sırası gelince bu kalıba getirilir.
+
+---
+
+## 0. Diğer ilkeler
 
 - **Site koyu.** Global açık mod yok; tema seçici kaldırılır. Aydınlık olan tek yer Kadim Dünya'dır ve bu bir tema değil, o dünyanın kendi atmosferidir.
 - **Öncelik masaüstü.** Araçlar ve sahneler masaüstü için tasarlanır. Telefonda çalışması yeter: tek sütun, dokunmatik sürükleme, okunur yazı. Telefon için ayrı tasarım yapılmaz.
@@ -65,22 +76,24 @@ Yeni dünya eklemek = bir satır + bir sahne dosyası. Bir sahne henüz yoksa o 
 ## 3. Bölümler
 
 ### Matematik Tezgâhı (en öncelikli)
-Amaç: fizik için gereken matematiği görerek, temelden kurmak. Konu listesi sabit değil; araçlar ortak, sayfalar araçları gömer. Her araçta "bu nerede çıkar" bağlantısı vardır.
+Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak ve sayfadan bağımsız (kendi adresleri, tam ekran); ders sayfaları araçları gömer. Her araçta kendi girdini yazarsın, hazır örnekler başlangıçtır. Her araçta "bu nerede çıkar" bağlantısı vardır.
 
-**1) Koordinat sistemleri aracı (ilk araç).** Kartezyen, silindirik ve küresel koordinatlar tek 3B sahnede:
-- Bir nokta üç sistemde aynı anda gösterilir; noktayı sürükleyince üç sistemin koordinatları birlikte değişir.
-- Her sistemin birim vektörleri noktanın üzerinde çizilir; kartezyende sabit, silindirik ve küreselde noktayla birlikte dönen vektörler olduğu açıkça görünür.
-- Açıların nereden ölçüldüğü: φ'nin x ekseninden xy düzleminde, θ'nın z ekseninden aşağı doğru ölçüldüğü yay ve etiketle gösterilir (fizik geleneği; matematik geleneğindeki harf değişimi notla belirtilir).
-- Hacim ve yüzey elemanlarının 3B adım adım kurulumu: dr, r dθ, r sinθ dφ kenarlarının tek tek büyütülüp küçük kutunun oluşması, dV = r² sinθ dr dθ dφ ve dA = r² sinθ dθ dφ'nin nereden geldiği. Silindirikte dV = s ds dφ dz. Türetme oynatıcısıyla.
-- grad, div, curl ve Laplasyen her sistemde: formül, ölçek çarpanlarından (h₁, h₂, h₃) nasıl çıktığı, aynı alanın üç sistemde yazılışı.
+**1) Koordinat sistemleri aracı (v0.3'te yayında).** Kartezyen, silindirik ve küresel koordinatlar tek 3B sahnede; sürüklenen P, üç panel birlikte değişir; birim vektörler, açıların nereden ölçüldüğü, sabit koordinat yüzeyleri, z = 0'a kilitleyince kutupsal. Ders: üç sistem, birim vektörler ve ölçek çarpanları, silindirik ve küresel hacim/yüzey elemanları, grad-div-curl. v0.4'te bu ders sayfaları temel ilkeye göre yeniden düzenlenir (araç üstte, metin kısa, türetmeler "Neden böyle?" içinde) ve grad-div-curl sayfası alan tezgâhını gömer.
 
-**2) İntegral modu.** İntegralin nasıl alındığını 3B gösteren mod: bölgenin küçük elemanlara bölünmesi, iç integralin bir doğru/şerit boyunca toplanması, dış integralin bu şeritleri süpürmesi; integral sırası değişince bölgenin nasıl farklı dilimlendiği; koordinat değişiminde elemanın şeklinin değişmesi (Jakobiyen). Çizgi ve yüzey integralleri de bu modda.
+**2) Alan tezgâhı (v0.4).** Skaler ve vektör alanlarını oynatarak anlamak:
+- Alanı kendin yazarsın: skaler alan f ya da vektör alanı F; değişkenler kartezyen (x, y, z), silindirik (s, φ, z) ya da küresel (r, θ, φ) seçilebilir; vektör alanı o sistemin birim vektörleri cinsinden yazılır.
+- Skaler alanda eş-değer yüzeyler (3B) ve kontur çizgileri (bir kesit düzleminde), gradyan okları (konturlara dik).
+- Vektör alanında 3B ok ızgarası, akan parçacıklar (diverjans: kaynakta doğup kuyuda kaybolurlar), alanın içine bırakılan dönen çarklar (rotasyonel).
+- Sürüklenebilir P noktasında grad, div, curl ve Laplasyen değerleri, seçilen sistemin bileşenleriyle.
+- Diverjans kutusu P'ye taşınır: kutunun yüzlerinden çıkan akı canlı hesaplanır, kutu küçüldükçe akı/hacim div'e yaklaşır.
+- Hazır örnekler: nokta yük, düz tel, dönen alan, sabit alan, konum vektörü ve birkaç skaler alan.
+- İleride: çizgi ve yüzey integrali, Stokes ve diverjans teoremi görsel olarak (integral modu ile ortak).
 
-**3) Sık kullanılan integraller kütüphanesi.** Her kayıt: formül, adım adım türetme, fizikte nerede çıktığı (bağlantılı). Örnekler: Gauss integralleri ve momentleri, ∫ xⁿ e^(−ax) dx ve Gama fonksiyonu, ∫ dx/(x²+a²)^(3/2) (yük dağılımları), ∫ sinⁿ, cosⁿ, ortogonallik integralleri (Fourier), Planck integrali ∫ x³/(eˣ−1) dx, eliptik integraller (büyük açılı sarkaç). Kayıtlar frontmatter'dan üretilir, yeni integral = yeni MDX dosyası.
+**3) İntegral modu (v0.5).** İntegralin nasıl alındığını 3B gösteren mod: bölgenin küçük elemanlara bölünmesi, iç integralin bir doğru/şerit boyunca toplanması, dış integralin bu şeritleri süpürmesi; integral sırası değişince bölgenin nasıl farklı dilimlendiği; koordinat değişiminde elemanın şeklinin değişmesi (Jakobiyen). İntegrali alınan fonksiyonu ve sınırları kendin yazarsın.
 
-**4) Fonksiyon çizici.** İfade yazılır (`sin(x)/x`, `x^2*exp(-x)`), grafik çizilir. Limit: x bir noktaya ya da sonsuza giderken değerlerin akışı, epsilon–delta kaydırıcısı. Türev: teğet doğrusu ve türev grafiği yan yana. İntegral: Riemann toplamları, dikdörtgen sayısı kaydırıcısı. Birden fazla fonksiyonu üst üste koyup ilişkisini görme (f, f', ∫f, f∘g).
+**4) Sık kullanılan integraller kütüphanesi (v0.5).** Her kayıt: formül, adım adım türetme ("Neden böyle?" içinde), fizikte nerede çıktığı (bağlantılı) ve kendi parametrelerinle sayısal kontrol. Örnekler: Gauss integralleri ve momentleri, ∫ xⁿ e^(−ax) dx ve Gama fonksiyonu, ∫ dx/(x²+a²)^(3/2) (yük dağılımları), ∫ sinⁿ, cosⁿ, ortogonallik integralleri (Fourier), Planck integrali ∫ x³/(eˣ−1) dx, eliptik integraller (büyük açılı sarkaç). Yeni integral = yeni MDX dosyası.
 
-**5) Vektör alanı tezgâhı.** 2B/3B alan yazılır; gradyan (konturlara dik oklar), diverjans (kaynak/kuyu, akan parçacıklar), rotasyonel (alanın içine bırakılan küçük çarklar dönüyor). Stokes ve diverjans teoremi görsel olarak. Koordinat aracındaki grad-div-curl ile ortak motor.
+**5) Fonksiyon çizici (v0.6).** İfade yazılır (`sin(x)/x`, `x^2*exp(-x)`), grafik çizilir. Limit: x bir noktaya ya da sonsuza giderken değerlerin akışı, epsilon–delta kaydırıcısı. Türev: teğet doğrusu ve türev grafiği yan yana. Taylor serisi terim terim. Riemann toplamları. Birden fazla fonksiyonu üst üste koyup ilişkisini görme (f, f', ∫f, f∘g).
 
 **6) Ek araçlar.**
 - **Karmaşık düzlem:** sayılar ok olarak, çarpma = döndürme + ölçekleme, e^(iθ), bir fonksiyonun düzlemi nasıl büktüğü (ızgara dönüşümü).
@@ -89,9 +102,9 @@ Amaç: fizik için gereken matematiği görerek, temelden kurmak. Konu listesi s
 - **Lagrange çarpanları:** kısıt eğrisi ve seviye eğrileri, gradyanların paralel olduğu nokta.
 - **Matris hesap makinesi:** çarpım, determinant, ters, özdeğer ve özvektör; her sonucun yanında matrisin uzayı nasıl dönüştürdüğü (ızgara bükülür, determinant = alan/hacim değişimi).
 
-**İleride:** 3B yüzey çizici (z = f(x,y), parametrik yüzeyler, kontur), diferansiyel denklemler (eğim alanı, faz portreleri), kısmi diferansiyel denklemler, tensörler (indis gösterimi, metrik tensörün yüzey üzerinde görselleştirilmesi; GG'ye köprü).
+**İleride:** 3B yüzey çizici (z = f(x,y), parametrik yüzeyler), diferansiyel denklemler (eğim alanı, faz portreleri), kısmi diferansiyel denklemler, tensörler (indis gösterimi, metrik tensörün yüzey üzerinde görselleştirilmesi; GG'ye köprü).
 
-Önerilen öğrenme sırası: koordinat sistemleri → integraller → fonksiyonlar, limit, türev → vektör kalkülüs → seriler ve karmaşık sayılar → lineer cebir → Fourier → ODE ve PDE → tensörler.
+Önerilen öğrenme sırası: koordinat sistemleri → alanlar ve vektör kalkülüs → integraller → fonksiyonlar, limit, türev → seriler ve karmaşık sayılar → lineer cebir → Fourier → ODE ve PDE → tensörler.
 
 ### Fizik
 - **Klasik mekanik:** basit ve büyük açılı sarkaç, faz uzayı, çift sarkaç (kaos), Kepler. Kepler türetmesi türetme oynatıcısının örneklerinden biri (bkz. bölüm 4): 3B yörünge → açısal momentum vektörü sabit olduğu için hareket bir düzlemde → kutupsal koordinatlar, φ seçimi → dA = ½ r² dφ, taranan alan canlı boyanır → dA/dt = L/2m, eşit zamanda eşit alan. Etkin potansiyel grafiği yörüngeyle eş zamanlı.
@@ -164,6 +177,8 @@ Mevcut haliyle devam.
 
 - **Simülasyon kütüphanesi** (`src/scripts/sim/`): döngü ve görünürlük yönetimi, ODE çözücüler, grafik, birim biçimleyici, sürükleme, ses.
 - **Türetme oynatıcısı** (`<Turetme>`): genel bir bileşen; her türetmede kullanılır. Bir türetmenin her adımı = denklem (KaTeX) + açıklama + görselin o adımdaki hali. İleri/geri ile adım adım; görsel adımla birlikte değişir. Görsel 2B ya da **3B** olabilir (3B sahne motoruyla; kamera adımlar arasında yumuşak geçer, nesneler belirir ya da kaybolur). Kepler bunun örneklerinden sadece biri; koordinat sistemlerindeki hacim elemanı, integral kütüphanesindeki türetmeler, EMT ve GG türetmeleri aynı bileşeni kullanır.
+- **"Neden böyle?" bölümü:** türetmeleri ve uzun açıklamaları saklayan katlanabilir bölüm; sayfa açılınca kapalı gelir, türetme oynatıcısı içine konabilir.
+- **Araç kabuğu:** Matematik Tezgâhı araçlarını sayfadan bağımsız kılan çerçeve: her aracın kendi adresi, tam ekran düğmesi, kendi girdisini yazma kutusu ve hazır örnek seçicisi. Ders sayfası aracı ayarlarıyla gömer.
 - **Etiketli görsel** (`<Etiketli>`): 3B sahnede bir noktaya bağlı çizgiyle denklem ya da açıklama etiketi (ilham görsellerindeki gibi: ISCO çizgisi, sıcaklık profili).
 - **Kod ve görüntü yan yana:** bir shader ya da simülasyonun kodunu görüntüsüyle birlikte gösteren bileşen; kodda bir satıra gelince görüntüde etkisi vurgulanır.
 - **3B sahne motoru:** WebGL sahneler (kara delik, aurora, tapınak, Matematik Tezgâhı araçları, türetme oynatıcısı) için ortak motor; Three.js sadece gereken sayfada yüklenir.
@@ -215,13 +230,14 @@ Ortak çizgi: siyah zemin, ışığın kendisi parlak, sade tipografi, denklemle
 ## 8. Yol haritası
 
 Katman 1 · Temel (v0.2 → v1.0.0)
-- **v0.2 · Altyapı:** `docs/` taşıma, Pages iş akışının silinmesi, `site` adresinin düzeltilmesi, gündüz temasının kaldırılması, sürüm sistemi (Güncellemeler sayfası, köşe etiketi, git etiketleri), dünyalar sistemi, simülasyon kütüphanesi, matematik motoru, 3B sahne motoru temeli, türetme oynatıcısı (genel, 3B destekli).
-- **v0.3 · Matematik Tezgâhı I – Koordinat sistemleri:** üç sistem, birim vektörler, açılar, hacim ve yüzey elemanlarının 3B kurulumu, grad-div-curl her sistemde.
-- **v0.4 · Matematik Tezgâhı II – İntegraller:** 3B integral modu + sık kullanılan integraller kütüphanesi (ilk parti).
-- **v0.5 · Matematik Tezgâhı III – Fonksiyon çizici ve vektör alanı tezgâhı.**
-- **v0.6 · Matematik Tezgâhı IV – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
-- **v0.7 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
-- **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları. Bu aşama bitince Katman 1 tamam.
+- **v0.2 · Altyapı** — tamamlandı.
+- **v0.3 · Matematik Tezgâhı I – Koordinat sistemleri** — tamamlandı.
+- **v0.4 · Matematik Tezgâhı II – Alan tezgâhı:** skaler ve vektör alanı yazma (kartezyen/silindirik/küresel değişkenlerle), eş-değer yüzeyler ve kontur, gradyan okları, 3B ok ızgarası, akan parçacıklar (div), dönen çarklar (curl), sürüklenebilir P'de grad/div/curl değerleri, diverjans kutusunu P'ye taşıma, hazır örnekler. Aynı aşamada araç kabuğu ve "Neden böyle?" bileşeni; v0.3 sayfaları temel ilkeye göre düzenlenir, grad-div-curl sayfası alan tezgâhını gömer.
+- **v0.5 · Matematik Tezgâhı III – İntegraller:** 3B integral modu + sık kullanılan integraller kütüphanesi (ilk parti).
+- **v0.6 · Matematik Tezgâhı IV – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
+- **v0.7 · Matematik Tezgâhı V – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
+- **v0.8 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları (EMT, alan tezgâhının motorunu kullanır). Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)
 - Kara delik diskinin lifli doku ile yenilenmesi + kara deliği sürükleme.
