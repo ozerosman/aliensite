@@ -237,8 +237,9 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.6 · Matematik Tezgâhı III – İntegraller:** integral tezgâhı (`/tezgah/integral`) + sık kullanılan integraller kütüphanesi (ilk parti, 8 kayıt) + iki ders sayfası. Plan: `docs/planlar/v0.6-integraller.md`.
 - **v0.7 · Matematik Tezgâhı IV – Alan integralleri:** çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali; alan tezgâhının üstüne kurulur. v0.6 planında ayrı aşama olarak önerildi, Osman onayladı (12 Aralık 2026).
 - **v0.8 · Matematik Tezgâhı V – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
-- **v0.9 · Matematik Tezgâhı VI – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
-- **v0.10 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v0.9 · Matematik Tezgâhı VI – Karmaşık düzlem ve seriler:** karmaşık düzlem aracı (sayılar, Euler, dönüşüm, renkli alan), seriler aracı (sayı serileri, kuvvet serileri ve yakınsama diski), fonksiyon çiziciye parametrik ve kutupsal eğriler. Eski "Ek araçlar" ikiye bölündü (Claude önerdi, Osman onayladı, 13 Aralık 2026). Plan: `docs/planlar/v0.9-karmasik-seriler.md`.
+- **v0.10 · Matematik Tezgâhı VII – Fourier, matris ve Lagrange:** Fourier serisi ve sinyalin sinüslere ayrılması, matris hesap makinesi ve dönüşümlerin görsel hali (özvektörler), Lagrange çarpanları (alan tezgâhının üstünde).
+- **v0.11 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
 - **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları (EMT, alan tezgâhının motorunu kullanır). Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)
