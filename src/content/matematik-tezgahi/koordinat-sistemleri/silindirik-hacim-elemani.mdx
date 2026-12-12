@@ -8,8 +8,18 @@ etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
 
 import Turetme from '@/components/turetme/Turetme.astro';
 import Adim from '@/components/turetme/Adim.astro';
+import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 
-## Ne?
+<KoordinatAraci sistemler={['silindirik']} katmanlar={['hacim', 'olcu']} nokta={[1.5, 1.1, 0.8]} baslik="Silindirik hacim elemanı" />
+
+Araçta $P$'nin etrafındaki küçük kutunun üç kenarı $ds$, $s\,d\varphi$ ve $dz$. Ortadaki kenar $s$ ile büyüyor: aynı $d\varphi$ açısı eksenden uzakta daha uzun bir yay çiziyor. $P$'yi eksenden uzaklaştırıp kutunun nasıl genişlediğini izle. Hacim üç kenarın çarpımı; $s$ = sabit silindir yüzeyindeki yüzey elemanı da iki kenarın çarpımı:
+
+$$
+dV = s\,ds\,d\varphi\,dz, \qquad dA = s\,d\varphi\,dz
+$$
+
+<NedenBoyle baslik="Kutunun kenarları, adım adım">
 
 Bir integrali silindirik koordinatlarda alırken $dx\,dy\,dz$ yerine $ds\,d\varphi\,dz$ yazıp geçemeyiz; araya bir $s$ çarpanı giriyor: $dV = s\,ds\,d\varphi\,dz$. Bu sayfada o $s$'nin nereden geldiğini 3B olarak kuruyoruz. Yöntem her koordinat sisteminde aynı: üç koordinatı ayrı ayrı biraz artır, her seferinde noktanın aldığı yolu ölç, bu üç yolu kenar kabul eden küçük kutunun hacmini hesapla.
 
@@ -51,3 +61,5 @@ Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar ar
     Bu çarpanın adı Jakobiyen (Jacobian). İntegral sırasını ve koordinat değişimini 3B gösteren integral modu Matematik Tezgâhı'nın bir sonraki aşamasında geliyor.
   </Adim>
 </Turetme>
+
+</NedenBoyle>

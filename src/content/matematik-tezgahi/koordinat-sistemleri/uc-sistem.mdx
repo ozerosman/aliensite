@@ -7,15 +7,34 @@ etiketler: [koordinat sistemleri, kutupsal, silindirik, küresel]
 ---
 
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Not from '@/components/Not.astro';
 
-## Ne?
+<KoordinatAraci />
+
+Aynı $P$ noktasını üç sistemde yazıyoruz: kartezyen $(x, y, z)$, silindirik $(s, \varphi, z)$ ve küresel $(r, \theta, \varphi)$. Araçta bir sistemin kutularına değer yaz ya da $P$'yi sürükle; diğer iki sistem birlikte değişiyor. $s$, $P$'nin $z$ eksenine uzaklığı; $r$ merkeze uzaklığı. $\theta$ $z$ ekseninden aşağı doğru, $\varphi$ $x$ ekseninden $xy$ düzleminde ölçülüyor. Açılar için $\arctan$ değil $\operatorname{atan2}$ kullanıyoruz.
+
+| | Kartezyen | Silindirik | Küresel |
+| --- | --- | --- | --- |
+| Koordinatlar | $(x, y, z)$ | $(s, \varphi, z)$ | $(r, \theta, \varphi)$ |
+| Kartezyene | | $x = s\cos\varphi,\ y = s\sin\varphi$ | $x = r\sin\theta\cos\varphi,\ y = r\sin\theta\sin\varphi,\ z = r\cos\theta$ |
+| Kartezyenden | | $s = \sqrt{x^2+y^2},\ \varphi = \operatorname{atan2}(y,x)$ | $r = \sqrt{x^2+y^2+z^2},\ \theta = \operatorname{atan2}(s,z)$ |
+| Sabit yüzeyler | üç düzlem | silindir, yarım düzlem, yatay düzlem | küre, koni, yarım düzlem |
+| Uygun olduğu yer | kutu şekilli problemler | eksen simetrisi (tel, boru) | merkez simetrisi (nokta yük, gezegen) |
+
+Örnek olarak $P = (1, 1, \sqrt2)$: $s = \sqrt2$, $\varphi = 45^\circ$; $r = \sqrt{1 + 1 + 2} = 2$, $\theta = \operatorname{atan2}(\sqrt2, \sqrt2) = 45^\circ$. Aracın kartezyen kutularına $1$, $1$, $1.414$ yazıp kontrol edebilirsin.
+
+$$
+s \ge 0, \qquad r \ge 0, \qquad 0 \le \theta \le \pi, \qquad 0 \le \varphi < 2\pi
+$$
+
+<NedenBoyle baslik="Neden üç ayrı sistem?">
 
 Uzayda bir nokta tek bir şeydir; onu yazmak için kullandığımız üç sayı ise bizim seçimimiz. Kartezyen koordinatlarda üç dik eksen boyunca ne kadar gittiğimizi yazıyoruz: $(x, y, z)$. Ama fizikte problemlerin çoğunun bir simetrisi var. Bir telin etrafındaki manyetik alan telin çevresinde döner, bir yükün elektrik alanı her yöne eşit yayılır. Bu durumlarda kartezyen koordinatlar simetriyi gizler; doğru koordinat sistemini seçince denklemler sadeleşir.
 
-Bu sayfada aynı $P$ noktasını üç sistemde yazıyoruz: kartezyen $(x, y, z)$, silindirik $(s, \varphi, z)$ ve küresel $(r, \theta, \varphi)$. Düzlemdeki kutupsal koordinatlarla başlıyoruz, çünkü diğer ikisi onun üstüne kuruluyor.
+</NedenBoyle>
 
-## Düzlemde: kutupsal koordinatlar
+<NedenBoyle baslik="Düzlemde: kutupsal koordinatlar ve atan2">
 
 Önce $z$'yi unutalım ve $xy$ düzleminde kalalım. Aşağıdaki araç $z = 0$'a kilitli: $P$'yi sürükleyince sadece düzlemde kayıyor. Kilidi aracın altındaki düğmeyle açabilirsin.
 
@@ -50,7 +69,9 @@ Araçta $P$'yi dört bölgede de gezdir; panel $\varphi$'yi her zaman $0^\circ$ 
 Kutupsal koordinatlarda uzunluğa çoğu kitap $r$ der. Biz silindirik koordinatlarla aynı harfi kullanmak için $s$ diyoruz: birazdan $r$'yi küresel koordinatlarda merkeze olan uzaklık için ayıracağız ve iki uzaklık genelde farklı. Griffiths de bu gösterimi kullanıyor.
 </Not>
 
-## Silindirik koordinatlar: kutupsal + yükseklik
+</NedenBoyle>
+
+<NedenBoyle baslik="Silindirik koordinatlar: kutupsal + yükseklik">
 
 Kutupsal koordinatlara bir yükseklik eklersek silindirik koordinatları elde ederiz. $P$'nin $xy$ düzlemine izdüşümünü kutupsal koordinatlarla yazıp üstüne $z$'yi aynen koyuyoruz:
 
@@ -60,7 +81,9 @@ $$
 
 Burada $s$, $P$'nin **$z$ eksenine** olan uzaklığı, merkeze olan uzaklığı değil. "Silindirik" adı da buradan geliyor: $s$'yi sabit tutup $\varphi$ ve $z$'yi değiştirirsen $z$ ekseni etrafında $s$ yarıçaplı bir silindirin üstünde gezersin. Kablolar, borular, dönen akışkanlar gibi bir eksen etrafında simetrisi olan problemler bu sistemde kolaylaşır.
 
-## Küresel koordinatlar
+</NedenBoyle>
+
+<NedenBoyle baslik="Küresel koordinatlar: iki dik üçgen">
 
 Küresel koordinatlarda $P$'yi merkeze olan uzaklığı ve iki açıyla veriyoruz:
 
@@ -88,11 +111,9 @@ $$
 
 $\theta$ için kitaplarda genelde $\arccos(z/r)$ yazar; iki formül aynı sonucu verir. Araç $\operatorname{atan2}$ kullanıyor, çünkü $P$ $z$ eksenine çok yakınken $\arccos$ yuvarlama hatalarına karşı hassaslaşıyor.
 
-## Araç: üç sistem bir arada
+</NedenBoyle>
 
-Aşağıda $P$ üç sistemde birden yazılıyor. Bir sistemin kutularına değer yazınca diğer ikisi birlikte değişiyor. Katman düğmeleriyle birim vektörleri ve sabit koordinat yüzeylerini açabilir, "Noktayı gezdir" ile $P$'yi $z$ ekseni etrafında bir tur döndürebilirsin.
-
-<KoordinatAraci />
+<NedenBoyle baslik="Araçta denemeye değer">
 
 Denemeye değer birkaç şey:
 
@@ -100,7 +121,9 @@ Denemeye değer birkaç şey:
 - Sabit koordinat yüzeylerini aç. Küreselde $P$ üç yüzeyin kesiştiği yerde duruyor: $r$ = sabit bir küre, $\theta$ = sabit bir koni ve $\varphi$ = sabit bir yarım düzlem. Silindirikte küre yerine silindir, koni yerine yatay düzlem var.
 - $\theta$ kutusuna $90$ yaz: $P$ $xy$ düzlemine iner ve $r = s$ olur.
 
-## Aralıklar
+</NedenBoyle>
+
+<NedenBoyle baslik="Aralıklar ve tekil yerler">
 
 Her noktanın tek bir yazılışı olsun diye koordinatların aralığını sınırlıyoruz:
 
@@ -109,8 +132,6 @@ s \ge 0, \qquad r \ge 0, \qquad 0 \le \theta \le \pi, \qquad 0 \le \varphi < 2\p
 $$
 
 $\theta$'nın neden sadece $\pi$'ye ($180^\circ$) kadar gittiğini görmek için $\varphi$'nin zaten bir tam tur attığını düşün. $\theta$, $z$ ekseninin tepesinden ($\theta = 0$) dibine ($\theta = \pi$) kadar inince $\varphi$ ile birlikte bütün küreyi tarar. $\theta$'yı $\pi$'den öteye götürmek, karşı taraftaki bir noktayı ikinci kez saymak olur.
-
-## Tekil yerler
 
 Bazı noktalarda açılar tanımsız kalıyor:
 
@@ -123,14 +144,4 @@ Araçta $P$'yi $z$ eksenine götür (kartezyende $x = 0$, $y = 0$ yaz). Panel a�
 Burada fizik geleneğini (ISO 80000-2) kullanıyoruz: $\theta$ $z$ ekseninden ölçülen kutup açısı, $\varphi$ ise $xy$ düzlemindeki azimut açısı. Matematik kitaplarının çoğu (Stewart, Thomas) iki harfin yerini değiştirir: orada $\theta$ azimut, $\varphi$ kutup açısı. Bazıları da $r$ yerine $\rho$ yazar. Bir formülü başka kaynaktan alırken önce hangi harfin hangi açı olduğuna bak.
 </Not>
 
-## Özet
-
-| | Kartezyen | Silindirik | Küresel |
-| --- | --- | --- | --- |
-| Koordinatlar | $(x, y, z)$ | $(s, \varphi, z)$ | $(r, \theta, \varphi)$ |
-| Kartezyene | | $x = s\cos\varphi,\ y = s\sin\varphi$ | $x = r\sin\theta\cos\varphi,\ y = r\sin\theta\sin\varphi,\ z = r\cos\theta$ |
-| Kartezyenden | | $s = \sqrt{x^2+y^2},\ \varphi = \operatorname{atan2}(y,x)$ | $r = \sqrt{x^2+y^2+z^2},\ \theta = \operatorname{atan2}(s,z)$ |
-| Sabit yüzeyler | üç düzlem | silindir, yarım düzlem, yatay düzlem | küre, koni, yarım düzlem |
-| Uygun olduğu yer | kutu şekilli problemler | eksen simetrisi (tel, boru) | merkez simetrisi (nokta yük, gezegen) |
-
-Örnek olarak $P = (1, 1, \sqrt2)$: $s = \sqrt2$, $\varphi = 45^\circ$; $r = \sqrt{1 + 1 + 2} = 2$, $\theta = \operatorname{atan2}(\sqrt2, \sqrt2) = 45^\circ$. Aracın kartezyen kutularına $1$, $1$, $1.414$ yazıp kontrol edebilirsin.
+</NedenBoyle>

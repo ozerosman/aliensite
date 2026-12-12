@@ -1,0 +1,19 @@
+---
+baslik: Alan tezgâhı
+aciklama: Skaler ya da vektör alanını kendin yaz; kontur, eş-değer yüzey, ok ızgarası, akan parçacıklar ve dönen çarklarla gör, P noktasında grad, div, curl ve Laplasyen'i hesapla.
+ilgili: [matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
+sira: 1
+---
+
+import AlanTezgahi from '@/components/tezgah/AlanTezgahi.astro';
+
+<AlanTezgahi ornek="donen" katmanlar={['ok', 'parcacik', 'cark', 'renk', 'kontur']} />
+
+Kutulara alanı yaz ya da yukarıdan bir örnek seç. Vektör alanında bileşenleri seçtiğin sistemin birim vektörleri cinsinden yazıyorsun: küreselde $F_r\,\hat r + F_\theta\,\hat\theta + F_\varphi\,\hat\varphi$. Çizim her zaman aynı alanın kartezyendeki hali; sistem sadece yazdığın bileşenlerin hangi yönlere ait olduğunu söylüyor.
+
+- **Akan parçacıklar** alan boyunca akıyor. Diverjansın pozitif olduğu yerde doğuyor, negatif olduğu yerde kayboluyorlar.
+- **Dönen çarklar** akışkana bırakılmış küçük çarklar: ekseni rotasyonelin yönünde, açısal hızı $\omega = \tfrac12\,|\nabla\times\vec F|$.
+- **Diverjans kutusu** P'nin etrafındaki küçük kutudan çıkan akıyı yüz yüz hesaplıyor; kutu küçüldükçe akı/hacim $\nabla\cdot\vec F(P)$'ye yaklaşıyor. **Dolaşım halkası** aynı şeyi rotasyonel için yapıyor.
+- **Düzleme bak** kamerayı $z = 0$ düzlemine yukarıdan çeviriyor; 2B alanlar için ayrı araç gerekmiyor.
+
+Adres yazdığın alanı, sistemi, açık katmanları ve P'yi saklıyor: bağlantıyı kopyalayan aynı görünümü açar.

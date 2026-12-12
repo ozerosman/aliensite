@@ -1,0 +1,26 @@
+---
+surum: 0.4.0
+tarih: 2026-12-12
+baslik: Matematik Tezgâhı II · Alan tezgâhı
+ozet: Kendi yazdığın skaler ve vektör alanını 3B'de oynatan alan tezgâhı; araçlar kendi adreslerinde; ders sayfaları araçla açılıyor, türetmeler katlanmış.
+---
+
+**Görünen değişiklikler**
+
+- Alan tezgâhı (`/tezgah/alan`): skaler alanı ya da vektör alanını kartezyen, silindirik ya da küresel değişkenlerle kendin yazıyorsun. Vektör bileşenleri üç kutuya, seçili sistemin birim vektörleri cinsinden yazılıyor; tek satırda `[-y, x, 0]` da oluyor. φ ve θ yerine phi ve theta yazılabiliyor. Hata olunca kutunun altında Türkçe ve yerini göstererek yazıyor.
+- Skaler katmanlar: döndürülüp kaydırılabilen kesit düzleminde renk haritası ve kontur çizgileri, gradyan okları, 1–3 eş-değer yüzey.
+- Vektör katmanlar: 3B ok ızgarası (yoğunluk, ok boyu, çok büyüyen alanda logaritmik ölçek), akan parçacıklar (diverjansın pozitif olduğu yerde doğup negatif olduğu yerde kayboluyorlar), dönen çarklar (eksen curl yönünde, açısal hız curl'ün yarısı).
+- P noktası sürükleniyor ya da koordinatı yazılıyor; değer, grad, div, curl ve Laplasyen canlı. "Üç sistemde göster" aynı alanı üç sistemde ayrı formüllerle hesaplıyor (eski "Aynı alan üç sistemde" aracının yerini aldı). Tekil yerde uyarı çıkıyor, değer yazılmıyor.
+- Diverjans kutusu P'de: seçili sistemin küçük kutusu, her yüzden çıkan akı ayrı ayrı ve yüzün rengiyle; kutu küçüldükçe akı/hacim'in div'e yaklaştığı küçük grafik. Eşi dolaşım halkası: dolaşım/alan, curl'ün seçilen yöndeki bileşenine yaklaşıyor.
+- "Düzleme bak": kamera z = 0 düzlemine yukarıdan bakıyor, 2B alanlar için ayrı araç gerekmiyor.
+- Araçlar kendi adreslerinde açılıyor (`/tezgah/`, menüde "Araçlar"); tam ekran çalışıyor. Araç kendi sayfasındayken yazdığın alan, sistem, katmanlar ve P adrese yazılıyor; ders sayfasındaki araçtan "Tek başına aç" o anki girdiyi taşıyor.
+- Koordinat aracına "Hacim elemanı" katmanı: P'de her sistemin küçük kutusu, kenar uzunluklarıyla.
+- Koordinat Sistemleri dersinin beş sayfası araçla açılıyor; metin kısa, türetmeler ve uzun açıklamalar kapalı gelen "Neden böyle?" bölümlerinde. grad-div-curl sayfası alan tezgâhını gömüyor.
+
+**Altyapı**
+
+- Alan hesabı modülü (`alan.ts`): derleme, sistemler arası çeviri, P'de türevler, Gauss–Legendre ile kutu akısı, halka dolaşımı, ızgara örnekleme; testleriyle. Kontur ve eş-değer yüzey için ızgarada yürüme (`yuruyus.ts`).
+- 3B motora tek çizim çağrısıyla ok ızgarası, çizgi parçaları, dokulu düzlem, üçgen yüzey, parçacık izleri ve çark.
+- Araç kabuğu, "Neden böyle?" bileşeni ve araçlar koleksiyonu (`src/content/araclar/`: yeni araç = yeni dosya).
+- Matematik motoruna değişken eşleri (phi → φ).
+- Kapalı "Neden böyle?" içindeki 3B türetme ancak bölüm açılınca yükleniyor.

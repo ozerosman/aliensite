@@ -1,0 +1,204 @@
+---
+// ARAÇ KABUĞU. Bütün Matematik Tezgâhı araçlarının ortak çerçevesi: üstte araç adı, örnek seçici
+// (aracın kendi "ornek" yuvası) ve düğmeler (tek başına aç, tam ekran); altta "Bu nerede çıkar".
+// Araç bileşenleri kendilerini bunun içine koyar, MDX'te doğrudan kullanılmaz:
+//
+//   <Arac id="alan" baslik="Alan tezgâhı">
+//     <select slot="ornek">…</select>
+//     …aracın gövdesi…
+//   </Arac>
+//
+// id: src/content/araclar/<id>.mdx (adı, açıklaması ve ilgili ders sayfaları oradan gelir).
+// Aracın kendi adresi /tezgah/<id>/. Kendi sayfasındaysa "tek başına aç" yerine "bağlantıyı
+// kopyala" çıkar; o anki girdi adrese yazılır (kabuk.ts).
+//
+// Tam ekran: tarayıcının tam ekran özelliği; desteklenmeyen yerde (ör. iPhone Safari) sayfayı
+// kaplayan görünüm. Araçlar sahne yüksekliğini --sahne-yukseklik değişkeninden alır.
+import { getEntry } from 'astro:content';
+import { tumKonular, yol } from '../../lib/icerik';
+
+interface Props {
+  id: string;
+  /** Kabukta görünen ad; yazılmazsa aracın kendi adı. */
+  baslik?: string;
+}
+const { id, baslik } = Astro.props;
+const arac = await getEntry('araclar', id);
+if (!arac) throw new Error(`"${id}" adında bir araç yok. src/content/araclar/${id}.mdx dosyasını aç.`);
+
+const tekUrl = yol(`tezgah/${id}`);
+const sayfa = Astro.url.pathname.replace(/\/+$/, '');
+const tekBasina = sayfa === tekUrl.replace(/\/+$/, '');
+// "Bu nerede çıkar": aracın frontmatter'ındaki ilgili sayfalar (bulunduğumuz sayfa hariç)
+const konular = await tumKonular();
+const ilgiliIdler = [arac.data.ilgili ?? []].flat();
+const ilgili = ilgiliIdler
+  .map((k) => konular.find((x) => x.id === k.replace(/^\/+|\/+$/g, '')))
+  .filter((k): k is NonNullable<typeof k> => !!k && k.url.replace(/\/+$/, '') !== sayfa);
+---
+
+<figure class="arac" data-arac={id} data-tek={tekBasina ? '' : undefined}>
+  <header class="arac-bas">
+    <figcaption class="etiket">ARAÇ · {(baslik ?? arac.data.baslik).toLocaleUpperCase('tr')}</figcaption>
+    <div class="arac-ornek"><slot name="ornek" /></div>
+    <div class="arac-isler">
+      {
+        tekBasina ? (
+          <button class="dugme" type="button" data-kopyala hidden>Bağlantıyı kopyala</button>
+        ) : (
+          <a class="dugme" href={tekUrl} data-tek-basina title="Aracı kendi sayfasında, şu anki girdiyle aç">Tek başına aç ↗</a>
+        )
+      }
+      <button class="dugme" type="button" data-tam-ekran hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </header>
+  <slot />
+  {
+    ilgili.length > 0 && (
+      <aside class="arac-nerede">
+        <span class="etiket soluk">BU NEREDE ÇIKAR</span>
+        <ul>
+          {ilgili.map((k) => (
+            <li>
+              <a href={k.url}>{k.baslik}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )
+  }
+</figure>
+
+<style>
+  .arac {
+    --sahne-yukseklik: clamp(320px, 60vh, 560px);
+    margin: 2rem 0;
+    padding: 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 78%, transparent);
+  }
+  @media (max-width: 999px) {
+    .arac {
+      --sahne-yukseklik: min(80vw, 440px);
+    }
+  }
+  /* Masaüstünde okuma sütunundan taşıp genişler */
+  @media (min-width: 1000px) {
+    .arac {
+      width: min(1180px, calc(100vw - 4rem));
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+  .arac:first-child {
+    margin-top: 0;
+  }
+  .arac.tam {
+    --sahne-yukseklik: calc(100dvh - 10rem);
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: auto;
+    margin: 0;
+    transform: none;
+    border-radius: 0;
+    border: 0;
+    overflow: auto;
+    background: var(--zemin);
+  }
+  .arac:fullscreen {
+    background: var(--zemin);
+  }
+  .arac-bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+  }
+  .arac-bas figcaption {
+    margin-right: auto;
+  }
+  .arac-ornek:empty {
+    display: none;
+  }
+  .arac-isler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .arac-isler a.dugme {
+    text-decoration: none;
+  }
+  .arac-nerede {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.9rem;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--cizgi);
+    font-size: 0.9rem;
+  }
+  .arac-nerede ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .arac.tam .arac-nerede {
+    display: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-arac]').forEach((kok) => {
+    const tamD = kok.querySelector<HTMLButtonElement>('[data-tam-ekran]')!;
+    const kopyalaD = kok.querySelector<HTMLButtonElement>('[data-kopyala]');
+    tamD.hidden = false;
+    const gercek = () => document.fullscreenElement === kok;
+    const yaz = () => {
+      const tam = kok.classList.contains('tam');
+      tamD.textContent = tam ? 'Tam ekrandan çık' : 'Tam ekran';
+      tamD.setAttribute('aria-pressed', String(tam));
+      document.documentElement.style.overflow = tam && !gercek() ? 'hidden' : '';
+    };
+    const ac = async () => {
+      kok.classList.add('tam');
+      if (kok.requestFullscreen && document.fullscreenEnabled) {
+        try {
+          await kok.requestFullscreen({ navigationUI: 'hide' });
+        } catch {
+          /* izin yoksa sayfayı kaplayan görünümde kal */
+        }
+      }
+      yaz();
+    };
+    const kapat = () => {
+      kok.classList.remove('tam');
+      if (gercek()) document.exitFullscreen().catch(() => {});
+      yaz();
+    };
+    tamD.addEventListener('click', () => (kok.classList.contains('tam') ? kapat() : ac()));
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && kok.classList.contains('tam')) kapat();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && kok.classList.contains('tam') && !gercek()) kapat();
+    });
+    if (kopyalaD) {
+      kopyalaD.hidden = !navigator.clipboard;
+      kopyalaD.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          kopyalaD.textContent = 'Kopyalandı';
+        } catch {
+          kopyalaD.textContent = 'Kopyalanamadı';
+        }
+        setTimeout(() => (kopyalaD.textContent = 'Bağlantıyı kopyala'), 1600);
+      });
+    }
+  });
+</script>

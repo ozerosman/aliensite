@@ -166,4 +166,7 @@ export const bolumler: BolumAyar[] = [
 ];
 
 /** Bölüm olmayan tekil sayfalar (src/pages altındaki dosyalar). Menünün sonuna eklenir. */
-export const ekSayfalar = [{ baslik: 'Hakkımda', yol: 'hakkimda', aciklama: 'Ben kimim, bu site ne.' }];
+export const ekSayfalar = [
+  { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.' },
+  { baslik: 'Hakkımda', yol: 'hakkimda', aciklama: 'Ben kimim, bu site ne.' },
+];

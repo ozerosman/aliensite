@@ -1,0 +1,35 @@
+---
+// ARAÇ LİSTESİ: /tezgah/. src/content/araclar/ altındaki dosyalardan üretilir; elle yazılmaz.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { tumKonular, yol } from '../../lib/icerik';
+
+const araclar = (await getCollection('araclar')).sort((a, b) => a.data.sira - b.data.sira || a.data.baslik.localeCompare(b.data.baslik, 'tr'));
+const konular = await tumKonular();
+const ilgili = (ids?: string | string[]) =>
+  [ids ?? []].flat().map((id) => konular.find((k) => k.id === id.replace(/^\/+|\/+$/g, ''))).filter((k) => !!k);
+---
+
+<Base baslik="Araçlar" aciklama="Matematik Tezgâhı araçları: kendi girdinle oynayarak anlamak için." konum="TEZGÂH · ARAÇLAR" sakin>
+  <div class="sarici">
+    <header class="sayfa-bas">
+      <span class="etiket">TEZGÂH</span>
+      <h1>Araçlar</h1>
+      <p>Her araç kendi başına açılıyor ve tam ekran çalışıyor. Girdiyi sen yazıyorsun; adres o anki görünümü saklıyor.</p>
+    </header>
+    <div class="izgara">
+      {
+        araclar.map((a) => (
+          <a class="panel" href={yol(`tezgah/${a.id}`)}>
+            <span class="etiket soluk">ARAÇ →</span>
+            <h3>{a.data.baslik}</h3>
+            <p>{a.data.aciklama}</p>
+            {ilgili(a.data.ilgili).length > 0 && (
+              <p class="soluk" style="font-size:0.85rem">Kullanıldığı yer: {ilgili(a.data.ilgili).map((k) => k!.baslik).join(' · ')}</p>
+            )}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

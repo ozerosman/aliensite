@@ -9,9 +9,28 @@ etiketler: [koordinat sistemleri, birim vektörler, ölçek çarpanları, türet
 import Turetme from '@/components/turetme/Turetme.astro';
 import Adim from '@/components/turetme/Adim.astro';
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Not from '@/components/Not.astro';
 
-## Ne?
+<KoordinatAraci sistemler={['kuresel']} katmanlar={['birim', 'yuzey']} nokta={[1.2, 1.7, 1.3]} baslik="Birim vektörler ve sabit yüzeyler" />
+
+Bir koordinatı biraz artırınca nokta bir yöne ve bir miktar kayıyor. Yön o koordinatın birim vektörü $\hat q_i$, birim artış başına alınan yol da ölçek çarpanı $h_i$. Kartezyende birim vektörler her yerde aynı; silindirik ve küresel birim vektörler noktayla birlikte dönüyor. Araçta $P$'yi sürükleyip birim vektörlerin ve sabit yüzeylerin birlikte döndüğünü izle.
+
+$$
+h_i = \left|\frac{\partial \vec r}{\partial q_i}\right|, \qquad \hat q_i = \frac{1}{h_i}\,\frac{\partial \vec r}{\partial q_i}
+$$
+
+| Sistem | Koordinatlar | Ölçek çarpanları $(h_1, h_2, h_3)$ | Birim vektörler |
+| --- | --- | --- | --- |
+| Kartezyen | $(x, y, z)$ | $(1, 1, 1)$ | sabit |
+| Silindirik | $(s, \varphi, z)$ | $(1, s, 1)$ | $\hat s$, $\hat\varphi$ noktaya bağlı; $\hat z$ sabit |
+| Küresel | $(r, \theta, \varphi)$ | $(1, r, r\sin\theta)$ | üçü de noktaya bağlı |
+
+<Not tur="ipucu" baslik="Birim vektörler yüzeylere dik">
+Yukarıdaki araçta küresel sistem, birim vektörler ve sabit koordinat yüzeyleri açık. $\hat r$, $r$ = sabit küreye dik; $\hat\theta$, $\theta$ = sabit koniye dik; $\hat\varphi$, $\varphi$ = sabit yarım düzleme dik. Her birim vektör, kendi koordinatı sabit olan yüzeye dik duruyor ve o koordinatın arttığı yönü gösteriyor. $P$'yi sürükleyip yüzeylerle vektörlerin birlikte döndüğünü izleyebilirsin.
+</Not>
+
+<NedenBoyle baslik="Neden ölçek çarpanları bu kadar önemli?">
 
 Kartezyen koordinatlarda birim vektörler basit: $\hat x$, $\hat y$, $\hat z$ eksenler boyunca duruyor ve uzayın her yerinde aynı. Silindirik ve küresel koordinatlarda da her noktada üç birim vektör var, ama bunlar **noktadan noktaya yön değiştiriyor**. Bu sayfada iki şeyi kuruyoruz:
 
@@ -20,7 +39,9 @@ Kartezyen koordinatlarda birim vektörler basit: $\hat x$, $\hat y$, $\hat z$ ek
 
 Hacim elemanları, gradyan, diverjans, rotasyonel ve Laplasyen bu üç ölçek çarpanından türüyor. Bu sayfayı anlarsan sonraki sayfalardaki formüller kendiliğinden çıkıyor.
 
-## Fikir: bir koordinatı biraz artır
+</NedenBoyle>
+
+<NedenBoyle baslik="Fikir: bir koordinatı biraz artır">
 
 Bir noktanın konum vektörü (position vector) $\vec r$, merkezden noktaya uzanan vektör. Kartezyen bileşenleri koordinatların fonksiyonu; örneğin silindirikte
 
@@ -45,7 +66,9 @@ $$
 
 Ölçek çarpanı neden gerekli? Çünkü koordinatların hepsi uzunluk değil. $\varphi$'yi $0.1$ radyan artırmak, noktayı $0.1$ birim götürmez; nokta eksenden ne kadar uzaksa o kadar uzun bir yay çizer. $h_i$ "bu koordinattaki bir artış uzayda kaç birim yol eder" sorusunun cevabı.
 
-## Türetme
+</NedenBoyle>
+
+<NedenBoyle baslik="Birim vektörler ve ölçek çarpanları, adım adım">
 
 Aşağıda soluk oklar teğet vektörler $\partial\vec r/\partial q_i$ (boyları $h_i$), parlak oklar birim vektörler (boyları 1). İkisinin boyu arasındaki oran ölçek çarpanı.
 
@@ -97,13 +120,9 @@ Aşağıda soluk oklar teğet vektörler $\partial\vec r/\partial q_i$ (boyları
   </Adim>
 </Turetme>
 
-## Sonuç
+</NedenBoyle>
 
-| Sistem | Koordinatlar | Ölçek çarpanları $(h_1, h_2, h_3)$ | Birim vektörler |
-| --- | --- | --- | --- |
-| Kartezyen | $(x, y, z)$ | $(1, 1, 1)$ | sabit |
-| Silindirik | $(s, \varphi, z)$ | $(1, s, 1)$ | $\hat s$, $\hat\varphi$ noktaya bağlı; $\hat z$ sabit |
-| Küresel | $(r, \theta, \varphi)$ | $(1, r, r\sin\theta)$ | üçü de noktaya bağlı |
+<NedenBoyle baslik="Yay uzunluğu elemanı ve metrik">
 
 Üç küçük kayma birbirine dik olduğu için genel bir küçük yer değiştirmenin boyu Pisagor bağıntısıyla bulunuyor. Bu ifadeye yay uzunluğu elemanı (line element) deniyor:
 
@@ -113,8 +132,4 @@ $$
 
 Küreselde $d\ell^2 = dr^2 + r^2\,d\theta^2 + r^2\sin^2\theta\,d\varphi^2$. Genel görelilikte metrik (metric) dediğimiz şey bu ifadenin genelleştirilmiş hali; Schwarzschild metriğinin açısal kısmı tam olarak buradaki $r^2\,d\theta^2 + r^2\sin^2\theta\,d\varphi^2$.
 
-<Not tur="ipucu" baslik="Birim vektörler yüzeylere dik">
-Aşağıdaki araçta küresel sistem, birim vektörler ve sabit koordinat yüzeyleri açık. $\hat r$, $r$ = sabit küreye dik; $\hat\theta$, $\theta$ = sabit koniye dik; $\hat\varphi$, $\varphi$ = sabit yarım düzleme dik. Her birim vektör, kendi koordinatı sabit olan yüzeye dik duruyor ve o koordinatın arttığı yönü gösteriyor. $P$'yi sürükleyip yüzeylerle vektörlerin birlikte döndüğünü izleyebilirsin.
-</Not>
-
-<KoordinatAraci sistemler={['kuresel']} katmanlar={['birim', 'yuzey']} nokta={[1.2, 1.7, 1.3]} baslik="Birim vektörler ve sabit yüzeyler" />
+</NedenBoyle>

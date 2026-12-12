@@ -78,9 +78,9 @@ Yeni dünya eklemek = bir satır + bir sahne dosyası. Bir sahne henüz yoksa o 
 ### Matematik Tezgâhı (en öncelikli)
 Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak ve sayfadan bağımsız (kendi adresleri, tam ekran); ders sayfaları araçları gömer. Her araçta kendi girdini yazarsın, hazır örnekler başlangıçtır. Her araçta "bu nerede çıkar" bağlantısı vardır.
 
-**1) Koordinat sistemleri aracı (v0.3'te yayında).** Kartezyen, silindirik ve küresel koordinatlar tek 3B sahnede; sürüklenen P, üç panel birlikte değişir; birim vektörler, açıların nereden ölçüldüğü, sabit koordinat yüzeyleri, z = 0'a kilitleyince kutupsal. Ders: üç sistem, birim vektörler ve ölçek çarpanları, silindirik ve küresel hacim/yüzey elemanları, grad-div-curl. v0.4'te bu ders sayfaları temel ilkeye göre yeniden düzenlenir (araç üstte, metin kısa, türetmeler "Neden böyle?" içinde) ve grad-div-curl sayfası alan tezgâhını gömer.
+**1) Koordinat sistemleri aracı (v0.3'te yayında).** Kartezyen, silindirik ve küresel koordinatlar tek 3B sahnede; sürüklenen P, üç panel birlikte değişir; birim vektörler, açıların nereden ölçüldüğü, sabit koordinat yüzeyleri, z = 0'a kilitleyince kutupsal. Ders: üç sistem, birim vektörler ve ölçek çarpanları, silindirik ve küresel hacim/yüzey elemanları, grad-div-curl. v0.4'te bu ders sayfaları temel ilkeye göre yeniden düzenlendi (araç üstte, metin kısa, türetmeler "Neden böyle?" içinde) ve grad-div-curl sayfası alan tezgâhını gömüyor.
 
-**2) Alan tezgâhı (v0.4).** Skaler ve vektör alanlarını oynatarak anlamak:
+**2) Alan tezgâhı (v0.4'te yayında, `/tezgah/alan`).** Skaler ve vektör alanlarını oynatarak anlamak:
 - Alanı kendin yazarsın: skaler alan f ya da vektör alanı F; değişkenler kartezyen (x, y, z), silindirik (s, φ, z) ya da küresel (r, θ, φ) seçilebilir; vektör alanı o sistemin birim vektörleri cinsinden yazılır.
 - Skaler alanda eş-değer yüzeyler (3B) ve kontur çizgileri (bir kesit düzleminde), gradyan okları (konturlara dik).
 - Vektör alanında 3B ok ızgarası, akan parçacıklar (diverjans: kaynakta doğup kuyuda kaybolurlar), alanın içine bırakılan dönen çarklar (rotasyonel).

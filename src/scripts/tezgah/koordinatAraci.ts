@@ -19,15 +19,18 @@ import {
   yarimDuzlem,
   silindirYuzeyi,
   yuzey,
+  egriKutu,
   surukle3B,
   EKSEN_RENK,
   THREE,
   type Sahne3B,
   type SurukleMod,
 } from '../sahne3b';
-import { donustur, kartezyene, birimVektorler, BIRIM_ADLARI, SISTEMLER, aciDuzelt, type Sistem, type V3 } from './koordinat';
+import { donustur, kartezyene, birimVektorler, olcekCarpanlari, sistemde, BIRIM_ADLARI, SISTEMLER, aciDuzelt, type Sistem, type V3 } from './koordinat';
+import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
 
-export type Katman = 'izdusum' | 'birim' | 'olcu' | 'yuzey';
+export type Katman = 'izdusum' | 'birim' | 'olcu' | 'yuzey' | 'hacim';
+const KATMANLAR: Katman[] = ['izdusum', 'birim', 'olcu', 'yuzey', 'hacim'];
 
 export interface AracAyar {
   sistemler: Sistem[];
@@ -42,7 +45,25 @@ const DERECE = 180 / Math.PI;
 const kis = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const v = (p: V3) => new THREE.Vector3(...p);
 
-export async function kur(kok: HTMLElement, ayar: AracAyar) {
+/** Araç kendi sayfasındaysa adresteki girdi sayfanın verdiği başlangıcın yerine geçer. */
+function adrestenAyar(ayar: AracAyar, u: URLSearchParams | null): AracAyar {
+  if (!u) return ayar;
+  const P = sayilarOku(u.get('P'));
+  const liste = <T extends string>(ad: string, izinli: readonly T[]) => {
+    const d = u.get(ad);
+    return d === null ? null : (d.split(',').filter((x) => (izinli as readonly string[]).includes(x)) as T[]);
+  };
+  return {
+    nokta: (P as V3) ?? ayar.nokta,
+    katmanlar: liste('katman', KATMANLAR) ?? ayar.katmanlar,
+    sistemler: liste('sistem', SISTEMLER) ?? ayar.sistemler,
+    kilit: u.has('kilit') ? u.get('kilit') === '1' : ayar.kilit,
+  };
+}
+
+export async function kur(kok: HTMLElement, sayfaAyari: AracAyar) {
+  const kab = kabuk(kok);
+  const ayar = adrestenAyar(sayfaAyari, kab.oku());
   const kap = kok.querySelector<HTMLElement>('[data-sahne]')!;
   if (!webglVar()) {
     kap.querySelector('.ka-yukleniyor')!.textContent = 'Bu tarayıcı WebGL çizemiyor; koordinatları panelden hesaplayabilirsin.';
@@ -287,6 +308,35 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
         if (!gorunen.has('silindirik')) ekle(yarimDuzlem(phi, Math.max(2.8, k.silindirik.s + 0.4), H, c, 0.08));
       }
     }
+
+    // Hacim elemanı: P'de her sistemin küçük kutusu; kenarları h1 dq1, h2 dq2, h3 dq3
+    if (acik.has('hacim')) {
+      const KENAR = 0.6;
+      const KENAR_AD: Record<Sistem, [string, string, string]> = {
+        kartezyen: ['dx', 'dy', 'dz'],
+        silindirik: ['ds', 's\\,d\\varphi', 'dz'],
+        kuresel: ['dr', 'r\\,d\\theta', 'r\\sin\\theta\\,d\\varphi'],
+      };
+      for (const sistem of SISTEMLER) {
+        if (!gorunen.has(sistem)) continue;
+        const q0 = sistem === 'kartezyen' ? P : sistemde(sistem, P);
+        if (sistem === 'silindirik') q0[1] = phi;
+        if (sistem === 'kuresel') [q0[1], q0[2]] = [theta, phi];
+        const h = olcekCarpanlari(sistem, q0);
+        if (sistem !== 'kartezyen' && (k.silindirik.s < 0.25 || (sistem === 'kuresel' && k.kuresel.r < 0.3))) continue;
+        const dq = h.map((hi) => KENAR / hi) as V3;
+        // Kutu P'den başlayıp koordinatların arttığı yöne uzanıyor (türetme sayfalarındaki gibi)
+        const yer = (a: number, b: number, c: number) => v(kartezyene(sistem, [q0[0] + a * dq[0], q0[1] + b * dq[1], q0[2] + c * dq[2]]));
+        const renk = sistem === 'kartezyen' ? R.vurgu : RENK[sistem];
+        ekle(egriKutu(yer, renk, { opaklik: 0.18, bolum: sistem === 'kartezyen' ? 1 : 8 }));
+        const ad = KENAR_AD[sistem];
+        ekle(
+          etiket(ad[0], yer(0.5, 1.35, 1.35), { renk, boyut: 0.8 }),
+          etiket(ad[1], yer(1.35, 0.5, 1.35), { renk, boyut: 0.8 }),
+          etiket(ad[2], yer(1.35, 1.35, 0.5), { renk, boyut: 0.8 }),
+        );
+      }
+    }
     s.iste();
   }
 
@@ -295,6 +345,17 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
     if (kilit) P[2] = 0;
     ciz();
     paneliYaz(yazilan);
+    adresYaz();
+  }
+
+  /** O anki girdiyi adrese (ya da "Tek başına aç" bağlantısına) yazar. */
+  function adresYaz() {
+    const u = new URLSearchParams();
+    u.set('P', sayilarYaz(P));
+    u.set('katman', [...acik].join(','));
+    u.set('sistem', [...gorunen].join(','));
+    if (kilit) u.set('kilit', '1');
+    kab.yaz(u);
   }
 
   // ---------- Sürükleme ----------
@@ -357,6 +418,7 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
       acik.has(ad) ? acik.delete(ad) : acik.add(ad);
       d.setAttribute('aria-pressed', String(acik.has(ad)));
       ciz();
+      adresYaz();
     });
   });
   kok.querySelectorAll<HTMLButtonElement>('[data-goster]').forEach((d) => {
@@ -367,6 +429,7 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
       d.setAttribute('aria-pressed', String(gorunen.has(ad)));
       kok.querySelector(`[data-sistem-panel="${ad}"]`)?.classList.toggle('kapali', !gorunen.has(ad));
       ciz();
+      adresYaz();
     });
   });
 

@@ -1,0 +1,18 @@
+---
+baslik: Koordinat aracı
+aciklama: Bir P noktasını kartezyen, silindirik ve küresel koordinatlarda aynı anda gör; birim vektörleri, sabit koordinat yüzeylerini ve hacim elemanını P'de aç.
+ilgili:
+  - matematik-tezgahi/koordinat-sistemleri/uc-sistem
+  - matematik-tezgahi/koordinat-sistemleri/birim-vektorler
+  - matematik-tezgahi/koordinat-sistemleri/silindirik-hacim-elemani
+  - matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani
+sira: 2
+---
+
+import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+
+<KoordinatAraci />
+
+Panellerden birine değer yazınca diğer iki sistem birlikte değişiyor. **z = 0'a kilitle** silindirik koordinatları kutupsal koordinatlara indiriyor. **Hacim elemanı** katmanı P'de her sistemin küçük kutusunu, kenarlarının uzunluklarıyla ($dr$, $r\,d\theta$, $r\sin\theta\,d\varphi$ gibi) gösteriyor.
+
+Adres P'yi, açık sistemleri ve katmanları saklıyor.

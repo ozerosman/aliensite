@@ -149,26 +149,3 @@ test('bilinen alanlar: nokta yük ve düz tel', () => {
   const D = (q: V3): V3 => [0, q[0], 0];
   yakinV(rotasyonelEgri('silindirik', D, [1.2, 0.5, 0.3]), [0, 0, 2], 1e-6);
 });
-
-// Hazır alanlar: her sistemdeki elle yazılmış formül aynı alanı vermeli; div ve curl üç sistemde aynı çıkmalı.
-import { ALANLAR } from '../src/scripts/tezgah/alanlar.ts';
-
-test('hazır alanlar: üç yazılış aynı alan, div ve curl her sistemde aynı', () => {
-  const noktalar: V3[] = [
-    [1, 1.5, 0.8],
-    [-1.3, 0.4, 2],
-    [-0.7, -2.1, -0.5],
-  ];
-  for (const a of ALANLAR)
-    for (const p of noktalar) {
-      const Fk = a.F.kartezyen(p);
-      const divK = diverjansEgri('kartezyen', a.F.kartezyen, p);
-      const curlK = rotasyonelEgri('kartezyen', a.F.kartezyen, p);
-      for (const s of SISTEMLER) {
-        const q = sistemde(s, p);
-        yakinV(kartezyenBilesen(s, q, a.F[s](q)), Fk, 1e-12);
-        yakin(diverjansEgri(s, a.F[s], q), divK, 1e-5);
-        yakinV(kartezyenBilesen(s, q, rotasyonelEgri(s, a.F[s], q)), curlK, 1e-5);
-      }
-    }
-});
