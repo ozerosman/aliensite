@@ -24,8 +24,8 @@ interface Props {
 }
 const {
   sistemler = ['kartezyen', 'silindirik', 'kuresel'],
-  katmanlar = ['izdusum', 'olcu', 'birim'],
-  nokta = [1.6, 1.1, 1.5],
+  katmanlar = ['olcu', 'izdusum'],
+  nokta = [1.1, 1.9, 1.5],
   baslik = 'Koordinat sistemleri',
   kilit = false,
 } = Astro.props;
@@ -81,7 +81,7 @@ const KATMANLAR: [Katman, string][] = [
                 <i class="ka-renk" />
                 {p.ad}
               </button>
-              {p.id === 'silindirik' && <span class="ka-kutupsal etiket">= kutupsal (s, φ)</span>}
+              {p.id === 'silindirik' && <span class="ka-kutupsal">= kutupsal <span set:html={k('(s,\\varphi)')} /></span>}
               <span class="ka-formul" set:html={k(p.formul)} />
             </header>
             <div class="ka-girisler">
@@ -256,6 +256,7 @@ const KATMANLAR: [Katman, string][] = [
   }
   .ka-kutupsal {
     display: none;
+    font-size: 0.85rem;
     color: var(--renk);
   }
   .kilitli .ka-kutupsal {

@@ -145,7 +145,7 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
     paneliYaz();
     return;
   }
-  const s: Sahne3B = sahneKur(kap, { kamera: { konum: [7.2, 4.6, 4.4], hedef: [0, 0, 0.6] }, yakinlik: [3, 22] });
+  const s: Sahne3B = sahneKur(kap, { kamera: { konum: [7.4, 2.9, 4.3], hedef: [0, 0, 0.6] }, yakinlik: [3, 22] });
   kap.querySelector('.ka-yukleniyor')?.remove();
   const R = s.renk;
   const RENK: Record<Sistem, string> = { kartezyen: R.metin, silindirik: R.vurgu2, kuresel: R.sicak };
@@ -216,7 +216,7 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
         const c = EKSEN_RENK;
         ekle(tup([O, new THREE.Vector3(P[0], 0, 0)], c.x, 0.018), etiket('x', [P[0] / 2, -0.22, 0], { renk: c.x, boyut: 0.85 }));
         ekle(tup([new THREE.Vector3(P[0], 0, 0), new THREE.Vector3(P[0], P[1], 0)], c.y, 0.018), etiket('y', [P[0] + 0.2, P[1] / 2, 0], { renk: c.y, boyut: 0.85 }));
-        ekle(tup([pxy, p], c.z, 0.018), etiket('z', [P[0] + 0.18, P[1], P[2] / 2], { renk: c.z, boyut: 0.85 }));
+        if (Math.abs(P[2]) > 1e-3) ekle(tup([pxy, p], c.z, 0.018), etiket('z', [P[0] + 0.18, P[1], P[2] / 2], { renk: c.z, boyut: 0.85 }));
       }
       if (gorunen.has('silindirik') && k.silindirik.s > 1e-6) {
         const c = RENK.silindirik;
@@ -322,7 +322,7 @@ export async function kur(kok: HTMLElement, ayar: AracAyar) {
 
   // ---------- z = 0 kilidi ----------
   const UST: [number, number, number] = [2.4, -3.2, 8.2]; // kilitliyken düzleme yukarıdan, hafif eğik bakış
-  const YAN: [number, number, number] = [7.2, 4.6, 4.4];
+  const YAN: [number, number, number] = [7.4, 2.9, 4.3];
   function kilitYaz() {
     if (!kilitD) return;
     kilitD.setAttribute('aria-pressed', String(kilit));
