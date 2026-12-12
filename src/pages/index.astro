@@ -227,9 +227,13 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     yorunge.style.top = `${y / 2 - giris.offsetTop}px`;
     const kart = istasyonlar[0]?.offsetWidth ?? 0;
     const a = Math.min(Math.min(g, y) * (g < y ? 0.5 : 0.62), g / 2 - kart / 2 - 10); // yatay yarıçap
-    const b = a * 0.2; // düşey yarıçap (diske neredeyse kenardan bakıyoruz)
+    // Düşey yarıçap kameranın eğimine göre: kenardan bakınca (≈80°) basık elips, tepeden bakınca
+    // daire. Kara delik sürüklenince yörünge de onunla birlikte döner.
+    const kam = (kdEl as any).karaDelik?.kamera?.() ?? { egim: 80, ekAz: 0 };
+    const b = a * 1.15 * Math.cos((kam.egim * Math.PI) / 180);
+    const donus = (kam.ekAz * Math.PI) / 180;
     istasyonlar.forEach((el, i) => {
-      const t = aci + (i / istasyonlar.length) * Math.PI * 2;
+      const t = aci - donus + (i / istasyonlar.length) * Math.PI * 2;
       const x0 = a * Math.cos(t);
       const y0 = b * Math.sin(t);
       const x = x0 * Math.cos(YATIS) - y0 * Math.sin(YATIS);

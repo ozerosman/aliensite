@@ -1,0 +1,22 @@
+---
+surum: 0.5.0
+tarih: 2026-12-12
+baslik: Kara delik yenilendi
+ozet: Kalın hale gitti; disk lifli ve rengini kara cisim sıcaklığından alıyor; ana sayfada kara deliği sürükleyerek çevresinde dönebiliyorsun.
+---
+
+**Görünen değişiklikler**
+
+- Deliğin çevresindeki kalın beyaz-mavi hale gitti. Asıl kaynağı, gökyüzüne konmuş parlak bir kaynağın tam deliğin arkasında durmasıydı: ışın izleme onu deliğin çevresinde bir Einstein halkasına büküyordu. Kaynak artık 25° kadar yanda duruyor. Foton halkasını elle güçlendiren terim de kodda yok; deliğin kenarındaki ince çizgiler artık sadece ışın izlemeden geliyor.
+- Disk ince, yörünge boyunca uzamış liflerden oluşuyor. İçeriler daha hızlı döndüğü için (açısal hız $\propto r^{-3/2}$) lifler zamanla sarmal gibi geriliyor.
+- Diskin rengi elle seçilmiş bir eğriden değil, kara cisim ışımasından geliyor. Sıcaklık ince diskin profilinden: $T(r) \propto r^{-3/4}\,(1 - \sqrt{r_{iç}/r})^{1/4}$. Bize doğru gelen taraf daha sıcak ve parlak (beyaz), uzaklaşan taraf daha soğuk ve sönük (turuncu) görünüyor.
+- Ana sayfada boş bir yeri sürükleyince kamera deliğin çevresinde dönüyor: sağa-sola disk çevresindeki açı, yukarı-aşağı bakış açısı. Bırakınca birkaç saniyede varsayılan açıya geri geliyor. İstasyonların yörüngesi de kamerayla birlikte dönüyor. Telefonda yatay sürükleme çalışıyor, dikey kaydırma sayfayı kaydırmaya devam ediyor. Tekerlek sayfayı kaydırıyor.
+- Gökyüzü artık fareyle kaymıyor; fare kamerayı döndürüyor, ikisi karışmasın diye.
+- Kara delik sayfanın üstüne koyu bir leke gibi oturmuyor: motor gökyüzünü sadece ışığın belirgin büküldüğü yerde çiziyor, gerisinde sayfanın kendi yıldız alanı görünüyor. Deliğin çevresinde hafif bir violet ışıma var.
+
+**Altyapı**
+
+- Işının yolu yeni yöntemle hesaplanıyor: her ışın kendi düzleminde, $u = 1/r$'nin yörünge açısı $\varphi$'ye göre denklemiyle ($u'' = -u + \tfrac{3}{2}u^2$, $r_s = 1$) sabit açı adımlarıyla (RK4) çözülüyor. Işın diski tam olarak $\varphi_0 + k\pi$ açılarında geçiyor. Frekans kayması dairesel yörünge için tam formülle: $g = \sqrt{1 - 3/(2r)}\,/\,(1 - \Omega L_y)$.
+- `kara-delik-renk.js`: kara cisim rengi (Planck × CIE 1931), shader'a giden 256 renklik tablo, disk sıcaklık profili. Dört yeni test; `npm test`: 38 test geçiyor.
+- Motora yeni parametreler: `sicaklik`, `doku` (lif, bant, karma), `renk` (fiziksel, mavi), `sinematik` (Doppler ve kütleçekimsel kayma kapalı). İleride Genel Görelilik sayfasında kullanılacak.
+- Yalnız yerelde görünen deneme sayfası `/deneme/kara-delik`: bütün parametreler kaydırıcıyla.
