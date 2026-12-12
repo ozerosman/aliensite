@@ -29,7 +29,7 @@ const kayitlar = await Promise.all(
             </div>
             <h2>{k.baslik}</h2>
             <p class="surum-ozet">{k.ozet}</p>
-            <div class="yazi">
+            <div class="surum-govde">
               <k.Icerik />
             </div>
           </li>
@@ -74,7 +74,25 @@ const kayitlar = await Promise.all(
     color: var(--soluk);
     margin: 0 0 0.6rem;
   }
-  .surum .yazi :global(ul) {
-    margin-top: 0.3rem;
+  .surum-govde :global(ul) {
+    margin: 0.3rem 0 0.8rem;
+    padding-left: 1.2rem;
+  }
+  .surum-govde :global(li) {
+    margin: 0.2rem 0;
+  }
+  .surum-govde :global(p) {
+    margin: 0.6rem 0 0.2rem;
+  }
+  .surum-govde :global(strong) {
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vurgu);
+  }
+  .surum-govde :global(code) {
+    font-family: var(--yazi-hud);
+    font-size: 0.9em;
   }
 </style>

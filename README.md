@@ -54,6 +54,7 @@ Diğer komutlar:
 | `npm run dev` | Geliştirme sunucusu. Taslak (`taslak: true`) sayfalar da görünür. |
 | `npm run build` | Yayınlanacak siteyi `dist/` klasörüne üretir. Hata varsa burada çıkar. |
 | `npm run preview` | `dist/` içindeki sitenin yayındaki halini gösterir. |
+| `npm test` | Matematik motorunun testlerini çalıştırır. |
 
 ---
 
@@ -219,7 +220,7 @@ import Not from '@/components/Not.astro';
 
 ### Simülasyon eklemek
 
-Simülasyonlar `src/components/sim/` altında durur. `Sarkac.astro` örnek iskelet: üstte tuval ve kaydırıcılar, altta sade JavaScript. Yeni simülasyon için bu dosyayı kopyala, adını değiştir, MDX sayfasında içe aktar:
+Simülasyonlar `src/components/sim/` altında durur. `Sarkac.astro` örnek iskelet: üstte tuval ve kaydırıcılar, altta JavaScript. Ortak işler `src/scripts/sim/` kütüphanesinde: `donguKur` (sekme gizliyken ve animasyonlar kapalıyken kendiliğinden duran çizim döngüsü), `rk4` / `euler` / `verlet` (diferansiyel denklem çözücüler), `tuvalHazirla`, `renkler`, `Eksen` (grafik), `sayiYaz` / `birimYaz`, `surukle` (fare + dokunmatik). Yeni simülasyon için bu dosyayı kopyala, adını değiştir, MDX sayfasında içe aktar:
 
 ```mdx
 import Sarkac from '@/components/sim/Sarkac.astro';
@@ -229,6 +230,62 @@ import Sarkac from '@/components/sim/Sarkac.astro';
 ```
 
 MDX'te `import` satırlarından sonra bir boş satır bırak.
+
+### Yeni sürüm (Güncellemeler)
+
+1. `src/content/guncellemeler/` altına yeni dosya aç (ör. `v0-3-0.mdx`):
+   ```mdx
+   ---
+   surum: 0.3.0
+   tarih: 2027-01-10
+   baslik: Matematik Tezgâhı I
+   ozet: Tek cümlelik özet.
+   ---
+
+   - Ne değişti, madde madde.
+   ```
+2. `package.json` içindeki `"version"` değerini aynı sürüme getir. İkisi aynı değilse `npm run build` durur ve nedenini yazar.
+
+Köşedeki sürüm etiketi ve Güncellemeler sayfası kendiliğinden güncellenir.
+
+### Dünyalar
+
+Her bölüm bir dünyaya bağlıdır (`site.config.ts` → `bolumler` içinde `dunya: 'uzay'`). Dünya = renk paleti + arka plan sahnesi + isteğe bağlı müzik:
+
+```ts
+{ id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
+```
+
+- Palet: `src/styles/paletler/<palet>.css` (renk değişkenleri). Yeni palet dosyasını `global.css` başındaki `@import` satırlarına ekle.
+- Sahne: `src/sahneler/<sahne>/Sahne.astro`. Dosya yoksa ya da `sahne: null` ise düz zemin.
+- `yayinda: false` yazılan bölüm sadece `npm run dev` ile görünür (şu an Matematik Tezgâhı ve Kadim Dünya).
+
+### Türetme oynatıcısı
+
+```mdx
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Turetme gorsel="kuresel-hacim" baslik="Küresel hacim elemanı">
+  <Adim baslik="Birinci kenar" denklem="\text{1. kenar} = dr">
+    Açıklama, Markdown ve $LaTeX$ yazılabilir.
+  </Adim>
+</Turetme>
+```
+
+`gorsel`, `src/gorseller/<ad>.ts` dosyasıdır; `kur(kap)` bir nesne döndürür, oynatıcı her adımda onun `adimaGit(n)` işlevini çağırır. Örnek: `src/gorseller/kuresel-hacim.ts`. Adres `#kuresel-hacim-3` gibi olur; bağlantıyla doğrudan bir adıma gidilir.
+
+### Matematik motoru
+
+```ts
+import { fonksiyon, derle, MatHata } from '@/scripts/mat';
+const f = fonksiyon('sin(x)/x');                       // (x) => number
+const d = derle('a x^2 + b', { degiskenler: ['x', 'a', 'b'] });
+d.hesapla({ x: 2, a: 1, b: 3 });                       // 7
+d.latex();                                             // KaTeX metni
+```
+
+Yazım hatasında `MatHata` fırlar; `hata.goster()` ifadenin altına `^^^` çizip yeri gösterir. Testler: `npm test`.
 
 ### Bölüme bağlı olmayan tek sayfa (Hakkımda gibi)
 
@@ -288,27 +345,36 @@ WebGL yoksa `public/kara-delik.webp` gösterilir. Animasyonlar kapalıyken tek b
 
 ```
 uzayli-site/
-├─ astro.config.mjs            Astro ayarları (MDX, KaTeX)
-├─ package.json
+├─ astro.config.mjs            Astro ayarları (MDX, KaTeX, sürüm kontrolü)
+├─ package.json                "version" = en yeni Güncellemeler kaydı (derlemede kontrol edilir)
 ├─ README.md                   bu dosya
-├─ docs/                     vizyon.md (büyük resim), durum.md (son durum)
+├─ docs/                       vizyon.md (büyük resim), durum.md (son durum)
+├─ tests/                      matematik motoru testleri (npm test)
 ├─ public/                     olduğu gibi kopyalanan dosyalar (görseller, favicon)
 ├─ sablonlar/                  kopyalanacak MDX şablonları (siteye dahil değil)
 └─ src/
-   ├─ site.config.ts           ★ bölümler, dersler, seviyeler, site yazıları
+   ├─ site.config.ts           ★ dünyalar, bölümler, dersler, seviyeler, site yazıları
    ├─ content.config.ts        sayfa başı bilgilerinin (frontmatter) şeması
    ├─ content/                 ★ bütün içerik
+   │  ├─ guncellemeler/        ★ sürüm kayıtları (her sürüm bir MDX)
    │  ├─ fizik/klasik-mekanik/basit-sarkac.mdx
    │  └─ projeler/utuyle-pcb.mdx
    ├─ pages/
    │  ├─ index.astro           ana sayfa
    │  ├─ [...yol].astro        bölüm, ders ve konu sayfalarını üreten tek şablon
+   │  ├─ guncellemeler.astro   Güncellemeler sayfası
    │  └─ hakkimda.mdx
-   ├─ layouts/                 Base.astro (ortak iskelet), Sayfa.astro (tekil sayfalar)
-   ├─ components/              KaraDelik, KonuListesi, Not, Foto, sim/Sarkac
-   ├─ scripts/                 kara-delik.js, yildiz-alani.js, ayarlar.js
-   ├─ lib/icerik.ts            içerik ağacını kuran yardımcılar
-   └─ styles/global.css        renkler, yazı tipleri, bütün görünüm
+   ├─ layouts/                 Base.astro (ortak iskelet, dünya ve sahne seçimi), Sayfa.astro
+   ├─ sahneler/<sahne>/        dünyaların arka plan sahneleri (kara-delik = Uzay)
+   ├─ gorseller/               türetme oynatıcısına takılan 2B/3B görseller
+   ├─ components/              KaraDelik, KonuListesi, Not, Foto, sim/Sarkac, turetme/
+   ├─ scripts/
+   │  ├─ sim/                  simülasyon kütüphanesi (döngü, ODE, grafik, birim, sürükleme)
+   │  ├─ mat/                  matematik motoru (ifade ayrıştırıcı, KaTeX, vektör/matris, türev/integral)
+   │  ├─ sahne3b/              3B sahne motoru (Three.js; sadece 3B sayfalarda yüklenir)
+   │  └─ kara-delik.js, yildiz-alani.js, ayarlar.js
+   ├─ lib/                     icerik.ts (içerik ağacı), surum.ts, surum-kontrol.mjs
+   └─ styles/                  global.css + paletler/ (her dünyanın renkleri)
 ```
 
 Günlük kullanımda dokunacağın yerler ★ ile işaretli.
