@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026 (v0.8 · Fonksiyon çizici sohbeti).
 
 ## Sürüm
-v0.8.0 (`v0.8-fonksiyon` dalında, PR bekliyor). Yayında v0.7.0 (`e40a3cc`). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.8.0 (`v0.8-fonksiyon` dalında, PR #11 bekliyor). Yayında v0.7.0 (`e40a3cc`). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -104,7 +104,7 @@ v0.8.0 (`v0.8-fonksiyon` dalında, PR bekliyor). Yayında v0.7.0 (`e40a3cc`). Gi
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. https://github.com/ozerosman/aliensite/pulls adresindeki "v0.8.0: fonksiyon çizici…" PR'ını "Squash and merge" ile birleştir, sonra "Delete branch". (`merkez-v0.7-plan` dalı hâlâ duruyor: https://github.com/ozerosman/aliensite/branches sayfasında çöp kutusuyla sil.)
+1. https://github.com/ozerosman/aliensite/pull/11 (PR #11, "v0.8.0: fonksiyon çizici…") sayfasında "Squash and merge" ile birleştir, sonra "Delete branch". (`merkez-v0.7-plan` dalı hâlâ duruyor: https://github.com/ozerosman/aliensite/branches sayfasında çöp kutusuyla sil.)
 2. Birleşince Release: https://github.com/ozerosman/aliensite/releases/new, etiket `v0.8.0`, hedef `main`.
 3. Proje eşitlemesi: "Sync now".
 4. Yayında dene: `/tezgah/fonksiyon` (beş mod, kendi fonksiyonların, parametreler) ve Matematik Tezgâhı › Fonksiyonlar, limit ve türev (üç sayfa). "Kullanışlı değil" hissi varsa söyle.
