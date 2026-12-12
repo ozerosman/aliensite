@@ -240,7 +240,7 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları (EMT, alan tezgâhının motorunu kullanır). Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)
-- Kara delik diskinin lifli doku ile yenilenmesi + kara deliği sürükleme.
+- **Kara deliğin yenilenmesi (Katman 2'nin ilk işi, v1.0.0'dan hemen sonra):** kara delik koyu zeminde, özellikle halesiyle iyi durmuyor (Claude söyledi, Osman onayladı). Foton halkasını yapay olarak parlatan terim kaldırılır ya da fiziksel hesaba bağlanır; disk lifli, yörünge yönünde uzamış dokuyla yenilenir (bölüm 5'teki ilhamlar); kara deliği fareyle sürükleme eklenir. Ana sayfanın ilk görünen şeyi olduğu için öne alındı.
 - GG kontrol sayfası, gömme diyagramları, solucan deliği.
 - Elektronik: temel ve aktif komponentler, entegreler (555), mikrodenetleyiciler; Projeler'de uçuş verisi yükleme.
 - Optik tezgâhı (2B ile başlar).

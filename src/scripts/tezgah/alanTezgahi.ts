@@ -36,6 +36,7 @@ import {
   alanDerle,
   noktada,
   sistemdeYaz,
+  sistemDegistir,
   sistemTekil,
   ucSistemde,
   kutuAkisi,
@@ -1156,7 +1157,13 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
   );
   $$<HTMLButtonElement>('[data-sistem-sec]').forEach((d) =>
     d.addEventListener('click', () => {
-      sistem = d.dataset.sistemSec as Sistem;
+      const yeni = d.dataset.sistemSec as Sistem;
+      if (yeni === sistem) return;
+      // Alan aynı kalır: bileşenler yeni sistemin birim vektörlerine çevrilip kutulara yazılır.
+      // Kutularda yazım hatası varsa çevrilemez; o zaman sadece sistem değişir.
+      const cevrilmis = sistemDegistir(tanimAl(), yeni);
+      if (cevrilmis) tanimYukle(cevrilmis);
+      else sistem = yeni;
       if (ornekSec) ornekSec.value = ornekBul(tanimAl());
       derleVeCiz();
     }),
