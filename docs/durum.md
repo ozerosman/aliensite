@@ -43,9 +43,12 @@ v0.3.0 (`package.json` ve Güncellemeler kaydı hazır). Git etiketleri: `v0.2.0
 - Commit yazarı: v0.3'e kadar deponun kimliği (Alien38) kullanıldı. v0.3'ten itibaren Claude'un commit'leri genel yazarla bir dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor (main'e Osman'ın adıyla giriyor, Vercel yayınlıyor). Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-- GitHub'da `v0.3-koordinat` dalının PR'ını aç, **Squash and merge** ile main'e birleştir. Vercel main'i yayınlar.
-- Birleştirdikten sonra sürüm etiketini koy: GitHub'da depo → Releases → "Draft a new release" → "Choose a tag" kutusuna `v0.3.0` yaz (yeni etiket), hedef `main`, başlık `v0.3.0 · Matematik Tezgâhı I – Koordinat sistemleri` → Publish.
-- Ders sayfalarının metinlerini oku; değiştirmek istediğin yerleri bir sonraki sohbette söyle.
+Şu an bekleyen bir şey yok. v0.3 main'e birleştirildi, `v0.3.0` etiketi (Release) ve proje eşitlemesi tamam. v0.3 ders metinleri v0.4'te yeni ilkeye göre kısaltılacağı için okuma o aşamanın sonuna kaldı.
+
+## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
+- Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
+- Geri bildirim: grad-div-curl sayfası kullanışlı değil; koordinat aracındaki gibi oynatılabilmeli ve kendi fonksiyonunu yazabilmelisin (şu an sadece x, y, z değeri giriliyor).
+- Vektör alanı tezgâhı öne alındı: v0.4 = Alan tezgâhı + v0.3 sayfalarının yeni ilkeye göre düzenlenmesi. İntegraller v0.5'e, fonksiyon çizici v0.6'ya, ek araçlar v0.7'ye, Günlük Düşünce v0.8'e kaydı.
 
 ## Sıradaki adım
-v0.4 · Matematik Tezgâhı II – İntegraller (ayrı sohbet, önce plan): 3B integral modu (bölgenin elemanlara bölünmesi, iç ve dış integral, integral sırasının değişmesi, koordinat değişiminde Jakobiyen) + sık kullanılan integraller kütüphanesinin ilk partisi. Koordinat aracındaki hacim elemanı görselleri ve `koordinat.ts` burada yeniden kullanılır.
+v0.4 · Matematik Tezgâhı II – Alan tezgâhı (ayrı sohbet). Plan Merkez'de hazırlandı: `docs/planlar/v0.4-alan-tezgahi.md` (PDF'i Osman'da). Onaylanınca doğrudan koda geçilir.
