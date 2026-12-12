@@ -10,6 +10,11 @@ export default defineConfig({
   site: 'https://aliensite.vercel.app',
   // surumKontrol: package.json sürümü en yeni Güncellemeler kaydıyla aynı değilse derleme durur.
   integrations: [surumKontrol(), mdx()],
+  vite: {
+    // 3B görsellerin parçası (Three.js + KaTeX) ~800 kB; sadece 3B kullanan sayfada, ekrana
+    // yaklaşınca yükleniyor. Uyarı sınırı buna göre.
+    build: { chunkSizeWarningLimit: 1200 },
+  },
   markdown: {
     // $...$ ve $$...$$ içindeki LaTeX'i KaTeX ile çizer.
     remarkPlugins: [remarkMath],

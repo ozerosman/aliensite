@@ -1,0 +1,22 @@
+---
+// Türetmenin bir adımı. <Turetme> içinde kullanılır:
+//   <Adim baslik="İkinci kenar" denklem="\text{2. kenar} = r\,d\theta">
+//     Açıklama (Markdown yazılabilir).
+//   </Adim>
+// durum: görsele bu adımda iletilecek veri (isteğe bağlı), ör. durum={{ kamera: 'yakin' }}.
+import katex from 'katex';
+
+interface Props {
+  denklem?: string;
+  baslik?: string;
+  durum?: unknown;
+}
+const { denklem, baslik, durum } = Astro.props;
+const html = denklem ? katex.renderToString(denklem, { displayMode: true, throwOnError: false }) : '';
+---
+
+<li class="tr-adim" data-adim data-durum={durum === undefined ? undefined : JSON.stringify(durum)}>
+  {baslik && <h4 class="tr-baslik">{baslik}</h4>}
+  {html && <div class="tr-denklem" set:html={html} />}
+  <div class="tr-aciklama"><slot /></div>
+</li>

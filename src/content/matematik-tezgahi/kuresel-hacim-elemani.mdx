@@ -1,0 +1,44 @@
+---
+baslik: Küresel koordinatlarda hacim elemanı
+ozet: dV = r² sinθ dr dθ dφ nereden geliyor? Üç kenarı tek tek kurup küçük kutunun hacmini bulmak.
+taslak: true
+etiketler: [koordinat sistemleri, türetme]
+---
+
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+Bu sayfa türetme oynatıcısının deneme sayfası; sadece bilgisayarda (`npm run dev`) görünür. Asıl hali v0.3'te, koordinat sistemleri aracıyla birlikte gelecek.
+
+Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar arasında düğmelerle, adım çubuğuyla ya da klavyenin sol/sağ oklarıyla geçebilirsin.
+
+<Turetme gorsel="kuresel-hacim" baslik="Küresel hacim elemanı">
+  <Adim baslik="Nokta ve üç koordinatı" denklem="x = r\sin\theta\cos\varphi,\quad y = r\sin\theta\sin\varphi,\quad z = r\cos\theta">
+    $P$ noktasını üç sayıyla veriyoruz: merkezden uzaklık $r$, $z$ ekseninden aşağı doğru ölçülen kutup açısı (polar angle) $\theta$ ve $x$ ekseninden $xy$ düzleminde ölçülen azimut açısı (azimuthal angle) $\varphi$. Bu, fizikteki gelenek; matematik kitaplarının bir kısmı iki harfin yerini değiştirir.
+
+    Plan şu: üç koordinatın her birini çok az artıracağız ve her seferinde $P$'nin uzayda ne kadar yol aldığına bakacağız. Bu üç yol küçük bir kutunun üç kenarı olacak.
+  </Adim>
+  <Adim baslik="Birinci kenar: r'yi artır" denklem="\text{1. kenar} = dr">
+    $\theta$ ve $\varphi$ sabitken $r$'yi $dr$ kadar artırınca $P$ merkezden dışarı, $\vec r$ doğrultusunda kayar. Yön değişmediği için yol düz bir çizgi ve boyu tam olarak $dr$.
+  </Adim>
+  <Adim baslik="İkinci kenar: θ'yı artır" denklem="\text{2. kenar} = r\,d\theta">
+    Şimdi $r$ ve $\varphi$ sabit, $\theta$'yı $d\theta$ kadar artırıyoruz. $P$ merkezi $O$ olan, yarıçapı $r$ olan bir çemberin (boylam çemberi, meridian) üstünde yürür.
+
+    Açı tek başına bir uzunluk değil. Bir yayın uzunluğu = yarıçap × açı (açı radyan cinsinden). Yarıçap $r$, açı $d\theta$; kenar $r\,d\theta$. Hacim elemanındaki ilk $r$ çarpanı buradan geliyor.
+  </Adim>
+  <Adim baslik="Üçüncü kenar: φ'yi artır" denklem="\text{3. kenar} = r\sin\theta\,d\varphi">
+    Son olarak $r$ ve $\theta$ sabit, $\varphi$'yi $d\varphi$ kadar artırıyoruz. $P$ bu sefer $z$ ekseni etrafında yatay bir çemberde döner.
+
+    Bu çemberin yarıçapı $r$ değil, $P$'nin $z$ eksenine olan uzaklığı: dik üçgende hipotenüs $r$, $z$ eksenine karşı açı $\theta$, karşı kenar $r\sin\theta$. Yay = yarıçap × açı = $r\sin\theta\,d\varphi$. Kutba yaklaştıkça ($\theta \to 0$) bu çember küçülür; aynı $d\varphi$ daha kısa bir yol demek.
+  </Adim>
+  <Adim baslik="Üç kenardan kutu" denklem="dV \approx (dr)\,(r\,d\theta)\,(r\sin\theta\,d\varphi)">
+    Üç kenar birbirine dik: $\hat r$, $\hat\theta$ ve $\hat\varphi$ birim vektörleri her noktada birbirine dik duruyor. Artışlar küçükken kenarlar neredeyse düz, eleman da neredeyse bir dikdörtgenler prizması. Hacmi üç kenarın çarpımı.
+
+    İşaret $\approx$, çünkü kenarlar aslında hafifçe eğri ve karşılıklı yüzler tam eşit değil. Aradaki fark $dr\,d\theta\,d\varphi$'den daha yüksek mertebeden küçük terimler; artışlar sıfıra giderken yok oluyor ve eşitlik tam hale geliyor.
+  </Adim>
+  <Adim baslik="Sonuç ve kontrol" denklem="dV = r^2\sin\theta\,dr\,d\theta\,d\varphi \qquad \int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^{R} r^2\sin\theta\,dr\,d\theta\,d\varphi = \frac{4}{3}\pi R^3">
+    Çarpanları toplayınca $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$. Bu sonucu kontrol etmenin en kolay yolu bütün küreyi toplamak: $r$ 0'dan $R$'ye, $\theta$ 0'dan $\pi$'ye, $\varphi$ 0'dan $2\pi$'ye.
+
+    Üç integral birbirinden ayrılıyor: $\int_0^R r^2\,dr = R^3/3$, $\int_0^\pi \sin\theta\,d\theta = 2$, $\int_0^{2\pi} d\varphi = 2\pi$. Çarpımları $\frac{4}{3}\pi R^3$, yani kürenin hacmi. Buradaki $r^2\sin\theta$ çarpanının adı Jakobiyen (Jacobian): koordinat değiştirince küçük hacmin kaç katına çıktığını söyleyen çarpan.
+  </Adim>
+</Turetme>
