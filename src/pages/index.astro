@@ -103,14 +103,6 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     z-index: 1;
     pointer-events: none;
   }
-  /* Gündüz temasında kara delik yuvarlak bir "lomboz" içinde durur */
-  :global([data-tema='gunduz']) .sahne {
-    -webkit-mask-image: radial-gradient(circle at center, #000 22%, transparent 46%);
-    mask-image: radial-gradient(circle at center, #000 22%, transparent 46%);
-  }
-  :global([data-tema='gunduz']) .tanitim {
-    max-width: 17rem;
-  }
   .giris {
     position: relative;
     height: calc(100svh - 56px);

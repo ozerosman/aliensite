@@ -1,4 +1,4 @@
-// Tema ve animasyon ayarları. Tarayıcının hafızasında (localStorage) saklanır.
+// Animasyon ayarı. Tarayıcının hafızasında (localStorage) saklanır.
 // Diğer bileşenler (yıldız alanı, kara delik, simülasyonlar) animasyon durumunu buradan öğrenir.
 
 const kok = document.documentElement;
@@ -21,12 +21,6 @@ function kaydet(anahtar, deger) {
   }
 }
 
-export function temaAyarla(tema) {
-  kok.dataset.tema = tema;
-  kaydet('uzayli-tema', tema);
-  window.dispatchEvent(new CustomEvent('uzayli:ayar'));
-}
-
 export function animAyarla(durum) {
   kok.dataset.anim = durum;
   kaydet('uzayli-anim', durum);
@@ -36,19 +30,10 @@ export function animAyarla(durum) {
 /** Ayar panelindeki düğmeleri bağlar. */
 export function ayarPaneliKur() {
   const guncelle = () => {
-    document.querySelectorAll('[data-tema-sec]').forEach((d) => {
-      d.setAttribute('aria-pressed', String(d.dataset.temaSec === (kok.dataset.tema || 'koyu')));
-    });
     document.querySelectorAll('[data-anim-sec]').forEach((d) => {
       d.setAttribute('aria-pressed', String(d.dataset.animSec === (kok.dataset.anim || 'acik')));
     });
   };
-  document.querySelectorAll('[data-tema-sec]').forEach((d) =>
-    d.addEventListener('click', () => {
-      temaAyarla(d.dataset.temaSec);
-      guncelle();
-    }),
-  );
   document.querySelectorAll('[data-anim-sec]').forEach((d) =>
     d.addEventListener('click', () => {
       animAyarla(d.dataset.animSec);

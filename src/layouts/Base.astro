@@ -34,17 +34,16 @@ const menu = [
     <meta name="description" content={aciklama} />
     <meta name="theme-color" content="#04050b" />
     <link rel="icon" type="image/svg+xml" href={dosya('favicon.svg')} />
-    <!-- Sayfa çizilmeden önce kayıtlı tema ve animasyon ayarını uygular (yanıp sönmeyi önler). -->
+    <!-- Sayfa çizilmeden önce kayıtlı animasyon ayarını uygular (yanıp sönmeyi önler).
+         Site tek temalı (koyu); v0.1'den kalan eski tema kaydı burada silinir. -->
     <script is:inline>
       (function () {
         var k = document.documentElement;
-        var tema = 'koyu';
         var anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'kapali' : 'acik';
         try {
-          tema = localStorage.getItem('uzayli-tema') || tema;
+          localStorage.removeItem('uzayli-tema');
           anim = localStorage.getItem('uzayli-anim') || anim;
         } catch (e) {}
-        k.dataset.tema = tema;
         k.dataset.anim = anim;
       })();
     </script>
@@ -83,13 +82,6 @@ const menu = [
         <details class="ayarlar">
           <summary class="dugme" aria-label="Ayarlar">Ayar</summary>
           <div class="ayar-kutu">
-            <div>
-              <label>Tema</label>
-              <div>
-                <button class="dugme" data-tema-sec="koyu">Uzay</button>
-                <button class="dugme" data-tema-sec="gunduz">Gündüz</button>
-              </div>
-            </div>
             <div>
               <label>Animasyonlar</label>
               <div>
