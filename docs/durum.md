@@ -76,10 +76,11 @@ v0.6.0 (`v0.6-integral` dalında, PR bekliyor). Yayında v0.5.0. Git etiketleri:
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. PR #7'yi (`v0.6-integral`) "Squash and merge" ile birleştir, dalı sil. `merkez-v0.6-plan` dalının açık PR'ı yoktu; plan commit'i #7'nin içinde, ayrıca birleştirmen gerekmiyor. O dalı da Branches sayfasından silebilirsin.
-2. GitHub'da Release: etiket `v0.6.0`, hedef birleşmeden sonraki main commit'i.
+1. GitHub'da Release: etiket `v0.6.0`, hedef `main` (`3ddf222`).
+2. `merkez-v0.7-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
 3. Proje eşitlemesi: "Sync now".
-4. Sayfa metinlerini (iki ders sayfası, sekiz kütüphane kaydı, araç metni) oku, düzeltmek istediğin yeri söyle.
+4. Projede yeni sohbet: "v0.7 · Alan integralleri".
+5. v0.6 sayfa metinlerini (iki ders sayfası, sekiz kütüphane kaydı, araç metni) oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -88,4 +89,4 @@ v0.6.0 (`v0.6-integral` dalında, PR bekliyor). Yayında v0.5.0. Git etiketleri:
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 ek araçlar, v0.10 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.7 · Matematik Tezgâhı IV – Alan integralleri. Plan Merkez sohbetinde hazırlanacak (`docs/planlar/v0.7-alan-integralleri.md`).
+v0.7 · Matematik Tezgâhı IV – Alan integralleri (ayrı sohbet). Plan hazır: `docs/planlar/v0.7-alan-integralleri.md` (v0.6'nın kodu okunarak); dört onay noktası var. Dal adı `v0.7-alan-integral`.
