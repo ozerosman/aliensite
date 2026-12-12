@@ -1,0 +1,218 @@
+---
+// AYNI ALAN ÜÇ SİSTEMDE. Hazır alanlardan biri seçilir, P noktası yazılır; div ve curl her sistemin
+// kendi formülüyle (ölçek çarpanlarıyla) hesaplanıp yan yana konur. MDX'te:
+//
+//   import AlanKarsilastir from '@/components/tezgah/AlanKarsilastir.astro';
+//   <AlanKarsilastir />
+//
+// Alanlar src/scripts/tezgah/alanlar.ts'de. Türevler sayısal (merkezi fark), yani sonuçlar
+// kesin değerden virgülden sonraki 5.–6. basamakta ayrılabilir.
+import katex from 'katex';
+import { ALANLAR } from '../../scripts/tezgah/alanlar';
+import { SISTEMLER, BIRIM_ADLARI } from '../../scripts/tezgah/koordinat';
+
+const k = (s: string, display = false) => katex.renderToString(s, { throwOnError: false, displayMode: display });
+const AD = { kartezyen: 'Kartezyen', silindirik: 'Silindirik', kuresel: 'Küresel' } as const;
+---
+
+<figure class="arac ak" data-alan-karsilastir>
+  <figcaption class="etiket">ARAÇ · AYNI ALAN ÜÇ SİSTEMDE</figcaption>
+  <div class="ak-secim" role="group" aria-label="Alan">
+    {ALANLAR.map((a, i) => <button class="dugme" data-sec={a.id} aria-pressed={(i === 0) ? 'true' : 'false'}>{a.ad}</button>)}
+  </div>
+  {
+    ALANLAR.map((a, i) => (
+      <div class="ak-alan" data-alan={a.id} hidden={i !== 0}>
+        <p class="ak-aciklama">{a.aciklama}</p>
+        <div class="ak-tablo">
+          <table>
+            <thead>
+              <tr>
+                <th>Sistem</th>
+                <th>Alanın yazılışı</th>
+                <th set:html={'P’de ' + k('\\nabla\\cdot\\vec F')} />
+                <th set:html={'P’de ' + k('\\nabla\\times\\vec F')} />
+              </tr>
+            </thead>
+            <tbody>
+              {SISTEMLER.map((s) => (
+                <tr class={s}>
+                  <th scope="row">{AD[s]}</th>
+                  <td set:html={k(a.latex[s])} />
+                  <td class="ak-sayi" data-div={s}>…</td>
+                  <td class="ak-sayi" data-curl={s}>…</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="ak-kesin">
+          Kesin sonuç: <span set:html={k(a.div)} />, <span set:html={k(a.curl)} />
+        </p>
+      </div>
+    ))
+  }
+  <div class="ak-nokta">
+    <span class="etiket">P noktası</span>
+    {
+      ['x', 'y', 'z'].map((ad, i) => (
+        <label>
+          <span set:html={k(ad)} />
+          <input type="number" inputmode="decimal" step="0.1" data-p={i} value={[1, 1.5, 0.8][i]} aria-label={`P'nin ${ad} koordinatı`} />
+        </label>
+      ))
+    }
+  </div>
+  <p class="ak-not" data-ak-not aria-live="polite"></p>
+  <p class="ak-ipucu soluk">
+    Rotasyonel her satırda o sistemin kendi birim vektörleriyle yazılıyor (kartezyende{' '}
+    <span set:html={k(BIRIM_ADLARI.kartezyen.join(',\\,'))} />, silindirikte{' '}
+    <span set:html={k(BIRIM_ADLARI.silindirik.join(',\\,'))} />, küreselde{' '}
+    <span set:html={k(BIRIM_ADLARI.kuresel.join(',\\,'))} />). Bileşenler farklı görünebilir; vektör aynı, boyu da (köşeli parantezdeki sayı) aynı.
+  </p>
+</figure>
+
+<style>
+  .arac {
+    margin: 2rem 0;
+    padding: 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 78%, transparent);
+  }
+  .ak-secim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 0.4rem;
+  }
+  .ak-aciklama {
+    font-size: 0.9rem;
+    margin: 0.5rem 0;
+  }
+  .ak-tablo {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--cizgi);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  thead th {
+    font-weight: 500;
+    color: var(--soluk);
+  }
+  tbody th {
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  tr.silindirik th {
+    color: var(--vurgu-2);
+  }
+  tr.kuresel th {
+    color: var(--sicak);
+  }
+  .ak-sayi {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+  .ak-kesin {
+    font-size: 0.9rem;
+    margin: 0.6rem 0 0;
+  }
+  .ak-nokta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin-top: 0.9rem;
+  }
+  .ak-nokta label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ak-nokta input {
+    width: 5.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.3rem 0.4rem;
+  }
+  .ak-not {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--sicak);
+    min-height: 1.2em;
+  }
+  .ak-ipucu {
+    font-size: 0.8rem;
+    margin: 0.3rem 0 0;
+  }
+</style>
+
+<script>
+  import { ALANLAR } from '../../scripts/tezgah/alanlar';
+  import { SISTEMLER, sistemde, diverjansEgri, rotasyonelEgri, boy, type V3 } from '../../scripts/tezgah/koordinat';
+
+  // Sayısal türevden gelen 1e-7 mertebesindeki artıkları sıfır yaz, "-0.00000" görünmesin
+  const yaz = (x: number) => (Math.abs(x) < 5e-6 ? '0.00000' : x.toFixed(5));
+
+  document.querySelectorAll<HTMLElement>('[data-alan-karsilastir]').forEach((kok) => {
+    let secili = ALANLAR[0].id;
+    const girisler = [...kok.querySelectorAll<HTMLInputElement>('[data-p]')];
+    const notEl = kok.querySelector<HTMLElement>('[data-ak-not]')!;
+
+    function hesapla() {
+      const p = girisler.map((g) => parseFloat(g.value.replace(',', '.')) || 0) as V3;
+      const alan = ALANLAR.find((a) => a.id === secili)!;
+      const panel = kok.querySelector<HTMLElement>(`[data-alan="${secili}"]`)!;
+      const s = Math.hypot(p[0], p[1]);
+      const tekil = (alan.tekil === 'merkez' && Math.hypot(s, p[2]) < 1e-6) || (alan.tekil === 'eksen' && s < 1e-6);
+      // Silindirik ve küresel formüllerde 1/s ve 1/sinθ var: z ekseninin üstünde hesap yapılamıyor
+      const eksende = s < 1e-6;
+      notEl.textContent = tekil
+        ? `Bu alan ${alan.tekil === 'merkez' ? 'merkezde' : 'z ekseninin üstünde'} tanımsız; P'yi oradan uzaklaştır.`
+        : eksende
+          ? 'P z ekseninin üstünde: silindirik ve küresel formüllerdeki 1/s ve 1/sinθ burada sonsuza gidiyor. P\'yi eksenden biraz uzaklaştır.'
+          : '';
+      for (const sistem of SISTEMLER) {
+        const divEl = panel.querySelector<HTMLElement>(`[data-div="${sistem}"]`)!;
+        const curlEl = panel.querySelector<HTMLElement>(`[data-curl="${sistem}"]`)!;
+        if (tekil || (eksende && sistem !== 'kartezyen')) {
+          divEl.textContent = '—';
+          curlEl.textContent = '—';
+          continue;
+        }
+        const q = sistemde(sistem, p);
+        const d = diverjansEgri(sistem, alan.F[sistem], q);
+        const c = rotasyonelEgri(sistem, alan.F[sistem], q);
+        divEl.textContent = yaz(d);
+        curlEl.textContent = `(${c.map(yaz).join(', ')})  [${yaz(boy(c))}]`;
+      }
+    }
+
+    kok.querySelectorAll<HTMLButtonElement>('[data-sec]').forEach((d) =>
+      d.addEventListener('click', () => {
+        secili = d.dataset.sec!;
+        kok.querySelectorAll('[data-sec]').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+        kok.querySelectorAll<HTMLElement>('[data-alan]').forEach((x) => (x.hidden = x.dataset.alan !== secili));
+        hesapla();
+      }),
+    );
+    girisler.forEach((g) => g.addEventListener('input', hesapla));
+    hesapla();
+  });
+</script>

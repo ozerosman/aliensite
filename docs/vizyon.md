@@ -52,13 +52,13 @@ Yeni dünya eklemek = bir satır + bir sahne dosyası. Bir sahne henüz yoksa o 
 
 ## 2. Sürüm sistemi
 
-- Bugünkü site **v0.1.0**.
+- Site **v0.1.0** ile başladı (ilk yükleme, 17 Kasım 2026).
 - Her aşama orta haneyi artırır: v0.2.0, v0.3.0, … Aşama içindeki ya da sonrasındaki düzeltmeler son haneyi artırır: v0.2.1, v0.2.2, …
 - Katman 1 bitince site **v1.0.0** olur. Katman 2 aşamaları v1.1, v1.2, … diye devam eder.
 - Sitede **Güncellemeler** sayfası: her sürüm bir kayıt (sürüm, tarih, başlık, ne değişti). Kayıtlar `src/content/guncellemeler/` altındaki MDX dosyalarının frontmatter'ından üretilir; sayfa elle yazılmaz.
 - Sayfanın köşesinde **sürüm etiketi** (ör. `v0.2.0`); tıklayınca Güncellemeler sayfasına gider. Etiket en yeni kayıttan okunur.
 - `package.json` içindeki `version` en yeni kayıtla aynı olmak zorunda; derleme sırasında kontrol edilir.
-- GitHub'da her sürüm bir **git etiketi** (`v0.1.0`, `v0.2.0`, …). v0.1.0 etiketi bugünkü ilk commit'e (`31b5966`, "ilk yukleme") geriye dönük konur.
+- GitHub'da her sürüm bir **git etiketi** (`v0.2.0`, `v0.3.0`, …). v0.1.0 için etiket konmadı (bilerek atlandı); o sürüm sadece Güncellemeler sayfasındaki kaydıyla duruyor. Etiketler `v0.2.0` ile başlıyor.
 
 ---
 

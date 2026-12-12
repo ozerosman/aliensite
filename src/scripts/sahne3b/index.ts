@@ -3,4 +3,5 @@
 export * from './sahne';
 export * from './nesneler';
 export * from './gecis';
+export * from './surukle3b';
 export * as THREE from 'three';

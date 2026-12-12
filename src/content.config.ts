@@ -29,6 +29,13 @@ const icerik = defineCollection({
     onceki: birYaDaCok,
     /** "Daha ileri konu" bağlantıları. */
     ileri: birYaDaCok,
+    /**
+     * "Bu nerede çıkar" bağlantıları. Biri yazılınca öteki sayfada da görünür (iki yönlü), ikisini birden yazman gerekmez.
+     *   gerekenAraclar : bu sayfanın kullandığı Matematik Tezgâhı araçları/sayfaları, ör. matematik-tezgahi/koordinat-sistemleri/grad-div-curl
+     *   kullanildigiYer: bu aracın/sayfanın kullanıldığı yerler, ör. fizik/elektromanyetik-teori/gauss-yasasi
+     */
+    gerekenAraclar: birYaDaCok,
+    kullanildigiYer: birYaDaCok,
     /** true ise sayfa sadece bilgisayarında (npm run dev) görünür, yayına çıkmaz. */
     taslak: z.boolean().default(false),
     tarih: z.coerce.date().optional(),

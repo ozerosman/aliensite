@@ -1,0 +1,53 @@
+---
+baslik: Silindirik koordinatlarda hacim ve yüzey elemanı
+ozet: dV = s ds dφ dz nereden geliyor? Üç kenarı tek tek kurup küçük kutunun hacmini buluyor, silindirin hacmiyle kontrol ediyoruz.
+seviye: giris
+sira: 3
+etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
+---
+
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+## Ne?
+
+Bir integrali silindirik koordinatlarda alırken $dx\,dy\,dz$ yerine $ds\,d\varphi\,dz$ yazıp geçemeyiz; araya bir $s$ çarpanı giriyor: $dV = s\,ds\,d\varphi\,dz$. Bu sayfada o $s$'nin nereden geldiğini 3B olarak kuruyoruz. Yöntem her koordinat sisteminde aynı: üç koordinatı ayrı ayrı biraz artır, her seferinde noktanın aldığı yolu ölç, bu üç yolu kenar kabul eden küçük kutunun hacmini hesapla.
+
+Kenarların boyları bir önceki sayfadaki ölçek çarpanlarından geliyor: $q_i$'yi $dq_i$ kadar artırınca nokta $h_i\,dq_i$ yol alıyor. Silindirikte $(h_s, h_\varphi, h_z) = (1, s, 1)$.
+
+Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar arasında düğmelerle, adım çubuğuyla ya da klavyenin sol/sağ oklarıyla geçebilirsin.
+
+<Turetme gorsel="silindirik-hacim" baslik="Silindirik hacim elemanı">
+  <Adim baslik="Nokta ve üç koordinatı" denklem="x = s\cos\varphi,\quad y = s\sin\varphi,\quad z = z">
+    $P$ noktasını $z$ eksenine uzaklığı $s$, $x$ ekseninden $xy$ düzleminde ölçülen açısı $\varphi$ ve yüksekliği $z$ ile veriyoruz. Şimdi her koordinatı sırayla çok az artırıp $P$'nin uzayda ne kadar yol aldığına bakacağız.
+  </Adim>
+  <Adim baslik="Birinci kenar: s'yi artır" denklem="\text{1. kenar} = ds">
+    $\varphi$ ve $z$ sabitken $s$'yi $ds$ artırınca $P$, $z$ ekseninden dışarı, $\hat s$ doğrultusunda düz bir çizgide kayar. $s$ zaten bir uzunluk ($h_s = 1$), dolayısıyla kenarın boyu tam $ds$.
+  </Adim>
+  <Adim baslik="İkinci kenar: φ'yi artır" denklem="\text{2. kenar} = s\,d\varphi">
+    Şimdi $s$ ve $z$ sabit, $\varphi$ artıyor. $P$, $z$ ekseni etrafında yarıçapı $s$ olan yatay bir çemberin üstünde yürür. Yay uzunluğu = yarıçap × açı (radyan cinsinden), yani kenar $s\,d\varphi$. Hacim elemanındaki $s$ çarpanı buradan geliyor: eksenden uzaktaki bir noktada aynı $d\varphi$ daha uzun bir yay demek.
+  </Adim>
+  <Adim baslik="Üçüncü kenar: z'yi artır" denklem="\text{3. kenar} = dz">
+    Son olarak $s$ ve $\varphi$ sabit, $z$'yi $dz$ artırıyoruz. $P$ düz yukarı çıkar; kenar $dz$. Bu adım kartezyendekinin aynısı.
+  </Adim>
+  <Adim baslik="Üç kenardan kutu" denklem="dV \approx (ds)\,(s\,d\varphi)\,(dz) = s\,ds\,d\varphi\,dz">
+    Üç kenar birbirine dik, çünkü $\hat s$, $\hat\varphi$ ve $\hat z$ her noktada birbirine dik. Artışlar küçükken eleman neredeyse bir dikdörtgenler prizması; hacmi üç kenarın çarpımı.
+
+    $\approx$ işareti, kutunun gerçekte tam bir prizma olmamasından: iç yüzü yarıçapı $s$ olan, dış yüzü yarıçapı $s + ds$ olan bir silindir parçası, yani dış yay iç yaydan biraz uzun. Kesin hacim $\tfrac12\left[(s+ds)^2 - s^2\right]d\varphi\,dz = s\,ds\,d\varphi\,dz + \tfrac12\,ds^2\,d\varphi\,dz$. Son terim $ds$'nin karesini içerdiği için artışlar sıfıra giderken ilk terimin yanında yok oluyor.
+  </Adim>
+  <Adim baslik="Kontrol: silindirin hacmi" denklem="\int_0^{h}\!\!\int_0^{2\pi}\!\!\int_0^{R} s\,ds\,d\varphi\,dz = \frac{R^2}{2}\cdot 2\pi\cdot h = \pi R^2 h">
+    Sonucu bildiğimiz bir hacimle kontrol edelim: yarıçapı $R$, yüksekliği $h$ olan silindir. $s$ 0'dan $R$'ye, $\varphi$ 0'dan $2\pi$'ye, $z$ 0'dan $h$'ye gidiyor.
+
+    Sınırlar birbirinden bağımsız olduğu için üç integral ayrılıyor: $\int_0^R s\,ds = R^2/2$, $\int_0^{2\pi} d\varphi = 2\pi$, $\int_0^h dz = h$. Çarpımları $\pi R^2 h$, yani taban alanı × yükseklik. $s$ çarpanını unutsaydık $2\pi R h$ çıkardı; bu hacim bile değil, boyutu yanlış.
+  </Adim>
+  <Adim baslik="Silindir yüzeyinde yüzey elemanı" denklem="dA = (s\,d\varphi)(dz) = s\,d\varphi\,dz, \qquad \int_0^{h}\!\!\int_0^{2\pi} R\,d\varphi\,dz = 2\pi R h">
+    Yüzey elemanı için bir koordinatı sabit tutuyoruz. $s = R$ sabit silindir yüzeyinde kalan iki kenar $R\,d\varphi$ ve $dz$; yüzey elemanı ikisinin çarpımı. Elemanın yönü yüzeye dik, yani $\hat s$: akı integrallerinde $d\vec A = s\,d\varphi\,dz\ \hat s$ olarak giriyor.
+
+    Bütün yan yüzeyi toplayınca $2\pi R h$ çıkıyor: silindiri kesip açınca elde edilen dikdörtgenin alanı (çevre × yükseklik). Aynı şekilde $z$ = sabit bir yatay düzlemde $dA = s\,ds\,d\varphi$ (kutupsal koordinatlarda alan elemanı), $\varphi$ = sabit bir yarım düzlemde $dA = ds\,dz$.
+  </Adim>
+  <Adim baslik="Genel kural" denklem="dV = h_1 h_2 h_3\,dq_1\,dq_2\,dq_3">
+    Yaptığımız şey, her kenarı $h_i\,dq_i$ olarak yazıp çarpmaktı. Bu her dik koordinat sisteminde geçerli: hacim elemanı üç ölçek çarpanının çarpımı. Silindirikte $1 \cdot s \cdot 1 = s$. Bir sonraki sayfada küreselde $1 \cdot r \cdot r\sin\theta = r^2\sin\theta$ çıkacak.
+
+    Bu çarpanın adı Jakobiyen (Jacobian). İntegral sırasını ve koordinat değişimini 3B gösteren integral modu Matematik Tezgâhı'nın bir sonraki aşamasında geliyor.
+  </Adim>
+</Turetme>

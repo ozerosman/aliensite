@@ -1,0 +1,23 @@
+---
+surum: 0.3.0
+tarih: 2026-12-12
+baslik: Matematik Tezgâhı I · Koordinat sistemleri
+ozet: Matematik Tezgâhı açıldı; ilk dersi koordinat sistemleri, bir 3B araç ve beş sayfayla.
+---
+
+**Görünen değişiklikler**
+
+- Matematik Tezgâhı yayında ve ana sayfada kara deliğin yörüngesinde üçüncü istasyon olarak duruyor.
+- Koordinat Sistemleri dersi, beş sayfa: Üç koordinat sistemi (kutupsal koordinatlarla başlıyor), Birim vektörler ve ölçek çarpanları, Silindirik hacim ve yüzey elemanı, Küresel hacim ve yüzey elemanı, grad, div, curl ve Laplasyen.
+- Koordinat aracı: tek 3B sahnede bir P noktası; sürükleyince ya da kutulara değer yazınca kartezyen, silindirik ve küresel koordinatlar birlikte değişiyor. Birim vektörler, açı yayları, izdüşüm ve sabit koordinat yüzeyleri açılıp kapanıyor; "Noktayı gezdir" birim vektörlerin noktayla döndüğünü gösteriyor; "z = 0'a kilitle" aracı kutupsal koordinatlara indiriyor.
+- Türetme oynatıcısıyla dört türetme: birim vektörler ve ölçek çarpanları, silindirik ve küresel hacim/yüzey elemanları, küçük kutudan diverjans ve rotasyonel.
+- "Aynı alan üç sistemde" aracı: beş hazır alan (nokta yük, düz tel, dönen alan, sabit alan, konum vektörü); diverjans ve rotasyonel her sistemin kendi formülüyle hesaplanıp yan yana.
+- Elektronik, Projeler ve Okumalar sayfalarında kara delik ve yıldız alanı geri geldi (Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında).
+
+**Altyapı**
+
+- Koordinat hesabı modülü: dönüşümler, birim vektörler, ölçek çarpanları, eğri koordinatlarda grad, div, curl ve Laplasyen; testleriyle.
+- 3B motora sürüklenebilir nokta ve sabit koordinat yüzeyleri (küre, koni, yarım düzlem, silindir) eklendi.
+- "Bu nerede çıkar" bağlantıları: sayfaların başına `gerekenAraclar` ya da `kullanildigiYer` yazılınca iki sayfada da bağlantı kutusu çıkıyor. Şimdilik bağlanacak fizik sayfası yok; kutu boşken görünmüyor.
+- Sekmeli kutu bileşeni.
+- Tip denetimi: `npm run check` (astro check) kuruldu ve sıfır hatayla geçiyor.

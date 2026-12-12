@@ -46,6 +46,11 @@ export async function getStaticPaths() {
         siradakiSonraki: kardesler[i + 1],
         onKosullar: bul(konu.onceki),
         ileriKonular: bul(konu.ileri),
+        // "Bu nerede çıkar": iki yönlü. Bir taraf yazmışsa yeter.
+        kullanildigiYerler: bul([
+          ...new Set([...konu.kullanildigiYer, ...konular.filter((k) => k.gerekenAraclar.includes(konu.id)).map((k) => k.id)]),
+        ]),
+        araclar: bul([...new Set([...konu.gerekenAraclar, ...konular.filter((k) => k.kullanildigiYer.includes(konu.id)).map((k) => k.id)])]),
       },
     });
   }
@@ -61,8 +66,21 @@ interface Props {
   siradakiSonraki?: Konu;
   onKosullar?: Konu[];
   ileriKonular?: Konu[];
+  kullanildigiYerler?: Konu[];
+  araclar?: Konu[];
 }
-const { tur, bolum, ders, konu, siradakiOnceki, siradakiSonraki, onKosullar = [], ileriKonular = [] } = Astro.props;
+const {
+  tur,
+  bolum,
+  ders,
+  konu,
+  siradakiOnceki,
+  siradakiSonraki,
+  onKosullar = [],
+  ileriKonular = [],
+  kullanildigiYerler = [],
+  araclar = [],
+} = Astro.props;
 
 const Icerik = konu ? (await render(konu.entry)).Content : null;
 const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sektor) : ''} · ${bolum.baslik}`;
@@ -171,6 +189,31 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
         <article class="yazi">
           <Icerik />
         </article>
+
+        {(araclar.length > 0 || kullanildigiYerler.length > 0) && (
+          <section class="nerede">
+            <div class="bolum-baslik">
+              <span class="etiket">BAĞLANTI</span>
+              <h2>{kullanildigiYerler.length > 0 ? 'Bu nerede çıkar' : 'Kullandığı araçlar'}</h2>
+            </div>
+            <div class="izgara">
+              {kullanildigiYerler.map((k) => (
+                <a class="panel" href={k.url}>
+                  <span class="etiket soluk">KULLANILDIĞI YER →</span>
+                  <h3>{k.baslik}</h3>
+                  {k.ozet && <p>{k.ozet}</p>}
+                </a>
+              ))}
+              {araclar.map((k) => (
+                <a class="panel" href={k.url}>
+                  <span class="etiket soluk">KULLANDIĞI ARAÇ →</span>
+                  <h3>{k.baslik}</h3>
+                  {k.ozet && <p>{k.ozet}</p>}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {ileriKonular.length > 0 && (
           <section>

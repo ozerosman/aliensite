@@ -1,0 +1,332 @@
+---
+// KOORDİNAT SİSTEMLERİ ARACI. Bir P noktası; kartezyen, silindirik ve küresel koordinatları
+// tek 3B sahnede ve yan yana üç panelde. MDX'te:
+//
+//   import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+//   <KoordinatAraci />
+//   <KoordinatAraci sistemler={['kartezyen', 'kuresel']} katmanlar={['birim']} nokta={[1, 1, 2]} />
+//
+// sistemler: hangi sistemler açık başlasın (üçü de panelde durur, düğmeyle açılıp kapanır)
+// katmanlar: 'izdusum' | 'olcu' | 'birim' | 'yuzey' (açık başlayanlar)
+// nokta: P'nin başlangıç yeri (kartezyen)
+// kilit: true ise P z = 0 düzlemine kilitli başlar (kutupsal koordinatlar; düğmeyle açılır)
+// 3B kısım ve Three.js, araç ekrana yaklaşınca yüklenir. JS yoksa panel ve formüller kalır.
+import katex from 'katex';
+import { sistemde, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
+import type { Katman } from '../../scripts/tezgah/koordinatAraci';
+
+interface Props {
+  sistemler?: Sistem[];
+  katmanlar?: Katman[];
+  nokta?: V3;
+  baslik?: string;
+  kilit?: boolean;
+}
+const {
+  sistemler = ['kartezyen', 'silindirik', 'kuresel'],
+  katmanlar = ['olcu', 'izdusum'],
+  nokta = [1.1, 1.9, 1.5],
+  baslik = 'Koordinat sistemleri',
+  kilit = false,
+} = Astro.props;
+
+const k = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+const PANELLER: { id: Sistem; ad: string; q: { ad: string; aci?: boolean; min?: number; max?: number; adim?: number }[]; formul: string }[] = [
+  {
+    id: 'kartezyen',
+    ad: 'Kartezyen',
+    q: [{ ad: 'x' }, { ad: 'y' }, { ad: 'z' }],
+    formul: '(x,\\,y,\\,z)',
+  },
+  {
+    id: 'silindirik',
+    ad: 'Silindirik',
+    q: [{ ad: 's', min: 0 }, { ad: '\\varphi', aci: true }, { ad: 'z' }],
+    formul: 's=\\sqrt{x^2+y^2},\\ \\ \\varphi=\\operatorname{atan2}(y,x)',
+  },
+  {
+    id: 'kuresel',
+    ad: 'Küresel',
+    q: [{ ad: 'r', min: 0 }, { ad: '\\theta', aci: true, min: 0, max: 180 }, { ad: '\\varphi', aci: true }],
+    formul: 'r=\\sqrt{x^2+y^2+z^2},\\ \\ \\theta=\\operatorname{atan2}(s,z)',
+  },
+];
+// JS yüklenmeden (ya da hiç yoksa) kutularda başlangıç değerleri dursun
+const ilk = (id: Sistem, i: number, aci?: boolean) => {
+  const q = sistemde(id, nokta)[i];
+  return aci ? (q * 180 / Math.PI).toFixed(1) : q.toFixed(2);
+};
+const ayar = JSON.stringify({ sistemler, katmanlar, nokta, kilit });
+const KATMANLAR: [Katman, string][] = [
+  ['olcu', 'Uzunluk ve açılar'],
+  ['birim', 'Birim vektörler'],
+  ['izdusum', 'İzdüşüm'],
+  ['yuzey', 'Sabit koordinat yüzeyleri'],
+];
+---
+
+<figure class="arac" data-koordinat-araci data-ayar={ayar}>
+  <figcaption class="etiket">ARAÇ · {baslik.toLocaleUpperCase('tr')}</figcaption>
+  <div class="ka-govde">
+    <div class="ka-sahne" data-sahne>
+      <p class="ka-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
+    </div>
+    <div class="ka-panel">
+      {
+        PANELLER.map((p) => (
+          <section class:list={['ka-sistem', p.id, { kapali: !sistemler.includes(p.id) }]} data-sistem-panel={p.id}>
+            <header>
+              <button class="dugme ka-goster" data-goster={p.id} aria-pressed={(sistemler.includes(p.id)) ? 'true' : 'false'} title="Sahnede göster / gizle">
+                <i class="ka-renk" />
+                {p.ad}
+              </button>
+              {p.id === 'silindirik' && <span class="ka-kutupsal">= kutupsal <span set:html={k('(s,\\varphi)')} /></span>}
+              <span class="ka-formul" set:html={k(p.formul)} />
+            </header>
+            <div class="ka-girisler">
+              {p.q.map((q, i) => (
+                <label>
+                  <span class="ka-ad" set:html={k(q.ad)} />
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    data-q={`${p.id}-${i}`}
+                    value={ilk(p.id, i, q.aci)}
+                    step={q.aci ? 1 : 0.05}
+                    min={q.min}
+                    max={q.max}
+                    aria-label={`${p.ad} ${q.ad.replace('\\', '')}`}
+                  />
+                  {q.aci ? <small class="ka-birim">° <span data-rad={`${p.id}-${i}`} /></small> : <small class="ka-birim" />}
+                </label>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+      <p class="ka-not" data-not aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="ka-kontrol">
+    <div class="ka-katmanlar" role="group" aria-label="Katmanlar">
+      {KATMANLAR.map(([id, ad]) => <button class="dugme" data-katman={id} aria-pressed={(katmanlar.includes(id)) ? 'true' : 'false'}>{ad}</button>)}
+    </div>
+    <div class="ka-isler">
+      <button class="dugme" data-is="kilit" aria-pressed="false">z = 0'a kilitle</button>
+      <button class="dugme" data-is="mod" aria-pressed="false" title="Masaüstünde Shift'e basılı tutunca da geçer">Sürükleme: yatay (xy)</button>
+      <button class="dugme" data-is="gezdir" aria-pressed="false">Noktayı gezdir</button>
+      <button class="dugme" data-is="bastan">Baştan</button>
+    </div>
+  </div>
+  <p class="ka-ipucu soluk">P'yi tutup sürükle; boş yeri sürükleyince sahne döner, tekerlek ya da iki parmak yakınlaştırır. Kutulara değer yazınca diğer iki sistem birlikte değişir.</p>
+</figure>
+
+<style>
+  .arac {
+    margin: 2rem 0;
+    padding: 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 78%, transparent);
+  }
+  @media (min-width: 1000px) {
+    .arac {
+      width: min(1080px, calc(100vw - 4rem));
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+  .ka-govde {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.6rem;
+  }
+  .ka-govde > * {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .ka-govde {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .ka-sahne {
+    position: relative;
+    height: clamp(320px, 60vh, 560px);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  @media (max-width: 999px) {
+    .ka-sahne {
+      height: min(80vw, 440px);
+    }
+  }
+  .ka-yukleniyor {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+  }
+  .ka-panel {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .ka-sistem {
+    --renk: var(--metin);
+    border: 1px solid var(--cizgi);
+    border-left: 3px solid var(--renk);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem 0.6rem;
+    transition: opacity 0.2s;
+  }
+  .ka-sistem.silindirik {
+    --renk: var(--vurgu-2);
+  }
+  .ka-sistem.kuresel {
+    --renk: var(--sicak);
+  }
+  .ka-sistem.kapali {
+    opacity: 0.55;
+  }
+  .ka-sistem header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    margin-bottom: 0.45rem;
+  }
+  .ka-goster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ka-renk {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--renk);
+  }
+  .ka-goster[aria-pressed='false'] .ka-renk {
+    background: transparent;
+    outline: 1px solid var(--renk);
+  }
+  .ka-formul {
+    font-size: 0.8rem;
+    color: var(--soluk);
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .ka-girisler {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .ka-girisler label {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .ka-ad {
+    color: var(--renk);
+    font-size: 0.95rem;
+  }
+  .ka-girisler input {
+    width: 100%;
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.3rem 0.4rem;
+  }
+  .ka-girisler input:focus {
+    outline: none;
+    border-color: var(--renk);
+  }
+  .ka-girisler input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .ka-kutupsal {
+    display: none;
+    font-size: 0.85rem;
+    color: var(--renk);
+  }
+  .kilitli .ka-kutupsal {
+    display: inline;
+  }
+  .dugme:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .ka-girisler input.tanimsiz {
+    color: var(--soluk);
+    border-style: dashed;
+  }
+  .ka-birim {
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    color: var(--soluk);
+    min-height: 1em;
+  }
+  .ka-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--sicak);
+    min-height: 1.2em;
+  }
+  .ka-kontrol {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .ka-katmanlar,
+  .ka-isler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .ka-ipucu {
+    font-size: 0.8rem;
+    margin: 0.6rem 0 0;
+  }
+  /* JS yokken çalışmayan düğmeler gizli */
+  .arac:not(.hazir) .ka-kontrol,
+  .arac:not(.hazir) .ka-ipucu {
+    display: none;
+  }
+</style>
+
+<script>
+  // Her araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+  document.querySelectorAll<HTMLElement>('[data-koordinat-araci]').forEach((kok) => {
+    const ayar = JSON.parse(kok.dataset.ayar!);
+    let yuklendi = false;
+    const gozcu = new IntersectionObserver(
+      async (g) => {
+        if (yuklendi || !g[0].isIntersecting) return;
+        yuklendi = true;
+        gozcu.disconnect();
+        try {
+          const { kur } = await import('../../scripts/tezgah/koordinatAraci');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.ka-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    gozcu.observe(kok);
+  });
+</script>

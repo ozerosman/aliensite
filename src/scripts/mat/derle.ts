@@ -38,9 +38,10 @@ export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
   const agac = ayristir(kaynak, fonksiyonMu);
   const sabitler: Record<string, Deger> = { ...SABITLER, ...ayar.sabitler };
   const izinli = ayar.degiskenler ? new Set(ayar.degiskenler) : null;
-  const hata = (mesaj: string, d: { bas: number; son: number }): never => {
+  // function bildirimi (ok fonksiyonu değil): TypeScript ancak böyle "bundan sonrası çalışmaz" diye anlıyor.
+  function hata(mesaj: string, d: { bas: number; son: number }): never {
     throw new MatHata(mesaj, d.bas, d.son, kaynak);
-  };
+  }
   /** lineer.ts'ten gelen boyut hatalarını ifadedeki yerle birlikte MatHata'ya çevirir. */
   const sar = <T,>(d: Dugum, f: () => T): T => {
     try {
