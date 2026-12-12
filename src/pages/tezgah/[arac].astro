@@ -1,0 +1,35 @@
+---
+// ARACIN KENDİ SAYFASI: /tezgah/<arac>/. Her araç src/content/araclar/<arac>.mdx dosyasından
+// üretilir; dosyanın gövdesi (araç bileşeni + kısa metin) burada gösterilir. Yeni araç için
+// bu dosyaya dokunmana gerek yok.
+import { getCollection, render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import { yol } from '../../lib/icerik';
+
+export async function getStaticPaths() {
+  const araclar = await getCollection('araclar');
+  return araclar.map((arac) => ({ params: { arac: arac.id }, props: { arac } }));
+}
+
+const { arac } = Astro.props;
+const { Content } = await render(arac);
+---
+
+<Base baslik={arac.data.baslik} aciklama={arac.data.aciklama} konum={`TEZGÂH · ${arac.data.baslik}`} sakin>
+  <div class="sarici dar">
+    <header class="sayfa-bas">
+      <nav class="iz">
+        <a href={yol('tezgah')}>Araçlar</a> /
+      </nav>
+      <h1>{arac.data.baslik}</h1>
+      <p>{arac.data.aciklama}</p>
+    </header>
+    <article class="yazi">
+      <Content />
+    </article>
+    <p style="margin-top:2rem">
+      <a href={yol('tezgah')}>← Bütün araçlar</a>
+    </p>
+  </div>
+</Base>

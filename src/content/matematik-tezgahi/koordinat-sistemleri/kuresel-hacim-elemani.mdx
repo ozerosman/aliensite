@@ -8,8 +8,18 @@ etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
 
 import Turetme from '@/components/turetme/Turetme.astro';
 import Adim from '@/components/turetme/Adim.astro';
+import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 
-## Ne?
+<KoordinatAraci sistemler={['kuresel']} katmanlar={['hacim', 'olcu']} nokta={[1.3, 1.0, 1.4]} baslik="Küresel hacim elemanı" />
+
+Araçta $P$'nin etrafındaki küçük kutunun üç kenarı $dr$, $r\,d\theta$ ve $r\sin\theta\,d\varphi$. İkinci kenar merkezden uzaklaştıkça, üçüncüsü hem uzaklaştıkça hem $z$ ekseninden açıldıkça büyüyor. $P$'yi kutba yaklaştır: $\sin\theta$ küçülüyor ve kutu inceliyor. Hacim üç kenarın çarpımı, küre yüzeyindeki yüzey elemanı son iki kenarın çarpımı:
+
+$$
+dV = r^2\sin\theta\,dr\,d\theta\,d\varphi, \qquad dA = r^2\sin\theta\,d\theta\,d\varphi
+$$
+
+<NedenBoyle baslik="Kutunun kenarları, adım adım">
 
 Silindirik koordinatlarda hacim elemanına bir $s$ çarpanı giriyordu. Küreselde çarpan $r^2\sin\theta$: $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$. Yöntem aynı: üç koordinatı ayrı ayrı biraz artırıyor, her seferinde noktanın aldığı yolu ölçüyor ve bu üç yolu kenar kabul eden küçük kutunun hacmini hesaplıyoruz. Kenarlar ölçek çarpanlarından geliyor: $(h_r, h_\theta, h_\varphi) = (1, r, r\sin\theta)$.
 
@@ -53,3 +63,5 @@ Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar ar
     Silindirikte olduğu gibi burada da yaptığımız şey her kenarı $h_i\,dq_i$ olarak yazıp çarpmaktı. Hacim elemanı üç ölçek çarpanının çarpımı; bir yüzey elemanı da o yüzeyde sabit kalmayan iki koordinatın ölçek çarpanlarının çarpımı. Bir sonraki sayfada aynı küçük kutuyu diverjansı türetmek için kullanacağız: bu sefer kutunun yüzlerinden geçen akıyı sayacağız.
   </Adim>
 </Turetme>
+
+</NedenBoyle>

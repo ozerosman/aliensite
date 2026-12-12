@@ -1,0 +1,536 @@
+---
+// ALAN TEZGÂHI. Skaler ya da vektör alanını kendin yazıp 3B'de oynatarak anlamak için. MDX'te:
+//
+//   import AlanTezgahi from '@/components/tezgah/AlanTezgahi.astro';
+//   <AlanTezgahi />
+//   <AlanTezgahi ornek="donen" katmanlar={['ok', 'parcacik', 'kutu']} nokta={[1, 0.5, 0]} />
+//
+// ornek: başlangıç alanı (src/scripts/tezgah/alan.ts → ORNEKLER'deki id)
+// katmanlar: açık başlayanlar. Skaler: 'kontur' | 'renk' | 'esdeger' | 'gradyan';
+//            vektör: 'ok' | 'parcacik' | 'cark' | 'kutu' | 'halka'
+//            (iki modun katmanları birlikte yazılabilir; o anki moda uyanlar açılır)
+// nokta: P'nin başlangıç yeri (kartezyen) · kilit: true ise "düzleme bak" açık başlar
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/alan/; orada yazdığın alan ve açık katmanlar adrese yazılır.
+// 3B kısım ekrana yaklaşınca yüklenir. JS yoksa sadece açıklama kalır.
+import katex from 'katex';
+import Arac from './Arac.astro';
+import { ORNEKLER, type Mod } from '../../scripts/tezgah/alan';
+import { BIRIM_ADLARI, KOORDINAT_ADLARI, SISTEMLER, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
+import type { AlanKatman } from '../../scripts/tezgah/alanTezgahi';
+
+interface Props {
+  ornek?: string;
+  katmanlar?: AlanKatman[];
+  nokta?: V3;
+  kilit?: boolean;
+  baslik?: string;
+}
+const { ornek = 'donen', katmanlar = ['ok', 'parcacik', 'kontur', 'renk'], nokta = [1.2, 0.6, 0.5], kilit = false, baslik } = Astro.props;
+const bas = ORNEKLER.find((o) => o.id === ornek);
+if (!bas) throw new Error(`AlanTezgahi: "${ornek}" adında hazır alan yok. Olanlar: ${ORNEKLER.map((o) => o.id).join(', ')}`);
+
+const k = (s: string) => katex.renderToString(s, { throwOnError: false });
+const SISTEM_ADI: Record<Sistem, string> = { kartezyen: 'Kartezyen', silindirik: 'Silindirik', kuresel: 'Küresel' };
+const ayar = JSON.stringify({ ornek, katmanlar, nokta, kilit });
+
+const SKALER_KATMAN: [AlanKatman, string][] = [
+  ['renk', 'Renk haritası'],
+  ['kontur', 'Kontur çizgileri'],
+  ['gradyan', 'Gradyan okları'],
+  ['esdeger', 'Eş-değer yüzeyler'],
+];
+const VEKTOR_KATMAN: [AlanKatman, string][] = [
+  ['ok', 'Ok ızgarası'],
+  ['parcacik', 'Akan parçacıklar'],
+  ['cark', 'Dönen çarklar'],
+  ['kutu', 'Diverjans kutusu'],
+  ['halka', 'Dolaşım halkası'],
+];
+const vektorOrnek = ORNEKLER.filter((o) => o.tanim.mod === 'vektor');
+const skalerOrnek = ORNEKLER.filter((o) => o.tanim.mod === 'skaler');
+const mod: Mod = bas.tanim.mod;
+const sistem: Sistem = bas.tanim.sistem;
+---
+
+<Arac id="alan" baslik={baslik}>
+  <label slot="ornek" class="at-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek alan">
+      <optgroup label="Vektör alanları">
+        {vektorOrnek.map((o) => <option value={o.id} selected={o.id === ornek}>{o.ad}</option>)}
+      </optgroup>
+      <optgroup label="Skaler alanlar">
+        {skalerOrnek.map((o) => <option value={o.id} selected={o.id === ornek}>{o.ad}</option>)}
+      </optgroup>
+      <option value="" data-kendi>Kendi alanım</option>
+    </select>
+  </label>
+
+  <div class="at" data-alan-tezgahi data-ayar={ayar} data-mod={mod} data-sistem={sistem}>
+    <div class="at-govde">
+      <div class="at-sol">
+        <div class="at-sahne" data-sahne>
+          <p class="at-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
+        </div>
+        <div class="at-kontrol">
+          <div class="at-katmanlar" role="group" aria-label="Katmanlar">
+            {SKALER_KATMAN.map(([id, ad]) => <button class="dugme yalniz-skaler" type="button" data-katman={id} aria-pressed="false">{ad}</button>)}
+            {VEKTOR_KATMAN.map(([id, ad]) => <button class="dugme yalniz-vektor" type="button" data-katman={id} aria-pressed="false">{ad}</button>)}
+          </div>
+          <div class="at-isler">
+            <button class="dugme" type="button" data-is="kilit" aria-pressed="false" title="Kamera z = 0 düzlemine yukarıdan bakar; P ve çizim bu düzlemde kalır">Düzleme bak</button>
+            <button class="dugme" type="button" data-is="mod" aria-pressed="false" title="Masaüstünde Shift'e basılı tutunca da geçer">P: yatay (xy)</button>
+            <button class="dugme yalniz-vektor" type="button" data-is="akis" aria-pressed="false">Akışı durdur</button>
+            <button class="dugme" type="button" data-is="bastan">Baştan</button>
+          </div>
+          <div class="at-ayarlar">
+            <label class="yalniz-skaler" data-ayar-icin="kesit">
+              <span>Kesit konumu</span>
+              <input type="range" data-girdi="kesit-konum" min="-3" max="3" step="0.05" value="0" />
+              <output data-cikti="kesit-konum"></output>
+            </label>
+            <label class="yalniz-skaler" data-ayar-icin="kesit">
+              <span>Kesit eğimi</span>
+              <input type="range" data-girdi="kesit-egim" min="0" max="90" step="1" value="0" />
+              <output data-cikti="kesit-egim"></output>
+            </label>
+            <label class="yalniz-skaler" data-ayar-icin="kesit">
+              <span>Kesit yönü</span>
+              <input type="range" data-girdi="kesit-yon" min="0" max="360" step="1" value="0" />
+              <output data-cikti="kesit-yon"></output>
+            </label>
+            <label class="yalniz-skaler" data-ayar-icin="esdeger">
+              <span>Yüzey seviyesi</span>
+              <input type="range" data-girdi="seviye" min="0.05" max="0.95" step="0.01" value="0.5" />
+              <output data-cikti="seviye"></output>
+            </label>
+            <label class="yalniz-skaler" data-ayar-icin="esdeger">
+              <span>Yüzey sayısı</span>
+              <input type="range" data-girdi="yuzey-sayisi" min="1" max="3" step="1" value="1" />
+              <output data-cikti="yuzey-sayisi"></output>
+            </label>
+            <label class="yalniz-vektor" data-ayar-icin="ok">
+              <span>Ok yoğunluğu</span>
+              <input type="range" data-girdi="yogunluk" min="4" max="11" step="1" value="7" />
+              <output data-cikti="yogunluk"></output>
+            </label>
+            <label class="yalniz-vektor" data-ayar-icin="ok">
+              <span>Ok boyu</span>
+              <input type="range" data-girdi="ok-boyu" min="0.2" max="2.5" step="0.05" value="1" />
+              <output data-cikti="ok-boyu"></output>
+            </label>
+            <div class="yalniz-vektor at-olcek" data-ayar-icin="ok">
+              <span>Ok ölçeği</span>
+              <button class="dugme" type="button" data-is="olcek">Otomatik</button>
+              <small class="soluk" data-olcek-not></small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="at-panel">
+        <section class="at-kutu at-girdi">
+          <div class="at-satir">
+            <div class="at-secici" role="group" aria-label="Alan türü">
+              <button class="dugme" type="button" data-mod-sec="skaler" aria-pressed={mod === 'skaler' ? 'true' : 'false'}>Skaler f</button>
+              <button class="dugme" type="button" data-mod-sec="vektor" aria-pressed={mod === 'vektor' ? 'true' : 'false'}>Vektör F</button>
+            </div>
+            <div class="at-secici" role="group" aria-label="Koordinat sistemi">
+              {SISTEMLER.map((s) => <button class="dugme" type="button" data-sistem-sec={s} aria-pressed={s === sistem ? 'true' : 'false'}>{SISTEM_ADI[s]}</button>)}
+            </div>
+          </div>
+
+          <div class="at-ifadeler">
+            <label class="at-ifade yalniz-skaler">
+              <span class="at-ad" set:html={k('f =')} />
+              <input type="text" data-ifade="0" spellcheck="false" autocomplete="off" autocapitalize="off" value={mod === 'skaler' ? bas.tanim.ifadeler[0] : ''} aria-label="f" />
+              <pre class="at-hata" data-hata="0" hidden></pre>
+            </label>
+            {
+              [0, 1, 2].map((i) => (
+                <label class="at-ifade yalniz-vektor">
+                  <span class="at-ad">
+                    {SISTEMLER.map((s) => (
+                      <span data-sis={s} set:html={k(`F_{${KOORDINAT_ADLARI[s][i]}} \\;\\; ${BIRIM_ADLARI[s][i]}`)} />
+                    ))}
+                  </span>
+                  <input
+                    type="text"
+                    data-ifade={i + 1}
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    value={mod === 'vektor' ? bas.tanim.ifadeler[i] : ''}
+                    aria-label={`F bileşeni ${i + 1}`}
+                  />
+                  <pre class="at-hata" data-hata={i + 1} hidden></pre>
+                </label>
+              ))
+            }
+          </div>
+          <p class="at-onizleme" data-onizleme aria-live="polite"></p>
+          <p class="at-yardim soluk">
+            Adlar: <code>x y z s r θ φ</code> (θ yerine <code>theta</code>, φ yerine <code>phi</code> da olur; hangi sistemi seçersen seç hepsi kullanılır). Fonksiyonlar: <code>sin cos tan exp ln sqrt abs atan2</code>…
+            <span class="yalniz-vektor">Boş kutu 0 sayılır; vektörü tek satırda yazmak için ilk kutuya <code>[-y, x, 0]</code> yazıp diğerlerini boş bırak.</span>
+          </p>
+        </section>
+
+        <section class="at-kutu">
+          <header class="at-baslik"><span class="etiket">P NOKTASI</span><small class="soluk" data-p-sistem></small></header>
+          <div class="at-p">
+            {
+              [0, 1, 2].map((i) => (
+                <label>
+                  <span class="at-ad">
+                    {SISTEMLER.map((s) => (
+                      <span data-sis={s} set:html={k(KOORDINAT_ADLARI[s][i])} />
+                    ))}
+                  </span>
+                  <input type="number" inputmode="decimal" step="0.05" data-p={i} aria-label={`P koordinatı ${i + 1}`} />
+                  <small class="at-birim" data-p-birim={i}></small>
+                </label>
+              ))
+            }
+          </div>
+          <div class="at-degerler" data-degerler aria-live="polite"></div>
+          <p class="at-uyari" data-uyari></p>
+          <button class="dugme" type="button" data-is="uc" aria-pressed="false">Üç sistemde göster</button>
+          <div class="at-uc" data-uc hidden></div>
+        </section>
+
+        <section class="at-kutu yalniz-vektor" data-panel="kutu" hidden>
+          <header class="at-baslik"><span class="etiket">DİVERJANS KUTUSU</span><small class="soluk" data-kutu-sistem></small></header>
+          <label class="at-kaydirici">
+            <span>Kutu boyu</span>
+            <input type="range" data-girdi="boyut" min="0.05" max="1" step="0.01" value="0.6" />
+            <output data-cikti="boyut"></output>
+          </label>
+          <div class="at-akilar" data-akilar></div>
+          <div class="at-karsilastir" data-kutu-sonuc></div>
+          <canvas class="at-grafik" data-kutu-grafik aria-label="Kutu küçüldükçe akı/hacim ve div F"></canvas>
+        </section>
+
+        <section class="at-kutu yalniz-vektor" data-panel="halka" hidden>
+          <header class="at-baslik"><span class="etiket">DOLAŞIM HALKASI</span></header>
+          <div class="at-secici" role="group" aria-label="Halkanın normali" data-normal-secici></div>
+          <label class="at-kaydirici">
+            <span>Halka çapı</span>
+            <input type="range" data-girdi="halka" min="0.05" max="1" step="0.01" value="0.6" />
+            <output data-cikti="halka"></output>
+          </label>
+          <div class="at-karsilastir" data-halka-sonuc></div>
+          <canvas class="at-grafik" data-halka-grafik aria-label="Halka küçüldükçe dolaşım/alan ve curl"></canvas>
+        </section>
+      </div>
+    </div>
+    <p class="at-ipucu soluk">
+      P'yi tutup sürükle (masaüstünde Shift ile dikey); boş yeri sürükleyince sahne döner. Bütün türevler ve integraller sayısal: türev merkezi farkla, kutu ve halka integralleri Gauss–Legendre ve yamuk kuralıyla. Sonuçlar kesin değerden 5.–6. basamakta ayrılabilir.
+    </p>
+    <noscript><p class="soluk">Alan tezgâhı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .at-ornek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .at-ornek select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  select,
+  .at input[type='text'],
+  .at input[type='number'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.3rem 0.45rem;
+    min-width: 0;
+  }
+  select {
+    max-width: 15rem;
+  }
+  .at input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--vurgu);
+  }
+  .at[data-mod='skaler'] .yalniz-vektor,
+  .at[data-mod='vektor'] .yalniz-skaler {
+    display: none !important;
+  }
+  [data-sis] {
+    display: none;
+  }
+  .at[data-sistem='kartezyen'] [data-sis='kartezyen'],
+  .at[data-sistem='silindirik'] [data-sis='silindirik'],
+  .at[data-sistem='kuresel'] [data-sis='kuresel'] {
+    display: inline;
+  }
+  .at-govde {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.7rem;
+  }
+  .at-govde > * {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .at-govde {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .at-sahne {
+    position: relative;
+    height: var(--sahne-yukseklik, clamp(320px, 60vh, 560px));
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .at-yukleniyor {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+  }
+  .at-kontrol {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+  }
+  .at-katmanlar,
+  .at-isler,
+  .at-secici {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .at-ayarlar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.35rem 1rem;
+    font-size: 0.82rem;
+  }
+  .at-ayarlar label,
+  .at-kaydirici,
+  .at-olcek {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.4rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .at-olcek {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .at-ayarlar [hidden] {
+    display: none !important;
+  }
+  output {
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+    color: var(--soluk);
+    text-align: right;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .at-panel {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .at-kutu[hidden],
+  .at-grafik[hidden] {
+    display: none !important;
+  }
+  .at-kutu {
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem 0.7rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .at-satir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+  }
+  .at-ifadeler {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .at-ifade {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  .at-ifade input {
+    width: 100%;
+  }
+  .at-ifade input.hatali {
+    border-color: var(--sicak);
+  }
+  .at-ad {
+    color: var(--vurgu);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .at-hata {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 6px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .at-onizleme {
+    margin: 0;
+    overflow-x: auto;
+    min-height: 1.6em;
+    font-size: 0.95rem;
+  }
+  .at-yardim {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  .at-yardim code {
+    font-size: 0.72rem;
+  }
+  .at-baslik {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .at-p {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .at-p label {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .at-p input {
+    width: 100%;
+  }
+  .at-birim {
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    color: var(--soluk);
+    min-height: 1em;
+  }
+  .at-degerler {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    overflow-x: auto;
+  }
+  .at-degerler :global(.satir),
+  .at-karsilastir :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .at-uyari {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--sicak);
+  }
+  .at-uyari:empty {
+    display: none;
+  }
+  .at-uc {
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  .at-uc :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .at-uc :global(th),
+  .at-uc :global(td) {
+    text-align: left;
+    padding: 0.25rem 0.4rem;
+    border-bottom: 1px solid var(--cizgi);
+    white-space: nowrap;
+  }
+  .at-uc :global(small) {
+    color: var(--soluk);
+    white-space: normal;
+  }
+  .at-akilar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2rem 0.8rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+  }
+  .at-akilar :global(span) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .at-akilar :global(i) {
+    font-style: normal;
+  }
+  .at-karsilastir {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+  }
+  .at-grafik {
+    width: 100%;
+    height: 120px;
+    display: block;
+  }
+  .at-ipucu {
+    font-size: 0.8rem;
+    margin: 0.7rem 0 0;
+  }
+  .at:not(.hazir) .at-kontrol,
+  .at:not(.hazir) .at-ipucu {
+    display: none;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+  document.querySelectorAll<HTMLElement>('[data-alan-tezgahi]').forEach((kok) => {
+    const ayar = JSON.parse(kok.dataset.ayar!);
+    yakindaCalistir(kok, async () => {
+      try {
+        const { kur } = await import('../../scripts/tezgah/alanTezgahi');
+        await kur(kok, ayar);
+      } catch (e) {
+        console.error(e);
+        const y = kok.querySelector('.at-yukleniyor');
+        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+      }
+    });
+  });
+</script>

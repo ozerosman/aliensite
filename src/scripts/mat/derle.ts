@@ -16,6 +16,11 @@ export interface DerleAyar {
   degiskenler?: string[];
   /** Ek sabitler: { g: 9.81 }. Ayrıca pi, e, tau her zaman var. */
   sabitler?: Record<string, Deger>;
+  /**
+   * Aynı değişkenin başka yazılışları: { phi: 'φ', theta: 'θ' }. İfadede eş ad geçince asıl ada
+   * bağlanır; değer de asıl adla verilir. Alan tezgâhında φ da phi da aynı açı olsun diye.
+   */
+  esler?: Record<string, string>;
 }
 
 export interface Derlenmis {
@@ -38,6 +43,8 @@ export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
   const agac = ayristir(kaynak, fonksiyonMu);
   const sabitler: Record<string, Deger> = { ...SABITLER, ...ayar.sabitler };
   const izinli = ayar.degiskenler ? new Set(ayar.degiskenler) : null;
+  const esler = ayar.esler ?? {};
+  const asil = (ad: string) => (var_(esler, ad) ? esler[ad] : ad);
   // function bildirimi (ok fonksiyonu değil): TypeScript ancak böyle "bundan sonrası çalışmaz" diye anlıyor.
   function hata(mesaj: string, d: { bas: number; son: number }): never {
     throw new MatHata(mesaj, d.bas, d.son, kaynak);
@@ -59,7 +66,7 @@ export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
         return () => v;
       }
       case 'ad': {
-        const ad = d.ad;
+        const ad = asil(d.ad);
         if (fonksiyonMu(ad)) hata(`'${ad}' bir fonksiyon; parantezle yaz: ${ad}(x).`, d);
         const degiskenMi = izinli ? izinli.has(ad) : !var_(sabitler, ad);
         if (!degiskenMi) {
@@ -67,7 +74,7 @@ export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
             const v = sabitler[ad];
             return () => v;
           }
-          const o = oner(ad, [...izinli!, ...Object.keys(sabitler)]);
+          const o = oner(d.ad, [...izinli!, ...Object.keys(esler), ...Object.keys(sabitler)]);
           hata(
             `Bilinmeyen değişken '${ad}'.` +
               (o ? ` Bunu mu demek istedin: ${o}?` : '') +
@@ -221,7 +228,7 @@ export function derle(kaynak: string, ayar: DerleAyar = {}): Derlenmis {
   }
 
   const kok = cevir(agac);
-  const kullanilan = [...adlar(agac)].filter((a) => (izinli ? izinli.has(a) : !var_(sabitler, a)));
+  const kullanilan = [...new Set([...adlar(agac)].map(asil))].filter((a) => (izinli ? izinli.has(a) : !var_(sabitler, a)));
   return {
     kaynak,
     agac,

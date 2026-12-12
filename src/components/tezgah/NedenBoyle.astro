@@ -1,0 +1,86 @@
+---
+// "NEDEN BÖYLE?" BÖLÜMÜ. Sayfa açılınca kapalı gelen katlanabilir bölüm: türetmeler ve uzun
+// açıklamalar burada durur, sayfanın üstünde araç ve kısa metin kalır. MDX'te:
+//
+//   import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+//   <NedenBoyle baslik="Gradyan nereden geliyor">
+//
+//   Markdown metin, denklem, <Turetme> ... (etiketten sonra ve önce boş satır bırak)
+//
+//   </NedenBoyle>
+//
+// İçindeki 3B türetme ancak bölüm açılınca yüklenir. JS olmasa da tarayıcının kendi katlanır
+// kutusu (<details>) çalışır. Adres bölümün içindeki bir türetme adımını gösteriyorsa kendiliğinden açılır.
+interface Props {
+  baslik?: string;
+  /** true ise açık başlar. */
+  acik?: boolean;
+}
+const { baslik, acik = false } = Astro.props;
+---
+
+<details class="neden-boyle" open={acik}>
+  <summary>
+    <span class="nb-ok" aria-hidden="true"></span>
+    <span class="etiket">NEDEN BÖYLE?</span>
+    {baslik && <span class="nb-baslik">{baslik}</span>}
+  </summary>
+  <div class="nb-ic">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .neden-boyle {
+    margin: 1.6rem 0;
+    border: 1px solid var(--cizgi);
+    border-left: 3px solid var(--vurgu-2);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--zemin) 70%, transparent);
+  }
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.8rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover .nb-baslik,
+  summary:focus-visible .nb-baslik {
+    color: var(--vurgu-2);
+  }
+  .etiket {
+    color: var(--vurgu-2);
+  }
+  .nb-baslik {
+    font-family: var(--yazi-baslik);
+    font-size: 1.05rem;
+    color: var(--metin);
+    transition: color 0.15s;
+  }
+  .nb-ok {
+    align-self: center;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--vurgu-2);
+    border-bottom: 2px solid var(--vurgu-2);
+    transform: rotate(-45deg);
+    transition: transform 0.2s;
+  }
+  details[open] > summary .nb-ok {
+    transform: rotate(45deg);
+  }
+  .nb-ic {
+    padding: 0.2rem 1rem 0.6rem;
+    border-top: 1px solid var(--cizgi);
+  }
+  .nb-ic > :global(:first-child) {
+    margin-top: 0.9rem;
+  }
+</style>

@@ -239,6 +239,7 @@ const { gorsel, baslik = 'Türetme', id = gorsel ?? 'turetme' } = Astro.props;
 
 <script>
   import type { Gorsel, GorselKur } from '../../gorseller/tip';
+  import { yakindaCalistir } from '../../scripts/yakinda';
 
   // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
   const gorselModulleri = import.meta.glob<{ kur: GorselKur }>('../../gorseller/*.ts');
@@ -308,20 +309,23 @@ const { gorsel, baslik = 'Türetme', id = gorsel ?? 'turetme' } = Astro.props;
 
     kok.classList.add('hazir');
     goster(false);
-    if (location.hash.startsWith(`#${id}-`)) kok.scrollIntoView({ block: 'center' });
+    if (location.hash.startsWith(`#${id}-`)) {
+      // Adres bu türetmenin bir adımını gösteriyorsa, kapalı "Neden böyle?" bölümünü aç
+      for (let d = kok.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      kok.scrollIntoView({ block: 'center' });
+    }
 
     const kayit = { kok, gorunur: 0, git, n: () => simdiki };
     oynaticilar.push(kayit);
 
-    // Görseli oynatıcı ekrana yaklaşınca yükle.
+    // Klavye için: oynatıcının ne kadarı ekranda
+    new IntersectionObserver((g) => (kayit.gorunur = g[0].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
+
+    // Görseli oynatıcı ekrana yaklaşınca yükle (kapalı bir "Neden böyle?" içindeyse ancak açılınca).
     const ad = kok.dataset.gorsel;
     const kap = kok.querySelector<HTMLElement>('[data-gorsel-kap]');
-    let yuklendi = false;
-    new IntersectionObserver(
-      async (g) => {
-        kayit.gorunur = g[0].intersectionRatio;
-        if (!ad || !kap || yuklendi || !g[0].isIntersecting) return;
-        yuklendi = true;
+    if (ad && kap)
+      yakindaCalistir(kok, async () => {
         const yukle = gorselModulleri[`../../gorseller/${ad}.ts`];
         const yaz = (m: string) => (kap.querySelector('.tr-yukleniyor')!.textContent = m);
         if (!yukle) return yaz(`Görsel bulunamadı: src/gorseller/${ad}.ts`);
@@ -334,9 +338,7 @@ const { gorsel, baslik = 'Türetme', id = gorsel ?? 'turetme' } = Astro.props;
           console.error(e);
           yaz((e as Error).message || 'Görsel yüklenemedi.');
         }
-      },
-      { rootMargin: '300px 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
-    ).observe(kok);
+      });
   });
 
   // Klavye okları: ekranda en çok görünen oynatıcıyı yönetir (yazı kutusuna yazarken değil).

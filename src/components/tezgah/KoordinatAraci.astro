@@ -7,11 +7,13 @@
 //   <KoordinatAraci sistemler={['kartezyen', 'kuresel']} katmanlar={['birim']} nokta={[1, 1, 2]} />
 //
 // sistemler: hangi sistemler açık başlasın (üçü de panelde durur, düğmeyle açılıp kapanır)
-// katmanlar: 'izdusum' | 'olcu' | 'birim' | 'yuzey' (açık başlayanlar)
+// katmanlar: 'izdusum' | 'olcu' | 'birim' | 'yuzey' | 'hacim' (açık başlayanlar)
 // nokta: P'nin başlangıç yeri (kartezyen)
 // kilit: true ise P z = 0 düzlemine kilitli başlar (kutupsal koordinatlar; düğmeyle açılır)
 // 3B kısım ve Three.js, araç ekrana yaklaşınca yüklenir. JS yoksa panel ve formüller kalır.
+// Araç kabuğunun (Arac.astro) içinde durur; kendi sayfası /tezgah/koordinat/.
 import katex from 'katex';
+import Arac from './Arac.astro';
 import { sistemde, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
 import type { Katman } from '../../scripts/tezgah/koordinatAraci';
 
@@ -63,11 +65,12 @@ const KATMANLAR: [Katman, string][] = [
   ['birim', 'Birim vektörler'],
   ['izdusum', 'İzdüşüm'],
   ['yuzey', 'Sabit koordinat yüzeyleri'],
+  ['hacim', 'Hacim elemanı'],
 ];
 ---
 
-<figure class="arac" data-koordinat-araci data-ayar={ayar}>
-  <figcaption class="etiket">ARAÇ · {baslik.toLocaleUpperCase('tr')}</figcaption>
+<Arac id="koordinat" baslik={baslik}>
+<div class="ka" data-koordinat-araci data-ayar={ayar}>
   <div class="ka-govde">
     <div class="ka-sahne" data-sahne>
       <p class="ka-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
@@ -120,23 +123,10 @@ const KATMANLAR: [Katman, string][] = [
     </div>
   </div>
   <p class="ka-ipucu soluk">P'yi tutup sürükle; boş yeri sürükleyince sahne döner, tekerlek ya da iki parmak yakınlaştırır. Kutulara değer yazınca diğer iki sistem birlikte değişir.</p>
-</figure>
+</div>
+</Arac>
 
 <style>
-  .arac {
-    margin: 2rem 0;
-    padding: 1rem;
-    border: 1px solid var(--cizgi-parlak);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--zemin) 78%, transparent);
-  }
-  @media (min-width: 1000px) {
-    .arac {
-      width: min(1080px, calc(100vw - 4rem));
-      margin-left: 50%;
-      transform: translateX(-50%);
-    }
-  }
   .ka-govde {
     display: grid;
     gap: 1rem;
@@ -153,16 +143,11 @@ const KATMANLAR: [Katman, string][] = [
   }
   .ka-sahne {
     position: relative;
-    height: clamp(320px, 60vh, 560px);
+    height: var(--sahne-yukseklik, clamp(320px, 60vh, 560px));
     border: 1px solid var(--cizgi);
     border-radius: 8px;
     overflow: hidden;
     touch-action: none;
-  }
-  @media (max-width: 999px) {
-    .ka-sahne {
-      height: min(80vw, 440px);
-    }
   }
   .ka-yukleniyor {
     position: absolute;
@@ -300,33 +285,26 @@ const KATMANLAR: [Katman, string][] = [
     margin: 0.6rem 0 0;
   }
   /* JS yokken çalışmayan düğmeler gizli */
-  .arac:not(.hazir) .ka-kontrol,
-  .arac:not(.hazir) .ka-ipucu {
+  .ka:not(.hazir) .ka-kontrol,
+  .ka:not(.hazir) .ka-ipucu {
     display: none;
   }
 </style>
 
 <script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
   // Her araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
   document.querySelectorAll<HTMLElement>('[data-koordinat-araci]').forEach((kok) => {
     const ayar = JSON.parse(kok.dataset.ayar!);
-    let yuklendi = false;
-    const gozcu = new IntersectionObserver(
-      async (g) => {
-        if (yuklendi || !g[0].isIntersecting) return;
-        yuklendi = true;
-        gozcu.disconnect();
-        try {
-          const { kur } = await import('../../scripts/tezgah/koordinatAraci');
-          await kur(kok, ayar);
-        } catch (e) {
-          console.error(e);
-          const y = kok.querySelector('.ka-yukleniyor');
-          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-        }
-      },
-      { rootMargin: '300px 0px' },
-    );
-    gozcu.observe(kok);
+    yakindaCalistir(kok, async () => {
+      try {
+        const { kur } = await import('../../scripts/tezgah/koordinatAraci');
+        await kur(kok, ayar);
+      } catch (e) {
+        console.error(e);
+        const y = kok.querySelector('.ka-yukleniyor');
+        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+      }
+    });
   });
 </script>

@@ -1,6 +1,7 @@
 // İçerik koleksiyonları.
 //   icerik        : src/content altındaki bütün .md / .mdx dosyaları (guncellemeler/ hariç)
 //   guncellemeler : src/content/guncellemeler/ altındaki sürüm kayıtları (her sürüm bir dosya)
+//   araclar       : src/content/araclar/ altındaki Matematik Tezgâhı araçları (her araç bir dosya)
 // Aşağıdaki şema, dosyaların başındaki bilgilerin (frontmatter) hangi alanları taşıyabileceğini söyler.
 // "optional" olanları yazmak zorunda değilsin.
 import { defineCollection } from 'astro:content';
@@ -10,7 +11,7 @@ import { z } from 'astro/zod';
 const birYaDaCok = z.union([z.string(), z.array(z.string())]).optional();
 
 const icerik = defineCollection({
-  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**'], base: './src/content' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**'], base: './src/content' }),
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
@@ -60,4 +61,24 @@ const guncellemeler = defineCollection({
   }),
 });
 
-export const collections = { icerik, guncellemeler };
+/**
+ * Matematik Tezgâhı araçları. Yeni araç = bu klasöre yeni bir MDX dosyası (ör. alan.mdx).
+ * Dosya adı aracın kimliği ve adresi: /tezgah/alan/. Dosyanın gövdesi aracın kendi sayfası:
+ * içinde araç bileşeni (ör. <AlanTezgahi />) ve istersen kısa bir "nasıl kullanılır" metni durur.
+ * Araç listesi (/tezgah/) ve araç kabuğundaki "Bu nerede çıkar" kutusu buradan üretilir.
+ */
+const araclar = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/araclar' }),
+  schema: z.object({
+    /** Aracın adı: "Alan tezgâhı". */
+    baslik: z.string(),
+    /** Listede görünen bir cümle. */
+    aciklama: z.string(),
+    /** Aracın kullanıldığı ders sayfaları, ör. matematik-tezgahi/koordinat-sistemleri/grad-div-curl */
+    ilgili: birYaDaCok,
+    /** Listedeki sıra. Küçük olan önce. */
+    sira: z.number().default(999),
+  }),
+});
+
+export const collections = { icerik, guncellemeler, araclar };
