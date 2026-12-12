@@ -1,0 +1,47 @@
+---
+baslik: "Wallis integrali"
+ozet: "sinⁿx'in 0'dan π/2'ye integrali. Kısmi integrasyon n'yi ikişer düşürüyor; çift n'de π, tek n'de rasyonel sayı çıkıyor."
+formul: '\int_0^{\pi/2}\sin^n x\,dx = \frac{\sqrt{\pi}}{2}\,\frac{\Gamma\!\left(\frac{n+1}{2}\right)}{\Gamma\!\left(\frac{n}{2}+1\right)}'
+nerede: [küresel koordinatlar, dipol ışıması, Wallis çarpımı]
+sira: 5
+integrand: sin(x)^n
+alt: '0'
+ust: pi/2
+kapali: sqrt(pi)/2*gamma((n + 1)/2)/gamma(n/2 + 1)
+parametreler:
+  - { ad: n, min: 0, max: 12, adim: 1, deger: 4 }
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+Çift faktöriyelle: çift $n$'de $\frac{(n-1)!!}{n!!}\cdot\frac{\pi}{2}$, tek $n$'de $\frac{(n-1)!!}{n!!}$. Örneğin $n = 3$: $\frac{2}{3}$; $n = 4$: $\frac{3}{8}\cdot\frac{\pi}{2} = \frac{3\pi}{16}$.
+
+<NedenBoyle baslik="Kısmi integrasyonla ikişer düşürmek">
+
+<Turetme baslik="Wallis integrali" id="wallis">
+  <Adim baslik="Bir sinüsü ayır" denklem="I_n = \int_0^{\pi/2}\sin^{n-1}x\,\sin x\,dx">
+    $u = \sin^{n-1}x$, $dv = \sin x\,dx$ seçiyoruz; $v = -\cos x$.
+  </Adim>
+  <Adim baslik="Kısmi integrasyon" denklem="I_n = \Big[-\sin^{n-1}x\cos x\Big]_0^{\pi/2} + (n-1)\int_0^{\pi/2}\sin^{n-2}x\cos^2 x\,dx">
+    Sınır terimi iki uçta sıfır: $x = 0$'da $\sin x = 0$, $x = \pi/2$'de $\cos x = 0$.
+  </Adim>
+  <Adim baslik="cos² = 1 − sin²" denklem="I_n = (n-1)\,(I_{n-2} - I_n) \quad\Rightarrow\quad I_n = \frac{n-1}{n}\,I_{n-2}">
+    $\cos^2 x = 1 - \sin^2 x$ koyunca sağda iki integral çıkıyor: biri $I_{n-2}$, öbürü aradığımız $I_n$'in kendisi. $I_n$'leri bir tarafa toplayınca $n\,I_n = (n-1)I_{n-2}$.
+  </Adim>
+  <Adim baslik="Başlangıçlar" denklem="I_0 = \frac{\pi}{2},\quad I_1 = 1 \qquad I_4 = \frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2},\quad I_5 = \frac{4}{5}\cdot\frac{2}{3}\cdot 1">
+    Yineleme $n$'yi ikişer düşürüyor: çift $n$ sonunda $I_0 = \pi/2$'ye, tek $n$ $I_1 = 1$'e iniyor. $\pi$ sadece çiftlerde var.
+  </Adim>
+  <Adim baslik="Wallis çarpımı" denklem="\frac{\pi}{2} = \frac{2}{1}\cdot\frac{2}{3}\cdot\frac{4}{3}\cdot\frac{4}{5}\cdot\frac{6}{5}\cdot\frac{6}{7}\cdots">
+    $I_n$ $n$ arttıkça azalıyor ve ardışık iki tanesinin oranı 1'e gidiyor: $I_{2m}/I_{2m+1} \to 1$. Çift ve tek formülleri oranlayınca içinde $\pi$ olan bu sonsuz çarpım çıkıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Küresel koordinatlar:** $\theta$ üzerinden alınan integraller $\int_0^\pi \sin^n\theta\,d\theta = 2I_n$. Örneğin $\int_0^\pi\sin^3\theta\,d\theta = \frac43$.
+- **Dipol ışıması:** salınan dipolün gücü $\sin^2\theta$ ile dağılıyor; toplam güç için $\int\sin^2\theta\cdot\sin\theta\,d\theta = \frac43$.
+- **n boyutlu kürenin hacmi:** boyutlar teker teker eklenirken her adımda bir Wallis integrali çarpılıyor.

@@ -1,0 +1,20 @@
+---
+baslik: İntegral tezgâhı
+aciklama: Tek, çift ya da üç katlı integrali kendin yaz; elemanlara ayır, şeritlerle süpür, sırasını değiştir, Jakobiyeni unutunca ne olduğunu gör.
+ilgili: [matematik-tezgahi/integraller/cok-katli-integral, matematik-tezgahi/integraller/jakobiyen]
+sira: 3
+---
+
+import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
+
+<IntegralTezgahi ornek="ceyrek-daire" />
+
+Katlılığı ve sistemi seç, $f$'yi ve sınırları yaz ya da yukarıdan bir örnek seç. Sınırlar dıştan içe sıralı: en dıştaki değişkenin sınırları sayı, içtekilerin sınırları dıştakilere bağlı olabilir.
+
+- **Süpürme oynatıcısı** integrali adım adım kuruyor: önce tek eleman ($f$ çarpı elemanın gerçek alanı ya da hacmi), sonra iç integral (eleman bir çizgi boyunca toplanıyor), sonra dış integral (şerit bölgeyi süpürüyor). Üç katlıda arada bir "orta integral" adımı var: çizgiler dilim oluşturuyor. Konumu elle de kaydırabilirsin.
+- **Eleman sayısı** her değişkende kaç parçaya böldüğünü söylüyor. Az elemanda kutular kaba, toplam kesin değerden uzak; arttıkça yaklaşıyor. Panelin altındaki grafik bunu gösteriyor.
+- **Şeritler** grafiği dış değişkene göre her şeridin değerini çiziyor; altındaki alan integralin kendisi.
+- **Sırayı değiştir:** aynı bölgeyi öbür yönden dilimle. Yeni sınırları sen yazıyorsun; araç iki bölgeyi üst üste koyup farkı kırmızı ve mor boyuyor.
+- **Jakobiyeni unut** (eğri koordinatlarda): $r$, $s$ ya da $r^2\sin\theta$ çarpanını kapatıyor; yanlış sonucu ve elemanların varsayılan boyunu gerçek boyuyla yan yana gösteriyor.
+
+Adres yazdığın integrali, sırayı ve eleman sayısını saklıyor: bağlantıyı kopyalayan aynı görünümü açar.

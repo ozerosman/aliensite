@@ -1,0 +1,48 @@
+---
+baslik: "Tam eliptik integral K(k)"
+ozet: "Büyük açılı sarkacın periyodu. Kapalı biçimi yok; ama aritmetik-geometrik ortalamayla çok hızlı hesaplanıyor."
+formul: 'K(k) = \int_0^{\pi/2}\frac{dx}{\sqrt{1 - k^2\sin^2 x}} = \frac{\pi}{2\,\mathrm{agm}\!\left(1, \sqrt{1-k^2}\right)}'
+nerede: [sarkaç, mekanik, elipsin çevresi, manyetik alan]
+sira: 8
+integrand: 1/sqrt(1 - k^2*sin(x)^2)
+alt: '0'
+ust: pi/2
+kapali: pi/(2*agm(1, sqrt(1 - k^2)))
+parametreler:
+  - { ad: k, min: 0, max: 0.99, adim: 0.01, deger: 0.5 }
+baglantilar: [fizik/klasik-mekanik/basit-sarkac]
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+$k = 0$'da integrand 1 ve $K = \pi/2$. $k \to 1$'de $x = \pi/2$ civarında integrand büyüyor ve $K$ sonsuza gidiyor: tepeye çok yakın bırakılan sarkaç orada çok uzun bekliyor. Sarkaçta $k = \sin(\theta_0/2)$, $\theta_0$ genlik.
+
+<NedenBoyle baslik="Sarkacın periyodu nasıl K(k)'ya dönüşüyor">
+
+<Turetme baslik="Eliptik integral ve sarkaç" id="eliptik">
+  <Adim baslik="Enerjiden periyot" denklem="T = 4\sqrt{\frac{L}{2g}}\int_0^{\theta_0}\frac{d\theta}{\sqrt{\cos\theta - \cos\theta_0}}">
+    [Basit sarkaç](/fizik/klasik-mekanik/basit-sarkac/) sayfasında enerji korunumundan çıkan ifade. Sorun $\theta = \theta_0$'da: payda sıfır oluyor (integrand sonsuz) ve integral bu haliyle hem elle hem sayısal olarak rahatsız.
+  </Adim>
+  <Adim baslik="Yarım açıya geç" denklem="\cos\theta = 1 - 2\sin^2\tfrac{\theta}{2} \quad\Rightarrow\quad \cos\theta - \cos\theta_0 = 2\big(k^2 - \sin^2\tfrac{\theta}{2}\big), \quad k = \sin\tfrac{\theta_0}{2}">
+    Fark iki karenin farkına dönüyor. Kökü kaldırmak için $\sin\frac\theta2$'yi $k$'nin bir kesri olarak yazacağız.
+  </Adim>
+  <Adim baslik="Değişken değiştir" denklem="\sin\tfrac{\theta}{2} = k\sin x, \qquad d\theta = \frac{2k\cos x\,dx}{\sqrt{1 - k^2\sin^2 x}}, \qquad \sqrt{k^2 - \sin^2\tfrac\theta2} = k\cos x">
+    $\theta$ 0'dan $\theta_0$'a giderken $\sin\frac\theta2$ 0'dan $k$'ya, yani $x$ 0'dan $\pi/2$'ye gidiyor. Sınır sabitlendi. $d\theta$ için iki tarafın türevini alıyoruz: $\tfrac12\cos\frac\theta2\,d\theta = k\cos x\,dx$, ve $\cos\frac\theta2 = \sqrt{1 - k^2\sin^2 x}$.
+  </Adim>
+  <Adim baslik="K(k)" denklem="T = 4\sqrt{\frac{L}{g}}\int_0^{\pi/2}\frac{dx}{\sqrt{1 - k^2\sin^2 x}} = 4\sqrt{\frac{L}{g}}\;K(k)">
+    Yerine koyunca $k\cos x$'ler sadeleşiyor ve uçtaki sonsuzluk kayboluyor: integrand artık $[0, \pi/2]$'de sınırlı. Küçük genlikte $k \to 0$, $K \to \pi/2$ ve $T \to 2\pi\sqrt{L/g}$, bilinen sonuç.
+  </Adim>
+  <Adim baslik="Hesaplamak: agm" denklem="K(k) = \frac{\pi}{2\,\mathrm{agm}(1, \sqrt{1-k^2})}, \qquad a_{i+1} = \tfrac{a_i + b_i}{2},\ \ b_{i+1} = \sqrt{a_i b_i}">
+    Gauss'un bulduğu sonuç: iki sayının aritmetik ve geometrik ortalamasını alıp tekrarlayınca ikisi aynı sayıya, aritmetik-geometrik ortalamaya (agm) gidiyor. Bunun ispatı uzun; burada sonucu kullanıyorum. Yakınsama çok hızlı, her adımda doğru basamak sayısı ikiye katlanıyor. Kontrol aracı bu formülü sayısal integralle karşılaştırıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Büyük açılı sarkaç:** periyot $T = 4\sqrt{L/g}\,K(\sin\frac{\theta_0}{2})$. $\theta_0 = 90°$'de küçük açı formülünden %18 uzun.
+- **Elipsin çevresi:** ikinci tür eliptik integral $E(k)$ ile; adı buradan.
+- **Akım halkasının alanı:** eksen dışındaki noktalarda manyetik alan $K(k)$ ve $E(k)$ ile yazılıyor.

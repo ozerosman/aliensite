@@ -1,0 +1,153 @@
+---
+// İNTEGRAL KONTROL ARACI. Kütüphanedeki her kaydın sayfasının başında durur: parametreleri
+// kaydırıcıyla ya da yazarak değiştirirsin; formülün verdiği değer ile sayısal integral yan yana
+// yazılır, integrali alınan fonksiyonun grafiği altında alanı boyalı çizilir.
+// Kayıt sayfası (src/pages/integraller/[kayit].astro) bunu frontmatter'la kendisi koyar;
+// MDX'te elle kullanman gerekmez.
+import katex from 'katex';
+import type { KVeri } from '../../scripts/tezgah/kutuphane';
+
+interface Props {
+  veri: KVeri & { formul: string };
+}
+const { veri } = Astro.props;
+const k = (s: string) => katex.renderToString(s, { throwOnError: false });
+const formuller = veri.varyantlar?.length ? veri.varyantlar.map((v) => v.formul ?? veri.formul) : [veri.formul];
+---
+
+<figure class="ik" data-integral-kontrol data-veri={JSON.stringify(veri)}>
+  <header class="ik-bas">
+    <figcaption class="etiket">KONTROL</figcaption>
+    {
+      veri.varyantlar?.length ? (
+        <label class="ik-varyant">
+          <span class="etiket soluk">İNTEGRAL</span>
+          <select data-varyant aria-label="Hangi integral">
+            {veri.varyantlar.map((v, i) => (
+              <option value={i}>{v.ad}</option>
+            ))}
+          </select>
+        </label>
+      ) : null
+    }
+  </header>
+  <div class="ik-govde">
+    <div class="ik-sol">
+      {
+        veri.parametreler.map((p) => (
+          <label class="ik-param">
+            <span class="ik-ad" set:html={k(p.tex ?? p.ad)} />
+            <input type="range" data-param={p.ad} min={p.min} max={p.max} step={p.adim ?? (p.max - p.min) / 200} value={p.deger} aria-label={`${p.ad} parametresi`} />
+            <input type="number" data-param-sayi={p.ad} min={p.min} max={p.max} step={p.adim ?? 'any'} value={p.deger} inputmode="decimal" aria-label={`${p.ad} değeri`} />
+          </label>
+        ))
+      }
+      <div class="ik-sonuc" data-sonuc aria-live="polite"></div>
+    </div>
+    <canvas class="ik-grafik" data-grafik aria-label="İntegrali alınan fonksiyon ve altındaki alan"></canvas>
+  </div>
+  <noscript><p class="soluk">Kontrol aracı JavaScript ile çalışıyor.</p></noscript>
+</figure>
+<div class="ik-formul" data-formuller>
+  {formuller.map((f, i) => <div data-formul={i} hidden={i > 0} set:html={katex.renderToString(f, { throwOnError: false, displayMode: true })} />)}
+</div>
+
+<style>
+  .ik {
+    margin: 1.5rem 0 1rem;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 78%, transparent);
+  }
+  .ik-bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ik-varyant {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  select,
+  input[type='number'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.25rem 0.4rem;
+    min-width: 0;
+  }
+  .ik-govde {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.7rem;
+  }
+  @media (min-width: 760px) {
+    .ik-govde {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+    }
+  }
+  .ik-sol {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .ik-param {
+    display: grid;
+    grid-template-columns: 1.8rem minmax(0, 1fr) 5rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ik-ad {
+    color: var(--vurgu);
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .ik-sonuc {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.92rem;
+    margin-top: 0.3rem;
+  }
+  .ik-sonuc :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .ik-sonuc :global(.tutuyor) {
+    color: var(--vurgu);
+    font-size: 0.82rem;
+  }
+  .ik-sonuc :global(.uyari) {
+    color: var(--sicak);
+    font-size: 0.82rem;
+  }
+  .ik-grafik {
+    width: 100%;
+    height: 210px;
+    display: block;
+    min-width: 0;
+  }
+  .ik-formul {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0 0 1.5rem;
+    font-size: 1.1rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-integral-kontrol]').forEach(async (kok) => {
+    const { kur } = await import('../../scripts/tezgah/integralKontrol');
+    kur(kok, JSON.parse(kok.dataset.veri!));
+  });
+</script>

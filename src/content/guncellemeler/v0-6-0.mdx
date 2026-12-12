@@ -1,0 +1,25 @@
+---
+surum: 0.6.0
+tarih: 2026-12-12
+baslik: İntegraller
+ozet: İntegral tezgâhı, sık kullanılan integraller kütüphanesi ve Matematik Tezgâhı'nda yeni İntegraller dersi.
+---
+
+**Görünen değişiklikler**
+
+- **İntegral tezgâhı** (`/tezgah/integral`): tek, çift ya da üç katlı integrali kendin yazıyorsun; kartezyen, kutupsal, silindirik ya da küresel. Sınırlar dıştan içe: en dıştaki sayı, içtekiler dıştakilere bağlı ifade olabilir. Kendi sayfasında ve tam ekran açılıyor; girdi adreste saklanıyor.
+- **Süpürme oynatıcısı:** tek eleman → iç integral (eleman bir çizgi boyunca) → dış integral (şerit bölgeyi süpürüyor). Üç katlıda arada "orta integral" adımı da var. Şimdiki eleman turuncu, biriken kısım dolu, kalan soluk; altta buraya kadarki değer hem kesin hem kutulardan yazıyor.
+- **Eleman sayısı** kaydırıcısı Riemann kutularını sıklaştırıyor; grafik toplamın kesin değere yaklaşmasını gösteriyor. "Şeritler" grafiği her şeridin değerini çiziyor; altındaki alan integralin kendisi.
+- **Sırayı değiştir:** aynı bölgeyi öbür yönden dilimliyorsun, yeni sınırları sen yazıyorsun. İki bölge üst üste çiziliyor: sadece asıl bölgede olan kırmızı, sadece yenide olan mor. Doğru yazınca renkler kayboluyor ve iki değer eşitleniyor. İstersen elemanlar yeni sırayla da dilimlenebiliyor.
+- **Jakobiyen:** eğri koordinatlarda eleman kendi şekliyle (halka dilimi, küresel kama) çiziliyor, kenar uzunlukları üstünde yazıyor. "Jakobiyeni unut" çarpanı kapatıp yanlış sonucu ve seçili elemanın varsayılan boyunu (kırmızı kare/küp) gerçek boyunun yanında gösteriyor.
+- **İntegraller kütüphanesi** (`/integraller`): sekiz kayıt (Gauss, Gauss momentleri, Gama, yüklü telin integrali, Wallis, ortogonallik, Planck, eliptik K(k)). Her sayfa bir kontrol aracıyla açılıyor: parametreyi değiştir, formülün verdiği değer ile sayısal integral yan yana. Türetmeler "Neden böyle?" içinde, altında "Fizikte nerede çıkar". Liste sayfasında arama var (Türkçe harfsiz yazınca da buluyor).
+- **Matematik Tezgâhı › İntegraller:** iki yeni ders sayfası, "Çok katlı integral ve integral sırası" ve "Koordinat değişimi ve Jakobiyen". Bölüm sayfasının başında Araçlar ve kütüphaneye kısa yol; menüde "İntegraller".
+- Basit sarkaç sayfasındaki eliptik integral kütüphaneye bağlandı.
+
+**Altyapı**
+
+- `src/scripts/tezgah/integral.ts` (saf hesap): sınır ifadelerinin derlenmesi (iç sınır sadece dıştaki değişkenlere bağlı olabilir; değilse hata yeriyle), iç içe uyarlamalı Gauss–Kronrod (7–15) ve sonsuz sınır için değişken değişimi, Riemann hücreleri, bölgelerin ızgarada karşılaştırılması, Jakobiyen ve ölçek çarpanları.
+- `src/scripts/tezgah/kutuphane.ts`: kütüphane kaydının kontrol aracı frontmatter'dan kuruluyor. Yeni integral = `src/content/integraller/` altına yeni MDX dosyası.
+- Matematik motoruna `agm(a, b)` (aritmetik-geometrik ortalama) eklendi.
+- `tests/integral.test.ts`: çeyrek daire, küre hacmi (kartezyen ve küreselde), sıra değişimi, yanlış sınırda farkın bulunması, Gauss √π, süpürme değerleri ve kütüphanedeki sekiz formülün her parametrenin uçlarında sayısal integralle tutması. `npm test`: 55 test geçiyor.
+- Yol haritası: çizgi ve yüzey integralleri ayrı aşama oldu (v0.7 · Alan integralleri); fonksiyon çizici v0.8, ek araçlar v0.9, Günlük Düşünce v0.10.

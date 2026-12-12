@@ -1,17 +1,27 @@
 # Durum
 
-Son güncelleme: 12 Aralık 2026 (v0.5 · Kara delik sohbeti).
+Son güncelleme: 12 Aralık 2026 (v0.6 · İntegraller sohbeti).
 
 ## Sürüm
-v0.5.0 (`v0.5-kara-delik` dalında, PR bekliyor). Yayında v0.4.1. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.5-kara-delik`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.6.0 (`v0.6-integral` dalında, PR bekliyor). Yayında v0.5.0. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
-- Yayında v0.4.1 var (PR #4, `7e8e6df`). v0.5.0, PR birleşince yayına çıkar.
-- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Koordinat Sistemleri (5 sayfa, yeni kalıpta); Araçlar (`/tezgah/`: Alan tezgâhı, Koordinat aracı); Hakkımda; Güncellemeler (v0.1.0–v0.4.1); 5 MDX şablonu.
+- Yayında v0.5.0 var (PR #6, `ca30548`). v0.6.0, PR birleşince yayına çıkar.
+- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Koordinat Sistemleri (5 sayfa) ve İntegraller (2 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Alan tezgâhı, Koordinat aracı, İntegral tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.6.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.6'da yapılanlar
+1. **Hesap** `src/scripts/tezgah/integral.ts` (saf): tanım = katlılık (1–3), sistem (kartezyen; 2B'de kutupsal; 3B'de silindirik, küresel), f (boşsa 1), sıra (içten dışa, ör. `['y','x']` = dy dx), sınırlar (değişken adına göre). `integralDerle`: f'de bütün adlar (x y z s r θ φ; theta/phi eşleri), sınırlarda sadece dıştaki değişkenler; yasak ad, boş kutu, tezgâhta ∞ sınır hataları kutu ve yeriyle. `integral1`: uyarlamalı Gauss–Kronrod 7–15, sonsuz sınırda değişken değişimi, ortak değerlendirme bütçesi (4·10⁶). `seviyeIntegral` (ustKesir ile kısmi), `katliIntegral` (jakobiyen: false = "unut"), `disIntegrand` (şerit değerleri G(v)), `riemannHucreleri` (iç içe orta nokta: dış aralık n'e, her parçanın ortasında iç aralık n'e), `riemannSerisi`, `icinde`, `sinirKutusu`, `bolgeKarsilastir` (koordinat uzayında ızgara, kod 1/2/3, J ağırlıklı fark ölçüsü), `olcekler`, `kenarTex`, `paramNokta` (bölgenin [0,1]ᵈ parametre gösterimi; çizimin hepsi bununla), `varsayilan` (sistem değişince kutulara yazılan bölge), `ornekAdresi`. `IORNEKLER`: sinüs yarım dalga, çeyrek daire, disk eylemsizlik momenti, Gauss karesi (r ≤ 4), koni (silindirik), küre (küresel), yarım küre kütle merkezi.
+2. **İntegral tezgâhı** `<IntegralTezgahi ornek sira jakobiyen adim baslik>` + `integralTezgahi.ts`; araç kaydı `araclar/integral.mdx`. Süpürme oynatıcısı: adım 1 eleman (kenar uzunlukları sahnede KaTeX etiket), 2 iç integral, (3B'de 3 orta integral), son adım dış integral; "Oynat" adımları sırayla geçiyor. Hücreler tek tamponda, "dolu" ve "soluk" iki ağ aynı tamponu farklı indekslerle çiziyor (konum kayınca sadece indeks ve turuncu hücrelerin rengi değişiyor). Katmanlar: bölge, yüzey f (2B), f renkleri (3B nokta bulutu), elemanlar, karşılaştırma. Panel: kesin değer, Riemann (n), fark, bilinen sonuç (örnek değişmediyse), Jakobiyen satırı + "Jakobiyeni unut" (yanlış sonuç; sahnede seçili elemanların varsayılan boyu kırmızı kare/küp), Riemann yakınsama grafiği, şerit grafiği (G(v) + kutu çubukları). "Sırayı değiştir" (katlanır): yeni sıra, sınırları Osman yazar (sadece sayı olan sınırlar ön doldurulur), iki bölge üst üste (ortak nötr, sadece asıl kırmızı, sadece yeni mor), iki değer ve fark; "Dilimle: asıl/yeni sıra". Eleman sayısı: 1B 80, 2B 60, 3B 12'ye kadar. Adres: `k, s, f, o, A.<ad>0/1, ob, B.<ad>0/1, g, n, adim, unut`.
+3. **Kütüphane**: `integraller` koleksiyonu (`content.config.ts`; alanlar: baslik, ozet, formul, nerede, sira, integrand, alt, ust, kapali, parametreler, cizim, varyantlar, baglantilar, tezgahOrnegi), `kutuphane.ts` (`kontrolDerle`), `<IntegralKontrol>` + `integralKontrol.ts` (parametre kaydırıcı + sayı kutusu, formül/sayısal/fark, grafikte boyalı alan; Three.js yok). Sayfalar: `/integraller/` (arama: ad, özet, etiket, formül; Türkçe harfsiz de buluyor; `?ara=` adreste) ve `/integraller/<id>/` (kontrol → formül → gövde → sitede ilgili → önceki/sonraki). Sekiz kayıt: gauss, gauss-momentleri, gama, yuklu-tel, wallis, ortogonallik (sin·sin, cos·cos, sin·cos varyantları), planck (a parametresiyle π⁴/15a⁴), eliptik (agm ile).
+4. **Ders sayfaları** `matematik-tezgahi/integraller/`: "Çok katlı integral ve integral sırası" (tezgâh çeyrek dairede, sıra bölümü açık; Neden böyle: Riemann'dan iç içe integrale, Fubini; e^{y²} örneğinde sırayı değiştirmek) ve "Koordinat değişimi ve Jakobiyen" (tezgâh kürede; J tablosu; Neden böyle: determinant, kutupsal hesap, 3B; Jakobiyeni unutunca 2π²). Dersin adı site.config.ts'te.
+5. **Yapılandırma**: `BolumAyar.ekler` (bölüm sayfasının başında kart; Matematik Tezgâhı'nda Araçlar ve İntegraller kütüphanesi), `ekSayfalar`'a "İntegraller" (menüde Araçlar'ın yanında, ana sayfada sektör). Basit sarkaç sayfasındaki "eliptik integral" kütüphaneye bağlandı (tek kelimelik bağlantı, metin değişmedi).
+6. Matematik motoruna `agm(a, b)`. `yaml` dev bağımlılığı (testler kütüphane frontmatter'ını okuyor).
+7. Testler: `tests/integral.test.ts` (17 test). `npm test` 55/55, `npm run check` 0 hata 0 uyarı, `npm run build` temiz.
+8. Kontrol (SwiftShader, 1440 px ve 390 px): çeyrek daire eleman adımı, sıra karşılaştırması (yanlış sınırda mor bölge), küre + Jakobiyeni unut, kutupsal disk dış integral süpürmesi, tek katlı sinüs, kütüphanede ortogonallik varyant değişimi ve arama, telefon genişliğinde ders sayfası (yatay taşma yok); konsolda hata yok.
 
 ## v0.5'te yapılanlar
 1. **Hale:** Ana sayfadaki kalın beyaz-mavi halenin asıl kaynağı elle eklenen halka terimi değil, gökyüzündeki parlak bir kaynağın kameranın tam karşısında, deliğin arkasında durmasıydı (Einstein halkası). Bunu aşama başında iki terimi tek tek kapatarak gördük; Osman'ın onayıyla kaynak ~25° yana kaydı (`gokyuzu` içinde ilk `kaynak`). Elle eklenen foton halkası terimi de kaldırıldı.
@@ -46,6 +56,7 @@ v0.5.0 (`v0.5-kara-delik` dalında, PR bekliyor). Yayında v0.4.1. Git etiketler
 14. **Kontrol**: tarayıcıda (SwiftShader) alan tezgâhı masaüstünde vektör (kutu + halka, küresel bileşenler) ve skaler (renk, kontur, gradyan, eş-değer, eğik kesit) halleriyle, 390 px telefon genişliğinde (yatay taşma yok), grad-div-curl sayfası ve içindeki "Neden böyle?" türetmesi (açılınca yükleniyor), küresel hacim sayfasındaki hacim katmanı açılıp bakıldı; konsolda hata yok.
 
 ## Bilinen sorunlar ve notlar
+- İntegral tezgâhı: üç katlıda eleman sayısı en fazla 12 (12³ hücre); soluk hücreler yarı saydam olduğu için yoğun yerde üst üste binip hafif bir bulut gibi görünüyor. Ağır integrallerde (kartezyende küre gibi) hesap 100–200 ms sürüyor; değerlendirme bütçesi dolarsa panel "yaklaşık" diyor. Kesin değer 8.–9. basamakta, süpürmedeki "buraya kadar" değerleri 5 basamakla yazılıyor. Bölge karşılaştırması ızgarada örneklemeyle (2B 90², 3B 22³); çok ince farkları kaçırabilir.
 - Bütün türevler ve integraller sayısal; sonuçlar kesin değerden 5.–6. basamakta ayrılabiliyor, araçta yazıyor.
 - Parçacıklar 23³ ızgaradan ara değerle akıyor; tekil alanlarda (r̂/r² merkezinin yanında) hız kırpılıyor, akış orada yaklaşık. Doğma/kaybolma için diverjans ızgara farklarıyla (kaba) hesaplanıyor; nokta yükte merkez komşusu hücreler "kaynak" görünüyor, bu da fiziğe uygun.
 - Kesitte gradyan oklarının sadece düzlemdeki bileşeni çiziliyor (konturlara dik görünsün diye).
@@ -60,18 +71,21 @@ v0.5.0 (`v0.5-kara-delik` dalında, PR bekliyor). Yayında v0.4.1. Git etiketler
 - v0.4 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) girdi adreste saklanıyor (gömülü araçta adres yerine "Tek başına aç" bağlantısına; ayrıntı yukarıda, madde 6); (2) "Aynı alan üç sistemde" aracı kaldırıldı, işi "Üç sistemde göster" panelinde; (3) curl için dolaşım halkası eklendi, kutuyla aynı hesap modülünde; (4) vektör üç kutuya yazılıyor, tek satır yedek olarak çalışıyor.
 - Plana küçük ekler: alan ifadelerinde hangi sistem seçilirse seçilsin bütün koordinat adları kullanılabiliyor; koordinat aracına "Hacim elemanı" katmanı (hacim elemanı sayfalarının üstteki aracı için); menüde ve ana sayfada "Araçlar".
 - v0.5 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) sürükleme kamerayı döndürüyor, bırakınca varsayılan açıya dönüyor; (2) ana sayfada fiziksel (kara cisim) renk, mavi palet motorda parametre; (3) varsayılan bakış ~80°, kenardan; (4) doku ve renk seçenekleri görüntüyle sunuldu. Ek karar: Einstein halkasına yol açan parlak kaynak kaldırılmadı, yana kaydırıldı (Claude önerdi, Osman onayladı).
+- v0.6 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) çizgi ve yüzey integralleri, Stokes ve diverjans ayrı aşama: v0.7 · Alan integralleri (alan tezgâhının üstüne); fonksiyon çizici v0.8, ek araçlar v0.9, Günlük Düşünce v0.10, v1.0.0 değişmedi; (2) sıra değiştirmede yeni sınırları Osman yazar, araç farkı boyar; (3) kütüphane her kayıt ayrı sayfa, `/integraller/<id>`, menüde Araçlar'ın yanında; (4) ilk parti plandaki sekiz integral.
+- Plana küçük ekler (Claude'un kararı): üç katlıda süpürmeye "orta integral" adımı (çizgiler dilim oluyor); tek katlı da var (sinüs örneği); "Jakobiyeni unut" sahnede bütün elemanlara değil, sadece seçili elemanlara varsayılan boyu koyuyor (hepsine konunca sahneyi kapatıyordu); kütüphanede ortogonallik varyant seçiciyle; Planck kaydında a parametresi (T⁴ ilişkisi); Gauss karesi örneğinde r 4'te kesildi (∞ çizilemiyor).
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.5-kara-delik` dalının PR'ını açıp ana sayfayı Vercel önizlemesinde kendi bilgisayarında ve telefonunda dene (akıcılık, sürükleme).
-2. Beğenirsen "Squash and merge" ile birleştir, dalı sil; sonra GitHub Release ile `v0.5.0` etiketi.
+1. PR #7'yi (`v0.6-integral`) "Squash and merge" ile birleştir, dalı sil. `merkez-v0.6-plan` dalının açık PR'ı yoktu; plan commit'i #7'nin içinde, ayrıca birleştirmen gerekmiyor. O dalı da Branches sayfasından silebilirsin.
+2. GitHub'da Release: etiket `v0.6.0`, hedef birleşmeden sonraki main commit'i.
 3. Proje eşitlemesi: "Sync now".
+4. Sayfa metinlerini (iki ders sayfası, sekiz kütüphane kaydı, araç metni) oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
 - Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
-- Sıra: v0.5 kara delik, v0.6 integraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.7 fonksiyon çizici, v0.8 ek araçlar, v0.9 Günlük Düşünce, v1.0.0 Kepler + EMT.
+- Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 ek araçlar, v0.10 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.6 · İntegraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoremi). Önce Merkez'de plan.
+v0.7 · Matematik Tezgâhı IV – Alan integralleri. Plan Merkez sohbetinde hazırlanacak (`docs/planlar/v0.7-alan-integralleri.md`).

@@ -1,0 +1,48 @@
+---
+baslik: "Üstel ile kuvvet ve Gama fonksiyonu"
+ozet: "xⁿ e^(−ax)'in 0'dan sonsuza integrali n!/aⁿ⁺¹. Kısmi integrasyonla faktöriyel çıkıyor; n tam sayı olmayınca da anlamlı: Gama fonksiyonu."
+formul: '\int_0^{\infty} x^{n} e^{-a x}\,dx = \frac{\Gamma(n+1)}{a^{n+1}} = \frac{n!}{a^{n+1}}'
+nerede: [istatistik mekanik, radyoaktif bozunma, hidrojen atomu, kara cisim]
+sira: 3
+integrand: x^n*exp(-a*x)
+alt: '0'
+ust: inf
+kapali: gamma(n + 1)/a^(n + 1)
+parametreler:
+  - { ad: a, min: 0.5, max: 4, adim: 0.05, deger: 1 }
+  - { ad: n, min: 0, max: 6, adim: 0.25, deger: 2 }
+cizim: [0, 14]
+---
+
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+$n$'yi tam sayılar arasında kaydır: integral yine düzgün bir sayı veriyor. $n = \tfrac12$'de $\Gamma(\tfrac32) = \tfrac{\sqrt\pi}{2}$: faktöriyelin "yarım" hali.
+
+<NedenBoyle baslik="Kısmi integrasyon ve faktöriyel">
+
+<Turetme baslik="Gama fonksiyonu" id="gama">
+  <Adim baslik="Kısmi integrasyon" denklem="I_n = \int_0^{\infty} x^n e^{-ax}\,dx = \Big[-\tfrac{1}{a}x^n e^{-ax}\Big]_0^{\infty} + \frac{n}{a}\int_0^{\infty} x^{n-1}e^{-ax}\,dx">
+    $u = x^n$ ve $dv = e^{-ax}dx$ seçiyoruz: $x^n$ türev aldıkça basitleşiyor, $e^{-ax}$ integral aldıkça aynı kalıyor. Köşeli parantez iki uçta da sıfır: $x = 0$'da $x^n = 0$ ($n > 0$), sonsuzda üstel her kuvveti yeniyor.
+  </Adim>
+  <Adim baslik="Yineleme" denklem="I_n = \frac{n}{a}\,I_{n-1}, \qquad I_0 = \int_0^\infty e^{-ax}\,dx = \frac{1}{a}">
+    Her adımda $n$ bir azalıyor ve önüne $n/a$ geliyor. Sona kalan $I_0$ basit üstel.
+  </Adim>
+  <Adim baslik="Faktöriyel" denklem="I_n = \frac{n}{a}\cdot\frac{n-1}{a}\cdots\frac{1}{a}\cdot\frac{1}{a} = \frac{n!}{a^{n+1}}">
+    Çarpanlar $n(n-1)\cdots 1 = n!$ ve $n+1$ tane $1/a$.
+  </Adim>
+  <Adim baslik="Tam sayı olmayan n: Gama" denklem="\Gamma(s) = \int_0^\infty x^{s-1}e^{-x}\,dx, \qquad \Gamma(s+1) = s\,\Gamma(s), \qquad \Gamma(n+1) = n!">
+    İntegral $n$ tam sayı değilken de yakınsıyor ($n > -1$ yeter). Onu tanım kabul edince faktöriyeli bütün sayılara genişletmiş oluyoruz: Gama fonksiyonu. Aynı kısmi integrasyon $\Gamma(s+1) = s\Gamma(s)$ veriyor. $a$'yı $x = t/a$ değişimiyle dışarı çekince $a^{-(n+1)}$ geliyor.
+
+    $\Gamma(\tfrac12)$: $x = u^2$ koyunca $\int_0^\infty x^{-1/2}e^{-x}dx = 2\int_0^\infty e^{-u^2}du = \sqrt\pi$, yani Gauss integrali.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Fizikte nerede çıkar
+
+- **Radyoaktif bozunma:** ortalama ömür $\langle t\rangle = \lambda\int_0^\infty t\,e^{-\lambda t}dt = 1/\lambda$ ($n = 1$).
+- **Hidrojen atomu:** dalga fonksiyonları $r^n e^{-2r/a_0}$ biçiminde; $\langle r\rangle$, normalizasyon hep bu integral.
+- **Kara cisim:** Planck integrali, $\frac{1}{e^x - 1}$ seriye açılınca bu integrallerin toplamı oluyor ([Planck integrali](/integraller/planck/)).
