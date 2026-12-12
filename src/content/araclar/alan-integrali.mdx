@@ -1,0 +1,20 @@
+---
+baslik: Alan integrali tezgâhı
+aciklama: Bir alanı eğri boyunca ve yüzey üzerinden topla; Stokes ve diverjans teoremlerini iki sayının eşit çıkmasıyla gör.
+ilgili: [matematik-tezgahi/integraller/cizgi-ve-yuzey-integralleri, matematik-tezgahi/integraller/stokes-ve-diverjans]
+sira: 4
+---
+
+import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';
+
+<AlanIntegrali mod="cizgi" ornek="donen" sekil="cember" katmanlar={['ok', 'teget', 'parca', 'normal', 'halka', 'div']} />
+
+Alanı alan tezgâhındaki gibi yaz ya da yukarıdan seç; alan tezgâhındaki "Bu alanın integralini al" bağlantısı da alanı buraya taşıyor. Sonra modu, eğriyi ya da yüzeyi seç.
+
+- **Çizgi integrali:** vektör alanında $\int_C \vec F\cdot d\vec r$, skaler alanda $\int_C f\,ds$. Eğri, $\vec F$'nin teğet bileşenine göre boyalı. Boncuk eğri boyunca ilerlerken biriken değer grafikte büyüyor. Parça sayısı azken eğri doğru parçalarından oluşuyor, her parçanın katkısı üstünde yazıyor. "İki yol" aynı iki noktayı iki farklı yolla birleştiriyor: gradyan alanında iki sonuç eşit.
+- **Akı:** $\iint_S \vec F\cdot\hat n\,dA$. Yamalar $\vec F\cdot\hat n$ işaretine göre boyalı; bir yamaya tıklayınca kenarları ve alanı yazılıyor. "Yüzey elemanını unut" $|\partial_u\vec r\times\partial_v\vec r|$ çarpanını kapatıyor.
+- **Stokes:** sınırdaki dolaşım ile yüzeyden geçen rotasyonel akısı yan yana. "Kapak değiştir" aynı sınır için disk, yarım küre ve paraboloit arasında geçiyor: yüzey değişiyor, akı değişmiyor.
+- **Diverjans:** kapalı yüzeyden çıkan akı ile içerideki diverjansın hacim integrali yan yana. "Gauss yasası" nokta yükü kayık bir kutuyla açıyor.
+- **Kendi şeklin:** $\vec r(t)$ ya da $\vec r(u, v)$ ifadeleri ve aralıklarıyla.
+
+Adres modu, alanı, şekli ve ayarları saklıyor: bağlantıyı kopyalayan aynı görünümü açar.

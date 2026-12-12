@@ -16,6 +16,7 @@
 // 3B kısım ekrana yaklaşınca yüklenir. JS yoksa sadece açıklama kalır.
 import katex from 'katex';
 import Arac from './Arac.astro';
+import { yol } from '../../lib/icerik';
 import { ORNEKLER, type Mod } from '../../scripts/tezgah/alan';
 import { BIRIM_ADLARI, KOORDINAT_ADLARI, SISTEMLER, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
 import type { AlanKatman } from '../../scripts/tezgah/alanTezgahi';
@@ -84,6 +85,7 @@ const sistem: Sistem = bas.tanim.sistem;
             <button class="dugme" type="button" data-is="mod" aria-pressed="false" title="Masaüstünde Shift'e basılı tutunca da geçer">P: yatay (xy)</button>
             <button class="dugme yalniz-vektor" type="button" data-is="akis" aria-pressed="false">Akışı durdur</button>
             <button class="dugme" type="button" data-is="bastan">Baştan</button>
+            <a class="dugme" data-integral-bag href={yol('tezgah/alan-integrali')} title="Bu alanı alan integrali tezgâhında aç: çizgi integrali, akı, Stokes, diverjans">Bu alanın integralini al →</a>
           </div>
           <div class="at-ayarlar">
             <label class="yalniz-skaler" data-ayar-icin="kesit">

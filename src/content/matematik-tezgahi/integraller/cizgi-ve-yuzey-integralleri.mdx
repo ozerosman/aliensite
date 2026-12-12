@@ -1,0 +1,101 @@
+---
+baslik: Çizgi ve yüzey integralleri
+ozet: Bir alanı eğri boyunca (iş, dolaşım, ∫ f ds) ve yüzey üzerinden (akı) toplamak. Parçanın gerçek boyu |r′(t)| dt, yamanın gerçek alanı |∂r/∂u × ∂r/∂v| du dv.
+seviye: giris
+sira: 3
+etiketler: [integral, çizgi integrali, yüzey integrali, akı, iş, dolaşım, yoldan bağımsızlık]
+onceki: [matematik-tezgahi/integraller/jakobiyen, matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
+---
+
+import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<AlanIntegrali mod="cizgi" ornek="donen" sekil="cember" katmanlar={['ok', 'teget', 'parca']} baslik="Çizgi integrali" />
+
+Eğriyi küçük parçalara böl, her parçada alanın parça yönündeki bileşenini parçanın boyuyla çarp, hepsini topla: bu toplamın limiti çizgi integrali (line integral). Eğri $\vec r(t)$ ile verilince küçük parça $d\vec r = \vec r\,'(t)\,dt$. $\vec F$ bir kuvvetse sonuç yapılan iş; eğri kapalıysa dolaşım (circulation), $\oint$ ile yazılıyor. Boncuğu yürüt: biriken değer grafikte büyüyor. Parça sayısını 3'e indir: eğri doğru parçalarına dönüşüyor, her parçanın katkısı üstünde yazıyor.
+
+$$
+\int_C \vec F\cdot d\vec r = \int_a^b \vec F(\vec r(t))\cdot\vec r\,'(t)\,dt, \qquad \int_C f\,ds = \int_a^b f(\vec r(t))\,|\vec r\,'(t)|\,dt
+$$
+
+Skaler alanda (ör. bir telin uzunluk yoğunluğu) parçanın değeri $f$ çarpı parçanın boyu. Parçanın boyu $dt$ değil $|\vec r\,'(t)|\,dt$: v0.6'daki Jakobiyenin eğri hali. Alan kutusunda "Skaler f"ye geçip $f = 1$ yaz ve "|r′(t)|'yi unut"a bas: sonuç eğrinin boyundan parametre aralığına kayıyor.
+
+| integral | küçük parçanın değeri |
+| --- | --- |
+| iş, dolaşım | $\vec F\cdot\vec r\,'(t)\,dt$ |
+| skaler alan | $f\,\lvert\vec r\,'(t)\rvert\,dt$ |
+| akı | $\vec F\cdot(\partial_u\vec r\times\partial_v\vec r)\,du\,dv$ |
+
+**Yoldan bağımsızlık.** Şekilden "İki yol (A → B)"yi, alandan "Gradyan alanı ∇(xyz)"yi seç: iki yolun sonucu aynı ve ikisi de $f(B) - f(A)$. Dönen alanda iki sonuç farklı; farkları, iki yolun oluşturduğu kapalı döngüdeki dolaşım.
+
+## Akı
+
+<AlanIntegrali mod="aki" ornek="nokta-yuk" sekil="kure" katmanlar={['ok', 'normal', 'parca']} baslik="Akı" />
+
+Yüzeyi küçük yamalara böl, her yamada alanın yüzeye dik bileşenini ($\vec F\cdot\hat n$) yamanın alanıyla çarp, topla: akı (flux). Yüzey $\vec r(u, v)$ ile verilince yamanın kenarları $\partial_u\vec r\,du$ ve $\partial_v\vec r\,dv$; vektörel çarpımları hem yamanın normalini hem alanını veriyor.
+
+$$
+\iint_S \vec F\cdot\hat n\,dA = \iint \vec F(\vec r(u, v))\cdot\left(\frac{\partial\vec r}{\partial u}\times\frac{\partial\vec r}{\partial v}\right)du\,dv
+$$
+
+Tezgâh nokta yük $\hat r/r^2$ ve küreyle açılıyor: akı $4\pi$. Yarıçapı değiştir, akı değişmiyor. Bir yamaya tıkla, kenarlarını ve alanını gör; kutuplardaki yamalar ekvatordakilerden çok küçük. "Yüzey elemanını unut" her yamayı aynı büyüklükte ($\Delta\theta\,\Delta\varphi$) sayıyor, sonuç yanlış çıkıyor.
+
+<NedenBoyle baslik="Eğri elemanı: ds = |r′(t)| dt">
+
+<Turetme baslik="Eğri elemanı" id="egri-elemani">
+  <Adim baslik="Küçük adım" denklem="\vec r(t + dt) - \vec r(t) \approx \vec r\,'(t)\,dt">
+    $t$'yi $dt$ kadar artırınca nokta eğri üstünde biraz ilerliyor. Adım küçükken eğri o aralıkta doğru gibi davranıyor (türevin tanımı, Taylor açılımının ilk terimi): kayma $\vec r\,'(t)\,dt$. Bu vektör eğriye teğet.
+  </Adim>
+  <Adim baslik="Parçanın boyu" denklem="ds = |\vec r\,'(t)|\,dt">
+    Parçanın gerçek boyu bu kayma vektörünün uzunluğu. $|\vec r\,'(t)|$, parametre birim arttığında noktanın ne kadar yol aldığı: hız. Aynı eğriyi iki kat hızlı dolaşan bir parametreyle yazarsan $|\vec r\,'|$ iki katına, $dt$ aralığı yarıya iniyor; çarpım, yani boy aynı kalıyor.
+  </Adim>
+  <Adim baslik="Çember" denklem="\vec r = (R\cos t,\ R\sin t,\ 0), \quad \vec r\,' = (-R\sin t,\ R\cos t,\ 0), \quad |\vec r\,'| = R">
+    $t$ 0'dan $2\pi$'ye. $|\vec r\,'| = R$ sabit, boy $\int_0^{2\pi} R\,dt = 2\pi R$. $|\vec r\,'|$'yi unutunca sonuç $2\pi$: çemberin boyu değil, parametre aralığının boyu.
+  </Adim>
+  <Adim baslik="İş: sadece teğet bileşen" denklem="\vec F\cdot d\vec r = \vec F\cdot\hat T\,ds, \qquad \hat T = \frac{\vec r\,'}{|\vec r\,'|}">
+    $d\vec r = \hat T\,ds$ yazınca iş integrandı $\vec F$'nin teğet bileşeni çarpı boy. $\vec F$'nin eğriye dik bileşeni işe katılmıyor. Tezgâhta eğrinin rengi bu teğet bileşen: eğri yönünde iten yer sıcak, karşı yönde iten yer soğuk.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Yüzey elemanı: dA = |∂r/∂u × ∂r/∂v| du dv">
+
+<Turetme baslik="Yüzey elemanı" id="yuzey-elemani">
+  <Adim baslik="Yamanın kenarları" denklem="\vec a = \frac{\partial\vec r}{\partial u}\,du, \qquad \vec b = \frac{\partial\vec r}{\partial v}\,dv">
+    $u$'yu $du$ kadar artırınca nokta $\partial_u\vec r\,du$ kadar, $v$'yi $dv$ kadar artırınca $\partial_v\vec r\,dv$ kadar kayıyor. $(u, v)$ düzlemindeki küçük dikdörtgen, yüzeyde kenarları $\vec a$ ve $\vec b$ olan küçük bir paralelkenar.
+  </Adim>
+  <Adim baslik="Alan ve normal birlikte" denklem="d\vec A = \vec a\times\vec b = \left(\frac{\partial\vec r}{\partial u}\times\frac{\partial\vec r}{\partial v}\right)du\,dv">
+    Vektörel çarpımın büyüklüğü paralelkenarın alanı, yönü iki kenara da dik, yani yüzeyin normali. [Jakobiyen](/matematik-tezgahi/integraller/jakobiyen/) sayfasındaki paralelkenarın aynısı; bu sefer paralelkenar düzlemde değil, uzayda bir yüzeyin üstünde.
+  </Adim>
+  <Adim baslik="Yön sıradan geliyor" denklem="\frac{\partial\vec r}{\partial v}\times\frac{\partial\vec r}{\partial u} = -\frac{\partial\vec r}{\partial u}\times\frac{\partial\vec r}{\partial v}">
+    $u$ ile $v$'nin sırasını değiştirmek normali ters çeviriyor. Bir yüzeyin akısını yazmadan önce normalin hangi tarafa baktığını seçmek gerekiyor; kapalı yüzeyde alışkanlık dışa doğru. "Yönü ters çevir" bunu değiştiriyor, akının işareti dönüyor.
+  </Adim>
+  <Adim baslik="Küre" denklem="\frac{\partial\vec r}{\partial\theta}\times\frac{\partial\vec r}{\partial\varphi} = R^2\sin\theta\,\hat r, \qquad dA = R^2\sin\theta\,d\theta\,d\varphi">
+    $\vec r = R(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$. Kenarlar $R\,d\theta$ ve $R\sin\theta\,d\varphi$, [küresel hacim elemanının](/matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani/) dış yüzü. Kutuplarda $\sin\theta \to 0$: yamalar küçülüyor. Nokta yükte $\vec F\cdot\hat n = 1/R^2$, toplam alan $4\pi R^2$, akı $4\pi$; $R$ sadeleşiyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Gradyan alanında yol neden fark etmiyor">
+
+$\vec F = \nabla f$ ise integrandı zincir kuralıyla yazabiliyoruz. $f$'nin eğri boyunca değeri $f(\vec r(t))$; türevi
+
+$$
+\frac{d}{dt}f(\vec r(t)) = \frac{\partial f}{\partial x}x'(t) + \frac{\partial f}{\partial y}y'(t) + \frac{\partial f}{\partial z}z'(t) = \nabla f\cdot\vec r\,'(t).
+$$
+
+Yani $\vec F\cdot\vec r\,'(t)$ bir türevin kendisi, integrali uç değerlerin farkı:
+
+$$
+\int_C \nabla f\cdot d\vec r = \int_a^b \frac{d}{dt}f(\vec r(t))\,dt = f(B) - f(A).
+$$
+
+Sonuç sadece A ve B'ye bağlı; aradaki yol sadeleşiyor. Kapalı eğride $A = B$, dolaşım 0. Tezgâhta "Gradyan alanı ∇(xyz)" için $f = xyz$, "Konum vektörü" için $f = r^2/2$, "Sabit alan ẑ" için $f = z$, "Nokta yük" için $f = -1/r$; panel bu dördünde $f(B) - f(A)$'yı da yazıyor.
+
+Dönen alan $(-y, x, 0)$ bir gradyan değil: rotasyoneli $2\hat z$, sıfır değil. Bir alan gradyansa rotasyoneli sıfır ($\nabla\times\nabla f = 0$), dolaşımı hep 0. Dönen alanda kapalı yolun dolaşımı, [Stokes teoreminin](/matematik-tezgahi/integraller/stokes-ve-diverjans/) söylediği gibi, içinden geçen rotasyonelin akısı.
+
+</NedenBoyle>

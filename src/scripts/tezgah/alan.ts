@@ -681,6 +681,7 @@ export const ORNEKLER: Ornek[] = [
   { id: 'donen', ad: 'Dönen alan (−y, x, 0)', tanim: { mod: 'vektor', sistem: 'kartezyen', ifadeler: ['-y', 'x', '0'] } },
   { id: 'sabit', ad: 'Sabit alan ẑ', tanim: { mod: 'vektor', sistem: 'kartezyen', ifadeler: ['0', '0', '1'] } },
   { id: 'konum', ad: 'Konum vektörü r⃗', tanim: { mod: 'vektor', sistem: 'kuresel', ifadeler: ['r', '0', '0'] } },
+  { id: 'gradyan', ad: 'Gradyan alanı ∇(xyz)', tanim: { mod: 'vektor', sistem: 'kartezyen', ifadeler: ['y z', 'x z', 'x y'] } },
   { id: 'bir-bolu-r', ad: 'Skaler 1/r', tanim: { mod: 'skaler', sistem: 'kuresel', ifadeler: ['1/r'] } },
   { id: 'eyer', ad: 'Skaler x² + y² − z²', tanim: { mod: 'skaler', sistem: 'kartezyen', ifadeler: ['x^2 + y^2 - z^2'] } },
   { id: 'dalga', ad: 'Skaler sin x cos y', tanim: { mod: 'skaler', sistem: 'kartezyen', ifadeler: ['sin(x) cos(y)'] } },

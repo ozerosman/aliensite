@@ -1125,7 +1125,16 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
     u.set('P', sayilarYaz(P));
     if (kilit) u.set('kilit', '1');
     kab.yaz(u);
+    // "Bu alanın integralini al": alanı alan integrali tezgâhına taşır (aynı adres adları)
+    if (integralBag) {
+      const v = new URLSearchParams();
+      for (const k of ['mod', 'sistem', 'f', 'F1', 'F2', 'F3']) if (u.has(k)) v.set(k, u.get(k)!);
+      v.set('m', 'cizgi');
+      integralBag.href = integralTemel + '?' + v.toString();
+    }
   }
+  const integralBag = $<HTMLAnchorElement>('[data-integral-bag]');
+  const integralTemel = integralBag?.getAttribute('href')?.split('?')[0] ?? '';
 
   // ---------- Olaylar ----------
   let bekle = 0;

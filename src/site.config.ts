@@ -155,10 +155,10 @@ export const bolumler: BolumAyar[] = [
     kapi: true,
     dersler: [
       { id: 'koordinat-sistemleri', baslik: 'Koordinat Sistemleri', aciklama: 'Kartezyen, silindirik, küresel; birim vektörler, hacim elemanları, grad-div-curl' },
-      { id: 'integraller', baslik: 'İntegraller', aciklama: 'Çok katlı integral, integral sırası, koordinat değişimi ve Jakobiyen' },
+      { id: 'integraller', baslik: 'İntegraller', aciklama: 'Çok katlı integral, Jakobiyen, çizgi ve yüzey integralleri, Stokes ve diverjans teoremleri' },
     ],
     ekler: [
-      { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Alan tezgâhı, koordinat aracı, integral tezgâhı: tek başına ve tam ekran.' },
+      { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Alan tezgâhı, koordinat aracı, integral ve alan integrali tezgâhı: tek başına ve tam ekran.' },
       { baslik: 'İntegraller kütüphanesi', yol: 'integraller', aciklama: 'Fizikte sık çıkan integraller: formül, kontrol aracı, türetme.' },
     ],
   },
