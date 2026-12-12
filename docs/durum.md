@@ -63,9 +63,9 @@ v0.5.0 (`v0.5-kara-delik` dalında, PR bekliyor). Yayında v0.4.1. Git etiketler
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.5-kara-delik` dalının PR'ını açıp ana sayfayı Vercel önizlemesinde kendi bilgisayarında ve telefonunda dene (akıcılık, sürükleme).
-2. Beğenirsen "Squash and merge" ile birleştir, dalı sil; sonra GitHub Release ile `v0.5.0` etiketi.
-3. Proje eşitlemesi: "Sync now".
+1. `merkez-v0.6-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.6 · İntegraller".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -74,4 +74,4 @@ v0.5.0 (`v0.5-kara-delik` dalında, PR bekliyor). Yayında v0.4.1. Git etiketler
 - Sıra: v0.5 kara delik, v0.6 integraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.7 fonksiyon çizici, v0.8 ek araçlar, v0.9 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.6 · İntegraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoremi). Önce Merkez'de plan.
+v0.6 · Matematik Tezgâhı III – İntegraller (ayrı sohbet). Plan hazır: `docs/planlar/v0.6-integraller.md`; dört onay noktası var. `v0.5.0` etiketi `ca30548`'de.
