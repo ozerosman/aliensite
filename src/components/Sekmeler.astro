@@ -1,0 +1,78 @@
+---
+// Sekmeli kutu. MDX'te her sekmenin içeriği slot="s0", "s1", ... olan bir div'de:
+//
+//   import Sekmeler from '@/components/Sekmeler.astro';
+//   <Sekmeler basliklar={['Silindirik', 'Küresel']}>
+//     <div slot="s0">
+//
+//     Markdown içerik (div'den sonra boş satır bırak)
+//
+//     </div>
+//     <div slot="s1">...</div>
+//   </Sekmeler>
+//
+// JS yoksa bütün sekmeler başlıklarıyla alt alta görünür.
+interface Props {
+  basliklar: string[];
+}
+const { basliklar } = Astro.props;
+const icerikler = await Promise.all(basliklar.map((_, i) => (Astro.slots.has(`s${i}`) ? Astro.slots.render(`s${i}`) : '')));
+---
+
+<div class="sekmeler" data-sekmeler>
+  <div class="sk-basliklar" role="tablist">
+    {basliklar.map((b, i) => <button class="dugme" role="tab" data-sekme={i} aria-selected={(i === 0) ? 'true' : 'false'} aria-pressed={(i === 0) ? 'true' : 'false'}>{b}</button>)}
+  </div>
+  {
+    icerikler.map((html, i) => (
+      <section class="sk-panel" role="tabpanel" data-panel={i}>
+        <h4 class="sk-yedek-baslik">{basliklar[i]}</h4>
+        <Fragment set:html={html} />
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .sekmeler {
+    margin: 1.5rem 0;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 0.8rem 1rem 0.4rem;
+  }
+  .sk-basliklar {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+  .sekmeler.hazir .sk-basliklar {
+    display: flex;
+  }
+  .sekmeler.hazir .sk-yedek-baslik {
+    display: none;
+  }
+  .sekmeler.hazir .sk-panel[hidden] {
+    display: none;
+  }
+  .sk-panel {
+    overflow-x: auto;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sekmeler]').forEach((kok) => {
+    const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('[data-sekme]')];
+    const paneller = [...kok.querySelectorAll<HTMLElement>('[data-panel]')];
+    const sec = (n: number) => {
+      dugmeler.forEach((d, i) => {
+        d.setAttribute('aria-selected', String(i === n));
+        d.setAttribute('aria-pressed', String(i === n));
+      });
+      paneller.forEach((p, i) => (p.hidden = i !== n));
+    };
+    dugmeler.forEach((d, i) => d.addEventListener('click', () => sec(i)));
+    sec(0);
+    kok.classList.add('hazir');
+  });
+</script>

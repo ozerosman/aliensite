@@ -1,42 +1,51 @@
 # Durum
 
-Son güncelleme: 12 Aralık 2026 (v0.3 sohbetinin başı: v0.2 sonrası temizlik).
+Son güncelleme: 12 Aralık 2026 (v0.3 · Matematik Tezgâhı I – Koordinat sistemleri sohbeti).
 
 ## Sürüm
-v0.2.0. Git etiketi: `v0.2.0` → `dd0f3ff` (GitHub'da, Osman koydu). `v0.1.0` için etiket konmadı, bilerek atlandı; Güncellemeler sayfasındaki v0.1.0 kaydı duruyor.
+v0.3.0 (`package.json` ve Güncellemeler kaydı hazır). Git etiketleri: `v0.2.0` → `dd0f3ff`. `v0.3.0` etiketi, PR birleştirilince Osman'ın GitHub'dan koyacağı Release ile gelecek (aşağıda). `v0.1.0` için etiket konmadı, bilerek atlandı; Güncellemeler sayfasındaki v0.1.0 kaydı duruyor.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
-- Yayın: Vercel, https://aliensite.vercel.app/ (her push'ta otomatik). GitHub Pages iş akışı silindi.
-- İçerik: ana sayfada WebGL kara delik ve yıldız alanı; Fizik ve Elektronik liste sayfaları; basit sarkaç (simülasyonlu); ütüyle PCB proje yazısı (fotoğraf yer tutuculu); Hakkımda; Güncellemeler sayfası (v0.1.0, v0.2.0); 5 MDX şablonu.
+- Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
+- v0.3 işleri `v0.3-koordinat` dalında ve PR'da; main'e birleştirilince yayına çıkar. Birleşene kadar yayında v0.2.0 var.
+- İçerik (birleşince): ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç (simülasyonlu); ütüyle PCB proje yazısı (fotoğraf yer tutuculu); Matematik Tezgâhı › Koordinat Sistemleri dersi (5 sayfa); Hakkımda; Güncellemeler (v0.1.0, v0.2.0, v0.3.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
-- Yalnız yerelde (`npm run dev`) görünenler: Matematik Tezgâhı bölümü ve içindeki küresel hacim elemanı türetme denemesi; Kadim Dünya bölümü ve aydınlık palet deneme sayfası.
+- Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü ve aydınlık palet deneme sayfası.
 
-## v0.2'de yapılanlar
-1. **Temizlik:** `vizyon.md` ve `durum.md` → `docs/`; README bunları gösteriyor, Pages ve GitHub Pages domain anlatımları çıktı. `.github/workflows/yayinla.yml` silindi. `astro.config.mjs`: `site = https://aliensite.vercel.app`, `BASE_PATH` yok.
-2. **Gündüz teması kaldırıldı:** Base.astro'daki Tema satırı, `ayarlar.js` tema işlevleri, `global.css` ve ana sayfadaki gündüz kuralları silindi. Tarayıcıdaki eski `uzayli-tema` kaydı ilk açılışta temizleniyor. Animasyon ayarı duruyor.
-3. **Sürüm sistemi:** `src/content/guncellemeler/` koleksiyonu (frontmatter `surum`, `tarih`, `baslik`, `ozet`), `/guncellemeler` sayfası, HUD etiketi. `src/lib/surum-kontrol.mjs` Astro eklentisi: `package.json` sürümü en yeni kayıtla aynı değilse `npm run build` hata verip duruyor (dev'de uyarı).
-4. **Dünyalar sistemi:** `site.config.ts` → `dunyalar` (id, ad, sahne, palet, muzik) ve her bölümde `dunya`. Sayfa `<html data-dunya data-palet>` yazıyor. Paletler `src/styles/paletler/` (koyu, aydinlik-yesil, kum-gece). Sahne `src/sahneler/<sahne>/Sahne.astro`, yoksa düz zemin. Kara delik + yıldız alanı `src/sahneler/kara-delik/` (Uzay) altına taşındı, görünüm aynı. Bölüm atamaları: Fizik, Sorular, Matematik Tezgâhı → Uzay; Elektronik, Projeler → Atölye; Okumalar → Kütüphane; Kadim Dünya → Kadim. Müzik alanı şemada (Kuran `varsayilan: 'acik'`), çalar yok. Yeni alan `yayinda: false`: bölüm sadece yerelde görünür.
-5. **Simülasyon kütüphanesi** `src/scripts/sim/`: `donguKur` (rAF, sekme gizliyken/ekran dışındayken/animasyon kapalıyken durur), `euler`, `rk4`, `verlet`, `coz`, `tuvalHazirla`, `renkler`, `Eksen`, `guzelAdim`, `sayiYaz`, `birimYaz`, `aciYaz`, `yuzdeYaz`, `surukle`. `Sarkac.astro` bu kütüphaneye geçti; görünüm ve sonuçlar aynı (periyotlar 2.006 s / 2.153 s, fark %7.32 varsayılan değerlerde).
-6. **Matematik motoru** `src/scripts/mat/` (math.js yok, `eval` yok): sözcük çözümleyici → Pratt ayrıştırıcı → kapanışlara derleme. Yan yana yazma çarpma (`2x`, `3(x+1)`), sabitler (pi, π, e, tau, inf), 40 civarı fonksiyon, vektör/matris (nokta, vektörel çarpım, det, ters, devrik, iz, matris kuvveti), ifadeden KaTeX, sayısal türev/ikinci türev/gradyan, Riemann, Simpson, uyarlamalı integral. Hatalar Türkçe ve ifadenin altında `^^^` ile yer gösteriyor; yazım hatasına öneri ("sinn" → "sin"). Ad çözümü `Object.hasOwn` ile (kullanıcının yazdığı ad JS özelliklerine ulaşamıyor). `tests/mat.test.ts`, `npm test` ile 10 test grubu geçiyor.
-7. **3B sahne motoru** `src/scripts/sahne3b/` (Three.js 0.181): z yukarı kamera, OrbitControls, KaTeX etiketleri (CSS2D), istendiğinde çizim, yumuşak kamera geçişi, belirip kaybolma; eksen, ızgara, ok, açı yayı (dolu dilim), daire, tüp, nokta, yarı saydam kutu, eğri kutu, küresel/silindirik nokta. Three.js sadece dinamik içe aktarmayla yükleniyor.
-8. **Türetme oynatıcısı** `src/components/turetme/` (`<Turetme gorsel>` + `<Adim baslik denklem durum>`): denklem derlemede KaTeX'e dönüyor; geçmiş adımlar soluk denklem olarak kalıyor; ileri/geri, klavye okları, adım çubuğu, adres `#<id>-<adım>`; JS yoksa bütün adımlar alt alta. Görseller `src/gorseller/<ad>.ts` (`adimaGit(n, durum, gecisli)`), oynatıcı ekrana yaklaşınca yükleniyor. Deneme: `src/gorseller/kuresel-hacim.ts` + `src/content/matematik-tezgahi/kuresel-hacim-elemani.mdx` (6 adım: nokta ve açılar, dr, r dθ, r sinθ dφ, kutu, bütün küre ve 4πR³/3 kontrolü). Masaüstünde iki sütun, telefonda tek sütun; telefonda yatay taşma yok.
+## v0.3'te yapılanlar
+1. **Koordinat hesabı** `src/scripts/tezgah/koordinat.ts` (çizimden ayrı, saf hesap): kartezyen ↔ silindirik ↔ küresel dönüşümler (φ için `atan2`, θ için `atan2(s, z)`), tekil yer bayrakları (z ekseni, merkez), birim vektörler, ölçek çarpanları, bileşen dönüşümü, eğri koordinatlarda sayısal grad, div, curl, Laplasyen. `tests/koordinat.test.ts`: gidiş-dönüş, aralıklar, tekil yerler, diklik ve sağ el kuralı, ∂r/∂q = h q̂, üç sistemde aynı div/curl/grad/Laplasyen, hazır alanların tutarlılığı. `npm test`: 20 test geçiyor.
+2. **3B motor eklemeleri** `src/scripts/sahne3b/`: `surukle3B` (nokta düzlemle ışın kesişimiyle sürükleniyor; yatay mod z sabit, dikey mod kameraya dönük düşey düzlem; tutarken sahne dönmüyor), sabit koordinat yüzeyleri (`kureYuzeyi`, `koniYuzeyi`, `yarimDuzlem`, `silindirYuzeyi`, `yatayDuzlem`, genel `yuzey`).
+3. **Koordinat aracı** `<KoordinatAraci>` (`src/components/tezgah/` + `src/scripts/tezgah/koordinatAraci.ts`): tek sahnede P; üç panel (kutuya yazınca diğer ikisi değişiyor, açılar derece + radyan); katmanlar: uzunluk ve açılar, birim vektörler, izdüşüm, sabit koordinat yüzeyleri; düğmeler: z = 0'a kilitle (silindirik paneli "kutupsal (s, φ)" oluyor, z ve θ kutuları kilitleniyor, kamera düzleme yukarıdan bakıyor), sürükleme modu (masaüstünde Shift), noktayı gezdir, baştan. Tekil yerde açı kutuları kesikli, açıya bağlı vektörler soluk. Ayarlar: `sistemler`, `katmanlar`, `nokta`, `kilit`, `baslik`. Three.js araç ekrana yaklaşınca iniyor; JS yoksa paneller ve formüller kalıyor.
+4. **Ders sayfaları** `src/content/matematik-tezgahi/koordinat-sistemleri/`: (1) Üç koordinat sistemi: kutupsal (kilitli araçla) → silindirik → küresel, aralıklar, tekil yerler, harf geleneği notu; (2) Birim vektörler ve ölçek çarpanları (9 adımlı türetme, sonunda birim vektörlerin dönmesi ve hız örneği; yay uzunluğu elemanı); (3) Silindirik hacim ve yüzey elemanı (8 adım, πR²h ve 2πRh kontrolü); (4) Küresel hacim ve yüzey elemanı (deneme sayfası asıl haline geçti, taslak kalktı; dA adımı ve 4πR² kontrolü, genel kural h1h2h3 eklendi; 8 adım); (5) grad, div, curl ve Laplasyen (grad df = ∇f·dℓ'den, div ve curl küçük kutudan 6 adımlı türetmeyle, Laplasyen div(grad)'dan; Silindirik/Küresel/Kartezyen formül sekmeleri; "Neden r̂/r² özel" notu; "Aynı alan üç sistemde" aracı).
+5. **Yeni görseller** `src/gorseller/`: `birim-vektorler`, `silindirik-hacim`, `diverjans-kutusu`; `kuresel-hacim` genişledi. Ortak kalıp `ortak.ts` (`adimliSahne`: adlı gruplar + adım başına görünürlük ve kamera; `bak`, `lin`, `yarim`, `egriNoktalari`).
+6. **Aynı alan üç sistemde** `<AlanKarsilastir>` + `src/scripts/tezgah/alanlar.ts`: nokta yük, düz tel, dönen alan, sabit alan, konum vektörü. Her alan her sistemde ayrı yazılı; P'de div ve curl her sistemin kendi formülüyle hesaplanıyor; curl o sistemin bileşenleriyle ve boyuyla. Tekil yerde uyarı. Yeni alan = listeye bir kayıt.
+7. **Sekmeler** `src/components/Sekmeler.astro` (slot="s0", "s1", …; JS yoksa alt alta).
+8. **"Bu nerede çıkar"**: şemada `gerekenAraclar` ve `kullanildigiYer` (tek değer ya da liste); `[...yol].astro` iki yönlü birleştirip sayfa sonunda "Bu nerede çıkar" / "Kullandığı araçlar" kutusu çıkarıyor; boşken görünmüyor. Şu an hiçbir sayfada yazılı değil.
+9. **Yapılandırma**: Matematik Tezgâhı `yayinda: false` kalktı, `kapi: true` (ana sayfada İstasyon 03), ders `koordinat-sistemleri`. Atölye ve Kütüphane `sahne: 'kara-delik'` (kendi sahneleri kendi aşamalarında).
+10. **Tip denetimi**: `@astrojs/check`, `typescript`, `@types/node` geliştirme bağımlılığı; `npm run check` 0 hata, 0 uyarı. Bunun için matematik motorunda `hata` ok fonksiyonundan `function` bildirimine geçti (TypeScript'in "bundan sonrası çalışmaz" çıkarımı için); bileşenlerde `aria-pressed` değerleri `'true' | 'false'`. Derleme (`npm run build`) tip denetimini çalıştırmıyor; elle `npm run check`.
+11. **Belgeler**: `docs/vizyon.md`'deki v0.1.0 cümleleri "etiket konmadı, etiketler v0.2.0 ile başlıyor" diye düzeltildi. Güncellemeler kaydı `v0-3-0.mdx`.
+12. **Kontrol**: araç (masaüstü ve 390 px telefon), kilitli araç, birim vektör türetmesinin 2. ve 8. adımı, silindirik kutu, diverjans kutusunun 1. ve 5. adımı, karşılaştırma aracı, formül sekmeleri ve ana sayfa tarayıcıda açılıp bakıldı; konsolda hata yok, telefonda yatay taşma yok.
 
 ## Bilinen sorunlar ve notlar
-- Atölye ve Kütüphane dünyalarının sahnesi yok: Elektronik, Projeler ve Okumalar sayfaları şimdilik yıldız alanı olmadan düz koyu zeminde. Geri istenirse `site.config.ts`'de Atölye'nin `sahne` değerini `'kara-delik'` yapmak yeter.
-- Atölye, Kütüphane ve Gözlem şimdilik `koyu` paletini kullanıyor; kendi paletleri kendi aşamalarında.
+- Atölye, Kütüphane ve Gözlem şimdilik `koyu` paletini kullanıyor; kendi paletleri ve sahneleri kendi aşamalarında.
 - Kara delik shader'ında foton halkasını güçlendiren yapay bir terim var; `donme` parametresi şimdilik sadece diskin iç kenarını değiştiriyor (değişmedi).
-- Tip denetimi (`astro check`) kurulu değil; derleme esbuild ile tip denetimi yapmadan geçiyor.
-- 3B görsel parçası (Three.js + KaTeX) yaklaşık 800 kB; sadece türetme sayfasında, ekrana yaklaşınca iniyor.
+- 3B parça (Three.js + KaTeX) yaklaşık 800 kB; sadece araç ve türetme sayfalarında, ekrana yaklaşınca iniyor. Üç koordinat sistemi sayfasında iki araç var; ikisi aynı parçayı paylaşıyor.
+- Karşılaştırma aracındaki türevler sayısal (merkezi fark); sonuçlar kesin değerden 5.–6. basamakta ayrılabiliyor, sayfada bu yazıyor.
+- Sayfa metinleri Osman'ın ağzından, etken çatıyla yazıldı; Osman'ın yapmadığı bir şey yapılmış gibi anlatılmıyor. Osman'ın okuyup düzeltmesi bekleniyor.
+- Oturum içinde: bir gizlilik kuralı, commit komutunda deponun yazar e-postasının geçmesini reddetti. Bu yüzden v0.3'ün son commit'i genel yazarla (Claude) atıldı ve iş PR olarak gönderildi (Kararlar'a bakın).
 
 ## Kararlar
 - Büyük resim ve bölüm kararları `docs/vizyon.md`'de.
-- Çalışma biçimi: Merkez sohbetinde kararlar; her aşama ayrı sohbet; önce plan, onaydan sonra kod; aşama sonunda bu dosya güncellenir.
-- v0.2'de onaylanan dört nokta uygulandı: ifade ayrıştırıcı kendimiz; Three.js sayfa başına; commit'leri Claude attı ve push etti (etiketi Osman koydu, çünkü oturumun git bağlantısı etiket push'unu reddediyor); `docs/` taşındı.
-- Commit yazarı olarak deponun mevcut kimliği (Alien38) kullanıldı, Vercel yayınları engellemesin diye; her commit'te Claude ortak yazar satırı var.
+- Çalışma biçimi: Merkez sohbetinde kararlar; her aşama ayrı sohbet; önce plan (PDF), onaydan sonra kod; aşama sonunda bu dosya güncellenir.
+- v0.3 planındaki beş karar önerildiği gibi uygulandı: sabit koordinat yüzeyleri var (varsayılan kapalı); grad ve div tam türetme, curl tek yüzde dolaşımla, Laplasyen div(grad); "aynı alan üç sistemde" hazır alanlarla ve sayısal kontrolle (kullanıcının kendi alanı v0.5'te); "bu nerede çıkar" şeması ve kutusu şimdi; Matematik Tezgâhı ana sayfa istasyonu.
+- Osman'ın v0.3 ekleri uygulandı: birinci sayfada kutupsal koordinatlar ve araçta "z = 0'a kilitle"; `astro check` kuruldu; vizyon.md'deki v0.1.0 cümlesi düzeltildi; Atölye ve Kütüphane şimdilik kara delik sahnesinde.
+- Commit yazarı: v0.3'e kadar deponun kimliği (Alien38) kullanıldı. v0.3'ten itibaren Claude'un commit'leri genel yazarla bir dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor (main'e Osman'ın adıyla giriyor, Vercel yayınlıyor). Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-Şu an bekleyen bir şey yok. Proje eşitlemesi (`/docs` klasörü) ve `v0.2.0` etiketi tamam.
+- GitHub'da `v0.3-koordinat` dalının PR'ını aç, **Squash and merge** ile main'e birleştir. Vercel main'i yayınlar.
+- Birleştirdikten sonra sürüm etiketini koy: GitHub'da depo → Releases → "Draft a new release" → "Choose a tag" kutusuna `v0.3.0` yaz (yeni etiket), hedef `main`, başlık `v0.3.0 · Matematik Tezgâhı I – Koordinat sistemleri` → Publish.
+- Ders sayfalarının metinlerini oku; değiştirmek istediğin yerleri bir sonraki sohbette söyle.
 
 ## Sıradaki adım
-v0.3 · Matematik Tezgâhı I – Koordinat sistemleri (ayrı sohbet, önce plan): üç sistem tek 3B sahnede, sürüklenen nokta, birim vektörler, açıların ölçüldüğü yaylar, hacim ve yüzey elemanlarının türetme oynatıcısıyla kurulumu (küresel deneme sayfası asıl haline geçer, silindirik dV = s ds dφ dz eklenir), grad-div-curl her sistemde. Matematik Tezgâhı `yayinda: false` kaldırılınca menüye gelir.
+v0.4 · Matematik Tezgâhı II – İntegraller (ayrı sohbet, önce plan): 3B integral modu (bölgenin elemanlara bölünmesi, iç ve dış integral, integral sırasının değişmesi, koordinat değişiminde Jakobiyen) + sık kullanılan integraller kütüphanesinin ilk partisi. Koordinat aracındaki hacim elemanı görselleri ve `koordinat.ts` burada yeniden kullanılır.

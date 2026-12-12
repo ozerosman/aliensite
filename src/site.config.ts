@@ -67,10 +67,11 @@ export const site = {
  */
 export const dunyalar: DunyaAyar[] = [
   { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null },
-  { id: 'atolye', ad: 'Atölye', sahne: null, palet: 'koyu', muzik: null },
+  // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.
+  { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null },
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
   { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
-  { id: 'kutuphane', ad: 'Kütüphane', sahne: null, palet: 'koyu', muzik: null },
+  { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null },
   { id: 'gozlem', ad: 'Gözlem', sahne: null, palet: 'koyu', muzik: null },
 ];
 
@@ -149,8 +150,7 @@ export const bolumler: BolumAyar[] = [
     baslik: 'Matematik Tezgâhı',
     aciklama: 'Fizik için gereken matematik, görerek ve temelden.',
     dunya: 'uzay',
-    // v0.3'te açılacak; o zamana kadar sadece yerelde (npm run dev) görünür.
-    yayinda: false,
+    kapi: true,
     dersler: [
       { id: 'koordinat-sistemleri', baslik: 'Koordinat Sistemleri', aciklama: 'Kartezyen, silindirik, küresel; birim vektörler, hacim elemanları, grad-div-curl' },
     ],

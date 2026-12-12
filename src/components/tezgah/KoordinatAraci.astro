@@ -77,7 +77,7 @@ const KATMANLAR: [Katman, string][] = [
         PANELLER.map((p) => (
           <section class:list={['ka-sistem', p.id, { kapali: !sistemler.includes(p.id) }]} data-sistem-panel={p.id}>
             <header>
-              <button class="dugme ka-goster" data-goster={p.id} aria-pressed={String(sistemler.includes(p.id))} title="Sahnede göster / gizle">
+              <button class="dugme ka-goster" data-goster={p.id} aria-pressed={(sistemler.includes(p.id)) ? 'true' : 'false'} title="Sahnede göster / gizle">
                 <i class="ka-renk" />
                 {p.ad}
               </button>
@@ -110,7 +110,7 @@ const KATMANLAR: [Katman, string][] = [
   </div>
   <div class="ka-kontrol">
     <div class="ka-katmanlar" role="group" aria-label="Katmanlar">
-      {KATMANLAR.map(([id, ad]) => <button class="dugme" data-katman={id} aria-pressed={String(katmanlar.includes(id))}>{ad}</button>)}
+      {KATMANLAR.map(([id, ad]) => <button class="dugme" data-katman={id} aria-pressed={(katmanlar.includes(id)) ? 'true' : 'false'}>{ad}</button>)}
     </div>
     <div class="ka-isler">
       <button class="dugme" data-is="kilit" aria-pressed="false">z = 0'a kilitle</button>

@@ -16,6 +16,8 @@ export interface Konu {
   etiketler: string[];
   onceki: string[];
   ileri: string[];
+  gerekenAraclar: string[];
+  kullanildigiYer: string[];
   taslak: boolean;
   entry: CollectionEntry<'icerik'>;
 }
@@ -95,6 +97,8 @@ export function tumKonular(): Promise<Konu[]> {
           etiketler: d.etiketler,
           onceki: dizi(d.onceki),
           ileri: dizi(d.ileri),
+          gerekenAraclar: dizi(d.gerekenAraclar),
+          kullanildigiYer: dizi(d.kullanildigiYer),
           taslak: d.taslak,
           entry,
         } satisfies Konu;
