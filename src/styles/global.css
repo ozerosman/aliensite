@@ -678,3 +678,18 @@ a.panel:hover::after {
 :root[data-anim='kapali']::view-transition-new(*) {
   animation: none !important;
 }
+
+/* ---------- 3B sahne etiketleri (src/scripts/sahne3b, KaTeX) ---------- */
+.sahne3b-etiket {
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 0 4px var(--zemin),
+    0 0 10px var(--zemin);
+  transition: opacity 0.2s;
+}
+.sahne3b-etiket .katex {
+  font-size: 1.05em;
+}
