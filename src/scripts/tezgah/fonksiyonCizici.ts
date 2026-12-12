@@ -23,6 +23,8 @@ import {
   kesinIntegral,
   birikim,
   sayiliMetin,
+  egriDerle,
+  egriOrnekle,
   ornekBul,
   FORNEKLER,
   YONTEMLER,
@@ -37,7 +39,12 @@ import {
   type LimitBilgi,
   type FOrnek,
   type TaylorBilgi,
+  type FTur,
+  type EgriDerli,
+  type EgriNokta,
 } from './fonksiyon';
+
+const bosEk = () => ({ y: '', t0: '0', t1: '2*pi' });
 
 // ------------------------------------------------------------------------------- Yazı yardımcıları
 const tex = (s: string, blok = false) => katex.renderToString(s, { throwOnError: false, displayMode: blok });
@@ -86,7 +93,7 @@ const ISARET_HARF: Record<IsaretAd, string> = { kok: 'k', ekstremum: 'e', bukum:
 const TKATMAN_HARF: Record<TKatman, string> = { kesen: 'k', teget: 't', d1: '1', d2: '2', sayisal: 's', artan: 'a', bukey: 'b' };
 
 interface Tutamak {
-  ad: 'limit-a' | 'turev-p' | 'taylor-a' | 'integral-a' | 'integral-b';
+  ad: 'limit-a' | 'turev-p' | 'taylor-a' | 'integral-a' | 'integral-b' | 'egri-t';
   /** Dikey çizgi mi (sadece x'e göre tutulur) yoksa eğri üstünde nokta mı */
   cizgi: boolean;
   px: number;
@@ -109,6 +116,12 @@ export function kur(kok: HTMLElement) {
   // ------------------------------------------------------------------------------- Durum
   const D = {
     kaynak: { f: '', g: '', h: '', k: '' } as Record<FAd, string>,
+    /** Kutunun türü: y = f(x), parametrik ya da kutupsal */
+    tur: { f: 'y', g: 'y', h: 'y', k: 'y' } as Record<FAd, FTur>,
+    /** Eğri kutularının ek alanları: y(t) ve aralık */
+    ek: { f: bosEk(), g: bosEk(), h: bosEk(), k: bosEk() } as Record<FAd, { y: string; t0: string; t1: string }>,
+    /** Eğri oynatıcı: hangi eğri, t'nin aralıktaki yeri (0–1), katmanlar */
+    egri: { ad: 'f' as FAd, u: 0.3, oynuyor: false, hiz: true, yaricap: true, iz: false },
     gizli: new Set<FAd>(),
     p: {} as Parametreler,
     aralik: {} as Record<string, PAralik>,
@@ -116,6 +129,8 @@ export function kur(kok: HTMLElement) {
     aktif: 'f' as FAd,
     gor: { x0: -10, x1: 10, y0: -5, y1: 5 },
     xBas: [-10, 10] as [number, number],
+    /** Eğri örneklerinde başlangıç y aralığı (eşit ölçekle) */
+    yBas: null as [number, number] | null,
     isaret: { kok: true, ekstremum: true, bukum: false, kesisim: true } as Record<IsaretAd, boolean>,
     limit: { metin: '0', a: 0, h: 0.25, eps: -0.6, bant: true },
     turev: {
@@ -129,10 +144,21 @@ export function kur(kok: HTMLElement) {
 
   let derleme: Derleme = { fonksiyonlar: {}, hatalar: {}, parametreler: [] };
   let bagli: Partial<Record<FAd, { f: F; d1: F; d2: F }>> = {};
+  let egriler: Partial<Record<FAd, EgriDerli>> = {};
+  let egriBagli: Partial<Record<FAd, (t: number) => EgriNokta>> = {};
+  /** y = f(x) kutularının ve eğrilerin bütün parametreleri */
+  let tumParametreler: string[] = [];
 
   // ------------------------------------------------------------------------------- Örnek ve adres
   function ornekYukle(o: FOrnek, a?: number) {
-    for (const ad of FADLAR) D.kaynak[ad] = o.fonksiyonlar[ad] ?? '';
+    for (const ad of FADLAR) {
+      const e = o.egriler?.[ad];
+      D.tur[ad] = e ? e.tur : 'y';
+      D.kaynak[ad] = e ? e.x : (o.fonksiyonlar[ad] ?? '');
+      D.ek[ad] = e ? { y: e.y ?? '', t0: e.t0, t1: e.t1 } : bosEk();
+    }
+    D.yBas = o.y ?? null;
+    D.egri.u = 0.3;
     D.gizli.clear();
     Object.assign(D.p, o.parametreler ?? {});
     D.xBas = o.x ?? [-10, 10];
@@ -161,8 +187,23 @@ export function kur(kok: HTMLElement) {
 
   function adrestenOku(): boolean {
     const u = kab.oku();
-    if (!u || !FADLAR.some((a) => u.has(a))) return false;
-    for (const ad of FADLAR) D.kaynak[ad] = u.get(ad) ?? '';
+    if (!u || !FADLAR.some((a) => u.has(a) || u.has('T.' + a))) return false;
+    for (const ad of FADLAR) {
+      D.kaynak[ad] = u.get(ad) ?? '';
+      const t = u.get('T.' + ad);
+      D.tur[ad] = t === 'p' ? 'param' : t === 'r' ? 'kutup' : 'y';
+      const a = (u.get('A.' + ad) ?? '').split(';');
+      D.ek[ad] = { y: u.get('Y.' + ad) ?? '', t0: a.length === 2 ? a[0] : '0', t1: a.length === 2 ? a[1] : '2*pi' };
+    }
+    const ea = u.get('ea') as FAd;
+    if ((FADLAR as readonly string[]).includes(ea)) D.egri.ad = ea;
+    if (u.has('eu') && Number.isFinite(+u.get('eu')!)) D.egri.u = kis(+u.get('eu')!, 0, 1);
+    if (u.has('ek')) {
+      const k = u.get('ek')!;
+      D.egri.hiz = k.includes('v');
+      D.egri.yaricap = k.includes('r');
+      D.egri.iz = k.includes('i');
+    }
     D.gizli = new Set([...(u.get('gz') ?? '')].filter((c): c is FAd => (FADLAR as readonly string[]).includes(c)));
     for (const [k, v] of u) {
       if (k.startsWith('p.') && Number.isFinite(+v)) D.p[k.slice(2)] = +v;
@@ -206,9 +247,20 @@ export function kur(kok: HTMLElement) {
 
   function adresYaz() {
     const q = new URLSearchParams();
-    for (const ad of FADLAR) if (D.kaynak[ad].trim()) q.set(ad, D.kaynak[ad]);
+    for (const ad of FADLAR) {
+      if (D.kaynak[ad].trim()) q.set(ad, D.kaynak[ad]);
+      if (D.tur[ad] === 'y') continue;
+      q.set('T.' + ad, D.tur[ad] === 'param' ? 'p' : 'r');
+      if (D.tur[ad] === 'param' && D.ek[ad].y.trim()) q.set('Y.' + ad, D.ek[ad].y);
+      q.set('A.' + ad, `${D.ek[ad].t0};${D.ek[ad].t1}`);
+    }
+    if (D.mod === 'ciz' && Object.keys(egriler).length) {
+      if (D.egri.ad !== 'f') q.set('ea', D.egri.ad);
+      q.set('eu', String(+D.egri.u.toFixed(4)));
+      q.set('ek', (D.egri.hiz ? 'v' : '') + (D.egri.yaricap ? 'r' : '') + (D.egri.iz ? 'i' : '') || '-');
+    }
     if (D.gizli.size) q.set('gz', [...D.gizli].join(''));
-    for (const p of derleme.parametreler) {
+    for (const p of tumParametreler) {
       q.set('p.' + p, String(+D.p[p].toPrecision(6)));
       const r = D.aralik[p];
       if (r && (r.min !== PARAMETRE_ARALIK.min || r.max !== PARAMETRE_ARALIK.max || r.adim !== PARAMETRE_ARALIK.adim))
@@ -256,17 +308,39 @@ export function kur(kok: HTMLElement) {
 
   // ------------------------------------------------------------------------------- Derleme ve kutular
   function derle() {
-    derleme = fonksiyonlariDerle(D.kaynak);
+    // Eğri kutuları y = f(x) derlemesine girmez (çağrılamazlar); ayrı derlenir
+    const yKaynak = Object.fromEntries(FADLAR.map((a) => [a, D.tur[a] === 'y' ? D.kaynak[a] : ''])) as Record<FAd, string>;
+    derleme = fonksiyonlariDerle(yKaynak);
+    egriler = {};
+    tumParametreler = [...derleme.parametreler];
     for (const ad of FADLAR) {
       const hataEl = $(`[data-hata="${ad}"]`);
       const on = $(`[data-onizleme="${ad}"]`);
-      const h = derleme.hatalar[ad];
+      let h = derleme.hatalar[ad] as { goster(): string } | undefined;
+      let onizleme = '';
+      if (D.tur[ad] === 'y') {
+        const fd = derleme.fonksiyonlar[ad];
+        onizleme = fd ? tex(`${ad}(x) = ${fd.latex}`) : '';
+      } else if (D.kaynak[ad].trim() || D.ek[ad].y.trim()) {
+        try {
+          const e = egriDerle(ad, { tur: D.tur[ad] as 'param' | 'kutup', x: D.kaynak[ad], y: D.ek[ad].y, t0: D.ek[ad].t0, t1: D.ek[ad].t1 });
+          egriler[ad] = e;
+          for (const p of e.parametreler) if (!tumParametreler.includes(p)) tumParametreler.push(p);
+          onizleme =
+            e.tur === 'param'
+              ? tex(`${ad}:\\ \\big(x(t),\\, y(t)\\big) = \\big(${e.latex[0]},\\ ${e.latex[1]}\\big)`)
+              : tex(`${ad}:\\ r(\\theta) = ${e.latex[0]}`);
+        } catch (err) {
+          const alan = (err as { alan?: number }).alan;
+          const g = (err as { goster?: () => string }).goster?.() ?? String(err);
+          h = { goster: () => (alan === 1 ? 'y(t): ' : alan === 2 ? 'Aralık: ' : '') + g };
+        }
+      }
       hataEl.hidden = !h;
       hataEl.textContent = h ? h.goster() : '';
-      const fd = derleme.fonksiyonlar[ad];
-      on.innerHTML = fd ? tex(`${ad}(x) = ${fd.latex}`) : '';
+      on.innerHTML = onizleme;
     }
-    for (const p of derleme.parametreler) {
+    for (const p of tumParametreler) {
       if (!(p in D.p)) D.p[p] = 1;
       if (!D.aralik[p]) D.aralik[p] = { ...PARAMETRE_ARALIK };
       const r = D.aralik[p];
@@ -284,6 +358,12 @@ export function kur(kok: HTMLElement) {
       const fd = derleme.fonksiyonlar[ad];
       if (fd) bagli[ad] = { f: fd.bagla(D.p), d1: fd.turev.bagla(D.p), d2: fd.ikinci.bagla(D.p) };
     }
+    egriBagli = {};
+    for (const ad of FADLAR) {
+      const e = egriler[ad];
+      if (e) egriBagli[ad] = e.bagla(D.p);
+    }
+    if (!egriler[D.egri.ad]) D.egri.ad = (FADLAR.find((a) => egriler[a]) ?? 'f') as FAd;
     hesapla();
   }
 
@@ -301,7 +381,7 @@ export function kur(kok: HTMLElement) {
   function parametreleriKur() {
     const kutu = $('[data-param-kutu]');
     const yer = $('[data-parametreler]');
-    const adlar = derleme.parametreler;
+    const adlar = tumParametreler;
     kutu.hidden = !adlar.length;
     if (adlar.join(',') === paramAdlari) {
       for (const p of adlar) paramDegerYaz(p);
@@ -385,6 +465,15 @@ export function kur(kok: HTMLElement) {
         if (Number.isFinite(y)) ys.push(y);
       }
     }
+    for (const ad of FADLAR) {
+      const n = egriBagli[ad];
+      const e = egriler[ad];
+      if (!n || !e || D.gizli.has(ad)) continue;
+      for (let i = 0; i <= N; i++) {
+        const q = n(e.t0 + ((e.t1 - e.t0) * i) / N);
+        if (Number.isFinite(q.y) && q.x >= D.gor.x0 && q.x <= D.gor.x1) ys.push(q.y);
+      }
+    }
     if (!ys.length) {
       D.gor.y0 = -5;
       D.gor.y1 = 5;
@@ -406,7 +495,25 @@ export function kur(kok: HTMLElement) {
   }
   function bastan() {
     [D.gor.x0, D.gor.x1] = D.xBas;
-    sigdir();
+    if (D.yBas) {
+      [D.gor.y0, D.gor.y1] = D.yBas;
+      esitOlcek(true);
+    } else sigdir();
+  }
+  /**
+   * x ve y'de aynı ölçek (bir birim iki eksende aynı piksel). `genislet`: aralıklardan hiçbiri
+   * küçülmesin (eğri örneği), yoksa y aralığı korunur ve x ona göre ayarlanır.
+   */
+  function esitOlcek(genislet = false) {
+    const W = Math.max(1, tuval.clientWidth - 52);
+    const H = Math.max(1, tuval.clientHeight - 30);
+    if (tuval.clientWidth < 10) return;
+    const g = D.gor;
+    const cx = (g.x0 + g.x1) / 2;
+    const cy = (g.y0 + g.y1) / 2;
+    let s = (g.y1 - g.y0) / H;
+    if (genislet) s = Math.max(s, (g.x1 - g.x0) / W);
+    D.gor = { x0: cx - (W * s) / 2, x1: cx + (W * s) / 2, y0: cy - (H * s) / 2, y1: cy + (H * s) / 2 };
   }
 
   // ------------------------------------------------------------------------------- Çizim yardımcıları
@@ -557,9 +664,21 @@ export function kur(kok: HTMLElement) {
       else egri(b.f, renkF[ad], vurgulu ? 2.6 : 2, [], D.mod !== 'ciz' && !vurgulu ? 0.55 : 1);
       efsane.push([`${ad}(x)`, renkF[ad], []]);
     }
+    // Parametrik ve kutupsal eğriler
+    for (const ad of FADLAR) {
+      const n = egriBagli[ad];
+      const e = egriler[ad];
+      if (!n || !e || D.gizli.has(ad)) continue;
+      const oyna = D.mod === 'ciz' && ad === D.egri.ad;
+      const tSon = oyna && D.egri.iz ? e.t0 + (e.t1 - e.t0) * D.egri.u : e.t1;
+      if (tSon > e.t0) polyCiz(egriOrnekle(n, e.t0, tSon, gorunum()), renkF[ad], 2.2, [], D.mod !== 'ciz' ? 0.55 : 1);
+      if (oyna && D.egri.iz) polyCiz(egriOrnekle(n, tSon, e.t1, gorunum()), renkF[ad], 1.2, [3, 4], 0.35);
+      efsane.push([e.tur === 'param' ? `${ad}: (x(t), y(t))` : `${ad}: r(θ)`, renkF[ad], []]);
+    }
 
     // İşaretler, sonra modun üstlükleri (tutamaklar ve delikler işaretlerin üstünde kalsın)
     isaretleriCiz();
+    if (D.mod === 'ciz') egriUstu();
     if (modluAktif && D.mod === 'turev') turevUstu(A, efsane);
     if (modluAktif && D.mod === 'taylor') taylorUstu(A.f, efsane);
     if (modluAktif && D.mod === 'integral') integralUstu(A.f, efsane);
@@ -569,6 +688,88 @@ export function kur(kok: HTMLElement) {
     ctx.restore();
     efsaneCiz(efsane);
     paneller();
+  }
+
+  // ---- Eğri oynatıcı: eğri üstünde nokta, hız vektörü, kutupsalda yarıçap
+  const egriT = () => {
+    const e = egriler[D.egri.ad];
+    return e ? e.t0 + (e.t1 - e.t0) * D.egri.u : 0;
+  };
+  function okCiz(x0: number, y0: number, x1: number, y1: number, renk: string, kalinlik = 2.2) {
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    ctx.save();
+    ctx.strokeStyle = renk;
+    ctx.fillStyle = renk;
+    ctx.lineWidth = kalinlik;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    if (L > 4) {
+      const u = (x1 - x0) / L;
+      const v = (y1 - y0) / L;
+      const s = Math.min(11, L * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - u * s - v * s * 0.45, y1 - v * s + u * s * 0.45);
+      ctx.lineTo(x1 - u * s + v * s * 0.45, y1 - v * s - u * s * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function egriUstu() {
+    const ad = D.egri.ad;
+    const n = egriBagli[ad];
+    const e = egriler[ad];
+    if (!n || !e || D.gizli.has(ad)) return;
+    const t = egriT();
+    const q = n(t);
+    if (!Number.isFinite(q.x) || !Number.isFinite(q.y)) return;
+    const sx = (eksen.sag - eksen.sol) / (D.gor.x1 - D.gor.x0);
+    const sy = (eksen.alt - eksen.ust) / (D.gor.y1 - D.gor.y0);
+    if (e.tur === 'kutup' && D.egri.yaricap) {
+      ctx.save();
+      ctx.strokeStyle = R.metin;
+      ctx.globalAlpha = 0.8;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(PX(0), PY(0));
+      ctx.lineTo(PX(q.x), PY(q.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // θ yayı (orijinde, 0'dan θ'ya; birden çok tur ise mod 2π)
+      ctx.beginPath();
+      const th = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      ctx.arc(PX(0), PY(0), 22, 0, -th, true);
+      ctx.stroke();
+      ctx.restore();
+      etiket('θ', PX(0) + 26 * Math.cos(th / 2), PY(0) - 26 * Math.sin(th / 2) + 4, R.metin, 'center');
+      const rr = e.r ? e.r(D.p)(t) : NaN;
+      if (rr < 0) etiket('r < 0: nokta ters yönde', PX(q.x) + 10, PY(q.y) + 16, R.sicak);
+    }
+    if (D.egri.hiz && Number.isFinite(q.vx) && Number.isFinite(q.vy)) {
+      // Ölçek: eğri boyunca ortanca hız, ekranın ~%16'sı kadar bir ok olsun
+      const hizlar: number[] = [];
+      for (let i = 0; i < 64; i++) {
+        const r = n(e.t0 + ((e.t1 - e.t0) * (i + 0.5)) / 64);
+        const v = Math.hypot(r.vx * sx, r.vy * sy);
+        if (Number.isFinite(v) && v > 0) hizlar.push(v);
+      }
+      hizlar.sort((a, b) => a - b);
+      const orta = hizlar[hizlar.length >> 1] || 1;
+      const k = (0.16 * Math.min(eksen.sag - eksen.sol, eksen.alt - eksen.ust)) / orta;
+      const x0 = PX(q.x);
+      const y0 = PY(q.y);
+      const x1 = x0 + q.vx * sx * k;
+      const y1 = y0 - q.vy * sy * k;
+      okCiz(x0, y0, x1, y1, R.metin);
+      etiket('v', x1 + 6, y1 - 4, R.metin);
+    }
+    noktaCiz(q.x, q.y, R.zemin, 7.5);
+    noktaCiz(q.x, q.y, renkF[ad], 5.5);
+    tutamaklar.push({ ad: 'egri-t', cizgi: false, px: PX(q.x), py: PY(q.y) });
   }
 
   function efsaneCiz(efsane: [string, string, number[]][]) {
@@ -1075,7 +1276,37 @@ export function kur(kok: HTMLElement) {
   const satir = (s: string) => `<div class="satir">${tex(s)}</div>`;
   const not = (s: string, sinif = 'not') => `<p class="${sinif}" style="margin:0">${s}</p>`;
 
+  function egriPaneli(): string {
+    const ad = D.egri.ad;
+    const e = egriler[ad];
+    const n = egriBagli[ad];
+    if (!e || !n) return '';
+    const t = egriT();
+    const q = n(t);
+    const s: string[] = [];
+    const tv = e.tur === 'param' ? 't' : '\\theta';
+    if (e.tur === 'param') {
+      s.push(satir(`x(t) = ${e.latex[0]},\\quad y(t) = ${e.latex[1]}`));
+      if (e.turevLatex[0] && e.turevLatex[1]) s.push(satir(`x'(t) = ${e.turevLatex[0]},\\quad y'(t) = ${e.turevLatex[1]}`));
+    } else {
+      s.push(satir(`r(\\theta) = ${e.latex[0]}`), satir(`x = r\\cos\\theta,\\quad y = r\\sin\\theta`));
+      if (e.turevLatex[0]) s.push(satir(`r'(\\theta) = ${e.turevLatex[0]}`));
+    }
+    s.push(satir(`${tv} = ${sayiTex(t, 4)}:\\quad P = (${sayiTex(q.x, 4)},\\ ${sayiTex(q.y, 4)})`));
+    s.push(satir(`\\vec v = (${sayiTex(q.vx, 4)},\\ ${sayiTex(q.vy, 4)}),\\quad |\\vec v| = ${sayiTex(Math.hypot(q.vx, q.vy), 4)}`));
+    s.push(
+      not(
+        e.tur === 'param'
+          ? 'Hız vektörü (x′, y′) eğriye teğet; boyu noktanın t başına aldığı yol. Ok çizimde ölçeklenmiş.'
+          : 'Kutupsalda hız: r′ yarıçap yönünde, r dik yönde; |v| = √(r² + r′²). Ok çizimde ölçeklenmiş.',
+      ),
+    );
+    if (e.turevLatex.some((l) => l === null)) s.push(not('Türev formülle alınamadı; hız sayısal türevle.', 'uyari'));
+    return s.join('');
+  }
+
   function paneller() {
+    if (D.mod === 'ciz' && Object.keys(egriler).length) yaz($('[data-sonuc="egri"]'), egriPaneli());
     const A = aktifF();
     const fd = derleme.fonksiyonlar[D.aktif];
     const ad = D.aktif;
@@ -1376,6 +1607,42 @@ export function kur(kok: HTMLElement) {
       $(`[data-goz="${ad}"]`).setAttribute('aria-pressed', String(!D.gizli.has(ad)));
     }
     $$<HTMLButtonElement>('[data-isaret]').forEach((d) => d.setAttribute('aria-pressed', String(D.isaret[d.dataset.isaret as IsaretAd])));
+    // Kutu türleri ve eğri alanları
+    for (const ad of FADLAR) {
+      const tur = D.tur[ad];
+      $<HTMLSelectElement>(`[data-ftur="${ad}"]`).value = tur;
+      $(`[data-ek="${ad}"]`).hidden = tur === 'y';
+      $(`[data-ek="${ad}"] [data-ek-y]`).hidden = tur !== 'param';
+      $(`[data-fad="${ad}"]`).textContent = tur === 'y' ? `${ad}(x) =` : tur === 'param' ? 'x(t) =' : 'r(θ) =';
+      $(`[data-tad="${ad}"]`).textContent = tur === 'kutup' ? 'θ ∈' : 't ∈';
+      for (const [veri, deger] of [
+        ['fkutu2', D.ek[ad].y],
+        ['t0', D.ek[ad].t0],
+        ['t1', D.ek[ad].t1],
+      ] as const) {
+        const g = $<HTMLInputElement>(`[data-${veri}="${ad}"]`);
+        if (document.activeElement !== g) g.value = deger;
+      }
+    }
+    const egriAdlari = FADLAR.filter((a) => egriler[a]);
+    $('[data-egri-kontrol]').hidden = !egriAdlari.length;
+    $('[data-egri-panel]').hidden = !egriAdlari.length;
+    if (egriAdlari.length) {
+      const e = egriler[D.egri.ad]!;
+      $('[data-egri-t]').textContent = e.tur === 'kutup' ? 'θ' : 't';
+      const et = girdi('et');
+      et.step = 'any';
+      if (document.activeElement !== et) et.value = String(D.egri.u);
+      cikti('et').textContent = sayiMetin(egriT(), 3);
+      $('[data-egri-secici]').hidden = egriAdlari.length < 2;
+      const sec = $<HTMLSelectElement>('[data-egri-sec]');
+      const yeni = egriAdlari.map((a) => `<option value="${a}">${a}</option>`).join('');
+      if (sec.innerHTML !== yeni) sec.innerHTML = yeni;
+      sec.value = D.egri.ad;
+      $('[data-kutup-ic]').hidden = e.tur !== 'kutup';
+      $$<HTMLButtonElement>('[data-ekatman]').forEach((d) => d.setAttribute('aria-pressed', String(D.egri[d.dataset.ekatman as 'hiz' | 'yaricap' | 'iz'])));
+      $('[data-is="egri-oynat"]').setAttribute('aria-pressed', String(D.egri.oynuyor));
+    }
     // Limit
     const la = girdi('la');
     if (document.activeElement !== la) la.value = D.limit.metin;
@@ -1412,16 +1679,22 @@ export function kur(kok: HTMLElement) {
 
   // ------------------------------------------------------------------------------- Çizim döngüsü
   let istendi = false;
+  let sonKare = 0;
   function iste(adres = true) {
     if (adres) adresYaz();
     if (istendi) return;
     istendi = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame((zaman) => {
       istendi = false;
       animasyonAdimi();
+      if (D.egri.oynuyor) {
+        // Bir tur ~7 saniye
+        D.egri.u = (D.egri.u + (sonKare ? (zaman - sonKare) / 7000 : 0)) % 1;
+        sonKare = zaman;
+      } else sonKare = 0;
       kontrolleriYaz();
       ciz();
-      if (animasyon) iste(false);
+      if (animasyon || D.egri.oynuyor) iste(false);
     });
   }
   // Animasyonlar: "Yaklaş" (limit) ve "h → 0" (türev)
@@ -1471,6 +1744,33 @@ export function kur(kok: HTMLElement) {
       derle();
       iste();
     });
+    $<HTMLSelectElement>(`[data-ftur="${ad}"]`).addEventListener('change', (e) => {
+      const tur = (e.target as HTMLSelectElement).value as FTur;
+      const eski = D.tur[ad];
+      D.tur[ad] = tur;
+      // Boş ya da öbür türün değişkenini taşıyan kutuya yeni türün basit bir örneği
+      const k = D.kaynak[ad].trim();
+      if (tur === 'param' && (!k || eski !== 'param')) {
+        D.kaynak[ad] = 'cos(t)';
+        D.ek[ad] = { y: 'sin(t)', t0: '0', t1: '2*pi' };
+      } else if (tur === 'kutup' && (!k || eski !== 'kutup')) {
+        D.kaynak[ad] = '1 + cos(θ)';
+        D.ek[ad] = { ...D.ek[ad], t0: '0', t1: '2*pi' };
+      } else if (tur === 'y' && eski !== 'y') D.kaynak[ad] = 'sin(x)';
+      if (ornekSec) ornekSec.value = '';
+      if (tur !== 'y') D.egri.ad = ad;
+      derle();
+      iste();
+    });
+    for (const veri of ['fkutu2', 't0', 't1'] as const)
+      $<HTMLInputElement>(`[data-${veri}="${ad}"]`).addEventListener('input', (e) => {
+        const v = (e.target as HTMLInputElement).value;
+        if (veri === 'fkutu2') D.ek[ad].y = v;
+        else D.ek[ad][veri] = v;
+        if (ornekSec) ornekSec.value = '';
+        derle();
+        iste();
+      });
     $(`[data-goz="${ad}"]`).addEventListener('click', () => {
       if (D.gizli.has(ad)) D.gizli.delete(ad);
       else D.gizli.add(ad);
@@ -1529,6 +1829,31 @@ export function kur(kok: HTMLElement) {
     sigdir();
     iste();
   });
+  $('[data-is="esit"]').addEventListener('click', () => {
+    esitOlcek();
+    iste();
+  });
+  girdi('et').addEventListener('input', () => {
+    D.egri.u = +girdi('et').value;
+    D.egri.oynuyor = false;
+    iste();
+  });
+  $('[data-is="egri-oynat"]').addEventListener('click', () => {
+    D.egri.oynuyor = !D.egri.oynuyor && !azHareket;
+    if (D.egri.oynuyor && D.egri.iz && D.egri.u > 0.98) D.egri.u = 0;
+    iste();
+  });
+  $<HTMLSelectElement>('[data-egri-sec]').addEventListener('change', (e) => {
+    D.egri.ad = (e.target as HTMLSelectElement).value as FAd;
+    iste();
+  });
+  $$<HTMLButtonElement>('[data-ekatman]').forEach((d) =>
+    d.addEventListener('click', () => {
+      const k = d.dataset.ekatman as 'hiz' | 'yaricap' | 'iz';
+      D.egri[k] = !D.egri[k];
+      iste();
+    }),
+  );
   $('[data-is="bastan"]').addEventListener('click', () => {
     bastan();
     iste();
@@ -1647,7 +1972,21 @@ export function kur(kok: HTMLElement) {
     const y = Math.round(x / adim) * adim;
     return Math.abs(PX(y) - PX(x)) < 5 ? +y.toPrecision(12) : x;
   }
-  function tutamakTasi(ad: Tutamak['ad'], px: number) {
+  function tutamakTasi(ad: Tutamak['ad'], px: number, py = 0) {
+    if (ad === 'egri-t') {
+      // Eğri üstünde imlece en yakın nokta (t aralığı 600 parçada)
+      const n = egriBagli[D.egri.ad];
+      const e = egriler[D.egri.ad];
+      if (!n || !e) return;
+      let en = Infinity;
+      for (let i = 0; i <= 600; i++) {
+        const q = n(e.t0 + ((e.t1 - e.t0) * i) / 600);
+        const d = Math.hypot(PX(q.x) - px, PY(q.y) - py);
+        if (d < en) [en, D.egri.u] = [d, i / 600];
+      }
+      D.egri.oynuyor = false;
+      return;
+    }
     const x = eksen.veriX(kis(px, eksen.sol, eksen.sag));
     if (ad === 'limit-a') {
       D.limit.a = yapistir(x);
@@ -1687,7 +2026,7 @@ export function kur(kok: HTMLElement) {
       const dx = (p.px - surukle.px) * sx;
       const dy = (p.py - surukle.py) * sy;
       D.gor = { x0: surukle.gor.x0 - dx, x1: surukle.gor.x1 - dx, y0: surukle.gor.y0 + dy, y1: surukle.gor.y1 + dy };
-    } else if (surukle.tur === 'tutamak') tutamakTasi(surukle.ad, p.px);
+    } else if (surukle.tur === 'tutamak') tutamakTasi(surukle.ad, p.px, p.py);
     else if (isaretciler.size === 2) {
       const [a, b] = [...isaretciler.values()];
       const k = surukle.d0 / (Math.hypot(a.px - b.px, a.py - b.py) || 1);
@@ -1751,12 +2090,21 @@ export function kur(kok: HTMLElement) {
   // ------------------------------------------------------------------------------- Başlangıç
   const o = ornekBul(ayar.ornek) ?? FORNEKLER[0];
   ornekYukle(o, ayar.a);
-  if (ayar.fonksiyonlar) for (const ad of FADLAR) D.kaynak[ad] = ayar.fonksiyonlar[ad] ?? '';
+  if (ayar.fonksiyonlar)
+    for (const ad of FADLAR) {
+      D.kaynak[ad] = ayar.fonksiyonlar[ad] ?? '';
+      D.tur[ad] = 'y';
+    }
   D.mod = ayar.mod;
   const gorunumAdresten = adrestenOku();
-  if (kab.tekBasina && ornekSec && FADLAR.some((a) => kab.oku()?.has(a))) {
+  if (kab.tekBasina && ornekSec && FADLAR.some((a) => kab.oku()?.has(a) || kab.oku()?.has('T.' + a))) {
     // Adresteki fonksiyonlar bir örnekle aynıysa seçicide onu göster
-    const es = FORNEKLER.find((x) => FADLAR.every((a) => (x.fonksiyonlar[a] ?? '') === D.kaynak[a]));
+    const es = FORNEKLER.find((x) =>
+      FADLAR.every((a) => {
+        const e = x.egriler?.[a];
+        return e ? D.tur[a] === e.tur && D.kaynak[a] === e.x && D.ek[a].y === (e.y ?? '') : D.tur[a] === 'y' && (x.fonksiyonlar[a] ?? '') === D.kaynak[a];
+      }),
+    );
     ornekSec.value = es?.id ?? '';
   }
   derle();

@@ -1,0 +1,17 @@
+---
+baslik: Seriler
+aciklama: Bir serinin terimlerini ve kısmi toplamlarını çiz, yakınsıyor mu gör; bir fonksiyonun Taylor serisinin yakınsama diskini karmaşık düzlemde, onu durduran tekil noktayla birlikte gör.
+ilgili: [matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi, matematik-tezgahi/fonksiyonlar/taylor-serisi]
+sira: 0.6
+---
+
+import Seriler from '@/components/tezgah/Seriler.astro';
+
+<Seriler />
+
+İki mod var; yukarıdan bir örnek seçince ilgili moda geçiyor.
+
+- **Sayı serileri:** $a_n$'yi yaz ($n$ değişken; `1/n^2`, `(-1)^(n+1)/n`, `r^n`, `1/n!`). Çubuklar terimler, noktalar kısmi toplamlar $S_N = a_{n_0} + \dots + a_N$. İkinci kutuya $b_n$ yazınca iki seri yan yana: harmonik seri $1/n$ ile $1/n^2$'yi karşılaştır. $p$ gibi bir harf parametre olur; `1/n^p`'de $p$'yi 1'in iki yanında gezdir. Panel kararı ve hangi testle verildiğini yazıyor (terim testi, oran testi, alterne seri, $p$-serisiyle karşılaştırma); yakınsaksa toplamın tahmini. Alterne seride kısmi toplamlar iki yandan sıkışıyor, aradaki şerit boyalı. Alttaki grafik oran ve kök testini gösteriyor.
+- **Kuvvet serileri:** $f(z)$'yi ve merkez $a$'yı seç ($a$'yı düzlemde sürükle). Kalın çember Taylor serisinin yakınsama diski: yarıçapı $a$'ya en yakın tekil noktanın uzaklığı. Tekil noktalar işaretli: × kutup, ◆ dal noktası, ◉ esaslı tekil nokta. Kesikli beyaz çember aynı yarıçapın katsayılardan ($|c_k|^{-1/k}$) tahmini; panelde ikisi yan yana. Arka planı değiştir: $f$'nin renkli alanı, Taylor polinomu $T_n$'nin renkli alanı ya da hata $|f - T_n|$ (karanlık küçük). $n$'yi artırınca diskin içi karanlık kalıyor, dışı aydınlanıyor.
+
+"Fonksiyon çizicide aç" aynı fonksiyonun Taylor serisini gerçek eksenden gösteriyor, "Karmaşık düzlemde aç" fonksiyonun renkli alanını.

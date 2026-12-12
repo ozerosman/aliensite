@@ -1,0 +1,20 @@
+---
+surum: 0.9.0
+tarih: 2026-12-13
+baslik: Karmaşık düzlem ve seriler
+ozet: Karmaşık düzlem aracı (sayılar, dönüşüm, renkli alan), seriler aracı (sayı serileri, kuvvet serisinin yakınsama diski), fonksiyon çiziciye parametrik ve kutupsal eğriler, yeni konu "Karmaşık sayılar ve seriler".
+---
+
+**Görünen değişiklikler**
+
+- **Karmaşık düzlem** (`/tezgah/karmasik`). **Sayılar:** $z_1$ ve $z_2$ sürüklenen oklar; toplamda paralelkenar, çarpım ve bölümde üç açı yayı (açılar toplanıyor, boylar çarpılıyor), eşlenik, $1/z$, $z^n$'nin sarmalı ($|z| < 1$ içe, $|z| > 1$ dışa), $n$. kökler (düzgün çokgen). **Euler:** $\theta$ kaydırıcısı ya da nokta sürüklenerek, "Oynat"; $\cos\theta$ ve $\sin\theta$ gölgeleri ve yanda grafikleri. **Dönüşüm:** $w = f(z)$ yazılıyor (parametre kaydırıcılarıyla); solda $z$ düzleminde kartezyen ya da kutupsal ızgara, birim çember, kare, küçük kareler ve fareyle çizilen eğri, sağda aynı renklerle görüntüleri. İmleç solda gezerken $f(z)$ sağda işaretli; panel o noktada $f'(z)$'yi, şeklin kaç kat büyüyüp ne kadar döndüğünü yazıyor, $f' = 0$'da açının katlandığını söylüyor. **Renkli alan:** bütün $z$ düzlemi $f(z)$'ye göre boyanıyor (renk $\arg f$, parlaklık $|f|$, $|f|$ halkaları); sıfırlar ve kutuplar mertebeleriyle işaretli, dal kesikleri kesikli çizgi.
+- **Seriler** (`/tezgah/seriler`). **Sayı serileri:** $a_n$ ve isteğe bağlı $b_n$; terimler çubuk, kısmi toplamlar nokta; karar ve hangi testle verildiği (terim testi, oran testi, alterne seri, $p$-serisiyle karşılaştırma), yakınsaksa toplamın tahmini, örneklerde bilinen değerle farkı. Alterne seride kısmi toplamların sıkıştığı şerit. Oran ve kök testinin grafiği. **Kuvvet serileri:** $f(z)$ ve sürüklenen merkez $a$; yakınsama diski en yakın tekil noktaya kadar, tekil noktalar türüne göre işaretli (kutup, dal noktası, esaslı); katsayılardan bulunan yarıçap panelde yanında. Arka plan $f$, $T_n$ ya da hata $|f - T_n|$. Disk bir dal kesiğini geçiyorsa panel uyarıyor. "Fonksiyon çizicide aç" ve "Karmaşık düzlemde aç" bağlantıları.
+- **Fonksiyon çizici:** her kutu $y = f(x)$, parametrik eğri ($x(t)$, $y(t)$, $t$ aralığı) ya da kutupsal eğri ($r(\theta)$, $\theta$ aralığı) olabiliyor. Çiz modunda eğri üstünde ilerleyen nokta ("Oynat", noktayı eğri boyunca sürükleme), hız vektörü (sembolik türevle), kutupsalda yarıçap çizgisi ve $\theta$ yayı, "İz". Panelde $x'(t)$, $y'(t)$ (ya da $r'(\theta)$), nokta ve hız. Yeni örnekler: çember, elips, Lissajous, sikloid, kardiyoit, gül eğrisi, Arşimet sarmalı. Görünümde "1:1" (iki eksende aynı ölçek). Limit, türev, Taylor ve integral modları yalnız $y = f(x)$ için.
+- **Matematik Tezgâhı › Karmaşık sayılar ve seriler:** üç ders sayfası, "Karmaşık sayılar ve Euler formülü", "Karmaşık fonksiyonlar düzlemi nasıl büker", "Seriler ve yakınsama yarıçapı". Türetmeler "Neden böyle?" içinde: Euler formülü Taylor serisinden, çarpımda açıların toplanması, $n$. kökler, Cauchy–Riemann ve Jakobiyenin dönme-büyütme olması, sıfırın çevresinde rengin $m$ kez dönmesi, logaritmanın dal kesiği, harmonik serinin ıraksaması ve $1/n^2$'nin yakınsaması, kuvvet serisinin neden bir diskte yakınsadığı.
+
+**Altyapı**
+
+- `src/scripts/mat/karmasik.ts`: karmaşık aritmetik, esas dallar (log, karekök, kuvvet, ters trigonometrik ve ters hiperbolikler; kesikler açıkça tanımlı), ifade ağacını karmaşık fonksiyona derleme (`kDerle`), karmaşık Taylor katsayıları (kesik kuvvet serileri). Gerçek sayılı `derle` değişmedi.
+- `src/scripts/tezgah/karmasikDuzlem.ts` (saf): yol görüntüsü (uyarlamalı örnekleme, kutupta ve kesikte kopma), şekiller, renkli alan renkleri, sıfır ve kutup bulma (argüman ilkesi + Newton), tekil noktalar (ifadeden adaylar + çevresinde sınama), dal kesikleri (kareler yürüyüşü). `src/scripts/tezgah/seriler.ts` (saf): seri incelemesi ve toplam tahmini, katsayılardan yarıçap. `duzlem2b.ts`: eşit ölçekli 2B düzlem (kaydırma, yakınlaştırma, sıkıştırma, tutamak, kalem).
+- `fonksiyon.ts`: `egriDerle`, `egriOrnekle`.
+- Testler: `tests/karmasik.test.ts` (5 test), `tests/seriler.test.ts` (8 test), `tests/fonksiyon.test.ts`'e parametrik ve kutupsal eğri testi.

@@ -258,6 +258,216 @@ export function sayiliMetin(agac: Dugum, p: Parametreler): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+//  Parametrik ve kutupsal eğriler
+// ---------------------------------------------------------------------------------------------
+//
+// Bir kutu y = f(x) yerine bir eğri de olabilir:
+//   parametrik  x(t), y(t), t ∈ [t₀, t₁]
+//   kutupsal    r(θ), θ ∈ [θ₀, θ₁]  →  x = r cos θ, y = r sin θ
+// Eğriler başka kutuları kullanamaz ve başka kutular da onları kullanamaz (f(x) gibi çağrılmazlar).
+// Hız vektörü (x′(t), y′(t)) sembolik türevle; olmazsa sayısal.
+
+export type FTur = 'y' | 'param' | 'kutup';
+export interface EgriTanim {
+  tur: 'param' | 'kutup';
+  /** parametrikte x(t), kutupsalda r(θ) */
+  x: string;
+  /** parametrikte y(t) */
+  y?: string;
+  /** aralık: sayı ya da ifade (2*pi) */
+  t0: string;
+  t1: string;
+}
+export interface EgriNokta {
+  x: number;
+  y: number;
+  /** hız (x′, y′) */
+  vx: number;
+  vy: number;
+}
+export interface EgriDerli {
+  ad: FAd;
+  tur: 'param' | 'kutup';
+  /** değişkenin adı: t ya da θ */
+  degisken: string;
+  /** KaTeX: parametrikte [x(t), y(t)], kutupsalda [r(θ)] */
+  latex: string[];
+  /** türevlerin KaTeX'i (sembolik olduysa) */
+  turevLatex: (string | null)[];
+  parametreler: string[];
+  t0: number;
+  t1: number;
+  /** Parametre değerleriyle: t → nokta ve hız */
+  bagla(p: Parametreler): (t: number) => EgriNokta;
+  /** Kutupsalda r(θ) */
+  r?(p: Parametreler): F;
+}
+
+/** "2*pi", "-pi/2", "3" → sayı; olmazsa MatHata */
+function sinirOku(s: string, ne: string): number {
+  const d = derleAgac(ayristir(s.trim() || '0', fonksiyonMu), { degiskenler: [] }, s);
+  const v = d.hesapla({});
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new MatHata(`${ne} bir sayı olmalı.`, 0, s.length, s);
+  return v;
+}
+
+/**
+ * Bir eğri kutusunu derler. Parametrikte değişken t; kutupsalda θ (theta ya da t de yazılabilir).
+ * Diğer tek harfler parametre (a, b, k, ω…). Hata MatHata olarak fırlar; `alan` hangi kutuda
+ * olduğunu söyler (x, y ya da aralık).
+ */
+export function egriDerle(ad: FAd, e: EgriTanim): EgriDerli {
+  const degisken = e.tur === 'param' ? 't' : 'θ';
+  const kaynaklar = e.tur === 'param' ? [e.x, e.y ?? ''] : [e.x];
+  const agaclar = kaynaklar.map((k, i) => {
+    if (!k.trim()) throw Object.assign(new MatHata(e.tur === 'param' ? `${i ? 'y' : 'x'}(t) kutusu boş.` : 'r(θ) kutusu boş.', 0, 1, k), { alan: i });
+    try {
+      let a = ayristir(k, fonksiyonMu);
+      // kutupsalda theta ve t de θ sayılır
+      if (e.tur === 'kutup') for (const es of ['theta', 't']) a = yerineKoy(a, es, { tur: 'ad', ad: 'θ', bas: 0, son: 0 });
+      return a;
+    } catch (h) {
+      throw Object.assign(h as MatHata, { alan: i });
+    }
+  });
+  const parametreler: string[] = [];
+  agaclar.forEach((a, i) => {
+    for (const n of adlar(a)) {
+      if (n === degisken || sabitMi(n) || fonksiyonMu(n) || parametreler.includes(n)) continue;
+      const yer = adBul(a, n) ?? a;
+      if (n === 'x' || n === 'y' || (FADLAR as readonly string[]).includes(n) && n !== 'k')
+        throw Object.assign(new MatHata(e.tur === 'param' ? `Parametrik eğride değişken t; '${n}' kullanılamaz.` : `Kutupsal eğride değişken θ; '${n}' kullanılamaz.`, yer.bas, yer.son, kaynaklar[i]), { alan: i });
+      if (!parametreAdiMi(n))
+        throw Object.assign(new MatHata(`'${n}' tanınmayan bir ad; parametreler tek harf olur (a, b, k, ω).`, yer.bas, yer.son, kaynaklar[i]), { alan: i });
+      parametreler.push(n);
+    }
+  });
+  let t0: number;
+  let t1: number;
+  try {
+    t0 = sinirOku(e.t0, 'Başlangıç');
+    t1 = sinirOku(e.t1, 'Bitiş');
+  } catch (h) {
+    throw Object.assign(h as MatHata, { alan: 2 });
+  }
+  if (!(t1 > t0)) throw Object.assign(new MatHata('Aralığın sonu başından büyük olmalı.', 0, e.t1.length, e.t1), { alan: 2 });
+  const degiskenler = [degisken, ...parametreler];
+  const hesap = (a: Dugum, k: string) => {
+    const d = derleAgac(a, { degiskenler }, k);
+    return (p: Parametreler): F => {
+      const g: Record<string, number> = { [degisken]: 0 };
+      for (const q of parametreler) g[q] = p[q] ?? 1;
+      return (t) => {
+        g[degisken] = t;
+        const v = d.hesapla(g);
+        return typeof v === 'number' ? v : NaN;
+      };
+    };
+  };
+  const fonk = agaclar.map((a, i) => hesap(a, kaynaklar[i]));
+  // Sonuç sayı mı (vektör yazılmasın)
+  fonk.forEach((h, i) => {
+    const v = derleAgac(agaclar[i], { degiskenler }, kaynaklar[i]).hesapla(Object.fromEntries(degiskenler.map((q) => [q, 0.5])));
+    if (typeof v !== 'number') throw Object.assign(new MatHata('Sonuç sayı olmalı.', 0, kaynaklar[i].length, kaynaklar[i]), { alan: i });
+    void h;
+  });
+  const turevler = agaclar.map((a, i) => {
+    try {
+      const t = turevAl(a, degisken);
+      return { latex: latexYaz(t) as string | null, f: hesap(t, kaynaklar[i]) };
+    } catch (h) {
+      if (!(h instanceof TurevYok)) throw h;
+      return { latex: null, f: (p: Parametreler): F => ((u: F) => (t: number) => sayisalTurev(u, t))(fonk[i](p)) };
+    }
+  });
+  const latex = agaclar.map((a) => latexYaz(a));
+  if (e.tur === 'param')
+    return {
+      ad,
+      tur: 'param',
+      degisken,
+      latex,
+      turevLatex: turevler.map((t) => t.latex),
+      parametreler,
+      t0,
+      t1,
+      bagla(p) {
+        const [X, Y] = fonk.map((h) => h(p));
+        const [DX, DY] = turevler.map((t) => t.f(p));
+        return (t) => ({ x: X(t), y: Y(t), vx: DX(t), vy: DY(t) });
+      },
+    };
+  return {
+    ad,
+    tur: 'kutup',
+    degisken,
+    latex,
+    turevLatex: turevler.map((t) => t.latex),
+    parametreler,
+    t0,
+    t1,
+    bagla(p) {
+      const r = fonk[0](p);
+      const dr = turevler[0].f(p);
+      // x = r cos θ, y = r sin θ;  x′ = r′ cos θ − r sin θ,  y′ = r′ sin θ + r cos θ
+      return (t) => {
+        const R = r(t);
+        const D = dr(t);
+        const c = Math.cos(t);
+        const s = Math.sin(t);
+        return { x: R * c, y: R * s, vx: D * c - R * s, vy: D * s + R * c };
+      };
+    },
+    r: (p) => fonk[0](p),
+  };
+}
+
+/**
+ * Parametrik eğriyi çizgi parçalarına örnekler ([[x, y, x, y…], …]). Uyarlamalı: aralığın ortası
+ * kirişten yarım pikselden fazla saparsa ikiye böl. Tanımsız yerde ya da kapanmayan sıçramada kopar.
+ */
+export function egriOrnekle(n: (t: number) => { x: number; y: number }, t0: number, t1: number, g: Gorunum, butce = 12000): number[][] {
+  const sx = g.w / (g.x1 - g.x0);
+  const sy = g.h / (g.y1 - g.y0);
+  const N = 120;
+  const parcalar: number[][] = [];
+  let cizgi: number[] | null = null;
+  const ok = (a: { x: number; y: number }) => Number.isFinite(a.x) && Number.isFinite(a.y);
+  const kir = () => {
+    if (cizgi && cizgi.length >= 4) parcalar.push(cizgi);
+    cizgi = null;
+  };
+  const nokta = (a: { x: number; y: number }) => (cizgi ??= []).push(a.x, a.y);
+  const bol = (a: number, pa: { x: number; y: number }, b: number, pb: { x: number; y: number }, d: number) => {
+    const m = (a + b) / 2;
+    const pm = n(m);
+    butce--;
+    const hepsi = ok(pa) && ok(pb) && ok(pm);
+    if (hepsi && d >= 1 && Math.hypot((pm.x - (pa.x + pb.x) / 2) * sx, (pm.y - (pa.y + pb.y) / 2) * sy) < 0.5) return nokta(pb);
+    if (d < 14 && butce > 0) {
+      bol(a, pa, m, pm, d + 1);
+      bol(m, pm, b, pb, d + 1);
+      return;
+    }
+    if (!ok(pb)) return kir();
+    if (!hepsi || Math.hypot((pb.x - pa.x) * sx, (pb.y - pa.y) * sy) > Math.max(20, 0.05 * g.h)) kir();
+    nokta(pb);
+  };
+  let ta = t0;
+  let pa = n(ta);
+  if (ok(pa)) nokta(pa);
+  for (let i = 1; i <= N; i++) {
+    const tb = t0 + ((t1 - t0) * i) / N;
+    const pb = n(tb);
+    bol(ta, pa, tb, pb, 0);
+    ta = tb;
+    pa = pb;
+  }
+  kir();
+  return parcalar;
+}
+
+// ---------------------------------------------------------------------------------------------
 //  Uyarlamalı örnekleme
 // ---------------------------------------------------------------------------------------------
 
@@ -758,6 +968,10 @@ export interface FOrnek {
   id: string;
   ad: string;
   fonksiyonlar: Partial<Record<FAd, string>>;
+  /** y = f(x) yerine eğri olan kutular */
+  egriler?: Partial<Record<FAd, EgriTanim>>;
+  /** Eğri örneklerinde görünüm: y aralığı da verilir (eşit ölçek için) */
+  y?: [number, number];
   parametreler?: Parametreler;
   /** Görünüm: x aralığı (y kendiliğinden sığdırılır) */
   x?: [number, number];
@@ -783,6 +997,14 @@ export const FORNEKLER: FOrnek[] = [
   { id: 'exp', ad: 'eˣ', fonksiyonlar: { f: 'e^x' }, x: [-4, 3], taylorA: 0 },
   { id: 'lorentz', ad: '1/(1 + x²)', fonksiyonlar: { f: '1/(1 + x^2)' }, x: [-3, 3], taylorA: 0, integral: [-1, 1] },
   { id: 'bileske', ad: 'Bileşke: f, g = f(x)², h = f(2x)', fonksiyonlar: { f: 'sin(x)', g: 'f(x)^2', h: 'f(2x)' }, x: [-7, 7] },
+  // Parametrik ve kutupsal eğriler
+  { id: 'cember', ad: 'Çember (parametrik)', fonksiyonlar: {}, egriler: { f: { tur: 'param', x: 'cos(t)', y: 'sin(t)', t0: '0', t1: '2*pi' } }, x: [-2.4, 2.4], y: [-1.5, 1.5] },
+  { id: 'elips', ad: 'Elips x = a cos t, y = b sin t', fonksiyonlar: {}, egriler: { f: { tur: 'param', x: 'a*cos(t)', y: 'b*sin(t)', t0: '0', t1: '2*pi' } }, parametreler: { a: 2, b: 1 }, x: [-3.5, 3.5], y: [-2.2, 2.2] },
+  { id: 'lissajous', ad: 'Lissajous sin(at + δ), sin(bt)', fonksiyonlar: {}, egriler: { f: { tur: 'param', x: 'sin(a*t + δ)', y: 'sin(b*t)', t0: '0', t1: '2*pi' } }, parametreler: { a: 3, b: 2, δ: 1.5708 }, x: [-2, 2], y: [-1.3, 1.3] },
+  { id: 'sikloid', ad: 'Sikloid: yuvarlanan tekerlekteki nokta', fonksiyonlar: {}, egriler: { f: { tur: 'param', x: 't - sin(t)', y: '1 - cos(t)', t0: '0', t1: '4*pi' } }, x: [-1, 14], y: [-1, 3.5] },
+  { id: 'kardiyoit', ad: 'Kardiyoit r = 1 + cos θ', fonksiyonlar: {}, egriler: { f: { tur: 'kutup', x: '1 + cos(θ)', t0: '0', t1: '2*pi' } }, x: [-1.6, 2.8], y: [-1.5, 1.5] },
+  { id: 'gul', ad: 'Gül eğrisi r = cos(kθ)', fonksiyonlar: {}, egriler: { f: { tur: 'kutup', x: 'cos(k*θ)', t0: '0', t1: '2*pi' } }, parametreler: { k: 4 }, x: [-1.8, 1.8], y: [-1.2, 1.2] },
+  { id: 'arsimet', ad: 'Arşimet sarmalı r = aθ', fonksiyonlar: {}, egriler: { f: { tur: 'kutup', x: 'a*θ', t0: '0', t1: '6*pi' } }, parametreler: { a: 0.2 }, x: [-6, 6], y: [-4, 4] },
 ];
 
 export const ornekBul = (id: string) => FORNEKLER.find((o) => o.id === id);
