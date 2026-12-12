@@ -2,17 +2,22 @@
 
 Astro ile yazılmış statik site. İçerik `src/content` altındaki MDX dosyalarında durur; menü, ana sayfa ve liste sayfaları bu dosyalardan ve `src/site.config.ts` dosyasından kendiliğinden oluşur.
 
+Yayın: Vercel, https://aliensite.vercel.app (her `git push` otomatik yayınlanır).
+
+- Büyük resim ve bütün bölüm kararları: [`docs/vizyon.md`](docs/vizyon.md)
+- Son durum, sürüm ve sıradaki adım: [`docs/durum.md`](docs/durum.md)
+- Sürüm geçmişi: sitede **Güncellemeler** sayfası (`src/content/guncellemeler/`)
+
 İçindekiler:
 
 1. [Bilgisayarında çalıştırma (macOS)](#1-bilgisayarında-çalıştırma-macos)
 2. [GitHub'a yükleme](#2-githuba-yükleme)
-3. [Yayınlama: GitHub Pages](#3-yayınlama-github-pages)
-4. [Yayınlama: Vercel](#4-yayınlama-vercel)
-5. [Kendi domain'ini bağlama](#5-kendi-domainini-bağlama)
-6. [İçerik ekleme ve düzenleme](#6-içerik-ekleme-ve-düzenleme)
-7. [Kara delik bileşeni](#7-kara-delik-bileşeni)
-8. [Klasör yapısı](#8-klasör-yapısı)
-9. [Sık karşılaşılan sorunlar](#9-sık-karşılaşılan-sorunlar)
+3. [Yayınlama: Vercel](#3-yayınlama-vercel)
+4. [Kendi domain'ini bağlama](#4-kendi-domainini-bağlama)
+5. [İçerik ekleme ve düzenleme](#5-içerik-ekleme-ve-düzenleme)
+6. [Kara delik bileşeni](#6-kara-delik-bileşeni)
+7. [Klasör yapısı](#7-klasör-yapısı)
+8. [Sık karşılaşılan sorunlar](#8-sık-karşılaşılan-sorunlar)
 
 ---
 
@@ -76,49 +81,22 @@ git push
 
 ---
 
-## 3. Yayınlama: GitHub Pages
+## 3. Yayınlama: Vercel
 
-Gerekli otomasyon dosyası projede hazır: `.github/workflows/yayinla.yml`. Tek yapman gereken Pages'i açmak.
-
-1. GitHub'da deponun sayfasında **Settings → Pages**.
-2. **Build and deployment → Source** kısmında **GitHub Actions** seç.
-3. Bir `git push` yap (ya da **Actions** sekmesinden "Siteyi yayinla" iş akışını **Run workflow** ile elle çalıştır).
-4. **Actions** sekmesinde iş yeşil olunca site yayındadır: `https://KULLANICI_ADIN.github.io/uzayli-site/`
-
-Bundan sonra her `git push` siteyi kendiliğinden günceller (1–2 dakika sürer).
-
-> Sitenin adresindeki `/uzayli-site` alt yolu derleme sırasında otomatik ayarlanır; kodda bir şey değiştirmen gerekmez.
-
----
-
-## 4. Yayınlama: Vercel
-
-GitHub Pages yerine (ya da onunla birlikte) kullanılabilir.
+Site zaten Vercel'e bağlı; yeniden kurman gerekirse:
 
 1. [vercel.com](https://vercel.com) üzerinde GitHub hesabınla giriş yap.
 2. **Add New → Project**, listeden `uzayli-site` deposunu seç, **Import**.
 3. Vercel projeyi Astro olarak kendisi tanır. Hiçbir ayarı değiştirmeden **Deploy**.
-4. Bir iki dakika sonra `https://uzayli-site-xxxx.vercel.app` gibi bir adres verir.
+4. Bir iki dakika sonra adresi verir (şu an: `https://aliensite.vercel.app`).
 
-Her `git push` Vercel'de de otomatik yayınlanır.
+Her `git push` otomatik yayınlanır. GitHub Pages kullanılmıyor.
 
 ---
 
-## 5. Kendi domain'ini bağlama
+## 4. Kendi domain'ini bağlama
 
 Domain'i herhangi bir firmadan alabilirsin. Aşağıdaki DNS kayıtları domain'i aldığın firmanın "DNS yönetimi" panelinden girilir. Kayıtların yayılması birkaç dakika ile birkaç saat arasında sürer.
-
-### GitHub Pages ile
-
-1. Deponun **Settings → Pages → Custom domain** kutusuna domain'ini yaz (ör. `alanadin.com`) ve **Save**.
-2. DNS panelinde:
-   - Kök domain (`alanadin.com`) için dört **A** kaydı: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `www` için bir **CNAME** kaydı: `KULLANICI_ADIN.github.io`
-3. GitHub doğrulamayı bitirince aynı sayfada **Enforce HTTPS** kutusunu işaretle.
-
-IP adresleri ileride değişirse güncel hali GitHub'ın "Managing a custom domain for your GitHub Pages site" belgesinde yazar. Domain bağlanınca adresin sonundaki `/uzayli-site` kısmı kalkar; bunu da sistem kendisi halleder.
-
-### Vercel ile
 
 1. Vercel'de proje → **Settings → Domains** → domain'ini yaz → **Add**.
 2. Vercel sana girmen gereken DNS kayıtlarını (bir A ve bir CNAME) gösterir; aynen DNS paneline gir.
@@ -126,7 +104,7 @@ IP adresleri ileride değişirse güncel hali GitHub'ın "Managing a custom doma
 
 ---
 
-## 6. İçerik ekleme ve düzenleme
+## 5. İçerik ekleme ve düzenleme
 
 Temel kural: **klasör yapısı = site yapısı.**
 
@@ -262,7 +240,7 @@ Tanıtım yazısı, site adı ve HUD'daki koordinat `site.config.ts` içindeki `
 
 ---
 
-## 7. Kara delik bileşeni
+## 6. Kara delik bileşeni
 
 - Motor: `src/scripts/kara-delik.js` (shader ve çizim döngüsü; sayfadan bağımsız)
 - Bileşen: `src/components/KaraDelik.astro` (motoru sayfaya yerleştirir)
@@ -306,14 +284,14 @@ WebGL yoksa `public/kara-delik.webp` gösterilir. Animasyonlar kapalıyken tek b
 
 ---
 
-## 8. Klasör yapısı
+## 7. Klasör yapısı
 
 ```
 uzayli-site/
 ├─ astro.config.mjs            Astro ayarları (MDX, KaTeX)
 ├─ package.json
 ├─ README.md                   bu dosya
-├─ .github/workflows/yayinla.yml   GitHub Pages otomatik yayın
+├─ docs/                     vizyon.md (büyük resim), durum.md (son durum)
 ├─ public/                     olduğu gibi kopyalanan dosyalar (görseller, favicon)
 ├─ sablonlar/                  kopyalanacak MDX şablonları (siteye dahil değil)
 └─ src/
@@ -337,11 +315,10 @@ Günlük kullanımda dokunacağın yerler ★ ile işaretli.
 
 ---
 
-## 9. Sık karşılaşılan sorunlar
+## 8. Sık karşılaşılan sorunlar
 
 - **`npm run dev` hata veriyor, "Unexpected ..." diyor:** MDX dosyasında `import` satırlarından sonra boş satır bırakılmamış ya da metnin içinde tek başına `{` veya `<` var. Düz metinde bunları `\{` ve `\<` olarak yaz.
 - **Sayfa yayında görünmüyor ama bilgisayarda görünüyor:** dosyada `taslak: true` kalmış.
 - **"... adresi bir bölüm ya da ders sayfasıyla çakışıyor" hatası:** bir MDX dosyasının adı aynı klasördeki bir ders klasörüyle aynı. Dosyanın adını değiştir.
-- **GitHub Pages'te stil yok, sayfa bozuk:** Settings → Pages → Source kısmı "GitHub Actions" olmalı ("Deploy from a branch" değil).
 - **Denklem düz yazı gibi çıkıyor:** `$` işaretleri eksik ya da `$$` satırları kendi başına bir satırda değil.
 - **Yazı tipi:** başlıklarda Space Grotesk, metinde Inter, HUD yazılarında JetBrains Mono var. Orbitron'da ğ, ş, ı, İ harfleri olmadığı için kullanılmadı. Değiştirmek için `src/styles/global.css` dosyasının başındaki `--yazi-...` değişkenlerine bak.

@@ -1,0 +1,237 @@
+# Uzaylı · Site vizyonu
+
+Son güncelleme: 12 Aralık 2026 (Merkez sohbetinin kararları işlendi). Bu dosya sitenin büyük resmidir: hangi bölümler var, her birinde ne olacak, hangi sırayla yapılacak.
+
+Konum: v0.2 aşamasında bu dosya ve `durum.md` deponun `docs/` klasörüne taşındı. Asıl kopya artık `docs/vizyon.md`.
+
+Site birkaç yılda büyüyecek; bölümler eklenecek, bazıları silinecek. Bu yüzden hiçbir bölüm, ders ya da tema koda sabit yazılmaz. Hepsi `src/site.config.ts` ve MDX frontmatter'ından üretilir.
+
+---
+
+## 0. Temel ilkeler
+
+- **Site koyu.** Global açık mod yok; tema seçici kaldırılır. Aydınlık olan tek yer Kadim Dünya'dır ve bu bir tema değil, o dünyanın kendi atmosferidir.
+- **Öncelik masaüstü.** Araçlar ve sahneler masaüstü için tasarlanır. Telefonda çalışması yeter: tek sütun, dokunmatik sürükleme, okunur yazı. Telefon için ayrı tasarım yapılmaz.
+- **Matematik Tezgâhı en öncelikli bölüm.** Katman 1'in büyük kısmı ona ayrılır.
+- **Her araçta "bu nerede çıkar" bağlantısı.** Matematik Tezgâhı'ndaki her araç, onu kullanan fizik sayfalarına (ve tersine) bağlanır. Bağlantılar frontmatter'dan üretilir (`kullanildigiYer`, `gerekenAraclar` gibi alanlar), elle liste tutulmaz.
+- **Statik site, ücretli API yok.** Canlı yapay zekâ ya da sunucu gerektiren bir özellik şimdilik yok.
+- **Yayın Vercel'de.** GitHub Pages kullanılmaz; kod GitHub'da durur (ayrı yedek gerekmez).
+
+---
+
+## 1. Ana fikir: tek site, birden fazla dünya
+
+Site tek bir "fizik sitesi" değil; her biri kendi atmosferi olan dünyalardan oluşuyor. Dünya = bir grup bölüm + ortak görünüm (arka plan sahnesi, renk paleti, isteğe bağlı ambiyans müziği).
+
+| Dünya | Atmosfer | Bölümler |
+| --- | --- | --- |
+| Uzay | Kara delik, yıldız alanı, koyu | Fizik, Astronomi, Matematik Tezgâhı |
+| Atölye | Kokpit / laboratuvar tezgâhı, devre çizgileri, koyu | Elektronik, Kimya, Projeler |
+| Kadim Dünya | Yeşil, sıcak, taş ve tapınak; günışığı, **aydınlık** (sitenin tek aydınlık dünyası) | Kadim Dünya |
+| Kuran | Sade, sakin, kum ve gece tonları | Kuran |
+| Kütüphane | Ahşap raflar, loş ışık | Kütüphane (Okumalar buraya taşınır) |
+| Gözlem | Kuzey ışıkları (aurora) altında gece gökyüzü | Galeri, Günlük Düşünce |
+
+Config karşılığı (taslak):
+
+```ts
+export const dunyalar = [
+  { id: 'uzay',  ad: 'Uzay',        sahne: 'kara-delik', palet: 'koyu',   muzik: null },
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak',    palet: 'aydinlik-yesil', muzik: null },
+  { id: 'kuran', ad: 'Kuran',       sahne: null,         palet: 'kum-gece',
+    muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
+  // ...
+];
+// Her bölüm bir dünyaya bağlanır:
+{ id: 'fizik', baslik: 'Fizik', dunya: 'uzay', ... }
+```
+
+Yeni dünya eklemek = bir satır + bir sahne dosyası. Bir sahne henüz yoksa o dünya düz renkli zeminle çalışır.
+
+---
+
+## 2. Sürüm sistemi
+
+- Bugünkü site **v0.1.0**.
+- Her aşama orta haneyi artırır: v0.2.0, v0.3.0, … Aşama içindeki ya da sonrasındaki düzeltmeler son haneyi artırır: v0.2.1, v0.2.2, …
+- Katman 1 bitince site **v1.0.0** olur. Katman 2 aşamaları v1.1, v1.2, … diye devam eder.
+- Sitede **Güncellemeler** sayfası: her sürüm bir kayıt (sürüm, tarih, başlık, ne değişti). Kayıtlar `src/content/guncellemeler/` altındaki MDX dosyalarının frontmatter'ından üretilir; sayfa elle yazılmaz.
+- Sayfanın köşesinde **sürüm etiketi** (ör. `v0.2.0`); tıklayınca Güncellemeler sayfasına gider. Etiket en yeni kayıttan okunur.
+- `package.json` içindeki `version` en yeni kayıtla aynı olmak zorunda; derleme sırasında kontrol edilir.
+- GitHub'da her sürüm bir **git etiketi** (`v0.1.0`, `v0.2.0`, …). v0.1.0 etiketi bugünkü ilk commit'e (`31b5966`, "ilk yukleme") geriye dönük konur.
+
+---
+
+## 3. Bölümler
+
+### Matematik Tezgâhı (en öncelikli)
+Amaç: fizik için gereken matematiği görerek, temelden kurmak. Konu listesi sabit değil; araçlar ortak, sayfalar araçları gömer. Her araçta "bu nerede çıkar" bağlantısı vardır.
+
+**1) Koordinat sistemleri aracı (ilk araç).** Kartezyen, silindirik ve küresel koordinatlar tek 3B sahnede:
+- Bir nokta üç sistemde aynı anda gösterilir; noktayı sürükleyince üç sistemin koordinatları birlikte değişir.
+- Her sistemin birim vektörleri noktanın üzerinde çizilir; kartezyende sabit, silindirik ve küreselde noktayla birlikte dönen vektörler olduğu açıkça görünür.
+- Açıların nereden ölçüldüğü: φ'nin x ekseninden xy düzleminde, θ'nın z ekseninden aşağı doğru ölçüldüğü yay ve etiketle gösterilir (fizik geleneği; matematik geleneğindeki harf değişimi notla belirtilir).
+- Hacim ve yüzey elemanlarının 3B adım adım kurulumu: dr, r dθ, r sinθ dφ kenarlarının tek tek büyütülüp küçük kutunun oluşması, dV = r² sinθ dr dθ dφ ve dA = r² sinθ dθ dφ'nin nereden geldiği. Silindirikte dV = s ds dφ dz. Türetme oynatıcısıyla.
+- grad, div, curl ve Laplasyen her sistemde: formül, ölçek çarpanlarından (h₁, h₂, h₃) nasıl çıktığı, aynı alanın üç sistemde yazılışı.
+
+**2) İntegral modu.** İntegralin nasıl alındığını 3B gösteren mod: bölgenin küçük elemanlara bölünmesi, iç integralin bir doğru/şerit boyunca toplanması, dış integralin bu şeritleri süpürmesi; integral sırası değişince bölgenin nasıl farklı dilimlendiği; koordinat değişiminde elemanın şeklinin değişmesi (Jakobiyen). Çizgi ve yüzey integralleri de bu modda.
+
+**3) Sık kullanılan integraller kütüphanesi.** Her kayıt: formül, adım adım türetme, fizikte nerede çıktığı (bağlantılı). Örnekler: Gauss integralleri ve momentleri, ∫ xⁿ e^(−ax) dx ve Gama fonksiyonu, ∫ dx/(x²+a²)^(3/2) (yük dağılımları), ∫ sinⁿ, cosⁿ, ortogonallik integralleri (Fourier), Planck integrali ∫ x³/(eˣ−1) dx, eliptik integraller (büyük açılı sarkaç). Kayıtlar frontmatter'dan üretilir, yeni integral = yeni MDX dosyası.
+
+**4) Fonksiyon çizici.** İfade yazılır (`sin(x)/x`, `x^2*exp(-x)`), grafik çizilir. Limit: x bir noktaya ya da sonsuza giderken değerlerin akışı, epsilon–delta kaydırıcısı. Türev: teğet doğrusu ve türev grafiği yan yana. İntegral: Riemann toplamları, dikdörtgen sayısı kaydırıcısı. Birden fazla fonksiyonu üst üste koyup ilişkisini görme (f, f', ∫f, f∘g).
+
+**5) Vektör alanı tezgâhı.** 2B/3B alan yazılır; gradyan (konturlara dik oklar), diverjans (kaynak/kuyu, akan parçacıklar), rotasyonel (alanın içine bırakılan küçük çarklar dönüyor). Stokes ve diverjans teoremi görsel olarak. Koordinat aracındaki grad-div-curl ile ortak motor.
+
+**6) Ek araçlar.**
+- **Karmaşık düzlem:** sayılar ok olarak, çarpma = döndürme + ölçekleme, e^(iθ), bir fonksiyonun düzlemi nasıl büktüğü (ızgara dönüşümü).
+- **Fourier:** bir sinyalin terim terim kurulması, kare ve testere dişi dalga, Gibbs olayı, spektrum.
+- **Seriler:** Taylor ve Maclaurin terim terim, yakınsama yarıçapı, kısmi toplamların fonksiyona yaklaşması.
+- **Lagrange çarpanları:** kısıt eğrisi ve seviye eğrileri, gradyanların paralel olduğu nokta.
+- **Matris hesap makinesi:** çarpım, determinant, ters, özdeğer ve özvektör; her sonucun yanında matrisin uzayı nasıl dönüştürdüğü (ızgara bükülür, determinant = alan/hacim değişimi).
+
+**İleride:** 3B yüzey çizici (z = f(x,y), parametrik yüzeyler, kontur), diferansiyel denklemler (eğim alanı, faz portreleri), kısmi diferansiyel denklemler, tensörler (indis gösterimi, metrik tensörün yüzey üzerinde görselleştirilmesi; GG'ye köprü).
+
+Önerilen öğrenme sırası: koordinat sistemleri → integraller → fonksiyonlar, limit, türev → vektör kalkülüs → seriler ve karmaşık sayılar → lineer cebir → Fourier → ODE ve PDE → tensörler.
+
+### Fizik
+- **Klasik mekanik:** basit ve büyük açılı sarkaç, faz uzayı, çift sarkaç (kaos), Kepler. Kepler türetmesi türetme oynatıcısının örneklerinden biri (bkz. bölüm 4): 3B yörünge → açısal momentum vektörü sabit olduğu için hareket bir düzlemde → kutupsal koordinatlar, φ seçimi → dA = ½ r² dφ, taranan alan canlı boyanır → dA/dt = L/2m, eşit zamanda eşit alan. Etkin potansiyel grafiği yörüngeyle eş zamanlı.
+- **Elektromanyetik teori:** sürükle-bırak yükler ile alan çizgileri ve eşpotansiyeller, Laplace çözücü (gevşetme yöntemi), görüntü yükleri, dipol, dielektrik. Matematik Tezgâhı'ndaki vektör alanı ve koordinat motorunu kullanır.
+- **Özel görelilik:** hız kaydırıcılı Minkowski diyagramı, ikizler paradoksu, 3B ışık konisi.
+- **Genel görelilik:** kara deliği kaydırıcılarla kontrol (kütle, dönme, uzaklık, eğim, fizik aç/kapa), **kara deliği fareyle sürükleme** (karar 4), Schwarzschild metriği, ışığın yörüngesi, etkin potansiyel, gömme diyagramları (Flamm paraboloidi), **solucan delikleri** (Morris–Thorne gömme diyagramı, solucan deliğinden bakış ışın izlemesi), uzun vadede Kerr geodezikleri. "Interstellar modu": filmdeki gibi Doppler parlaması kapalı; fiziksel mod: açık.
+- **Kütleçekim dalgaları:** dalga geçerken halka şeklindeki parçacıkların + ve × polarizasyonuyla bükülmesi, ikili sistemin sarmalı ve "chirp" (frekans ve genlik artışı, sesli), LIGO interferometresinde kol boyu değişimi, gerçek açık veri (GWOSC) ile ilk olay.
+- **Optik ve lazer (optik tezgâhı):** 3B, kullanıcı dostu, eğlenceli bir optik masa. Kaynaklar: farklı LED'ler (spektrum, bant genişliği), sürekli (CW) ve darbeli lazerler (çizgi genişliği, darbe enerjisi, tepe gücü), Gauss demeti. Elemanlar: ince/kalın mercek, ayna, prizma, ışın bölücü, kırınım ağı, fiber. Işın izleme (Snell ile tam), sapınçlar (aberasyon), girişim (Michelson). Lazer fiziği: nüfus terslenmesi (3 ve 4 seviyeli), dejenerelik, kazanç, eşik, rezonatör modları, eş fazlılık uzunluğu. Zemax kadar teknik değil; önce 2B ve paraksiyel, sonra 3B.
+- **Atom ve kuantum** (kimyadan taşınan konular dahil): enerji seviyeleri, salma ve soğurma spektrumları (astronomi ve aurora ile bağlantı), gerçek dalga fonksiyonundan hesaplanmış orbital bulutları; dalga paketi, kuyu ve tünelleme, Bloch küresi, kübitler; uzun vadede kuantum çip tasarımına köprü.
+- **Modern fizik ve parçacık fiziği:** temel parçacıklar, kim neyi ne zaman nasıl keşfetti (zaman çizelgesi), Standart Model'in 3B etkileşimli tablosu, Feynman diyagramları, açık sorular (karanlık madde, nötrino kütlesi, kütleçekim).
+- Sorular ve Paradokslar: her dersten bir problem.
+
+### Astronomi
+- **Güneş Sistemi gezisi:** gerçek ölçek / görünür ölçek düğmesi (gerçek ölçekte gezegenlerin kaybolması başlı başına öğretici), gezegen ve Güneş katmanları, manyetik alanlar, gerçek yörünge verisiyle Kepler yasalarının kontrolü.
+- **Komşu yıldızlar → Samanyolu → galaksiler → kozmik ağ → gözlemlenebilir evren → olası evrenler** (kozmoloji; spekülatif kısımlar etiketli).
+- **Gökyüzü:** Ankara (ya da seçilen konum) ve tarih için gökyüzü, takımyıldızları, hangisi ne zaman nereden görünür; teleskopla gözlem planlayıcı.
+- **Kuzey ışıkları:** güneş rüzgârı, manyetosfer, renklerin kaynağı (oksijen 557.7 nm yeşil, 630 nm kırmızı; azot mor-mavi). Aynı zamanda Gözlem dünyasının arka planı (WebGL shader ile perde perde dalgalanan ışık).
+- **Gözlemevleri ve araştırma kurumları:** dünya haritası üzerinde (LIGO, CERN, ALMA, TÜBİTAK Ulusal Gözlemevi, Doğu Anadolu Gözlemevi...).
+
+### Elektronik
+Temel komponentler, aktif komponentler, **entegreler (555 ile başlar; karar 5)**, mikrodenetleyiciler (yeni ders), sensörler, datasheet okuma, pinler ve paketler, PCB.
+
+### Projeler
+Mevcut haliyle devam. Ek olarak **uçuş verisi yükleme** (karar 6): uçuş verisi dosyası tarayıcıda yüklenir ve sayfada çizilir; dosya sunucuya gitmez.
+
+### Kimya (öncelik düşük)
+Orbitaller, enerji seviyeleri ve spektrumlar Fizik > Atom ve kuantum'a taşındı; kimya bu sayfalara bağlantı verir.
+- **Periyodik tablo, sıradan olmayan:** her elementte fotoğraf, keşif hikâyesi (kim, neden, hangi şartlarda), kullanım alanları ve gelecekte olası kullanımlar, elektron dizilimi; orbital ve spektrum için fizik sayfasına bağlantı.
+- **Bağ tezgâhı:** 2–4 atom bırakılır; elektronegatiflik farkı ile iyonik/kovalent, Lewis yapısı, VSEPR ile 3B molekül geometrisi. Gerçek kuantum kimyası simülasyonu değil; kurallar + bilinen moleküller veritabanı. Bu sınır sayfada açıkça yazılır.
+
+### Kadim Dünya
+Sitenin tek aydınlık dünyası. Alt başlıklar:
+- **Medeniyetler:** Göbeklitepe, Sümer, Mısır, Antik Hint, Yunan.
+- **Metinler ve inançlar:** Tevrat, İncil, Enok Kitabı, mitolojiler (Sümer, Mısır, Yunan, Hint).
+- **Gizemler:** Nefilim, düşmüş melekler ve benzeri anlatılar.
+İlke: metin ne diyor (ana kaynak), tarihsel bağlam, akademik görüşler, spekülatif yorumlar ayrı etiketle. Görünüm: yeşil, sıcak, günışığı, tapınak ve taş dokuları; kendi çizimimiz ya da açık lisanslı fotoğraflar.
+
+### Kuran (ayrı bölüm)
+- Sure sure ilerleme; her ayette Arapça metin, meal, tarihsel bağlam (nüzul ortamı), tefsirlerde kim ne demiş. Ana kaynak her zaman Kuran'ın kendisi.
+- Kelime katmanı: Arapça kelime, kökü, kökün diğer anlamları, aynı kökün başka ayetlerde kullanımı; dikkat çekici okumalar "yorum" etiketiyle.
+- Metin ve meal kaynakları açık lisanslı olacak (bkz. bölüm 6).
+- **Ambiyans müziği varsayılan olarak açık.** Bir anahtarla kapanır; parça seçiciyle değiştirilir (rüzgâr, gece, …). Seçim tarayıcıda saklanır. Teknik not: tarayıcılar sesin kendiliğinden başlamasını engellediği için müzik sayfadaki ilk tıklama ya da tuş basımıyla başlar; anahtar baştan "açık" görünür.
+
+### Kütüphane
+3B raflar; her kitap bir sırt (kapak görseli yerine kendi tasarladığımız sırt: başlık, yazar, renk). Kitaba tıklayınca notlar ve özetler. Schutz özetleri buraya taşınır. Frontmatter: yazar, durum (okunuyor/okundu/sırada), raf.
+
+### Galeri (ileride)
+Kendi çektiğin doğa ve gökyüzü fotoğrafları. Fotoğraf bilgileri (lens, pozlama, ISO) dosyanın kendisinden otomatik okunur; görüntüler otomatik küçültülür.
+
+### Günlük Düşünce
+Her gün siteye girince bir düşünme sorusu: "Bu neden böyle olabilir?", Fermi tahmini, gözlem sorusu, mantık, tarih, etik. Gizli "bir düşünme yolu" ipucu; cevabını yazabileceğin ve tarayıcında saklanan bir kutu. Haftada bir daha zor soru.
+- Sorular **statik havuzdan** tarihe göre seçilir. Havuzu partiler halinde Claude yazar.
+- **"Claude'da tartış" düğmesi:** soruyu ve yazdığın cevabı hazır bir mesaj olarak Claude'a taşır (yeni sohbet, mesaj kutusu dolu gelir; gönderme kararı sende). Bağlantı yöntemi o aşamada denenir; çalışmazsa yedek yol: mesaj panoya kopyalanır ve Claude açılır.
+- Ücretli API şimdilik yok.
+
+### Sorular ve Paradokslar, Hakkımda
+Mevcut haliyle devam.
+
+### Onaylanan ek bölümler
+- **Zaman:** zamanın doğası üzerine kesişen bir yol: özel ve genel görelilikte zaman, entropi ve zamanın oku, saatler, nedensellik. Fizik, felsefe ve kütüphaneden sayfaları bir araya getiren bir "rota" sayfası.
+- **Laboratuvarda kara delik (analog kütleçekim):** su dalgalarında, akışkanlarda ve Bose–Einstein yoğuşmalarında ufuk analogları, laboratuvarda Hawking ışıması deneyleri.
+- **Filmlerdeki ve dizilerdeki fizik:** Interstellar (Gargantua, zaman genişlemesi, solucan deliği), Dark (zaman döngüleri, nedensellik paradoksları), The Man from Earth (tarih ve inançlarla da bağlantılı).
+
+### Öneri olarak duran
+- **Keşif:** gönüllü bilim projeleri (asteroit arama, galaksi sınıflandırma) ve keşfetme heyecanı üzerine. Henüz onaylanmadı.
+
+---
+
+## 4. Ortak bileşenler
+
+- **Simülasyon kütüphanesi** (`src/scripts/sim/`): döngü ve görünürlük yönetimi, ODE çözücüler, grafik, birim biçimleyici, sürükleme, ses.
+- **Türetme oynatıcısı** (`<Turetme>`): genel bir bileşen; her türetmede kullanılır. Bir türetmenin her adımı = denklem (KaTeX) + açıklama + görselin o adımdaki hali. İleri/geri ile adım adım; görsel adımla birlikte değişir. Görsel 2B ya da **3B** olabilir (3B sahne motoruyla; kamera adımlar arasında yumuşak geçer, nesneler belirir ya da kaybolur). Kepler bunun örneklerinden sadece biri; koordinat sistemlerindeki hacim elemanı, integral kütüphanesindeki türetmeler, EMT ve GG türetmeleri aynı bileşeni kullanır.
+- **Etiketli görsel** (`<Etiketli>`): 3B sahnede bir noktaya bağlı çizgiyle denklem ya da açıklama etiketi (ilham görsellerindeki gibi: ISCO çizgisi, sıcaklık profili).
+- **Kod ve görüntü yan yana:** bir shader ya da simülasyonun kodunu görüntüsüyle birlikte gösteren bileşen; kodda bir satıra gelince görüntüde etkisi vurgulanır.
+- **3B sahne motoru:** WebGL sahneler (kara delik, aurora, tapınak, Matematik Tezgâhı araçları, türetme oynatıcısı) için ortak motor; Three.js sadece gereken sayfada yüklenir.
+- **Matematik motoru:** ifade ayrıştırıcı (yazılan fonksiyonu güvenli şekilde hesaplar), vektör ve matris işlemleri; Matematik Tezgâhı ve fizik simülasyonları ortak kullanır.
+- **"Bu nerede çıkar" bağlantıları:** araç ↔ sayfa bağlantılarını frontmatter'dan üreten ortak kutu.
+- **Ses ve müzik:** dünya başına isteğe bağlı ambiyans. Varsayılan kapalı; **Kuran'da varsayılan açık** (bkz. Kuran). Ses ilk etkileşimle başlar; telifsiz parçalar.
+- **Sürüm etiketi ve Güncellemeler sayfası** (bkz. bölüm 2).
+
+---
+
+## 5. Görsel dil ve ilham
+
+Osman'ın beğendiği görseller (12 Aralık 2026):
+1. **Gargantua yeniden yorumları:** diske neredeyse tam kenardan bakış, merceklenen disk deliğin üstünde kemer gibi; tek renk mavi palet; diskte yörünge yönünde uzanan ince, lifli çizgiler. Bizim diskin gürültü dokusundan çok daha zarif. Hedef: lifli, yörünge yönünde uzamış disk dokusu.
+2. **Solucan deliği shader'ı, kod yanında:** solucan deliğinin içinden başka bir gökyüzü görünüyor; solda görüntüyü üreten kod. Hedef: kod–görüntü yan yana bileşeni, GG'de solucan deliği sayfası.
+3. **Kerr kara deliği, denklem etiketli:** ISCO formülü, disk sıcaklık profili, kara cisim ışıması ve renk dönüşüm matrisi, çizgilerle görüntüye bağlı. Hedef: etiketli görsel bileşeni; disk renklerini kara cisim sıcaklığından hesaplamak.
+4. **Morris–Thorne gömme diyagramı:** siyah üstüne beyaz tel ızgara, yanında metrik. Hedef: GG'de gömme diyagramları için sade tel ızgara stili.
+5. **Kenardan ince disk, turuncu, yörünge çizgisi ve denklemler:** minimal, siyah zemin. Hedef: aynı etiket dili.
+
+Ortak çizgi: siyah zemin, ışığın kendisi parlak, sade tipografi, denklemler görüntünün parçası. Yeni ilham görselleri geldikçe bu listeye bir satırlık tarifle eklenir (görselin kendisi proje dosyalarına konmaz).
+
+---
+
+## 6. Kaynak ve lisans ilkeleri
+
+- Fotoğraflar: kendi fotoğrafların ya da açık lisanslı kaynaklar (Wikimedia Commons vb.), kaynak ve lisans sayfada yazılır.
+- Kitap kapakları, datasheet görselleri, kitap sayfaları kopyalanmaz; kendi tasarımımız ya da resmi kaynağa bağlantı.
+- Kuran metni ve mealler: açık lisanslı metinler (lisans koşullarına uyarak) ya da Osman'ın kendi çevirisi; modern meallerin çoğu telifli, kullanmadan önce kontrol.
+- Ambiyans müzikleri: telifsiz ya da açık lisanslı parçalar, lisansı sayfada yazılır.
+- Veri setleri (yıldız katalogları, periyodik tablo verileri, kütleçekim dalgası verileri): açık lisanslı olanlar, lisansı kontrol edilerek.
+- Spekülatif içerik (antik gizemler, olası evrenler) "yorum" ya da "spekülasyon" etiketiyle ayrılır.
+
+---
+
+## 7. Geliştirme planı PDF'indeki 9 kararın sonucu
+
+1. Süpernova kalıntısı (açık mod sahnesi): **iptal.** Açık mod da kaldırıldı.
+2. Gerek görülmedi.
+3. Gerek görülmedi.
+4. Kara deliği sürükleme: **evet.**
+5. Entegreler dersi 555 ile: **evet.**
+6. Uçuş verisi yükleme: **evet.**
+7. Aşama sırası: bu dosyadaki yeni yol haritası (bölüm 8).
+8. Yayın: **Vercel ile devam.** GitHub Pages iş akışı silinir.
+9. Ayrı yedek: **gerek yok**, kod GitHub'da.
+
+---
+
+## 8. Yol haritası
+
+Katman 1 · Temel (v0.2 → v1.0.0)
+- **v0.2 · Altyapı:** `docs/` taşıma, Pages iş akışının silinmesi, `site` adresinin düzeltilmesi, gündüz temasının kaldırılması, sürüm sistemi (Güncellemeler sayfası, köşe etiketi, git etiketleri), dünyalar sistemi, simülasyon kütüphanesi, matematik motoru, 3B sahne motoru temeli, türetme oynatıcısı (genel, 3B destekli).
+- **v0.3 · Matematik Tezgâhı I – Koordinat sistemleri:** üç sistem, birim vektörler, açılar, hacim ve yüzey elemanlarının 3B kurulumu, grad-div-curl her sistemde.
+- **v0.4 · Matematik Tezgâhı II – İntegraller:** 3B integral modu + sık kullanılan integraller kütüphanesi (ilk parti).
+- **v0.5 · Matematik Tezgâhı III – Fonksiyon çizici ve vektör alanı tezgâhı.**
+- **v0.6 · Matematik Tezgâhı IV – Ek araçlar:** karmaşık düzlem, Fourier, seriler, Lagrange çarpanları, matris hesap makinesi. (Büyürse ikiye bölünür, numaralar kayar.)
+- **v0.7 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları. Bu aşama bitince Katman 1 tamam.
+
+Katman 2 · Büyüme (v1.x)
+- Kara delik diskinin lifli doku ile yenilenmesi + kara deliği sürükleme.
+- GG kontrol sayfası, gömme diyagramları, solucan deliği.
+- Elektronik: temel ve aktif komponentler, entegreler (555), mikrodenetleyiciler; Projeler'de uçuş verisi yükleme.
+- Optik tezgâhı (2B ile başlar).
+- Astronomi: Güneş Sistemi gezisi.
+- Kütüphane ve Kadim Dünya iskeleti (Kadim Dünya'nın aydınlık sahnesi dahil).
+
+Katman 3 · Uzun vade
+Kütleçekim dalgaları, Atom ve kuantum (orbitaller, enerji seviyeleri, spektrumlar dahil), Standart Model, Kuran bölümü (varsayılan açık ambiyans), Galeri, Kerr geodezikleri, aurora ve gökyüzü, Zaman, Laboratuvarda kara delik, Filmlerdeki fizik, Kimya ve periyodik tablo (öncelik düşük).
+
+Sıra esnektir; her aşamanın başında bu dosyaya bakılarak karar verilir.

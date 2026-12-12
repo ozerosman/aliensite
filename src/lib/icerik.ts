@@ -35,7 +35,7 @@ export interface Bolum extends BolumAyar {
   toplam: number;
 }
 
-/** Site içi adres üretir. GitHub Pages'teki "/depo-adi" ön ekini (base) otomatik ekler. */
+/** Site içi adres üretir (ör. yol("fizik") → "/fizik/"). */
 export function yol(p = ''): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const temiz = p.replace(/^\/+|\/+$/g, '');
