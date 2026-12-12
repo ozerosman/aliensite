@@ -87,11 +87,11 @@ v0.7.0 (`v0.7-alan-integral` dalında, PR bekliyor). Yayında v0.6.0 (`3ddf222`)
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.7-alan-integral` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. GitHub'da Release: etiket `v0.7.0`, hedef `main` (birleşme commit'i). `v0.6.0` etiketi konmadıysa onu da `3ddf222`'ye koy.
-3. Proje eşitlemesi: "Sync now".
-4. v0.7 sayfa metinlerini (iki ders sayfası, araç metni) oku, düzeltmek istediğin yeri söyle. v0.6 metinleri de hâlâ okunmayı bekliyor.
-5. Merkez'de v0.8 · Fonksiyon çizici planı.
+1. `merkez-v0.8-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil. (`merkez-v0.7-plan` dalı da hâlâ duruyorsa onu da sil.)
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.8 · Fonksiyon çizici".
+4. Yayındaki siteyi dene: ana sayfadaki kara delik (v0.5), `/tezgah/integral` ve `/integraller` (v0.6), `/tezgah/alan-integrali` (v0.7). Bu üç aşama Osman denemeden birleşti; sorun ya da "kullanışlı değil" hissi varsa söyle.
+5. v0.6 ve v0.7 sayfa metinlerini oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -100,4 +100,4 @@ v0.7.0 (`v0.7-alan-integral` dalında, PR bekliyor). Yayında v0.6.0 (`3ddf222`)
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 ek araçlar, v0.10 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.8 · Fonksiyon çizici. Planı Merkez sohbetinde, v0.7'nin kodu okunarak hazırlanacak.
+v0.8 · Matematik Tezgâhı V – Fonksiyon çizici (ayrı sohbet). Plan hazır: `docs/planlar/v0.8-fonksiyon-cizici.md`; dört onay noktası var. Dal adı `v0.8-fonksiyon`. Etiketler: `v0.6.0` → `079ec64` (plan commit'i; kodu `3ddf222` ile aynı), `v0.7.0` → `e40a3cc`. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
