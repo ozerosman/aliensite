@@ -76,11 +76,10 @@ v0.6.0 (`v0.6-integral` dalında, PR bekliyor). Yayında v0.5.0. Git etiketleri:
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `merkez-v0.6-plan` dalının PR'ını hâlâ birleştirmediysen önce onu "Squash and merge" ile birleştir (v0.6-integral dalı onun üstüne kurulu; aynı değişiklikleri taşıdığı için çakışma çıkmaz).
-2. `v0.6-integral` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-3. GitHub'da Release: etiket `v0.6.0`, hedef birleşmeden sonraki main commit'i.
-4. Proje eşitlemesi: "Sync now".
-5. Sayfa metinlerini (iki ders sayfası, sekiz kütüphane kaydı, araç metni) oku, düzeltmek istediğin yeri söyle.
+1. PR #7'yi (`v0.6-integral`) "Squash and merge" ile birleştir, dalı sil. `merkez-v0.6-plan` dalının açık PR'ı yoktu; plan commit'i #7'nin içinde, ayrıca birleştirmen gerekmiyor. O dalı da Branches sayfasından silebilirsin.
+2. GitHub'da Release: etiket `v0.6.0`, hedef birleşmeden sonraki main commit'i.
+3. Proje eşitlemesi: "Sync now".
+4. Sayfa metinlerini (iki ders sayfası, sekiz kütüphane kaydı, araç metni) oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
