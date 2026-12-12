@@ -1,0 +1,24 @@
+---
+surum: 0.8.0
+tarih: 2026-12-12
+baslik: Fonksiyon çizici
+ozet: Fonksiyon çizici (limit, türev, Taylor, integral modlarıyla), matematik motoruna sembolik türev ve yeni konu "Fonksiyonlar, limit ve türev".
+---
+
+**Görünen değişiklikler**
+
+- **Fonksiyon çizici** (`/tezgah/fonksiyon`): dört fonksiyona kadar ($f$, $g$, $h$, $k$), her biri kendi renginde, tek tıkla gizleniyor. Bir fonksiyon ötekini kullanabiliyor: `f(x)^2`, `f(g(x))`. İfadede $x$ dışında tek bir harf geçince ($a$, $b$, $\omega$, $v_0$…) altında kaydırıcı çıkıyor; aralığı ve adımı yanından değişiyor. Sürükleyerek kaydırma, imlece doğru yakınlaştırma (telefonda iki parmakla), "Sığdır". Tanımsız yerde ve sıçramada çizgi kopuyor. Kökler, yerel en büyük ve en küçükler, büküm noktaları ve kesişimler kendiliğinden işaretli; imleç eğrilerin üstünde geziyor. Kendi sayfasında ve tam ekran açılıyor; fonksiyonlar, parametreler, mod ve görünüm adreste saklanıyor.
+- **Limit:** $x \to a$ ($a$ sayı ya da $\pm\infty$). Soldan ve sağdan iki nokta $a$'ya yaklaşıyor ("Yaklaş"), yanda değer tabloları. ε kaydırıcısı $L$ etrafında bant çiziyor; araç bu ε için çalışan en büyük δ'yı bulup dikey bandı çiziyor (sonsuzda $M$). Delik boş daireyle, sıçrama ve asimptot panelde yazıyor.
+- **Türev:** eğri üstünde sürüklenen $P$, $P + h$'ye kesen ve "h → 0". Teğet, $f'$ ve $f''$ grafikleri; $f'$ ve $f''$ formül olarak yazıyor. "Sayısal f′" sayısal türevi formülden çizilenin üstüne koyuyor. Artan / azalan ve dışbükey / içbükey boyaması.
+- **Taylor:** merkez $a$ (sürüklenir) ve derece $0$–$20$. Terimler tek tek açılıp kapanıyor; hata $|f - T_n|$ logaritmik ölçekte.
+- **İntegral:** $a$ ile $b$ arası işaretli alan; sol, sağ, orta nokta, yamuk ve Simpson toplamları, parça sayısı ve hata grafiği. Birikim fonksiyonu $F(x) = \int_a^x f(t)\,dt$. "İntegral tezgâhında aç" aynı integrali integral tezgâhına taşıyor.
+- **Matematik Tezgâhı › Fonksiyonlar, limit ve türev:** üç ders sayfası, "Limit ve süreklilik", "Türev", "Taylor serisi". Türetmeler "Neden böyle?" içinde: ε–δ ile δ bulmak, $\sin x / x$'in sıkıştırmayla limiti, kuvvet ve $\sin$ türevinin tanımdan çıkışı, $|x|$'in köşesi, Taylor katsayıları, kalan terim, $1/(1 + x^2)$'nin serisinin neden $|x| = 1$'de durduğu.
+- Matematik formüllerinde $\sin^2\theta$ artık alışılmış yazılışıyla; baştaki eksi parantez istemiyor ($-b\cdot x$).
+
+**Altyapı**
+
+- `src/scripts/mat/turevAl.ts`: ifade ağacından **sembolik türev**. Ağaç önce sade bir normal biçime çevriliyor (çıkarma −1 ile çarpma, bölme −1 üssü), türev kuralları (toplam, çarpım, kuvvet, zincir; temel, ters trigonometrik ve hiperbolik fonksiyonlar, üstel, logaritma, $|x|$, karekök, küpkök) bunun üstünde. Sadeleştirme katsayıları kesir olarak tutuyor, benzer terimleri ve aynı tabanın üslerini topluyor; sonuç tekrar ağaca çevriliyor (eksi üs paydaya, $1/2$ üssü kareköke). Tanınmayan fonksiyonda `TurevYok`, araç sayısal türeve düşüyor.
+- `src/scripts/mat/seri.ts`: Taylor katsayıları kesik kuvvet serileriyle (her işlem ve fonksiyon için tam yineleme; 0/0 noktalarında pay ve paydanın sıfırları sadeleşiyor).
+- `src/scripts/tezgah/fonksiyon.ts` (saf hesap): fonksiyon referansları ve döngü kontrolü, parametre bulma, uyarlamalı örnekleme ve süreksizlik, kök, ekstremum, büküm ve kesişim, limit ve ε–δ arama, Taylor, Riemann toplamları, birikim. `FonksiyonCizici.astro` + `fonksiyonCizici.ts` (2B tuval), araç kaydı `araclar/fonksiyon.mdx`.
+- Matematik motoruna `derleAgac` (hazır ağacı derlemek için).
+- Testler: `tests/turev-sembolik.test.ts` (7 test), `tests/fonksiyon.test.ts` (9 test). `npm test`: 84 test geçiyor.

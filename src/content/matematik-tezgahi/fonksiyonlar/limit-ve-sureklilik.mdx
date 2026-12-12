@@ -1,0 +1,107 @@
+---
+baslik: Limit ve süreklilik
+ozet: x a'ya yaklaşırken f(x)'in nereye gittiği. f(a)'nın kendisi gerekmiyor; sin x / x 0'da tanımsız ama limiti 1. ε–δ tanımı "yaklaşır" kelimesini ölçülebilir yapıyor.
+seviye: giris
+sira: 1
+etiketler: [limit, süreklilik, epsilon-delta, sıkıştırma teoremi, sıçrama, asimptot]
+---
+
+import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<FonksiyonCizici ornek="sinc" mod="limit" baslik="Limit ve ε–δ" />
+
+$x$ $a$'ya yaklaşırken $f(x)$'in yerleştiği sayıya limit (limit) diyoruz. $f(a)$'nın ne olduğu, hatta tanımlı olup olmadığı bu soruya girmiyor: $\sin x / x$ $0$'da tanımsız (0/0), ama "Yaklaş"a basınca iki noktanın da $1$'e gittiği görülüyor. Grafikteki boş daire bu: eğri orada delik.
+
+$$
+\lim_{x \to a} f(x) = L
+$$
+
+"Yaklaşmak" ölçülebilir olsun diye ε–δ tanımını kullanıyoruz: $L$'ye ne kadar yakın istersen (ε), $x$'i $a$'ya yeterince yakın tutunca (δ) $f(x)$ o kadar yakında kalıyor. ε kaydırıcısı $L$ etrafındaki yatay bandı daraltıyor, araç bu ε için çalışan en büyük δ'yı bulup dikey bandı çiziyor. ε küçülünce δ da küçülüyor ama sıfır olmuyor: limit bu.
+
+$$
+\forall\, \varepsilon > 0 \;\; \exists\, \delta > 0: \quad 0 < |x - a| < \delta \;\Rightarrow\; |f(x) - L| < \varepsilon
+$$
+
+Örnek seçiciden başka durumlara bak:
+
+| örnek | $x \to 0$ | ne oluyor |
+| --- | --- | --- |
+| $\sin x / x$ | $1$ | delik: $f(0)$ tanımsız, limit var |
+| işaret fonksiyonu $\mathrm{sign}(x)$ | soldan $-1$, sağdan $1$ | sıçrama: limit yok |
+| $1/x$ | soldan $-\infty$, sağdan $+\infty$ | dikey asimptot |
+| $x\sin(1/x)$ | $0$ | salınıyor ama genliği sıfıra iniyor |
+| $\sin(1/x)$ (kendin yaz) | yok | sonsuz kez $-1$ ile $1$ arasında gidip geliyor |
+
+$x \to a$ kutusuna `inf` yazınca sonsuzdaki limite bakıyor: $\sin x / x$ sonsuzda $0$'a gidiyor. Orada δ yerine $M$ var: $x > M$ olunca $|f(x) - L| < \varepsilon$.
+
+**Süreklilik** (continuity): $f$, $a$'da sürekli ise üç şey birden doğru: $f(a)$ tanımlı, limit var ve ikisi eşit. Grafikte kalem kaldırmadan çizmek demek.
+
+$$
+\lim_{x \to a} f(x) = f(a)
+$$
+
+<NedenBoyle baslik="ε–δ tanımı neden böyle kurulmuş">
+
+Tanımı ters sırayla okumak yanlış olur: önce ε veriliyor, sonra δ bulunuyor. ε karşı tarafın isteği ("$L$'ye $0.001$'den yakın olsun"), δ bizim cevabımız ("$x$'i $a$'ya şu kadar yakın tut"). Limit var demek, karşı taraf ne kadar küçük ε isterse istesin bir cevap bulabilmek. Araçtaki kaydırıcı bu oyunu oynuyor: ε'u sen seçiyorsun, δ'yı araç buluyor.
+
+$0 < |x - a|$ şartı $x = a$'yı dışarıda bırakıyor. $f(a)$'nın değeri limiti hiç etkilemiyor; $\sin x / x$'te $f(0)$ tanımsız olduğu halde limit $1$ bu yüzden.
+
+Elle bir δ bulmak araçtakinden farklı bir iş: araç en büyük δ'yı sayısal olarak arıyor, ispatta ise çalışan herhangi bir δ yetiyor.
+
+<Turetme baslik="x² için δ bulmak" id="kare-delta">
+  <Adim baslik="İstenen" denklem="\lim_{x \to 2} x^2 = 4 \quad\Longleftrightarrow\quad |x^2 - 4| < \varepsilon">
+    Her ε için, $|x - 2| < \delta$ olunca $|x^2 - 4| < \varepsilon$'u sağlayan bir δ bulmamız gerekiyor.
+  </Adim>
+  <Adim baslik="Farkı çarpanlara ayır" denklem="|x^2 - 4| = |x - 2|\,|x + 2|">
+    $|x - 2|$ elimizde, onu δ'dan küçük tutacağız. Sorun öbür çarpan: $|x + 2|$ de $x$'e bağlı.
+  </Adim>
+  <Adim baslik="Öbür çarpanı sınırla" denklem="|x - 2| < 1 \;\Rightarrow\; 1 < x < 3 \;\Rightarrow\; |x + 2| < 5">
+    δ'yı en fazla $1$ seçersek $x$ $1$ ile $3$ arasında kalıyor, $|x + 2|$ de $5$'ten küçük oluyor.
+  </Adim>
+  <Adim baslik="δ'yı seç" denklem="\delta = \min\!\left(1,\ \frac{\varepsilon}{5}\right) \;\Rightarrow\; |x^2 - 4| < \delta \cdot 5 \le \varepsilon">
+    İki şartı birden sağlamak için küçüğünü alıyoruz. ε ne olursa olsun bu δ çalışıyor, limit $4$. Araçta $f = x^2$, $a = 2$, $\varepsilon = 0.1$ yaz: araç $\delta \approx 0.0248$ buluyor, bizim seçtiğimiz $0.02$ ondan küçük. İspat için yeter.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="sin x / x neden 1'e gidiyor: sıkıştırma">
+
+Sıkıştırma teoremi (squeeze theorem): $g(x) \le f(x) \le h(x)$ ve $g$ ile $h$ aynı $L$'ye gidiyorsa, aradaki $f$ de $L$'ye gidiyor.
+
+<Turetme baslik="sin x / x → 1" id="sinc-limit">
+  <Adim baslik="Birim çemberde üç alan" denklem="\frac{1}{2}\sin x \;\le\; \frac{1}{2}x \;\le\; \frac{1}{2}\tan x \qquad (0 < x < \tfrac{\pi}{2})">
+    Birim çemberde $x$ açısıyla bir üçgen (yüksekliği $\sin x$), bir daire dilimi (alanı $x/2$) ve teğete uzanan büyük üçgen (yüksekliği $\tan x$) çiziyoruz. Üçü iç içe, alanları da bu sırayla büyüyor.
+  </Adim>
+  <Adim baslik="sin x'e böl" denklem="1 \;\le\; \frac{x}{\sin x} \;\le\; \frac{1}{\cos x}">
+    $0 < x < \pi/2$'de $\sin x > 0$, eşitsizlik yön değiştirmiyor. $\tan x / \sin x = 1/\cos x$.
+  </Adim>
+  <Adim baslik="Ters çevir" denklem="\cos x \;\le\; \frac{\sin x}{x} \;\le\; 1">
+    Pozitif sayıları ters çevirince eşitsizlik yön değiştiriyor. $\sin x / x$ çift fonksiyon ($x$ yerine $-x$ yazınca değişmiyor), bu yüzden aynı eşitsizlik $-\pi/2 < x < 0$'da da doğru.
+  </Adim>
+  <Adim baslik="Sıkıştır" denklem="\lim_{x\to 0}\cos x = 1 = \lim_{x\to 0} 1 \;\Rightarrow\; \lim_{x\to 0}\frac{\sin x}{x} = 1">
+    Alt ve üst sınır $1$'e gidiyor; arada kalan da. Türev sayfasında $\sin$'in türevini bulurken bu limite ihtiyaç var.
+  </Adim>
+</Turetme>
+
+$x\sin(1/x)$ da aynı yolla: $-|x| \le x\sin(1/x) \le |x|$, iki sınır da $0$'a gidiyor. Örnek seçiciden $x\sin(1/x)$'i aç, $g$ kutusuna `abs(x)`, $h$ kutusuna `-abs(x)` yaz: salınım bu iki çizginin arasına sıkışıp $0$'a iniyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Süreksizlik türleri">
+
+| tür | örnek | limit | $f(a)$ |
+| --- | --- | --- | --- |
+| kaldırılabilir (delik) | $\sin x / x$, $x = 0$ | var | yok ya da limitten farklı |
+| sıçrama | $\mathrm{sign}(x)$, $\lfloor x \rfloor$ | soldan ve sağdan farklı | ne olursa olsun |
+| sonsuz | $1/x$, $\tan x$ ($x = \pi/2$) | $\pm\infty$ | yok |
+| salınım | $\sin(1/x)$, $x = 0$ | yok | ne olursa olsun |
+
+Kaldırılabilir süreksizlikte $f(a)$'yı limitle değiştirince fonksiyon sürekli oluyor: $\sin x / x$'in $0$'daki değerini $1$ diye tanımlamak, deliği kapatmak demek. Öbür üç türde bunu yapacak bir sayı yok.
+
+Araç limiti sayısal olarak buluyor: $x = a \mp 10^{-k}$ noktalarında değer alıp değerlerin nereye yerleştiğine bakıyor (tablolar bunlar). Çok yakın iki sayının farkını alan fonksiyonlarda (ör. $(1 - \cos x)/x^2$) $10^{-8}$'den sonra bilgisayarın yuvarlama hatası değerleri bozuyor; araç oradan sonrasına bakmıyor.
+
+</NedenBoyle>

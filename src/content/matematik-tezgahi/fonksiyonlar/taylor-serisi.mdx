@@ -1,0 +1,105 @@
+---
+baslik: Taylor serisi
+ozet: Bir noktada değeri ve ilk n türevi fonksiyonla aynı olan polinom. n arttıkça yaklaşma bölgesi genişliyor; ama bazı fonksiyonlarda belli bir uzaklıkta duruyor, nedeni gerçek eksende görünmüyor.
+seviye: giris
+sira: 3
+etiketler: [Taylor serisi, Maclaurin serisi, kuvvet serisi, yakınsaklık yarıçapı, kalan terim]
+onceki: matematik-tezgahi/fonksiyonlar/turev
+---
+
+import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<FonksiyonCizici ornek="sin" mod="taylor" baslik="Taylor serisi" />
+
+$a$ noktasında $f$ ile aynı değeri, aynı eğimi, aynı bükülmeyi… ilk $n$ türevi aynı olan polinom: Taylor polinomu (Taylor polynomial). $n$ kaydırıcısını artır: beyaz eğri $\sin x$'e her adımda biraz daha uzun bir aralıkta yapışıyor. Merkez $a$'yı sürükleyince yaklaşma oraya taşınıyor.
+
+$$
+T_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k = f(a) + f'(a)(x - a) + \frac{f''(a)}{2}(x - a)^2 + \dots
+$$
+
+$a = 0$'daki seriye Maclaurin serisi de deniyor. Paneldeki terimlere tıklayınca tek tek kapanıyor; $\sin x$'in çift dereceli terimleri $0$ (soluk), çünkü $\sin$ tek fonksiyon. Alttaki grafik hatayı, $|f - T_n|$'i logaritmik ölçekte gösteriyor: merkezde çok küçük, uzaklaştıkça büyüyor.
+
+| $f(x)$ | $a = 0$'da seri | nerede yakınsıyor |
+| --- | --- | --- |
+| $e^x$ | $1 + x + \dfrac{x^2}{2!} + \dfrac{x^3}{3!} + \dots$ | her yerde |
+| $\sin x$ | $x - \dfrac{x^3}{3!} + \dfrac{x^5}{5!} - \dots$ | her yerde |
+| $\cos x$ | $1 - \dfrac{x^2}{2!} + \dfrac{x^4}{4!} - \dots$ | her yerde |
+| $\dfrac{1}{1 - x}$ | $1 + x + x^2 + x^3 + \dots$ | $\lvert x \rvert < 1$ |
+| $\dfrac{1}{1 + x^2}$ | $1 - x^2 + x^4 - x^6 + \dots$ | $\lvert x \rvert < 1$ |
+| $\ln(1 + x)$ | $x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \dots$ | $-1 < x \le 1$ |
+
+Son satırlardaki fonksiyonlar her yerde düzgün olsa bile seri belli bir uzaklıktan ötede çalışmıyor. Aşağıdaki araçta $n$'i artır: $1/(1 + x^2)$'nin serisi $-1 < x < 1$'de giderek yapışıyor, $|x| > 1$'de ise her terimle daha çok kopuyor. Hata grafiğinde $x = \pm 1$'de bir duvar var.
+
+<FonksiyonCizici ornek="lorentz" mod="taylor" baslik="1/(1 + x²): yaklaşma nerede duruyor" />
+
+<NedenBoyle baslik="Katsayılar neden f⁽ᵏ⁾(a) / k!">
+
+<Turetme baslik="Katsayıları bulmak" id="katsayilar">
+  <Adim baslik="Bir polinom yaz" denklem="T(x) = c_0 + c_1 (x - a) + c_2 (x - a)^2 + \dots + c_n (x - a)^n">
+    Katsayıları bilmiyoruz. Şartımız: $T$ ve ilk $n$ türevi $a$'da $f$ ve türevleriyle aynı olsun.
+  </Adim>
+  <Adim baslik="x = a koy" denklem="T(a) = c_0 \;\Rightarrow\; c_0 = f(a)">
+    $(x - a)$ taşıyan bütün terimler $a$'da sıfır; geriye $c_0$ kalıyor.
+  </Adim>
+  <Adim baslik="Bir kez türev al" denklem="T'(x) = c_1 + 2c_2 (x - a) + 3c_3 (x - a)^2 + \dots \;\Rightarrow\; c_1 = f'(a)">
+    Sabit terim gitti, her terimin kuvveti bir azaldı. $x = a$'da yine sadece ilk terim kalıyor.
+  </Adim>
+  <Adim baslik="k kez türev al" denklem="T^{(k)}(a) = k!\,c_k \;\Rightarrow\; c_k = \frac{f^{(k)}(a)}{k!}">
+    $(x - a)^k$'nın $k$. türevi $k(k-1)\cdots 1 = k!$, sabit. Ondan küçük kuvvetler türev alırken çoktan gitti, büyük kuvvetler $a$'da sıfır. $k!$'in nereden geldiği bu.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Hata ne kadar: kalan terim">
+
+Taylor teoremi hatayı bir sonraki terime benzer bir ifadeyle yazıyor (Lagrange kalan terimi, remainder):
+
+$$
+f(x) - T_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}\,(x - a)^{n+1}
+$$
+
+Burada $c$, $a$ ile $x$ arasında bir yerde; tam nerede olduğunu bilmiyoruz, ama sınırlamaya yetiyor. $\sin x$'in bütün türevleri $\pm\sin$ ya da $\pm\cos$, büyüklükleri $1$'i geçmiyor:
+
+$$
+|\sin x - T_n(x)| \le \frac{|x|^{n+1}}{(n+1)!}
+$$
+
+$x$ ne olursa olsun $(n+1)!$ en sonunda $|x|^{n+1}$'den çok hızlı büyüyor ve hata sıfıra gidiyor: $\sin$'in serisi her yerde yakınsıyor. $x = 10$'da bile; sadece $n$'in büyük olması gerekiyor ($n = 20$'de sınır hâlâ $10^{21}/21! \approx 20$, $n = 30$'da $0.001$ civarında). Araçta $\sin x$, $n = 20$: polinom yaklaşık $|x| < 7$'de yapışık (hata $0.01$'in altında), sonra hızla kopuyor.
+
+Merkezin yakınında hata $|x - a|^{n+1}$ gibi davranıyor: $x$'i merkeze iki kat yaklaştırmak hatayı $2^{n+1}$ kat küçültüyor. Hata grafiğinde merkezdeki derin çukur bu.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="1/(1 + x²) neden |x| > 1'de ıraksıyor">
+
+Seri bir geometrik seri: $1/(1 - q) = 1 + q + q^2 + \dots$'da $q = -x^2$ yazınca
+
+$$
+\frac{1}{1 + x^2} = 1 - x^2 + x^4 - x^6 + \dots
+$$
+
+Geometrik seri $|q| < 1$'de yakınsıyor; $|x| > 1$'de terimler büyüyor ve toplam bir sayıya yerleşmiyor. Buraya kadar hesap. Tuhaf olan şu: $1/(1 + x^2)$ gerçek eksende her yerde düzgün, $x = \pm 1$'de hiçbir şey olmuyor. $1/(1 - x)$'te durum açık, $x = 1$'de fonksiyon sonsuza gidiyor; burada öyle bir yer yok.
+
+Cevap gerçek eksenin dışında. $x$'i karmaşık sayı ($x = u + iv$) olarak düşününce $1 + x^2 = 0$'ın kökleri $x = \pm i$: fonksiyon bu iki noktada sonsuza gidiyor. İkisinin de $0$'a uzaklığı $1$. Kuvvet serisi merkezden en yakın tekil noktaya kadar olan çemberin içinde yakınsıyor; bu çemberin yarıçapına yakınsaklık yarıçapı (radius of convergence) deniyor. Gerçek eksen bu çemberi $\pm 1$'de kesiyor, araçtaki duvar bu.
+
+Merkezi kaydırınca yarıçap da değişiyor: $a = 1$'de en yakın tekil nokta yine $\pm i$, uzaklığı $\sqrt{1^2 + 1^2} = \sqrt 2$. Araçta $a$'yı $1$'e sürükle: yaklaşma aralığı yaklaşık $1 - 1.41$ ile $1 + 1.41$ arasına kayıyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Araç katsayıları nasıl hesaplıyor">
+
+Türevi $20$ kez alıp yerine koymak bazı fonksiyonlarda formülü binlerce terime şişiriyor; sayısal türev ise $5$–$6$. dereceden sonra bilgisayarın yuvarlama hatasına boğuluyor. Araç ikisini de yapmıyor: ifadeyi doğrudan seriler üstünde hesaplıyor.
+
+$x$ yerine $a + t$ yazıp her ara sonucu $t$'nin kuvvet serisi olarak tutuyor: $x$'in kendisi $[a, 1, 0, 0, \dots]$. İki serinin toplamı katsayı katsayı, çarpımı terimleri çarpıp aynı kuvvetleri toplayarak. $e^u$, $\ln u$, $\sin u$ gibi fonksiyonların serisi türevlerinin sağladığı denklemden çıkıyor; örneğin $w = e^u$ ise $w' = u' w$, bu da katsayılar için bir yineleme veriyor:
+
+$$
+k\,w_k = \sum_{j=1}^{k} j\,u_j\,w_{k-j}
+$$
+
+Sonunda elde kalan serinin katsayıları tam olarak $f^{(k)}(a)/k!$. Bölmede pay ve paydanın baştaki sıfırları birbirini götürüyor: $\sin x / x$'in $0$'daki serisi de böyle çıkıyor, fonksiyon orada tanımsız olduğu halde. $|x|$ ya da $\sqrt x$ gibi $0$'da düzgün olmayan fonksiyonlarda seri yok; araç bunu yazıyor.
+
+</NedenBoyle>

@@ -1,0 +1,121 @@
+---
+baslik: Türev
+ozet: Kesenin eğimi, h sıfıra giderken teğetin eğimine dönüşüyor; bu limit türev. f′'nün işareti artan ve azalanı, f″'nün işareti eğrinin hangi yöne büküldüğünü söylüyor.
+seviye: giris
+sira: 2
+etiketler: [türev, teğet, kesen, zincir kuralı, çarpım kuralı, ekstremum, büküm noktası]
+onceki: matematik-tezgahi/fonksiyonlar/limit-ve-sureklilik
+---
+
+import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<FonksiyonCizici ornek="kubik" mod="turev" baslik="Türev: kesenden teğete" />
+
+$P$'den $h$ kadar sağdaki $Q$'ya bir doğru çiziyoruz: kesen. Eğimi "yükseliş bölü yatay": $\Delta f / h$. "h → 0"a basınca $Q$ $P$'ye kayıyor, kesen beyaz teğetin üstüne yatıyor. Bu limit türev (derivative):
+
+$$
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+$$
+
+Panelde $f'$ formül olarak yazıyor; kesik çizgi bu formülden çiziliyor. "Sayısal f′" aynı türevi formül kullanmadan, yakın noktalardaki değerlerden hesaplayıp üstüne noktalarla koyuyor: ikisi üst üste oturuyor. $P$'yi sürükle, eğim ve teğet onunla geziyor.
+
+Formül birkaç kuralla çıkıyor; her türev bunların tekrar tekrar uygulanması:
+
+| kural | formül |
+| --- | --- |
+| toplam | $(u + v)' = u' + v'$ |
+| çarpım | $(uv)' = u'v + uv'$ |
+| bölüm | $\left(\dfrac{u}{v}\right)' = \dfrac{u'v - uv'}{v^2}$ |
+| zincir (chain rule) | $f(g(x))' = f'(g(x))\,g'(x)$ |
+| kuvvet | $(x^n)' = n x^{n-1}$ |
+| $\sin$, $\cos$ | $(\sin x)' = \cos x$, $\;(\cos x)' = -\sin x$ |
+| üstel, logaritma | $(e^x)' = e^x$, $\;(\ln x)' = 1/x$ |
+
+Türevin işareti eğrinin gidişini söylüyor. "Artan / azalan"ı aç: $f' > 0$ olan yer yeşil (artıyor), $f' < 0$ olan yer kırmızı (azalıyor). Rengin değiştiği yerde $f' = 0$: yerel en büyük ya da en küçük (üçgen işaretler). "Dışbükey / içbükey" $f''$'nün işaretine göre arka planı boyuyor: $f'' > 0$ yerde eğri yukarı açık, $f'' < 0$ yerde aşağı açık. İkisinin sınırı büküm noktası (inflection point).
+
+<NedenBoyle baslik="Kurallar nereden geliyor">
+
+Hepsi tanımdaki limitten çıkıyor. Biri yeter, öbürleri aynı fikirle.
+
+<Turetme baslik="Kuvvet kuralı" id="kuvvet">
+  <Adim baslik="Tanıma koy" denklem="\frac{(x + h)^n - x^n}{h}">
+    $f(x) = x^n$, $n$ pozitif tam sayı.
+  </Adim>
+  <Adim baslik="Binom açılımı" denklem="(x + h)^n = x^n + n x^{n-1} h + \binom{n}{2} x^{n-2} h^2 + \dots + h^n">
+    $(x + h)$'yi $n$ kez kendisiyle çarpınca ilk terim $x^n$, ikinci terim $n x^{n-1} h$ (hangi çarpandan $h$'yi seçtiğimize göre $n$ yol var); geri kalan terimlerin hepsinde en az $h^2$ var.
+  </Adim>
+  <Adim baslik="x^n gider, h ile böl" denklem="\frac{(x + h)^n - x^n}{h} = n x^{n-1} + \binom{n}{2} x^{n-2} h + \dots + h^{n-1}">
+    Baştaki $x^n$ çıkarmayla gidiyor. Kalanların her biri en az bir $h$ taşıyordu; $h$'ye bölünce ilk terimde $h$ kalmıyor, öbürlerinde en az bir $h$ kalıyor.
+  </Adim>
+  <Adim baslik="h → 0" denklem="(x^n)' = n x^{n-1}">
+    $h$ taşıyan terimler sıfıra gidiyor.
+  </Adim>
+</Turetme>
+
+<Turetme baslik="sin'in türevi" id="sin">
+  <Adim baslik="Toplam formülü" denklem="\sin(x + h) = \sin x \cos h + \cos x \sin h">
+    Tanımda $\sin(x + h)$'yi açıyoruz.
+  </Adim>
+  <Adim baslik="Düzenle" denklem="\frac{\sin(x + h) - \sin x}{h} = \sin x\,\frac{\cos h - 1}{h} + \cos x\,\frac{\sin h}{h}">
+    $\sin x$ ve $\cos x$ $h$'ye bağlı değil, limitin dışına çıkıyor. Geriye iki limit kalıyor.
+  </Adim>
+  <Adim baslik="İki limit" denklem="\lim_{h\to 0}\frac{\sin h}{h} = 1, \qquad \lim_{h\to 0}\frac{\cos h - 1}{h} = 0">
+    Birincisi limit sayfasında sıkıştırmayla bulduğumuz limit. İkincisi: $\cos h - 1 = -2\sin^2(h/2)$, böylece $\frac{\cos h - 1}{h} = -\frac{\sin(h/2)}{h/2}\sin(h/2) \to -1 \cdot 0 = 0$.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="(\sin x)' = \cos x">
+    Grafikte de görülüyor: $\sin$'in tepesinde eğim $0$, $\cos$ orada $0$; $0$'dan geçerken eğim $1$, $\cos 0 = 1$.
+  </Adim>
+</Turetme>
+
+**Çarpım kuralı:** $u(x + h)v(x + h) - u(x)v(x)$'e $u(x + h)v(x)$ ekleyip çıkarıyoruz. Fark iki parçaya ayrılıyor: $u(x + h)\,[v(x + h) - v(x)]$ ve $[u(x + h) - u(x)]\,v(x)$. $h$'ye bölüp limite geçince $uv' + u'v$.
+
+**Zincir kuralı:** $g$'deki küçük değişim $\Delta g \approx g'\,h$, $f$'deki değişim $\Delta f \approx f'(g)\,\Delta g$. İkisini birleştirince $\Delta f / h \approx f'(g)\,g'$. Örnek: $\sin(x^2)$'nin türevi $\cos(x^2) \cdot 2x$. Araçta $g$ kutusuna `f(x^2)` yazıp bileşkenin türevine bakabilirsin.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Türevin olmadığı yer: |x|'in köşesi">
+
+Örnek seçiciden $|x|$'i aç ve $P$'yi $0$'a götür. $Q$ sağda kaldığı için kesenin eğimi $h$ ne olursa olsun $1$. $Q$'yu $P$'nin soluna alsaydık ($h < 0$) eğim hep $-1$ olurdu; iki taraf bir sayıda buluşmuyor. Tanımdaki limitin soldan ve sağdan değerleri farklı, yani türev yok:
+
+$$
+\lim_{h \to 0^+} \frac{|h| - 0}{h} = 1, \qquad \lim_{h \to 0^-} \frac{|h| - 0}{h} = -1
+$$
+
+Panelde $f'(x) = x / |x|$ yazıyor: $x \ne 0$'da doğru, $0$'da tanımsız ($0/0$). Grafikte $f'$ $0$'da $-1$'den $1$'e sıçrıyor.
+
+Bir fonksiyon türevlenebiliyorsa sürekli; tersi doğru değil. $|x|$ $0$'da sürekli ama türevlenemiyor. Köşe, sivri uç (ör. $\sqrt{|x|}$) ve dikey teğet ($\sqrt[3]{x}$, $0$'da) türevin olmadığı başlıca yerler.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Ekstremum ve büküm: f′ ve f″ ne söylüyor">
+
+$P$'de $f'(P) = 0$ ise teğet yatay. Bu tek başına ekstremum demek değil: $x^3$'te $0$'da teğet yatay ama fonksiyon orada artmaya devam ediyor. Belirleyici olan $f'$'nün işaretinin değişmesi:
+
+| $f'$'nün işareti | nokta |
+| --- | --- |
+| $+$'dan $-$'ye | yerel en büyük |
+| $-$'den $+$'ya | yerel en küçük |
+| değişmiyor | ekstremum değil |
+
+İkinci türev aynı soruya kısa yoldan cevap veriyor: $f'(P) = 0$ ve $f''(P) < 0$ ise eğri orada aşağı açık, $P$ tepe; $f''(P) > 0$ ise çukur. $f''$'nün işaret değiştirdiği yer büküm noktası: eğri orada bükülme yönünü değiştiriyor, teğet eğriyi kesiyor. $x^3 - 3x$'te $f'' = 6x$, büküm noktası $0$'da.
+
+Araç işaretleri bu yolla buluyor: $f$'nin işaret değiştirdiği yerler kök, $f'$'nün ekstremum, $f''$'nün büküm. Tanımsız bir noktada (1/x'in 0'ı) işaret değişse de oraya işaret koymuyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Araç türevin formülünü nasıl buluyor">
+
+Yazdığın ifade önce bir ağaca dönüşüyor: $x^2\sin x$ için kökte bir çarpma, altında $x^2$ ve $\sin x$. Türev bu ağacın üstünde kurallarla alınıyor: çarpma düğümünde çarpım kuralı, fonksiyon düğümünde zincir kuralı, üs düğümünde kuvvet kuralı. Bölme, kuvveti $-1$ olan çarpma olarak alınıyor; çıkarma da $-1$ ile çarpıp toplamak.
+
+Ham sonuç $0$'larla, $1$'lerle ve tekrar eden terimlerle dolu. Sadeleştirme bunları topluyor: sayılar birleşiyor (kesir olarak, $1/3$ $0.333$ olmasın diye), aynı terimler toplanıyor ($2x + 3x = 5x$), aynı tabanın üsleri toplanıyor ($x \cdot x^2 = x^3$). Sonra eksi üsler paydaya, $1/2$ üssü kareköke geri yazılıyor.
+
+Tanımadığı bir fonksiyonda (ör. Gama fonksiyonu $\Gamma$) formül çıkmıyor; araç bunu yazıyor ve türevi sayısal olarak alıyor. Sayısal türev beş noktadan:
+
+$$
+f'(x) \approx \frac{-f(x + 2h) + 8f(x + h) - 8f(x - h) + f(x - 2h)}{12h}
+$$
+
+</NedenBoyle>

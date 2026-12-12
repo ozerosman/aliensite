@@ -17,6 +17,8 @@ const YUNAN: Record<string, string> = {
 
 // LaTeX'te hazır komutu olan fonksiyonlar (\sin, \ln ...). Olmayanlar \operatorname{...} ile yazılır.
 const HAZIR = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'ln', 'log', 'exp', 'det', 'min', 'max']);
+// Kuvveti fonksiyon adının üstüne yazılanlar: \sin^{2}(x)
+const USLU = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh']);
 const ADLAR: Record<string, string> = { asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan' };
 
 /** Bir adı LaTeX'e çevirir: theta → \theta, x_1 → x_{1}, v0 → v_{0}, f' olduğu gibi. */
@@ -69,11 +71,15 @@ export function latexYaz(d: Dugum): string {
           // Kesirde pay ve paydanın parantezi gereksiz: kesir çizgisi zaten gruplar.
           return `\\frac{${yaz(sol)}}{${yaz(sag)}}`;
         case '^': {
+          // sin(x)^2 → \sin^{2}\left(x\right): trigonometrik fonksiyonun pozitif tam kuvvetinin alışılmış yazılışı
+          if (sol.tur === 'cagri' && USLU.has(sol.ad) && sag.tur === 'sayi' && Number.isInteger(sag.deger) && sag.deger > 0)
+            return `\\${sol.ad}^{${sag.metin}}${par(sol.argumanlar.map(yaz).join(', '))}`;
           const taban = oncelik(sol) < 7 || sol.tur === 'cagri' ? par(yaz(sol)) : yaz(sol);
           return `${taban}^{${yaz(sag)}}`;
         }
         case '*': {
-          const s = oncelik(sol) < 2 ? par(yaz(sol)) : yaz(sol);
+          // Soldaki eksi parantez istemez: (−b)·x ile −b·x aynı
+          const s = oncelik(sol) < 2 && sol.tur !== 'tekli' ? par(yaz(sol)) : yaz(sol);
           const r = oncelik(sag) <= 2 && !(sag.tur === 'ikili' && sag.islec === '*') ? par(yaz(sag)) : yaz(sag);
           // Yan yana yazılmışsa yan yana bırak (2x); iki sayı ya da açık * varsa nokta koy.
           const ikiSayi = sag.tur === 'sayi' || (sag.tur === 'ikili' && sag.islec === '^' && sag.sol.tur === 'sayi');
@@ -112,7 +118,8 @@ export function latexYaz(d: Dugum): string {
         case 'ceil':
           return `\\lceil ${a[0]} \\rceil`;
       }
-      const ad = ADLAR[d.ad] ?? (HAZIR.has(d.ad) ? `\\${d.ad}` : `\\operatorname{${d.ad}}`);
+      // Tek harfli adlar (fonksiyon çizicide f(x), g(x)) düz yazılır.
+      const ad = ADLAR[d.ad] ?? (HAZIR.has(d.ad) ? `\\${d.ad}` : d.ad.length === 1 ? d.ad : `\\operatorname{${d.ad}}`);
       return `${ad}${par(a.join(', '))}`;
     }
     case 'liste': {
