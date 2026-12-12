@@ -1,6 +1,7 @@
 // Görsel: küresel koordinatlarda hacim elemanı dV = r² sinθ dr dθ dφ.
-// Türetme oynatıcısının deneme görseli (v0.2). Altı adım:
+// Sekiz adım:
 //   0 nokta ve açılar · 1 dr kenarı · 2 r dθ kenarı · 3 r sinθ dφ kenarı · 4 kutu · 5 bütün küre
+//   6 küre yüzeyinde dA · 7 genel kural h1h2h3 (kutuya dönüş)
 // Artışlar (dr, dθ, dφ) görünsün diye büyük seçildi; gerçekte sonsuz küçükler.
 import {
   sahneKur,
@@ -16,6 +17,7 @@ import {
   etiket,
   egriKutu,
   kureselNokta,
+  yuzey,
   THREE,
 } from '../scripts/sahne3b';
 import type { GorselKur } from './tip';
@@ -58,7 +60,10 @@ const KAMERA = [
   bak(lin([1, P0], [dr / 2, er]), lin([1, er], [-0.75, et], [0.9, ef]), 3.4),
   // 5 bütün küre
   { konum: [7.8, 4.6, 4.8] as Konum, hedef: [0, 0, 0] as Konum },
+  // 6 yüzey elemanı: yamaya dışarıdan, biraz yandan
+  bak(kureselNokta(r, th + dth / 2, ph + dph / 2), lin([1, er], [-0.35, et], [0.55, ef]), 3.6),
 ];
+KAMERA.push(KAMERA[4]); // 7 genel kural: kutuya geri
 
 export const kur: GorselKur = (kap) => {
   if (!webglVar()) throw new Error('Bu tarayıcı WebGL çizemiyor; adımları yazı olarak okuyabilirsin.');
@@ -154,6 +159,21 @@ export const kur: GorselKur = (kap) => {
   for (let i = 0; i < 6; i++) kureCizgi.add(daire(O, [-Math.sin((i * Math.PI) / 6), Math.cos((i * Math.PI) / 6), 0], r, R.vurgu, { opaklik: 0.22 }));
   grup('kure', kureYuzey, kureCizgi);
 
+  // Yüzey elemanı: r sabit kürenin üstünde θ ve φ boyunca küçük yama, normali r̂
+  const yamaF = (u: number, w: number) => kureselNokta(r, th + u * dth, ph + w * dph);
+  const yamaOrta = yamaF(0.5, 0.5);
+  const yamaEr = yamaOrta.clone().normalize();
+  grup(
+    'yama',
+    yuzey(yamaF, R.sicak, { opaklik: 0.5, bolumU: 8, bolumV: 8 }),
+    tup(yayNoktalari((t) => yamaF(t, 0)), RENK.dth, 0.025),
+    tup(yayNoktalari((t) => yamaF(0, t)), RENK.dph, 0.025),
+    etiket('r\,d\theta', kureselNokta(r + 0.05, th + dth / 2, ph - 0.12), { renk: RENK.dth, boyut: 0.9 }),
+    etiket('r\sin\theta\,d\varphi', kureselNokta(r + 0.05, th - 0.14, ph + dph / 2), { renk: RENK.dph, boyut: 0.9 }),
+    ok(yamaOrta, yamaEr.clone().multiplyScalar(0.75), R.sicak, { kalinlik: 0.02 }),
+    etiket('d\vec A \parallel \hat r', yamaOrta.clone().add(yamaEr.clone().multiplyScalar(1.05)), { renk: R.sicak }),
+  );
+
   // ---- Adımlar: hangi nesne görünür ----
   const temel = ['nokta', 'rVektor', 'teta', 'fi'];
   const kenarlar = ['drKenar', 'dthKenar', 'dphKenar'];
@@ -164,6 +184,8 @@ export const kur: GorselKur = (kap) => {
     [...temel, 'drKenar', 'dthKenar', 'yatay', 'dphKenar'],
     ['nokta', 'rVektor', ...kenarlar, 'kutu'],
     ['nokta', 'rVektor', 'teta', 'fi', 'kutu', 'kure'],
+    ['nokta', 'kure', 'yama'],
+    ['nokta', 'rVektor', ...kenarlar, 'kutu'],
   ];
 
   return {

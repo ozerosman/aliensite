@@ -1,0 +1,120 @@
+---
+baslik: Birim vektörler ve ölçek çarpanları
+ozet: Bir koordinatı biraz artırınca nokta hangi yöne ve ne kadar gider? Bu iki sorunun cevabı birim vektörleri ve h ölçek çarpanlarını veriyor; sonraki her formül bu üç sayıya dayanıyor.
+seviye: giris
+sira: 2
+etiketler: [koordinat sistemleri, birim vektörler, ölçek çarpanları, türetme]
+---
+
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
+import Not from '@/components/Not.astro';
+
+## Ne?
+
+Kartezyen koordinatlarda birim vektörler basit: $\hat x$, $\hat y$, $\hat z$ eksenler boyunca duruyor ve uzayın her yerinde aynı. Silindirik ve küresel koordinatlarda da her noktada üç birim vektör var, ama bunlar **noktadan noktaya yön değiştiriyor**. Bu sayfada iki şeyi kuruyoruz:
+
+1. Bu birim vektörleri bir tanımdan çıkarmak (ezberlemek yerine),
+2. Yol boyunca çıkan **ölçek çarpanlarını** (scale factors) $h_1, h_2, h_3$ bulmak.
+
+Hacim elemanları, gradyan, diverjans, rotasyonel ve Laplasyen bu üç ölçek çarpanından türüyor. Bu sayfayı anlarsan sonraki sayfalardaki formüller kendiliğinden çıkıyor.
+
+## Fikir: bir koordinatı biraz artır
+
+Bir noktanın konum vektörü (position vector) $\vec r$, merkezden noktaya uzanan vektör. Kartezyen bileşenleri koordinatların fonksiyonu; örneğin silindirikte
+
+$$
+\vec r = s\cos\varphi\,\hat x + s\sin\varphi\,\hat y + z\,\hat z
+$$
+
+Koordinatlardan birini, diyelim $q_i$'yi, çok küçük bir $dq_i$ kadar artırıp diğerlerini sabit tutalım. Nokta uzayda küçük bir $d\vec r$ kadar kayar. Kısmi türevin tanımı tam olarak bu kaymayı veriyor:
+
+$$
+d\vec r = \frac{\partial \vec r}{\partial q_i}\,dq_i
+$$
+
+$\partial\vec r/\partial q_i$ vektörünün iki bilgisi var:
+
+- **Yönü:** $q_i$ artınca noktanın gittiği yön. Bu yöndeki birim vektöre $\hat q_i$ diyoruz.
+- **Boyu:** $q_i$'deki birim artışa karşılık uzayda alınan yol. Buna ölçek çarpanı diyoruz ve $h_i$ ile gösteriyoruz.
+
+$$
+h_i = \left|\frac{\partial \vec r}{\partial q_i}\right|, \qquad \hat q_i = \frac{1}{h_i}\,\frac{\partial \vec r}{\partial q_i}
+$$
+
+Ölçek çarpanı neden gerekli? Çünkü koordinatların hepsi uzunluk değil. $\varphi$'yi $0.1$ radyan artırmak, noktayı $0.1$ birim götürmez; nokta eksenden ne kadar uzaksa o kadar uzun bir yay çizer. $h_i$ "bu koordinattaki bir artış uzayda kaç birim yol eder" sorusunun cevabı.
+
+## Türetme
+
+Aşağıda soluk oklar teğet vektörler $\partial\vec r/\partial q_i$ (boyları $h_i$), parlak oklar birim vektörler (boyları 1). İkisinin boyu arasındaki oran ölçek çarpanı.
+
+<Turetme gorsel="birim-vektorler" baslik="Birim vektörler ve ölçek çarpanları">
+  <Adim baslik="Kartezyende her şey sabit" denklem="\vec r = x\,\hat x + y\,\hat y + z\,\hat z, \qquad \frac{\partial \vec r}{\partial x} = \hat x,\quad \frac{\partial \vec r}{\partial y} = \hat y,\quad \frac{\partial \vec r}{\partial z} = \hat z">
+    Önce tanımın kartezyende bildiğimiz sonucu verdiğini kontrol edelim. $x$'i artırınca nokta $\hat x$ yönünde gider, $\partial\vec r/\partial x = \hat x$ ve boyu 1. Üç ölçek çarpanı da 1. Kartezyen birim vektörler $x$, $y$, $z$'ye bağlı değil: $P$'yi nereye götürürsen götür aynı üç ok.
+  </Adim>
+  <Adim baslik="Silindirik: s'yi artır" denklem="\frac{\partial \vec r}{\partial s} = \cos\varphi\,\hat x + \sin\varphi\,\hat y, \qquad h_s = \sqrt{\cos^2\varphi + \sin^2\varphi} = 1">
+    $\vec r = s\cos\varphi\,\hat x + s\sin\varphi\,\hat y + z\,\hat z$ ifadesinin $s$'ye göre türevini alıyoruz; $\varphi$ ve $z$ sabit. Sonuç, $z$ ekseninden dışarı, $P$'nin izdüşümü doğrultusunda yatay bir vektör. Boyu 1, yani $s$ zaten bir uzunluk: $s$'yi $ds$ artırınca nokta tam $ds$ yol alır.
+
+    $$\hat s = \cos\varphi\,\hat x + \sin\varphi\,\hat y$$
+  </Adim>
+  <Adim baslik="Silindirik: φ'yi artır" denklem="\frac{\partial \vec r}{\partial \varphi} = -s\sin\varphi\,\hat x + s\cos\varphi\,\hat y, \qquad h_\varphi = s">
+    Şimdi $s$ ve $z$ sabit, $\varphi$ artıyor. $P$, $z$ ekseni etrafında yarıçapı $s$ olan yatay bir çemberde yürüyor ve türev bu çembere teğet. Boyu $\sqrt{s^2\sin^2\varphi + s^2\cos^2\varphi} = s$.
+
+    Birim vektörü bulmak için türevi boyuna bölüyoruz. $s$ sadeleşiyor:
+
+    $$\hat\varphi = -\sin\varphi\,\hat x + \cos\varphi\,\hat y$$
+
+    $h_\varphi = s$ ne söylüyor: $\varphi$'yi $d\varphi$ artırınca nokta $s\,d\varphi$ yol alıyor. Bu, yay uzunluğu = yarıçap × açı kuralının kendisi. Eksenden uzaktaki nokta aynı açı artışında daha çok yol alıyor.
+  </Adim>
+  <Adim baslik="Silindirik: z'yi artır ve üçlü" denklem="\frac{\partial \vec r}{\partial z} = \hat z,\quad h_z = 1 \qquad\Longrightarrow\qquad (h_s,\ h_\varphi,\ h_z) = (1,\ s,\ 1)">
+    $z$'yi artırınca nokta düz yukarı gidiyor; $\hat z$ kartezyendekiyle aynı. Silindirik üçlü $\hat s$, $\hat\varphi$, $\hat z$ birbirine dik: $\hat s\cdot\hat\varphi = -\cos\varphi\sin\varphi + \sin\varphi\cos\varphi = 0$, ikisi de yatay olduğu için $\hat z$'ye de dik. Sıra da sağ el kuralına uyuyor: $\hat s \times \hat\varphi = \hat z$.
+  </Adim>
+  <Adim baslik="Küresel: r'yi artır" denklem="\frac{\partial \vec r}{\partial r} = \sin\theta\cos\varphi\,\hat x + \sin\theta\sin\varphi\,\hat y + \cos\theta\,\hat z, \qquad h_r = 1">
+    Küreselde konum vektörü $\vec r = r\sin\theta\cos\varphi\,\hat x + r\sin\theta\sin\varphi\,\hat y + r\cos\theta\,\hat z$. $r$'ye göre türev, $\vec r$'nin kendisini $r$'ye bölmek demek: merkezden dışarı bakan, boyu 1 olan vektör.
+
+    $$\hat r = \sin\theta\cos\varphi\,\hat x + \sin\theta\sin\varphi\,\hat y + \cos\theta\,\hat z = \frac{\vec r}{r}$$
+  </Adim>
+  <Adim baslik="Küresel: θ'yı artır" denklem="\frac{\partial \vec r}{\partial \theta} = r\left(\cos\theta\cos\varphi\,\hat x + \cos\theta\sin\varphi\,\hat y - \sin\theta\,\hat z\right), \qquad h_\theta = r">
+    $r$ ve $\varphi$ sabit, $\theta$ artıyor: $P$ merkezli, $r$ yarıçaplı boylam çemberinde aşağı (güneye) yürüyor. Parantezin içindeki vektörün boyu $\sqrt{\cos^2\theta(\cos^2\varphi + \sin^2\varphi) + \sin^2\theta} = 1$, dolayısıyla türevin boyu $r$.
+
+    $$\hat\theta = \cos\theta\cos\varphi\,\hat x + \cos\theta\sin\varphi\,\hat y - \sin\theta\,\hat z$$
+
+    $\hat z$ bileşeninin eksi olması mantıklı: $\theta$ artınca nokta $z$ ekseninden uzaklaşıp aşağı iniyor.
+  </Adim>
+  <Adim baslik="Küresel: φ'yi artır" denklem="\frac{\partial \vec r}{\partial \varphi} = r\sin\theta\left(-\sin\varphi\,\hat x + \cos\varphi\,\hat y\right), \qquad h_\varphi = r\sin\theta">
+    $r$ ve $\theta$ sabit, $\varphi$ artıyor: $P$ yatay bir enlem çemberinde dönüyor. Bu çemberin yarıçapı $r$ değil, $P$'nin $z$ eksenine uzaklığı $s = r\sin\theta$. Türevin boyu da bu yüzden $r\sin\theta$.
+
+    Çıkan birim vektör silindirikteki $\hat\varphi$'nin aynısı. Sürpriz değil: iki sistemde de $\varphi$ aynı açı ve $P$'yi aynı çemberde döndürüyor. Ölçek çarpanları da aynı, çünkü silindirikteki $s$ ile küreseldeki $r\sin\theta$ aynı uzunluk.
+  </Adim>
+  <Adim baslik="Küresel üçlü" denklem="(h_r,\ h_\theta,\ h_\varphi) = (1,\ r,\ r\sin\theta), \qquad \hat r \times \hat\theta = \hat\varphi">
+    $\hat r$, $\hat\theta$, $\hat\varphi$ birbirine dik ve bu sırayla sağ el sistemi oluşturuyor. Diklik önemli: bundan sonraki formüllerin hepsi (hacim elemanı, grad, div, curl) dik koordinatlar için geçerli. Dik olmayan koordinatlarda formüllere köşegen dışı terimler girer; bunlar ileride tensörlerin konusu.
+  </Adim>
+  <Adim baslik="Birim vektörler noktayla döner" denklem="\frac{\partial \hat s}{\partial \varphi} = \hat\varphi, \qquad \frac{\partial \hat\varphi}{\partial \varphi} = -\hat s, \qquad \frac{\partial \hat r}{\partial \varphi} = \sin\theta\,\hat\varphi">
+    Aynı $r$ ve $\theta$'da sekiz noktaya bakınca üçlünün her noktada farklı yöne baktığı görülüyor. $\hat x$'in türevi her zaman sıfırdı; $\hat s$, $\hat\varphi$ ve $\hat r$'nin türevleri sıfır değil. Formüller doğrudan yukarıdaki ifadelerin türevinden çıkıyor: örneğin $\hat s = \cos\varphi\,\hat x + \sin\varphi\,\hat y$'nin $\varphi$'ye göre türevi $-\sin\varphi\,\hat x + \cos\varphi\,\hat y = \hat\varphi$.
+
+    Fizikte bunun ilk sonucu hız: düzlemde $\vec r = s\,\hat s$ yazıp zamana göre türev alırken $\hat s$'nin de değiştiğini unutmamak gerekiyor. $\dot{\hat s} = \dot\varphi\,\hat\varphi$ olduğu için $\vec v = \dot s\,\hat s + s\dot\varphi\,\hat\varphi$. İkinci terim dönme hızı; birim vektörü sabit sansaydık kaybolurdu.
+  </Adim>
+</Turetme>
+
+## Sonuç
+
+| Sistem | Koordinatlar | Ölçek çarpanları $(h_1, h_2, h_3)$ | Birim vektörler |
+| --- | --- | --- | --- |
+| Kartezyen | $(x, y, z)$ | $(1, 1, 1)$ | sabit |
+| Silindirik | $(s, \varphi, z)$ | $(1, s, 1)$ | $\hat s$, $\hat\varphi$ noktaya bağlı; $\hat z$ sabit |
+| Küresel | $(r, \theta, \varphi)$ | $(1, r, r\sin\theta)$ | üçü de noktaya bağlı |
+
+Üç küçük kayma birbirine dik olduğu için genel bir küçük yer değiştirmenin boyu Pisagor bağıntısıyla bulunuyor. Bu ifadeye yay uzunluğu elemanı (line element) deniyor:
+
+$$
+d\ell^2 = h_1^2\,dq_1^2 + h_2^2\,dq_2^2 + h_3^2\,dq_3^2
+$$
+
+Küreselde $d\ell^2 = dr^2 + r^2\,d\theta^2 + r^2\sin^2\theta\,d\varphi^2$. Genel görelilikte metrik (metric) dediğimiz şey bu ifadenin genelleştirilmiş hali; Schwarzschild metriğinin açısal kısmı tam olarak buradaki $r^2\,d\theta^2 + r^2\sin^2\theta\,d\varphi^2$.
+
+<Not tur="ipucu" baslik="Birim vektörler yüzeylere dik">
+Aşağıdaki araçta küresel sistem, birim vektörler ve sabit koordinat yüzeyleri açık. $\hat r$, $r$ = sabit küreye dik; $\hat\theta$, $\theta$ = sabit koniye dik; $\hat\varphi$, $\varphi$ = sabit yarım düzleme dik. Her birim vektör, kendi koordinatı sabit olan yüzeye dik duruyor ve o koordinatın arttığı yönü gösteriyor. $P$'yi sürükleyip yüzeylerle vektörlerin birlikte döndüğünü izleyebilirsin.
+</Not>
+
+<KoordinatAraci sistemler={['kuresel']} katmanlar={['birim', 'yuzey']} nokta={[1.2, 1.7, 1.3]} baslik="Birim vektörler ve sabit yüzeyler" />

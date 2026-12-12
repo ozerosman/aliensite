@@ -1,14 +1,17 @@
 ---
-baslik: Küresel koordinatlarda hacim elemanı
-ozet: dV = r² sinθ dr dθ dφ nereden geliyor? Üç kenarı tek tek kurup küçük kutunun hacmini bulmak.
-taslak: true
-etiketler: [koordinat sistemleri, türetme]
+baslik: Küresel koordinatlarda hacim ve yüzey elemanı
+ozet: dV = r² sinθ dr dθ dφ ve dA = r² sinθ dθ dφ nereden geliyor? Üç kenarı tek tek kurup küçük kutunun hacmini buluyor, kürenin hacmi ve yüzey alanıyla kontrol ediyoruz.
+seviye: giris
+sira: 4
+etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
 ---
 
 import Turetme from '@/components/turetme/Turetme.astro';
 import Adim from '@/components/turetme/Adim.astro';
 
-Bu sayfa türetme oynatıcısının deneme sayfası; sadece bilgisayarda (`npm run dev`) görünür. Asıl hali v0.3'te, koordinat sistemleri aracıyla birlikte gelecek.
+## Ne?
+
+Silindirik koordinatlarda hacim elemanına bir $s$ çarpanı giriyordu. Küreselde çarpan $r^2\sin\theta$: $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$. Yöntem aynı: üç koordinatı ayrı ayrı biraz artırıyor, her seferinde noktanın aldığı yolu ölçüyor ve bu üç yolu kenar kabul eden küçük kutunun hacmini hesaplıyoruz. Kenarlar ölçek çarpanlarından geliyor: $(h_r, h_\theta, h_\varphi) = (1, r, r\sin\theta)$.
 
 Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar arasında düğmelerle, adım çubuğuyla ya da klavyenin sol/sağ oklarıyla geçebilirsin.
 
@@ -40,5 +43,13 @@ Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar ar
     Çarpanları toplayınca $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$. Bu sonucu kontrol etmenin en kolay yolu bütün küreyi toplamak: $r$ 0'dan $R$'ye, $\theta$ 0'dan $\pi$'ye, $\varphi$ 0'dan $2\pi$'ye.
 
     Üç integral birbirinden ayrılıyor: $\int_0^R r^2\,dr = R^3/3$, $\int_0^\pi \sin\theta\,d\theta = 2$, $\int_0^{2\pi} d\varphi = 2\pi$. Çarpımları $\frac{4}{3}\pi R^3$, yani kürenin hacmi. Buradaki $r^2\sin\theta$ çarpanının adı Jakobiyen (Jacobian): koordinat değiştirince küçük hacmin kaç katına çıktığını söyleyen çarpan.
+  </Adim>
+  <Adim baslik="Küre yüzeyinde yüzey elemanı" denklem="dA = (r\,d\theta)(r\sin\theta\,d\varphi) = r^2\sin\theta\,d\theta\,d\varphi, \qquad \int_0^{2\pi}\!\!\int_0^{\pi} R^2\sin\theta\,d\theta\,d\varphi = 4\pi R^2">
+    Yüzey elemanı için $r = R$'yi sabit tutuyoruz ve küre yüzeyinde kalıyoruz. Kalan iki kenar $R\,d\theta$ ve $R\sin\theta\,d\varphi$; yüzey elemanı ikisinin çarpımı. Elemanın yönü yüzeye dik, yani dışarı bakan $\hat r$: akı integrallerinde $d\vec A = r^2\sin\theta\,d\theta\,d\varphi\ \hat r$.
+
+    Kontrol: $\int_0^\pi \sin\theta\,d\theta = 2$ ve $\int_0^{2\pi} d\varphi = 2\pi$, çarpımları $R^2$ ile $4\pi R^2$, kürenin yüzey alanı. $\sin\theta$ çarpanı kutuplara yaklaştıkça yamaların küçüldüğünü söylüyor: aynı $d\theta\,d\varphi$ ekvatorda büyük, kutupta neredeyse sıfır alan kaplıyor. $\sin\theta\,d\theta\,d\varphi$'ye katı açı elemanı (solid angle) $d\Omega$ deniyor; bütün küre $4\pi$ steradyan.
+  </Adim>
+  <Adim baslik="Genel kural" denklem="dV = h_1 h_2 h_3\,dq_1\,dq_2\,dq_3 = (1)(r)(r\sin\theta)\,dr\,d\theta\,d\varphi">
+    Silindirikte olduğu gibi burada da yaptığımız şey her kenarı $h_i\,dq_i$ olarak yazıp çarpmaktı. Hacim elemanı üç ölçek çarpanının çarpımı; bir yüzey elemanı da o yüzeyde sabit kalmayan iki koordinatın ölçek çarpanlarının çarpımı. Bir sonraki sayfada aynı küçük kutuyu diverjansı türetmek için kullanacağız: bu sefer kutunun yüzlerinden geçen akıyı sayacağız.
   </Adim>
 </Turetme>
