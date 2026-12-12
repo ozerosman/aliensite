@@ -1,0 +1,16 @@
+---
+surum: 0.4.1
+tarih: 2026-12-12
+baslik: Alan tezgâhında sistem değiştirme
+ozet: Vektör alanında sistemi değiştirince alan artık aynı kalıyor; bileşenler yeni sisteme çevrilip kutulara yazılıyor.
+---
+
+**Görünen değişiklikler**
+
+- Alan tezgâhında vektör alanı yazıp sistemi değiştirince alan aynı kalıyor. Bileşenler yeni sistemin birim vektörlerine çevrilip kutulara yazılıyor: kartezyende $(-y,\ x,\ 0)$ silindirikte $(0,\ s,\ 0)$, küreselde $(0,\ 0,\ s)$ oluyor. Önceden kutudaki yazı olduğu gibi kalıyor ve yeni sistemin bileşenleri sayılıyordu; ekrandaki alan da başka bir alana dönüşüyordu.
+- Çevrilen bileşen 0, ±1, bir koordinat ya da eski bileşenlerden birine eşitse sade haliyle yazılıyor; değilse $\cos\varphi$, $\sin\theta$ çarpanlarıyla açık haliyle.
+- Kutularda yazım hatası varsa çeviri yapılamıyor; o zaman sadece sistem değişiyor.
+
+**Altyapı**
+
+- `alan.ts`'e `sistemDegistir`: birim vektörlerin iç çarpım tablosuyla bileşen çevirisi, tek satır vektörü de bölüyor. İki yeni test: dönen alanın sade halleri ve bütün vektör örneklerinde, bütün sistem çiftlerinde alanın noktasal olarak aynı kalması. `npm test`: 34 test geçiyor.

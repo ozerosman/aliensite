@@ -1,17 +1,20 @@
 # Durum
 
-Son güncelleme: 12 Aralık 2026 (v0.4 · Matematik Tezgâhı II – Alan tezgâhı sohbeti).
+Son güncelleme: 12 Aralık 2026 (Merkez sohbeti, v0.4.1 düzeltmesi).
 
 ## Sürüm
-v0.4.0 (`package.json` ve Güncellemeler kaydı hazır). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` (Osman'ın Release'i). `v0.4.0` etiketi, PR birleştirilince Osman'ın GitHub'dan koyacağı Release ile gelecek. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.4.1 (`package.json` ve Güncellemeler kaydı hazır; `v0.4.1` dalında, Osman birleştirince yayına çıkar). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`. `v0.4.1` etiketi birleştirmeden sonra Osman'ın Release'iyle gelecek. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
-- v0.4 işleri `v0.4-alan` dalında; Osman PR'ı birleştirince yayına çıkar. Birleşene kadar yayında v0.3.0 var.
-- İçerik (birleşince): ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Koordinat Sistemleri (5 sayfa, yeni kalıpta); Araçlar (`/tezgah/`: Alan tezgâhı, Koordinat aracı); Hakkımda; Güncellemeler (v0.1.0–v0.4.0); 5 MDX şablonu.
+- Yayında v0.4.0 var (PR #3, `22f3166`).
+- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Koordinat Sistemleri (5 sayfa, yeni kalıpta); Araçlar (`/tezgah/`: Alan tezgâhı, Koordinat aracı); Hakkımda; Güncellemeler (v0.1.0–v0.4.1); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü ve aydınlık palet deneme sayfası.
+
+## v0.4.1'de yapılanlar (Merkez)
+- Alan tezgâhında sistem değiştirme: vektör alanında sistem değişince alan aynı kalıyor, bileşenler yeni sistemin birim vektörlerine çevrilip kutulara yazılıyor (`alan.ts` → `sistemDegistir`; birim vektör iç çarpım tablosu, tek satır vektörü de bölüyor; sonuç 0, ±1, bir koordinat ya da eski bileşenlerden birine sayısal olarak eşitse sade haliyle). Yazım hatası varsa çevirmeden sadece sistem değişiyor. Yardım metni (`araclar/alan.mdx`) buna göre. İki yeni test; `npm test` 34/34, `npm run check` 0 hata, `npm run build` temiz.
 
 ## v0.4'te yapılanlar
 1. **Alan hesabı** `src/scripts/tezgah/alan.ts` (saf hesap): `alanDerle` kutulardaki ifadeleri matematik motoruyla derliyor (değişkenler x, y, z, s, r, θ, φ; phi/theta eşleri; hangi sistem seçilirse seçilsin hepsi kullanılabiliyor), vektör bileşenlerini seçili sistemin birim vektörlerinden kartezyene çeviriyor; boş vektör kutusu 0; ilk kutuda tek satır vektör (`[-y, x, 0]`, diğerleri boşsa). Hatalar kutu numarası ve MatHata yeriyle. `noktada`: 5 noktalı merkezi farkla değer, grad, Laplasyen (skaler), div, curl (vektör); iki adım boyuyla karşılaştırıp tutmuyorsa "tekil" diyor. `ucSistemde`: her sistemin kendi eğri koordinat formülüyle (koordinat.ts). `kutuAkisi`: P'de seçili sistemin kutusu (kenarlar ≈ d), her yüzden akı Gauss–Legendre 6×6, hacim ∭h1h2h3; `kutuSiniri` kutunun eksene/merkeze değmeyeceği en büyük boy. `halkaDolasimi`: n'ye dik halkada yamuk kuralı. Izgara örnekleme ve üç doğrusal ara değer (parçacıklar için), yüzdelik. `ORNEKLER`: 5 vektör, 4 skaler alan.
@@ -32,10 +35,9 @@ v0.4.0 (`package.json` ve Güncellemeler kaydı hazır). Git etiketleri: `v0.2.0
 ## Bilinen sorunlar ve notlar
 - Bütün türevler ve integraller sayısal; sonuçlar kesin değerden 5.–6. basamakta ayrılabiliyor, araçta yazıyor.
 - Parçacıklar 23³ ızgaradan ara değerle akıyor; tekil alanlarda (r̂/r² merkezinin yanında) hız kırpılıyor, akış orada yaklaşık. Doğma/kaybolma için diverjans ızgara farklarıyla (kaba) hesaplanıyor; nokta yükte merkez komşusu hücreler "kaynak" görünüyor, bu da fiziğe uygun.
-- Vektör alanında sistem değiştirince yazılı ifade yeni sistemin bileşenleri olarak okunuyor (çeviri yapılmıyor); yardım metni bunu söylüyor.
 - Kesitte gradyan oklarının sadece düzlemdeki bileşeni çiziliyor (konturlara dik görünsün diye).
 - Atölye, Kütüphane ve Gözlem şimdilik `koyu` paletini kullanıyor; kendi paletleri ve sahneleri kendi aşamalarında.
-- Kara delik shader'ında foton halkasını güçlendiren yapay bir terim var; `donme` parametresi şimdilik sadece diskin iç kenarını değiştiriyor (değişmedi).
+- Kara delik koyu zeminde, özellikle halesiyle iyi durmuyor (Claude söyledi, Osman onayladı). Halenin kaynağı büyük ihtimalle shader'daki foton halkasını yapay olarak güçlendiren terim. `donme` parametresi şimdilik sadece diskin iç kenarını değiştiriyor. Yenilenmesi Katman 2'nin ilk işi (vizyon.md, bölüm 8).
 - 3B parça (Three.js + KaTeX) yaklaşık 800 kB; sadece araç ve türetme sayfalarında, ekrana yaklaşınca (ve "Neden böyle?" içindeyse bölüm açılınca) iniyor.
 - Sayfa metinleri Osman'ın ağzından, etken çatıyla; v0.3 metinleri silinmeden katlandı, üstteki kısa metinler yeni. Osman'ın okuyup düzeltmesi bekleniyor.
 
@@ -47,13 +49,15 @@ v0.4.0 (`package.json` ve Güncellemeler kaydı hazır). Git etiketleri: `v0.2.0
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.4-alan` dalının PR'ını "Squash and merge" ile birleştir.
-2. GitHub'da `v0.4.0` Release'ini (etiketiyle) koy.
-3. Yayında `/tezgah/alan` ve grad-div-curl sayfasına bak; ders sayfalarının yeni kısa metinlerini oku, düzeltmek istediğin yerleri söyle.
-4. Proje eşitlemesi: `docs/durum.md`'nin bu halini projeye al.
+1. `v0.4.1` dalının PR'ını "Squash and merge" ile birleştir.
+2. GitHub'da `v0.4.1` Release'ini (etiketiyle) koy.
+3. Yayında `/tezgah/alan`'ı dene; ders sayfalarının yeni kısa metinlerini oku, düzeltmek istediğin yerleri söyle.
+4. Proje eşitlemesi: "Sync now".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
+- Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek; Katman 2'nin ilk işi, v1.0.0'dan hemen sonra. Disk dokusu ve sürükleme aynı aşamada.
+- Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra: v0.5 integraller (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.6 fonksiyon çizici, v0.7 ek araçlar, v0.8 Günlük Düşünce.
 
 ## Sıradaki adım

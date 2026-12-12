@@ -13,6 +13,7 @@ import {
   izgaraKur,
   izgaradanF,
   ORNEKLER,
+  sistemDegistir,
   type AlanTanim,
 } from '../src/scripts/tezgah/alan.ts';
 import { konturlar, esDegerYuzey } from '../src/scripts/tezgah/yuruyus.ts';
@@ -182,4 +183,35 @@ test('kontur ve eş-değer yüzey: daire ve küre', () => {
   const uc = esDegerYuzey(e, m3, 1.44);
   assert.ok(uc.length > 300);
   for (let m = 0; m < uc.length; m += 3) yakin(Math.hypot(k3(uc[m]), k3(uc[m + 1]), k3(uc[m + 2])), 1.2, 0.03);
+});
+
+test('sistem değiştirme: alan aynı kalır, bileşenler sadeleşir', () => {
+  const donen: AlanTanim = { mod: 'vektor', sistem: 'kartezyen', ifadeler: ['-y', 'x', '0'] };
+  const sil = sistemDegistir(donen, 'silindirik')!;
+  assert.deepEqual(sil.ifadeler, ['0', 's', '0']);
+  const kur = sistemDegistir(donen, 'kuresel')!;
+  assert.deepEqual(kur.ifadeler, ['0', '0', 's']);
+  // Geri dönünce baştaki ifadeler
+  assert.deepEqual(sistemDegistir(sil, 'kartezyen')!.ifadeler, ['-y', 'x', '0']);
+  // Tek satır vektör de çevrilir
+  assert.deepEqual(sistemDegistir({ mod: 'vektor', sistem: 'kartezyen', ifadeler: ['[-y, x, 0]', '', ''] }, 'silindirik')!.ifadeler, ['0', 's', '0']);
+  // Skalerde sadece sistem adı değişir
+  assert.deepEqual(sistemDegistir({ mod: 'skaler', sistem: 'kartezyen', ifadeler: ['x^2'] }, 'kuresel')!.ifadeler, ['x^2']);
+  // Yazım hatası: çevrilemez
+  assert.equal(sistemDegistir({ mod: 'vektor', sistem: 'kartezyen', ifadeler: ['x +', '0', '0'] }, 'kuresel'), null);
+});
+
+test('sistem değiştirme: her örnekte, her sistem çiftinde alan noktasal olarak aynı', () => {
+  const sistemler = ['kartezyen', 'silindirik', 'kuresel'] as const;
+  for (const o of ORNEKLER.filter((o) => o.tanim.mod === 'vektor')) {
+    const F0 = al(o.tanim).F!;
+    for (const S of sistemler) {
+      const t = sistemDegistir(o.tanim, S)!;
+      assert.equal(t.sistem, S);
+      const F1 = al(t).F!;
+      for (const Q of [P, [-0.6, 0.8, -1.1] as V3]) yakinV(F1(Q), F0(Q), 1e-9);
+      // Bir tur daha: S'den başka bir sisteme
+      for (const S2 of sistemler) yakinV(al(sistemDegistir(t, S2)!).F!(P), F0(P), 1e-9);
+    }
+  }
 });

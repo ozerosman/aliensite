@@ -537,6 +537,135 @@ export function yuzdelik(degerler: ArrayLike<number>, qs: number[]): number[] {
   return qs.map((q) => a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]);
 }
 
+// ---------- Sistem değiştirme: alan aynı kalır, bileşenler yeni sistemde yazılır ----------
+
+/**
+ * Birim vektörlerin iç çarpımları: GECIS[A][B][i][j] = ê_B,i · ê_A,j (ifade olarak).
+ * Yeni bileşen F_B,i = Σ_j (ê_B,i · ê_A,j) F_A,j. Tablo üç çift için elle yazıldı; ters yön devriği.
+ */
+const GECIS_TEMEL: Record<string, string[][]> = {
+  'kartezyen>silindirik': [
+    ['cos(phi)', 'sin(phi)', '0'],
+    ['-sin(phi)', 'cos(phi)', '0'],
+    ['0', '0', '1'],
+  ],
+  'kartezyen>kuresel': [
+    ['sin(theta)*cos(phi)', 'sin(theta)*sin(phi)', 'cos(theta)'],
+    ['cos(theta)*cos(phi)', 'cos(theta)*sin(phi)', '-sin(theta)'],
+    ['-sin(phi)', 'cos(phi)', '0'],
+  ],
+  'silindirik>kuresel': [
+    ['sin(theta)', '0', 'cos(theta)'],
+    ['cos(theta)', '0', '-sin(theta)'],
+    ['0', '1', '0'],
+  ],
+};
+
+function gecisMatrisi(A: Sistem, B: Sistem): string[][] {
+  if (A === B) return [['1', '0', '0'], ['0', '1', '0'], ['0', '0', '1']];
+  const ileri = GECIS_TEMEL[`${A}>${B}`];
+  if (ileri) return ileri;
+  const geri = GECIS_TEMEL[`${B}>${A}`];
+  return geri[0].map((_, i) => geri.map((satir) => satir[i]));
+}
+
+/** Tek satır vektörü ([a, b, c]) en dış virgüllerinden böler; olmuyorsa null. */
+function tekSatirBol(ifade: string): string[] | null {
+  const s = ifade.trim();
+  if (!s.startsWith('[') || !s.endsWith(']')) return null;
+  const ic = s.slice(1, -1);
+  const parcalar: string[] = [];
+  let derinlik = 0;
+  let bas = 0;
+  for (let i = 0; i < ic.length; i++) {
+    const c = ic[i];
+    if (c === '(' || c === '[') derinlik++;
+    else if (c === ')' || c === ']') derinlik--;
+    else if (c === ',' && derinlik === 0) {
+      parcalar.push(ic.slice(bas, i).trim());
+      bas = i + 1;
+    }
+  }
+  parcalar.push(ic.slice(bas).trim());
+  if (parcalar.length === 2) parcalar.push('0');
+  return parcalar.length === 3 ? parcalar : null;
+}
+
+/** Eksenlerden uzak, rastgele görünen sabit deneme noktaları (sadeleştirme kontrolü için). */
+const DENEME_NOKTALARI: V3[] = [
+  [0.71, -0.43, 0.37],
+  [-1.13, 0.52, -0.84],
+  [0.38, 1.27, 0.61],
+  [-0.66, -0.91, 1.09],
+  [1.42, 0.27, -0.33],
+  [0.21, -1.36, -1.18],
+];
+
+/** İfadenin deneme noktalarındaki değerleri; derlenmiyor ya da sayı vermiyorsa null. */
+function degerler(ifade: string): number[] | null {
+  try {
+    const d = derle(ifade, { degiskenler: DEGISKENLER, esler: ESLER });
+    return DENEME_NOKTALARI.map((p) => {
+      const v = d.hesapla(koordinatDegerleri(p));
+      return typeof v === 'number' ? v : NaN;
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** a ve b deneme noktalarında aynı mı? (Tanımsız noktalar atlanır, en az 3 nokta ister.) */
+function ayni(a: number[], b: number[]): boolean {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (!Number.isFinite(a[i]) || !Number.isFinite(b[i])) continue;
+    if (Math.abs(a[i] - b[i]) > 1e-9 * (1 + Math.abs(b[i]))) return false;
+    n++;
+  }
+  return n >= 3;
+}
+
+const parantez = (f: string) => (/^[\w.]+$/.test(f) ? f : `(${f})`);
+
+/**
+ * Bir vektör alanını başka bir sistemin bileşenleriyle yazar; alanın kendisi değişmez.
+ * Skalerde ve aynı sistemde sadece sistem adı değişir. Sonuç bileşenleri, deneme noktalarında
+ * 0, ±1, bir koordinat ya da eski bileşenlerden birine eşitse o sade haliyle yazılır.
+ * İfadeler derlenmiyorsa (yazım hatası) dönüştürülemez: null döner.
+ */
+export function sistemDegistir(t: AlanTanim, yeni: Sistem): AlanTanim | null {
+  if (t.mod === 'skaler' || t.sistem === yeni) return { ...t, sistem: yeni, ifadeler: [...t.ifadeler] };
+  const bos = (x: string | undefined) => (x ?? '').trim() || '0';
+  let eski = [0, 1, 2].map((i) => bos(t.ifadeler[i]));
+  if (bos(t.ifadeler[1]) === '0' && bos(t.ifadeler[2]) === '0' && eski[0].startsWith('[')) {
+    const bolunmus = tekSatirBol(eski[0]);
+    if (!bolunmus) return null;
+    eski = bolunmus.map((x) => x || '0');
+  }
+  if (eski.some((f) => degerler(f) === null)) return null;
+
+  const M = gecisMatrisi(t.sistem, yeni);
+  const adaylar = ['0', '1', '-1', 'x', 'y', 'z', 's', 'r', '-x', '-y', '-z', '-s', '-r', ...eski, ...eski.map((f) => `-${parantez(f)}`)];
+  const adayDegerleri = adaylar.map((a) => [a, degerler(a)] as const);
+
+  const ifadeler = M.map((satir) => {
+    const terimler: string[] = [];
+    satir.forEach((c, j) => {
+      const f = eski[j];
+      if (c === '0' || f === '0') return;
+      terimler.push(c === '1' ? f : f === '1' ? c : `${c}*${parantez(f)}`);
+    });
+    if (!terimler.length) return '0';
+    const ham = terimler.join(' + ').replace(/\+ -/g, '- ');
+    if (terimler.length === 1 && !satir.some((c) => c !== '0' && c !== '1')) return ham;
+    const hd = degerler(ham);
+    if (!hd) return ham;
+    for (const [a, ad] of adayDegerleri) if (ad && ayni(hd, ad)) return a;
+    return ham;
+  });
+  return { mod: 'vektor', sistem: yeni, ifadeler };
+}
+
 // ---------- Hazır örnekler ----------
 
 export interface Ornek {
