@@ -461,9 +461,11 @@ export function kur(kok: HTMLElement) {
     cB.font = '11px "JetBrains Mono Variable", ui-monospace, monospace';
     cB.fillStyle = R.soluk;
     cB.textAlign = 'right';
-    cB.fillText('yay uzunluğu →', w - 10, h - 4);
+    cB.fillText('yay uzunluğu →', w - 10, h - 7);
   }
-  tB.addEventListener('click', (ev) => {
+  // Noktayı grafikte sürükle: basınca ve sürükleyince nokta kısıt boyunca o yay uzunluğuna gider.
+  let boySurukle = false;
+  const boyaGit = (ev: PointerEvent) => {
     const z = S.zincirler[S.zi] ?? S.zincirler[0];
     if (!boyE || !z || !S.G) return;
     const r = tB.getBoundingClientRect();
@@ -472,7 +474,23 @@ export function kur(kok: HTMLElement) {
     D.q = { x, y };
     S.s = s;
     iste();
+  };
+  tB.style.touchAction = 'none';
+  tB.style.cursor = 'ew-resize';
+  tB.addEventListener('pointerdown', (ev) => {
+    boySurukle = true;
+    tB.setPointerCapture(ev.pointerId);
+    boyaGit(ev);
   });
+  tB.addEventListener('pointermove', (ev) => {
+    if (boySurukle) boyaGit(ev);
+  });
+  const boyBirak = (ev: PointerEvent) => {
+    boySurukle = false;
+    if (tB.hasPointerCapture(ev.pointerId)) tB.releasePointerCapture(ev.pointerId);
+  };
+  tB.addEventListener('pointerup', boyBirak);
+  tB.addEventListener('pointercancel', boyBirak);
 
   // ------------------------------------------------------------------------------- Paneller
   function noktaPanel() {
