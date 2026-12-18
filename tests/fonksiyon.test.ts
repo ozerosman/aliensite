@@ -232,3 +232,38 @@ test('örnekler derleniyor; integral tezgâhına giden metin', () => {
   const m = sayiliMetin(d.fonksiyonlar.f!.agac, { a: 2, b: -0.3 });
   yakin(fonksiyon(m)(1.7), 2 * Math.exp(0.3 * 1.7));
 });
+
+test('parametrik ve kutupsal eğriler: hız vektörü, aralık, hatalar', async () => {
+  const { egriDerle, egriOrnekle } = await import('../src/scripts/tezgah/fonksiyon.ts');
+  // Parametrik çember: hız yarıçapa dik, boyu R·ω
+  const c = egriDerle('f', { tur: 'param', x: 'R*cos(w*t)', y: 'R*sin(w*t)', t0: '0', t1: '2*pi' });
+  assert.deepEqual(c.parametreler.sort(), ['R', 'w']);
+  assert.ok(c.turevLatex.every((l) => l !== null), 'türev sembolik');
+  assert.ok(Math.abs(c.t1 - 2 * Math.PI) < 1e-15);
+  const n = c.bagla({ R: 2, w: 3 });
+  for (const t of [0, 0.4, 1.3, 2.9, 5]) {
+    const q = n(t);
+    assert.ok(Math.abs(q.x * q.vx + q.y * q.vy) < 1e-12, 'r · v = 0');
+    assert.ok(Math.abs(Math.hypot(q.vx, q.vy) - 6) < 1e-12, '|v| = Rω');
+  }
+  // Kutupsal kardiyoit: x = r cos θ, hız formülü sayısal türevle tutuyor
+  const k = egriDerle('g', { tur: 'kutup', x: '1 + cos(theta)', t0: '0', t1: '2*pi' });
+  const m = k.bagla({});
+  for (const t of [0.3, 1.7, 4]) {
+    const q = m(t);
+    assert.ok(Math.abs(q.x - (1 + Math.cos(t)) * Math.cos(t)) < 1e-14);
+    const h = 1e-6;
+    assert.ok(Math.abs(q.vx - (m(t + h).x - m(t - h).x) / (2 * h)) < 1e-7);
+    assert.ok(Math.abs(q.vy - (m(t + h).y - m(t - h).y) / (2 * h)) < 1e-7);
+  }
+  // Örnekleme: çember kapalı ve noktaları çemberde
+  const g = { x0: -3, x1: 3, y0: -3, y1: 3, w: 600, h: 600 };
+  const p = egriOrnekle((t) => n(t), c.t0, c.t1, g);
+  assert.equal(p.length, 1);
+  for (let i = 0; i < p[0].length; i += 2) assert.ok(Math.abs(Math.hypot(p[0][i], p[0][i + 1]) - 2) < 1e-12);
+  // Hatalar
+  assert.throws(() => egriDerle('f', { tur: 'param', x: 'cos(t)', y: 'x', t0: '0', t1: '1' }), /değişken t/);
+  assert.throws(() => egriDerle('f', { tur: 'param', x: 'cos(t)', y: 'sin(t)', t0: '2', t1: '1' }), /büyük olmalı/);
+  assert.throws(() => egriDerle('f', { tur: 'kutup', x: '', t0: '0', t1: '1' }), /boş/);
+  for (const o of FORNEKLER) for (const e of Object.values(o.egriler ?? {})) assert.doesNotThrow(() => egriDerle('f', e!), o.id);
+});

@@ -1,0 +1,429 @@
+---
+// KARMAŞIK DÜZLEM ARACI. İki modu var:
+//   Sayılar: z₁ ve z₂'yi sürükle; toplam, fark, çarpım, bölüm, eşlenik, 1/z, zⁿ, n. kökler, Euler.
+//   Dönüşüm: w = f(z) yaz; solda z düzleminde ızgara / çember / kare / kendi çizdiğin eğri, sağda
+//            görüntüsü. "Renkli alan" görünümünde bütün z düzlemi f(z)'nin değerine göre boyanır.
+//
+//   import KarmasikDuzlem from '@/components/tezgah/KarmasikDuzlem.astro';
+//   <KarmasikDuzlem />
+//   <KarmasikDuzlem ornek="euler" />
+//   <KarmasikDuzlem ornek="kare" />
+//   <KarmasikDuzlem mod="donusum" f="1/z" alan />
+//
+// ornek: src/scripts/tezgah/karmasikDuzlem.ts → KORNEKLER'deki id
+// mod, f, alan: örneğin yerine (alan: renkli alan görünümüyle aç)
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/karmasik/; orada girdiğin her şey adrese yazılır.
+import Arac from './Arac.astro';
+import { KORNEKLER, ISLEMLER, type KMod } from '../../scripts/tezgah/karmasikDuzlem';
+
+interface Props {
+  ornek?: string;
+  mod?: KMod;
+  f?: string;
+  alan?: boolean;
+  baslik?: string;
+}
+const { ornek = 'carpim', mod, f, alan, baslik } = Astro.props;
+const o = KORNEKLER.find((x) => x.id === ornek);
+if (!o) throw new Error(`KarmasikDuzlem: "${ornek}" adında örnek yok. Olanlar: ${KORNEKLER.map((x) => x.id).join(', ')}`);
+const kendi = f !== undefined;
+const ayar = JSON.stringify({ ornek, mod: mod ?? (kendi ? 'donusum' : o.mod), f, alan });
+const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
+---
+
+<Arac id="karmasik" baslik={baslik}>
+  <label slot="ornek" class="kd-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek">
+      {KORNEKLER.map((x) => <option value={x.id} selected={!kendi && x.id === ornek}>{x.ad}</option>)}
+      <option value="" selected={kendi}>Kendi fonksiyonum</option>
+    </select>
+  </label>
+
+  <div class="kd" data-karmasik data-ayar={ayar} data-mod={ilkMod} data-gorunum="iki">
+    <div class="kd-ust">
+      <div class="kd-dugmeler" role="group" aria-label="Mod">
+        <button class="dugme" type="button" data-mod-sec="sayilar" aria-pressed={ilkMod === 'sayilar' ? 'true' : 'false'}>Sayılar</button>
+        <button class="dugme" type="button" data-mod-sec="donusum" aria-pressed={ilkMod === 'donusum' ? 'true' : 'false'}>Dönüşüm</button>
+      </div>
+      <div class="kd-dugmeler" role="group" aria-label="Görünüm" data-mod-ic="donusum">
+        <button class="dugme" type="button" data-gorunum-sec="iki" aria-pressed="true">İki düzlem</button>
+        <button class="dugme" type="button" data-gorunum-sec="alan" aria-pressed="false" title="Bütün z düzlemini f(z)'nin değerine göre boya">Renkli alan</button>
+      </div>
+    </div>
+
+    <div class="kd-govde">
+      <div class="kd-sol">
+        <div class="kd-sahne" data-sahne>
+          <div class="kd-duzlem" data-duzlem="sol">
+            <canvas data-tuval="sol" aria-label="z düzlemi. Sürükleyerek kaydır, tekerlekle yakınlaştır."></canvas>
+            <span class="kd-ad etiket soluk" data-duzlem-ad="sol">z DÜZLEMİ</span>
+          </div>
+          <div class="kd-duzlem" data-duzlem="sag">
+            <canvas data-tuval="sag" aria-label="w = f(z) düzlemi: soldaki şekillerin görüntüsü"></canvas>
+            <span class="kd-ad etiket soluk">w = f(z) DÜZLEMİ</span>
+            <button class="dugme kd-sigdir" type="button" data-is="sigdir" title="Sağ düzlemi görüntüye göre ayarla">Sığdır</button>
+          </div>
+          <div class="kd-imlec" data-imlec hidden></div>
+        </div>
+
+        <!-- Sayılar -->
+        <div class="kd-kontrol" data-mod-ic="sayilar">
+          <div class="kd-dugmeler" role="group" aria-label="İşlem">
+            {ISLEMLER.map((x) => <button class="dugme" type="button" data-islem={x.id}>{x.ad}</button>)}
+          </div>
+          <label class="kd-kaydirici" data-islem-ic="kuvvet kok">
+            <span>n</span>
+            <input type="range" data-girdi="n" min="1" max="12" step="1" value="5" aria-label="n" />
+            <output data-cikti="n"></output>
+          </label>
+          <label class="kd-kaydirici" data-islem-ic="euler">
+            <span>θ</span>
+            <input type="range" data-girdi="t" min="0" max="6.283185307179586" step="0.001" value="0.8" aria-label="Açı θ (radyan)" />
+            <output data-cikti="t"></output>
+            <button class="dugme" type="button" data-is="oynat" aria-pressed="false">Oynat</button>
+          </label>
+        </div>
+
+        <!-- Dönüşüm -->
+        <div class="kd-kontrol" data-mod-ic="donusum">
+          <label class="kd-ifade">
+            <span class="kd-fad">w = f(z) =</span>
+            <input type="text" data-fkutu spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="w = f(z)" />
+          </label>
+          <div class="kd-onizleme" data-onizleme></div>
+          <pre class="kd-hata" data-hata hidden></pre>
+          <div class="kd-parametreler" data-parametreler></div>
+          <div class="kd-dugmeler" role="group" aria-label="Sol düzlemdeki şekiller" data-gorunum-ic="iki">
+            <button class="dugme" type="button" data-izgara="kartezyen">Kartezyen ızgara</button>
+            <button class="dugme" type="button" data-izgara="kutupsal">Kutupsal ızgara</button>
+            <button class="dugme" type="button" data-sekil="birim">Birim çember</button>
+            <button class="dugme" type="button" data-sekil="kare">Kare</button>
+            <button class="dugme" type="button" data-sekil="kucuk" title="Açı korunuyor mu: küçük kareler küçük kare olarak mı kalıyor">Küçük kareler</button>
+            <button class="dugme" type="button" data-is="ciz" aria-pressed="false" title="Sol düzlemde sürükleyerek kendi eğrini çiz">✎ Eğri çiz</button>
+            <button class="dugme" type="button" data-is="sil" hidden>Eğriyi sil</button>
+          </div>
+          <div class="kd-dugmeler" role="group" aria-label="Renkli alan katmanları" data-gorunum-ic="alan">
+            <button class="dugme" type="button" data-katman="isaret" aria-pressed="true">Sıfırlar ve kutuplar</button>
+            <button class="dugme" type="button" data-katman="kesik" aria-pressed="true">Dal kesikleri</button>
+            <button class="dugme" type="button" data-katman="halka" aria-pressed="true" title="|f|'nin 2'nin kuvvetlerinde ince halkalar">|f| halkaları</button>
+          </div>
+          <p class="kd-yardim soluk">
+            <code>i</code> sanal birim, <code>e</code> ve <code>pi</code> sabit. Fonksiyonlar: <code>exp log sqrt sin cos tan sinh cosh tanh asin acos atan</code>, analitik olmayanlar <code>Re Im conj abs arg</code>. z dışındaki tek harfler (<code>a</code>, <code>c</code>) kaydırıcı olur.
+          </p>
+        </div>
+      </div>
+
+      <div class="kd-panel">
+        <section class="kd-kutu">
+          <header class="kd-baslik"><span class="etiket" data-panel-baslik>DEĞERLER</span></header>
+          <div class="kd-sonuc" data-sonuc aria-live="polite"></div>
+          <canvas class="kd-grafik" data-grafik="euler" data-islem-ic="euler" aria-label="cos θ ve sin θ"></canvas>
+        </section>
+      </div>
+    </div>
+    <p class="kd-ipucu soluk" data-ipucu></p>
+    <noscript><p class="soluk">Karmaşık düzlem aracı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .kd {
+    --kd-1: var(--vurgu);
+    --kd-2: var(--sicak);
+    --kd-3: var(--vurgu-2);
+    --kd-4: #7ee08a;
+    margin-top: 0.8rem;
+  }
+  .kd-ornek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+  }
+  .kd-ornek select {
+    max-width: min(60vw, 24rem);
+  }
+  .kd select,
+  .kd-ornek select,
+  .kd input[type='text'],
+  .kd input[type='number'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.28rem 0.45rem;
+    min-width: 0;
+  }
+  .kd input[type='text']:focus,
+  .kd input[type='number']:focus {
+    outline: none;
+    border-color: var(--cizgi-parlak);
+  }
+  .kd-ust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .kd-dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .kd-govde {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .kd-govde {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  /* İki düzlem yan yana: tuvaller geniş olsun diye panel alta iner */
+  @media (min-width: 1000px) {
+    .kd[data-mod='donusum'][data-gorunum='iki'] .kd-govde {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .kd-sol,
+  .kd-panel {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .kd-sahne {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .kd[data-mod='donusum'][data-gorunum='iki'] .kd-sahne {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 699px) {
+    .kd[data-mod='donusum'][data-gorunum='iki'] .kd-sahne {
+      grid-template-columns: 1fr;
+    }
+    .kd[data-mod='donusum'][data-gorunum='iki'] .kd-duzlem {
+      height: calc(var(--sahne-yukseklik) * 0.85);
+    }
+  }
+  .kd-duzlem {
+    position: relative;
+    height: var(--sahne-yukseklik);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    overflow: hidden;
+  }
+  .kd:not([data-mod='donusum']) [data-duzlem='sag'],
+  .kd[data-gorunum='alan'] [data-duzlem='sag'] {
+    display: none;
+  }
+  .kd-duzlem canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  .kd-duzlem canvas.tut {
+    cursor: grabbing;
+  }
+  .kd-duzlem canvas.tutamak {
+    cursor: move;
+  }
+  .kd-duzlem canvas.kalem {
+    cursor: crosshair;
+  }
+  .kd-ad {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.35rem;
+    pointer-events: none;
+    font-size: 10px;
+  }
+  .kd-sigdir {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    background: var(--panel-koyu);
+  }
+  .kd-imlec {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    padding: 0.25rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: nowrap;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+  }
+  .kd-kontrol {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .kd-kaydirici {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 5.6rem auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .kd-kaydirici > span {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--vurgu);
+  }
+  .kd-kaydirici output {
+    font-family: var(--yazi-hud);
+    font-size: 0.8rem;
+    color: var(--soluk);
+    text-align: right;
+  }
+  .kd input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .kd-ifade {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .kd-ifade input {
+    flex: 1;
+    width: 100%;
+  }
+  .kd-fad {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--vurgu);
+    white-space: nowrap;
+  }
+  .kd-onizleme {
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 0.9rem;
+    color: var(--soluk);
+  }
+  .kd-onizleme:empty {
+    display: none;
+  }
+  .kd-hata {
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kd-hata[hidden] {
+    display: none;
+  }
+  .kd-parametreler {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .kd-parametreler:empty {
+    display: none;
+  }
+  .kd-parametreler :global(.kd-param) {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 4.6rem;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .kd-parametreler :global(.kd-pad) {
+    color: var(--vurgu);
+    text-align: center;
+  }
+  .kd-yardim {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .kd-kutu {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+    min-width: 0;
+  }
+  .kd-baslik {
+    display: flex;
+    justify-content: space-between;
+  }
+  .kd-sonuc {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    min-width: 0;
+  }
+  .kd-sonuc :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.1rem 0;
+  }
+  .kd-sonuc :global(.not) {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .kd-sonuc :global(.uyari) {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--sicak);
+  }
+  .kd-sonuc :global(ul) {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.85rem;
+  }
+  .kd-grafik {
+    width: 100%;
+    height: 170px;
+    display: block;
+  }
+  .kd-ipucu {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+  }
+  /* Mod ve işlem içerikleri */
+  .kd[data-mod='sayilar'] [data-mod-ic]:not([data-mod-ic~='sayilar']),
+  .kd[data-mod='donusum'] [data-mod-ic]:not([data-mod-ic~='donusum']) {
+    display: none;
+  }
+  .kd [data-islem-ic][hidden],
+  .kd [data-gorunum-ic][hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-karmasik]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/karmasikDuzlemTezgahi');
+      kur(kok);
+    });
+  });
+</script>

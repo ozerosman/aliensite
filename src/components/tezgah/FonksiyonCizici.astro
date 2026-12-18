@@ -63,6 +63,7 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
           <div class="fc-imlec" data-imlec hidden></div>
           <div class="fc-sahne-isler">
             <button class="dugme" type="button" data-is="sigdir" title="Dikey aralığı görünen eğrilere göre ayarla">Sığdır</button>
+            <button class="dugme" type="button" data-is="esit" title="x ve y'de aynı ölçek: çember çember görünsün">1:1</button>
             <button class="dugme" type="button" data-is="bastan" title="Görünümü başlangıca döndür">Baştan</button>
           </div>
         </div>
@@ -149,6 +150,25 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
             <button class="dugme" type="button" data-secim="birikim" aria-pressed="false" title="F(x) = ∫ₐˣ f(t) dt">Birikim F(x)</button>
           </label>
         </div>
+
+        <!-- Eğri oynatıcı (çiz modunda, eğri varsa) -->
+        <div class="fc-kontrol" data-mod-ic="ciz" data-egri-kontrol hidden>
+          <label class="fc-kaydirici">
+            <span data-egri-t>t</span>
+            <input type="range" data-girdi="et" min="0" max="1" step="any" value="0.3" aria-label="Eğri üstündeki noktanın parametresi" />
+            <output data-cikti="et"></output>
+            <button class="dugme" type="button" data-is="egri-oynat" aria-pressed="false">Oynat</button>
+          </label>
+          <div class="fc-dugmeler" role="group" aria-label="Eğri katmanları">
+            <label class="fc-aktif" data-egri-secici hidden>
+              <span class="etiket soluk">EĞRİ</span>
+              <select data-egri-sec aria-label="Noktanın gezdiği eğri"></select>
+            </label>
+            <button class="dugme" type="button" data-ekatman="hiz" aria-pressed="true">Hız vektörü</button>
+            <button class="dugme" type="button" data-ekatman="yaricap" aria-pressed="true" data-kutup-ic>Yarıçap</button>
+            <button class="dugme" type="button" data-ekatman="iz" aria-pressed="false" title="Eğriyi sadece noktanın geçtiği yere kadar çiz">İz</button>
+          </div>
+        </div>
       </div>
 
       <div class="fc-panel">
@@ -160,16 +180,35 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
                 <button class="fc-goz" type="button" data-goz={ad} aria-pressed="true" title={`${ad}'yi gizle / göster`}>
                   <span class="fc-renk" />
                 </button>
-                <label class="fc-ifade">
-                  <span class="fc-ad">{ADLAR_TR[ad]}(x) =</span>
-                  <input type="text" data-fkutu={ad} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label={`${ad}(x) fonksiyonu`} />
-                </label>
+                <div class="fc-ifade">
+                  <select class="fc-tur" data-ftur={ad} aria-label={`${ad} kutusunun türü`} title="y = f(x), parametrik eğri ya da kutupsal eğri">
+                    <option value="y">y = f(x)</option>
+                    <option value="param">Parametrik</option>
+                    <option value="kutup">Kutupsal</option>
+                  </select>
+                  <label class="fc-ifade-ic">
+                    <span class="fc-ad" data-fad={ad}>{ADLAR_TR[ad]}(x) =</span>
+                    <input type="text" data-fkutu={ad} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label={`${ad}(x) fonksiyonu`} />
+                  </label>
+                </div>
+                <div class="fc-ek" data-ek={ad} hidden>
+                  <label class="fc-ifade-ic" data-ek-y>
+                    <span class="fc-ad">y(t) =</span>
+                    <input type="text" data-fkutu2={ad} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label={`${ad}: y(t)`} />
+                  </label>
+                  <div class="fc-aralik">
+                    <span class="fc-ad" data-tad={ad}>t ∈</span>
+                    [<input type="text" data-t0={ad} spellcheck="false" autocomplete="off" aria-label={`${ad}: aralığın başı`} />,
+                    <input type="text" data-t1={ad} spellcheck="false" autocomplete="off" aria-label={`${ad}: aralığın sonu`} />]
+                  </div>
+                </div>
                 <div class="fc-onizleme" data-onizleme={ad} />
                 <pre class="fc-hata" data-hata={ad} hidden />
               </div>
             ))
           }
           <p class="fc-yardim soluk">
+            Soldaki seçiciyle bir kutu parametrik eğri (<code>x(t)</code>, <code>y(t)</code>) ya da kutupsal eğri (<code>r(θ)</code>; <code>theta</code> diye de yazılır) olur.
             Bir fonksiyon ötekini kullanabilir: <code>f(x)^2</code>, <code>f(g(x))</code>. x dışındaki tek harfler (<code>a</code>, <code>b</code>, <code>ω</code>, <code>v0</code>) parametre olur, altlarında kaydırıcı çıkar. Mutlak değer <code>abs(x)</code>, kök <code>sqrt(x)</code>, <code>e^x</code>, <code>ln</code>, <code>sin</code>, <code>atan</code>…
           </p>
         </section>
@@ -187,6 +226,11 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
             <button class="dugme" type="button" data-isaret="bukum" aria-pressed="false">Büküm</button>
             <button class="dugme" type="button" data-isaret="kesisim" aria-pressed="true">Kesişimler</button>
           </div>
+        </section>
+
+        <section class="fc-kutu" data-mod-ic="ciz" data-egri-panel hidden>
+          <header class="fc-baslik"><span class="etiket">EĞRİ</span></header>
+          <div class="fc-sonuc" data-sonuc="egri" aria-live="polite"></div>
         </section>
 
         <section class="fc-kutu" data-mod-ic="limit">
@@ -446,6 +490,44 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
   .fc-ifade input {
     flex: 1;
     width: 100%;
+  }
+  .fc-ifade-ic {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .fc select.fc-tur {
+    flex: none;
+    width: 6.4rem;
+    padding: 0.28rem 0.2rem;
+    font-size: 0.75rem;
+    color: var(--soluk);
+  }
+  .fc-ek {
+    grid-column: 2;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .fc-ek[hidden],
+  .fc-ek [hidden],
+  .fc [data-egri-kontrol][hidden],
+  .fc [data-egri-panel][hidden],
+  .fc [data-egri-secici][hidden],
+  .fc [data-kutup-ic][hidden] {
+    display: none;
+  }
+  .fc-aralik {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .fc-aralik input {
+    width: 5.5rem;
   }
   .fc-ad {
     font-family: var(--yazi-hud);

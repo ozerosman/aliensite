@@ -1,0 +1,418 @@
+---
+// SERİLER ARACI. İki modu var:
+//   Sayı serileri: aₙ'yi yaz (n değişken); terimler çubuk, kısmi toplamlar nokta. İkinci bir seri
+//                  (bₙ) yanına konup karşılaştırılabilir. Oran ve kök testinin grafiği.
+//   Kuvvet serileri: f(z) ve merkez a; Taylor serisinin yakınsama diski karmaşık düzlemde, tekil
+//                  noktalar işaretli; arka planda f, Tₙ ya da hata |f − Tₙ| boyalı.
+//
+//   import Seriler from '@/components/tezgah/Seriler.astro';
+//   <Seriler />
+//   <Seriler ornek="lorentz" />
+//   <Seriler mod="kuvvet" f="log(1 + z)" />
+//
+// ornek: src/scripts/tezgah/seriler.ts → SORNEKLER'deki id
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/seriler/; orada girdiğin her şey adrese yazılır.
+import Arac from './Arac.astro';
+import { SORNEKLER, type SMod } from '../../scripts/tezgah/seriler';
+
+interface Props {
+  ornek?: string;
+  mod?: SMod;
+  a?: string;
+  f?: string;
+  baslik?: string;
+}
+const { ornek = 'harmonik', mod, a, f, baslik } = Astro.props;
+const o = SORNEKLER.find((x) => x.id === ornek);
+if (!o) throw new Error(`Seriler: "${ornek}" adında örnek yok. Olanlar: ${SORNEKLER.map((x) => x.id).join(', ')}`);
+const kendi = a !== undefined || f !== undefined;
+const ilkMod: SMod = mod ?? (f !== undefined ? 'kuvvet' : a !== undefined ? 'sayi' : o.mod);
+const ayar = JSON.stringify({ ornek, mod: ilkMod, a, f });
+---
+
+<Arac id="seriler" baslik={baslik}>
+  <label slot="ornek" class="sr-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek">
+      <optgroup label="Sayı serileri">
+        {SORNEKLER.filter((x) => x.mod === 'sayi').map((x) => <option value={x.id} selected={!kendi && x.id === ornek}>{x.ad}</option>)}
+      </optgroup>
+      <optgroup label="Kuvvet serileri">
+        {SORNEKLER.filter((x) => x.mod === 'kuvvet').map((x) => <option value={x.id} selected={!kendi && x.id === ornek}>{x.ad}</option>)}
+      </optgroup>
+      <option value="" selected={kendi}>Kendi serim</option>
+    </select>
+  </label>
+
+  <div class="sr" data-seriler data-ayar={ayar} data-mod={ilkMod}>
+    <div class="sr-ust">
+      <div class="sr-dugmeler" role="group" aria-label="Mod">
+        <button class="dugme" type="button" data-mod-sec="sayi" aria-pressed={ilkMod === 'sayi' ? 'true' : 'false'}>Sayı serileri</button>
+        <button class="dugme" type="button" data-mod-sec="kuvvet" aria-pressed={ilkMod === 'kuvvet' ? 'true' : 'false'}>Kuvvet serileri</button>
+      </div>
+      <div class="sr-dugmeler" role="group" aria-label="Arka plan" data-mod-ic="kuvvet">
+        <button class="dugme" type="button" data-arka="f" title="f(z)'nin renkli alanı">f(z)</button>
+        <button class="dugme" type="button" data-arka="t" title="Taylor polinomu Tₙ(z)'nin renkli alanı">Tₙ(z)</button>
+        <button class="dugme" type="button" data-arka="hata" title="|f − Tₙ|: karanlık küçük, aydınlık büyük">Hata |f − Tₙ|</button>
+      </div>
+    </div>
+
+    <div class="sr-govde">
+      <div class="sr-sol">
+        <div class="sr-sahne" data-sahne>
+          <canvas data-tuval="sayi" data-mod-ic="sayi" aria-label="Terimler (çubuk) ve kısmi toplamlar (nokta)"></canvas>
+          <canvas data-tuval="kuvvet" data-mod-ic="kuvvet" aria-label="Karmaşık düzlem: yakınsama diski ve tekil noktalar. Merkezi sürükle."></canvas>
+          <div class="sr-imlec" data-imlec hidden></div>
+        </div>
+
+        <!-- Sayı serileri -->
+        <div class="sr-kontrol" data-mod-ic="sayi">
+          <label class="sr-ifade" style="--renk: var(--sr-a)">
+            <span class="sr-fad">aₙ =</span>
+            <input type="text" data-kutu="a" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="aₙ terimi" />
+          </label>
+          <div class="sr-onizleme" data-onizleme="a"></div>
+          <pre class="sr-hata" data-hata="a" hidden></pre>
+          <label class="sr-ifade" style="--renk: var(--sr-b)">
+            <span class="sr-fad">bₙ =</span>
+            <input type="text" data-kutu="b" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="karşılaştırmak için (boş bırakabilirsin)" aria-label="bₙ terimi (karşılaştırma)" />
+          </label>
+          <div class="sr-onizleme" data-onizleme="b"></div>
+          <pre class="sr-hata" data-hata="b" hidden></pre>
+          <div class="sr-satir">
+            <label class="sr-kucuk">n₀ <input type="number" data-girdi="n0" step="1" min="0" max="10" value="1" aria-label="Başlangıç n₀" /></label>
+            <label class="sr-kaydirici">
+              <span>N</span>
+              <input type="range" data-girdi="N" min="5" max="200" step="1" value="40" aria-label="Gösterilen terim sayısı N" />
+              <output data-cikti="N"></output>
+            </label>
+          </div>
+        </div>
+
+        <!-- Kuvvet serileri -->
+        <div class="sr-kontrol" data-mod-ic="kuvvet">
+          <label class="sr-ifade" style="--renk: var(--sr-a)">
+            <span class="sr-fad">f(z) =</span>
+            <input type="text" data-kutu="f" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="f(z)" />
+          </label>
+          <div class="sr-onizleme" data-onizleme="f"></div>
+          <pre class="sr-hata" data-hata="f" hidden></pre>
+          <label class="sr-kaydirici">
+            <span>n</span>
+            <input type="range" data-girdi="n" min="0" max="40" step="1" value="10" aria-label="Taylor polinomunun derecesi n" />
+            <output data-cikti="n"></output>
+          </label>
+          <div class="sr-satir">
+            <span class="sr-fad">a =</span>
+            <label class="sr-kucuk">Re <input type="number" data-girdi="ar" step="0.05" value="0" aria-label="Merkez a, gerçek kısım" /></label>
+            <label class="sr-kucuk">Im <input type="number" data-girdi="ai" step="0.05" value="0" aria-label="Merkez a, sanal kısım" /></label>
+            <small class="soluk">ya da düzlemde sürükle</small>
+          </div>
+        </div>
+        <div class="sr-parametreler" data-parametreler></div>
+      </div>
+
+      <div class="sr-panel">
+        <section class="sr-kutu">
+          <header class="sr-baslik"><span class="etiket" data-panel-baslik>SERİ</span></header>
+          <div class="sr-sonuc" data-sonuc aria-live="polite"></div>
+          <div class="sr-bag" data-mod-ic="kuvvet">
+            <a class="dugme" data-bag="fonksiyon" href="#">Fonksiyon çizicide aç ↗</a>
+            <a class="dugme" data-bag="karmasik" href="#">Karmaşık düzlemde aç ↗</a>
+          </div>
+        </section>
+        <section class="sr-kutu" data-mod-ic="sayi">
+          <header class="sr-baslik"><span class="etiket">ORAN VE KÖK TESTİ</span></header>
+          <canvas class="sr-grafik" data-grafik="oran" aria-label="|aₙ₊₁ / aₙ| ve |aₙ|^(1/n), n'ye göre"></canvas>
+          <p class="sr-not soluk">Çizgi 1'in altında bir sayıya yerleşirse seri yakınsak, üstündeyse ıraksak. Tam 1'e gidiyorsa (1/n, 1/n²) bu testler karar veremez.</p>
+        </section>
+      </div>
+    </div>
+    <p class="sr-ipucu soluk" data-ipucu></p>
+    <noscript><p class="soluk">Seriler aracı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .sr {
+    --sr-a: var(--vurgu);
+    --sr-b: var(--sicak);
+    --sr-c: var(--vurgu-2);
+    margin-top: 0.8rem;
+  }
+  .sr-ornek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+  }
+  .sr-ornek select {
+    max-width: min(60vw, 22rem);
+  }
+  .sr select,
+  .sr-ornek select,
+  .sr input[type='text'],
+  .sr input[type='number'] {
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.28rem 0.45rem;
+    min-width: 0;
+  }
+  .sr input[type='text']:focus,
+  .sr input[type='number']:focus {
+    outline: none;
+    border-color: var(--cizgi-parlak);
+  }
+  .sr-ust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .sr-dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .sr-govde {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .sr-govde {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .sr-sol,
+  .sr-panel {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .sr-sahne {
+    position: relative;
+    height: var(--sahne-yukseklik);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    overflow: hidden;
+  }
+  .sr-sahne canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .sr-sahne canvas[data-tuval='kuvvet'] {
+    cursor: grab;
+  }
+  .sr-sahne canvas.tut {
+    cursor: grabbing;
+  }
+  .sr-sahne canvas.tutamak {
+    cursor: move;
+  }
+  .sr-imlec {
+    position: absolute;
+    pointer-events: none;
+    padding: 0.25rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: nowrap;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+  }
+  .sr-kontrol {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .sr-ifade {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .sr-ifade input {
+    flex: 1;
+    width: 100%;
+  }
+  .sr-fad {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--renk, var(--vurgu));
+    white-space: nowrap;
+  }
+  .sr-onizleme {
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .sr-onizleme:empty {
+    display: none;
+  }
+  .sr-hata {
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .sr-hata[hidden] {
+    display: none;
+  }
+  .sr-satir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+  .sr-kucuk {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .sr-kucuk input {
+    width: 5.2rem;
+  }
+  .sr-kaydirici {
+    flex: 1;
+    min-width: 14rem;
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) 3.4rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sr-kaydirici > span {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--vurgu);
+  }
+  .sr-kaydirici output {
+    font-family: var(--yazi-hud);
+    font-size: 0.8rem;
+    color: var(--soluk);
+    text-align: right;
+  }
+  .sr input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .sr-parametreler {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0 0.2rem;
+  }
+  .sr-parametreler:empty {
+    display: none;
+  }
+  .sr-parametreler :global(.sr-param) {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 4.6rem;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .sr-parametreler :global(.sr-pad) {
+    color: var(--vurgu);
+    text-align: center;
+  }
+  .sr-kutu {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: var(--panel);
+    min-width: 0;
+  }
+  .sr-sonuc {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    min-width: 0;
+  }
+  .sr-sonuc :global(.satir) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.1rem 0;
+  }
+  .sr-sonuc :global(.not) {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .sr-sonuc :global(.iyi) {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--vurgu);
+  }
+  .sr-sonuc :global(.uyari) {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--sicak);
+  }
+  .sr-sonuc :global(h4) {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    font-family: var(--yazi-hud);
+    letter-spacing: 0.06em;
+    color: var(--renk, var(--soluk));
+  }
+  .sr-bag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .sr-bag a {
+    text-decoration: none;
+  }
+  .sr-grafik {
+    width: 100%;
+    height: 170px;
+    display: block;
+  }
+  .sr-not {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+  .sr-ipucu {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+  }
+  .sr[data-mod='sayi'] [data-mod-ic]:not([data-mod-ic~='sayi']),
+  .sr[data-mod='kuvvet'] [data-mod-ic]:not([data-mod-ic~='kuvvet']) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-seriler]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/serilerTezgahi');
+      kur(kok);
+    });
+  });
+</script>

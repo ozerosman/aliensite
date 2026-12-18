@@ -1,0 +1,94 @@
+---
+baslik: Seriler ve yakınsama yarıçapı
+ozet: Sonsuz toplam ancak kısmi toplamlar bir sayıya yerleşirse anlamlı. Kuvvet serileri bir diskin içinde yakınsıyor; diskin yarıçapı merkezden en yakın tekil noktaya olan uzaklık, o nokta gerçek eksende olmasa bile.
+seviye: giris
+sira: 3
+etiketler: [seri, kısmi toplam, yakınsaklık, harmonik seri, p-serisi, oran testi, alterne seri, kuvvet serisi, yakınsama yarıçapı, tekil nokta]
+onceki: matematik-tezgahi/karmasik-seriler/karmasik-fonksiyonlar
+---
+
+import Seriler from '@/components/tezgah/Seriler.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Seriler ornek="harmonik" baslik="Harmonik seri ve 1/n²" />
+
+Bir seri (series) $a_1 + a_2 + a_3 + \dots$ sonsuz bir toplam. Anlamı kısmi toplamlardan (partial sum) geliyor: $S_N = a_1 + \dots + a_N$. $N$ büyürken $S_N$ bir $S$ sayısına yerleşiyorsa seri yakınsak (convergent), toplamı $S$; yerleşmiyorsa ıraksak (divergent).
+
+Araçta iki seri yan yana. Terimler ikisinde de sıfıra gidiyor, ama harmonik seri $\sum 1/n$'nin kısmi toplamları (mavi) durmadan büyüyor, çok yavaş da olsa: $S_N \approx \ln N + 0.577$. $\sum 1/n^2$ (turuncu) ise $\pi^2/6$'ya yerleşiyor. Terimlerin sıfıra gitmesi yetmiyor; ne kadar hızlı gittikleri önemli. $p$-serisinde sınır tam $p = 1$:
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^p}\ \text{ yakınsak} \iff p > 1
+$$
+
+| test | ne bakıyor | karar |
+| --- | --- | --- |
+| terim testi | $a_n \to 0$ mı | gitmiyorsa ıraksak (gidiyorsa karar yok) |
+| oran testi | $L = \lim \lvert a_{n+1}/a_n \rvert$ | $L < 1$ yakınsak, $L > 1$ ıraksak, $L = 1$ karar yok |
+| kök testi | $L = \lim \lvert a_n \rvert^{1/n}$ | aynı |
+| alterne seri | işaret değişiyor, $\lvert a_n \rvert$ azalarak $0$'a | yakınsak |
+| karşılaştırma | $\lvert a_n \rvert \le C/n^p$, $p > 1$ | yakınsak |
+
+Yukarıdan "Alterne harmonik" örneğini seç: aynı $1/n$ terimleri, işaret değişince toplam $\ln 2$. Kısmi toplamlar bir üstte bir altta; aradaki şerit daralarak $\ln 2$'yi sıkıştırıyor.
+
+<Seriler ornek="lorentz" baslik="Kuvvet serisi: yakınsama diski" />
+
+Kuvvet serisi (power series) $\sum c_k (z - a)^k$ bir fonksiyonun Taylor serisi. [Taylor serisi](/matematik-tezgahi/fonksiyonlar/taylor-serisi/) sayfasında $1/(1 + x^2)$'nin serisi $|x| = 1$'de duruyordu, gerçek eksende hiçbir sorun yokken. Sebebi karmaşık düzlemde: $1 + z^2 = 0$'ın kökleri $\pm i$, ikisi de kutup ve merkeze uzaklıkları $1$.
+
+Kuvvet serisi bir diskin içinde yakınsıyor, dışında ıraksıyor. Diskin yarıçapı $R$, merkezden en yakın tekil noktaya (kutup, dal noktası…) olan uzaklık. Arka planı "Hata $|f - T_n|$"ye çevir ve $n$'yi artır: diskin içi karardıkça kararıyor, dışı aydınlanıyor. Merkez $a$'yı gerçek eksen boyunca sürükle: yarıçap $\sqrt{1 + a^2}$, çünkü en yakın tekil nokta hâlâ $\pm i$.
+
+$$
+R = \min_{\text{tekil } z_*} |z_* - a|, \qquad \frac{1}{R} = \limsup_{k \to \infty} |c_k|^{1/k}
+$$
+
+İkinci formül (Cauchy–Hadamard) yarıçapı sadece katsayılardan veriyor; panel ikisini yan yana yazıyor. Örneklerde $e^z$'nin tekil noktası yok, yarıçap sonsuz; $\tan z$'nin $\pm\pi/2$'deki kutupları yarıçapı $\pi/2$ yapıyor; $z/(e^z - 1)$'in $0$'daki tekilliği kaldırılabilir, disk $\pm 2\pi i$'deki kutuplara kadar.
+
+<NedenBoyle baslik="Harmonik seri neden ıraksak, 1/n² neden değil">
+
+<Turetme baslik="Gruplamak ve integralle karşılaştırmak" id="harmonik">
+  <Adim baslik="Harmonik seriyi gruplara ayır" denklem="1 + \frac12 + \Big(\frac13 + \frac14\Big) + \Big(\frac15 + \dots + \frac18\Big) + \Big(\frac19 + \dots + \frac1{16}\Big) + \dots">
+    Her grup bir öncekinin iki katı terim taşıyor: 2, 4, 8, … terim.
+  </Adim>
+  <Adim baslik="Her grubu en küçük terimiyle küçült" denklem="\frac13 + \frac14 > \frac14 + \frac14 = \frac12, \qquad \frac15 + \dots + \frac18 > 4\cdot\frac18 = \frac12">
+    Her grupta $2^k$ terim var ve hepsi en az $1/2^{k+1}$; grubun toplamı en az $1/2$.
+  </Adim>
+  <Adim baslik="Sonsuz tane 1/2" denklem="S_{2^m} > 1 + \frac{m}{2} \to \infty">
+    Sonsuz grup, her biri en az $1/2$: toplam sınırsız büyüyor. Büyüme logaritmik: $S_N$'yi ikiye katlamak için $N$'nin karesini almak gerekiyor.
+  </Adim>
+  <Adim baslik="1/n²'yi integralle karşılaştır" denklem="\sum_{n=2}^{N} \frac{1}{n^2} < \int_1^{N} \frac{dx}{x^2} = 1 - \frac1N < 1">
+    $1/n^2$, $[n-1, n]$ aralığında $1/x^2$'nin altında kalan bir dikdörtgenin alanı. Dikdörtgenlerin toplamı eğrinin altındaki alandan küçük. Kısmi toplamlar artıyor ama $2$'yi geçemiyor; artan ve sınırlı dizi bir sayıya yerleşir. O sayının $\pi^2/6$ olduğu (Basel problemi) ayrı bir hesap.
+  </Adim>
+  <Adim baslik="Genel p" denklem="\int_1^\infty \frac{dx}{x^p} = \begin{cases} \dfrac{1}{p - 1} & p > 1 \\ \infty & p \le 1 \end{cases}">
+    Aynı karşılaştırma iki yöne de çalışıyor (integral testi): seri ile integral birlikte yakınsıyor ya da birlikte ıraksıyor. $p = 1$ sınırı buradan.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Kuvvet serisi neden bir diskte yakınsıyor">
+
+<Turetme baslik="Geometrik seriyle karşılaştırma" id="disk">
+  <Adim baslik="Geometrik seri" denklem="\sum_{k=0}^{\infty} w^k = \frac{1}{1 - w}, \qquad |w| < 1">
+    $S_N = (1 - w^{N+1})/(1 - w)$. $|w| < 1$ ise $w^{N+1} \to 0$; $|w| \ge 1$ ise terimler küçülmüyor, seri ıraksak. Karmaşık $w$ için de aynı hesap: sınır bir çember.
+  </Adim>
+  <Adim baslik="Bir noktada yakınsıyorsa içeride her yerde" denklem="|c_k (z_0 - a)^k| \le M \;\Rightarrow\; |c_k (z - a)^k| \le M\, q^k, \quad q = \frac{|z - a|}{|z_0 - a|} < 1">
+    Seri $z_0$'da yakınsıyorsa terimleri sınırlı. $a$'ya $z_0$'dan daha yakın her $z$'de terimler bir geometrik serinin terimlerinden küçük: mutlak yakınsak. Yakınsama bölgesi bu yüzden $a$ merkezli bir disk; yarıçapı $R$.
+  </Adim>
+  <Adim baslik="Disk tekil noktayı içine alamaz" denklem="T(z) = \sum c_k (z - a)^k \text{ diskte türevlenebilir, sonlu}">
+    Kuvvet serisi kendi diskinin içinde her yerde sonlu ve türevlenebilir. Disk bir kutbu içine alsaydı seri orada sonlu bir değer verirdi, ama fonksiyon sonsuza gidiyor. Dal noktasında da fonksiyon çevresinde tek değerli değil, seri ise tek değerli. Demek ki $R$ en yakın tekil noktadan büyük olamaz. Karmaşık analizin bir teoremi (analitik fonksiyonun serisi analitik olduğu en büyük diskte yakınsar) eşitliği veriyor.
+  </Adim>
+  <Adim baslik="1/(1 + z²)" denklem="\frac{1}{1 + z^2} = \sum_{k=0}^\infty (-z^2)^k = 1 - z^2 + z^4 - \dots, \qquad |z^2| < 1">
+    $w = -z^2$ ile geometrik seri: $|z| < 1$. Gerçek eksende baktığında $x = \pm1$'de bir şey görmüyorsun; disk $\pm i$'ye dayanıyor ve gerçek ekseni de $\pm 1$'de kesiyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Araç yarıçapı nasıl buluyor">
+
+**Tekil noktalardan:** araç önce fonksiyonun ifadesinden aday noktaları çıkarıyor: paydaların sıfırları, $\log$, $\sqrt{\ }$ ve kuvvetlerin argümanının sıfırları, $\tan$'da $\cos u = 0$, $\arcsin$'de $u = \pm 1$… Sonra her adayın çevresinde iki küçük çember üstünde $|f|$'ye bakıyor: $r^{-m}$ gibi büyüyorsa $m$. mertebeden kutup, taşıyorsa esaslı tekil nokta, büyümüyor ama çember üstünde bir yerde sıçrıyorsa dal noktası, hiçbiri değilse kaldırılabilir ($\sin z / z$'nin $0$'ı gibi). $R$, merkeze en yakın tekil noktanın uzaklığı.
+
+**Katsayılardan:** araç $c_0, \dots, c_{120}$'yi tam kurallarla buluyor ([Taylor serisi](/matematik-tezgahi/fonksiyonlar/taylor-serisi/) sayfasındaki kesik kuvvet serilerinin karmaşık hali). $\ln|c_k| \approx \text{sabit} - k \ln R$ olduğu için büyük $k$'larda eğim $R$'yi veriyor. Kutupta çok iyi tutuyor; dal noktasında katsayılar $1/k$ gibi yavaş küçüldüğü için biraz yavaş yaklaşıyor; $e^z$ gibi tam fonksiyonda tahmin $k$ arttıkça büyümeye devam ediyor: sonsuz.
+
+</NedenBoyle>

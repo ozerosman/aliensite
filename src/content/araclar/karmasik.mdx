@@ -1,0 +1,20 @@
+---
+baslik: Karmaşık düzlem
+aciklama: Karmaşık sayıları ok olarak sürükle, çarpımda açıların toplandığını, Euler formülünü gör; w = f(z) yaz, ızgaranın, çemberin ya da kendi çizdiğin eğrinin nasıl büküldüğüne ve renkli alanda sıfırlara, kutuplara bak.
+ilgili: [matematik-tezgahi/karmasik-seriler/karmasik-sayilar, matematik-tezgahi/karmasik-seriler/karmasik-fonksiyonlar, matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi]
+sira: 0.5
+---
+
+import KarmasikDuzlem from '@/components/tezgah/KarmasikDuzlem.astro';
+
+<KarmasikDuzlem />
+
+İki mod var. Yukarıdan bir örnek seçince ilgili moda geçiyor.
+
+- **Sayılar:** $z_1$ ve $z_2$ okların uçları; sürükle. İşlemi seç: toplamda paralelkenar, çarpımda üç açı yayı (açılar toplanıyor, boylar çarpılıyor), $1/z$'de birim çemberin içi ve dışı yer değiştiriyor. $z^n$ noktaları bir sarmal üstünde: $|z| < 1$'de içe, $|z| > 1$'de dışa. $n$. kökler düzgün çokgenin köşeleri. **Euler:** $\theta$ kaydırıcısı ya da noktayı sürükle, "Oynat"; gerçek ve sanal kısmın gölgesi yandaki $\cos\theta$ ve $\sin\theta$ grafiklerinde.
+- **Dönüşüm:** $w = f(z)$'yi yaz (`z^2`, `1/z`, `exp(z)`, `sin(z)`, `(z - 1)/(z + 1)`…). Solda $z$ düzlemi, sağda $w$ düzlemi. Kartezyen ya da kutupsal ızgara, birim çember, kare ve küçük kareler aynı renkle sağda görüntüleriyle. "Eğri çiz" açıkken sol düzlemde sürükleyerek kendi şeklini çiz. İmleç solda gezerken $f(z)$ sağda işaretleniyor, panel o noktada $f'(z)$'yi ve şeklin kaç kat büyüyüp ne kadar döndüğünü yazıyor.
+- **Renkli alan:** bütün $z$ düzlemi $f(z)$'ye göre boyanıyor: renk açıyı ($\arg f$), parlaklık büyüklüğü ($|f|$) gösteriyor. Sıfırlar (○), kutuplar (×) ve dal kesikleri (kesikli beyaz çizgi) işaretli.
+
+İki düzlem ayrı ayrı kaydırılıyor ve yakınlaşıyor (tekerlek, telefonda iki parmak); "Sığdır" sağ düzlemi görüntüye göre ayarlıyor. Adres her şeyi saklıyor: bağlantıyı kopyalayan aynı görünümü açar.
+
+Bir fonksiyonun Taylor serisinin nerede durduğunu görmek için: [Seriler](/tezgah/seriler/).

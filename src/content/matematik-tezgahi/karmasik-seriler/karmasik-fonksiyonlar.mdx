@@ -1,0 +1,101 @@
+---
+baslik: Karmaşık fonksiyonlar düzlemi nasıl büker
+ozet: w = f(z) bir düzlemi başka bir düzleme taşıyor. Türevi olan bir fonksiyon her küçük şekli sadece döndürüp büyütüyor; açılar korunuyor. Renkli alan sıfırları, kutupları ve dal kesiklerini tek bakışta gösteriyor.
+seviye: giris
+sira: 2
+etiketler: [karmaşık fonksiyon, konform dönüşüm, analitik fonksiyon, Cauchy–Riemann, renkli alan, sıfır, kutup, dal kesiği, logaritma]
+onceki: matematik-tezgahi/karmasik-seriler/karmasik-sayilar
+---
+
+import KarmasikDuzlem from '@/components/tezgah/KarmasikDuzlem.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<KarmasikDuzlem ornek="kare" baslik="w = z²" />
+
+Gerçek bir fonksiyonu $y = f(x)$ grafiğiyle çiziyoruz; karmaşık bir fonksiyonda girdi de çıktı da düzlem, grafik dört boyut ister. Onun yerine iki düzlem yan yana: solda $z$, sağda $w = f(z)$. Soldaki her çizginin sağda nereye gittiğine bak.
+
+$w = z^2$ boyu kareliyor, açıyı ikiye katlıyor: yatay çizgiler sağa açılan, dikey çizgiler sola açılan paraboller oluyor. "Küçük kareler"i aç: orijinden uzakta her küçük kare yine küçük bir kare, sadece dönmüş ve büyümüş. Orijinin yanındakiler ise ikiye katlanmış bir köşeyle bozuluyor. Fark türevde: $f'(z) = 2z$ orijinde sıfır.
+
+$$
+f(z + dz) \approx f(z) + f'(z)\,dz
+$$
+
+$f'(z)$ bir karmaşık sayı. Küçük bir $dz$ okunu onunla çarpmak, oku $|f'(z)|$ kat büyütüp $\arg f'(z)$ kadar döndürmek. Bütün küçük oklar aynı açıyla döndüğü için aralarındaki açılar değişmiyor. Türevi olan (analitik, analytic) fonksiyon $f' \ne 0$ olan her yerde açıları koruyor: konform dönüşüm (conformal map). İmleci sol düzlemde gezdir; panel o noktadaki büyüme ve dönmeyi yazıyor. `conj(z)` yaz: ayna, açılar ters dönüyor, analitik değil.
+
+| $f(z)$ | ne yapıyor |
+| --- | --- |
+| $az + b$ | $\lvert a\rvert$ kat büyüt, $\arg a$ kadar döndür, $b$ kadar kaydır |
+| $z^2$ | boyu karele, açıyı ikiye katla |
+| $1/z$ | birim çemberin içini dışına çevir, gerçek eksene göre aynala |
+| $e^z$ | yatay çizgiyi ışına, dikey çizgiyi çembere: $e^{x+iy} = e^x e^{iy}$ |
+| $\dfrac{z - 1}{z + 1}$ | sağ yarı düzlemi birim diske |
+| $z + \dfrac{1}{z}$ | çemberi kanat kesitine (Jukovski) |
+
+<KarmasikDuzlem ornek="karisik" baslik="Renkli alan" />
+
+Renkli alan (domain coloring) ikinci düzlemi atıyor: $z$ düzleminde her nokta $f(z)$'nin değerine göre boyanıyor. Renk açıyı ($\arg f$) gösteriyor: kırmızı pozitif gerçek, camgöbeği negatif gerçek. Parlaklık büyüklüğü ($|f|$): sıfıra yakın karanlık, büyük aydınlık. İnce halkalar $|f|$'nin her ikiye katlandığı yer.
+
+Bir sıfırın çevresinde bir tur atınca renkler kırmızı → sarı → yeşil → camgöbeği → mavi → mor sırasıyla dönüyor; çift sıfırda ($2 + i$) iki kez. Kutupta da bütün renkler toplanıyor ama ters sırayla ve nokta beyaza gidiyor.
+
+<KarmasikDuzlem mod="donusum" f="sqrt(z)" alan baslik="Dal kesiği: √z" />
+
+$\sqrt z$'de negatif gerçek eksen boyunca renk birden değişiyor: dal kesiği (branch cut). $0$'ın çevresinde bir tur atınca $\sqrt z$ başladığı değere dönmüyor, eksi işaretlisine varıyor. Fonksiyonu tek değerli yapmak için bir dal seçiyoruz (esas dal, principal branch) ve sıçramayı bir çizgiye topluyoruz; çizginin kendisi seçimin sonucu, ucu ($0$, dal noktası) ise fonksiyonun gerçek özelliği.
+
+<NedenBoyle baslik="Türev neden döndürüp büyütüyor: Cauchy–Riemann">
+
+<Turetme baslik="Türevin her yönden aynı olması" id="cauchy-riemann">
+  <Adim baslik="Karmaşık türev" denklem="f'(z) = \lim_{\Delta z \to 0} \frac{f(z + \Delta z) - f(z)}{\Delta z}">
+    Gerçek türevle aynı tanım. Fark şu: $\Delta z$ sıfıra her yönden (düzlemde) yaklaşabilir ve limit hepsinde aynı olmalı. Bu çok güçlü bir şart.
+  </Adim>
+  <Adim baslik="f'yi iki gerçek fonksiyonla yaz" denklem="f(x + iy) = u(x, y) + i\,v(x, y)">
+    $u$ gerçek kısım, $v$ sanal kısım; ikisi de iki değişkenli gerçek fonksiyon.
+  </Adim>
+  <Adim baslik="Yatay yaklaş: Δz = Δx" denklem="f'(z) = \frac{\partial u}{\partial x} + i\frac{\partial v}{\partial x}">
+    Sadece $x$ değişiyor; bölüm $x$'e göre kısmi türev.
+  </Adim>
+  <Adim baslik="Dikey yaklaş: Δz = iΔy" denklem="f'(z) = \frac{1}{i}\Big(\frac{\partial u}{\partial y} + i\frac{\partial v}{\partial y}\Big) = \frac{\partial v}{\partial y} - i\frac{\partial u}{\partial y}">
+    Payda $i\,\Delta y$; $1/i = -i$.
+  </Adim>
+  <Adim baslik="İkisini eşitle" denklem="\frac{\partial u}{\partial x} = \frac{\partial v}{\partial y}, \qquad \frac{\partial v}{\partial x} = -\frac{\partial u}{\partial y}">
+    Cauchy–Riemann denklemleri. Gerçek ve sanal kısımlar ayrı ayrı eşit olmalı.
+  </Adim>
+  <Adim baslik="Jakobiyen bir dönme ve büyütme" denklem="J = \begin{pmatrix} u_x & u_y \\ v_x & v_y \end{pmatrix} = \begin{pmatrix} a & -b \\ b & a \end{pmatrix}, \quad a + ib = f'(z)">
+    Cauchy–Riemann bu matrisi tam olarak $(a + ib)$ ile çarpmanın matrisi yapıyor: $\sqrt{a^2 + b^2}$ kat büyütme ve $\arg(a + ib)$ kadar dönme. [Jakobiyen](/matematik-tezgahi/integraller/jakobiyen/) sayfasındaki küçük paralelkenar burada hep kare kalıyor; alanı $|f'(z)|^2$ kat.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Sıfırın çevresinde renk neden m kez dönüyor">
+
+<Turetme baslik="Sıfırın yanında f'nin biçimi" id="sargi">
+  <Adim baslik="m. mertebeden sıfır" denklem="f(z) = (z - a)^m\, g(z), \qquad g(a) \ne 0">
+    Sıfırın mertebesi, $(z - a)$'nın kaç kez çarpan olarak çıktığı. $g$ sıfırın yanında neredeyse sabit, $g(a)$.
+  </Adim>
+  <Adim baslik="Açıyı al" denklem="\arg f(z) \approx m\,\arg(z - a) + \arg g(a)">
+    Çarpımın açısı açıların toplamı; $m$. kuvvetin açısı $m$ kat.
+  </Adim>
+  <Adim baslik="Bir tur dön" denklem="\arg(z - a): 0 \to 2\pi \;\Rightarrow\; \arg f: \text{değişim } 2\pi m">
+    $a$'nın çevresinde bir tur atınca $\arg f$, $m$ tur atıyor: renk tekerleği $m$ kez geçiyor. Kutupta $f = (z - a)^{-m} g(z)$, aynı hesap $-m$ verir: renkler ters sırayla. Araç sıfırları ve kutupları böyle buluyor: her küçük karenin kenarı boyunca $\arg f$'nin toplam değişimini sayıyor (argüman ilkesi, argument principle), sonra Newton yöntemiyle noktaya iniyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="log z ve dal kesiği">
+
+<Turetme baslik="Logaritma çok değerli" id="log">
+  <Adim baslik="z'yi kutupsal yaz" denklem="z = r\,e^{i\theta} \;\Rightarrow\; \log z = \ln r + i\theta">
+    $e^{\log z} = z$ olsun istiyoruz. $e^{\ln r + i\theta} = r e^{i\theta}$, tutuyor.
+  </Adim>
+  <Adim baslik="Açının 2π belirsizliği" denklem="z = r\,e^{i(\theta + 2\pi k)} \;\Rightarrow\; \log z = \ln r + i(\theta + 2\pi k)">
+    Aynı $z$'nin sonsuz açısı var, dolayısıyla sonsuz logaritması. $0$'ın çevresinde bir tur atınca $\theta$ sürekli olarak $2\pi$ artıyor; $\log z$ başladığı değere dönmüyor.
+  </Adim>
+  <Adim baslik="Bir dal seç" denklem="\mathrm{Log}\, z = \ln|z| + i\,\mathrm{Arg}\, z, \qquad -\pi < \mathrm{Arg}\, z \le \pi">
+    Esas dal. Açıyı bir aralığa sıkıştırınca negatif gerçek eksende $\pi$'den $-\pi$'ye sıçrama oluyor: dal kesiği. Kesiği başka bir yöne çekmek serbest (başka bir aralık seç); $0$'dan çıkmasını ise hiçbir seçim engelleyemiyor. $\sqrt z = e^{\frac12\log z}$ ve $z^w = e^{w \log z}$ aynı kesiği taşıyor.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>

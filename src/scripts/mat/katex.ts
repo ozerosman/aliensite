@@ -117,6 +117,8 @@ export function latexYaz(d: Dugum): string {
           return `\\lfloor ${a[0]} \\rfloor`;
         case 'ceil':
           return `\\lceil ${a[0]} \\rceil`;
+        case 'conj':
+          return `\\overline{${a[0]}}`;
       }
       // Tek harfli adlar (fonksiyon çizicide f(x), g(x)) düz yazılır.
       const ad = ADLAR[d.ad] ?? (HAZIR.has(d.ad) ? `\\${d.ad}` : d.ad.length === 1 ? d.ad : `\\operatorname{${d.ad}}`);
