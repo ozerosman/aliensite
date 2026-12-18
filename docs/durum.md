@@ -1,17 +1,20 @@
 # Durum
 
-Son güncelleme: 19 Aralık 2026 (v0.10 · Matris, Fourier ve Lagrange sohbeti).
+Son güncelleme: 19 Aralık 2026 (v0.10.1 · Lagrange grafiğinde sürükleme).
 
 ## Sürüm
-v0.10.0 (`v0.10-matris-fourier` dalında, PR bekliyor). Yayında v0.9.0 (`3fe3db5`, PR #13). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, PR #14). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
-- Yayında v0.9.0 var (PR #13, `3fe3db5`). v0.10.0, PR birleşince yayına çıkar.
+- Yayında v0.10.0 var (PR #14, `0533126`). v0.10.1, PR birleşince yayına çıkar.
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.9.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.10.1'de yapılanlar
+1. Lagrange aracında "kısıt boyunca f" grafiğinde nokta artık tıklayarak değil sürükleyerek taşınıyor (pointer olayları, dokunmatikte `touch-action: none`); eksen yazısı alt kenarda kesilmiyordu diye 3 px yukarı alındı. `araclar/lagrange.mdx` ve başlık metni güncellendi. Başsız Chrome'da sürükleme denendi (nokta grafikle birlikte kayıyor, bırakınca duruyor), sayfa hatası yok.
 
 ## v0.10'da yapılanlar
 1. **Lineer cebir hesabı** `src/scripts/mat/lineer.ts`: karakteristik polinom, özdeğerler (gerçek ve karmaşık), rank, çekirdek, özsistem, Gauss eleme adımları (`elemeAdimlari`). Saf hesap `src/scripts/tezgah/matris.ts` (2×2 ve 3×3 sunum; `kesirBul` kesirleri gcd ile sadeleştiriyor), `fourier.ts` (katsayılar, kısmi toplam, Gibbs sıçramaları, Parseval, çark zinciri), `lagrange.ts` (kritik noktalar, gölge fiyat, kısıta oturtma).
@@ -138,13 +141,12 @@ v0.10.0 (`v0.10-matris-fourier` dalında, PR bekliyor). Yayında v0.9.0 (`3fe3db
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. Önce `merkez-v0.10-plan` dalının PR'ı hâlâ açıksa onu birleştir; `v0.10-matris-fourier` dalı o planın üstüne kurulu (plan dosyası ve `durum.md` değişikliği aynı dalda).
-2. `v0.10-matris-fourier` PR'ını "Squash and merge" ile birleştir, dalı sil.
-3. Birleşince GitHub'da Release: etiket `v0.10.0`, hedef main'deki son commit; `v0.9.0` etiketi yoksa onu da (`3fe3db5`).
-4. Proje eşitlemesi: "Sync now".
-5. Yayındaki siteyi dene: `/tezgah/matris` (2×2, 3×3, Ax = b), `/tezgah/fourier` (seri, çarklar, ses), `/tezgah/lagrange`. Kullanışlı olmayan yer varsa söyle.
-6. Dört yeni ders sayfasının metnini oku (`/matematik-tezgahi/lineer-cebir/…`, `karmasik-seriler/fourier-serisi`, `fonksiyonlar/lagrange-carpanlari`), düzeltmek istediğin yeri söyle.
-7. Merkez'de v0.11 planı: Günlük Düşünce.
+1. `v0.10.1-surukle` PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Birleşince GitHub'da Release: etiket `v0.10.1`, hedef main'deki son commit; `v0.10.0` etiketi yoksa onu da (`0533126`).
+3. Proje eşitlemesi: "Sync now".
+4. Yayındaki siteyi dene: `/tezgah/matris`, `/tezgah/fourier` (ses dahil), `/tezgah/lagrange`; telefonda da bak. Kullanışlı olmayan yer varsa söyle.
+5. Dört yeni ders sayfasının metnini oku (`/matematik-tezgahi/lineer-cebir/…`, `karmasik-seriler/fourier-serisi`, `fonksiyonlar/lagrange-carpanlari`), düzeltmek istediğin yeri söyle.
+6. Merkez'de v0.11 planı: Günlük Düşünce.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -153,4 +155,4 @@ v0.10.0 (`v0.10-matris-fourier` dalında, PR bekliyor). Yayında v0.9.0 (`3fe3db
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.11 · Günlük Düşünce (önce Merkez'de plan). Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`, `v0.10.0` v0.10 PR'ı birleşince. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
+v0.11 · Günlük Düşünce (önce Merkez'de plan). Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`, `v0.10.1` PR'ı birleşince. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
