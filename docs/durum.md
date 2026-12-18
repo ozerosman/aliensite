@@ -141,12 +141,11 @@ v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, 
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.10.1-surukle` PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. Birleşince GitHub'da Release: etiket `v0.10.1`, hedef main'deki son commit; `v0.10.0` etiketi yoksa onu da (`0533126`).
-3. Proje eşitlemesi: "Sync now".
-4. Yayındaki siteyi dene: `/tezgah/matris`, `/tezgah/fourier` (ses dahil), `/tezgah/lagrange`; telefonda da bak. Kullanışlı olmayan yer varsa söyle.
-5. Dört yeni ders sayfasının metnini oku (`/matematik-tezgahi/lineer-cebir/…`, `karmasik-seriler/fourier-serisi`, `fonksiyonlar/lagrange-carpanlari`), düzeltmek istediğin yeri söyle.
-6. Merkez'de v0.11 planı: Günlük Düşünce.
+1. `merkez-v0.11-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.11 · Görsel dil".
+4. Yayındaki araçları dene; "kullanışlı değil" ya da "güzel durmuyor" dediğin yerleri söyle (v0.11 araçları elden geçirecek).
+5. Ders sayfalarının metinlerini oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -155,4 +154,4 @@ v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, 
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.11 · Günlük Düşünce (önce Merkez'de plan). Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`, `v0.10.1` PR'ı birleşince. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
+v0.11 · Görsel dil (ayrı sohbet). Plan hazır: `docs/planlar/v0.11-gorsel-dil.md`; dört onay noktası var. Dal adı `v0.11-gorsel`. Etiketler: `v0.10.0` ve `v0.10.1` → `52db583` (v0.10.0 Release'i v0.10.1 birleştikten sonra konduğu için ikisi aynı commit'te). 19 Aralık'ta Osman'ın verdiği fikirler (görsel dil videoları, logo ve Instagram, elektronik dizisi, bileşen görüntüleyici, 3B sanal laboratuvar, LTspice ile doğrulama, KiCad görüntüleyici, bilgisayar, evren gezgini, roket, 3B optik, tatilde EMT ve klasik mekanik) `vizyon.md`'ye işlendi.
