@@ -121,12 +121,11 @@ v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.9-karmasik` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. Birleşince GitHub'da Release: etiket `v0.9.0`, hedef main'deki son commit.
-3. Proje eşitlemesi: "Sync now".
-4. Yayındaki siteyi dene: `/tezgah/karmasik` (sayılar, dönüşüm, renkli alan, eğri çiz), `/tezgah/seriler` (iki mod), fonksiyon çizicide bir kutuyu "Parametrik" ya da "Kutupsal" yap. Kullanışlı olmayan bir yer varsa söyle.
-5. Üç yeni ders sayfasının metnini oku (`/matematik-tezgahi/karmasik-seriler/…`), düzeltmek istediğin yeri söyle.
-6. Merkez'de v0.10 planı: Fourier, matris ve Lagrange.
+1. `merkez-v0.10-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.10 · Matris, Fourier ve Lagrange".
+4. Yayındaki siteyi dene (v0.5–v0.9 Osman denemeden birleşti): ana sayfadaki kara delik, `/tezgah/integral`, `/integraller`, `/tezgah/alan-integrali`, `/tezgah/fonksiyon`, `/tezgah/karmasik`, `/tezgah/seriler`. Kullanışlı olmayan bir yer varsa söyle.
+5. v0.6–v0.9 ders sayfalarının metinlerini oku, düzeltmek istediğin yeri söyle.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -135,4 +134,4 @@ v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.10 · Ek araçlar: Fourier, matris ve Lagrange (önce Merkez'de plan). Etiketler: `v0.8.0` → `661b8ff`; `v0.9.0`, v0.9 PR'ı birleşince. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
+v0.10 · Matematik Tezgâhı VII – Matris, Fourier ve Lagrange (ayrı sohbet). Plan hazır: `docs/planlar/v0.10-fourier-matris-lagrange.md`; dört onay noktası var. Dal adı `v0.10-matris-fourier`. Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
