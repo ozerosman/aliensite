@@ -1,0 +1,83 @@
+---
+baslik: Lagrange çarpanları
+ozet: Bir eğri ya da yüzey üzerinde bir fonksiyonun en büyük ve en küçük değerini ararken, aranan yerde fonksiyonun seviye eğrisi kısıta teğet olur; yani ∇f ile ∇g paralel. Aradaki λ aynı zamanda kısıtı gevşetmenin fiyatı.
+seviye: giris
+sira: 4
+etiketler: [Lagrange çarpanı, kısıtlı en iyileme, gradyan, seviye eğrisi, gölge fiyat, entropi]
+onceki: [matematik-tezgahi/fonksiyonlar/turev, matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
+---
+
+import Lagrange from '@/components/tezgah/Lagrange.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Lagrange ornek="cember" baslik="Çember üzerinde x + y" />
+
+Soru: $f(x, y) = x + y$'nin en büyük ve en küçük değeri nedir, ama $x^2 + y^2 = 1$ çemberi üzerinde? Fonksiyon serbest olsaydı sınırsız büyürdü; kısıt (constraint) onu bir eğriye hapsediyor. Araçta renkler $f$'nin değeri, ince eğriler $f$'nin seviye eğrileri (level curves), kalın turuncu eğri çember. Noktayı çember üzerinde sürükle: $f$ nasıl değişiyor? Sağdaki grafik $f$'nin çember boyunca değişimi; tepe ve çukur uç değerler.
+
+## Neden gradyanlar paralel
+
+Bir $f$'nin seviye eğrisi, $f$'nin sabit kaldığı eğri. Gradyan $\nabla f$ ([gradyan sayfası](/matematik-tezgahi/koordinat-sistemleri/grad-div-curl/)) $f$'nin en hızlı arttığı yönü gösteriyor ve seviye eğrisine diktir. Kısıt eğrisi üzerindeyken $f$'nin artmasını istiyoruz. Seviye eğrisi kısıtı **kesiyorsa** kısıt boyunca bir yana ilerleyince $f$ artıyor, öbür yana ilerleyince azalıyor: uç değer değil. Uç değerde seviye eğrisi kısıta **teğet** olmak zorunda. Araçta noktayı sürükle, mavi kalın seviye eğrisinin kısıtı nasıl kestiğine, uç noktada teğet olduğuna bak.
+
+İki eğri teğetse dikleri de aynı doğrultuda: $\nabla f$ ve $\nabla g$ paralel.
+$$
+\nabla f = \lambda\,\nabla g, \qquad g(x, y) = c
+$$
+Bilinmeyenler $x$, $y$, $\lambda$; üç denklem. Araçta nokta bir kritik noktaya gelince iki ok üst üste biniyor, paralellik ölçüsü sıfıra iniyor ve panel $\lambda$'yı yazıyor. "Kritik noktalar" tablosu görünümdeki bütün çözümleri veriyor; satıra tıklayınca nokta oraya gidiyor.
+
+Çember örneğinde: $\nabla f = (1, 1)$, $\nabla g = (2x, 2y)$. $(1, 1) = \lambda(2x, 2y)$ ise $x = y = 1/(2\lambda)$. Kısıta koyunca $2/(4\lambda^2) = 1$, $\lambda = \pm 1/\sqrt2$, nokta $\pm(1/\sqrt2, 1/\sqrt2)$ ve $f = \pm\sqrt2$. Tablodaki sayılar bunlar.
+
+<NedenBoyle baslik="Aynı şey cebirsel olarak">
+
+<Turetme baslik="Kısıt boyunca türev" id="lagrange">
+  <Adim baslik="Kısıtı parametrele" denklem="(x(s), y(s)) \text{ eğri üzerinde},\quad g(x(s), y(s)) = c">
+    Eğri boyunca bir parametre $s$ ile ilerliyoruz.
+  </Adim>
+  <Adim baslik="Kısıt boyunca türev" denklem="\frac{d}{ds} g = \nabla g \cdot (x', y') = 0">
+    $g$ eğri boyunca sabit: teğet vektör $(x', y')$, $\nabla g$'ye dik.
+  </Adim>
+  <Adim baslik="Uç değerde f de durağan" denklem="\frac{d}{ds} f = \nabla f \cdot (x', y') = 0">
+    Eğri boyunca $f$ bir tepede ya da çukurda ise türevi sıfır: $\nabla f$ de teğete dik.
+  </Adim>
+  <Adim baslik="İki dik de aynı doğrultuda" denklem="\nabla f \perp (x', y'),\ \nabla g \perp (x', y') \;\Rightarrow\; \nabla f = \lambda\,\nabla g">
+    Düzlemde bir vektöre dik olanlar tek bir doğru oluşturuyor; $\nabla g \ne 0$ ise $\nabla f$ onun bir katı. $\nabla g = 0$ olan noktalar (kısıtın sivri yerleri) ayrıca kontrol edilmeli.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Hangisi en büyük, hangisi en küçük
+
+Denklemler yalnız adayları veriyor. Hangisinin tepe, hangisinin çukur olduğuna bakmak gerekiyor; araç adayları kısıt boyunca $f$'nin değişimine bakarak "maks", "min" ya da "eyer" diye etiketliyor. Kısıt eğrisi kapalı ve sınırlıysa (çember, elips) en büyük ve en küçük değer garanti var. Kısıt sonsuza gidiyorsa (bir doğru, bir hiperbol) uç değer olmayabilir.
+
+<Lagrange ornek="dikdortgen" baslik="Sabit çevreli dikdörtgenin alanı" />
+
+Çevresi $c$ olan dikdörtgenlerin en büyük alanı: $f = xy$, $g = 2(x + y) = c$. $\nabla f = (y, x) = \lambda(2, 2)$ ise $x = y = 2\lambda$, kare. $c = 8\lambda$, $\lambda = c/8$; alan $x y = (c/4)^2$. Araçta ilk kritik nokta $x = y = 5$, $f = 25$, $\lambda = 2.5$ ($c = 20$).
+
+## λ nedir: gölge fiyat
+
+$\lambda$ bir uzunluk ya da alan değil, bir oran: kısıtı $c$ kadar gevşetirsen en iyi değer $\lambda\,\Delta c$ kadar artıyor. Dikdörtgende $c$ çevre, $f^* = c^2/16$ en büyük alan; $df^*/dc = c/8 = \lambda$. Aracın sağ altındaki "Gölge fiyat" kutusunda $c$'yi kaydır: $c$ değişince en iyi değer değişiyor, panel $df^*/dc$'yi ve $\lambda$'yı yan yana yazıyor, ikisi aynı çıkıyor.
+
+<NedenBoyle baslik="df*/dc = λ neden">
+
+<Turetme baslik="En iyi değerin c'ye göre türevi" id="golge">
+  <Adim baslik="En iyi değer c'nin fonksiyonu" denklem="f^*(c) = f(x^*(c),\, y^*(c)), \qquad g(x^*(c),\, y^*(c)) = c">
+    Her $c$ için en iyi nokta $(x^*, y^*)$ ve o noktadaki değer $f^*$.
+  </Adim>
+  <Adim baslik="Zincir kuralı" denklem="\frac{df^*}{dc} = \nabla f \cdot \frac{d(x^*, y^*)}{dc}">
+    $f$ noktanın hareketiyle değişiyor; nokta $c$ ile hareket ediyor.
+  </Adim>
+  <Adim baslik="∇f = λ∇g'yi yerine koy" denklem="\frac{df^*}{dc} = \lambda\, \nabla g \cdot \frac{d(x^*, y^*)}{dc} = \lambda\,\frac{d}{dc}\,g(x^*, y^*)">
+    İkinci eşitlik yine zincir kuralı, bu kez $g$ için.
+  </Adim>
+  <Adim baslik="g(x*, y*) = c" denklem="\frac{d}{dc}\,g(x^*, y^*) = \frac{dc}{dc} = 1 \;\Rightarrow\; \frac{df^*}{dc} = \lambda">
+    Kısıt her zaman $c$'ye eşit olduğu için türev $1$.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<Lagrange ornek="entropi" baslik="Entropi: eşit olasılık" />
+
+Bir olasılık dağılımının entropisi $-\sum p_i \ln p_i$; toplamın $1$ olması kısıt. İki durumda $f = -(x \ln x + y \ln y)$, $g = x + y = 1$. $\nabla f = (-\ln x - 1,\ -\ln y - 1) = \lambda(1, 1)$ ise $\ln x = \ln y$, yani $x = y = 1/2$: entropi eşit olasılıkta en büyük ($\ln 2$). Aracın "Entropi" örneğinde tek kritik nokta bu.

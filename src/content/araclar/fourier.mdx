@@ -1,0 +1,15 @@
+---
+baslik: Fourier
+aciklama: Periyodik bir fonksiyonu sinüs ve kosinüslerin toplamı olarak kur; kısmi toplamları, harmonikleri, spektrumu, Gibbs taşmasını, Parseval'i gör ve dinle; ya da çizdiğin şekli dönen çarklara çevir.
+ilgili: [matematik-tezgahi/karmasik-seriler/fourier-serisi, integraller/ortogonallik]
+sira: 0.8
+---
+
+import Fourier from '@/components/tezgah/Fourier.astro';
+
+<Fourier />
+
+İki mod var.
+
+- **Seri:** $f(x)$'i ve yarı periyot $L$'yi yaz ($f$, $[-L, L)$ üzerinde tanımlı sayılıp periyodik uzatılıyor; `sign(x)`, `abs(x)`, `x^2`, `max(sin(x), 0)`). Kalın gri $f$, mavi $S_N$. $N$'yi artır ya da Topla'ya bas: toplam $f$'ye yaklaşıyor. Sıçrama olan dalgalarda turuncu nokta Gibbs taşması: $N$ ne kadar büyük olursa olsun sıçramanın yaklaşık %9'u kadar. Altta ilk altı harmonik, spektrum, hata eğrisi ve Parseval var; spektrumda bir çubuğa tıklayınca o katsayıyı veren integralin altındaki şekil çiziliyor. "Sesi aç" toplamı bir ses olarak çalıyor (kapalı gelir); kare dalganın tek harmoniklerini, testere dişinin hepsini kulakla ayırt edebilirsin.
+- **Çarklar:** Çiz'e basıp kapalı bir şekil çiz. Şeklin karmaşık Fourier serisi $z(t) = \sum c_n e^{int}$, her terim bir dönen çark; çarklar uç uca eklenince uç noktası şekli çiziyor. Çark sayısını azalt: şekil yumuşar, büyük çarklar genel biçimi, küçükler köşeleri taşıyor.

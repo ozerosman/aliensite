@@ -1,0 +1,103 @@
+---
+baslik: Matris bir dönüşümdür
+ozet: Matris bir sayı tablosu olmaktan önce düzlemi (ya da uzayı) büken bir kuraldır. Sütunları taban vektörlerinin nereye gittiğini söyler; determinant alanı, çarpım bileşkeyi, ters geri almayı, Ax = b ise "hangi vektör b'ye düşüyor" sorusunu anlatır.
+seviye: giris
+sira: 1
+etiketler: [matris, doğrusal dönüşüm, determinant, matris çarpımı, bileşke, ters matris, Gauss eliminasyonu, Ax = b, çekirdek, rank]
+---
+
+import Matris from '@/components/tezgah/Matris.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Matris ornek="donme" baslik="Matris düzlemi büküyor" />
+
+Matris (matrix) bir sayı tablosu gibi görünüyor, ama işi bir vektörü başka bir vektöre götürmek: $v \mapsto Av$. Araçta $A$ dönme matrisi. Izgara dönüyor, birim kare dönmüş bir kare oluyor. Dönüşümün (linear transformation) üç özelliği var: orijin yerinde kalıyor, doğrular doğru kalıyor, paralel doğrular paralel kalıyor. Bu üç şart tek bir cümleye sığıyor: $A(au + bv) = aAu + bAv$. Matrislerle tanımlı her dönüşüm böyle, ve böyle olan her dönüşümün bir matrisi var.
+
+Matrisi okumak için tek şey gerekiyor: **sütunlar taban vektörlerinin nereye gittiğini söylüyor.** Araçta iki ok var: $Ae_1$ ve $Ae_2$. $e_1 = (1, 0)$ ve $e_2 = (0, 1)$'in görüntüleri, yani $A$'nın birinci ve ikinci sütunu. Her vektör $v = x e_1 + y e_2$ olduğu için doğrusallık gerisini hallediyor: $Av = x\,Ae_1 + y\,Ae_2$. Matris-vektör çarpımı sütunların bir bileşimi; satır satır çarpma sadece bunu yazmanın bir yolu.
+
+Yukarıdan farklı örnekler seç ve $t$ kaydırıcısını sürükle: $t = 0$'da birim matris, $t = 1$'de $A$. Kayma, ölçekleme, yansıma kendi şekillerini veriyor.
+
+## Determinant: alanın ne kadar değiştiği
+
+Birim karenin görüntüsü sütunların gerdiği paralelkenar. Alanı $\det A$ (determinant); $2 \times 2$ matris $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$ için $ad - bc$. Her şekil birim karelerle doldurulabildiği için $\lvert\det A\rvert$ **her** şeklin alanını aynı oranda çarpıyor. $3 \times 3$'te aynı şey hacim.
+
+İşaret yönelimi söylüyor. $\det A < 0$ ise düzlem bir kâğıt gibi ters çevrilmiş; araçta birim kare turuncuya dönüyor. Yukarıdan "Yansıma" örneğini seç. $\det A = 0$ ise paralelkenar bir doğruya çöküyor: "İzdüşüm" örneğinde kırmızı doğru **çekirdek** (kernel), yani $Av = 0$ olan vektörlerin kümesi. Bu vektörler sıfıra gittiği için dönüşüm geri alınamıyor: ters matris yok.
+
+<NedenBoyle baslik="Determinant neden ad − bc">
+
+<Turetme baslik="Paralelkenarın alanı" id="det">
+  <Adim baslik="Sütunlar paralelkenarı geriyor" denklem="u = \begin{bmatrix} a \\ c \end{bmatrix}, \quad w = \begin{bmatrix} b \\ d \end{bmatrix}, \qquad \text{köşeler: } 0,\ u,\ w,\ u + w">
+    Birim karenin görüntüsü bu dört köşeli paralelkenar. İlk bakışta $a, b, c, d \ge 0$ ve $u$, $w$'nun altında olsun.
+  </Adim>
+  <Adim baslik="Dikdörtgenin içine koy" denklem="\text{dikdörtgen: } (a + b)(c + d) = ac + ad + bc + bd">
+    Paralelkenarı kenarları eksenlere paralel en küçük dikdörtgene yerleştir. Dikdörtgenin alanından köşelerde kalan parçaları çıkaracağız.
+  </Adim>
+  <Adim baslik="Köşelerdeki parçaları çıkar" denklem="\underbrace{2 \cdot \tfrac12 ac}_{\text{üçgenler}} + \underbrace{2 \cdot \tfrac12 bd}_{\text{üçgenler}} + \underbrace{2\, bc}_{\text{dikdörtgenler}} = ac + bd + 2bc">
+    Köşelerde ikişer eş üçgen ve iki eş küçük dikdörtgen kalıyor.
+  </Adim>
+  <Adim baslik="Alan" denklem="(ac + ad + bc + bd) - (ac + bd + 2bc) = ad - bc">
+    Geriye $ad - bc$ kalıyor. İşaretli hali ($u$, $w$'nun üstündeyken eksi çıkması) doğrusallıktan geliyor: iki sütunu yer değiştirince işaret değişiyor. $3 \times 3$'te sütunların gerdiği paralelyüzün hacmi $u \cdot (w \times z)$; determinant bu sayı.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Çarpım: iki dönüşümü art arda yapmak
+
+$AB$ çarpımı "önce $B$, sonra $A$" demek: $(AB)v = A(Bv)$. Matris çarpımının tuhaf görünen kuralı bu cümleden çıkıyor. Sırası önemli: dönmeden sonra ölçeklemek ile ölçekledikten sonra dönmek aynı şekli vermiyor. Yukarıdaki araçta işlem olarak $AB$'yi seç ve "Dönme ve ölçeklemenin bileşkesi" örneğini aç. Şekiller üst üste çiziliyor: düz çizgi önce uygulanan matrisin görüntüsü, kesikli çizgi öteki sıra ($BA$). Birbirinden ayrılıyorlar.
+
+<NedenBoyle baslik="Çarpma kuralı neden böyle">
+
+<Turetme baslik="(AB)v = A(Bv)'den çarpma formülü" id="carpim">
+  <Adim baslik="Önce B" denklem="Bv = x\, Be_1 + y\, Be_2 = x\, b_1 + y\, b_2">
+    $b_1$ ve $b_2$, $B$'nin sütunları. $B$ vektörü kendi sütunlarının bileşimine çeviriyor.
+  </Adim>
+  <Adim baslik="Sonra A" denklem="A(Bv) = x\, A b_1 + y\, A b_2">
+    $A$ doğrusal olduğu için toplamın ve katların içinden geçiyor.
+  </Adim>
+  <Adim baslik="Bu bir matris" denklem="AB = \begin{bmatrix} Ab_1 & Ab_2 \end{bmatrix}">
+    Sonuç $x$ ve $y$ cinsinden sütunların bileşimi: yani $AB$'nin birinci sütunu $Ab_1$, ikinci sütunu $Ab_2$. Her sütun $A$'nın bir vektöre uygulanmış hali.
+  </Adim>
+  <Adim baslik="Eleman eleman" denklem="(AB)_{ij} = \sum_k a_{ik}\, b_{kj}">
+    $Ab_j$'nin $i$-inci elemanı $A$'nın $i$-inci satırı ile $b_j$'nin çarpımı. "Satır çarpı sütun" kuralı bu.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Ters: geri almak
+
+$A^{-1}$, $A$'nın yaptığını geri alan dönüşüm: $A^{-1}A = I$. Ancak dönüşüm hiçbir şeyi sıfıra çökertmiyorsa, yani $\det A \ne 0$ ise var. $2 \times 2$'de
+$$
+A^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
+$$
+Paydadaki $ad - bc$ alanın değişimi: ızgarayı geri açarken alan $1/\det A$ katına gidiyor. Araçta işlem olarak $A^{-1}$'i seç: dönmenin tersi ters yöne dönme, ölçeklemenin tersi ters ölçekleme. $\det A = 0$ olan örnekte araç "ters yok" diyor.
+
+## Ax = b: hangi vektör b'ye düşüyor
+
+$Ax = b$ bir soru: $A$ hangi vektörü $b$'ye götürüyor? Aracın altındaki $Ax = b$ bölümünü aç. İki bakış var, ikisi de aynı çözümü veriyor.
+
+- **Sütun resmi:** $x_1 \cdot (\text{sütun}_1) + x_2 \cdot (\text{sütun}_2) = b$. Sütunları kaç kat alıp uç uca ekleyince $b$'ye varıyorsun?
+- **Satır resmi:** Her denklem, $x$–$y$ düzleminde bir doğru. Çözüm doğruların kesişimi.
+
+Çözümü eliminasyonla (Gauss–Jordan) buluyoruz: genişletilmiş $[A \mid b]$ matrisinde üç satır işlemi yapıyoruz: iki satırın yerini değiştir, bir satırı bir sayıyla çarp, bir satırdan ötekinin katını çıkar. Hedef sol yanı birim matris yapmak; sağdaki sütun çözüm oluyor. Araçta ▶ düğmesine bas: her adımda hangi satır işleminin yapıldığı ve onu yapan matris $E$ görünüyor. Her satır işlemi aslında soldan bir $E$ ile çarpmak.
+
+<NedenBoyle baslik="Satır işlemleri çözümü neden bozmuyor">
+
+<Turetme baslik="Her işlemin tersi var" id="eliminasyon">
+  <Adim baslik="Bir satır işlemi, soldan çarpmadır" denklem="Ax = b \;\Longrightarrow\; (EA)\,x = Eb">
+    İki yanı aynı $E$ ile çarpıyoruz. Bir çözüm hâlâ çözüm.
+  </Adim>
+  <Adim baslik="E'nin tersi var" denklem="E^{-1}(EA)\,x = E^{-1}(Eb) \;\Longrightarrow\; Ax = b">
+    Satır değiştirmenin tersi aynı değiştirmeyi tekrarlamak, çarpmanın tersi $1/c$ ile çarpmak, çıkarmanın tersi aynı katı geri eklemek. Yeni sistemin her çözümü eskinin de çözümü.
+  </Adim>
+  <Adim baslik="Üç sonuç" denklem="\text{tek çözüm} \quad|\quad \text{sonsuz çözüm} \quad|\quad \text{çözüm yok}">
+    Eliminasyonun sonunda üç şey olabilir. Her sütunda pivot varsa tek çözüm. Pivotsuz sütun (serbest değişken) varsa sonsuz çözüm: bir özel çözüme çekirdekten bir doğru ekleniyor. Bir satır $0 = 1$ gibi bir şeye dönerse çözüm yok: $b$, sütunların gerdiği doğrunun ya da düzlemin dışında. Aracı "İzdüşüm" örneğinde dene: $b = (1, 1)$ sonsuz çözüm veriyor (iki denklem de aynı doğru), $b = (1, 0)$ çözümsüz (iki paralel doğru).
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+Bir sonraki sayfa matrisin hangi yönleri yalnız uzattığına bakıyor: [Özdeğer ve özvektör](/matematik-tezgahi/lineer-cebir/ozdeger-ozvektor/).

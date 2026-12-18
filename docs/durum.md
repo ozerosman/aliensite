@@ -1,17 +1,28 @@
 # Durum
 
-Son güncelleme: 13 Aralık 2026 (v0.9 · Karmaşık düzlem ve seriler sohbeti).
+Son güncelleme: 19 Aralık 2026 (v0.10 · Matris, Fourier ve Lagrange sohbeti).
 
 ## Sürüm
-v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.10.0 (`v0.10-matris-fourier` dalında, PR bekliyor). Yayında v0.9.0 (`3fe3db5`, PR #13). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
-- Yayında v0.8.0 var (PR #11, `661b8ff`). v0.9.0, PR birleşince yayına çıkar.
+- Yayında v0.9.0 var (PR #13, `3fe3db5`). v0.10.0, PR birleşince yayına çıkar.
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.9.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.10'da yapılanlar
+1. **Lineer cebir hesabı** `src/scripts/mat/lineer.ts`: karakteristik polinom, özdeğerler (gerçek ve karmaşık), rank, çekirdek, özsistem, Gauss eleme adımları (`elemeAdimlari`). Saf hesap `src/scripts/tezgah/matris.ts` (2×2 ve 3×3 sunum; `kesirBul` kesirleri gcd ile sadeleştiriyor), `fourier.ts` (katsayılar, kısmi toplam, Gibbs sıçramaları, Parseval, çark zinciri), `lagrange.ts` (kritik noktalar, gölge fiyat, kısıta oturtma).
+2. **Matris tezgâhı** `<Matris ornek>` + `matrisTezgahi.ts`; araç kaydı `araclar/matris.mdx`. 2×2 `Duzlem` üstünde (dönüşmüş ızgara, birim kare görüntüsü determinant işaretine göre renkli, sütun okları, özdoğrultular, çekirdek doğrusu, özdoğrultuya yapışan sürüklenen v, AB/BA ana hatları, Aⁿ, t kaydırıcısı + Oynat); 3×3 kendi tuvalinde (sürükleyerek döndürme, tekerlekle yakınlaştırma, paralelyüzlü, özdoğrultular, çekirdek; 3×3'te sürüklenen v yok). Ax = b: adım adım Gauss, satır resmi / sütun resmi, sonsuz çözüm ve çözümsüz durum. Adres: n, A, B, op, us, t, v, b, p.<ad>. Karmaşık özdeğerde `/tezgah/karmasik/` bağlantısı.
+3. **Fourier tezgâhı** `<Fourier ornek mod>` + `fourierTezgahi.ts`; araç kaydı `araclar/fourier.mdx`. Seri modu: f ve S_N, Gibbs işaretleri, ilk altı harmonik, spektrum (tıklayınca integral çarpımı ve `/integraller/ortogonallik/` bağlantısı), hata eğrisi (RMS, en büyük), Parseval paneli, harmonik düğmeleri 1–12, Topla animasyonu, ses (Web Audio `PeriodicWave`, varsayılan kapalı). Çarklar modu: fareyle kapalı şekil, hazır şekiller, çark sayısı W, hız, iz, en büyük çarkların tablosu, ortalama hata.
+4. **Lagrange tezgâhı** `<Lagrange ornek>` + `lagrangeTezgahi.ts`; araç kaydı `araclar/lagrange.mdx`. Renk haritası, seviye eğrileri, kısıt eğrisi, kısıta yapışan sürüklenen nokta, ∇f ve ∇g (paralellik halkası), kısıt boyunca f grafiği (tıklayınca nokta gidiyor), kritik nokta tablosu, gölge fiyat (c kaydırıcısı).
+5. **Ortak** `src/scripts/tezgah/ortak.ts` (tex, parametre kaydırıcıları, hata metni, liste adresi) ve `src/components/tezgah/tz.css` (`.tz-*` ortak biçimler). `duzlem2b.ts`: `eksen(..., sonek)`.
+6. **Ders sayfaları**: yeni konu `matematik-tezgahi/lineer-cebir/` ("Matris bir dönüşümdür", "Özdeğer ve özvektör"), `karmasik-seriler/fourier-serisi`, `fonksiyonlar/lagrange-carpanlari`. `site.config.ts`: yeni ders "Lineer cebir", Araçlar kartının açıklaması.
+7. **Plandan sapma (matematik düzeltmesi)**: planda "x² serisinin Parseval'i ζ(2) = π²/6 veriyor" yazıyordu. Doğrusu: f = x (testere dişi) için Parseval π²/6'yı verir; x² için Parseval ζ(4) = π⁴/90 verir; x² serisini x = π'de değerlendirmek ζ(2) = π²/6 verir. Kod, testler ve dersler doğru olanı izliyor.
+8. Testler: `tests/lineer.test.ts`, `tests/fourier.test.ts`, `tests/lagrange.test.ts`. `npm test` 124/124, `npm run check` 0 hata 0 uyarı, `npm run build` temiz (67 sayfa).
+9. Kontrol (başsız Chrome): matris 2×2 ve 3×3, Fourier seri ve çarklar (kalp, 12 çark), Lagrange (elips, xy) sayfaları, sayfa hatası yok. Dört ders sayfası tarayıcıda gözle bakılmadı (yalnız derleme); Osman'ın okuması gerekiyor.
 
 ## v0.9'da yapılanlar
 1. **Karmaşık sayılar** `src/scripts/mat/karmasik.ts`: `K = { re, im }`; aritmetik (bölme Smith yöntemiyle), `exp`, esas `log` (arg ∈ (−π, π], negatif gerçek eksende +π), esas `karekok`, `kuvvet` (tam sayı üste çarparak, değilse e^(w log z)), sin cos tan, sinh cosh tanh, asin acos atan asinh acosh atanh (log formülleriyle; kesikler dosyanın başında yazılı). `KFONKSIYONLAR` (analitik bayrağıyla; Re, Im, conj, abs, arg analitik değil), `KSABITLER` (`i` sabit, parametre olamaz). `kDerle`/`kDerleAgac` aynı ifade ağacını karmaşık kapanışlara çeviriyor (gerçek `derle` değişmedi); `kTurev` (merkezi fark), `kMetin`/`kTex`. Karmaşık Taylor katsayıları `kTaylorKatsayilari` (seri.ts'in karmaşık hali: kesik seriler, karmaşık merkez), `kTaylorDeger`. KaTeX'te `conj` → üst çizgi.
@@ -103,6 +114,10 @@ v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git
 - Karmaşık düzlem: sıfır/kutup araması ızgarayla (56 hücre); birbirine çok yakın iki sıfır aynı hücreye düşerse tek nokta, mertebe 2 olarak görünebilir. Tekil nokta türü sayısal sınamayla; çok garip fonksiyonlarda yanılabilir. Dal kesiği sadece esas dalların kesiği; kesiğin üstünde araç değeri üst yandan alıyor. Analitik olmayan fonksiyonda (conj, Re…) sıfır/kutup aranmıyor. Sağ düzlemin kendiliğinden sığdırması sol bölgenin %5–95'ine bakıyor; kutba yakın şekillerin görüntüsü dışarıda kalabilir ("Sığdır" ya da yakınlaştır).
 - Seriler: kararlar sayısal (20000 terim). 1/(n ln²n) gibi p ≈ 1'e çok yakın yakınsak seriler "ıraksak" ya da "karar verilemiyor" görünebilir; panel nedenini yazıyor. Katsayılardan yarıçap dal noktasında ~%1 sapıyor. Tekil noktalar görünen bölgenin %30 ötesine kadar aranıyor; daha uzaktaki en yakın tekil nokta için "R en az …" yazıyor.
 - Fonksiyon çizici: eğri kutuları başka kutuları çağıramıyor; eğrilerde kök/ekstremum işareti ve imleç değeri yok.
+- Matris: 3×3 görünümde sürüklenen v yok (yalnız özdoğrultular ve çekirdek). Özdeğerler sayısal (karakteristik polinomun kökleri); çok yakın kökler (tekrarlı özdeğer) kesirsiz, yaklaşık görünebilir. Ax = b eleme adımları 3×3 ve 3×4'e kadar.
+- Fourier: ses tarayıcı izni ve kullanıcı etkileşimi istiyor, varsayılan kapalı; çarklar modunda hazır şekiller çizgi parçalarıyla, kendi çizdiğin şekil yeniden örnekleniyor. Gibbs işaretleri sıçramaları bulmaya dayanıyor (yakın iki sıçrama tek sayılıyor).
+- Lagrange: kritik noktalar ızgara + Newton ile; çok yakın iki kritik nokta birleşebilir, tekil kısıt noktalarında (∇g = 0) çarpan tanımsız ve panel bunu yazıyor.
+- KaTeX derlemede `unicodeTextInMathMode` uyarısı (bir "ç"); v0.9'dan önce de vardı, bu aşamadan gelmiyor.
 
 ## Kararlar
 - Büyük resim ve bölüm kararları `docs/vizyon.md`'de.
@@ -118,14 +133,18 @@ v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git
 - Plana küçük ekler (Claude'un kararı): Taylor katsayıları türevi 20 kez sembolik alıp yerine koyarak değil, kesik kuvvet serileriyle hesaplanıyor (tekrarlı sembolik türev bazı fonksiyonlarda çok şişiyor ve 0/0 noktalarında, ör. sin x/x 0'da, değer veremiyor; seri hesabı aynı tam kuralları kullanıyor ve orada da çalışıyor; testte 8. dereceye kadar sembolik türevle tutuyor). Sembolik türev f′, f″ formülü ve grafikleri için. `k` hem fonksiyon hem parametre olabilsin diye `k(` sadece k kutusu doluysa fonksiyon çağrısı. Çok harfli adlar (ax) parametre sayılmıyor, hata veriyor. Yeni konu Matematik Tezgâhı'nda ilk sırada, araç listede ilk. Örneklere sin x, eˣ, 1/(1 + x²), x³ − 3x, işaret fonksiyonu ve bileşke eklendi (ders sayfaları için). KaTeX'te sin² yazımı ve baştaki eksinin parantezsiz yazılması bütün araçları etkiliyor.
 - v0.9 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) seriler ayrı araç, `/tezgah/seriler`, iki modlu; (2) renkli alan var; (3) fareyle çizilen eğrinin dönüşümü var; (4) parametrik ve kutupsal eğrilerde sadece çizim, hareketli nokta ve hız vektörü, modlar yalnız y = f(x) için.
 - Plana küçük ekler (Claude'un kararı): seriler aracının kuvvet modunda arka plan seçimi (f, Tₙ, hata |f − Tₙ|; diskin içinin kararması en çok hata arka planında görünüyor); tekil noktalar türüyle (kutup, dal, esaslı) ve kaldırılabilir adaylar eleniyor (z/(eᶻ − 1)'in 0'ı); disk bir dal kesiğini geçince panelde uyarı; seriler aracında ikinci seri (bₙ) kutusu (harmonik ile 1/n²'nin karşılaştırması için); iki düzlem görünümünde masaüstünde panel alta iniyor (tuvaller geniş olsun diye); fonksiyon çiziciye "1:1" düğmesi; karmaşık düzlem ve seriler araçları için ortak eşit ölçekli 2B düzlem modülü (`duzlem2b.ts`).
+- v0.10 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) Lagrange ayrı küçük araç; (2) Ax = b adım adım Gauss ile; (3) Fourier'de dönen çarklar ve ses ikisi de var, ses varsayılan kapalı; (4) dersler plandaki gibi (yeni konu Lineer cebir 2 sayfa, Fourier karmaşık-seriler'e, Lagrange fonksiyonlar'a).
+- Plana küçük ekler (Claude'un kararı): matris aracında "Sığdır" düğmesi; Fourier'de harmonik düğmeleri ve hata eğrisinin RMS ve en büyük değeri; Lagrange'da kritik nokta tablosunda satıra tıklayınca nokta oraya gidiyor.
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `merkez-v0.10-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. Proje eşitlemesi: "Sync now".
-3. Projede yeni sohbet: "v0.10 · Matris, Fourier ve Lagrange".
-4. Yayındaki siteyi dene (v0.5–v0.9 Osman denemeden birleşti): ana sayfadaki kara delik, `/tezgah/integral`, `/integraller`, `/tezgah/alan-integrali`, `/tezgah/fonksiyon`, `/tezgah/karmasik`, `/tezgah/seriler`. Kullanışlı olmayan bir yer varsa söyle.
-5. v0.6–v0.9 ders sayfalarının metinlerini oku, düzeltmek istediğin yeri söyle.
+1. Önce `merkez-v0.10-plan` dalının PR'ı hâlâ açıksa onu birleştir; `v0.10-matris-fourier` dalı o planın üstüne kurulu (plan dosyası ve `durum.md` değişikliği aynı dalda).
+2. `v0.10-matris-fourier` PR'ını "Squash and merge" ile birleştir, dalı sil.
+3. Birleşince GitHub'da Release: etiket `v0.10.0`, hedef main'deki son commit; `v0.9.0` etiketi yoksa onu da (`3fe3db5`).
+4. Proje eşitlemesi: "Sync now".
+5. Yayındaki siteyi dene: `/tezgah/matris` (2×2, 3×3, Ax = b), `/tezgah/fourier` (seri, çarklar, ses), `/tezgah/lagrange`. Kullanışlı olmayan yer varsa söyle.
+6. Dört yeni ders sayfasının metnini oku (`/matematik-tezgahi/lineer-cebir/…`, `karmasik-seriler/fourier-serisi`, `fonksiyonlar/lagrange-carpanlari`), düzeltmek istediğin yeri söyle.
+7. Merkez'de v0.11 planı: Günlük Düşünce.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -134,4 +153,4 @@ v0.9.0 (`v0.9-karmasik` dalında, PR bekliyor). Yayında v0.8.0 (`661b8ff`). Git
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.10 · Matematik Tezgâhı VII – Matris, Fourier ve Lagrange (ayrı sohbet). Plan hazır: `docs/planlar/v0.10-fourier-matris-lagrange.md`; dört onay noktası var. Dal adı `v0.10-matris-fourier`. Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
+v0.11 · Günlük Düşünce (önce Merkez'de plan). Etiketler: `v0.8.0` → `661b8ff`, `v0.9.0` → `3fe3db5`, `v0.10.0` v0.10 PR'ı birleşince. Release her zaman aşamanın PR'ı birleştikten sonra, bir sonraki plan PR'ından önce konur.
