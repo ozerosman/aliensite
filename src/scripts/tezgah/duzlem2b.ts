@@ -69,8 +69,8 @@ export class Duzlem {
     this.gor = { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, s: Math.max((b.x1 - b.x0) / w, (b.y1 - b.y0) / h) };
   }
 
-  /** Izgara, eksenler, kenarlarda sayılar. `re`/`im` etiketleri eksen adları. */
-  eksen(R: Renkler, adlar: [string, string] = ['Re', 'Im'], izgara = true) {
+  /** Izgara, eksenler, kenarlarda sayılar. `adlar` eksen adları; `sonek` düşey eksendeki sayıların sonu (karmaşık düzlemde 'i', gerçek düzlemde ''). */
+  eksen(R: Renkler, adlar: [string, string] = ['Re', 'Im'], izgara = true, sonek = 'i') {
     const c = this.ctx;
     const b = this.bolge;
     const adim = guzelAdim(Math.max(b.x1 - b.x0, b.y1 - b.y0), 7);
@@ -122,7 +122,7 @@ export class Duzlem {
       if (Math.abs(y) < adim / 2) continue;
       const p = this.py(y);
       if (p < 10 || p > this.h - 10) continue;
-      c.fillText(yaz(y) + 'i', sag ? ex + 5 : ex - 5, p + 4);
+      c.fillText(yaz(y) + sonek, sag ? ex + 5 : ex - 5, p + 4);
     }
     c.textAlign = 'right';
     c.fillText(adlar[0], this.w - 6, ey - 6);

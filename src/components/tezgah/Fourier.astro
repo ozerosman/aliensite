@@ -1,0 +1,147 @@
+---
+// FOURIER ARACI. Periyodik bir f(x)'in Fourier serisi: kısmi toplamlar, tek tek harmonikler,
+// spektrum, Gibbs taşması, hata, Parseval; sesi dinleme. İkinci modda çizdiğin kapalı şekil
+// dönen çarklarla (karmaşık Fourier serisi) yeniden çiziliyor.
+//
+//   import Fourier from '@/components/tezgah/Fourier.astro';
+//   <Fourier />
+//   <Fourier ornek="testere" />
+//
+// ornek: src/scripts/tezgah/fourier.ts → FORNEKLER'deki id
+// mod: 'seri' (varsayılan) ya da 'cark'
+import './tz.css';
+import Arac from './Arac.astro';
+import { FORNEKLER, SEKILLER } from '../../scripts/tezgah/fourier';
+
+interface Props {
+  ornek?: string;
+  mod?: 'seri' | 'cark';
+  baslik?: string;
+}
+const { ornek = 'kare', mod = 'seri', baslik } = Astro.props;
+if (!FORNEKLER.some((x) => x.id === ornek)) throw new Error(`Fourier: "${ornek}" adında örnek yok. Olanlar: ${FORNEKLER.map((x) => x.id).join(', ')}`);
+const ayar = JSON.stringify({ ornek, mod });
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Arac id="fourier" baslik={baslik}>
+  <label slot="ornek" class="tz-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır dalga">
+      {FORNEKLER.map((x) => <option value={x.id} selected={x.id === ornek}>{x.ad}</option>)}
+      <option value="">Kendi fonksiyonum</option>
+    </select>
+  </label>
+
+  <div class="tz" data-fourier data-ayar={ayar} data-ort={`${base}/integraller/ortogonallik/`}>
+    <div class="tz-ust">
+      <div class="tz-dugmeler" role="group" aria-label="Mod">
+        <button class="dugme" type="button" data-mod="seri" aria-pressed={mod === 'seri'}>Seri</button>
+        <button class="dugme" type="button" data-mod="cark" aria-pressed={mod === 'cark'}>Çarklar</button>
+      </div>
+      <div class="tz-dugmeler" data-mod-ic="seri">
+        <button class="dugme" type="button" data-ses aria-pressed="false">Sesi aç</button>
+        <select data-ses-kaynak aria-label="Hangi dalga çalsın">
+          <option value="kismi">S_N (şu anki toplam)</option>
+          <option value="tam">tam dalga (100 harmonik)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tz-govde">
+      <div class="tz-sol">
+        <div class="tz-sahne" data-sahne>
+          <canvas data-tuval="ana" aria-label="f(x) ve Fourier kısmi toplamı"></canvas>
+          <canvas data-tuval="cark" aria-label="Dönen çarklarla çizilen şekil. Çiz düğmesiyle kendi şeklini çiz." hidden></canvas>
+        </div>
+
+        <div class="tz-kontrol" data-mod-ic="seri">
+          <div class="tz-ifade">
+            <span class="tz-fad">f(x) =</span>
+            <input type="text" data-kutu="f" spellcheck="false" autocomplete="off" aria-label="f(x)" />
+          </div>
+          <div class="tz-onizleme" data-onizleme></div>
+          <pre class="tz-hata" data-hata hidden></pre>
+          <div class="tz-satir">
+            <label class="tz-kucuk">yarı periyot L <input type="text" data-kutu="L" spellcheck="false" autocomplete="off" style="width: 5.2rem" aria-label="Yarı periyot L" /></label>
+            <label class="tz-kaydirici">
+              <span>N</span>
+              <input type="range" data-girdi="N" min="1" max="100" step="1" value="5" aria-label="Terim sayısı N" />
+              <output data-cikti="N"></output>
+            </label>
+            <button class="dugme" type="button" data-topla>Topla</button>
+          </div>
+          <div class="tz-satir">
+            <span class="tz-kucuk">harmonikler:</span>
+            <div class="tz-adimlar" data-cipler></div>
+          </div>
+        </div>
+        <div class="tz-parametreler" data-parametreler data-mod-ic="seri"></div>
+
+        <div class="tz-kontrol" data-mod-ic="cark" hidden>
+          <div class="tz-satir">
+            <button class="dugme" type="button" data-cizim aria-pressed="false">Çiz</button>
+            <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+            <select data-sekil aria-label="Hazır şekil">
+              <option value="">Çizdiğim şekil</option>
+              {SEKILLER.map((x) => <option value={x.id}>{x.ad}</option>)}
+            </select>
+          </div>
+          <div class="tz-satir">
+            <label class="tz-kaydirici">
+              <span>W</span>
+              <input type="range" data-girdi="W" min="1" max="60" step="1" value="12" aria-label="Çark sayısı" />
+              <output data-cikti="W"></output>
+            </label>
+            <label class="tz-kaydirici">
+              <span>hız</span>
+              <input type="range" data-girdi="hiz" min="0.1" max="3" step="0.1" value="1" aria-label="Hız" />
+              <output data-cikti="hiz"></output>
+            </label>
+          </div>
+          <p class="tz-not soluk">Çiz'e bas, sahnede kapalı bir şekil çiz, bırak: çarklar o şekli çizmeye başlar. Çarkları azaltıp artırarak şeklin nasıl keskinleştiğini izle.</p>
+        </div>
+      </div>
+
+      <div class="tz-panel">
+        <section class="tz-kutu" data-mod-ic="seri">
+          <header class="tz-baslik"><span class="etiket">TERİMLER · İLK 6 HARMONİK</span></header>
+          <canvas class="tz-grafik" data-tuval="terim" aria-label="Tek tek harmonikler"></canvas>
+        </section>
+        <section class="tz-kutu" data-mod-ic="seri">
+          <header class="tz-baslik"><span class="etiket">SPEKTRUM · GENLİKLER (çubuğa tıkla)</span></header>
+          <canvas class="tz-grafik kisa" data-tuval="spektrum" aria-label="Harmonik genlikleri"></canvas>
+          <div class="tz-sonuc" data-katsayi></div>
+          <canvas class="tz-grafik kisa" data-tuval="carpim" aria-label="Katsayıyı veren integralin altındaki şekil"></canvas>
+          <div class="tz-bag"><a class="dugme" data-bag="ort" href="#">Ortogonallik integrali ↗</a></div>
+        </section>
+        <section class="tz-kutu" data-mod-ic="seri">
+          <header class="tz-baslik"><span class="etiket">HATA · N ARTARKEN</span></header>
+          <canvas class="tz-grafik kisa" data-tuval="hata" aria-label="Hata, N'ye göre"></canvas>
+          <div class="tz-sonuc" data-gibbs></div>
+        </section>
+        <section class="tz-kutu" data-mod-ic="seri">
+          <header class="tz-baslik"><span class="etiket">PARSEVAL · ENERJİ</span></header>
+          <div class="tz-sonuc" data-parseval></div>
+        </section>
+
+        <section class="tz-kutu" data-mod-ic="cark" hidden>
+          <header class="tz-baslik"><span class="etiket">ÇARKLAR</span></header>
+          <div class="tz-sonuc" data-cark-sonuc aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+    <p class="tz-ipucu soluk" data-ipucu></p>
+    <noscript><p class="soluk">Fourier aracı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-fourier]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/fourierTezgahi');
+      kur(kok);
+    });
+  });
+</script>

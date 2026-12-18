@@ -1,0 +1,105 @@
+---
+baslik: Özdeğer ve özvektör
+ozet: Bir matris çoğu vektörü hem uzatıyor hem döndürüyor; ama bazı doğrular yalnız uzuyor. Bu doğruların yönü özvektör, uzama katı özdeğer. Aⁿ'yi, Fibonacci oranını, dönmeyi ve simetrik matrislerin dikliğini hepsi bu fikirden çıkıyor.
+seviye: giris
+sira: 2
+etiketler: [özdeğer, özvektör, karakteristik polinom, köşegenleştirme, Fibonacci, simetrik matris, karmaşık özdeğer]
+onceki: matematik-tezgahi/lineer-cebir/matris-donusumdur
+---
+
+import Matris from '@/components/tezgah/Matris.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Matris ornek="simetrik" baslik="Matris yalnız bazı doğruları uzatıyor" />
+
+Bir matris çoğu vektörü hem uzatıyor hem döndürüyor. Araçta $v$ noktasını sürükle: $Av$ (kesikli ok) $v$'nin doğrultusundan hep başka yöne bakıyor. Ama bazı doğrular var ki, $v$ onların üzerindeyken $Av$ da aynı doğruda kalıyor ve $v$'nin yalnız bir katı oluyor:
+
+$$
+Av = \lambda v
+$$
+
+Böyle bir $v \ne 0$'a özvektör (eigenvector), katsayı $\lambda$'ya özdeğer (eigenvalue) denir. Turuncu kesik doğrular özvektör doğruları. $v$'yi bu doğrulardan birine yaklaştırınca araç 3° içinde onu doğruya kilitliyor ve panel "$Av = \lambda v$" yazıyor. Bu örnekte $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$: $(1, 1)$ yönü 3 kat, $(1, -1)$ yönü 1 kat uzuyor.
+
+## Nasıl bulunur
+
+$Av = \lambda v$ yazılışı $(A - \lambda I)v = 0$ ile aynı. Sıfırdan farklı bir $v$ ancak $A - \lambda I$ çekirdeği olan bir matris ise çıkar, yani determinantı sıfırsa:
+$$
+\det(A - \lambda I) = 0
+$$
+Bu bir polinom denklemi: karakteristik polinom (characteristic polynomial). $2 \times 2$'de
+$$
+\lambda^2 - (\text{iz})\,\lambda + \det A = 0
+$$
+yani $\lambda_1 + \lambda_2 = \text{iz}\,A$ (köşegen toplamı) ve $\lambda_1 \lambda_2 = \det A$. Örnekte iz $4$, determinant $3$: $\lambda = 3$ ve $1$. Panel her matris için bunları hesaplayıp özvektörleri de yazıyor.
+
+<NedenBoyle baslik="Karakteristik denklem neden det = 0">
+
+<Turetme baslik="Özdeğer denklemi" id="karakteristik">
+  <Adim baslik="Hepsini bir yana topla" denklem="Av = \lambda v \iff (A - \lambda I)\,v = 0">
+    $\lambda v = \lambda I v$ yazmak $I$'yi araya sokuyor; böylece iki matris aynı vektöre etki edip toplanabiliyor.
+  </Adim>
+  <Adim baslik="Sıfırdan farklı çözüm" denklem="(A - \lambda I)\,v = 0,\quad v \ne 0 \;\Rightarrow\; A - \lambda I \text{ ters çevrilemez}">
+    $A - \lambda I$'nin tersi olsaydı iki yanı onunla çarpar, $v = 0$ bulurduk. Sıfırdan farklı $v$ varsa matris bir yönü sıfıra çökertiyor, yani çekirdeği var.
+  </Adim>
+  <Adim baslik="Çekirdek varsa determinant sıfır" denklem="\det(A - \lambda I) = 0">
+    Önceki sayfada gördük: alan sıfıra çöküyorsa $\det = 0$. Bu denklemin kökleri özdeğerler; her kök için $(A - \lambda I)v = 0$ çözülerek özvektör bulunuyor.
+  </Adim>
+  <Adim baslik="2×2 örnek" denklem="\det\begin{bmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{bmatrix} = (2 - \lambda)^2 - 1 = (\lambda - 1)(\lambda - 3)">
+    $\lambda = 3$: $(A - 3I) v = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix} v = 0 \Rightarrow v \propto (1, 1)$. $\lambda = 1$: $v \propto (1, -1)$.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Aⁿ ve Fibonacci
+
+Özvektörün işe yaradığı yer: $A^n v = \lambda^n v$, çünkü $A$ her uygulamada $v$'yi $\lambda$ kat uzatıyor. Başka bir vektör $x = c_1 v_1 + c_2 v_2$ olarak özvektörlere ayrılırsa
+$$
+A^n x = c_1 \lambda_1^n v_1 + c_2 \lambda_2^n v_2
+$$
+Büyük $n$'de en büyük $\lvert\lambda\rvert$'lı terim her şeyi eziyor: $A^n x$ baskın özvektörün doğrultusuna yatıyor.
+
+<Matris ornek="fibonacci" baslik="Fibonacci: Aⁿ ve altın oran" />
+
+$A = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}$ Fibonacci dizisini üretiyor: $A^n = \begin{bmatrix} F_{n+1} & F_n \\ F_n & F_{n-1} \end{bmatrix}$. Karakteristik denklem $\lambda^2 - \lambda - 1 = 0$, kökler $\varphi = (1 + \sqrt5)/2 \approx 1.618$ ve $-1/\varphi \approx -0.618$. İşlem olarak $A^n$'yi seç ve $n$'yi artır: ızgara baskın özvektör doğrusuna yığılıyor ve oran $F_{n+1}/F_n$ altın oran $\varphi$'ye gidiyor. Oranın bir sayıya yerleşmesi, ikinci terimin $(\lambda_2/\lambda_1)^n \to 0$ olduğu için kaybolmasından geliyor.
+
+## Özvektörü olmayan matris: dönme
+
+Yukarıdan "Dönme (2×2)" örneğini seç. Hiçbir doğru yerinde kalmıyor: gerçek özvektör yok. Karakteristik denklem $\lambda^2 - 2\cos\theta\,\lambda + 1 = 0$, kökler karmaşık:
+$$
+\lambda = \cos\theta \pm i \sin\theta = e^{\pm i\theta}
+$$
+Karmaşık özdeğerin modülü ölçeklemeyi, argümanı dönme açısını veriyor: $\lvert\lambda\rvert = 1$ ise yalnız dönme. Panelin altındaki bağlantı özdeğeri karmaşık düzlemde açıyor, orada $e^{i\theta}$ çarpmasının tam bir dönme olduğunu görebilirsin. $e^{i\theta}$ ile çarpmak düzlemde tam olarak bu dönme matrisinin yaptığını yapıyor.
+
+Başka bir uç örnek "Kayma (2×2)". Özdeğer $1$ iki kez köşegende, ama özvektör yönü yalnız bir tane (x ekseni). Cebirsel katlılık iki, bağımsız yön bir. Böyle matrisler özvektörlerle tam köşegenleştirilemiyor.
+
+## Simetrik matrisler: dik özvektörler
+
+Yukarıdaki ilk örnekte iki özvektör birbirine dik. Tesadüf değil: matris simetrik ($A = A^T$) olduğunda özdeğerler gerçek ve farklı özdeğerlerin özvektörleri dik. Fizikte simetrik matrisler her yerde: eylemsizlik tensörü, bir fonksiyonun ikinci türev matrisi, normal modlar. Dik özvektörler "doğal eksenler": bu eksenlerde matris saf ölçekleme.
+
+<Matris ornek="simetrik3" baslik="3×3 simetrik matris: dik eksenler" />
+
+Uzayda küp bir paralelyüze dönüşüyor ve kesik doğrular (özvektörler) birbirine dik. Bir de $\lambda = 3$ iki kez: bu özdeğerin özvektörleri bir düzlemi dolduruyor (araç o düzlemin iki dik doğrusunu çiziyor). "Dönme, z ekseni (3×3)" örneğinde dönme ekseni $\lambda = 1$ özvektörü: dönmenin kendi ekseni yerinde kalıyor.
+
+<NedenBoyle baslik="Simetrik matriste özvektörler neden dik">
+
+<Turetme baslik="İç çarpımı iki yoldan hesapla" id="simetrik">
+  <Adim baslik="İki özvektör" denklem="Av = \lambda v, \qquad Aw = \mu w, \qquad \lambda \ne \mu">
+    $v$ ve $w$ farklı özdeğerlerin özvektörleri.
+  </Adim>
+  <Adim baslik="(Av)·w'yu iki kez yaz" denklem="(Av)\cdot w = \lambda\,(v \cdot w), \qquad v \cdot (Aw) = \mu\,(v \cdot w)">
+    Birinde $Av$ yerine $\lambda v$'yi, ötekinde $Aw$ yerine $\mu w$'yu koyuyoruz.
+  </Adim>
+  <Adim baslik="Simetri iki ifadeyi eşitliyor" denklem="(Av)\cdot w = v \cdot (A^T w) = v \cdot (Aw)">
+    $(Av)\cdot w = v^T A^T w$ ve $A = A^T$ olduğu için $A$ iç çarpımın bir yanından öbür yanına geçebiliyor.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="(\lambda - \mu)\,(v \cdot w) = 0 \;\Rightarrow\; v \cdot w = 0">
+    $\lambda \ne \mu$ olduğu için $v \cdot w$ sıfır olmak zorunda: özvektörler dik.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+Matrislerin bir diğer uzantısı sonsuz boyutta: fonksiyonlar da bir vektör uzayı ve türev operatörünün "özvektörleri" sinüs ve kosinüs. [Fourier serisi](/matematik-tezgahi/karmasik-seriler/fourier-serisi/) sayfası bunu gösteriyor.

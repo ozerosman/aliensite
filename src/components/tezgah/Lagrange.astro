@@ -1,0 +1,100 @@
+---
+// LAGRANGE ARACI. g(x, y) = c eğrisi üzerinde f(x, y)'nin en büyük ve en küçük değerleri:
+// ∇f ile ∇g'nin paralel olduğu yerler. Noktayı kısıt boyunca sürükle, gradyanları gör,
+// f'nin kısıt boyunca grafiğine bak; c'yi değiştirince en iyi değer λ hızıyla değişiyor.
+//
+//   import Lagrange from '@/components/tezgah/Lagrange.astro';
+//   <Lagrange />
+//   <Lagrange ornek="elips" />
+//
+// ornek: src/scripts/tezgah/lagrange.ts → LORNEKLER'deki id
+import './tz.css';
+import Arac from './Arac.astro';
+import { LORNEKLER } from '../../scripts/tezgah/lagrange';
+
+interface Props {
+  ornek?: string;
+  baslik?: string;
+}
+const { ornek = 'cember', baslik } = Astro.props;
+if (!LORNEKLER.some((x) => x.id === ornek)) throw new Error(`Lagrange: "${ornek}" adında örnek yok. Olanlar: ${LORNEKLER.map((x) => x.id).join(', ')}`);
+const ayar = JSON.stringify({ ornek });
+---
+
+<Arac id="lagrange" baslik={baslik}>
+  <label slot="ornek" class="tz-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek">
+      {LORNEKLER.map((x) => <option value={x.id} selected={x.id === ornek}>{x.ad}</option>)}
+      <option value="">Kendi problemim</option>
+    </select>
+  </label>
+
+  <div class="tz" data-lagrange data-ayar={ayar}>
+    <div class="tz-govde">
+      <div class="tz-sol">
+        <div class="tz-sahne" data-sahne>
+          <canvas data-tuval="duzlem" aria-label="f'nin renk haritası, kısıt eğrisi ve sürüklenen nokta"></canvas>
+          <div class="tz-imlec" data-imlec hidden></div>
+        </div>
+
+        <div class="tz-kontrol">
+          <div class="tz-ifade">
+            <span class="tz-fad">f(x, y) =</span>
+            <input type="text" data-kutu="f" spellcheck="false" autocomplete="off" aria-label="f(x, y)" />
+          </div>
+          <div class="tz-ifade">
+            <span class="tz-fad" style="--renk: var(--sicak); color: var(--sicak)">g(x, y) =</span>
+            <input type="text" data-kutu="g" spellcheck="false" autocomplete="off" aria-label="g(x, y)" />
+            <label class="tz-kucuk">c <input type="number" data-girdi="c" step="any" aria-label="Kısıt sabiti c" /></label>
+          </div>
+          <div class="tz-onizleme" data-onizleme></div>
+          <pre class="tz-hata" data-hata hidden></pre>
+          <div class="tz-satir">
+            <label class="tz-kucuk"><input type="checkbox" data-sec="renk" checked /> f'nin renk haritası</label>
+            <label class="tz-kucuk"><input type="checkbox" data-sec="ok" checked /> gradyan okları</label>
+            <label class="tz-kucuk"><input type="checkbox" data-sec="coz" checked /> çözümleri işaretle</label>
+            <button class="dugme" type="button" data-sigdir>Sığdır</button>
+          </div>
+        </div>
+        <div class="tz-parametreler" data-parametreler></div>
+      </div>
+
+      <div class="tz-panel">
+        <section class="tz-kutu">
+          <header class="tz-baslik"><span class="etiket">NOKTA</span></header>
+          <div class="tz-sonuc" data-nokta aria-live="polite"></div>
+        </section>
+        <section class="tz-kutu">
+          <header class="tz-baslik"><span class="etiket">KISIT BOYUNCA f (tıkla: noktayı taşı)</span></header>
+          <canvas class="tz-grafik" data-tuval="boyunca" aria-label="f'nin kısıt eğrisi boyunca değişimi"></canvas>
+        </section>
+        <section class="tz-kutu">
+          <header class="tz-baslik"><span class="etiket">KRİTİK NOKTALAR</span></header>
+          <div class="tz-sonuc" data-kritik></div>
+        </section>
+        <section class="tz-kutu">
+          <header class="tz-baslik"><span class="etiket">GÖLGE FİYAT · c DEĞİŞİNCE</span></header>
+          <label class="tz-kaydirici" style="grid-template-columns: 1.6rem minmax(0, 1fr) 4rem">
+            <span>c</span>
+            <input type="range" data-girdi="cs" step="any" aria-label="c'yi kaydır" />
+            <output data-cikti="c"></output>
+          </label>
+          <div class="tz-sonuc" data-golge></div>
+        </section>
+      </div>
+    </div>
+    <p class="tz-ipucu soluk">Noktayı sürükle: kısıt eğrisi boyunca kayar. ∇f ile ∇g aynı doğrultuya gelince nokta bir kritik noktadır. Tekerlek: yakınlaştır, boş yerden sürükle: kaydır.</p>
+    <noscript><p class="soluk">Lagrange aracı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-lagrange]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/lagrangeTezgahi');
+      kur(kok);
+    });
+  });
+</script>

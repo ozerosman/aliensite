@@ -1,0 +1,17 @@
+---
+baslik: Lagrange çarpanları
+aciklama: Bir eğri üzerinde bir fonksiyonun en büyük ve en küçük değerini ara; seviye eğrisinin kısıta teğet olduğu yerde ∇f ile ∇g paralel olur. λ'nın gölge fiyat olduğunu c'yi değiştirerek gör.
+ilgili: [matematik-tezgahi/fonksiyonlar/lagrange-carpanlari, matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
+sira: 0.9
+---
+
+import Lagrange from '@/components/tezgah/Lagrange.astro';
+
+<Lagrange />
+
+$f(x, y)$'yi ve kısıtı $g(x, y) = c$ olarak yaz ($x$, $y$ değişken; `a`, `b` gibi tek harfler parametre, `c` kısıt sabiti için ayrılmış). Kalın turuncu eğri kısıt, renkler $f$'nin değeri, ince eğriler $f$'nin seviye eğrileri.
+
+- **Noktayı sürükle:** Nokta yalnız kısıt eğrisi üzerinde kayar. Mavi ok $\nabla f$, turuncu ok $\nabla g$; ikisi aynı doğrultuya gelince nokta çemberle işaretlenir ve $\lambda$ yazılır. O noktada $f$'nin seviye eğrisi (kalın mavi) kısıta teğet.
+- **Sağdaki grafik:** $f$'nin kısıt boyunca değişimi. Tepeler ve çukurlar tam $\nabla f \parallel \nabla g$ olan noktalar. Grafiğe tıklayınca nokta oraya gider.
+- **Kritik noktalar:** Görünümdeki bütün çözümler, $\lambda$ ve türleriyle (en büyük, en küçük, eyer).
+- **Gölge fiyat:** $c$'yi kaydır; en iyi değer $f^*(c)$'nin $c$'ye göre değişimi $\lambda$'ya eşit çıkıyor.

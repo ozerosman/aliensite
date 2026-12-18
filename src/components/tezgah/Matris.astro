@@ -1,0 +1,139 @@
+---
+// MATRİS ARACI. Matris bir dönüşümdür: 2×2'de ızgara bükülür, birim kare paralelkenara döner;
+// 3×3'te birim küp paralelyüze. Determinant (alan/hacim), bileşke, ters, özdeğer ve özvektör,
+// Aⁿ ve "Ax = b" için adım adım Gauss–Jordan eliminasyonu.
+//
+//   import Matris from '@/components/tezgah/Matris.astro';
+//   <Matris />
+//   <Matris ornek="simetrik" />
+//
+// ornek: src/scripts/tezgah/matris.ts → MORNEKLER'deki id
+// baslik: kabukta görünen ad
+//
+// Kendi sayfası /tezgah/matris/; orada girdiğin her şey adrese yazılır.
+import './tz.css';
+import Arac from './Arac.astro';
+import { MORNEKLER, ISLEMLER } from '../../scripts/tezgah/matris';
+
+interface Props {
+  ornek?: string;
+  baslik?: string;
+}
+const { ornek = 'donme', baslik } = Astro.props;
+const o = MORNEKLER.find((x) => x.id === ornek);
+if (!o) throw new Error(`Matris: "${ornek}" adında örnek yok. Olanlar: ${MORNEKLER.map((x) => x.id).join(', ')}`);
+const ayar = JSON.stringify({ ornek });
+---
+
+<Arac id="matris" baslik={baslik}>
+  <label slot="ornek" class="tz-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek">
+      <optgroup label="2 × 2">
+        {MORNEKLER.filter((x) => x.n === 2).map((x) => <option value={x.id} selected={x.id === ornek}>{x.ad}</option>)}
+      </optgroup>
+      <optgroup label="3 × 3">
+        {MORNEKLER.filter((x) => x.n === 3).map((x) => <option value={x.id} selected={x.id === ornek}>{x.ad}</option>)}
+      </optgroup>
+      <option value="">Kendi matrisim</option>
+    </select>
+  </label>
+
+  <div class="tz" data-matris data-ayar={ayar}>
+    <div class="tz-ust">
+      <div class="tz-dugmeler" role="group" aria-label="Boyut">
+        <button class="dugme" type="button" data-boyut="2" aria-pressed="true">2 × 2</button>
+        <button class="dugme" type="button" data-boyut="3" aria-pressed="false">3 × 3</button>
+      </div>
+      <div class="tz-dugmeler" role="group" aria-label="İşlem">
+        {ISLEMLER.map((x) => <button class="dugme" type="button" data-islem={x.id} aria-pressed="false">{x.ad}</button>)}
+        <label class="tz-kucuk" data-us-kutu hidden>n <input type="number" data-girdi="us" min="0" max="20" step="1" value="2" aria-label="Üs n" /></label>
+      </div>
+    </div>
+
+    <div class="tz-govde">
+      <div class="tz-sol">
+        <div class="tz-sahne" data-sahne>
+          <canvas data-tuval="2b" aria-label="Düzlem: ızgara matrisle bükülüyor. Vektör v'yi sürükle."></canvas>
+          <canvas data-tuval="3b" aria-label="3B: birim küp matrisle paralelyüze dönüşüyor. Sürükleyerek döndür." hidden></canvas>
+          <div class="tz-imlec" data-imlec hidden></div>
+        </div>
+
+        <div class="tz-kontrol">
+          <div class="tz-matlar">
+            <div>
+              <span class="tz-matad" style="color: var(--tz-a)">A</span>
+              <div class="tz-mat" data-mat="A"></div>
+            </div>
+            <div data-b-kutu>
+              <span class="tz-matad" style="color: var(--tz-b)">B</span>
+              <div class="tz-mat" data-mat="B"></div>
+            </div>
+          </div>
+          <pre class="tz-hata" data-hata hidden></pre>
+          <div class="tz-satir">
+            <label class="tz-kaydirici">
+              <span>t</span>
+              <input type="range" data-girdi="t" min="0" max="1" step="0.005" value="1" aria-label="Birim matristen matrise geçiş" />
+              <output data-cikti="t"></output>
+            </label>
+            <button class="dugme" type="button" data-oynat>Oynat</button>
+            <button class="dugme" type="button" data-sigdir>Sığdır</button>
+          </div>
+          <div class="tz-satir">
+            <label class="tz-kucuk"><input type="checkbox" data-sec="oz" checked /> özvektör doğruları</label>
+            <label class="tz-kucuk" data-v-kutu><input type="checkbox" data-sec="v" checked /> vektör v ve Av</label>
+          </div>
+        </div>
+        <div class="tz-parametreler" data-parametreler></div>
+      </div>
+
+      <div class="tz-panel">
+        <section class="tz-kutu">
+          <header class="tz-baslik"><span class="etiket" data-panel-baslik>SONUÇ</span></header>
+          <div class="tz-sonuc" data-sonuc aria-live="polite"></div>
+          <div class="tz-bag">
+            <a class="dugme" data-bag="karmasik" href="#" hidden>Karmaşık düzlemde aç ↗</a>
+          </div>
+        </section>
+
+        <details class="tz-kutu" data-ax>
+          <summary><span class="etiket">Ax = b · ADIM ADIM ELİMİNASYON</span></summary>
+          <div class="tz-sonuc">
+            <p class="not">A matrisiyle (yukarıdaki işlemden bağımsız). b'yi yaz; sol düzlemde çözüm, A'nın sütunlarının hangi bileşimiyle b'ye ulaşıldığı olarak çizilir.</p>
+          </div>
+          <div class="tz-satir">
+            <div><span class="tz-matad">b</span><div class="tz-bvek" data-bvek></div></div>
+            <label class="tz-kucuk"><input type="checkbox" data-sec="axcizim" checked /> sütunlarla çiz</label>
+          </div>
+          <pre class="tz-hata" data-hata-b hidden></pre>
+          <div class="tz-adimlar">
+            <button class="dugme" type="button" data-ad="geri" aria-label="Önceki adım">◀</button>
+            <button class="dugme" type="button" data-ad="ileri" aria-label="Sonraki adım">▶</button>
+            <button class="dugme" type="button" data-ad="son">Sona git</button>
+            <span class="tz-kucuk" data-ad-yazi></span>
+          </div>
+          <div class="tz-sonuc" data-ax-sonuc aria-live="polite"></div>
+          <div data-satir-resmi>
+            <span class="etiket soluk">SATIR RESMİ · HER DENKLEM BİR DOĞRU</span>
+            <div class="tz-sahne" style="height: 230px; margin-top: 0.3rem">
+              <canvas data-tuval="satir" aria-label="Denklemlerin doğruları; kesişim çözüm"></canvas>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <p class="tz-ipucu soluk" data-ipucu></p>
+    <noscript><p class="soluk">Matris aracı JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  document.querySelectorAll<HTMLElement>('[data-matris]').forEach((kok) => {
+    yakindaCalistir(kok, async () => {
+      const { kur } = await import('../../scripts/tezgah/matrisTezgahi');
+      kur(kok);
+    });
+  });
+</script>

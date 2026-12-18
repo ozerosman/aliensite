@@ -1,0 +1,414 @@
+/* Matris, Fourier ve Lagrange araçlarının ortak stili (sınıflar tz- ile başlar). Seriler aracının
+   .sr- stilinin genel hali; her araç kökünde kendi renk değişkenlerini verir. */
+.tz {
+  --tz-a: var(--vurgu);
+  --tz-b: var(--sicak);
+  --tz-c: var(--vurgu-2);
+  margin-top: 0.8rem;
+}
+.tz-ornek {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+.tz-ornek select {
+  max-width: min(60vw, 22rem);
+}
+.tz select,
+.tz-ornek select,
+.tz input[type='text'],
+.tz input[type='number'] {
+  font: inherit;
+  font-family: var(--yazi-hud);
+  font-size: 0.85rem;
+  color: var(--metin);
+  background: var(--panel-koyu);
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  padding: 0.28rem 0.45rem;
+  min-width: 0;
+}
+.tz input[type='text']:focus,
+.tz input[type='number']:focus {
+  outline: none;
+  border-color: var(--cizgi-parlak);
+}
+.tz-ust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+.tz-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tz-govde {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 1000px) {
+  .tz-govde {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.tz-sol,
+.tz-panel {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.tz-sahne {
+  position: relative;
+  height: var(--sahne-yukseklik);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--zemin) 88%, transparent);
+  overflow: hidden;
+}
+.tz-sahne canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.tz-sahne canvas.tut {
+  cursor: grabbing;
+}
+.tz-sahne canvas.tutamak {
+  cursor: move;
+}
+.tz-sahne canvas.kalem {
+  cursor: crosshair;
+}
+.tz-sahne canvas[hidden] {
+  display: none;
+}
+.tz-imlec {
+  position: absolute;
+  pointer-events: none;
+  padding: 0.25rem 0.45rem;
+  font-family: var(--yazi-hud);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--metin);
+  background: var(--panel-koyu);
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+}
+.tz-kontrol {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.tz-ifade {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tz-ifade input {
+  flex: 1;
+  width: 100%;
+}
+.tz-fad {
+  font-family: var(--yazi-hud);
+  font-size: 0.85rem;
+  color: var(--renk, var(--vurgu));
+  white-space: nowrap;
+}
+.tz-onizleme {
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 0.88rem;
+  color: var(--soluk);
+}
+.tz-onizleme:empty {
+  display: none;
+}
+.tz-hata {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--sicak);
+  background: color-mix(in srgb, var(--sicak) 8%, transparent);
+  border-radius: 6px;
+  overflow-x: auto;
+  white-space: pre;
+}
+.tz-hata[hidden] {
+  display: none;
+}
+.tz-satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+.tz-kucuk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--yazi-hud);
+  font-size: 0.82rem;
+  color: var(--soluk);
+}
+.tz-kucuk input[type='number'] {
+  width: 5.2rem;
+}
+.tz-kucuk input[type='checkbox'] {
+  accent-color: var(--vurgu);
+}
+.tz-kaydirici {
+  flex: 1;
+  min-width: 14rem;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) 3.4rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tz-kaydirici > span {
+  font-family: var(--yazi-hud);
+  font-size: 0.85rem;
+  color: var(--vurgu);
+}
+.tz-kaydirici output {
+  font-family: var(--yazi-hud);
+  font-size: 0.8rem;
+  color: var(--soluk);
+  text-align: right;
+}
+.tz input[type='range'] {
+  width: 100%;
+  accent-color: var(--vurgu);
+}
+.tz-parametreler {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0 0.2rem;
+}
+.tz-parametreler:empty {
+  display: none;
+}
+.tz-param {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 4.6rem;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tz-pad {
+  color: var(--vurgu);
+  text-align: center;
+}
+.tz-kutu {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: var(--panel);
+  min-width: 0;
+}
+.tz-baslik {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+details.tz-kutu > summary {
+  cursor: pointer;
+  list-style: none;
+}
+details.tz-kutu > summary::-webkit-details-marker {
+  display: none;
+}
+details.tz-kutu[open] > summary {
+  margin-bottom: 0.4rem;
+}
+.tz-sonuc {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  min-width: 0;
+}
+.tz-sonuc .satir {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.1rem 0;
+}
+.tz-sonuc .not {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--soluk);
+}
+.tz-sonuc .iyi {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--vurgu);
+}
+.tz-sonuc .uyari {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--sicak);
+}
+.tz-sonuc h4 {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  font-family: var(--yazi-hud);
+  letter-spacing: 0.06em;
+  color: var(--renk, var(--soluk));
+}
+.tz-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tz-bag a {
+  text-decoration: none;
+}
+.tz-bag a[hidden] {
+  display: none;
+}
+.tz-grafik {
+  width: 100%;
+  height: 170px;
+  display: block;
+}
+.tz-grafik.kisa {
+  height: 120px;
+}
+.tz-grafik.uzun {
+  height: 210px;
+}
+.tz-not {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.tz-ipucu {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+}
+.tz-ifade-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.tz [hidden] {
+  display: none !important;
+}
+
+/* Matris giriş kutuları */
+.tz-matlar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  align-items: flex-start;
+}
+.tz-matad {
+  font-family: var(--yazi-hud);
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+.tz-mat {
+  display: grid;
+  gap: 0.3rem;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 5.6rem));
+  padding: 0.35rem 0.5rem;
+  border-left: 2px solid var(--cizgi-parlak);
+  border-right: 2px solid var(--cizgi-parlak);
+  border-radius: 6px;
+}
+.tz-mat input {
+  width: 100%;
+  text-align: center;
+}
+.tz-mat input.hatali {
+  border-color: var(--sicak);
+}
+.tz-bvek {
+  display: grid;
+  gap: 0.3rem;
+  grid-template-columns: minmax(0, 5.6rem);
+  padding: 0.35rem 0.5rem;
+  border-left: 2px solid var(--cizgi-parlak);
+  border-right: 2px solid var(--cizgi-parlak);
+  border-radius: 6px;
+}
+.tz-bvek input {
+  text-align: center;
+}
+
+/* Eliminasyon adımları, kritik nokta tabloları */
+.tz-adimlar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tz-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--yazi-hud);
+  font-size: 0.8rem;
+}
+.tz-tablo th {
+  text-transform: none;
+}
+.tz-tablo th,
+.tz-tablo td {
+  padding: 0.22rem 0.4rem;
+  text-align: right;
+  border-bottom: 1px solid var(--cizgi);
+  white-space: nowrap;
+}
+.tz-tablo th:first-child,
+.tz-tablo td:first-child {
+  text-align: left;
+}
+.tz-tablo tr.sec td {
+  color: var(--vurgu);
+}
+.tz-tablo tr[data-satir] {
+  cursor: pointer;
+}
+.tz-tablo tr[data-satir]:hover td {
+  background: color-mix(in srgb, var(--vurgu) 8%, transparent);
+}
+.tz-tablo-sar {
+  overflow-x: auto;
+}
+.tz-cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  font-family: var(--yazi-hud);
+  font-size: 0.78rem;
+  color: var(--soluk);
+  background: transparent;
+  border: 1px solid var(--cizgi);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tz-cip[aria-pressed='true'] {
+  color: var(--metin);
+  border-color: var(--cizgi-parlak);
+  background: color-mix(in srgb, var(--vurgu) 14%, transparent);
+}
+.tz-cip.kapali {
+  text-decoration: line-through;
+  opacity: 0.55;
+}

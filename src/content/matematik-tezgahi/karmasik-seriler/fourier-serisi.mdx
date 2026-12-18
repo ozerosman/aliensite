@@ -1,0 +1,102 @@
+---
+baslik: Fourier serisi
+ozet: Periyodik her makul fonksiyon sinüs ve kosinüslerin toplamı olarak yazılıyor. Katsayıları ortogonallik veriyor; sıçramada Gibbs taşması çıkıyor, enerji Parseval ile korunuyor, ve çizdiğin her kapalı şekil dönen çarkların uçuna sığıyor.
+seviye: giris
+sira: 4
+etiketler: [Fourier serisi, harmonik, ortogonallik, Gibbs olgusu, Parseval, spektrum, dönen çarklar, karmaşık Fourier serisi, zeta]
+onceki: matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi
+---
+
+import Fourier from '@/components/tezgah/Fourier.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Turetme from '@/components/turetme/Turetme.astro';
+import Adim from '@/components/turetme/Adim.astro';
+
+<Fourier ornek="kare" baslik="Kare dalga ve kısmi toplamları" />
+
+[Taylor serisi](/matematik-tezgahi/fonksiyonlar/taylor-serisi/) bir fonksiyonu tek bir noktanın çevresinde kuvvetlerle kuruyor. Fourier serisi (Fourier series) başka bir iş görüyor: periyodik bir fonksiyonu **bütün periyot boyunca**, sinüs ve kosinüslerle kuruyor. $f$, $[-L, L)$ üzerinde tanımlı ve $2L$ periyotlu bir fonksiyon olsun:
+$$
+f(x) \sim \frac{a_0}{2} + \sum_{n=1}^{\infty} \left( a_n \cos\frac{n\pi x}{L} + b_n \sin\frac{n\pi x}{L} \right)
+$$
+$n$'inci terim $n$'inci harmonik (harmonic): temel frekansın $n$ katı. Araçta kare dalga ($\pm 1$) var. Mavi eğri ilk $N$ harmoniğin toplamı $S_N$. $N$'yi artır ya da Topla'ya bas: dalga köşeli şekle yaklaşıyor. Altta ilk altı harmonik görünüyor; kare dalgada yalnız tek harmonikler var, çünkü dalga yarım periyot kaydırılıp ters çevrilince kendine dönüyor.
+
+Katsayılar bir iç çarpım: $f$'nin o harmonikle ne kadar örtüştüğü.
+$$
+a_n = \frac{1}{L}\int_{-L}^{L} f(x) \cos\frac{n\pi x}{L}\,dx, \qquad b_n = \frac{1}{L}\int_{-L}^{L} f(x) \sin\frac{n\pi x}{L}\,dx
+$$
+Spektrumdaki bir çubuğa tıkla: araç o katsayıyı veren çarpımı $f(x)\cdot\sin(n\pi x/L)$ olarak çiziyor. Mavi alan artı, turuncu alan eksi; ikisi birbirini götürüyor, geriye kalan katsayıyı veriyor. Neden bu formül çıkıyor sorusunun cevabı ortogonallik: [ortogonallik integralleri](/integraller/ortogonallik/) sayfasında sinüs ve kosinüslerin kendi aralarındaki integrallerine bakılıyor.
+
+## Gibbs taşması
+
+Kare dalganın sıçramasında $S_N$ taşıyor. $N$ büyüdükçe taşma sıçramaya daha çok yapışıyor ama yüksekliği küçülmüyor: sıçramanın yaklaşık %9'u ($\approx 0.0895$ oranı) kalıyor. Bu Gibbs olgusu (Gibbs phenomenon). Araçta turuncu nokta taşmanın tepesi; $N$'yi $5$'ten $100$'e çıkar ve noktanın yatay olarak sıçramaya yaklaşıp dikeyde yerinde durduğuna bak. Hata paneli de aynı şeyi söylüyor: ortalama (RMS) hata $N$ ile küçülüyor, en büyük hata ise sıçramalı dalgalarda küçülmüyor. Üçgen dalgayı seç (sıçrama yok): iki hata da birlikte küçülüyor.
+
+Katsayıların küçülme hızı fonksiyonun ne kadar pürüzlü olduğunu gösteriyor. Kare dalgada $b_n \sim 1/n$ (sıçrama var), üçgen dalgada $\sim 1/n^2$ (kırık var ama sıçrama yok). Fonksiyon ne kadar düzgünse spektrum o kadar hızlı sönüyor. "Sesi aç"a basıp kare dalgayla üçgen dalgayı dinlersen farkı kulakla da duyarsın: yüksek harmonikler sesin keskinliği.
+
+## Parseval: enerji korunuyor
+
+Sinüsler ve kosinüsler birbirine dik olduğu için Pisagor teoremi sonsuz boyutta da geçerli: fonksiyonun "uzunluğunun karesi" katsayıların karelerinin toplamı.
+$$
+\frac{1}{L}\int_{-L}^{L} f^2\,dx = \frac{a_0^2}{2} + \sum_{n=1}^{\infty} \left( a_n^2 + b_n^2 \right)
+$$
+Araçtaki Parseval kutusu iki yanı yan yana yazıyor; $N$ büyürken aradaki fark (taşınmayan enerji) sıfıra gidiyor. Bu eşitlik güzel bir iş de görüyor: kapalı bir sonsuz toplamı integrale çeviriyor.
+
+<Fourier ornek="testere" baslik="Testere dişi: Parseval'den π²/6" />
+
+Testere dişinde $f(x) = x$ ve $b_n = 2(-1)^{n+1}/n$. Parseval'in sol yanı $\frac{1}{\pi}\int_{-\pi}^{\pi} x^2\,dx = 2\pi^2/3$; sağ yanı $\sum 4/n^2$. Eşitleyince
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+$$
+Kutudaki kısmi toplam $N$ ile bu sayıya yaklaşıyor. "$x^2$" örneğinde aynı yöntemle $\sum 1/n^4 = \pi^4/90$ çıkıyor, ve seriyi $x = \pi$'de değerlendirince yine $\pi^2/6$ geliyor. Kare dalgada Parseval tek sayıların karelerini toplatıyor: $\sum_{n\ \text{tek}} 1/n^2 = \pi^2/8$.
+
+<NedenBoyle baslik="Katsayı formülü neden böyle">
+
+<Turetme baslik="Ortogonallikle katsayıyı süzmek" id="katsayi">
+  <Adim baslik="Bir harmoniği seç" denklem="\int_{-L}^{L} \sin\frac{m\pi x}{L}\,\sin\frac{n\pi x}{L}\,dx = \begin{cases} L & m = n \\ 0 & m \ne n \end{cases}">
+    Farklı harmonikler birbirine dik: çarpımlarının integrali sıfır. Aynı harmonik kendiyle çarpılınca $L$ kalıyor. Aynısı kosinüs–kosinüs için de geçerli; sinüs–kosinüs çarpımı her zaman sıfır.
+  </Adim>
+  <Adim baslik="Seriyi çarp ve integre et" denklem="\int_{-L}^{L} f(x)\,\sin\frac{m\pi x}{L}\,dx = b_m \int_{-L}^{L} \sin^2\frac{m\pi x}{L}\,dx = b_m L">
+    Serinin her teriminin $\sin(m\pi x/L)$ ile çarpımının integrali, $m$'inci terim dışında sıfır. Yalnız $b_m$'li terim hayatta kalıyor. (Terim terim integral almayı seri yeterince düzgün yakınsıyorsa yapabiliyoruz.)
+  </Adim>
+  <Adim baslik="Katsayı" denklem="b_m = \frac{1}{L}\int_{-L}^{L} f(x)\,\sin\frac{m\pi x}{L}\,dx">
+    İki yanı $L$'ye bölünce formül. Bu, bir vektörün bir taban vektörüne izdüşümü: $b_m = (f \cdot e_m)/(e_m \cdot e_m)$. $a_n$ aynı şekilde kosinüsle.
+  </Adim>
+  <Adim baslik="Kare dalga için" denklem="b_n = \frac{2}{\pi}\int_0^{\pi} \sin(nx)\,dx = \frac{2}{n\pi}\,(1 - \cos n\pi) = \begin{cases} 4/(n\pi) & n \text{ tek} \\ 0 & n \text{ çift} \end{cases}">
+    $f = \operatorname{sign}(x)$ tek fonksiyon: $a_n = 0$. $b_n$'de $[-\pi, 0]$ aralığı $[0, \pi]$ ile aynı katkıyı veriyor, iki kat alıyoruz.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Parseval ve ζ(2), ζ(4)">
+
+<Turetme baslik="Testere dişi ve x² ile" id="parseval">
+  <Adim baslik="Testere dişinin katsayıları" denklem="b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} x \sin(nx)\,dx = -\frac{2\cos n\pi}{n} = \frac{2(-1)^{n+1}}{n}">
+    Kısmi integralle: $\int x \sin nx\,dx = -x\cos nx / n + \int \cos nx / n\,dx$; ikinci terim bir periyotta sıfır.
+  </Adim>
+  <Adim baslik="Parseval ile ζ(2)" denklem="\frac{1}{\pi}\int_{-\pi}^{\pi} x^2\,dx = \frac{2\pi^2}{3} = \sum_{n=1}^{\infty} \frac{4}{n^2} \;\Rightarrow\; \sum \frac{1}{n^2} = \frac{\pi^2}{6}">
+    Sol yan $f = x$'in enerjisi. Sağ yanda $b_n^2 = 4/n^2$.
+  </Adim>
+  <Adim baslik="x² için katsayılar" denklem="\frac{a_0}{2} = \frac{\pi^2}{3}, \qquad a_n = \frac{4(-1)^n}{n^2}, \qquad b_n = 0">
+    $x^2$ çift fonksiyon, yalnız kosinüsler var. $a_n$'yi iki kez kısmi integralle buluyoruz.
+  </Adim>
+  <Adim baslik="Parseval ile ζ(4)" denklem="\frac{1}{\pi}\int_{-\pi}^{\pi} x^4\,dx = \frac{2\pi^4}{5} = \frac{2\pi^4}{9} + 16\sum \frac{1}{n^4} \;\Rightarrow\; \sum \frac{1}{n^4} = \frac{\pi^4}{90}">
+    Sağ yanda $a_0^2/2 = 2\pi^4/9$ ve $a_n^2 = 16/n^4$. Fark $8\pi^4/45$; $16$'ya bölünce $\pi^4/90$.
+  </Adim>
+  <Adim baslik="x = π'de seriyi değerlendir" denklem="\pi^2 = \frac{\pi^2}{3} + \sum \frac{4(-1)^n\cos n\pi}{n^2} = \frac{\pi^2}{3} + 4\sum\frac{1}{n^2} \;\Rightarrow\; \sum\frac{1}{n^2} = \frac{\pi^2}{6}">
+    $x^2$ sürekli ve periyodik uzantısı $\pi$'de kırık ama süreksiz değil: seri orada $f$'ye yakınsıyor. İkinci yoldan aynı $\pi^2/6$.
+  </Adim>
+</Turetme>
+
+</NedenBoyle>
+
+## Dönen çarklar
+
+Karmaşık sayılarla ($e^{i\theta} = \cos\theta + i\sin\theta$) sinüs ve kosinüs tek bir terimde birleşiyor:
+$$
+f(x) = \sum_{n=-\infty}^{\infty} c_n\, e^{i n\pi x/L}, \qquad c_n = \frac{1}{2L}\int_{-L}^{L} f(x)\,e^{-i n\pi x/L}\,dx
+$$
+Her terim karmaşık düzlemde sabit hızla dönen bir çark: yarıçapı $\lvert c_n \rvert$, hızı $n$, başlangıç açısı $\arg c_n$. Fonksiyonun yerine düzlemde kapalı bir eğri $z(t)$ koyarsan aynı seri eğriyi çarkların uç uca eklenmesi olarak yazıyor.
+
+<Fourier mod="cark" baslik="Çizdiğin şekil dönen çarklarla" />
+
+"Çiz"e bas, sahnede kapalı bir şekil çiz ve bırak. Çarklar şekli çizmeye başlıyor: turuncu iz şu ana kadar çizilen kısım, mavi zincir çarkların uç uca eklenmiş hali. Çark sayısı $W$'yu azalt: şekil yumuşuyor, en büyük çarklar genel biçimi taşıyor. $W$'yu artır: köşeler keskinleşiyor, tıpkı $S_N$'in sıçramaya yaklaşması gibi. Tablo en büyük çarkların frekansını ve yarıçapını veriyor; $n < 0$ ters yöne dönüyor.

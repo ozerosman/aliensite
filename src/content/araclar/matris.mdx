@@ -1,0 +1,18 @@
+---
+baslik: Matris
+aciklama: Bir matrisin düzlemi (ya da uzayı) nasıl büktüğünü gör; determinant, bileşke, ters, özdeğer ve özvektör, Aⁿ ve Ax = b için adım adım eliminasyon.
+ilgili: [matematik-tezgahi/lineer-cebir/matris-donusumdur, matematik-tezgahi/lineer-cebir/ozdeger-ozvektor]
+sira: 0.7
+---
+
+import Matris from '@/components/tezgah/Matris.astro';
+
+<Matris />
+
+Matrisin hücrelerine sayı ya da ifade yaz (`cos(theta)`, `1/2`, `s*2`); tek harfli adlar parametre olur ve altta kaydırıcıya bağlanır.
+
+- **Düzlem (2 × 2):** Izgara matrisle bükülüyor, birim kare paralelkenara dönüşüyor. Okların ucu sütunların görüntüsü. Determinant negatifse şekil turuncuya dönüyor (yönelim ters). $t$ kaydırıcısı birim matristen $A$'ya yumuşak geçiş yapıyor; Oynat bunu çalıştırıyor.
+- **Vektör $v$:** Noktayı sürükle; $Av$ kesikli ok. $v$ bir özvektör doğrusuna yaklaşınca kilitlenir, $Av = \lambda v$ olur.
+- **Uzay (3 × 3):** Birim küp paralelyüze dönüşüyor; sürükleyerek döndür. Kesik doğrular özvektörler, kırmızı olan çekirdek.
+- **İşlem:** $AB$ ve $BA$ aynı olmadığını iki sıranın şeklini üst üste çizerek gösteriyor. $A^n$'de $n$'yi artır: Fibonacci örneğinde oran altın orana yaklaşıyor.
+- **$Ax = b$:** Eliminasyonu adım adım ilerlet; her adımda satır işlemi ve onu yapan matris $E$ görünüyor. Satır resminde her denklem bir doğru, sütun resminde sütunların bileşimi $b$'yi veriyor.

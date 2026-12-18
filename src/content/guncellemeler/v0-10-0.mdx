@@ -1,0 +1,18 @@
+---
+surum: 0.10.0
+tarih: 2026-12-19
+baslik: Matris, Fourier ve Lagrange
+ozet: Matris aracı (2×2 ve 3×3 dönüşümler, özdeğer, Ax = b adım adım), Fourier aracı (seri ve dönen çarklar, isteğe bağlı ses), Lagrange çarpanları aracı; yeni konu "Lineer cebir" ve iki ders sayfası daha.
+---
+
+**Görünen değişiklikler**
+
+- **Matris** (`/tezgah/matris`). **2×2:** $A$ düzlemi büküyor; dönüşmüş ızgara, birim karenin görüntüsü (işareti determinantın işaretine göre renkli), sütun okları, özdoğrultular ve çekirdek doğrusu. Sürüklenen $v$ özdoğrultuya 3° içinde yapışıyor. $AB$ ve $BA$ ana hatları, $A^n$ okuması, $t$ kaydırıcısıyla $I$'dan $A$'ya "Oynat". Karmaşık özdeğerde karmaşık düzlem aracına bağlantı. **3×3:** döndürülebilir ve yakınlaştırılabilir görünüm, paralelyüzlü, özdoğrultular ve çekirdek. **Ax = b:** Gauss eleme adım adım, satır resmi ve sütun resmi (onay kutusuyla geçiliyor); sonsuz çözüm ve çözümsüz durumlar ayrı gösteriliyor.
+- **Fourier** (`/tezgah/fourier`). **Seri:** $f$ ve $S_N$ üst üste, Gibbs işaretleri, ilk altı harmonik, spektrum çubukları (tıklayınca ilgili integral çarpımı ve ortogonallik sayfasına bağlantı), hata eğrisi (RMS ve en büyük), Parseval paneli (testere dişinde $\pi^2/6$, kare dalgada $\pi^2/8$), "Topla" animasyonu. İsteğe bağlı ses (varsayılan kapalı). **Çarklar:** fareyle kapalı şekil çiz ya da hazır şekil seç; dönen çarklar zinciri ve iz, çark sayısı ve hız kaydırıcıları, en büyük çarkların tablosu.
+- **Lagrange çarpanları** (`/tezgah/lagrange`). $f$ renk haritası ve seviye eğrileri, kısıt eğrisi, sürüklenen nokta (kısıta yapışıyor), $\nabla f$ ve $\nabla g$ okları (paralellik halkası), kısıt boyunca $f$ grafiği, kritik nokta tablosu (satıra tıklayınca nokta oraya gidiyor), gölge fiyat ($c$ kaydırıcısı).
+- **Matematik Tezgâhı › Lineer cebir** (yeni konu): "Matris bir dönüşümdür", "Özdeğer ve özvektör". **Karmaşık sayılar ve seriler** konusuna "Fourier serisi", **Fonksiyonlar** konusuna "Lagrange çarpanları".
+
+**Altyapı**
+
+- `mat/lineer.ts`: karakteristik polinom, özdeğerler, rank, çekirdek, özsistem, Gauss eleme adımları. `tezgah/matris.ts`, `fourier.ts`, `lagrange.ts` (saf hesap). `tezgah/ortak.ts` ve `components/tezgah/tz.css`: yeni üç aracın ortak parçaları. `duzlem2b.ts`: `eksen` için sonek parametresi.
+- Testler: `tests/lineer.test.ts`, `tests/fourier.test.ts`, `tests/lagrange.test.ts`. Toplam 124 test.
