@@ -186,10 +186,10 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.11-gorsel` PR'ını "Squash and merge" ile birleştir, dalı sil; sonra `v0.11.0` Release'i.
-2. Yayında Matematik Tezgâhı'nda Ayar → Renk havası: üç paleti dene, hangisinin varsayılan kalacağını söyle.
-3. Bir anlatıda "9:16 kaydet"i telefonda ve masaüstünde bir kez dene; inen videonun Instagram'a uygun olup olmadığını söyle.
-4. Alan, matris ve integral tezgâhında "kullanışlı değil" ya da "güzel durmuyor" dediğin yerleri söyle; v0.12 aynı kuralları kalan yedi araca taşıyacak.
+1. `merkez-v0.12-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+2. Proje eşitlemesi: "Sync now".
+3. Projede yeni sohbet: "v0.12 · Anlaşılırlık ve fizik".
+4. Bir anlatıda "9:16 kaydet"i telefonda ve masaüstünde bir kez dene.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -198,4 +198,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.12 · Görsel dil II (ayrı sohbet): kalan yedi araç (fonksiyon çizici, karmaşık düzlem, seriler, Fourier, Lagrange, koordinat aracı, alan integrali tezgâhı) ve ana sayfa. Kontrol listesi `docs/gorsel-dil.md` bölüm 7'de. Sonra v0.13 · Günlük Düşünce.
+v0.12 · Anlaşılırlık ve fizik (ayrı sohbet). Plan: `docs/planlar/v0.12-anlasilirlik.md`; Osman'ın v0.11 sonrası geri bildirimine dayanıyor (matris anlaşılmıyor, integral "bilgi gibi duruyor", seviye tuşları işlevsiz, varsayılan derin uzay). Dört onay noktası var; birincisi kabul edilirse Görsel dil II v0.13, Günlük Düşünce v0.14 olur. Dal adı `v0.12-anlasilir`. Etiket: `v0.11.0` → `762deb0` (ilk konan yanlış etiket silinip yeniden kondu).
