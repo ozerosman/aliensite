@@ -2,9 +2,9 @@
 baslik: Özdeğer ve özvektör
 ozet: Bir matris çoğu vektörü hem uzatıyor hem döndürüyor; ama bazı doğrular yalnız uzuyor. Bu doğruların yönü özvektör, uzama katı özdeğer. Aⁿ'yi, Fibonacci oranını, dönmeyi ve simetrik matrislerin dikliğini hepsi bu fikirden çıkıyor.
 seviye: giris
-sira: 2
+sira: 3
 etiketler: [özdeğer, özvektör, karakteristik polinom, köşegenleştirme, Fibonacci, simetrik matris, karmaşık özdeğer]
-onceki: matematik-tezgahi/lineer-cebir/matris-donusumdur
+onceki: matematik-tezgahi/lineer-cebir/ters-ve-devrik
 ---
 
 import Matris from '@/components/tezgah/Matris.astro';
@@ -33,6 +33,10 @@ $$
 \lambda^2 - (\text{iz})\,\lambda + \det A = 0
 $$
 yani $\lambda_1 + \lambda_2 = \text{iz}\,A$ (köşegen toplamı) ve $\lambda_1 \lambda_2 = \det A$. Örnekte iz $4$, determinant $3$: $\lambda = 3$ ve $1$. Panel her matris için bunları hesaplayıp özvektörleri de yazıyor.
+
+Bunu adım adım görmek için aşağıdaki araçta "Özdeğer" sekmesini aç. ▶ ile altı adımı sırayla ilerlet: soru, $(A - \lambda I)v = 0$, determinantın sıfır olması, kökler, her kök için çekirdek ve son kontrol. $\lambda$ kaydırıcısını gezdirdikçe kesikli şekil $A - \lambda I$'nin birim karesi; $\lambda$ bir özdeğere gelince bu şekil bir doğruya çöküyor ve eğri sıfırı kesiyor.
+
+<Matris ornek="simetrik" sekme="ozdeger" baslik="Özdeğeri adım adım bul" />
 
 <NedenBoyle baslik="Karakteristik denklem neden det = 0">
 

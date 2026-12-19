@@ -1,7 +1,7 @@
 ---
 baslik: Matris
 aciklama: Bir matrisin düzlemi (ya da uzayı) nasıl büktüğünü gör; determinant, bileşke, ters, özdeğer ve özvektör, Aⁿ ve Ax = b için adım adım eliminasyon.
-ilgili: [matematik-tezgahi/lineer-cebir/matris-donusumdur, matematik-tezgahi/lineer-cebir/ozdeger-ozvektor]
+ilgili: [matematik-tezgahi/lineer-cebir/matris-donusumdur, matematik-tezgahi/lineer-cebir/ters-ve-devrik, matematik-tezgahi/lineer-cebir/ozdeger-ozvektor]
 sira: 0.7
 ilkAdim:
   - metin: "Oynat'a bas: ızgara birim matristen A'ya doğru bükülür."
@@ -23,6 +23,14 @@ ilkAdim:
     bak: "Her adımda satır işlemi ve onu yapan E matrisi görünür; sona gelince x çıkar."
     vurgu: '[data-ad="ileri"]'
     yap: { tikla: '[data-ad="ileri"]' }
+  - metin: "'Ters' sekmesine geç ve ▶ ile ilerlet."
+    bak: "[A | I] yan yana: soldaki A birime, sağdaki I A⁻¹'e dönüşüyor. Sahnedeki dolu şekil her işlemde birim kareye yaklaşıyor."
+    vurgu: '[data-sekme-sec="ters"]'
+    yap: { tikla: '[data-sekme-sec="ters"]' }
+  - metin: "'Özdeğer' sekmesinde λ kaydırıcısını gezdir."
+    bak: "Kesikli şekil A − λI'nin birim karesi. λ bir özdeğere gelince bir doğruya çöküyor ve eğri sıfırı kesiyor."
+    vurgu: '[data-girdi="lam"]'
+    yap: { tikla: '[data-sekme-sec="ozdeger"]' }
 ---
 
 import Matris from '@/components/tezgah/Matris.astro';
@@ -35,4 +43,5 @@ Matrisin hücrelerine sayı ya da ifade yaz (`cos(theta)`, `1/2`, `s*2`); tek ha
 - **Vektör $v$:** Noktayı sürükle; $Av$ kesikli ok. $v$ bir özvektör doğrusuna yaklaşınca kilitlenir, $Av = \lambda v$ olur.
 - **Uzay (3 × 3):** Birim küp paralelyüze dönüşüyor; sürükleyerek döndür. Kesik doğrular özvektörler, kırmızı olan çekirdek.
 - **İşlem:** $AB$ ve $BA$ aynı olmadığını iki sıranın şeklini üst üste çizerek gösteriyor. $A^n$'de $n$'yi artır: Fibonacci örneğinde oran altın orana yaklaşıyor.
+- **Ters, devrik, özdeğer:** Üç sekme adım adım çalışıyor. Ters, $[A \\mid I]$'yı satır işlemleriyle $[I \\mid A^{-1}]$'e getiriyor; devrik, satırların sütun olmasını ve $(Av)\\cdot w = v\\cdot(A^{T}w)$ eşitliğini gösteriyor; özdeğer, $\\det(A - \\lambda I) = 0$'dan özvektörlere altı adımda gidiyor.
 - **$Ax = b$:** Eliminasyonu adım adım ilerlet; her adımda satır işlemi ve onu yapan matris $E$ görünüyor. Satır resminde her denklem bir doğru, sütun resminde sütunların bileşimi $b$'yi veriyor.
