@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/lineer-cebir/matris-donusumdur
 
 import Matris from '@/components/tezgah/Matris.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <Matris ornek="simetrik" baslik="Matris yalnız bazı doğruları uzatıyor" />
 
@@ -36,7 +36,7 @@ yani $\lambda_1 + \lambda_2 = \text{iz}\,A$ (köşegen toplamı) ve $\lambda_1 \
 
 <NedenBoyle baslik="Karakteristik denklem neden det = 0">
 
-<Turetme baslik="Özdeğer denklemi" id="karakteristik">
+<Anlati baslik="Özdeğer denklemi" id="karakteristik">
   <Adim baslik="Hepsini bir yana topla" denklem="Av = \lambda v \iff (A - \lambda I)\,v = 0">
     $\lambda v = \lambda I v$ yazmak $I$'yi araya sokuyor; böylece iki matris aynı vektöre etki edip toplanabiliyor.
   </Adim>
@@ -49,7 +49,7 @@ yani $\lambda_1 + \lambda_2 = \text{iz}\,A$ (köşegen toplamı) ve $\lambda_1 \
   <Adim baslik="2×2 örnek" denklem="\det\begin{bmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{bmatrix} = (2 - \lambda)^2 - 1 = (\lambda - 1)(\lambda - 3)">
     $\lambda = 3$: $(A - 3I) v = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix} v = 0 \Rightarrow v \propto (1, 1)$. $\lambda = 1$: $v \propto (1, -1)$.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
@@ -85,7 +85,7 @@ Uzayda küp bir paralelyüze dönüşüyor ve kesik doğrular (özvektörler) bi
 
 <NedenBoyle baslik="Simetrik matriste özvektörler neden dik">
 
-<Turetme baslik="İç çarpımı iki yoldan hesapla" id="simetrik">
+<Anlati baslik="İç çarpımı iki yoldan hesapla" id="simetrik">
   <Adim baslik="İki özvektör" denklem="Av = \lambda v, \qquad Aw = \mu w, \qquad \lambda \ne \mu">
     $v$ ve $w$ farklı özdeğerlerin özvektörleri.
   </Adim>
@@ -98,7 +98,7 @@ Uzayda küp bir paralelyüze dönüşüyor ve kesik doğrular (özvektörler) bi
   <Adim baslik="Sonuç" denklem="(\lambda - \mu)\,(v \cdot w) = 0 \;\Rightarrow\; v \cdot w = 0">
     $\lambda \ne \mu$ olduğu için $v \cdot w$ sıfır olmak zorunda: özvektörler dik.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<title>Uzaylı · kapak şablonu</title>
+<!--
+  KAPAK ŞABLONU. Paylaşım görseli, Instagram gönderi ve reels kapakları bu sayfadan çıkar.
+  Adres parametreleri (hepsi isteğe bağlı):
+    oran    = og (1200×630) | gonderi (1080×1350) | reels (1080×1920) | profil (1080×1080)
+    etiket  = üstteki küçük yazı           ör. MATEMATİK TEZGÂHI
+    baslik  = başlık; eğik kelimeyi *yıldız* içine al   ör. Küresel hacim *elemanı*
+    alt     = başlığın altındaki tek satır
+  Örnek: kapak.html?oran=reels&etiket=ANLATI&baslik=Determinant%20bir%20*hacimdir*
+  Sayfa tam ölçüde çizilir; tarayıcıda o ölçüde ekran görüntüsü al (ya da Claude'a bastır).
+-->
+<style>
+  @font-face { font-family: 'SG'; src: url('fontlar/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+  @font-face { font-family: 'SG'; src: url('fontlar/space-grotesk-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 300 700; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: 'IS'; font-style: italic; src: url('fontlar/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'IS'; font-style: italic; src: url('fontlar/instrument-serif-latin-ext-400-italic.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: 'JB'; src: url('fontlar/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+  @font-face { font-family: 'JB'; src: url('fontlar/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 100 800; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  html, body { margin: 0; background: #07070f; }
+  .kapak {
+    --w: 1080px; --h: 1350px;
+    width: var(--w); height: var(--h); position: relative; overflow: hidden; box-sizing: border-box;
+    background:
+      radial-gradient(70% 45% at 50% 42%, rgba(242, 181, 68, 0.10), transparent 70%),
+      radial-gradient(120% 70% at 50% 0%, #1a1745 0%, #0a0a1c 62%);
+    color: #e9e7f5; font-family: 'SG', system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .kapak::after { /* ince ızgara */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(170,160,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(170,160,255,.05) 1px, transparent 1px);
+    background-size: 60px 60px; mask-image: radial-gradient(70% 60% at 50% 50%, #000, transparent);
+  }
+  .simge { width: 34%; aspect-ratio: 1; }
+  .etiket { font-family: 'JB'; font-size: 26px; letter-spacing: .24em; color: #9c98be; margin-top: 64px; }
+  h1 { font-weight: 700; font-size: 96px; line-height: 1.02; letter-spacing: -.02em; margin: 26px 80px 0; }
+  h1 em { font-family: 'IS'; font-style: italic; font-weight: 400; color: #f2b544; letter-spacing: 0; }
+  .alt { font-family: 'JB'; font-size: 24px; letter-spacing: .16em; color: #9c98be; margin-top: 30px; text-transform: uppercase; }
+  .imza { position: absolute; bottom: 56px; left: 0; right: 0; font-family: 'JB'; font-size: 22px; letter-spacing: .3em; color: #6f6b92; }
+  .ust { position: absolute; top: 56px; left: 64px; right: 64px; display: flex; justify-content: space-between; font-family: 'JB'; font-size: 20px; letter-spacing: .2em; color: #6f6b92; }
+  /* oranlar */
+  .kapak[data-oran='reels'] { --w: 1080px; --h: 1920px; }
+  .kapak[data-oran='reels'] .simge { width: 40%; }
+  .kapak[data-oran='reels'] h1 { font-size: 104px; }
+  .kapak[data-oran='profil'] { --w: 1080px; --h: 1080px; background: radial-gradient(60% 60% at 50% 50%, #1a1745 0%, #0a0a1c 75%); }
+  .kapak[data-oran='profil'] .simge { width: 68%; }
+  .kapak[data-oran='profil'] .etiket, .kapak[data-oran='profil'] h1, .kapak[data-oran='profil'] .alt, .kapak[data-oran='profil'] .imza, .kapak[data-oran='profil'] .ust { display: none; }
+  .kapak[data-oran='og'] { --w: 1200px; --h: 630px; flex-direction: row; justify-content: flex-start; text-align: left; padding: 0 90px; gap: 70px; }
+  .kapak[data-oran='og'] .simge { width: 330px; flex: none; }
+  .kapak[data-oran='og'] .metin { display: flex; flex-direction: column; }
+  .kapak[data-oran='og'] .etiket { margin: 0; font-size: 22px; }
+  .kapak[data-oran='og'] h1 { margin: 16px 0 0; font-size: 84px; }
+  .kapak[data-oran='og'] .alt { font-size: 21px; margin-top: 22px; text-transform: none; letter-spacing: .04em; font-family: 'SG'; color: #b9b5d3; max-width: 640px; line-height: 1.4; }
+  .kapak[data-oran='og'] .imza { left: auto; right: 64px; bottom: 44px; font-size: 18px; }
+  .kapak[data-oran='og'] .ust { display: none; }
+</style>
+</head>
+<body>
+  <div class="kapak" id="kapak">
+    <div class="ust"><span>UZAYLI</span><span id="tarih"></span></div>
+    <img class="simge" src="logo.svg" alt="" />
+    <div class="metin">
+      <div class="etiket" id="etiket"></div>
+      <h1 id="baslik"></h1>
+      <div class="alt" id="alt"></div>
+    </div>
+    <div class="imza">ALIENSITE.VERCEL.APP</div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const oran = q.get('oran') || 'gonderi';
+    const k = document.getElementById('kapak');
+    k.dataset.oran = oran;
+    const kac = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const baslik = q.get('baslik') ?? (oran === 'og' ? 'Uzaylı' : 'Küresel hacim *elemanı*');
+    document.getElementById('baslik').innerHTML = kac(baslik).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    document.getElementById('etiket').textContent = q.get('etiket') ?? (oran === 'og' ? 'FİZİK · MATEMATİK · ELEKTRONİK' : 'MATEMATİK TEZGÂHI · ANLATI');
+    document.getElementById('alt').textContent = q.get('alt') ?? (oran === 'og' ? 'Fizik ve elektronik üzerine notlar, etkileşimli araçlar ve projeler.' : 'dr → dθ → dφ');
+    document.getElementById('tarih').textContent = q.get('sag') ?? '';
+  </script>
+</body>
+</html>

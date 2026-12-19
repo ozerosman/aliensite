@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/karmasik-seriler/karmasik-fonksiyonlar
 
 import Seriler from '@/components/tezgah/Seriler.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <Seriler ornek="harmonik" baslik="Harmonik seri ve 1/n²" />
 
@@ -46,7 +46,7 @@ $$
 
 <NedenBoyle baslik="Harmonik seri neden ıraksak, 1/n² neden değil">
 
-<Turetme baslik="Gruplamak ve integralle karşılaştırmak" id="harmonik">
+<Anlati baslik="Gruplamak ve integralle karşılaştırmak" id="harmonik">
   <Adim baslik="Harmonik seriyi gruplara ayır" denklem="1 + \frac12 + \Big(\frac13 + \frac14\Big) + \Big(\frac15 + \dots + \frac18\Big) + \Big(\frac19 + \dots + \frac1{16}\Big) + \dots">
     Her grup bir öncekinin iki katı terim taşıyor: 2, 4, 8, … terim.
   </Adim>
@@ -62,13 +62,13 @@ $$
   <Adim baslik="Genel p" denklem="\int_1^\infty \frac{dx}{x^p} = \begin{cases} \dfrac{1}{p - 1} & p > 1 \\ \infty & p \le 1 \end{cases}">
     Aynı karşılaştırma iki yöne de çalışıyor (integral testi): seri ile integral birlikte yakınsıyor ya da birlikte ıraksıyor. $p = 1$ sınırı buradan.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Kuvvet serisi neden bir diskte yakınsıyor">
 
-<Turetme baslik="Geometrik seriyle karşılaştırma" id="disk">
+<Anlati baslik="Geometrik seriyle karşılaştırma" id="disk">
   <Adim baslik="Geometrik seri" denklem="\sum_{k=0}^{\infty} w^k = \frac{1}{1 - w}, \qquad |w| < 1">
     $S_N = (1 - w^{N+1})/(1 - w)$. $|w| < 1$ ise $w^{N+1} \to 0$; $|w| \ge 1$ ise terimler küçülmüyor, seri ıraksak. Karmaşık $w$ için de aynı hesap: sınır bir çember.
   </Adim>
@@ -81,7 +81,7 @@ $$
   <Adim baslik="1/(1 + z²)" denklem="\frac{1}{1 + z^2} = \sum_{k=0}^\infty (-z^2)^k = 1 - z^2 + z^4 - \dots, \qquad |z^2| < 1">
     $w = -z^2$ ile geometrik seri: $|z| < 1$. Gerçek eksende baktığında $x = \pm1$'de bir şey görmüyorsun; disk $\pm i$'ye dayanıyor ve gerçek ekseni de $\pm 1$'de kesiyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

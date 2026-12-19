@@ -9,8 +9,8 @@ onceki: [matematik-tezgahi/fonksiyonlar/turev, matematik-tezgahi/koordinat-siste
 
 import Lagrange from '@/components/tezgah/Lagrange.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <Lagrange ornek="cember" baslik="Çember üzerinde x + y" />
 
@@ -30,7 +30,7 @@ Bilinmeyenler $x$, $y$, $\lambda$; üç denklem. Araçta nokta bir kritik noktay
 
 <NedenBoyle baslik="Aynı şey cebirsel olarak">
 
-<Turetme baslik="Kısıt boyunca türev" id="lagrange">
+<Anlati baslik="Kısıt boyunca türev" id="lagrange">
   <Adim baslik="Kısıtı parametrele" denklem="(x(s), y(s)) \text{ eğri üzerinde},\quad g(x(s), y(s)) = c">
     Eğri boyunca bir parametre $s$ ile ilerliyoruz.
   </Adim>
@@ -43,7 +43,7 @@ Bilinmeyenler $x$, $y$, $\lambda$; üç denklem. Araçta nokta bir kritik noktay
   <Adim baslik="İki dik de aynı doğrultuda" denklem="\nabla f \perp (x', y'),\ \nabla g \perp (x', y') \;\Rightarrow\; \nabla f = \lambda\,\nabla g">
     Düzlemde bir vektöre dik olanlar tek bir doğru oluşturuyor; $\nabla g \ne 0$ ise $\nabla f$ onun bir katı. $\nabla g = 0$ olan noktalar (kısıtın sivri yerleri) ayrıca kontrol edilmeli.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
@@ -61,7 +61,7 @@ $\lambda$ bir uzunluk ya da alan değil, bir oran: kısıtı $c$ kadar gevşetir
 
 <NedenBoyle baslik="df*/dc = λ neden">
 
-<Turetme baslik="En iyi değerin c'ye göre türevi" id="golge">
+<Anlati baslik="En iyi değerin c'ye göre türevi" id="golge">
   <Adim baslik="En iyi değer c'nin fonksiyonu" denklem="f^*(c) = f(x^*(c),\, y^*(c)), \qquad g(x^*(c),\, y^*(c)) = c">
     Her $c$ için en iyi nokta $(x^*, y^*)$ ve o noktadaki değer $f^*$.
   </Adim>
@@ -74,7 +74,7 @@ $\lambda$ bir uzunluk ya da alan değil, bir oran: kısıtı $c$ kadar gevşetir
   <Adim baslik="g(x*, y*) = c" denklem="\frac{d}{dc}\,g(x^*, y^*) = \frac{dc}{dc} = 1 \;\Rightarrow\; \frac{df^*}{dc} = \lambda">
     Kısıt her zaman $c$'ye eşit olduğu için türev $1$.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

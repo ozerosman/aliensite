@@ -15,14 +15,14 @@ cizim: [-6, 6]
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 $(2n-1)!! = 1\cdot 3\cdot 5\cdots(2n-1)$, çift faktöriyel; $n = 0$'da 1 sayılıyor ve formül Gauss integralinin kendisine dönüyor. Tek kuvvetler ($x^{2n+1}$) sıfır: integrand tek fonksiyon, sol yarı sağ yarıyı götürüyor.
 
 <NedenBoyle baslik="a'ya göre türev almak">
 
-<Turetme baslik="Gauss momentleri" id="gauss-moment">
+<Anlati baslik="Gauss momentleri" id="gauss-moment">
   <Adim baslik="Başlangıç: Gauss integrali" denklem="I(a) = \int_{-\infty}^{\infty} e^{-a x^2}\,dx = \sqrt{\pi}\,a^{-1/2}">
     Elimizde $a$'nın fonksiyonu olarak bir integral var. Fikir: $x$ üzerinden integrali almak yerine $a$'yı değiştirince integralin nasıl değiştiğine bakmak.
   </Adim>
@@ -35,7 +35,7 @@ $(2n-1)!! = 1\cdot 3\cdot 5\cdots(2n-1)$, çift faktöriyel; $n = 0$'da 1 sayıl
   <Adim baslik="Düzenle" denklem="= \frac{(2n-1)!!}{(2a)^n}\sqrt{\frac{\pi}{a}} = \frac{\Gamma(n+\frac12)}{a^{n+1/2}}">
     $a^{-n-1/2} = a^{-n}\cdot a^{-1/2}$; $2^n$ ile $a^n$ birleşip $(2a)^n$ oluyor. Aynı sonuç Gama fonksiyonuyla da yazılıyor: $\Gamma(n + \tfrac12) = \frac{(2n-1)!!}{2^n}\sqrt\pi$. Kontrol aracı bu ikinci biçimi kullanıyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

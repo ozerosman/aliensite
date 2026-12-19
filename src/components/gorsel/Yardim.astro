@@ -1,0 +1,15 @@
+---
+// "?" YARDIM DÜĞMESİ (v0.11). Panelde uzun yardım metinleri yerine küçük bir düğme; içerik
+// tıklayınca açılır. Araç panellerinde kullanılır:
+//   <Yardim>Adlar: <code>x y z</code> … </Yardim>
+interface Props {
+  /** Ekran okuyucu için düğmenin adı. */
+  baslik?: string;
+}
+const { baslik = 'Yardım' } = Astro.props;
+---
+
+<details class="yardim">
+  <summary aria-label={baslik} title={baslik}>?</summary>
+  <div class="yardim-ic"><slot /></div>
+</details>

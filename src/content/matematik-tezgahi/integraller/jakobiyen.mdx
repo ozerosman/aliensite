@@ -9,8 +9,8 @@ onceki: [matematik-tezgahi/integraller/cok-katli-integral, matematik-tezgahi/koo
 
 import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <IntegralTezgahi ornek="kure" jakobiyen adim={0} baslik="Koordinat değişimi ve Jakobiyen" />
 
@@ -22,9 +22,20 @@ Eğri koordinatlarda eleman bir kutu değil: küreselde kenarları $dr$, $r\,d\t
 | silindirik | $s$ | $dV = s\,ds\,d\varphi\,dz$ |
 | küresel | $r^2\sin\theta$ | $dV = r^2\sin\theta\,dr\,d\theta\,d\varphi$ |
 
+<Anlati gorsel="kuresel-integral" id="kure-hacmi" baslik="Küreyi elemanlardan toplamak" egik="toplamak"
+  formul="V = \int_{\renk{z}{0}}^{\renk{z}{2\pi}}\!\int_{\renk{y}{0}}^{\renk{y}{\pi}}\!\int_{\renk{x}{0}}^{\renk{x}{R}} \parca{jak}{sonuc}{r^2\sin\theta}\,\parca{dr}{x}{dr}\,\parca{dt}{y}{d\theta}\,\parca{dp}{z}{d\varphi} = \parca{V}{sonuc}{\tfrac43\pi R^3}"
+  dene="tezgah/integral/?k=3&s=kuresel&f=1&o=r,θ,φ&A.r0=0&A.r1=2&A.θ0=0&A.θ1=pi&A.φ0=0&A.φ1=2*pi&n=8">
+  <Adim baslik="Hedef" sure={3}>Yarıçapı $R$ olan kürenin hacmini küçük elemanlardan toplayacağız; soluk çizgiler hedefi gösteriyor.</Adim>
+  <Adim baslik="Tek eleman" vurgu="jak" sure={4.5}>Kenarları $dr$, $r\,d	heta$ ve $r\sin	heta\,darphi$; hacmi bunların çarpımı, $r^2\sin	heta\,dr\,d	heta\,darphi$.</Adim>
+  <Adim baslik="r boyunca topla" vurgu="dr">En içteki integral elemanı merkezden yüzeye kadar diziyor: ince bir çubuk çıkıyor.</Adim>
+  <Adim baslik="θ boyunca topla" vurgu="dt">Ortadaki integral çubuğu kuzey kutbundan güney kutbuna süpürüyor: bir portakal dilimi.</Adim>
+  <Adim baslik="φ boyunca topla" vurgu="dp">Dıştaki integral dilimi $z$ ekseni etrafında bir tur döndürüyor: küre tamamlanıyor.</Adim>
+  <Adim baslik="Sonuç" vurgu="V" sure={4.5} denklem="\renk{x}{\tfrac{R^3}{3}}\cdot\renk{y}{2}\cdot\renk{z}{2\pi} = \renk{sonuc}{\tfrac43\pi R^3}">Üç integral birbirinden ayrılıyor; çarpımları kürenin hacmi.</Adim>
+</Anlati>
+
 <NedenBoyle baslik="Jakobiyen genel olarak: türevlerin determinantı">
 
-<Turetme baslik="Jakobiyen" id="jakobiyen">
+<Anlati baslik="Jakobiyen" id="jakobiyen">
   <Adim baslik="Koordinat değişimi" denklem="x = x(u, v), \qquad y = y(u, v)">
     Yeni koordinatlar $(u, v)$; kutupsalda $u = r$, $v = \theta$, $x = r\cos\theta$, $y = r\sin\theta$. $(u, v)$ düzleminde küçük bir dikdörtgen alıp $xy$ düzleminde neye dönüştüğüne bakacağız.
   </Adim>
@@ -40,7 +51,7 @@ Eğri koordinatlarda eleman bir kutu değil: küreselde kenarları $dr$, $r\,d\t
   <Adim baslik="Üç boyutta" denklem="dV = \left|\det\frac{\partial(x, y, z)}{\partial(r, \theta, \varphi)}\right| dr\,d\theta\,d\varphi = r^2\sin\theta\,dr\,d\theta\,d\varphi">
     3B'de üç kenar vektörü bir paralelyüz kuruyor; hacmi $3\times 3$ determinant. Küreselde sonuç $r^2\sin\theta$. Kenar kenar kurulduğu hali [küresel hacim elemanı](/matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani/) sayfasında; silindirikte $s$ ([silindirik hacim elemanı](/matematik-tezgahi/koordinat-sistemleri/silindirik-hacim-elemani/)). Bu sistemlerde birim vektörler birbirine dik olduğu için determinant, ölçek çarpanlarının çarpımına eşit.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

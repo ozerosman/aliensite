@@ -56,8 +56,12 @@ export function sahneKur(kap: HTMLElement, ayar: SahneAyar = {}): Sahne3B {
   kamera.up.set(0, 0, 1); // z yukarı
   kamera.position.copy(v3(k.konum));
 
-  sahne.add(new THREE.AmbientLight(0xffffff, 1.6));
-  const isik = new THREE.DirectionalLight(0xffffff, 1.4);
+  // Yumuşak ışık (v0.11 3B stili): gökten hafif mor-beyaz, yerden koyu lacivert; üstüne zayıf bir yönlü ışık.
+  sahne.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const gok = new THREE.HemisphereLight(0xe6e2ff, 0x1a1745, 1.3);
+  gok.position.set(0, 0, 1); // sahnede z yukarı
+  sahne.add(gok);
+  const isik = new THREE.DirectionalLight(0xffffff, 1.0);
   isik.position.set(4, -3, 8);
   sahne.add(isik);
 
@@ -99,6 +103,9 @@ export function sahneKur(kap: HTMLElement, ayar: SahneAyar = {}): Sahne3B {
     kamera.updateProjectionMatrix();
     iste();
   }
+  // Bir aracın içindeyse işaretle: renk havası değişince 3B renkler ancak yeniden kurulumla
+  // değişir; ayarlar.js bu işareti görünce sayfayı aynı adresle yeniler (anlatılar kendini kurar).
+  kap.closest('[data-arac]')?.setAttribute('data-renk-yenile', '');
   const izleyici = new ResizeObserver(boyutla);
   izleyici.observe(kap);
   boyutla();

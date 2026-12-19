@@ -9,8 +9,8 @@ onceki: [matematik-tezgahi/integraller/jakobiyen, matematik-tezgahi/koordinat-si
 
 import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <AlanIntegrali mod="cizgi" ornek="donen" sekil="cember" katmanlar={['ok', 'teget', 'parca']} baslik="Çizgi integrali" />
 
@@ -44,7 +44,7 @@ Tezgâh nokta yük $\hat r/r^2$ ve küreyle açılıyor: akı $4\pi$. Yarıçap�
 
 <NedenBoyle baslik="Eğri elemanı: ds = |r′(t)| dt">
 
-<Turetme baslik="Eğri elemanı" id="egri-elemani">
+<Anlati baslik="Eğri elemanı" id="egri-elemani">
   <Adim baslik="Küçük adım" denklem="\vec r(t + dt) - \vec r(t) \approx \vec r\,'(t)\,dt">
     $t$'yi $dt$ kadar artırınca nokta eğri üstünde biraz ilerliyor. Adım küçükken eğri o aralıkta doğru gibi davranıyor (türevin tanımı, Taylor açılımının ilk terimi): kayma $\vec r\,'(t)\,dt$. Bu vektör eğriye teğet.
   </Adim>
@@ -57,13 +57,13 @@ Tezgâh nokta yük $\hat r/r^2$ ve küreyle açılıyor: akı $4\pi$. Yarıçap�
   <Adim baslik="İş: sadece teğet bileşen" denklem="\vec F\cdot d\vec r = \vec F\cdot\hat T\,ds, \qquad \hat T = \frac{\vec r\,'}{|\vec r\,'|}">
     $d\vec r = \hat T\,ds$ yazınca iş integrandı $\vec F$'nin teğet bileşeni çarpı boy. $\vec F$'nin eğriye dik bileşeni işe katılmıyor. Tezgâhta eğrinin rengi bu teğet bileşen: eğri yönünde iten yer sıcak, karşı yönde iten yer soğuk.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Yüzey elemanı: dA = |∂r/∂u × ∂r/∂v| du dv">
 
-<Turetme baslik="Yüzey elemanı" id="yuzey-elemani">
+<Anlati baslik="Yüzey elemanı" id="yuzey-elemani">
   <Adim baslik="Yamanın kenarları" denklem="\vec a = \frac{\partial\vec r}{\partial u}\,du, \qquad \vec b = \frac{\partial\vec r}{\partial v}\,dv">
     $u$'yu $du$ kadar artırınca nokta $\partial_u\vec r\,du$ kadar, $v$'yi $dv$ kadar artırınca $\partial_v\vec r\,dv$ kadar kayıyor. $(u, v)$ düzlemindeki küçük dikdörtgen, yüzeyde kenarları $\vec a$ ve $\vec b$ olan küçük bir paralelkenar.
   </Adim>
@@ -76,7 +76,7 @@ Tezgâh nokta yük $\hat r/r^2$ ve küreyle açılıyor: akı $4\pi$. Yarıçap�
   <Adim baslik="Küre" denklem="\frac{\partial\vec r}{\partial\theta}\times\frac{\partial\vec r}{\partial\varphi} = R^2\sin\theta\,\hat r, \qquad dA = R^2\sin\theta\,d\theta\,d\varphi">
     $\vec r = R(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$. Kenarlar $R\,d\theta$ ve $R\sin\theta\,d\varphi$, [küresel hacim elemanının](/matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani/) dış yüzü. Kutuplarda $\sin\theta \to 0$: yamalar küçülüyor. Nokta yükte $\vec F\cdot\hat n = 1/R^2$, toplam alan $4\pi R^2$, akı $4\pi$; $R$ sadeleşiyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

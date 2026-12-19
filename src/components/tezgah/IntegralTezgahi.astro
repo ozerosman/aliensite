@@ -15,6 +15,7 @@
 // Kendi sayfası /tezgah/integral/; orada yazdığın integral adrese yazılır.
 // 3B kısım ekrana yaklaşınca yüklenir.
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { IORNEKLER } from '../../scripts/tezgah/integral';
 
 interface Props {
@@ -42,11 +43,12 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
     </select>
   </label>
 
-  <div class="it" data-integral-tezgahi data-ayar={ayar} data-katlilik="2">
+  <div class="it" data-integral-tezgahi data-dil="v11" data-ayar={ayar} data-katlilik="2">
     <div class="it-govde">
       <div class="it-sol">
         <div class="it-sahne" data-sahne>
           <p class="it-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
+          <div class="hud-kutular tz-hud" data-hud-yer></div>
         </div>
         <div class="it-kontrol">
           <div class="it-oynatici">
@@ -96,13 +98,17 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
           </label>
           <div class="it-sinirlar" data-sinirlar="A"></div>
           <p class="it-onizleme" data-onizleme aria-live="polite"></p>
-          <p class="it-yardim soluk">
+          <Yardim baslik="İntegral nasıl yazılır?">
             Boş f = 1: alan ya da hacim. Dıştaki değişkenin sınırları sayı, içtekilerin sınırları dıştakilere bağlı olabilir (<code>sqrt(1 - x^2)</code>). Adlar: <code>x y z s r θ φ</code> (<code>theta</code>, <code>phi</code> da olur); f'de kartezyen adlar her sistemde kullanılabilir. Fonksiyonlar: <code>sin cos exp ln sqrt abs</code>…
-          </p>
+          </Yardim>
         </section>
 
         <section class="it-kutu">
-          <header class="it-baslik"><span class="etiket">SONUÇ</span><small class="soluk" data-sure></small></header>
+          <header class="it-baslik"><span class="etiket">SONUÇ</span><small class="soluk" data-sure></small>
+            <Yardim baslik="Nasıl hesaplanıyor?">
+              Boş yeri sürükleyince sahne döner, tekerlek yakınlaştırır. Kesin değer iç içe uyarlamalı Gauss–Kronrod ile, Riemann toplamı her değişkende eşit parçaların orta noktasıyla. Hepsi sayısal; sonuçlar kesin değerden 8.–9. basamakta ayrılabilir.
+            </Yardim>
+          </header>
           <div class="it-sonuc" data-sonuc aria-live="polite"></div>
           <div class="it-jakobiyen yalniz-egri" data-jakobiyen-kutu>
             <div class="it-sonuc" data-jakobiyen></div>
@@ -130,16 +136,13 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
               <button class="dugme" type="button" data-gorunum="A" aria-pressed="true">Asıl sıra</button>
               <button class="dugme" type="button" data-gorunum="B" aria-pressed="false">Yeni sıra</button>
             </div>
-            <p class="it-yardim soluk">
+            <Yardim baslik="Sıra değiştirme nasıl okunur?">
               Yeni sıranın sınırlarını sen yaz. Sahnede iki bölge üst üste: ortak kısım nötr, sadece asıl bölgede olan <b class="kirmizi">kırmızı</b>, sadece yeni bölgede olan <b class="mor">mor</b>. Sınırlar doğruysa kırmızı ve mor kaybolur, iki değer eşitlenir.
-            </p>
+            </Yardim>
           </div>
         </details>
       </div>
     </div>
-    <p class="it-ipucu soluk">
-      Boş yeri sürükleyince sahne döner, tekerlek yakınlaştırır. Kesin değer iç içe uyarlamalı Gauss–Kronrod ile, Riemann toplamı her değişkende eşit parçaların orta noktasıyla. Hepsi sayısal; sonuçlar kesin değerden 8.–9. basamakta ayrılabilir.
-    </p>
     <noscript><p class="soluk">İntegral tezgâhı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>

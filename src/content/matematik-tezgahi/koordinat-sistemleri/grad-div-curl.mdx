@@ -6,8 +6,8 @@ sira: 5
 etiketler: [koordinat sistemleri, gradyan, diverjans, rotasyonel, Laplasyen, türetme]
 ---
 
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 import AlanTezgahi from '@/components/tezgah/AlanTezgahi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Sekmeler from '@/components/Sekmeler.astro';
@@ -143,7 +143,7 @@ $$
 
 Bu tanımları hacim elemanı sayfasındaki küçük kutuya uyguluyoruz. Kutu küresel koordinatlarda çizili ama hesap her dik sistem için aynı; adımlarda genel $q_i$ ve $h_i$ ile yazıyoruz.
 
-<Turetme gorsel="diverjans-kutusu" baslik="Diverjans ve rotasyonel, küçük kutudan">
+<Anlati gorsel="diverjans-kutusu" baslik="Diverjans ve rotasyonel, küçük kutudan">
   <Adim baslik="Kutu ve kenarları" denklem="\text{kenarlar: } h_1\,dq_1,\ \ h_2\,dq_2,\ \ h_3\,dq_3 \qquad dV = h_1h_2h_3\,dq_1\,dq_2\,dq_3">
     Kutu, koordinatları $q_1$'den $q_1 + dq_1$'e, $q_2$'den $q_2 + dq_2$'ye, $q_3$'ten $q_3 + dq_3$'e uzanan bölge. Altı yüzü var; her koordinat için bir çift karşılıklı yüz. Planımız: her çiftten dışarı çıkan net akıyı bulmak, üçünü toplamak, hacme bölmek.
   </Adim>
@@ -168,7 +168,7 @@ Bu tanımları hacim elemanı sayfasındaki küçük kutuya uyguluyoruz. Kutu k�
 
     $q_3$ yönündeki iki karşılıklı kenar ters yönde dolaşılıyor; katkılarının farkı $\left[(h_3F_3)\big|_{q_2+dq_2} - (h_3F_3)\big|_{q_2}\right]dq_3 = \partial_{q_2}(h_3F_3)\,dq_2\,dq_3$. $q_2$ yönündeki kenarlar aynı şekilde $-\partial_{q_3}(h_2F_2)\,dq_2\,dq_3$ veriyor (eksi, çünkü üst kenar ters yönde gidiliyor). Toplamı yüz alanı $h_2h_3\,dq_2\,dq_3$'e bölünce formül çıkıyor. Diğer iki bileşen indisleri döngüsel kaydırarak ($1 \to 2 \to 3 \to 1$) aynı kalıptan geliyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 Üç bileşen birlikte bir determinant olarak da yazılabiliyor; ezberlemesi en kolay hali bu:
 

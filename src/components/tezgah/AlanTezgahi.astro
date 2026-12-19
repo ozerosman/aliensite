@@ -16,6 +16,7 @@
 // 3B kısım ekrana yaklaşınca yüklenir. JS yoksa sadece açıklama kalır.
 import katex from 'katex';
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { yol } from '../../lib/icerik';
 import { ORNEKLER, type Mod } from '../../scripts/tezgah/alan';
 import { BIRIM_ADLARI, KOORDINAT_ADLARI, SISTEMLER, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
@@ -69,11 +70,12 @@ const sistem: Sistem = bas.tanim.sistem;
     </select>
   </label>
 
-  <div class="at" data-alan-tezgahi data-ayar={ayar} data-mod={mod} data-sistem={sistem}>
+  <div class="at" data-alan-tezgahi data-dil="v11" data-ayar={ayar} data-mod={mod} data-sistem={sistem}>
     <div class="at-govde">
       <div class="at-sol">
         <div class="at-sahne" data-sahne>
           <p class="at-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
+          <div class="hud-kutular tz-hud" data-hud-yer></div>
         </div>
         <div class="at-kontrol">
           <div class="at-katmanlar" role="group" aria-label="Katmanlar">
@@ -173,14 +175,18 @@ const sistem: Sistem = bas.tanim.sistem;
             }
           </div>
           <p class="at-onizleme" data-onizleme aria-live="polite"></p>
-          <p class="at-yardim soluk">
+          <Yardim baslik="İfade nasıl yazılır?">
             Adlar: <code>x y z s r θ φ</code> (θ yerine <code>theta</code>, φ yerine <code>phi</code> da olur; hangi sistemi seçersen seç hepsi kullanılır). Fonksiyonlar: <code>sin cos tan exp ln sqrt abs atan2</code>…
             <span class="yalniz-vektor">Boş kutu 0 sayılır; vektörü tek satırda yazmak için ilk kutuya <code>[-y, x, 0]</code> yazıp diğerlerini boş bırak.</span>
-          </p>
+          </Yardim>
         </section>
 
         <section class="at-kutu">
-          <header class="at-baslik"><span class="etiket">P NOKTASI</span><small class="soluk" data-p-sistem></small></header>
+          <header class="at-baslik"><span class="etiket">P NOKTASI</span><small class="soluk" data-p-sistem></small>
+            <Yardim baslik="Nasıl kullanılır?">
+              P'yi tutup sürükle (masaüstünde Shift ile dikey); boş yeri sürükleyince sahne döner. Bütün türevler ve integraller sayısal: türev merkezi farkla, kutu ve halka integralleri Gauss–Legendre ve yamuk kuralıyla. Sonuçlar kesin değerden 5.–6. basamakta ayrılabilir.
+            </Yardim>
+          </header>
           <div class="at-p">
             {
               [0, 1, 2].map((i) => (
@@ -227,9 +233,6 @@ const sistem: Sistem = bas.tanim.sistem;
         </section>
       </div>
     </div>
-    <p class="at-ipucu soluk">
-      P'yi tutup sürükle (masaüstünde Shift ile dikey); boş yeri sürükleyince sahne döner. Bütün türevler ve integraller sayısal: türev merkezi farkla, kutu ve halka integralleri Gauss–Legendre ve yamuk kuralıyla. Sonuçlar kesin değerden 5.–6. basamakta ayrılabilir.
-    </p>
     <noscript><p class="soluk">Alan tezgâhı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>

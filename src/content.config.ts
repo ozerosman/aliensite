@@ -16,6 +16,10 @@ const icerik = defineCollection({
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
+    /** Başlıkta eğik serifle yazılacak kelime (v0.11): baslik "Küresel hacim elemanı", egik "elemanı". */
+    egik: z.string().optional(),
+    /** false ise sayfadaki ilk araç ya da anlatı metnin önüne alınmaz (bölümde aracUstte açıksa). */
+    aracUstte: z.boolean().optional(),
     /** Liste sayfalarında görünen bir cümlelik özet. */
     ozet: z.string().optional(),
     /** Bölüm. Yazmazsan dosyanın bulunduğu ilk klasörden alınır (ör. fizik). */
@@ -73,6 +77,8 @@ const araclar = defineCollection({
   schema: z.object({
     /** Aracın adı: "Alan tezgâhı". */
     baslik: z.string(),
+    /** Başlıkta eğik serifle yazılacak kelime (v0.11): baslik "Küresel hacim elemanı", egik "elemanı". */
+    egik: z.string().optional(),
     /** Listede görünen bir cümle. */
     aciklama: z.string(),
     /** Aracın kullanıldığı ders sayfaları, ör. matematik-tezgahi/koordinat-sistemleri/grad-div-curl */

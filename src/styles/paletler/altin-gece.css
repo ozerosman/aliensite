@@ -1,0 +1,23 @@
+/* Altın gece paleti: Matematik Tezgâhı'nın havası (v0.11).
+   Koyu lacivert-mor zemin; altın ana vurgu (sonuç, önemli olan), camgöbeği soğuk renk (seçili,
+   etkileşim), magenta ikincil. Videolardan: küresel integral, Ampère, üç cisim. */
+:root[data-palet='altin-gece'] {
+  --zemin: #0a0a1c;
+  --zemin-2: #16143a;
+  --panel: rgba(30, 28, 70, 0.5);
+  --panel-koyu: rgba(12, 11, 32, 0.86);
+  --cizgi: rgba(170, 160, 255, 0.17);
+  --cizgi-parlak: rgba(170, 160, 255, 0.42);
+  --metin: #e9e7f5;
+  --soluk: #9c98be;
+  --vurgu: #5fe3ff; /* camgöbeği: seçili, etkileşim */
+  --vurgu-2: #e25aa8; /* magenta: ikincil */
+  --sicak: #f2b544; /* altın: sonuç */
+  --ana: #f2b544;
+  --parilti: 0 0 18px rgba(95, 227, 255, 0.22);
+  /* Sayfanın arka planı: üstte mor bir aydınlık, ortada çok hafif altın. */
+  --zemin-gorunum:
+    radial-gradient(70% 45% at 50% 38%, rgba(242, 181, 68, 0.05), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, #1a1745 0%, #0a0a1c 62%);
+  color-scheme: dark;
+}

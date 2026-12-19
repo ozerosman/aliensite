@@ -4,13 +4,14 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import katex from 'katex';
+import { SABIT_RENKLER } from '../gorsel/renkler';
 
 export type Nokta = [number, number, number] | THREE.Vector3;
 const v = (p: Nokta) => (p instanceof THREE.Vector3 ? p.clone() : new THREE.Vector3(...p));
 type Renk = THREE.ColorRepresentation;
 
-/** Eksen renkleri: x kırmızımsı, y yeşilimsi, z mavimsi (alışılmış sıra, koyu zeminde yumuşak tonlar). */
-export const EKSEN_RENK = { x: '#ff7b7b', y: '#7ee08f', z: '#6cb4ff' };
+/** Eksen renkleri renk sözlüğünden: x mercan, y yeşil, z mavi (matris sütunları da aynı renkte). */
+export const EKSEN_RENK = { x: SABIT_RENKLER.x, y: SABIT_RENKLER.y, z: SABIT_RENKLER.z };
 
 // ---------- Etiket ----------
 
@@ -60,8 +61,8 @@ export function nokta(konum: Nokta, renk: Renk, yaricap = 0.06): THREE.Mesh {
   return m;
 }
 
-/** Ok: baslangic noktasından vektor kadar. Gövde silindir, uç koni (kalınlık zoom'la ölçeklenir). */
-export function ok(baslangic: Nokta, vektor: Nokta, renk: Renk, { kalinlik = 0.022, uc = 0.16 } = {}): THREE.Group {
+/** Ok: baslangic noktasından vektor kadar. Gövde silindir, uç koni. Varsayılan ölçüler sitenin tek ok stili (stil.ts → STIL.ok). */
+export function ok(baslangic: Nokta, vektor: Nokta, renk: Renk, { kalinlik = 0.02, uc = 0.17 } = {}): THREE.Group {
   const b = v(baslangic);
   const d = v(vektor);
   const boy = d.length();

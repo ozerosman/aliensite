@@ -107,17 +107,19 @@ Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak
 Önerilen öğrenme sırası: koordinat sistemleri → alanlar ve vektör kalkülüs → integraller → fonksiyonlar, limit, türev → seriler ve karmaşık sayılar → lineer cebir → Fourier → ODE ve PDE → tensörler.
 
 ### Fizik
+- **Tatilde ağırlık: EMT ve klasik mekanik.** Osman bu iki konuda sağlam bir altyapı kurmak istiyor (19 Aralık 2026); v1.0'ın konusu. Gelecek dönem kuantum mekaniği dersi alacağı için kuantum tarafına da yavaş yavaş girilir.
 - **Klasik mekanik:** basit ve büyük açılı sarkaç, faz uzayı, çift sarkaç (kaos), Kepler. Kepler türetmesi türetme oynatıcısının örneklerinden biri (bkz. bölüm 4): 3B yörünge → açısal momentum vektörü sabit olduğu için hareket bir düzlemde → kutupsal koordinatlar, φ seçimi → dA = ½ r² dφ, taranan alan canlı boyanır → dA/dt = L/2m, eşit zamanda eşit alan. Etkin potansiyel grafiği yörüngeyle eş zamanlı.
 - **Elektromanyetik teori:** sürükle-bırak yükler ile alan çizgileri ve eşpotansiyeller, Laplace çözücü (gevşetme yöntemi), görüntü yükleri, dipol, dielektrik. Matematik Tezgâhı'ndaki vektör alanı ve koordinat motorunu kullanır.
 - **Özel görelilik:** hız kaydırıcılı Minkowski diyagramı, ikizler paradoksu, 3B ışık konisi.
 - **Genel görelilik:** kara deliği kaydırıcılarla kontrol (kütle, dönme, uzaklık, eğim, fizik aç/kapa), **kara deliği fareyle sürükleme** (karar 4), Schwarzschild metriği, ışığın yörüngesi, etkin potansiyel, gömme diyagramları (Flamm paraboloidi), **solucan delikleri** (Morris–Thorne gömme diyagramı, solucan deliğinden bakış ışın izlemesi), uzun vadede Kerr geodezikleri. "Interstellar modu": filmdeki gibi Doppler parlaması kapalı; fiziksel mod: açık.
 - **Kütleçekim dalgaları:** dalga geçerken halka şeklindeki parçacıkların + ve × polarizasyonuyla bükülmesi, ikili sistemin sarmalı ve "chirp" (frekans ve genlik artışı, sesli), LIGO interferometresinde kol boyu değişimi, gerçek açık veri (GWOSC) ile ilk olay.
-- **Optik ve lazer (optik tezgâhı):** 3B, kullanıcı dostu, eğlenceli bir optik masa. Kaynaklar: farklı LED'ler (spektrum, bant genişliği), sürekli (CW) ve darbeli lazerler (çizgi genişliği, darbe enerjisi, tepe gücü), Gauss demeti. Elemanlar: ince/kalın mercek, ayna, prizma, ışın bölücü, kırınım ağı, fiber. Işın izleme (Snell ile tam), sapınçlar (aberasyon), girişim (Michelson). Lazer fiziği: nüfus terslenmesi (3 ve 4 seviyeli), dejenerelik, kazanç, eşik, rezonatör modları, eş fazlılık uzunluğu. Zemax kadar teknik değil; önce 2B ve paraksiyel, sonra 3B.
+- **Optik ve lazer (optik tezgâhı):** 3B, kullanıcı dostu, eğlenceli bir optik masa. Sahne baştan 3B: masaya üstten, yandan, masa hizasından, istenen her açıdan dönüp bakılır (Osman, 19 Aralık 2026). Örnek: lazer kavitesi videosu (bölüm 5) — aynalar, kazanç kristali, prizma; altında faz çemberi, zaman grafiği ve harmonik spektrumu, adımlar numaralı sekmelerde. Kaynaklar: farklı LED'ler (spektrum, bant genişliği), sürekli (CW) ve darbeli lazerler (çizgi genişliği, darbe enerjisi, tepe gücü), Gauss demeti. Elemanlar: ince/kalın mercek, ayna, prizma, ışın bölücü, kırınım ağı, fiber. Işın izleme (Snell ile tam), sapınçlar (aberasyon), girişim (Michelson). Lazer fiziği: nüfus terslenmesi (3 ve 4 seviyeli), dejenerelik, kazanç, eşik, rezonatör modları, eş fazlılık uzunluğu. Zemax kadar teknik değil; hesap önce paraksiyel, sonra tam ışın izleme, ama görünüm baştan 3B.
 - **Atom ve kuantum** (kimyadan taşınan konular dahil): enerji seviyeleri, salma ve soğurma spektrumları (astronomi ve aurora ile bağlantı), gerçek dalga fonksiyonundan hesaplanmış orbital bulutları; dalga paketi, kuyu ve tünelleme, Bloch küresi, kübitler; uzun vadede kuantum çip tasarımına köprü.
 - **Modern fizik ve parçacık fiziği:** temel parçacıklar, kim neyi ne zaman nasıl keşfetti (zaman çizelgesi), Standart Model'in 3B etkileşimli tablosu, Feynman diyagramları, açık sorular (karanlık madde, nötrino kütlesi, kütleçekim).
 - Sorular ve Paradokslar: her dersten bir problem.
 
 ### Astronomi
+- **Evren gezgini (Osman, 19 Aralık 2026):** Google Maps gibi kesintisiz yakınlaşılıp uzaklaşılan tek bir ortam: Güneş Sistemi → Orion Kolu → Samanyolu → Andromeda → galaksiler; kara delikler ve diğer nesneler içinde yerinde. Aşağıdaki maddeler bu gezginin durakları olur. Örnek: üç cisim videosu (bölüm 5) — yörüngeler üstte, aynı cisimlerin uzay-zamanda açtığı çukurlar altta.
 - **Güneş Sistemi gezisi:** gerçek ölçek / görünür ölçek düğmesi (gerçek ölçekte gezegenlerin kaybolması başlı başına öğretici), gezegen ve Güneş katmanları, manyetik alanlar, gerçek yörünge verisiyle Kepler yasalarının kontrolü.
 - **Komşu yıldızlar → Samanyolu → galaksiler → kozmik ağ → gözlemlenebilir evren → olası evrenler** (kozmoloji; spekülatif kısımlar etiketli).
 - **Gökyüzü:** Ankara (ya da seçilen konum) ve tarih için gökyüzü, takımyıldızları, hangisi ne zaman nereden görünür; teleskopla gözlem planlayıcı.
@@ -125,7 +127,26 @@ Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak
 - **Gözlemevleri ve araştırma kurumları:** dünya haritası üzerinde (LIGO, CERN, ALMA, TÜBİTAK Ulusal Gözlemevi, Doğu Anadolu Gözlemevi...).
 
 ### Elektronik
-Temel komponentler, aktif komponentler, **entegreler (555 ile başlar; karar 5)**, mikrodenetleyiciler (yeni ders), sensörler, datasheet okuma, pinler ve paketler, PCB.
+Öğretici bir dizi; Osman'ın verdiği sıra (19 Aralık 2026). Aşağıdakiler örnek; her basamak genişletilecek.
+1. **Temeller:** pasif ve aktif bileşen farkı; LED'ler (tek renk, RGB, adreslenebilir, kızılötesi…), buzzer (aktif/pasif), direnç ve renk kodu; bunların farklı birleşimlerle nasıl kullanıldığı.
+2. **Mikrodenetleyici temelleri:** 3V3, 5V, GND, GPIO, PWM, ADC, haberleşme (I2C, SPI, UART). Pratik projeler: dijital zar gibi.
+3. **Çevre birimleri ve sensörler;** evde kullanılabilecek zekice, pratik projeler.
+4. **Mikrodenetleyici aileleri:** Arduino, Teensy, ESP32, Pico…
+5. **Yarı iletkenler ve analog:** MOSFET, transistör, pull-up / pull-down, RLC filtreler, op-amp'ler, entegreler (555 ile başlar; karar 5), sürücüler, motorlar, "evde kendi motorunu yap".
+6. Datasheet okuma, pinler ve paketler, PCB.
+
+Bu bölümün parçaları:
+- **Bileşen görüntüleyici:** içi bilinen her şey için (sadece buzzer ve LED değil): dışarıdan görünüşü, yaklaşınca ya da kaydırınca kabuğun açılıp iç yapının ve yerleşimin görünmesi. Buzzer (piezo disk ya da bobin ve mıknatıs), LED (çip, ince tel, yansıtıcı çanak), direnç, kondansatör, motorlar, röle, trafo, entegrenin içindeki silikon parça… Elektroniğin dışında da kullanılır (roket motoru, teleskop). Modeller kodla ya da Osman'ın Blender'da yaptığı `.glb` dosyalarıyla.
+- **3B sanal laboratuvar:** masa üstünde breadboard; kenardaki raftan parça seçilip yerleştirilir (op-amp, direnç, kondansatör…). Sinyal üreteci ve osiloskop gerçek ön panelleriyle: CH1/CH2 probları, volt/bölme, zaman/bölme, tetikleme düğmeleri; "gerçek bir şey kullanıyormuş gibi". EE281 devreleri hazır kurulu. Kalbi tarayıcıda çalışan bir devre çözücü (SPICE benzeri); doğruluğu Osman'ın LTspice'ta kurduğu devrelerin çıktılarıyla karşılaştıran testlerle sağlanır. İleride oyuna dönüşebilir: zamana karşı görevler, kısıtlı malzemeyle bir devreyi çalıştırmak.
+- **KiCad görüntüleyici:** `.kicad_pcb` (sonra `.kicad_sch`) dosyası tarayıcıda yüklenir, dosya sunucuya gitmez. Kart 3B, katmanlar ayrı ayrı; bir pine ya da yola tıklayınca o ağın bütün bağlantıları parlar. Roket ve model uydu takımları kartlarını burada inceleyebilir. Osman KiCad kullanıyor; EasyEDA ve Gerber sonra.
+- Örnek: LC filtresi videosu (bölüm 5) — devreye parça parça eklenen elemanlar, her adımda grafikte yeni renkli bir eğri.
+
+### Bilgisayar (elektroniğin devamı)
+İkilik sistem, mantık kapıları, işlemcinin içi, gömülü sistemler.
+
+### Roket ve model uydu
+- **Teorik roket bilimi:** Tsiolkovsky denklemi, lüleler, şok elmasları, yanma; kesilmiş roket motoru videosu (bölüm 5) tarzında, simülasyon ile gerçeği yan yana.
+- **Takımlar için simülasyon ortamları:** Osman'ın yönetim kurulunda olduğu roket ve model uydu takımlarının deneme yapabileceği ortamlar; site güzel hal aldıkça.
 
 ### Projeler
 Mevcut haliyle devam. Ek olarak **uçuş verisi yükleme** (karar 6): uçuş verisi dosyası tarayıcıda yüklenir ve sayfada çizilir; dosya sunucuya gitmez.
@@ -177,6 +198,7 @@ Mevcut haliyle devam.
 
 - **Simülasyon kütüphanesi** (`src/scripts/sim/`): döngü ve görünürlük yönetimi, ODE çözücüler, grafik, birim biçimleyici, sürükleme, ses.
 - **Türetme oynatıcısı** (`<Turetme>`): genel bir bileşen; her türetmede kullanılır. Bir türetmenin her adımı = denklem (KaTeX) + açıklama + görselin o adımdaki hali. İleri/geri ile adım adım; görsel adımla birlikte değişir. Görsel 2B ya da **3B** olabilir (3B sahne motoruyla; kamera adımlar arasında yumuşak geçer, nesneler belirir ya da kaybolur). Kepler bunun örneklerinden sadece biri; koordinat sistemlerindeki hacim elemanı, integral kütüphanesindeki türetmeler, EMT ve GG türetmeleri aynı bileşeni kullanır.
+- **Anlatı oynatıcısı (v0.11):** numaralı adımlardan oluşan sahneler; her adımda tek değişiklik ve tek cümle, ileri/geri ya da kendiliğinden oynar. Formülün bir parçası ile sahnedeki karşılığı aynı renkte ve birbirini vurgular. Dikey (9:16) videoya da çıkarılabilir: sitedeki sahneler Instagram gönderisi ve reels olur. Türetme oynatıcısı bunun bir türü.
 - **"Neden böyle?" bölümü:** türetmeleri ve uzun açıklamaları saklayan katlanabilir bölüm; sayfa açılınca kapalı gelir, türetme oynatıcısı içine konabilir.
 - **Araç kabuğu:** Matematik Tezgâhı araçlarını sayfadan bağımsız kılan çerçeve: her aracın kendi adresi, tam ekran düğmesi, kendi girdisini yazma kutusu ve hazır örnek seçicisi. Ders sayfası aracı ayarlarıyla gömer.
 - **Etiketli görsel** (`<Etiketli>`): 3B sahnede bir noktaya bağlı çizgiyle denklem ya da açıklama etiketi (ilham görsellerindeki gibi: ISCO çizgisi, sıcaklık profili).
@@ -197,6 +219,24 @@ Osman'ın beğendiği görseller (12 Aralık 2026):
 3. **Kerr kara deliği, denklem etiketli:** ISCO formülü, disk sıcaklık profili, kara cisim ışıması ve renk dönüşüm matrisi, çizgilerle görüntüye bağlı. Hedef: etiketli görsel bileşeni; disk renklerini kara cisim sıcaklığından hesaplamak.
 4. **Morris–Thorne gömme diyagramı:** siyah üstüne beyaz tel ızgara, yanında metrik. Hedef: GG'de gömme diyagramları için sade tel ızgara stili.
 5. **Kenardan ince disk, turuncu, yörünge çizgisi ve denklemler:** minimal, siyah zemin. Hedef: aynı etiket dili.
+
+Osman'ın gönderdiği videolar (19 Aralık 2026; "bu tarza yakın görsel estetik, gerçekten hoş duran ve işe yarayan kullanışlı şeyler"):
+6. **Geometry of Mathematics (çok değişkenli kalkülüs gezgini):** solda yükseklik renkli, tel kafesli yüzey; sağda düzenli kontrol paneli. Bizim alan tezgâhının yaptığı işin güzel hali.
+7. **Determinant 3B:** matris üstte, birim küp ortada paralelyüze dönüşüyor, altta "Volume = 2.0 u³" ve tek satır açıklama; sütun renkleri oklarla aynı.
+8. **Küresel integral:** formülün bir parçası kutuya alınınca sahnede o eleman beliriyor; dρ → dφ → dθ ile eleman → dilim → yarım küre.
+9. **LC filtresi:** ① AC ② diyot ③ bobin ④ kondansatör; her adımda devreye tek parça, grafikte yeni renkli eğri, eskiler soluk kalıyor.
+10. **4rchive.md kalkülüs serisi (Claude ile yapılmış):** kısmi türev, Lagrange, küresel integral, diverjans; koyu kırmızı-mor zemin, magenta-turuncu yüzeyler, nesnenin çevresinde pusula halkaları, "A ball of *curved bricks*" gibi iki yazı tipli başlık, altta canlı sayılı küçük HUD kutuları.
+11. **Üç cisim problemi:** yörüngeler üstte, uzay-zaman çukurları altta, canlı hızlar.
+12. **Kesilmiş roket motoru:** simülasyon üstte, gerçek test çekimi altta, aynı anlar.
+13. **Helyum:** aynı element sahnede süperakışkan, plazma, atom. Foto-gerçekçi render; tarayıcıda hedef değil, alınacak şey "ortada tek obje, altında seçici" düzeni.
+14. **Siklotron:** sahne üstte, formüller altta adım adım, önemli olanlar sarı kutuda; üç parçacığın yarışı.
+15. **Ampère yasası:** halkanın sınırladığı yüzey yarım küreye, sonra diske dönüşüyor; formül renkleri sahneyle eşleşik.
+16. **Elektrik hatları (HVDC):** sinematik hikâye, büyük sayılarla anlatım.
+17. **Optik kavite (lazer):** optik masa, titreşen ışık, altta paneller, numaralı adım sekmeleri.
+
+Bu videolardan çıkan kurallar v0.11 · Görsel dil'de sitenin ortak parçalarına çevrilir: sahne ekranın çoğunu kaplar ve ortada tek ana obje durur; formül ile sahne aynı renkle eşleşir; numaralı adımlarla anlatı; canlı sayılar küçük HUD kutularında; az ama canlı renk, ince çizgiler, yarı saydam dolgular, yumuşak geçişler; her dünyanın kendi renk atmosferi; başlıkta kalın sans ile eğik serif. Osman sinematik görüntüleri çok seviyor.
+
+**Logo ve Instagram:** LISA sunumunun kapak çizimi (altın sarısı dalga halkaları, kesikli üçgen, üç uydu) logonun çıkış noktası; bize özgü bir şeye çevrilecek. Logo ileride açılacak Instagram hesabının da kimliği: daire kırpmada çalışmalı; gönderi ve reels için ortak kapak düzeni, yazı tipi ve renkler.
 
 Ortak çizgi: siyah zemin, ışığın kendisi parlak, sade tipografi, denklemler görüntünün parçası. Yeni ilham görselleri geldikçe bu listeye bir satırlık tarifle eklenir (görselin kendisi proje dosyalarına konmaz).
 
@@ -239,14 +279,19 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.8 · Matematik Tezgâhı V – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
 - **v0.9 · Matematik Tezgâhı VI – Karmaşık düzlem ve seriler:** karmaşık düzlem aracı (sayılar, Euler, dönüşüm, renkli alan), seriler aracı (sayı serileri, kuvvet serileri ve yakınsama diski), fonksiyon çiziciye parametrik ve kutupsal eğriler. Eski "Ek araçlar" ikiye bölündü (Claude önerdi, Osman onayladı, 13 Aralık 2026). Plan: `docs/planlar/v0.9-karmasik-seriler.md`.
 - **v0.10 · Matematik Tezgâhı VII – Fourier, matris ve Lagrange:** Fourier serisi ve sinyalin sinüslere ayrılması, matris hesap makinesi ve dönüşümlerin görsel hali (özvektörler), Lagrange çarpanları (alan tezgâhının üstünde).
-- **v0.11 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
-- **v1.0.0 · Kepler türetmesi + EMT alan çizgileri:** Matematik Tezgâhı'nın ilk fizik kullanımları (EMT, alan tezgâhının motorunu kullanır). Bu aşama bitince Katman 1 tamam.
+- **v0.11 · Görsel dil I:** 19 Aralık videolarından çıkan görsel kurallar, logo (yön 2 · Uzaylı imzası), Matematik Tezgâhı'nda üç renk havası arasında anahtar, anlatı oynatıcısı (9:16 kayıtla), formül–sahne renk bağı, HUD kutuları, ortak 3B stil, araç sayfası düzeni, menünün tek başlıkta birleşmesi; alan, matris ve integral tezgâhının yeni dile taşınması; üç anlatı. Claude önerdi, Osman kabul etti (19 Aralık 2026). Plan: `docs/planlar/v0.11-gorsel-dil.md`, kurallar: `docs/gorsel-dil.md`.
+- **v0.12 · Görsel dil II:** kalan yedi araç ve ana sayfa aynı kurallarla (onay noktası 1, 19 Aralık 2026).
+- **v0.13 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v1.0.0 · EMT ve klasik mekanik:** Kepler türetmesi ve EMT alan çizgileriyle başlar (EMT alan tezgâhının motorunu kullanır); Osman tatilde bu iki konuda sağlam bir altyapı istiyor, gerekirse iki aşamaya bölünür. Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)
 - GG kontrol sayfası, gömme diyagramları, solucan deliği.
-- Elektronik: temel ve aktif komponentler, entegreler (555), mikrodenetleyiciler; Projeler'de uçuş verisi yükleme.
-- Optik tezgâhı (2B ile başlar).
-- Astronomi: Güneş Sistemi gezisi.
+- **Elektronik dizisi** (bölüm 3'teki sıra): bileşen görüntüleyici, temeller, mikrodenetleyiciler, sensörler, aileler, yarı iletkenler ve analog; 3B sanal laboratuvar ve devre çözücü (LTspice ile doğrulanır); KiCad görüntüleyici. Projeler'de uçuş verisi yükleme.
+- Bilgisayar: ikilik sistem, mantık kapıları, gömülü sistemler.
+- Optik tezgâhı (baştan 3B).
+- Astronomi: evren gezgininin ilk durağı, Güneş Sistemi.
+- Roket: teorik roket bilimi; takımlar için simülasyon ortamları.
+- Kuantum: gelecek dönemki derse paralel ilk sayfalar.
 - Kütüphane ve Kadim Dünya iskeleti (Kadim Dünya'nın aydınlık sahnesi dahil).
 
 Katman 3 · Uzun vade

@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/fonksiyonlar/limit-ve-sureklilik
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <FonksiyonCizici ornek="kubik" mod="turev" baslik="Türev: kesenden teğete" />
 
@@ -40,7 +40,7 @@ Türevin işareti eğrinin gidişini söylüyor. "Artan / azalan"ı aç: $f' > 0
 
 Hepsi tanımdaki limitten çıkıyor. Biri yeter, öbürleri aynı fikirle.
 
-<Turetme baslik="Kuvvet kuralı" id="kuvvet">
+<Anlati baslik="Kuvvet kuralı" id="kuvvet">
   <Adim baslik="Tanıma koy" denklem="\frac{(x + h)^n - x^n}{h}">
     $f(x) = x^n$, $n$ pozitif tam sayı.
   </Adim>
@@ -53,9 +53,9 @@ Hepsi tanımdaki limitten çıkıyor. Biri yeter, öbürleri aynı fikirle.
   <Adim baslik="h → 0" denklem="(x^n)' = n x^{n-1}">
     $h$ taşıyan terimler sıfıra gidiyor.
   </Adim>
-</Turetme>
+</Anlati>
 
-<Turetme baslik="sin'in türevi" id="sin">
+<Anlati baslik="sin'in türevi" id="sin">
   <Adim baslik="Toplam formülü" denklem="\sin(x + h) = \sin x \cos h + \cos x \sin h">
     Tanımda $\sin(x + h)$'yi açıyoruz.
   </Adim>
@@ -68,7 +68,7 @@ Hepsi tanımdaki limitten çıkıyor. Biri yeter, öbürleri aynı fikirle.
   <Adim baslik="Sonuç" denklem="(\sin x)' = \cos x">
     Grafikte de görülüyor: $\sin$'in tepesinde eğim $0$, $\cos$ orada $0$; $0$'dan geçerken eğim $1$, $\cos 0 = 1$.
   </Adim>
-</Turetme>
+</Anlati>
 
 **Çarpım kuralı:** $u(x + h)v(x + h) - u(x)v(x)$'e $u(x + h)v(x)$ ekleyip çıkarıyoruz. Fark iki parçaya ayrılıyor: $u(x + h)\,[v(x + h) - v(x)]$ ve $[u(x + h) - u(x)]\,v(x)$. $h$'ye bölüp limite geçince $uv' + u'v$.
 

@@ -14,14 +14,14 @@ cizim: [0, 16]
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 Kontrol aracında integrand $\frac{x^3}{e^{ax}-1}$: $a$, sıcaklığın tersi gibi davranıyor ($a = h/kT$ alınınca $x$ frekans oluyor). Sonuç $\frac{\pi^4}{15a^4}$, yani toplam enerji $T^4$ ile büyüyor. Eğrinin tepesi $x \approx 2.82/a$'da: sıcaklık arttıkça sağa kayıyor (Wien yasası).
 
 <NedenBoyle baslik="Geometrik seri ve ζ(4)">
 
-<Turetme baslik="Planck integrali" id="planck">
+<Anlati baslik="Planck integrali" id="planck">
   <Adim baslik="Kesri seriye aç" denklem="\frac{1}{e^x - 1} = \frac{e^{-x}}{1 - e^{-x}} = \sum_{k=1}^{\infty} e^{-kx} \qquad (x > 0)">
     Pay ve paydayı $e^{-x}$ ile çarpınca $\frac{q}{1-q}$ biçimi çıkıyor, $q = e^{-x} < 1$. Bu geometrik seri: $q + q^2 + q^3 + \dots$
   </Adim>
@@ -34,7 +34,7 @@ Kontrol aracında integrand $\frac{x^3}{e^{ax}-1}$: $a$, sıcaklığın tersi gi
   <Adim baslik="Sonuç" denklem="6\cdot\frac{\pi^4}{90} = \frac{\pi^4}{15}">
     $a$'lı halde $x \to ax$ değişimi bir $a^{-4}$ çıkarıyor: $\frac{\pi^4}{15a^4}$.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

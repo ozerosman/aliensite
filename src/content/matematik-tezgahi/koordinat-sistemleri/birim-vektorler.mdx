@@ -6,8 +6,8 @@ sira: 2
 etiketler: [koordinat sistemleri, birim vektörler, ölçek çarpanları, türetme]
 ---
 
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Not from '@/components/Not.astro';
@@ -72,7 +72,7 @@ $$
 
 Aşağıda soluk oklar teğet vektörler $\partial\vec r/\partial q_i$ (boyları $h_i$), parlak oklar birim vektörler (boyları 1). İkisinin boyu arasındaki oran ölçek çarpanı.
 
-<Turetme gorsel="birim-vektorler" baslik="Birim vektörler ve ölçek çarpanları">
+<Anlati gorsel="birim-vektorler" baslik="Birim vektörler ve ölçek çarpanları">
   <Adim baslik="Kartezyende her şey sabit" denklem="\vec r = x\,\hat x + y\,\hat y + z\,\hat z, \qquad \frac{\partial \vec r}{\partial x} = \hat x,\quad \frac{\partial \vec r}{\partial y} = \hat y,\quad \frac{\partial \vec r}{\partial z} = \hat z">
     Önce tanımın kartezyende bildiğimiz sonucu verdiğini kontrol edelim. $x$'i artırınca nokta $\hat x$ yönünde gider, $\partial\vec r/\partial x = \hat x$ ve boyu 1. Üç ölçek çarpanı da 1. Kartezyen birim vektörler $x$, $y$, $z$'ye bağlı değil: $P$'yi nereye götürürsen götür aynı üç ok.
   </Adim>
@@ -118,7 +118,7 @@ Aşağıda soluk oklar teğet vektörler $\partial\vec r/\partial q_i$ (boyları
 
     Fizikte bunun ilk sonucu hız: düzlemde $\vec r = s\,\hat s$ yazıp zamana göre türev alırken $\hat s$'nin de değiştiğini unutmamak gerekiyor. $\dot{\hat s} = \dot\varphi\,\hat\varphi$ olduğu için $\vec v = \dot s\,\hat s + s\dot\varphi\,\hat\varphi$. İkinci terim dönme hızı; birim vektörü sabit sansaydık kaybolurdu.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

@@ -1,0 +1,43 @@
+---
+// HUD KUTUSU (v0.11). Canlı sayılar: solda ad, sağda değer; istersen renk ölçeği ya da minik grafik.
+// Değerleri betik yazar: hudYaz(kok, { hacim: 2.0 }) (src/scripts/gorsel/hud.ts).
+//
+//   <Hud baslik="Hacim" satirlar={[{ ad: 'det A =', id: 'det', sonuc: true }]} olcek="det" />
+//
+// nokta: başlıktaki noktanın rengi, sözlük adı (x, y, z, sonuc, secili …). Yazılmazsa seçili rengi.
+import type { HudSatir } from '../../scripts/gorsel/hud';
+
+interface Props {
+  baslik: string;
+  satirlar?: HudSatir[];
+  nokta?: string;
+  /** Renk ölçeği: data-hud-olcek adı. */
+  olcek?: string;
+  /** Minik grafik: data-hud-grafik adı. */
+  grafik?: string;
+}
+const { baslik, satirlar = [], nokta, olcek, grafik } = Astro.props;
+---
+
+<div class="hud-kutu" style={nokta ? `--hud-nokta: var(--r-${nokta})` : undefined}>
+  <div class="hud-kutu-bas">{baslik}</div>
+  {
+    satirlar.map((s) => (
+      <div class="hud-satir">
+        <span>{s.ad}</span>
+        <b data-hud={s.id} class={s.sonuc ? 'sonuc' : undefined}>
+          —
+        </b>
+      </div>
+    ))
+  }
+  {
+    olcek && (
+      <div class="hud-olcek" data-hud-olcek={olcek}>
+        <i />
+      </div>
+    )
+  }
+  {grafik && <canvas class="hud-grafik" data-hud-grafik={grafik} />}
+  <slot />
+</div>

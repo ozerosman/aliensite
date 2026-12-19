@@ -1,0 +1,725 @@
+---
+// ANLATI OYNATICISI (v0.11; v0.3'teki türetme oynatıcısının yerini aldı). Bir fikri numaralı
+// adımlarla gösterir: her adımda tek değişiklik. Adım = sahnenin o adımdaki hali + formülde
+// vurgulanan parça + tek cümle açıklama (+ isteğe bağlı denklem). MDX'te:
+//
+//   import Anlati from '@/components/anlati/Anlati.astro';
+//   import Adim from '@/components/anlati/Adim.astro';
+//
+//   <Anlati gorsel="determinant" baslik="Determinant bir hacimdir" egik="hacimdir"
+//           formul="\det A = \parca{V}{sonuc}{V}" dene="tezgah/matris/?n=3&A=1|0|1|0|1|1|0|0|0">
+//     <Adim vurgu="V" durum={{ A: [[1,0,0],[0,1,0],[0,0,1]] }}>Birim küple başla.</Adim>
+//     …
+//   </Anlati>
+//
+// gorsel : src/gorseller/<gorsel>.ts (2B ya da 3B; adimaGit(n) arayüzünü uygular). Yazılmazsa
+//          sadece denklem ve açıklama (türetme). Görsel ve Three.js ancak oynatıcı ekrana
+//          yaklaşınca yüklenir.
+// formul : bütün adımlarda duran formül; adımın vurgu'su bu formülde parlar. Parçanın üstüne
+//          gelince sahnede karşılığı parlar (görsel vurgula() uyguluyorsa).
+// dene   : son adımda "Şimdi sen dene" bağlantısı: aracın adresi ve girdisi (ör. tezgah/matris/?n=3&A=…).
+// dikey  : 9:16 kayıt düğmesi (görselli anlatılarda varsayılan açık).
+// İleri/geri: düğmeler, klavye okları, adım çubuğu. Oynat: adımlar kendiliğinden ilerler.
+// Adres #<id>-<adım>.
+import { formulHtml } from '../../scripts/gorsel/formul';
+import { baslikHtml } from '../../lib/baslik';
+import { yol, dosya } from '../../lib/icerik';
+
+interface Props {
+  gorsel?: string;
+  baslik?: string;
+  egik?: string;
+  /** Adresteki ad. Bir sayfada birden fazla oynatıcı varsa farklı ver. */
+  id?: string;
+  formul?: string;
+  dene?: string;
+  dikey?: boolean;
+}
+const { gorsel, baslik = gorsel ? 'Anlatı' : 'Türetme', egik, id = gorsel ?? 'anlati', formul, dene, dikey = !!gorsel } = Astro.props;
+const tur = gorsel ? 'ANLATI' : 'TÜRETME';
+const formulH = formul ? formulHtml(formul) : '';
+const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')) : undefined;
+---
+
+<figure class="anlati" data-anlati data-gorsel={gorsel} id={id} tabindex="-1" data-bag>
+  <figcaption class="an-bas">
+    <span class="etiket">{tur}</span>
+    <span class="an-baslik egik-baslik" set:html={baslikHtml(baslik, egik)} />
+  </figcaption>
+  <div class:list={['tr-govde', { gorselsiz: !gorsel }]}>
+    {
+      gorsel && (
+        <div class="tr-sol">
+          <div class="tr-gorsel" data-gorsel-kap>
+            <p class="tr-yukleniyor etiket soluk">3B görsel yükleniyor…</p>
+          </div>
+          <div class="an-hud hud-kutular" data-anlati-hud />
+        </div>
+      )
+    }
+    <div class="tr-sag">
+      {formulH && <div class="an-formul" data-formul set:html={formulH} />}
+      <ol class="tr-adimlar">
+        <slot />
+      </ol>
+      {
+        deneUrl && (
+          <a class="dugme an-dene" href={deneUrl} data-an-dene hidden>
+            Şimdi sen dene →
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <div class="tr-kontrol">
+    <button class="dugme" data-tr="geri" aria-label="Önceki adım">←</button>
+    <div class="tr-cubuk" data-tr-cubuk role="group" aria-label="Adımlar"></div>
+    <span class="tr-sayac" data-tr-sayac aria-live="polite"></span>
+    <button class="dugme" data-tr="oynat" aria-pressed="false">Oynat</button>
+    <button class="dugme" data-tr="ileri" aria-label="Sonraki adım">İleri →</button>
+    {
+      dikey && (
+        <button class="dugme an-dikey-ac" data-tr="dikey" title="Anlatıyı 9:16 kadrajda oynatıp video olarak kaydet">
+          9:16 kaydet
+        </button>
+      )
+    }
+  </div>
+  <div class="an-imza" aria-hidden="true"><img src={dosya('marka/logo-kucuk.svg')} alt="" width="22" height="22" />UZAYLI · ALIENSITE.VERCEL.APP</div>
+</figure>
+
+<style>
+  .anlati {
+    margin: 2rem 0;
+    padding: 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 78%, transparent);
+    outline: none;
+  }
+  /* Masaüstü: görsel solda geniş, metin sağda. Okuma sütunundan taşıp genişler. */
+  @media (min-width: 1000px) {
+    .anlati {
+      width: min(1180px, calc(100vw - 4rem));
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+  .an-bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.9rem;
+  }
+  .an-baslik {
+    font-family: var(--yazi-baslik);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .tr-govde {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.6rem;
+  }
+  .tr-govde > * {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    .tr-govde:not(.gorselsiz) {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .tr-sol {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .tr-gorsel {
+    position: relative;
+    height: clamp(320px, 60vh, 560px);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: grab;
+    background: radial-gradient(80% 70% at 50% 45%, color-mix(in srgb, var(--zemin-2, var(--zemin)) 80%, transparent), transparent);
+  }
+  .tr-gorsel:active {
+    cursor: grabbing;
+  }
+  @media (max-width: 999px) {
+    .tr-gorsel {
+      height: min(80vw, 440px);
+    }
+  }
+  .tr-yukleniyor {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+  .an-hud:empty {
+    display: none;
+  }
+  .an-formul {
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 1.12rem;
+    padding: 0.1rem 0 0.4rem;
+    border-bottom: 1px solid var(--cizgi);
+    margin-bottom: 0.6rem;
+  }
+  .an-formul :global(.katex-display) {
+    margin: 0.4rem 0;
+  }
+  .an-dene {
+    display: inline-block;
+    margin-top: 0.6rem;
+    color: var(--ana, var(--vurgu));
+    border-color: color-mix(in srgb, var(--ana, var(--vurgu)) 55%, transparent);
+    text-decoration: none;
+  }
+  .an-dene:hover {
+    text-decoration: none;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--ana, var(--vurgu)) 35%, transparent);
+  }
+  .an-imza {
+    display: none;
+  }
+  .tr-adimlar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: adim;
+  }
+  /* Oynatıcı çalışana kadar (JS yoksa) bütün adımlar alt alta görünür. */
+  .anlati:not(.hazir) .tr-kontrol {
+    display: none;
+  }
+  .tr-adimlar :global(.tr-adim) {
+    counter-increment: adim;
+    padding: 0.2rem 0 0.8rem;
+  }
+  .tr-adimlar :global(.tr-baslik) {
+    font-size: 1.05rem;
+    margin: 0 0 0.2rem;
+  }
+  .tr-adimlar :global(.tr-baslik)::before {
+    content: counter(adim, decimal-leading-zero) ' // ';
+    color: var(--vurgu);
+    font-family: var(--yazi-hud);
+    font-size: 0.85em;
+  }
+  .tr-adimlar :global(.tr-denklem) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .tr-adimlar :global(.tr-denklem .katex-display) {
+    margin: 0.5rem 0;
+  }
+  .tr-adimlar :global(.tr-aciklama) {
+    font-size: 0.96rem;
+  }
+  .tr-adimlar :global(.tr-aciklama p) {
+    margin: 0.4rem 0;
+  }
+  /* Oynatıcı çalışınca: geçmiş adımlar sadece denklemle, soluk; şimdiki tam; gelecek gizli. */
+  .anlati.hazir :global(.tr-adim) {
+    display: none;
+  }
+  .anlati.hazir :global(.tr-adim.gecmis) {
+    display: block;
+    opacity: 0.45;
+    padding: 0;
+  }
+  .anlati.hazir :global(.tr-adim.gecmis .tr-aciklama),
+  .anlati.hazir :global(.tr-adim.gecmis .tr-baslik),
+  .anlati.hazir :global(.tr-adim.gecmis:not(:has(.tr-denklem))) {
+    display: none;
+  }
+  .anlati.hazir :global(.tr-adim.gecmis .katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.15rem 0;
+    font-size: 0.8em;
+    text-align: left;
+  }
+  .anlati.hazir :global(.tr-adim.aktif) {
+    display: block;
+    animation: belir 0.4s ease;
+    border-top: 1px solid var(--cizgi);
+    margin-top: 0.4rem;
+    padding-top: 0.6rem;
+  }
+  .anlati.hazir :global(.tr-adim.aktif:first-child) {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  @keyframes belir {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .tr-kontrol {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+  .tr-cubuk {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+  .tr-cubuk :global(button) {
+    flex: 1;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .tr-cubuk :global(button)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--cizgi);
+    transition: background 0.3s;
+  }
+  .tr-cubuk :global(button.gecti)::after {
+    background: color-mix(in srgb, var(--vurgu) 55%, transparent);
+  }
+  .tr-cubuk :global(button[aria-current='step'])::after {
+    background: var(--vurgu);
+    box-shadow: var(--parilti);
+  }
+  .tr-sayac {
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    color: var(--soluk);
+    min-width: 3.5em;
+    text-align: center;
+  }
+  .tr-kontrol .dugme:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  @media (max-width: 700px) {
+    .tr-kontrol {
+      flex-wrap: wrap;
+    }
+    .tr-cubuk {
+      order: -1;
+      flex-basis: 100%;
+    }
+    .tr-kontrol .dugme {
+      flex: 1;
+    }
+  }
+
+  /* ---- 9:16 dikey kadraj: Instagram kaydı için. Kart ekranın ortasında, 9:16 oranında. ---- */
+  .anlati.dikey {
+    position: fixed;
+    z-index: 1001;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: min(calc(100svh - 5.5rem), 1920px);
+    width: auto;
+    aspect-ratio: 9 / 16;
+    max-width: calc(100vw - 1rem);
+    margin: 0;
+    padding: 3.2% 4.5% 2.6%;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(70% 40% at 50% 34%, rgba(242, 181, 68, 0.07), transparent 70%),
+      radial-gradient(120% 60% at 50% 0%, #1a1745 0%, var(--zemin) 65%);
+    font-size: clamp(12px, 2.1svh, 22px);
+    overflow: hidden;
+    box-shadow: 0 0 0 100vmax rgba(3, 3, 10, 0.94);
+  }
+  .anlati.dikey .an-bas {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.3em;
+  }
+  .anlati.dikey .an-bas .etiket {
+    font-size: 0.7em;
+  }
+  .anlati.dikey .an-baslik {
+    font-size: 2.1em;
+    line-height: 1.05;
+  }
+  .anlati.dikey .tr-govde {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+  }
+  .anlati.dikey .tr-sol {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .anlati.dikey .tr-gorsel {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    background: none;
+  }
+  .anlati.dikey .an-hud {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+  .anlati.dikey .tr-sag {
+    flex: none;
+    text-align: center;
+  }
+  .anlati.dikey .an-formul {
+    font-size: 1.25em;
+    border: 0;
+    margin: 0;
+  }
+  .anlati.dikey.hazir :global(.tr-adim.gecmis) {
+    display: none;
+  }
+  .anlati.dikey :global(.tr-adim.aktif) {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-height: 4.2em;
+  }
+  .anlati.dikey :global(.tr-baslik) {
+    font-size: 1.05em;
+  }
+  .anlati.dikey :global(.tr-aciklama) {
+    font-size: 0.95em;
+    color: var(--metin);
+  }
+  .anlati.dikey :global(.tr-denklem) {
+    font-size: 0.9em;
+  }
+  .anlati.dikey .an-dene {
+    display: none;
+  }
+  .anlati.dikey .tr-kontrol {
+    margin-top: 0.4em;
+  }
+  .anlati.dikey .tr-kontrol > :not(.tr-cubuk) {
+    display: none;
+  }
+  .anlati.dikey .an-imza {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    margin-top: 0.6em;
+    font-family: var(--yazi-hud);
+    font-size: 0.62em;
+    letter-spacing: 0.24em;
+    color: var(--soluk);
+  }
+  .anlati.dikey .an-imza img {
+    width: 1.8em;
+    height: 1.8em;
+  }
+</style>
+
+<script>
+  import type { Gorsel, GorselKur } from '../../gorseller/tip';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { parcaBagla, parcaVurgula, parcaDinle } from '../../scripts/gorsel/bag';
+  import { dikeyKaydet, kayitDestekli } from '../../scripts/gorsel/kayit';
+
+  // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
+  const gorselModulleri = import.meta.glob<{ kur: GorselKur }>('../../gorseller/*.ts');
+
+  const oynaticilar: { kok: HTMLElement; gorunur: number; git: (n: number) => void; n: () => number }[] = [];
+  const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const azHareket = () => document.documentElement.dataset.anim === 'kapali';
+
+  document.querySelectorAll<HTMLElement>('[data-anlati]').forEach((kok) => {
+    const adimlar = [...kok.querySelectorAll<HTMLElement>('[data-adim]')];
+    if (!adimlar.length) return;
+    const N = adimlar.length;
+    const id = kok.id;
+    const cubuk = kok.querySelector<HTMLElement>('[data-tr-cubuk]')!;
+    const sayac = kok.querySelector<HTMLElement>('[data-tr-sayac]')!;
+    const geriD = kok.querySelector<HTMLButtonElement>('[data-tr="geri"]')!;
+    const ileriD = kok.querySelector<HTMLButtonElement>('[data-tr="ileri"]')!;
+    const oynatD = kok.querySelector<HTMLButtonElement>('[data-tr="oynat"]')!;
+    const dikeyD = kok.querySelector<HTMLButtonElement>('[data-tr="dikey"]');
+    const deneA = kok.querySelector<HTMLAnchorElement>('[data-an-dene]');
+    const hudKap = kok.querySelector<HTMLElement>('[data-anlati-hud]');
+    const durumlar = adimlar.map((a) => (a.dataset.durum ? JSON.parse(a.dataset.durum) : undefined));
+    const vurgular = adimlar.map((a) => a.dataset.vurgu ?? null);
+    const sureler = adimlar.map((a) => (Number(a.dataset.sure) || 3.5) * 1000);
+
+    parcaBagla(kok);
+
+    // Adres: #<id>-<adım> (1'den sayılır)
+    const adrestenAdim = () => {
+      const m = location.hash.match(new RegExp(`^#${id}-(\\d+)$`));
+      return m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+    };
+    let simdiki = adrestenAdim();
+    let gorsel: Gorsel | null = null;
+    let gorselHazir: Promise<void> = Promise.resolve();
+
+    const dugmeler = adimlar.map((a, i) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      const ad = a.querySelector('.tr-baslik')?.textContent ?? '';
+      d.setAttribute('aria-label', `Adım ${i + 1}${ad ? ': ' + ad : ''}`);
+      d.title = `${i + 1}. ${ad}`;
+      d.addEventListener('click', () => {
+        durdur();
+        git(i);
+      });
+      cubuk.appendChild(d);
+      return d;
+    });
+
+    function goster(gecisli: boolean) {
+      adimlar.forEach((a, i) => {
+        a.classList.toggle('aktif', i === simdiki);
+        a.classList.toggle('gecmis', i < simdiki);
+      });
+      dugmeler.forEach((d, i) => {
+        d.classList.toggle('gecti', i < simdiki);
+        if (i === simdiki) d.setAttribute('aria-current', 'step');
+        else d.removeAttribute('aria-current');
+      });
+      sayac.textContent = `${simdiki + 1} / ${N}`;
+      geriD.disabled = simdiki === 0;
+      ileriD.disabled = simdiki === N - 1;
+      if (deneA) deneA.hidden = simdiki !== N - 1;
+      // Formülde bu adımın parçası parlar, ötekiler biraz söner
+      const v = vurgular[simdiki];
+      kok.classList.toggle('parca-odak', !!v);
+      parcaVurgula(kok, v);
+      gorsel?.vurgula?.(v);
+      gorsel?.adimaGit(simdiki, durumlar[simdiki], gecisli && !azHareket());
+    }
+
+    function git(n: number, adresYaz = true) {
+      n = Math.max(0, Math.min(N - 1, n));
+      if (n === simdiki) return;
+      simdiki = n;
+      if (adresYaz) history.replaceState(null, '', `#${id}-${n + 1}`);
+      goster(true);
+    }
+
+    // ---- Oynat: adımlar kendiliğinden ilerler (her adım kendi süresi kadar durur)
+    let oynuyor = false;
+    let oynatSayaci = 0;
+    function durdur() {
+      oynuyor = false;
+      clearTimeout(oynatSayaci);
+      oynatD.textContent = 'Oynat';
+      oynatD.setAttribute('aria-pressed', 'false');
+    }
+    function oynatSonraki() {
+      if (!oynuyor) return;
+      if (simdiki >= N - 1) return durdur();
+      oynatSayaci = window.setTimeout(() => {
+        if (!oynuyor) return;
+        git(simdiki + 1);
+        oynatSonraki();
+      }, sureler[simdiki]);
+    }
+    oynatD.addEventListener('click', () => {
+      if (oynuyor) return durdur();
+      if (simdiki >= N - 1) git(0);
+      oynuyor = true;
+      oynatD.textContent = 'Durdur';
+      oynatD.setAttribute('aria-pressed', 'true');
+      oynatSonraki();
+    });
+
+    /** Baştan sona oynatır, bitince çözülür (9:16 kayıt için). */
+    async function bastanSona() {
+      durdur();
+      simdiki = 0;
+      goster(false);
+      await bekle(Math.min(1500, sureler[0]));
+      for (let i = 1; i < N; i++) {
+        await bekle(sureler[i - 1] - (i === 1 ? Math.min(1500, sureler[0]) : 0));
+        git(i, false);
+      }
+      await bekle(sureler[N - 1]);
+    }
+
+    geriD.addEventListener('click', () => {
+      durdur();
+      git(simdiki - 1);
+    });
+    ileriD.addEventListener('click', () => {
+      durdur();
+      git(simdiki + 1);
+    });
+    window.addEventListener('hashchange', () => {
+      simdiki = adrestenAdim();
+      goster(false);
+    });
+
+    // ---- 9:16: dikey kadraj ve kayıt. Kadrajın dışındaki küçük çubuk kayda girmez.
+    if (dikeyD) {
+      let cubukD: HTMLElement | null = null;
+      const kapat = () => {
+        durdur();
+        kok.classList.remove('dikey');
+        cubukD?.remove();
+        cubukD = null;
+        document.documentElement.style.overflow = '';
+      };
+      dikeyD.addEventListener('click', async () => {
+        durdur();
+        kok.classList.add('dikey');
+        document.documentElement.style.overflow = 'hidden';
+        cubukD = document.createElement('div');
+        cubukD.className = 'an-dikey-cubuk';
+        const destek = kayitDestekli();
+        cubukD.innerHTML = `
+          <button class="dugme" data-d="oynat">Oynat</button>
+          ${destek ? '<button class="dugme" data-d="kaydet">● Kaydı başlat</button>' : ''}
+          <button class="dugme" data-d="kapat">Kapat</button>
+          <span class="an-dikey-not">${
+            destek
+              ? 'Kaydet: tarayıcı bu sekmeyi paylaşmak için izin ister; anlatı baştan sona oynar, video iner.'
+              : 'Bu tarayıcı sekme kaydını desteklemiyor. Oynat’a bas, telefonun ekran kaydıyla al.'
+          }</span>`;
+        document.body.append(cubukD);
+        await gorselHazir;
+        cubukD.addEventListener('click', async (e) => {
+          const d = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+          if (!d) return;
+          if (d.dataset.d === 'kapat') return kapat();
+          if (d.dataset.d === 'oynat') {
+            d.disabled = true;
+            await bastanSona();
+            d.disabled = false;
+            return;
+          }
+          if (d.dataset.d === 'kaydet') {
+            cubukD!.querySelectorAll('button').forEach((b) => (b.disabled = true));
+            const not = cubukD!.querySelector('.an-dikey-not')!;
+            not.textContent = 'Kaydediliyor…';
+            const sonuc = await dikeyKaydet(kok, bastanSona, id);
+            not.textContent =
+              sonuc === 'tamam' ? 'Video indirildi.' : sonuc === 'iptal' ? 'Kayıt başlamadı (izin verilmedi).' : 'Kayıt yapılamadı; telefonun ekran kaydıyla alabilirsin.';
+            cubukD?.querySelectorAll('button').forEach((b) => (b.disabled = false));
+          }
+        });
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && kok.classList.contains('dikey')) kapat();
+      });
+    }
+
+    kok.classList.add('hazir');
+    goster(false);
+    if (location.hash.startsWith(`#${id}-`)) {
+      // Adres bu anlatının bir adımını gösteriyorsa, kapalı "Neden böyle?" bölümünü aç
+      for (let d = kok.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      kok.scrollIntoView({ block: 'center' });
+    }
+
+    const kayit = { kok, gorunur: 0, git, n: () => simdiki };
+    oynaticilar.push(kayit);
+
+    // Klavye için: oynatıcının ne kadarı ekranda
+    new IntersectionObserver((g) => (kayit.gorunur = g[0].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
+
+    // Görseli oynatıcı ekrana yaklaşınca yükle (kapalı bir "Neden böyle?" içindeyse ancak açılınca).
+    const ad = kok.dataset.gorsel;
+    const kap = kok.querySelector<HTMLElement>('[data-gorsel-kap]');
+    if (ad && kap)
+      gorselHazir = new Promise((hazir) =>
+        yakindaCalistir(kok, async () => {
+          const yukle = gorselModulleri[`../../gorseller/${ad}.ts`];
+          const yaz = (m: string) => (kap.querySelector('.tr-yukleniyor')!.textContent = m);
+          if (!yukle) return yaz(`Görsel bulunamadı: src/gorseller/${ad}.ts`);
+          try {
+            const mod = await yukle();
+            const kurGorsel = async () => {
+              gorsel = await mod.kur(kap, { adimSayisi: N, hud: hudKap!, parcaVurgula: (pid) => parcaVurgula(kok, pid ?? vurgular[simdiki]) });
+            };
+            await kurGorsel();
+            kap.querySelector('.tr-yukleniyor')?.remove();
+            parcaDinle(kok, (pid) => gorsel?.vurgula?.(pid ?? vurgular[simdiki]));
+            goster(false);
+            // Renk havası değişince sahne yeni renklerle, aynı adımda yeniden kurulur.
+            window.addEventListener('uzayli:palet', async () => {
+              gorsel?.yokEt?.();
+              gorsel = null;
+              hudKap?.replaceChildren();
+              await kurGorsel();
+              goster(false);
+            });
+          } catch (e) {
+            console.error(e);
+            yaz((e as Error).message || 'Görsel yüklenemedi.');
+          }
+          hazir();
+        }),
+      );
+  });
+
+  // Klavye okları: ekranda en çok görünen oynatıcıyı yönetir (yazı kutusuna yazarken değil).
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const hedef = e.target as HTMLElement;
+    if (hedef.closest('input, textarea, select, [contenteditable]')) return;
+    const odakta = oynaticilar.find((o) => o.kok.contains(document.activeElement));
+    const enGorunur = [...oynaticilar].sort((a, b) => b.gorunur - a.gorunur)[0];
+    const o = odakta ?? (enGorunur && enGorunur.gorunur > 0.4 ? enGorunur : undefined);
+    if (!o) return;
+    e.preventDefault();
+    o.git(o.n() + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+</script>
+
+<style is:global>
+  /* Dikey kadrajın dışındaki kontrol çubuğu (kayda girmez) */
+  .an-dikey-cubuk {
+    position: fixed;
+    z-index: 1002;
+    left: 50%;
+    bottom: 0.7rem;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.6rem;
+    max-width: calc(100vw - 1rem);
+    padding: 0.45rem 0.7rem;
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+  }
+  .an-dikey-not {
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--soluk);
+    max-width: 46ch;
+  }
+  /* Dikey kadraj açıkken içerik katmanı menünün ve HUD çerçevesinin üstüne çıkar;
+     arkayı kartın kendi gölgesi karartır (kayıt yalnız kartı alır). */
+  body:has(.anlati.dikey) main {
+    z-index: 1001;
+  }
+</style>

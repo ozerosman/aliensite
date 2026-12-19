@@ -197,6 +197,16 @@ export function matrisTex(M: Matris, ayrac = -1): string {
   return `\\left[\\begin{array}{${'c'.repeat(ayrac)}|${'c'.repeat(sut - ayrac)}} ${govde} \\end{array}\\right]`;
 }
 
+/**
+ * Sütunları renk sözlüğüyle boyanmış matris (v0.11): 1. sütun x̂, 2. ŷ, 3. ẑ renginde; sahnedeki
+ * A·e₁, A·e₂, A·e₃ oklarıyla aynı. \renk makrosu src/scripts/gorsel/formul.ts'te.
+ */
+export function matrisTexRenkli(M: Matris): string {
+  const ad = ['x', 'y', 'z'];
+  const govde = M.map((s) => s.map((x, k) => (k < 3 ? `\\renk{${ad[k]}}{${sayiTex(x)}}` : sayiTex(x))).join(' & ')).join(' \\\\ ');
+  return `\\begin{bmatrix} ${govde} \\end{bmatrix}`;
+}
+
 export const vektorTex = (v: Vektor) => `\\begin{bmatrix} ${v.map(sayiTex).join(' \\\\ ')} \\end{bmatrix}`;
 
 // ------------------------------------------------------------------------------- Hazır örnekler

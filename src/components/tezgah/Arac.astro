@@ -37,7 +37,7 @@ const ilgili = ilgiliIdler
   .filter((k): k is NonNullable<typeof k> => !!k && k.url.replace(/\/+$/, '') !== sayfa);
 ---
 
-<figure class="arac" data-arac={id} data-tek={tekBasina ? '' : undefined}>
+<figure class="arac" data-arac={id} data-tek={tekBasina ? '' : undefined} data-bag>
   <header class="arac-bas">
     <figcaption class="etiket">ARAÇ · {(baslik ?? arac.data.baslik).toLocaleUpperCase('tr')}</figcaption>
     <div class="arac-ornek"><slot name="ornek" /></div>
@@ -50,6 +50,7 @@ const ilgili = ilgiliIdler
         )
       }
       <button class="dugme" type="button" data-tam-ekran hidden aria-pressed="false">Tam ekran</button>
+      <button class="dugme panel-ac" type="button" data-panel-ac aria-expanded="true">Paneli gizle</button>
     </div>
   </header>
   <slot />
@@ -151,11 +152,64 @@ const ilgili = ilgiliIdler
   .arac.tam .arac-nerede {
     display: none;
   }
+
+  /* ---- Kendi sayfasında (v0.11): çerçevesiz, ilk ekranı kaplar; sahne büyük, panel yanında ---- */
+  .arac[data-tek] {
+    /* v0.11: üst şerit, sekmeler, başlık ve örnek satırı (≈15rem) ile alttaki HUD çerçevesi (≈3rem) düşülür; sahne ilk ekrana sığar */
+    --sahne-yukseklik: max(420px, calc(100svh - 18rem));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .arac[data-tek] .arac-bas figcaption {
+    display: none;
+  }
+  .arac[data-tek] .arac-ornek {
+    margin-right: auto;
+  }
+  @media (min-width: 1000px) {
+    .arac[data-tek] :global(.tz-govde) {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 390px);
+    }
+    /* Panel sahnenin boyunu geçmez; uzunsa kendi içinde kayar, sahne yerinde kalır. */
+    .arac[data-tek] :global(.tz-govde > .tz-panel) {
+      max-height: calc(var(--sahne-yukseklik) + 4rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 0.35rem;
+      scrollbar-width: thin;
+    }
+  }
+  @media (max-width: 999px) {
+    .arac[data-tek] {
+      --sahne-yukseklik: min(96vw, 58svh);
+    }
+  }
+  /* Telefonda panel sahnenin altında açılır kapanır */
+  .panel-ac {
+    display: none;
+  }
+  @media (max-width: 999px) {
+    .panel-ac {
+      display: inline-block;
+    }
+    .arac.panel-kapali :global(.tz-govde > .tz-panel) {
+      display: none;
+    }
+  }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-arac]').forEach((kok) => {
     const tamD = kok.querySelector<HTMLButtonElement>('[data-tam-ekran]')!;
+    const panelD = kok.querySelector<HTMLButtonElement>('[data-panel-ac]')!;
+    panelD.addEventListener('click', () => {
+      const kapali = kok.classList.toggle('panel-kapali');
+      panelD.textContent = kapali ? 'Paneli aç' : 'Paneli gizle';
+      panelD.setAttribute('aria-expanded', String(!kapali));
+    });
     const kopyalaD = kok.querySelector<HTMLButtonElement>('[data-kopyala]');
     tamD.hidden = false;
     const gercek = () => document.fullscreenElement === kok;
