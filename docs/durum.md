@@ -206,11 +206,9 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `v0.12-anlasilir` PR'ını "Squash and merge" ile birleştir, dalı sil; GitHub Release ile `v0.12.0` etiketini koy.
+1. `merkez-v0.13-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
 2. Proje eşitlemesi: "Sync now".
-3. Ayar panelinden sesi aç, bir anlatıda "9:16 kaydet"i "Sesli" işaretliyken telefonda ve masaüstünde bir kez dene.
-4. İntegral tezgâhında üç yeni bölümü dene; ruhlar (`ses.ts → RUHLAR`) beğenmediğin yerde sana göre ayarlanır.
-5. Projede yeni sohbet: "v0.13 · Görsel dil II".
+3. Projede yeni sohbet: "v0.13 · Ses, matris ve keşif".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -219,4 +217,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.13 · Görsel dil II (ayrı sohbet): kalan yedi araç (koordinat, fonksiyon çizici, karmaşık düzlem, seriler, Fourier, Lagrange, alan integrali) ve ana sayfa v0.11'in kurallarıyla (`docs/gorsel-dil.md`); 9:16 kaydın sinematikleşmesi (kamera hareketi, tempo, başlık ve kapanış kartı). Sonra v0.14 Günlük Düşünce, v1.0.0 EMT ve klasik mekanik.
+v0.13 · Ses, matris ve keşif (ayrı sohbet). Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`; Osman'ın v0.12 sonrası geri bildirimine dayanıyor (ses sayfa geçişinde kesiliyor, çeşit az, matriste sadece eliminasyon var, yuvarlanma yarışı bulunamadı; İlk adım ve integraller çok beğenildi, ses Dark dizisini anımsattı). Beş onay noktası var. Dal adı `v0.13-ses-matris`. Etiket: `v0.12.0` → `bb2a888`.
