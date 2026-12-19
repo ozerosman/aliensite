@@ -58,7 +58,11 @@ export function adimiUygula(arac: HTMLElement, yap: IlkAdimYap | undefined) {
   for (const s of [yap.tikla ?? []].flat()) arac.querySelector<HTMLElement>(s)?.click();
   for (const s of [yap.ac ?? []].flat()) {
     const d = arac.querySelector<HTMLElement>(s);
-    if (d && d.getAttribute('aria-pressed') !== 'true') d.click();
+    // <details> ya da onun <summary>'si verilmişse açık olana dokunulmaz
+    const ayrinti = d?.matches('details') ? (d as HTMLDetailsElement) : d?.closest('details');
+    if (d && ayrinti && d.matches('details, summary')) {
+      if (!ayrinti.open) ayrinti.open = true;
+    } else if (d && d.getAttribute('aria-pressed') !== 'true') d.click();
   }
   for (const { sec, deger } of yap.yaz ?? []) {
     const el = arac.querySelector<HTMLInputElement | HTMLSelectElement>(sec);
