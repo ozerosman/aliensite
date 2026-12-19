@@ -1,0 +1,29 @@
+---
+surum: 0.12.0
+tarih: 2026-12-19
+baslik: Anlaşılırlık ve fizik
+ozet: Her araçta "İlk adım" ve terim açıklamaları, matris aracı "bu matris düzlemi ne yapıyor?" cümlesiyle ve Denklem çöz sekmesiyle yeniden, integral tezgâhında fizik, yuvarlanma yarışı ve Monte Carlo, kodla üretilen ambiyans sesi.
+---
+
+**Görünen değişiklikler**
+
+- **İlk adım:** on aracın hepsi ilk açılışta üç beş adımlık kısa bir yol gösteriyor. Adımlar aracın kendi düğmelerine basıp neyin değiştiğini gösteriyor ("Başla"ya basınca). Kapatınca bir daha kendiliğinden açılmıyor; araç başlığındaki "?" düğmesi yeniden açıyor.
+- **Terim açıklamaları:** araçların içinde geçen ilk "determinant", "özdeğer", "rank", "Jakobiyen", "diverjans" gibi sözcüklerin altı noktalı çizili; üstüne gelince ya da dokununca tek cümlelik açıklama çıkıyor.
+- **Matris:**
+  - Açılış örneği artık germe, $\operatorname{diag}(2, \tfrac12)$.
+  - Sağ panelin en üstünde "Bu matris düzlemi ne yapıyor?" cümlesi var, ör. "x yönünde 2 kat geriyor, y yönünde yarıya sıkıştırıyor."
+  - "Denklem çöz" sekmesi görünür: $b$ sürüklenip yazılabiliyor, çözüm sütunların birleşimi olarak çizili, eleme adımları yanında.
+  - Determinantı 1 olan dönüşümler (dönme, kayma) için "alan 1 katına küçülüyor" yerine "alan değişmiyor" yazıyor.
+- **İntegral tezgâhı:**
+  - **Fizik:** $f$ yoğunluk sayılıyor; kütle, kütle merkezi ve seçilen eksen etrafında eylemsizlik momenti hesaplanıyor. Eksen kütle merkezinden de geçebiliyor, paralel eksen teoremi yan yana yazılıyor. Cismin içinden alınan noktalar seçilen eksen etrafında dönüyor. Yeni örnekler: homojen yarım küre (kütle merkezi $3/8$), yoğunluğu değişen çubuk.
+  - **Yuvarlanma yarışı:** disk, ince halka, dolu küre ve içi boş küre eğik düzlemde yarışıyor; önce tahmin ediyorsun. İvme $a = g\sin\theta/(1+k)$, $k = I/(mr^2)$. Beşinci şerit, tezgâhtaki cismin kendisi.
+  - **Monte Carlo:** bölgenin kutusuna dart atıp integrali ortalamadan buluyor. "π'yi dartla" çeyrek dairenin alanının dört katını alıyor. Hatanın $\sigma/\sqrt{N}$ eğrisini nasıl izlediği logaritmik grafikte görünüyor.
+- **Ses:** Uzay ve Matematik Tezgâhı dünyalarında arkadan, kodla üretilen bir ambiyans (alçak uğultu ve seyrek, yankılı tek notalar). Ayar panelinde açma/kapama ve düzey var; varsayılan kapalı, seçim hatırlanıyor. Anlatılarda adım değişince çok yumuşak bir işaret çalıyor (ses açıksa). 9:16 kayıtta "Sesli" kutusu işaretliyse ses videoya giriyor; hoparlör düzeyinden etkilenmiyor.
+- **Hatalar:** Giriş/İleri seviye düğmeleri artık kartları gerçekten gizliyor. Varsayılan renk havası derin uzay (üçü de kaldı).
+
+**Altyapı**
+
+- `src/scripts/tezgah/ilkAdim.ts`, `src/scripts/gorsel/terimler.ts`: adımlar araç MDX'inin `ilkAdim:` başlığından, terimler tek listeden geliyor; kodda hiçbir aracın adımı yok.
+- `src/scripts/tezgah/integralFizik.ts` (saf) ve `integralDeney.ts` (arayüz); matris için `matris.ts`'e `hacimDegisimi` ve `donusumCumlesi`.
+- `src/scripts/ses.ts`: Web Audio ile ambiyans, dosya yok. Dünyaya ses `site.config.ts → DunyaAyar.ses` ile veriliyor.
+- Testler: `tests/integralFizik.test.ts` (8), `tests/terimler.test.ts` (3), `tests/ses.test.ts` (2), `tests/lineer.test.ts`'e üç test; toplam 146.
