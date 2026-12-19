@@ -205,89 +205,93 @@ const digerleri = bolumler.filter((b) => !b.kapi);
 
 <script>
   import { animAcik, ayarDegisince } from '../scripts/ayarlar.js';
+  import { sayfada } from '../scripts/sayfa';
 
-  const giris = document.getElementById('giris')!;
-  const yorunge = document.getElementById('yorunge')!;
-  const sahne = document.getElementById('sahne')!;
-  const istasyonlar = [...yorunge.querySelectorAll<HTMLElement>('.istasyon')];
-  const kdEl = sahne.querySelector<HTMLElement>('[data-kara-delik]')!;
+  sayfada(() => {
+    if (!document.getElementById('giris') || !document.getElementById('yorunge')) return; // başka bir sayfadayız
+    const giris = document.getElementById('giris')!;
+    const yorunge = document.getElementById('yorunge')!;
+    const sahne = document.getElementById('sahne')!;
+    const istasyonlar = [...yorunge.querySelectorAll<HTMLElement>('.istasyon')];
+    const kdEl = sahne.querySelector<HTMLElement>('[data-kara-delik]')!;
 
-  // ---------- İstasyonların yörüngesi ----------
-  const TUR_SURESI = 80; // saniye: bir tam tur
-  const YATIS = (-7 * Math.PI) / 180; // kara deliğin yatış açısıyla aynı
-  let aci = 0;
-  let onceki = performance.now();
-  let beklet = false; // fare bir istasyonun üstündeyken yörünge durur (tıklaması kolay olsun)
-  let kareId = 0;
+    // ---------- İstasyonların yörüngesi ----------
+    const TUR_SURESI = 80; // saniye: bir tam tur
+    const YATIS = (-7 * Math.PI) / 180; // kara deliğin yatış açısıyla aynı
+    let aci = 0;
+    let onceki = performance.now();
+    let beklet = false; // fare bir istasyonun üstündeyken yörünge durur (tıklaması kolay olsun)
+    let kareId = 0;
 
-  function yerlestir() {
-    const g = window.innerWidth;
-    const y = window.innerHeight;
-    // Yörüngenin merkezi = ekranın ortası = kara deliğin merkezi
-    yorunge.style.top = `${y / 2 - giris.offsetTop}px`;
-    const kart = istasyonlar[0]?.offsetWidth ?? 0;
-    const a = Math.min(Math.min(g, y) * (g < y ? 0.5 : 0.62), g / 2 - kart / 2 - 10); // yatay yarıçap
-    // Düşey yarıçap kameranın eğimine göre: kenardan bakınca (≈80°) basık elips, tepeden bakınca
-    // daire. Kara delik sürüklenince yörünge de onunla birlikte döner.
-    const kam = (kdEl as any).karaDelik?.kamera?.() ?? { egim: 80, ekAz: 0 };
-    const b = a * 1.15 * Math.cos((kam.egim * Math.PI) / 180);
-    const donus = (kam.ekAz * Math.PI) / 180;
-    istasyonlar.forEach((el, i) => {
-      const t = aci - donus + (i / istasyonlar.length) * Math.PI * 2;
-      const x0 = a * Math.cos(t);
-      const y0 = b * Math.sin(t);
-      const x = x0 * Math.cos(YATIS) - y0 * Math.sin(YATIS);
-      const yy = x0 * Math.sin(YATIS) + y0 * Math.cos(YATIS);
-      const on = Math.sin(t); // +1: bize en yakın, −1: deliğin arkasında
-      el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${yy.toFixed(1)}px) scale(${(0.9 + 0.1 * on).toFixed(3)})`;
-      el.style.opacity = (0.78 + 0.22 * on).toFixed(2);
-      el.style.zIndex = on > 0 ? '3' : '1';
+    function yerlestir() {
+      const g = window.innerWidth;
+      const y = window.innerHeight;
+      // Yörüngenin merkezi = ekranın ortası = kara deliğin merkezi
+      yorunge.style.top = `${y / 2 - giris.offsetTop}px`;
+      const kart = istasyonlar[0]?.offsetWidth ?? 0;
+      const a = Math.min(Math.min(g, y) * (g < y ? 0.5 : 0.62), g / 2 - kart / 2 - 10); // yatay yarıçap
+      // Düşey yarıçap kameranın eğimine göre: kenardan bakınca (≈80°) basık elips, tepeden bakınca
+      // daire. Kara delik sürüklenince yörünge de onunla birlikte döner.
+      const kam = (kdEl as any).karaDelik?.kamera?.() ?? { egim: 80, ekAz: 0 };
+      const b = a * 1.15 * Math.cos((kam.egim * Math.PI) / 180);
+      const donus = (kam.ekAz * Math.PI) / 180;
+      istasyonlar.forEach((el, i) => {
+        const t = aci - donus + (i / istasyonlar.length) * Math.PI * 2;
+        const x0 = a * Math.cos(t);
+        const y0 = b * Math.sin(t);
+        const x = x0 * Math.cos(YATIS) - y0 * Math.sin(YATIS);
+        const yy = x0 * Math.sin(YATIS) + y0 * Math.cos(YATIS);
+        const on = Math.sin(t); // +1: bize en yakın, −1: deliğin arkasında
+        el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${yy.toFixed(1)}px) scale(${(0.9 + 0.1 * on).toFixed(3)})`;
+        el.style.opacity = (0.78 + 0.22 * on).toFixed(2);
+        el.style.zIndex = on > 0 ? '3' : '1';
+      });
+    }
+
+    function dongu(simdi: number) {
+      const dt = Math.min(0.1, (simdi - onceki) / 1000);
+      onceki = simdi;
+      if (!beklet) aci += (dt * Math.PI * 2) / TUR_SURESI;
+      yerlestir();
+      kareId = animAcik() && !document.hidden && window.scrollY < window.innerHeight ? requestAnimationFrame(dongu) : 0;
+    }
+    const uyandir = () => {
+      if (!kareId) {
+        onceki = performance.now();
+        kareId = requestAnimationFrame(dongu);
+      }
+    };
+    istasyonlar.forEach((el) => {
+      el.addEventListener('pointerenter', () => (beklet = true));
+      el.addEventListener('pointerleave', () => (beklet = false));
+      el.addEventListener('focus', () => (beklet = true));
+      el.addEventListener('blur', () => (beklet = false));
     });
-  }
 
-  function dongu(simdi: number) {
-    const dt = Math.min(0.1, (simdi - onceki) / 1000);
-    onceki = simdi;
-    if (!beklet) aci += (dt * Math.PI * 2) / TUR_SURESI;
-    yerlestir();
-    kareId = animAcik() && !document.hidden && window.scrollY < window.innerHeight ? requestAnimationFrame(dongu) : 0;
-  }
-  const uyandir = () => {
-    if (!kareId) {
-      onceki = performance.now();
-      kareId = requestAnimationFrame(dongu);
+    // ---------- Kaydırınca kara delik geride kalır ----------
+    let temelUzaklik: number | null = null;
+    function kaydir() {
+      const s = window.scrollY / window.innerHeight; // kaç ekran boyu aşağıdayız
+      const kd = (kdEl as any).karaDelik;
+      if (kd) {
+        temelUzaklik ??= kd.parametreler.uzaklik;
+        kd.ayarla({ uzaklik: temelUzaklik! * (1 + 1.4 * s) });
+      }
+      sahne.style.opacity = String(Math.max(0.28, 1 - Math.max(0, s - 0.35) * 0.9));
+      // Çok aşağıdaysak çizimi tamamen durdur (pil ve işlemci için)
+      const uyku = s > 3 ? '1' : '0';
+      if (kdEl.dataset.uyku !== uyku) {
+        kdEl.dataset.uyku = uyku;
+        kdEl.dispatchEvent(new CustomEvent('karadelik:guncelle'));
+      }
+      uyandir();
     }
-  };
-  istasyonlar.forEach((el) => {
-    el.addEventListener('pointerenter', () => (beklet = true));
-    el.addEventListener('pointerleave', () => (beklet = false));
-    el.addEventListener('focus', () => (beklet = true));
-    el.addEventListener('blur', () => (beklet = false));
+
+    window.addEventListener('scroll', kaydir, { passive: true });
+    window.addEventListener('resize', uyandir);
+    document.addEventListener('visibilitychange', uyandir);
+    ayarDegisince(uyandir);
+    kdEl.addEventListener('karadelik:hazir', kaydir);
+    kaydir();
   });
-
-  // ---------- Kaydırınca kara delik geride kalır ----------
-  let temelUzaklik: number | null = null;
-  function kaydir() {
-    const s = window.scrollY / window.innerHeight; // kaç ekran boyu aşağıdayız
-    const kd = (kdEl as any).karaDelik;
-    if (kd) {
-      temelUzaklik ??= kd.parametreler.uzaklik;
-      kd.ayarla({ uzaklik: temelUzaklik! * (1 + 1.4 * s) });
-    }
-    sahne.style.opacity = String(Math.max(0.28, 1 - Math.max(0, s - 0.35) * 0.9));
-    // Çok aşağıdaysak çizimi tamamen durdur (pil ve işlemci için)
-    const uyku = s > 3 ? '1' : '0';
-    if (kdEl.dataset.uyku !== uyku) {
-      kdEl.dataset.uyku = uyku;
-      kdEl.dispatchEvent(new CustomEvent('karadelik:guncelle'));
-    }
-    uyandir();
-  }
-
-  window.addEventListener('scroll', kaydir, { passive: true });
-  window.addEventListener('resize', uyandir);
-  document.addEventListener('visibilitychange', uyandir);
-  ayarDegisince(uyandir);
-  kdEl.addEventListener('karadelik:hazir', kaydir);
-  kaydir();
 </script>

@@ -138,10 +138,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-fourier]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/fourierTezgahi');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-fourier]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/fourierTezgahi');
+        kur(kok);
+      });
     });
   });
 </script>

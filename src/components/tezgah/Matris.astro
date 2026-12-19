@@ -187,10 +187,14 @@ const ayar = JSON.stringify({ ornek, sekme });
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-matris]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/matrisTezgahi');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-matris]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/matrisTezgahi');
+        kur(kok);
+      });
     });
   });
 </script>

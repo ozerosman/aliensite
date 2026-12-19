@@ -510,37 +510,41 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
-  document.querySelectorAll<HTMLElement>('[data-integral-tezgahi]').forEach((kok) => {
-    const ayar = JSON.parse(kok.dataset.ayar!);
-    // Deney sekmeleri: sekme düğmesi ilgili <details>'i açar, ötekileri kapatır; hangisi açıksa düğme ona basılı görünür.
-    const deneyler = [...kok.querySelectorAll<HTMLDetailsElement>('details[data-deney]')];
-    const sekmeDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-deney-sec]')];
-    const sekmeYenile = () => {
-      const acik = deneyler.find((d) => d.open)?.dataset.deney ?? '';
-      sekmeDugmeleri.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deneySec === acik)));
-    };
-    sekmeDugmeleri.forEach((b) =>
-      b.addEventListener('click', () => {
-        for (const d of deneyler) d.open = d.dataset.deney === b.dataset.deneySec;
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+    document.querySelectorAll<HTMLElement>('[data-integral-tezgahi]').forEach((kok) => {
+      const ayar = JSON.parse(kok.dataset.ayar!);
+      // Deney sekmeleri: sekme düğmesi ilgili <details>'i açar, ötekileri kapatır; hangisi açıksa düğme ona basılı görünür.
+      const deneyler = [...kok.querySelectorAll<HTMLDetailsElement>('details[data-deney]')];
+      const sekmeDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-deney-sec]')];
+      const sekmeYenile = () => {
+        const acik = deneyler.find((d) => d.open)?.dataset.deney ?? '';
+        sekmeDugmeleri.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deneySec === acik)));
+      };
+      sekmeDugmeleri.forEach((b) =>
+        b.addEventListener('click', () => {
+          for (const d of deneyler) d.open = d.dataset.deney === b.dataset.deneySec;
+          sekmeYenile();
+        }),
+      );
+      deneyler.forEach((d) => d.addEventListener('toggle', () => {
+        // Biri açılınca öbürleri kapanır (ilk adım ve adres de buradan geçer)
+        if (d.open) for (const o of deneyler) if (o !== d && o.open) o.open = false;
         sekmeYenile();
-      }),
-    );
-    deneyler.forEach((d) => d.addEventListener('toggle', () => {
-      // Biri açılınca öbürleri kapanır (ilk adım ve adres de buradan geçer)
-      if (d.open) for (const o of deneyler) if (o !== d && o.open) o.open = false;
+      }));
       sekmeYenile();
-    }));
-    sekmeYenile();
-    yakindaCalistir(kok, async () => {
-      try {
-        const { kur } = await import('../../scripts/tezgah/integralTezgahi');
-        await kur(kok, ayar);
-      } catch (e) {
-        console.error(e);
-        const y = kok.querySelector('.it-yukleniyor');
-        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-      }
+      yakindaCalistir(kok, async () => {
+        try {
+          const { kur } = await import('../../scripts/tezgah/integralTezgahi');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.it-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      });
     });
   });
 </script>

@@ -420,10 +420,14 @@ const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-karmasik]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/karmasikDuzlemTezgahi');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-karmasik]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/karmasikDuzlemTezgahi');
+        kur(kok);
+      });
     });
   });
 </script>

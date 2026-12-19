@@ -41,16 +41,20 @@ const seviyeler = [...new Set(konular.map((k) => k.seviye).filter(Boolean))] as 
 }
 
 <script>
-  // Seviye süzgeci: seçilen seviyeye uymayan kartları gizler.
-  document.querySelectorAll<HTMLElement>('[data-konu-listesi]').forEach((liste) => {
-    const dugmeler = liste.querySelectorAll<HTMLButtonElement>('.suzgec button');
-    dugmeler.forEach((d) =>
-      d.addEventListener('click', () => {
-        dugmeler.forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
-        liste.querySelectorAll<HTMLElement>('.izgara > a').forEach((k) => {
-          k.hidden = !!d.dataset.seviye && k.dataset.seviye !== d.dataset.seviye;
-        });
-      }),
-    );
+  import { sayfada } from '../scripts/sayfa';
+
+  sayfada(() => {
+    // Seviye süzgeci: seçilen seviyeye uymayan kartları gizler.
+    document.querySelectorAll<HTMLElement>('[data-konu-listesi]').forEach((liste) => {
+      const dugmeler = liste.querySelectorAll<HTMLButtonElement>('.suzgec button');
+      dugmeler.forEach((d) =>
+        d.addEventListener('click', () => {
+          dugmeler.forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+          liste.querySelectorAll<HTMLElement>('.izgara > a').forEach((k) => {
+            k.hidden = !!d.dataset.seviye && k.dataset.seviye !== d.dataset.seviye;
+          });
+        }),
+      );
+    });
   });
 </script>

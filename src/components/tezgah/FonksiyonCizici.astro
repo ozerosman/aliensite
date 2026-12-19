@@ -703,10 +703,14 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-fonksiyon-cizici]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/fonksiyonCizici');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-fonksiyon-cizici]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/fonksiyonCizici');
+        kur(kok);
+      });
     });
   });
 </script>

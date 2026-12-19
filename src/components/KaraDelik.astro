@@ -77,68 +77,71 @@ const { parametreler = {}, yedek = 'kara-delik.webp', surukleAlani } = Astro.pro
 <script>
   import { karaDelikOlustur } from '../scripts/kara-delik.js';
   import { animAcik, ayarDegisince } from '../scripts/ayarlar.js';
+  import { sayfada } from '../scripts/sayfa';
 
-  // Bunların üstünde basınca sürükleme başlamaz (tıklama, yazı seçme, form).
-  const DOKUNMA = 'a, button, input, select, textarea, label, p, [data-surukleme-yok]';
+  sayfada(() => {
+    // Bunların üstünde basınca sürükleme başlamaz (tıklama, yazı seçme, form).
+    const DOKUNMA = 'a, button, input, select, textarea, label, p, [data-surukleme-yok]';
 
-  document.querySelectorAll<HTMLElement>('[data-kara-delik]').forEach((el) => {
-    const canvas = el.querySelector('canvas')!;
-    const kd = karaDelikOlustur(canvas, JSON.parse(el.dataset.parametreler || '{}'));
-    if (!kd) return; // WebGL yok: yedek görüntü kalır
+    document.querySelectorAll<HTMLElement>('[data-kara-delik]').forEach((el) => {
+      const canvas = el.querySelector('canvas')!;
+      const kd = karaDelikOlustur(canvas, JSON.parse(el.dataset.parametreler || '{}'));
+      if (!kd) return; // WebGL yok: yedek görüntü kalır
 
-    let gorunur = true;
-    const guncelle = () => {
-      // Animasyon açık, sekme önde ve bileşen ekrandaysa çalış; değilse dur.
-      if (animAcik() && gorunur && !document.hidden && el.dataset.uyku !== '1') kd.baslat();
-      else {
-        kd.durdur();
-        if (!animAcik()) kd.tekKare();
-      }
-    };
-    new IntersectionObserver((g) => {
-      gorunur = g[0].isIntersecting;
+      let gorunur = true;
+      const guncelle = () => {
+        // Animasyon açık, sekme önde ve bileşen ekrandaysa çalış; değilse dur.
+        if (animAcik() && gorunur && !document.hidden && el.dataset.uyku !== '1') kd.baslat();
+        else {
+          kd.durdur();
+          if (!animAcik()) kd.tekKare();
+        }
+      };
+      new IntersectionObserver((g) => {
+        gorunur = g[0].isIntersecting;
+        guncelle();
+      }).observe(el);
+      document.addEventListener('visibilitychange', guncelle);
+      ayarDegisince(guncelle);
+      el.addEventListener('karadelik:guncelle', guncelle);
+
+      // ---------- Sürükleyerek kamerayı döndürme ----------
+      const alan = (el.dataset.surukleAlani && document.querySelector<HTMLElement>(el.dataset.surukleAlani)) || el;
+      alan.classList.add('kd-surukle');
+      let tutan: number | null = null;
+      let sonX = 0;
+      let sonY = 0;
+      alan.addEventListener('pointerdown', (e) => {
+        if (tutan !== null || e.button !== 0) return;
+        if ((e.target as Element).closest(DOKUNMA)) return;
+        tutan = e.pointerId;
+        sonX = e.clientX;
+        sonY = e.clientY;
+        if (e.pointerType === 'mouse') e.preventDefault(); // yazı seçimi başlamasın
+        alan.setPointerCapture?.(e.pointerId);
+        alan.classList.add('kd-tutuldu');
+      });
+      alan.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== tutan) return;
+        kd.surukle(e.clientX - sonX, e.clientY - sonY, e.pointerType === 'touch');
+        sonX = e.clientX;
+        sonY = e.clientY;
+      });
+      const birak = (e: PointerEvent) => {
+        if (e.pointerId !== tutan) return;
+        tutan = null;
+        alan.classList.remove('kd-tutuldu');
+        kd.birak();
+      };
+      alan.addEventListener('pointerup', birak);
+      // Telefonda parmak dikey kayınca tarayıcı sayfayı kaydırır ve sürüklemeyi iptal eder.
+      alan.addEventListener('pointercancel', birak);
+
+      (el as any).karaDelik = kd;
+      kd.tekKare();
+      el.classList.add('hazir');
       guncelle();
-    }).observe(el);
-    document.addEventListener('visibilitychange', guncelle);
-    ayarDegisince(guncelle);
-    el.addEventListener('karadelik:guncelle', guncelle);
-
-    // ---------- Sürükleyerek kamerayı döndürme ----------
-    const alan = (el.dataset.surukleAlani && document.querySelector<HTMLElement>(el.dataset.surukleAlani)) || el;
-    alan.classList.add('kd-surukle');
-    let tutan: number | null = null;
-    let sonX = 0;
-    let sonY = 0;
-    alan.addEventListener('pointerdown', (e) => {
-      if (tutan !== null || e.button !== 0) return;
-      if ((e.target as Element).closest(DOKUNMA)) return;
-      tutan = e.pointerId;
-      sonX = e.clientX;
-      sonY = e.clientY;
-      if (e.pointerType === 'mouse') e.preventDefault(); // yazı seçimi başlamasın
-      alan.setPointerCapture?.(e.pointerId);
-      alan.classList.add('kd-tutuldu');
+      el.dispatchEvent(new CustomEvent('karadelik:hazir', { bubbles: true, detail: kd }));
     });
-    alan.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== tutan) return;
-      kd.surukle(e.clientX - sonX, e.clientY - sonY, e.pointerType === 'touch');
-      sonX = e.clientX;
-      sonY = e.clientY;
-    });
-    const birak = (e: PointerEvent) => {
-      if (e.pointerId !== tutan) return;
-      tutan = null;
-      alan.classList.remove('kd-tutuldu');
-      kd.birak();
-    };
-    alan.addEventListener('pointerup', birak);
-    // Telefonda parmak dikey kayınca tarayıcı sayfayı kaydırır ve sürüklemeyi iptal eder.
-    alan.addEventListener('pointercancel', birak);
-
-    (el as any).karaDelik = kd;
-    kd.tekKare();
-    el.classList.add('hazir');
-    guncelle();
-    el.dispatchEvent(new CustomEvent('karadelik:hazir', { bubbles: true, detail: kd }));
   });
 </script>

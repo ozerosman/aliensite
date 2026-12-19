@@ -91,45 +91,49 @@ export function getStaticPaths() {
 
 <script>
   import { VARSAYILAN } from '../../scripts/kara-delik.js';
+  import { sayfada } from '../../scripts/sayfa';
 
-  const kdEl = document.querySelector<HTMLElement>('#kd-sahne [data-kara-delik]')!;
-  const form = document.getElementById('kd-panel') as HTMLFormElement;
+  sayfada(() => {
+    if (!document.getElementById('kd-panel')) return; // başka bir sayfadayız
+    const kdEl = document.querySelector<HTMLElement>('#kd-sahne [data-kara-delik]')!;
+    const form = document.getElementById('kd-panel') as HTMLFormElement;
 
-  function kur() {
-    const kd = (kdEl as any).karaDelik;
-    if (!kd) return;
-    // Adresteki değerler başlangıç değeri olur.
-    const adres = new URLSearchParams(location.search);
-    const bas: Record<string, unknown> = {};
-    for (const [ad, deger] of adres) {
-      const varsayilan = (VARSAYILAN as Record<string, unknown>)[ad];
-      if (typeof varsayilan === 'number') bas[ad] = Number(deger);
-      else if (typeof varsayilan === 'boolean') bas[ad] = deger === '1' || deger === 'true';
-      else bas[ad] = deger;
-    }
-    kd.ayarla(bas);
-
-    const yaz = () => {
-      for (const girdi of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) {
-        const v = kd.parametreler[girdi.name];
-        if (girdi instanceof HTMLInputElement && girdi.type === 'checkbox') girdi.checked = !!v;
-        else girdi.value = String(v ?? '');
-        const cikti = girdi.closest('label')?.querySelector('output');
-        if (cikti) cikti.textContent = String(v ?? '');
+    function kur() {
+      const kd = (kdEl as any).karaDelik;
+      if (!kd) return;
+      // Adresteki değerler başlangıç değeri olur.
+      const adres = new URLSearchParams(location.search);
+      const bas: Record<string, unknown> = {};
+      for (const [ad, deger] of adres) {
+        const varsayilan = (VARSAYILAN as Record<string, unknown>)[ad];
+        if (typeof varsayilan === 'number') bas[ad] = Number(deger);
+        else if (typeof varsayilan === 'boolean') bas[ad] = deger === '1' || deger === 'true';
+        else bas[ad] = deger;
       }
-    };
-    form.addEventListener('input', (e) => {
-      const girdi = e.target as HTMLInputElement;
-      const deger = girdi.type === 'checkbox' ? girdi.checked : girdi.type === 'range' ? Number(girdi.value) : girdi.value;
-      kd.ayarla({ [girdi.name]: deger });
+      kd.ayarla(bas);
+
+      const yaz = () => {
+        for (const girdi of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) {
+          const v = kd.parametreler[girdi.name];
+          if (girdi instanceof HTMLInputElement && girdi.type === 'checkbox') girdi.checked = !!v;
+          else girdi.value = String(v ?? '');
+          const cikti = girdi.closest('label')?.querySelector('output');
+          if (cikti) cikti.textContent = String(v ?? '');
+        }
+      };
+      form.addEventListener('input', (e) => {
+        const girdi = e.target as HTMLInputElement;
+        const deger = girdi.type === 'checkbox' ? girdi.checked : girdi.type === 'range' ? Number(girdi.value) : girdi.value;
+        kd.ayarla({ [girdi.name]: deger });
+        yaz();
+      });
+      document.getElementById('kd-sifirla')!.addEventListener('click', () => {
+        kd.ayarla({ ...VARSAYILAN });
+        yaz();
+      });
       yaz();
-    });
-    document.getElementById('kd-sifirla')!.addEventListener('click', () => {
-      kd.ayarla({ ...VARSAYILAN });
-      yaz();
-    });
-    yaz();
-  }
-  if ((kdEl as any).karaDelik) kur();
-  else kdEl.addEventListener('karadelik:hazir', kur, { once: true });
+    }
+    if ((kdEl as any).karaDelik) kur();
+    else kdEl.addEventListener('karadelik:hazir', kur, { once: true });
+  });
 </script>

@@ -442,257 +442,260 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
   import { parcaBagla, parcaVurgula, parcaDinle } from '../../scripts/gorsel/bag';
   import { dikeyKaydet, kayitDestekli } from '../../scripts/gorsel/kayit';
   import { sesIsareti, sesVar, sayfaRuhu } from '../../scripts/ses';
+  import { sayfada } from '../../scripts/sayfa';
 
-  // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
-  const gorselModulleri = import.meta.glob<{ kur: GorselKur }>('../../gorseller/*.ts');
+  sayfada(() => {
+    // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
+    const gorselModulleri = import.meta.glob<{ kur: GorselKur }>('../../gorseller/*.ts');
 
-  const oynaticilar: { kok: HTMLElement; gorunur: number; git: (n: number) => void; n: () => number }[] = [];
-  const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const azHareket = () => document.documentElement.dataset.anim === 'kapali';
+    const oynaticilar: { kok: HTMLElement; gorunur: number; git: (n: number) => void; n: () => number }[] = [];
+    const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const azHareket = () => document.documentElement.dataset.anim === 'kapali';
 
-  document.querySelectorAll<HTMLElement>('[data-anlati]').forEach((kok) => {
-    const adimlar = [...kok.querySelectorAll<HTMLElement>('[data-adim]')];
-    if (!adimlar.length) return;
-    const N = adimlar.length;
-    const id = kok.id;
-    const cubuk = kok.querySelector<HTMLElement>('[data-tr-cubuk]')!;
-    const sayac = kok.querySelector<HTMLElement>('[data-tr-sayac]')!;
-    const geriD = kok.querySelector<HTMLButtonElement>('[data-tr="geri"]')!;
-    const ileriD = kok.querySelector<HTMLButtonElement>('[data-tr="ileri"]')!;
-    const oynatD = kok.querySelector<HTMLButtonElement>('[data-tr="oynat"]')!;
-    const dikeyD = kok.querySelector<HTMLButtonElement>('[data-tr="dikey"]');
-    const deneA = kok.querySelector<HTMLAnchorElement>('[data-an-dene]');
-    const hudKap = kok.querySelector<HTMLElement>('[data-anlati-hud]');
-    const durumlar = adimlar.map((a) => (a.dataset.durum ? JSON.parse(a.dataset.durum) : undefined));
-    const vurgular = adimlar.map((a) => a.dataset.vurgu ?? null);
-    const sureler = adimlar.map((a) => (Number(a.dataset.sure) || 3.5) * 1000);
+    document.querySelectorAll<HTMLElement>('[data-anlati]').forEach((kok) => {
+      const adimlar = [...kok.querySelectorAll<HTMLElement>('[data-adim]')];
+      if (!adimlar.length) return;
+      const N = adimlar.length;
+      const id = kok.id;
+      const cubuk = kok.querySelector<HTMLElement>('[data-tr-cubuk]')!;
+      const sayac = kok.querySelector<HTMLElement>('[data-tr-sayac]')!;
+      const geriD = kok.querySelector<HTMLButtonElement>('[data-tr="geri"]')!;
+      const ileriD = kok.querySelector<HTMLButtonElement>('[data-tr="ileri"]')!;
+      const oynatD = kok.querySelector<HTMLButtonElement>('[data-tr="oynat"]')!;
+      const dikeyD = kok.querySelector<HTMLButtonElement>('[data-tr="dikey"]');
+      const deneA = kok.querySelector<HTMLAnchorElement>('[data-an-dene]');
+      const hudKap = kok.querySelector<HTMLElement>('[data-anlati-hud]');
+      const durumlar = adimlar.map((a) => (a.dataset.durum ? JSON.parse(a.dataset.durum) : undefined));
+      const vurgular = adimlar.map((a) => a.dataset.vurgu ?? null);
+      const sureler = adimlar.map((a) => (Number(a.dataset.sure) || 3.5) * 1000);
 
-    parcaBagla(kok);
+      parcaBagla(kok);
 
-    // Adres: #<id>-<adım> (1'den sayılır)
-    const adrestenAdim = () => {
-      const m = location.hash.match(new RegExp(`^#${id}-(\\d+)$`));
-      return m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
-    };
-    let simdiki = adrestenAdim();
-    let gorsel: Gorsel | null = null;
-    let gorselHazir: Promise<void> = Promise.resolve();
-
-    const dugmeler = adimlar.map((a, i) => {
-      const d = document.createElement('button');
-      d.type = 'button';
-      const ad = a.querySelector('.tr-baslik')?.textContent ?? '';
-      d.setAttribute('aria-label', `Adım ${i + 1}${ad ? ': ' + ad : ''}`);
-      d.title = `${i + 1}. ${ad}`;
-      d.addEventListener('click', () => {
-        durdur();
-        git(i);
-      });
-      cubuk.appendChild(d);
-      return d;
-    });
-
-    function goster(gecisli: boolean) {
-      if (gecisli) sesIsareti(); // ses açıksa küçük yumuşak işaret
-      adimlar.forEach((a, i) => {
-        a.classList.toggle('aktif', i === simdiki);
-        a.classList.toggle('gecmis', i < simdiki);
-      });
-      dugmeler.forEach((d, i) => {
-        d.classList.toggle('gecti', i < simdiki);
-        if (i === simdiki) d.setAttribute('aria-current', 'step');
-        else d.removeAttribute('aria-current');
-      });
-      sayac.textContent = `${simdiki + 1} / ${N}`;
-      geriD.disabled = simdiki === 0;
-      ileriD.disabled = simdiki === N - 1;
-      if (deneA) deneA.hidden = simdiki !== N - 1;
-      // Formülde bu adımın parçası parlar, ötekiler biraz söner
-      const v = vurgular[simdiki];
-      kok.classList.toggle('parca-odak', !!v);
-      parcaVurgula(kok, v);
-      gorsel?.vurgula?.(v);
-      gorsel?.adimaGit(simdiki, durumlar[simdiki], gecisli && !azHareket());
-    }
-
-    function git(n: number, adresYaz = true) {
-      n = Math.max(0, Math.min(N - 1, n));
-      if (n === simdiki) return;
-      simdiki = n;
-      if (adresYaz) history.replaceState(null, '', `#${id}-${n + 1}`);
-      goster(true);
-    }
-
-    // ---- Oynat: adımlar kendiliğinden ilerler (her adım kendi süresi kadar durur)
-    let oynuyor = false;
-    let oynatSayaci = 0;
-    function durdur() {
-      oynuyor = false;
-      clearTimeout(oynatSayaci);
-      oynatD.textContent = 'Oynat';
-      oynatD.setAttribute('aria-pressed', 'false');
-    }
-    function oynatSonraki() {
-      if (!oynuyor) return;
-      if (simdiki >= N - 1) return durdur();
-      oynatSayaci = window.setTimeout(() => {
-        if (!oynuyor) return;
-        git(simdiki + 1);
-        oynatSonraki();
-      }, sureler[simdiki]);
-    }
-    oynatD.addEventListener('click', () => {
-      if (oynuyor) return durdur();
-      if (simdiki >= N - 1) git(0);
-      oynuyor = true;
-      oynatD.textContent = 'Durdur';
-      oynatD.setAttribute('aria-pressed', 'true');
-      oynatSonraki();
-    });
-
-    /** Baştan sona oynatır, bitince çözülür (9:16 kayıt için). */
-    async function bastanSona() {
-      durdur();
-      simdiki = 0;
-      goster(false);
-      await bekle(Math.min(1500, sureler[0]));
-      for (let i = 1; i < N; i++) {
-        await bekle(sureler[i - 1] - (i === 1 ? Math.min(1500, sureler[0]) : 0));
-        git(i, false);
-      }
-      await bekle(sureler[N - 1]);
-    }
-
-    geriD.addEventListener('click', () => {
-      durdur();
-      git(simdiki - 1);
-    });
-    ileriD.addEventListener('click', () => {
-      durdur();
-      git(simdiki + 1);
-    });
-    window.addEventListener('hashchange', () => {
-      simdiki = adrestenAdim();
-      goster(false);
-    });
-
-    // ---- 9:16: dikey kadraj ve kayıt. Kadrajın dışındaki küçük çubuk kayda girmez.
-    if (dikeyD) {
-      let cubukD: HTMLElement | null = null;
-      const kapat = () => {
-        durdur();
-        kok.classList.remove('dikey');
-        cubukD?.remove();
-        cubukD = null;
-        document.documentElement.style.overflow = '';
+      // Adres: #<id>-<adım> (1'den sayılır)
+      const adrestenAdim = () => {
+        const m = location.hash.match(new RegExp(`^#${id}-(\\d+)$`));
+        return m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
       };
-      dikeyD.addEventListener('click', async () => {
-        durdur();
-        kok.classList.add('dikey');
-        document.documentElement.style.overflow = 'hidden';
-        cubukD = document.createElement('div');
-        cubukD.className = 'an-dikey-cubuk';
-        const destek = kayitDestekli();
-        cubukD.innerHTML = `
-          <button class="dugme" data-d="oynat">Oynat</button>
-          ${destek ? '<button class="dugme" data-d="kaydet">● Kaydı başlat</button>' : ''}
-          ${destek && sesVar() && sayfaRuhu() ? '<label class="an-sesli"><input type="checkbox" data-d-sesli checked /> Sesli</label>' : ''}
-          <button class="dugme" data-d="kapat">Kapat</button>
-          <span class="an-dikey-not">${
-            destek
-              ? 'Kaydet: tarayıcı bu sekmeyi paylaşmak için izin ister; anlatı baştan sona oynar, video iner.'
-              : 'Bu tarayıcı sekme kaydını desteklemiyor. Oynat’a bas, telefonun ekran kaydıyla al.'
-          }</span>`;
-        document.body.append(cubukD);
-        await gorselHazir;
-        cubukD.addEventListener('click', async (e) => {
-          const d = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
-          if (!d) return;
-          if (d.dataset.d === 'kapat') return kapat();
-          if (d.dataset.d === 'oynat') {
-            d.disabled = true;
-            await bastanSona();
-            d.disabled = false;
-            return;
-          }
-          if (d.dataset.d === 'kaydet') {
-            cubukD!.querySelectorAll('button').forEach((b) => (b.disabled = true));
-            const not = cubukD!.querySelector('.an-dikey-not')!;
-            not.textContent = 'Kaydediliyor…';
-            const sesli = !!cubukD!.querySelector<HTMLInputElement>('[data-d-sesli]')?.checked;
-            const sonuc = await dikeyKaydet(kok, bastanSona, id, sesli);
-            not.textContent =
-              sonuc === 'tamam' ? 'Video indirildi.' : sonuc === 'iptal' ? 'Kayıt başlamadı (izin verilmedi).' : 'Kayıt yapılamadı; telefonun ekran kaydıyla alabilirsin.';
-            cubukD?.querySelectorAll('button').forEach((b) => (b.disabled = false));
-          }
+      let simdiki = adrestenAdim();
+      let gorsel: Gorsel | null = null;
+      let gorselHazir: Promise<void> = Promise.resolve();
+
+      const dugmeler = adimlar.map((a, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        const ad = a.querySelector('.tr-baslik')?.textContent ?? '';
+        d.setAttribute('aria-label', `Adım ${i + 1}${ad ? ': ' + ad : ''}`);
+        d.title = `${i + 1}. ${ad}`;
+        d.addEventListener('click', () => {
+          durdur();
+          git(i);
         });
+        cubuk.appendChild(d);
+        return d;
       });
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && kok.classList.contains('dikey')) kapat();
+
+      function goster(gecisli: boolean) {
+        if (gecisli) sesIsareti(); // ses açıksa küçük yumuşak işaret
+        adimlar.forEach((a, i) => {
+          a.classList.toggle('aktif', i === simdiki);
+          a.classList.toggle('gecmis', i < simdiki);
+        });
+        dugmeler.forEach((d, i) => {
+          d.classList.toggle('gecti', i < simdiki);
+          if (i === simdiki) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
+        });
+        sayac.textContent = `${simdiki + 1} / ${N}`;
+        geriD.disabled = simdiki === 0;
+        ileriD.disabled = simdiki === N - 1;
+        if (deneA) deneA.hidden = simdiki !== N - 1;
+        // Formülde bu adımın parçası parlar, ötekiler biraz söner
+        const v = vurgular[simdiki];
+        kok.classList.toggle('parca-odak', !!v);
+        parcaVurgula(kok, v);
+        gorsel?.vurgula?.(v);
+        gorsel?.adimaGit(simdiki, durumlar[simdiki], gecisli && !azHareket());
+      }
+
+      function git(n: number, adresYaz = true) {
+        n = Math.max(0, Math.min(N - 1, n));
+        if (n === simdiki) return;
+        simdiki = n;
+        if (adresYaz) history.replaceState(null, '', `#${id}-${n + 1}`);
+        goster(true);
+      }
+
+      // ---- Oynat: adımlar kendiliğinden ilerler (her adım kendi süresi kadar durur)
+      let oynuyor = false;
+      let oynatSayaci = 0;
+      function durdur() {
+        oynuyor = false;
+        clearTimeout(oynatSayaci);
+        oynatD.textContent = 'Oynat';
+        oynatD.setAttribute('aria-pressed', 'false');
+      }
+      function oynatSonraki() {
+        if (!oynuyor) return;
+        if (simdiki >= N - 1) return durdur();
+        oynatSayaci = window.setTimeout(() => {
+          if (!oynuyor) return;
+          git(simdiki + 1);
+          oynatSonraki();
+        }, sureler[simdiki]);
+      }
+      oynatD.addEventListener('click', () => {
+        if (oynuyor) return durdur();
+        if (simdiki >= N - 1) git(0);
+        oynuyor = true;
+        oynatD.textContent = 'Durdur';
+        oynatD.setAttribute('aria-pressed', 'true');
+        oynatSonraki();
       });
-    }
 
-    kok.classList.add('hazir');
-    goster(false);
-    if (location.hash.startsWith(`#${id}-`)) {
-      // Adres bu anlatının bir adımını gösteriyorsa, kapalı "Neden böyle?" bölümünü aç
-      for (let d = kok.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
-      kok.scrollIntoView({ block: 'center' });
-    }
+      /** Baştan sona oynatır, bitince çözülür (9:16 kayıt için). */
+      async function bastanSona() {
+        durdur();
+        simdiki = 0;
+        goster(false);
+        await bekle(Math.min(1500, sureler[0]));
+        for (let i = 1; i < N; i++) {
+          await bekle(sureler[i - 1] - (i === 1 ? Math.min(1500, sureler[0]) : 0));
+          git(i, false);
+        }
+        await bekle(sureler[N - 1]);
+      }
 
-    const kayit = { kok, gorunur: 0, git, n: () => simdiki };
-    oynaticilar.push(kayit);
+      geriD.addEventListener('click', () => {
+        durdur();
+        git(simdiki - 1);
+      });
+      ileriD.addEventListener('click', () => {
+        durdur();
+        git(simdiki + 1);
+      });
+      window.addEventListener('hashchange', () => {
+        simdiki = adrestenAdim();
+        goster(false);
+      });
 
-    // Klavye için: oynatıcının ne kadarı ekranda
-    new IntersectionObserver((g) => (kayit.gorunur = g[0].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
+      // ---- 9:16: dikey kadraj ve kayıt. Kadrajın dışındaki küçük çubuk kayda girmez.
+      if (dikeyD) {
+        let cubukD: HTMLElement | null = null;
+        const kapat = () => {
+          durdur();
+          kok.classList.remove('dikey');
+          cubukD?.remove();
+          cubukD = null;
+          document.documentElement.style.overflow = '';
+        };
+        dikeyD.addEventListener('click', async () => {
+          durdur();
+          kok.classList.add('dikey');
+          document.documentElement.style.overflow = 'hidden';
+          cubukD = document.createElement('div');
+          cubukD.className = 'an-dikey-cubuk';
+          const destek = kayitDestekli();
+          cubukD.innerHTML = `
+            <button class="dugme" data-d="oynat">Oynat</button>
+            ${destek ? '<button class="dugme" data-d="kaydet">● Kaydı başlat</button>' : ''}
+            ${destek && sesVar() && sayfaRuhu() ? '<label class="an-sesli"><input type="checkbox" data-d-sesli checked /> Sesli</label>' : ''}
+            <button class="dugme" data-d="kapat">Kapat</button>
+            <span class="an-dikey-not">${
+              destek
+                ? 'Kaydet: tarayıcı bu sekmeyi paylaşmak için izin ister; anlatı baştan sona oynar, video iner.'
+                : 'Bu tarayıcı sekme kaydını desteklemiyor. Oynat’a bas, telefonun ekran kaydıyla al.'
+            }</span>`;
+          document.body.append(cubukD);
+          await gorselHazir;
+          cubukD.addEventListener('click', async (e) => {
+            const d = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+            if (!d) return;
+            if (d.dataset.d === 'kapat') return kapat();
+            if (d.dataset.d === 'oynat') {
+              d.disabled = true;
+              await bastanSona();
+              d.disabled = false;
+              return;
+            }
+            if (d.dataset.d === 'kaydet') {
+              cubukD!.querySelectorAll('button').forEach((b) => (b.disabled = true));
+              const not = cubukD!.querySelector('.an-dikey-not')!;
+              not.textContent = 'Kaydediliyor…';
+              const sesli = !!cubukD!.querySelector<HTMLInputElement>('[data-d-sesli]')?.checked;
+              const sonuc = await dikeyKaydet(kok, bastanSona, id, sesli);
+              not.textContent =
+                sonuc === 'tamam' ? 'Video indirildi.' : sonuc === 'iptal' ? 'Kayıt başlamadı (izin verilmedi).' : 'Kayıt yapılamadı; telefonun ekran kaydıyla alabilirsin.';
+              cubukD?.querySelectorAll('button').forEach((b) => (b.disabled = false));
+            }
+          });
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && kok.classList.contains('dikey')) kapat();
+        });
+      }
 
-    // Görseli oynatıcı ekrana yaklaşınca yükle (kapalı bir "Neden böyle?" içindeyse ancak açılınca).
-    const ad = kok.dataset.gorsel;
-    const kap = kok.querySelector<HTMLElement>('[data-gorsel-kap]');
-    if (ad && kap)
-      gorselHazir = new Promise((hazir) =>
-        yakindaCalistir(kok, async () => {
-          const yukle = gorselModulleri[`../../gorseller/${ad}.ts`];
-          const yaz = (m: string) => (kap.querySelector('.tr-yukleniyor')!.textContent = m);
-          if (!yukle) return yaz(`Görsel bulunamadı: src/gorseller/${ad}.ts`);
-          try {
-            const mod = await yukle();
-            const kurGorsel = async () => {
-              gorsel = await mod.kur(kap, { adimSayisi: N, hud: hudKap!, parcaVurgula: (pid) => parcaVurgula(kok, pid ?? vurgular[simdiki]) });
-            };
-            await kurGorsel();
-            kap.querySelector('.tr-yukleniyor')?.remove();
-            parcaDinle(kok, (pid) => gorsel?.vurgula?.(pid ?? vurgular[simdiki]));
-            goster(false);
-            // Renk havası değişince sahne yeni renklerle, aynı adımda yeniden kurulur.
-            window.addEventListener('uzayli:palet', async () => {
-              gorsel?.yokEt?.();
-              gorsel = null;
-              hudKap?.replaceChildren();
+      kok.classList.add('hazir');
+      goster(false);
+      if (location.hash.startsWith(`#${id}-`)) {
+        // Adres bu anlatının bir adımını gösteriyorsa, kapalı "Neden böyle?" bölümünü aç
+        for (let d = kok.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+        kok.scrollIntoView({ block: 'center' });
+      }
+
+      const kayit = { kok, gorunur: 0, git, n: () => simdiki };
+      oynaticilar.push(kayit);
+
+      // Klavye için: oynatıcının ne kadarı ekranda
+      new IntersectionObserver((g) => (kayit.gorunur = g[0].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
+
+      // Görseli oynatıcı ekrana yaklaşınca yükle (kapalı bir "Neden böyle?" içindeyse ancak açılınca).
+      const ad = kok.dataset.gorsel;
+      const kap = kok.querySelector<HTMLElement>('[data-gorsel-kap]');
+      if (ad && kap)
+        gorselHazir = new Promise((hazir) =>
+          yakindaCalistir(kok, async () => {
+            const yukle = gorselModulleri[`../../gorseller/${ad}.ts`];
+            const yaz = (m: string) => (kap.querySelector('.tr-yukleniyor')!.textContent = m);
+            if (!yukle) return yaz(`Görsel bulunamadı: src/gorseller/${ad}.ts`);
+            try {
+              const mod = await yukle();
+              const kurGorsel = async () => {
+                gorsel = await mod.kur(kap, { adimSayisi: N, hud: hudKap!, parcaVurgula: (pid) => parcaVurgula(kok, pid ?? vurgular[simdiki]) });
+              };
               await kurGorsel();
+              kap.querySelector('.tr-yukleniyor')?.remove();
+              parcaDinle(kok, (pid) => gorsel?.vurgula?.(pid ?? vurgular[simdiki]));
               goster(false);
-            });
-          } catch (e) {
-            console.error(e);
-            yaz((e as Error).message || 'Görsel yüklenemedi.');
-          }
-          hazir();
-        }),
-      );
-  });
+              // Renk havası değişince sahne yeni renklerle, aynı adımda yeniden kurulur.
+              window.addEventListener('uzayli:palet', async () => {
+                gorsel?.yokEt?.();
+                gorsel = null;
+                hudKap?.replaceChildren();
+                await kurGorsel();
+                goster(false);
+              });
+            } catch (e) {
+              console.error(e);
+              yaz((e as Error).message || 'Görsel yüklenemedi.');
+            }
+            hazir();
+          }),
+        );
+    });
 
-  // Klavye okları: ekranda en çok görünen oynatıcıyı yönetir (yazı kutusuna yazarken değil).
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const hedef = e.target as HTMLElement;
-    if (hedef.closest('input, textarea, select, [contenteditable]')) return;
-    const odakta = oynaticilar.find((o) => o.kok.contains(document.activeElement));
-    const enGorunur = [...oynaticilar].sort((a, b) => b.gorunur - a.gorunur)[0];
-    const o = odakta ?? (enGorunur && enGorunur.gorunur > 0.4 ? enGorunur : undefined);
-    if (!o) return;
-    e.preventDefault();
-    o.git(o.n() + (e.key === 'ArrowRight' ? 1 : -1));
+    // Klavye okları: ekranda en çok görünen oynatıcıyı yönetir (yazı kutusuna yazarken değil).
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const hedef = e.target as HTMLElement;
+      if (hedef.closest('input, textarea, select, [contenteditable]')) return;
+      const odakta = oynaticilar.find((o) => o.kok.contains(document.activeElement));
+      const enGorunur = [...oynaticilar].sort((a, b) => b.gorunur - a.gorunur)[0];
+      const o = odakta ?? (enGorunur && enGorunur.gorunur > 0.4 ? enGorunur : undefined);
+      if (!o) return;
+      e.preventDefault();
+      o.git(o.n() + (e.key === 'ArrowRight' ? 1 : -1));
+    });
   });
 </script>
 
