@@ -441,6 +441,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
   import { yakindaCalistir } from '../../scripts/yakinda';
   import { parcaBagla, parcaVurgula, parcaDinle } from '../../scripts/gorsel/bag';
   import { dikeyKaydet, kayitDestekli } from '../../scripts/gorsel/kayit';
+  import { sesIsareti, sesVar, sayfaRuhu } from '../../scripts/ses';
 
   // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
   const gorselModulleri = import.meta.glob<{ kur: GorselKur }>('../../gorseller/*.ts');
@@ -492,6 +493,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     });
 
     function goster(gecisli: boolean) {
+      if (gecisli) sesIsareti(); // ses açıksa küçük yumuşak işaret
       adimlar.forEach((a, i) => {
         a.classList.toggle('aktif', i === simdiki);
         a.classList.toggle('gecmis', i < simdiki);
@@ -594,6 +596,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
         cubukD.innerHTML = `
           <button class="dugme" data-d="oynat">Oynat</button>
           ${destek ? '<button class="dugme" data-d="kaydet">● Kaydı başlat</button>' : ''}
+          ${destek && sesVar() && sayfaRuhu() ? '<label class="an-sesli"><input type="checkbox" data-d-sesli checked /> Sesli</label>' : ''}
           <button class="dugme" data-d="kapat">Kapat</button>
           <span class="an-dikey-not">${
             destek
@@ -616,7 +619,8 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
             cubukD!.querySelectorAll('button').forEach((b) => (b.disabled = true));
             const not = cubukD!.querySelector('.an-dikey-not')!;
             not.textContent = 'Kaydediliyor…';
-            const sonuc = await dikeyKaydet(kok, bastanSona, id);
+            const sesli = !!cubukD!.querySelector<HTMLInputElement>('[data-d-sesli]')?.checked;
+            const sonuc = await dikeyKaydet(kok, bastanSona, id, sesli);
             not.textContent =
               sonuc === 'tamam' ? 'Video indirildi.' : sonuc === 'iptal' ? 'Kayıt başlamadı (izin verilmedi).' : 'Kayıt yapılamadı; telefonun ekran kaydıyla alabilirsin.';
             cubukD?.querySelectorAll('button').forEach((b) => (b.disabled = false));
@@ -710,6 +714,13 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     background: var(--panel-koyu);
     border: 1px solid var(--cizgi);
     border-radius: 10px;
+  }
+  .an-sesli {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--metin);
   }
   .an-dikey-not {
     font-family: var(--yazi-hud);

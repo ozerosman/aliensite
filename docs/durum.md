@@ -1,17 +1,37 @@
 # Durum
 
-Son güncelleme: 19 Aralık 2026 (v0.11.0 · Görsel dil I).
+Son güncelleme: 19 Aralık 2026 (v0.12.0 · Anlaşılırlık ve fizik).
 
 ## Sürüm
-v0.11.0 (`v0.11-gorsel` dalında, PR bekliyor). Yayında v0.10.1. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.12.0 (`v0.12-anlasilir` dalında, PR bekliyor). Yayında v0.11.0 (etiket `v0.11.0` → `762deb0`). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
 - Yayında v0.10.0 var (PR #14, `0533126`). v0.10.1, PR birleşince yayına çıkar.
-- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.9.0); 5 MDX şablonu.
+- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.12.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.12'de yapılanlar (Anlaşılırlık ve fizik)
+Plan: `docs/planlar/v0.12-anlasilirlik.md`. Beş onay noktasının hepsi Claude'un önerisiyle kabul edildi: (1) Görsel dil II (kalan yedi araç ve ana sayfa) v0.13'e, Günlük Düşünce v0.14'e; (2) integral eklerinin üçü de bu aşamada; (3) "İlk adım" ilk ziyarette kendiliğinden açılıyor; (4) matris açılış örneği germe diag(2, 1/2); (5) ambiyans sesi bu aşamada, küçük tutuldu.
+1. **Hatalar:**
+   - Seviye düğmeleri (Hepsi/Giriş/İleri) kartları gizlemiyordu: `a.panel { display:block }` `hidden` özniteliğini eziyordu. `global.css` başına `[hidden] { display:none !important }`. Başsız tarayıcıda iki liste sayfasında (Matematik Tezgâhı, Koordinat Sistemleri) her düğme denendi, görünen kart sayısı beklenenle aynı.
+   - Matriste det ≈ 1 iken "alan 1 katına küçülüyor" yazıyordu: `hacimDegisimi` (|det| = 1 ± 1e-9 için "ayni").
+   - Tezgâh dünyasının varsayılan paleti `derin-uzay`; üç palet de kaldı.
+2. **İlk adım (on araç):** adımlar araç MDX başlığındaki `ilkAdim:` dizisinden (metin, bak, vurgu, yap). `yap`: örnek seç, düğmeye bas / aç, kutuya yaz, `<details>` aç. `src/scripts/tezgah/ilkAdim.ts`, `Arac.astro`.
+   - Kendiliğinden açılış: ilk ziyarette sayfadaki o aracın ilk örneğinde, adreste sorgu parametresi yoksa. Açılışta aracın durumuna dokunulmuyor; "Başla"ya basınca ilk adımın işi yapılıyor. Kapatınca `uzayli-ilk-adim-<araç>` = `kapali` kaydı, "?" düğmesi yeniden açıyor.
+   - Anlati.astro yeniden kullanılmadı (o kendi sahnesini sürüyor); `Arac.astro` içinde hafif bir şerit yapıldı. Planda bunun tersi yazılıydı, sapma.
+   - Terim açıklamaları: `src/scripts/gorsel/terimler.ts` (yaklaşık 35 terim; kısa sözcükler tam eşleşiyor: iz ≠ izle, akı ≠ akıl).
+3. **Matris:** açılış örneği germe; panelin başında "Bu matris düzlemi ne yapıyor?" cümlesi (`donusumCumlesi`: germe, dönme, kayma, izdüşüm, 3×3'te z ekseni etrafında); "Denklem çöz" sekmesi görünür ($b$ sürüklenir, çözüm sütun birleşimi, eleme adımları); determinant, iz ve rank etiketleri düz yazı (terim açıklaması çıkabilsin diye).
+4. **İntegral tezgâhı:** `integralFizik.ts` (saf) ve `integralDeney.ts` (arayüz); üç bölüm `<details>` olarak kapalı başlıyor, kapalıyken hesap ve animasyon yok.
+   - **Fizik:** f yoğunluk; kütle, kütle merkezi, x/y/z ekseni etrafında I (orijinden ya da merkezden), paralel eksen teoremi satırı, nokta bulutu eksen etrafında dönüyor. Yeni örnekler: `yarim-kure-homojen`, `cubuk-yogunluk`.
+   - **Yuvarlanma yarışı:** disk, halka, dolu küre, boş küre ve "senin cismin" (z ekseni, kütle merkezinden en uzak nokta yarıçap). $k = 1/2,\ 1,\ 2/5,\ 2/3$. Önce tahmin, sonra başlat. Eğim 5–40°.
+   - **Monte Carlo:** tohumlu dart, f·J ağırlığı (kutupsalda da doğru), standart hata, logaritmik hata grafiği ve $\sigma/\sqrt{N}$ eğrisi; "π'yi dartla" çeyrek daire örneğini açıp dört katını yazıyor.
+5. **Alan tezgâhı:** yeni özellik yok (planda öyleydi); "İlk adım"dan yararlanıyor.
+6. **Ses:** `src/scripts/ses.ts`, Web Audio, dosya yok; uğultu + seyrek yankılı pentatonik notalar; ruhlar `RUHLAR` tablosunda (`uzay`: A, koyu; `tezgah`: D, biraz parlak). Dünyaya `site.config.ts → DunyaAyar.ses` ile veriliyor (Uzay ve Tezgâh). Ayar panelinde Açık/Kapalı ve düzey; varsayılan kapalı; `uzayli-ses` ve `uzayli-ses-duzey` kaydı; kayıtlı ayar açıksa ilk dokunuşta başlıyor. Anlatıda adım değişince çok yumuşak işaret (ses açıksa). 9:16 kayıtta "Sesli" kutusu (varsayılan işaretli): ses, hoparlör düzeyinden bağımsız bir `MediaStream` yoluyla kayda karışıyor. "Video çok sakin" kısmı v0.13'e (Görsel dil II) bırakıldı.
+7. **Testler ve kontroller:** `npm test` 146/146 (yeni: integralFizik 8, terimler 3, ses 2, lineer +3). Yarım küre $\bar z = 3R/8$, disk $\tfrac12 MR^2$, dolu küre $\tfrac25 MR^2$, paralel eksen, yarış sırası (küre, disk, boş küre, halka), Monte Carlo yakınsaması ve $1/\sqrt{N}$ hata oranı sınandı. `npm run check` 0 hata, `npm run build` temiz (67 sayfa). Başsız Chrome'da: on aracın "İlk adım"ı oynatıldı (konsol hatası yok); üç integral bölümü çalıştırıldı (yarım küre: $M = 2.0944$, $\bar z = 0.375$, $I/M = 0.4$); ses açıldı, ses izi sessiz değil (RMS ≈ 0.02, tepe 0.07) ve kayıt akışında Opus izi var.
+8. **Denenmeyenler:** 9:16 kaydın kendisi (`getDisplayMedia` izin ister), gerçek hoparlörden ses ve telefonda dokunuşla başlama; Osman'ın bir kez denemesi gerekiyor.
 
 ## v0.11'de yapılanlar (Görsel dil I)
 Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil.md`.
@@ -186,10 +206,11 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `merkez-v0.12-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
+1. `v0.12-anlasilir` PR'ını "Squash and merge" ile birleştir, dalı sil; GitHub Release ile `v0.12.0` etiketini koy.
 2. Proje eşitlemesi: "Sync now".
-3. Projede yeni sohbet: "v0.12 · Anlaşılırlık ve fizik".
-4. Bir anlatıda "9:16 kaydet"i telefonda ve masaüstünde bir kez dene.
+3. Ayar panelinden sesi aç, bir anlatıda "9:16 kaydet"i "Sesli" işaretliyken telefonda ve masaüstünde bir kez dene.
+4. İntegral tezgâhında üç yeni bölümü dene; ruhlar (`ses.ts → RUHLAR`) beğenmediğin yerde sana göre ayarlanır.
+5. Projede yeni sohbet: "v0.13 · Görsel dil II".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -198,4 +219,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.12 · Anlaşılırlık ve fizik (ayrı sohbet). Plan: `docs/planlar/v0.12-anlasilirlik.md`; Osman'ın v0.11 sonrası geri bildirimine dayanıyor (matris anlaşılmıyor, integral "bilgi gibi duruyor", seviye tuşları işlevsiz, varsayılan derin uzay). Dört onay noktası var; birincisi kabul edilirse Görsel dil II v0.13, Günlük Düşünce v0.14 olur. Dal adı `v0.12-anlasilir`. Etiket: `v0.11.0` → `762deb0` (ilk konan yanlış etiket silinip yeniden kondu).
+v0.13 · Görsel dil II (ayrı sohbet): kalan yedi araç (koordinat, fonksiyon çizici, karmaşık düzlem, seriler, Fourier, Lagrange, alan integrali) ve ana sayfa v0.11'in kurallarıyla (`docs/gorsel-dil.md`); 9:16 kaydın sinematikleşmesi (kamera hareketi, tempo, başlık ve kapanış kartı). Sonra v0.14 Günlük Düşünce, v1.0.0 EMT ve klasik mekanik.

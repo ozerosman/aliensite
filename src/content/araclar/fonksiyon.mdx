@@ -3,6 +3,23 @@ baslik: Fonksiyon çizici
 aciklama: Dört fonksiyona kadar yaz ve çiz; parametreleri kaydırıcıyla oynat; limiti, türevi, Taylor serisini ve integrali grafiğin üstünde gör.
 ilgili: [matematik-tezgahi/fonksiyonlar/limit-ve-sureklilik, matematik-tezgahi/fonksiyonlar/turev, matematik-tezgahi/fonksiyonlar/taylor-serisi]
 sira: 0
+ilkAdim:
+  - metin: "Örnek listesinden sin(x)/x'i seç."
+    bak: "Fonksiyon x = 0'da tanımsız, ama grafik oraya yaklaşırken 1'e gidiyor."
+    vurgu: '[data-ornek]'
+    yap: { ornek: sinc }
+  - metin: "'Limit' sekmesine geç."
+    bak: "'Yaklaş' düğmesi x'i a noktasına doğru götürür; 'ε–δ bandı' limitin tanımını gösterir."
+    vurgu: '[data-mod-sec="limit"]'
+    yap: { tikla: '[data-mod-sec="limit"]' }
+  - metin: "'Türev' sekmesine geç."
+    bak: "'h → 0' düğmesi kesen doğruyu teğete yaklaştırır; teğetin eğimi türevdir."
+    vurgu: '[data-mod-sec="turev"]'
+    yap: { tikla: '[data-mod-sec="turev"]' }
+  - metin: "'Taylor' sekmesine geç."
+    bak: "Polinomun terim sayısını artırdıkça grafik fonksiyona yaklaşır."
+    vurgu: '[data-mod-sec="taylor"]'
+    yap: { tikla: '[data-mod-sec="taylor"]' }
 ---
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';

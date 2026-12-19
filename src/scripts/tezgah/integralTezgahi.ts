@@ -41,6 +41,7 @@ import {
   type Karsilastirma,
 } from './integral';
 import { kabuk } from './kabuk';
+import { deneyKur } from './integralDeney';
 
 export interface IntegralAyar {
   ornek: string;
@@ -200,6 +201,8 @@ export async function kur(kok: HTMLElement, sayfaAyari: IntegralAyar) {
     hudKutusu('Riemann', [{ ad: 'n', id: 'n' }, { ad: 'toplam', id: 'rt' }, { ad: 'fark', id: 'fark' }], { nokta: 'var(--r-secili)' }),
   );
   const iste = () => s?.iste();
+  // v0.12 · Fizik, Yuvarlanma yarışı ve Monte Carlo bölümleri (kapalıyken hiçbir şey hesaplamaz)
+  const deney = deneyKur(kok, { R, tex, ornekSec });
 
   function temizle(g: THREE.Object3D) {
     g.traverse((o) => {
@@ -443,6 +446,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: IntegralAyar) {
       grafikleriCiz();
       iste();
       adresYaz();
+      deney.guncelle(null);
       return;
     }
     const sA = katliIntegral(kA);
@@ -465,6 +469,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: IntegralAyar) {
     katmanlariYaz();
     sureEl.textContent = `${Math.round(performance.now() - t0)} ms`;
     adresYaz();
+    deney.guncelle(kA);
   }
   let karsTanindi = false;
 

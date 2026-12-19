@@ -3,6 +3,35 @@ baslik: İntegral tezgâhı
 aciklama: Tek, çift ya da üç katlı integrali kendin yaz; elemanlara ayır, şeritlerle süpür, sırasını değiştir, Jakobiyeni unutunca ne olduğunu gör.
 ilgili: [matematik-tezgahi/integraller/cok-katli-integral, matematik-tezgahi/integraller/jakobiyen]
 sira: 3
+ilkAdim:
+  - metin: "'Oynat'a bas."
+    bak: "Sahne önce küçük bir elemanı, sonra iç integrali, sonra dış integrali gösteriyor: integral, elemanların toplamı."
+    vurgu: '[data-is="oynat"], [data-adimlar]'
+    yap: { tikla: '[data-is="oynat"]' }
+  - metin: "Eleman sayısını artır."
+    bak: "Altta Riemann toplamı kesin değere yaklaşıyor."
+    vurgu: '[data-girdi="n"], [data-grafik="riemann"]'
+    yap: { yaz: [{ sec: '[data-girdi="n"]', deger: "30" }] }
+  - metin: "'Küre hacmi' örneğini seç."
+    bak: "Bu integral küresel koordinatlarda yazılmış; hacim elemanında r² sin θ çarpanı var."
+    vurgu: '[data-ornek]'
+    yap: { ornek: kure }
+  - metin: "'Jakobiyeni unut'a bas."
+    bak: "Çarpanı unutunca sonuç yanlış çıkıyor: kesin değerle yanlış değer yan yana."
+    vurgu: '[data-is="unut"]'
+    yap: { tikla: '[data-is="unut"]' }
+  - metin: "Homojen yarım küreyi seç, 'Fizik' bölümünü aç."
+    bak: "f artık yoğunluk. Kütle 2π/3, kütle merkezi ekseni üstünde z = 3/8 yüksekte; nokta bulutu seçili eksen etrafında dönüyor."
+    vurgu: '[data-deney="fizik"]'
+    yap: { ornek: yarim-kure-homojen, ac: '[data-deney="fizik"]' }
+  - metin: "'Yuvarlanma yarışı'nı aç, bir tahmin seç ve başlat."
+    bak: "Hepsi aynı eğimden bırakılıyor. Kütle ve yarıçap fark etmiyor; sırayı sadece I/(m r²) belirliyor."
+    vurgu: '[data-deney="yaris"]'
+    yap: { ac: '[data-deney="yaris"]' }
+  - metin: "'Monte Carlo'yu aç, 'π'yi dartla'ya bas."
+    bak: "Dartlar çeyrek dairenin kutusuna düşüyor; içine düşenlerin oranının dört katı π'yi veriyor. Daha çok dart at: hata 1/√N gidiyor."
+    vurgu: '[data-deney="mc"]'
+    yap: { ac: '[data-deney="mc"]', tikla: '[data-mc-pi]' }
 ---
 
 import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
@@ -15,6 +44,9 @@ Katlılığı ve sistemi seç, $f$'yi ve sınırları yaz ya da yukarıdan bir �
 - **Eleman sayısı** her değişkende kaç parçaya böldüğünü söylüyor. Az elemanda kutular kaba, toplam kesin değerden uzak; arttıkça yaklaşıyor. Panelin altındaki grafik bunu gösteriyor.
 - **Şeritler** grafiği dış değişkene göre her şeridin değerini çiziyor; altındaki alan integralin kendisi.
 - **Sırayı değiştir:** aynı bölgeyi öbür yönden dilimle. Yeni sınırları sen yazıyorsun; araç iki bölgeyi üst üste koyup farkı kırmızı ve mor boyuyor.
+- **Fizik:** $f$'yi yoğunluk say; kütle, kütle merkezi ve seçtiğin eksen etrafında eylemsizlik momenti aynı elemanların toplamı. Eksen kütle merkezinden de geçebilir; paralel eksen teoremi $I = I_{\text{merkez}} + M d^2$ yan yana yazılıyor ve cismin içinden alınan noktalar o eksen etrafında dönüyor.
+- **Yuvarlanma yarışı:** disk, halka, dolu küre, içi boş küre ve ($f$'yi yoğunluk alarak) senin cismin eğik düzlemde yarışıyor. Önce tahmin edersin. İvme $a = g\sin\theta/(1+k)$, $k = I/(mr^2)$; kütle ve yarıçap düşüyor.
+- **Monte Carlo:** bölgenin kutusuna dart atıp integrali ortalamadan buluyor. Hata $\sigma/\sqrt{N}$ eğrisini izliyor: 100 kat dart, 10 kat az hata.
 - **Jakobiyeni unut** (eğri koordinatlarda): $r$, $s$ ya da $r^2\sin\theta$ çarpanını kapatıyor; yanlış sonucu ve elemanların varsayılan boyunu gerçek boyuyla yan yana gösteriyor.
 
 Adres yazdığın integrali, sırayı ve eleman sayısını saklıyor: bağlantıyı kopyalayan aynı görünümü açar.

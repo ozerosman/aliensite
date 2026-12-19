@@ -3,6 +3,23 @@ baslik: Karmaşık düzlem
 aciklama: Karmaşık sayıları ok olarak sürükle, çarpımda açıların toplandığını, Euler formülünü gör; w = f(z) yaz, ızgaranın, çemberin ya da kendi çizdiğin eğrinin nasıl büküldüğüne ve renkli alanda sıfırlara, kutuplara bak.
 ilgili: [matematik-tezgahi/karmasik-seriler/karmasik-sayilar, matematik-tezgahi/karmasik-seriler/karmasik-fonksiyonlar, matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi]
 sira: 0.5
+ilkAdim:
+  - metin: "Çarpım örneğinde z₁ ve z₂ noktalarını sürükle."
+    bak: "Çarpımın açısı iki açının toplamı, uzunluğu uzunlukların çarpımı."
+    vurgu: 'canvas'
+    yap: { ornek: carpim }
+  - metin: "'e^(iθ)' işlemine geç ve Oynat'a bas."
+    bak: "Euler formülü: θ arttıkça nokta birim çemberde döner."
+    vurgu: '[data-islem="euler"], [data-is="oynat"]'
+    yap: { tikla: ['[data-islem="euler"]', '[data-is="oynat"]'] }
+  - metin: "Örnek listesinden w = z²'yi seç."
+    bak: "Solda z düzleminde ızgara, sağda w = z² ile görüntüsü: dik çizgiler eğrilere dönüşür."
+    vurgu: '[data-ornek]'
+    yap: { ornek: kare }
+  - metin: "'Renkli alan' görünümüne geç, örnek z³ − 1."
+    bak: "Bütün z düzlemi f(z)'nin değerine göre boyanır; renklerin buluştuğu noktalar fonksiyonun sıfırları."
+    vurgu: '[data-gorunum-sec="alan"]'
+    yap: { ornek: kup, tikla: '[data-gorunum-sec="alan"]' }
 ---
 
 import KarmasikDuzlem from '@/components/tezgah/KarmasikDuzlem.astro';

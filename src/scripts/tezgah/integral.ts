@@ -694,6 +694,20 @@ export const IORNEKLER: IOrnek[] = [
     kapali: { deger: (4 * Math.PI) / 3, tex: '\\tfrac{4}{3}\\pi' },
   },
   {
+    id: 'cubuk-yogunluk',
+    ad: 'Yoğunluğu değişen çubuk',
+    tanim: { katlilik: 1, sistem: 'kartezyen', f: '1 + x', sira: ['x'], sinirlar: sinirlar({ x: ['0', '2'] }) },
+    kapali: { deger: 4, tex: '4' },
+    not: 'Çubuğun yoğunluğu 1 + x: kütlesi 4. Aşağıdaki Fizik bölümünde kütle merkezi 7/6 çıkar; çubuğun ağır ucuna kayıyor.',
+  },
+  {
+    id: 'yarim-kure-homojen',
+    ad: 'Yarım küre (homojen)',
+    tanim: { katlilik: 3, sistem: 'kuresel', f: '1', sira: ['r', 'θ', 'φ'], sinirlar: sinirlar({ φ: ['0', '2*pi'], θ: ['0', 'pi/2'], r: ['0', '1'] }) },
+    kapali: { deger: (2 * Math.PI) / 3, tex: '\\tfrac{2}{3}\\pi' },
+    not: 'Yoğunluk 1 olan dolu yarım küre: hacmi = kütlesi. Aşağıdaki Fizik bölümünde kütle merkezi z̄ = 3/8 çıkar.',
+  },
+  {
     id: 'yarim-kure-km',
     ad: 'Yarım kürenin kütle merkezi',
     tanim: { katlilik: 3, sistem: 'kuresel', f: 'z', sira: ['r', 'θ', 'φ'], sinirlar: sinirlar({ φ: ['0', '2*pi'], θ: ['0', 'pi/2'], r: ['0', '1'] }) },

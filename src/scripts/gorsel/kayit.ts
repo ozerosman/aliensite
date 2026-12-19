@@ -6,6 +6,8 @@
 // kaydedilir. Kırpma yoksa bütün sekme kaydedilir. Bunların hiçbiri yoksa (ör. iPhone Safari)
 // 'desteksiz' döner; o zaman dikey görünüm açık kalır, telefonun ekran kaydıyla alınabilir.
 
+import { sesKayitAkisi, sesKayitBitti } from '../ses';
+
 export type KayitSonucu = 'tamam' | 'desteksiz' | 'iptal' | 'hata';
 
 const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -14,8 +16,10 @@ const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const kayitDestekli = () => typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 
 /** Kaydedilecek video türü: önce mp4 (Instagram doğrudan alır), yoksa webm. */
-export function videoTuru(): string {
-  const adaylar = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+export function videoTuru(sesli = false): string {
+  const adaylar = sesli
+    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return adaylar.find((t) => MediaRecorder.isTypeSupported?.(t)) ?? '';
 }
 
@@ -32,8 +36,9 @@ function indir(blob: Blob, ad: string) {
 /**
  * hedef: kaydedilecek öğe (dikey kart). oynat: anlatıyı baştan sona oynatan, bitince çözülen işlev.
  * ad: indirilen dosyanın adı (uzantısız).
+ * sesli: true ise sayfanın ambiyans sesi (kodla üretilen, hoparlör düzeyinden bağımsız) videoya karışır.
  */
-export async function dikeyKaydet(hedef: HTMLElement, oynat: () => Promise<void>, ad: string): Promise<KayitSonucu> {
+export async function dikeyKaydet(hedef: HTMLElement, oynat: () => Promise<void>, ad: string, sesli = false): Promise<KayitSonucu> {
   if (!kayitDestekli()) return 'desteksiz';
   let akis: MediaStream;
   try {
@@ -55,12 +60,17 @@ export async function dikeyKaydet(hedef: HTMLElement, oynat: () => Promise<void>
   } catch {
     /* kırpılamadıysa bütün sekme kaydedilir */
   }
-  const tur = videoTuru();
+  // Ses: bu işlev kullanıcı dokunuşundan çağrıldığı için ses bağlamı başlatılabilir.
+  let sesAkisi: MediaStream | null = null;
+  if (sesli) sesAkisi = await sesKayitAkisi().catch(() => null);
+  const kayitAkisi = sesAkisi ? new MediaStream([...akis.getVideoTracks(), ...sesAkisi.getAudioTracks()]) : akis;
+  const tur = videoTuru(!!sesAkisi);
   let kayit: MediaRecorder;
   try {
-    kayit = new MediaRecorder(akis, { ...(tur ? { mimeType: tur } : {}), videoBitsPerSecond: 8_000_000 });
+    kayit = new MediaRecorder(kayitAkisi, { ...(tur ? { mimeType: tur } : {}), videoBitsPerSecond: 8_000_000 });
   } catch {
     akis.getTracks().forEach((t) => t.stop());
+    if (sesAkisi) sesKayitBitti();
     return 'hata';
   }
   const parcalar: Blob[] = [];
@@ -73,6 +83,7 @@ export async function dikeyKaydet(hedef: HTMLElement, oynat: () => Promise<void>
   kayit.stop();
   await durdu;
   akis.getTracks().forEach((t) => t.stop());
+  if (sesAkisi) sesKayitBitti();
   const blob = new Blob(parcalar, { type: kayit.mimeType || tur || 'video/webm' });
   indir(blob, `${ad}-9x16.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
   return 'tamam';

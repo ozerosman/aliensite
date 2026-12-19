@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ozdegerler, ozSistem, karakteristik, rank, cekirdek, elemeAdimlari, matrisCarp, matrisVektor, determinant, ters, nokta, uzunluk, type Matris } from '../src/scripts/mat/lineer.ts';
-import { matrisDerle, islemUygula, matrisIncele, araMatris, sayiTex, sayiMetin, MORNEKLER } from '../src/scripts/tezgah/matris.ts';
+import { matrisDerle, islemUygula, matrisIncele, araMatris, sayiTex, sayiMetin, MORNEKLER, hacimDegisimi, donusumCumlesi, olcekParcasi } from '../src/scripts/tezgah/matris.ts';
 
 const yakin = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} ≉ ${b}`);
 const matYakin = (A: Matris, B: Matris, tol = 1e-9) => A.forEach((s, i) => s.forEach((x, j) => yakin(x, B[i][j], tol)));
@@ -177,4 +177,40 @@ test('hazır örneklerin hepsi derleniyor ve incelenebiliyor', () => {
     const m = matrisDerle(o.A, o.B!).bagla({})!;
     assert.ok(!matrisIncele(m.A).tersVar, id);
   }
+});
+
+// ------------------------------------------------------------------------------- v0.12 · düz dille okuma
+
+test('det ≈ 1 olan matriste alan "değişmiyor" denir (dönme matrisi det = 0,99999… verebilir)', () => {
+  assert.equal(hacimDegisimi(1), 'ayni');
+  assert.equal(hacimDegisimi(0.9999999999), 'ayni');
+  assert.equal(hacimDegisimi(-1 + 1e-12), 'ayni');
+  assert.equal(hacimDegisimi(0.999), 'kuculur');
+  assert.equal(hacimDegisimi(1.001), 'buyur');
+  assert.equal(hacimDegisimi(0, false), 'coker');
+  for (const t of [0.3, 0.9, 2.5, 5.1]) assert.equal(hacimDegisimi(matrisIncele(dondur(t)).det), 'ayni');
+  // özdeğer cümlesindeki ölçek parçası: |λ| = 1 ise "1 katı" denmez
+  assert.equal(olcekParcasi(1 + 1e-12), 'uzaklıkları değiştirmeden');
+  assert.match(olcekParcasi(2), /^2 kat büyütüp$/);
+  assert.match(olcekParcasi(0.5), /küçültüp$/);
+});
+
+test('"Bu matris düzlemi ne yapıyor?" cümlesi', () => {
+  const c = (M: Matris) => donusumCumlesi(matrisIncele(M));
+  assert.equal(c([[2, 0], [0, 0.5]]), 'x yönünde 2 kat geriyor, y yönünde yarıya sıkıştırıyor.');
+  assert.match(c(dondur(0.9)), /döndürüyor; uzaklıklar ve alan değişmiyor/);
+  assert.match(c(dondur(0.9)), /51\.57°/);
+  assert.match(c([[1, 1], [0, 1]]), /kayma/);
+  assert.match(c([[0.5, 0.5], [0.5, 0.5]]), /bir doğruya çökertiyor/);
+  assert.match(c([[0, 0], [0, 0]]), /sıfıra gönderiyor/);
+  assert.match(c([[2, 1], [1, 2]]), /3 kat geriyor/);
+  assert.match(c([[2, 0, 0], [0, 1, 0], [0, 0, 0.5]]), /z yönünde yarıya sıkıştırıyor/);
+  assert.match(c([[Math.cos(0.9), -Math.sin(0.9), 0], [Math.sin(0.9), Math.cos(0.9), 0], [0, 0, 1]]), /z ekseni etrafında/);
+});
+
+test('açılış örneği germe: eksenler özvektör, alan değişmez', () => {
+  const germe = MORNEKLER.find((o) => o.id === 'olcekleme')!;
+  assert.equal(germe.ad, 'Germe (2×2)');
+  const a = matrisIncele([[2, 0], [0, 0.5]]);
+  assert.equal(hacimDegisimi(a.det, a.tersVar), 'ayni');
 });

@@ -458,6 +458,11 @@ main {
   border-top: 0;
   border-bottom-right-radius: 12px;
 }
+/* v0.12: `hidden` özniteliği, bir kuralın verdiği display değerine (ör. a.panel) yenilmesin.
+   Seviye tuşları ve integraller aramasındaki süzme bu yüzden ekranda hiçbir şey değiştirmiyordu. */
+[hidden] {
+  display: none !important;
+}
 a.panel {
   display: block;
   color: var(--metin);
@@ -1055,4 +1060,63 @@ a.panel:hover::after {
     font-size: 11px;
     padding: 0.35rem 0.5rem;
   }
+}
+
+/* ---------- v0.12 · İlk adım vurgusu ve terim açıklamaları ---------- */
+.ia-vurgu {
+  outline: 2px solid var(--vurgu);
+  outline-offset: 3px;
+  border-radius: 8px;
+  animation: ia-nabiz 1.6s ease-in-out 3;
+}
+@keyframes ia-nabiz {
+  0%,
+  100% {
+    outline-color: color-mix(in srgb, var(--vurgu) 35%, transparent);
+  }
+  50% {
+    outline-color: var(--vurgu);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ia-vurgu {
+    animation: none;
+  }
+}
+.terim {
+  border-bottom: 1px dotted var(--soluk);
+  cursor: help;
+}
+.terim:focus-visible {
+  outline: 1px solid var(--vurgu);
+  outline-offset: 2px;
+}
+.terim-ipucu {
+  position: fixed;
+  z-index: 2000;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--cizgi-parlak);
+  border-radius: 8px;
+  background: var(--zemin);
+  color: var(--metin);
+  font-family: var(--yazi-metin);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.terim-ipucu[hidden] {
+  display: none;
+}
+
+/* Ayar paneli · Ses düzeyi (v0.12) */
+.ses-ayar input[type='range'] {
+  width: 100%;
+  margin-top: 0.45rem;
+  accent-color: var(--vurgu);
+}
+.ses-ayar input[type='range']:disabled {
+  opacity: 0.4;
 }

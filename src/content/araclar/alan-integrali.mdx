@@ -3,6 +3,23 @@ baslik: Alan integrali tezgâhı
 aciklama: Bir alanı eğri boyunca ve yüzey üzerinden topla; Stokes ve diverjans teoremlerini iki sayının eşit çıkmasıyla gör.
 ilgili: [matematik-tezgahi/integraller/cizgi-ve-yuzey-integralleri, matematik-tezgahi/integraller/stokes-ve-diverjans]
 sira: 4
+ilkAdim:
+  - metin: "'Boncuğu yürüt'e bas."
+    bak: "Boncuk eğri boyunca giderken alanın yol boyunca bileşeni birikiyor: çizgi integrali."
+    vurgu: '[data-is="oynat"]'
+    yap: { tikla: '[data-is="oynat"]' }
+  - metin: "'Yönü ters çevir'e bas."
+    bak: "Eğriyi öbür yönde dolaşınca çizgi integralinin işareti değişir."
+    vurgu: '[data-is="ters"]'
+    yap: { tikla: '[data-is="ters"]' }
+  - metin: "'Stokes' moduna geç."
+    bak: "Eğri boyunca dolaşım ile eğrinin sardığı yüzeydeki rotasyonelin akısı aynı sayıyı veriyor."
+    vurgu: '[data-mod-sec="stokes"]'
+    yap: { tikla: '[data-mod-sec="stokes"]' }
+  - metin: "'Diverjans' moduna geç."
+    bak: "Kapalı yüzeyden çıkan akı, içerideki diverjansın toplamına eşit."
+    vurgu: '[data-mod-sec="diverjans"]'
+    yap: { tikla: '[data-mod-sec="diverjans"]' }
 ---
 
 import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';

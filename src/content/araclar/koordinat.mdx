@@ -7,6 +7,23 @@ ilgili:
   - matematik-tezgahi/koordinat-sistemleri/silindirik-hacim-elemani
   - matematik-tezgahi/koordinat-sistemleri/kuresel-hacim-elemani
 sira: 2
+ilkAdim:
+  - metin: "Kartezyen kutulara (1, 1, 2) yaz."
+    bak: "Silindirik ve küresel kutular kendiliğinden değişir: aynı P noktası, başka koordinatlarla."
+    vurgu: '[data-q^="kartezyen"]'
+    yap: { yaz: [{ sec: '[data-q="kartezyen-0"]', deger: "1" }, { sec: '[data-q="kartezyen-1"]', deger: "1" }, { sec: '[data-q="kartezyen-2"]', deger: "2" }] }
+  - metin: "'Birim vektörler' katmanını aç."
+    bak: "Kartezyende birim vektörler hep aynı yöne bakıyor; silindirik ve küreselde P'nin yerine göre dönüyor."
+    vurgu: '[data-katman="birim"]'
+    yap: { ac: '[data-katman="birim"]' }
+  - metin: "'Hacim elemanı' katmanını aç."
+    bak: "Aynı küçük adımlar kartezyende küp, öbür sistemlerde eğri kenarlı bir kutu veriyor: integralde r ya da r² sin θ gibi çarpanların nedeni bu."
+    vurgu: '[data-katman="hacim"]'
+    yap: { ac: '[data-katman="hacim"]' }
+  - metin: "'Noktayı gezdir'e bas."
+    bak: "P gezinirken üç sistemin sayılarının birlikte nasıl değiştiğini izle."
+    vurgu: '[data-is="gezdir"]'
+    yap: { tikla: '[data-is="gezdir"]' }
 ---
 
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';

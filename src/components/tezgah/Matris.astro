@@ -19,7 +19,7 @@ interface Props {
   ornek?: string;
   baslik?: string;
 }
-const { ornek = 'donme', baslik } = Astro.props;
+const { ornek = 'olcekleme', baslik } = Astro.props;
 const o = MORNEKLER.find((x) => x.id === ornek);
 if (!o) throw new Error(`Matris: "${ornek}" adında örnek yok. Olanlar: ${MORNEKLER.map((x) => x.id).join(', ')}`);
 const ayar = JSON.stringify({ ornek });
@@ -90,18 +90,25 @@ const ayar = JSON.stringify({ ornek });
       </div>
 
       <div class="tz-panel">
-        <section class="tz-kutu">
-          <header class="tz-baslik"><span class="etiket" data-panel-baslik>SONUÇ</span></header>
+        <div class="tz-dugmeler tz-sekmeler" role="group" aria-label="Panel">
+          <button class="dugme" type="button" data-sekme-sec="donusum" aria-pressed="true">Dönüşüm</button>
+          <button class="dugme" type="button" data-sekme-sec="denklem" aria-pressed="false">Denklem çöz · Ax = b</button>
+        </div>
+
+        <section class="tz-kutu" data-sekme="donusum">
+          <header class="tz-baslik"><span class="etiket" data-ozet-baslik>BU MATRİS DÜZLEMİ NE YAPIYOR?</span></header>
+          <p class="tz-ozet" data-ozet aria-live="polite"></p>
+          <header class="tz-baslik"><span class="etiket soluk" data-panel-baslik>SONUÇ</span></header>
           <div class="tz-sonuc" data-sonuc aria-live="polite"></div>
           <div class="tz-bag">
             <a class="dugme" data-bag="karmasik" href="#" hidden>Karmaşık düzlemde aç ↗</a>
           </div>
         </section>
 
-        <details class="tz-kutu" data-ax>
-          <summary><span class="etiket">Ax = b · ADIM ADIM ELİMİNASYON</span></summary>
+        <section class="tz-kutu" data-sekme="denklem" data-ax hidden>
+          <header class="tz-baslik"><span class="etiket">Ax = b · ADIM ADIM ELİMİNASYON</span></header>
           <div class="tz-sonuc">
-            <p class="not">A matrisiyle (yukarıdaki işlemden bağımsız). b'yi yaz; sol düzlemde çözüm, A'nın sütunlarının hangi bileşimiyle b'ye ulaşıldığı olarak çizilir.</p>
+            <p class="not">A matrisiyle (soldaki işlemden bağımsız). b'yi yaz ya da aşağıdaki sütun resminde b noktasını sürükle: çözüm, A'nın sütunlarının hangi bileşimiyle b'ye ulaşıldığı olarak çizilir. Adımlar ileri/geri ile ilerler.</p>
           </div>
           <div class="tz-satir">
             <div><span class="tz-matad">b</span><div class="tz-bvek" data-bvek></div></div>
@@ -117,11 +124,11 @@ const ayar = JSON.stringify({ ornek });
           <div class="tz-sonuc" data-ax-sonuc aria-live="polite"></div>
           <div data-satir-resmi>
             <span class="etiket soluk">SATIR RESMİ · HER DENKLEM BİR DOĞRU</span>
-            <div class="tz-sahne" style="height: 230px; margin-top: 0.3rem">
-              <canvas data-tuval="satir" aria-label="Denklemlerin doğruları; kesişim çözüm"></canvas>
+            <div class="tz-sahne" style="height: 280px; margin-top: 0.3rem">
+              <canvas data-tuval="satir" aria-label="Denklemlerin doğruları; kesişim çözüm. Sütun resminde b noktası sürüklenir."></canvas>
             </div>
           </div>
-        </details>
+        </section>
       </div>
     </div>
     <p class="tz-ipucu soluk" data-ipucu></p>

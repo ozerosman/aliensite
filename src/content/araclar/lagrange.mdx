@@ -3,6 +3,19 @@ baslik: Lagrange çarpanları
 aciklama: Bir eğri üzerinde bir fonksiyonun en büyük ve en küçük değerini ara; seviye eğrisinin kısıta teğet olduğu yerde ∇f ile ∇g paralel olur. λ'nın gölge fiyat olduğunu c'yi değiştirerek gör.
 ilgili: [matematik-tezgahi/fonksiyonlar/lagrange-carpanlari, matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
 sira: 0.9
+ilkAdim:
+  - metin: "Çember üstünde x + y örneğinde noktayı çember boyunca sürükle."
+    bak: "f'nin en büyük ve en küçük olduğu yerlerde ∇f ile ∇g paralel."
+    vurgu: 'canvas'
+    yap: { ornek: cember }
+  - metin: "c'yi 2 yap."
+    bak: "Kısıt eğrisi büyür; en iyi değer λ hızıyla değişir."
+    vurgu: '[data-girdi="c"]'
+    yap: { yaz: [{ sec: '[data-girdi="c"]', deger: "2" }] }
+  - metin: "Örnek listesinden 'Elips üstünde xy'yi seç."
+    bak: "Aynı fikir başka bir f ve g ile: gradyanlar yine en iyi noktada paralel."
+    vurgu: '[data-ornek]'
+    yap: { ornek: elips }
 ---
 
 import Lagrange from '@/components/tezgah/Lagrange.astro';

@@ -85,6 +85,31 @@ const araclar = defineCollection({
     ilgili: birYaDaCok,
     /** Listedeki sıra. Küçük olan önce. */
     sira: z.number().default(999),
+    /**
+     * "İlk adım" (v0.12): aracın üstünde, ilk açana yol gösteren 3–5 numaralı adım. Her adımda tek eylem.
+     *   metin : yapılacak tek şey ("v okunu sürükle")
+     *   bak   : neye bakılacağı (isteğe bağlı)
+     *   vurgu : parlatılacak öğelerin CSS seçicisi (araç içinde)
+     *   yap   : adıma girilince aracın kendiliğinden yaptığı iş: ornek (örnek seçici değeri),
+     *           tikla (seçici ya da seçici listesi), ac (aç/kapa düğmesi kapalıysa tıklar), yaz ([{ sec, deger }])
+     */
+    ilkAdim: z
+      .array(
+        z.object({
+          metin: z.string(),
+          bak: z.string().optional(),
+          vurgu: z.string().optional(),
+          yap: z
+            .object({
+              ornek: z.string().optional(),
+              tikla: z.union([z.string(), z.array(z.string())]).optional(),
+              ac: z.union([z.string(), z.array(z.string())]).optional(),
+              yaz: z.array(z.object({ sec: z.string(), deger: z.string() })).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .optional(),
   }),
 });
 
