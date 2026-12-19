@@ -1110,3 +1110,13 @@ a.panel:hover::after {
 .terim-ipucu[hidden] {
   display: none;
 }
+
+/* Ayar paneli · Ses düzeyi (v0.12) */
+.ses-ayar input[type='range'] {
+  width: 100%;
+  margin-top: 0.45rem;
+  accent-color: var(--vurgu);
+}
+.ses-ayar input[type='range']:disabled {
+  opacity: 0.4;
+}

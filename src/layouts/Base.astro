@@ -50,7 +50,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
 ---
 
 <!doctype html>
-<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined}>
+<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined} data-ses={dunya.ses ?? undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -127,6 +127,18 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
                 <button class="dugme" data-anim-sec="kapali">Kapalı</button>
               </div>
             </div>
+            {
+              dunya.ses && (
+                <div class="ses-ayar" data-ses-ayar>
+                  <label>Ses</label>
+                  <div>
+                    <button class="dugme" data-ses-sec="acik">Açık</button>
+                    <button class="dugme" data-ses-sec="kapali">Kapalı</button>
+                  </div>
+                  <input type="range" data-ses-duzey min="0" max="1" step="0.05" aria-label="Ses düzeyi" />
+                </div>
+              )
+            }
             {
               paletler.length > 1 && (
                 <div>

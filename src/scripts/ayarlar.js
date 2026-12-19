@@ -1,6 +1,8 @@
 // Animasyon ayarı. Tarayıcının hafızasında (localStorage) saklanır.
 // Diğer bileşenler (yıldız alanı, kara delik, simülasyonlar) animasyon durumunu buradan öğrenir.
 
+import { sesAcik, sesDuzey, sesAyarla, sesDuzeyAyarla, sesIlkDokunus, sesVar } from './ses';
+
 const kok = document.documentElement;
 
 /** Animasyonlar açık mı? */
@@ -66,6 +68,27 @@ export function ayarPaneliKur() {
     }),
   );
   paletGuncelle();
+
+  // Ses (v0.12): kodla üretilen ambiyans; varsayılan kapalı
+  const sesKutu = document.querySelector('[data-ses-ayar]');
+  if (sesKutu) {
+    if (!sesVar()) sesKutu.hidden = true;
+    const duzey = sesKutu.querySelector('[data-ses-duzey]');
+    const sesGuncelle = () => {
+      sesKutu.querySelectorAll('[data-ses-sec]').forEach((d) => d.setAttribute('aria-pressed', String((d.dataset.sesSec === 'acik') === sesAcik())));
+      duzey.disabled = !sesAcik();
+    };
+    duzey.value = String(sesDuzey());
+    sesKutu.querySelectorAll('[data-ses-sec]').forEach((d) =>
+      d.addEventListener('click', async () => {
+        await sesAyarla(d.dataset.sesSec === 'acik');
+        sesGuncelle();
+      }),
+    );
+    duzey.addEventListener('input', () => sesDuzeyAyarla(Number(duzey.value)));
+    sesGuncelle();
+    sesIlkDokunus();
+  }
 
   // Telefon menüsü
   const ac = document.querySelector('.menu-ac');
