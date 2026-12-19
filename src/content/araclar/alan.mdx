@@ -3,6 +3,23 @@ baslik: Alan tezgâhı
 aciklama: Skaler ya da vektör alanını kendin yaz; kontur, eş-değer yüzey, ok ızgarası, akan parçacıklar ve dönen çarklarla gör, P noktasında grad, div, curl ve Laplasyen'i hesapla.
 ilgili: [matematik-tezgahi/koordinat-sistemleri/grad-div-curl]
 sira: 1
+ilkAdim:
+  - metin: "Dönen alanı izle ve P noktasını sürükle."
+    bak: "Parçacıklar alanla akıyor; çarklar alanın döndürdüğü yerde dönüyor."
+    vurgu: '[data-sahne]'
+    yap: { ornek: donen }
+  - metin: "'Diverjans kutusu'nu aç."
+    bak: "Dönen alanda kutuya giren kadar çıkıyor: diverjans sıfır."
+    vurgu: '[data-katman="kutu"]'
+    yap: { ac: '[data-katman="kutu"]' }
+  - metin: "'Dolaşım halkası'nı aç."
+    bak: "Halka boyunca alan hep aynı yöne itiyor: dolaşım sıfırdan farklı, alan dönüyor."
+    vurgu: '[data-katman="halka"]'
+    yap: { ac: '[data-katman="halka"]' }
+  - metin: "Skaler alan örneklerinden 'Gauss tepesi'ni seç ve 'Gradyan okları'nı aç."
+    bak: "Gradyan okları hep tepeye doğru, en dik çıkış yönüne bakıyor."
+    vurgu: '[data-katman="gradyan"]'
+    yap: { ornek: gauss, ac: '[data-katman="gradyan"]' }
 ---
 
 import AlanTezgahi from '@/components/tezgah/AlanTezgahi.astro';

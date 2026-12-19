@@ -17,6 +17,9 @@ import {
   sayiMetin,
   MORNEKLER,
   mOrnekBul,
+  hacimDegisimi,
+  donusumCumlesi,
+  olcekParcasi,
   type Islem,
   type MOrnek,
   type MatAnaliz,
@@ -80,6 +83,7 @@ export function kur(kok: HTMLElement) {
     vg: true,
     kolon: true,
     adim: 0,
+    sekme: 'donusum' as 'donusum' | 'denklem',
   };
   // Hesaplanan durum
   const S: {
@@ -139,6 +143,7 @@ export function kur(kok: HTMLElement) {
     if (v) D.v = P(v[0], v[1]);
     const bv = listeOku(u.get('b'));
     D.bv = bv && bv.length === n ? bv : Array(n).fill('0');
+    D.sekme = u.get('sekme') === 'denklem' ? 'denklem' : 'donusum';
     D.p = {};
     for (const [k, x] of u) if (k.startsWith('p.') && Number.isFinite(+x)) D.p[k.slice(2)] = +x;
     hucreKur();
@@ -154,6 +159,7 @@ export function kur(kok: HTMLElement) {
     if (D.t !== 1) q.set('t', String(+D.t.toFixed(3)));
     if (D.n === 2) q.set('v', sayilarYaz([D.v.re, D.v.im]));
     q.set('b', listeYaz(D.bv));
+    if (D.sekme === 'denklem') q.set('sekme', 'denklem');
     for (const p of Object.keys(D.p)) if (kullanilanParametreler.includes(p)) q.set('p.' + p, String(+D.p[p].toPrecision(5)));
     kab.yaz(q);
   }
@@ -232,6 +238,9 @@ export function kur(kok: HTMLElement) {
     } else if (t.dataset.islem) {
       D.islem = t.dataset.islem as Islem;
       $$<HTMLButtonElement>('[data-islem]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+    } else if (t.dataset.sekmeSec) {
+      sekmeAc(t.dataset.sekmeSec as 'donusum' | 'denklem');
+      return;
     } else if (t.dataset.ad) {
       const N = S.eme?.adimlar.length ?? 0;
       D.adim = t.dataset.ad === 'geri' ? Math.max(0, D.adim - 1) : t.dataset.ad === 'ileri' ? Math.min(N, D.adim + 1) : N;
@@ -305,9 +314,16 @@ export function kur(kok: HTMLElement) {
     $('[data-v-kutu]').hidden = !iki;
     $('[data-b-kutu]').hidden = !(D.islem === 'AB' || D.islem === 'BA');
     $('[data-us-kutu]').hidden = D.islem !== 'us';
-    $('[data-ipucu]').textContent = iki
-      ? 'Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaştır · v noktasını sürükle: özvektör doğrusuna yaklaşınca kilitlenir.'
-      : 'Sürükle: küpü döndür · Tekerlek: yakınlaştır. Kesik doğrular özvektör doğruları, kırmızı çekirdek.';
+    $$<HTMLElement>('[data-sekme]').forEach((k) => (k.hidden = k.dataset.sekme !== D.sekme));
+    $$<HTMLButtonElement>('[data-sekme-sec]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekmeSec === D.sekme)));
+    $('[data-ipucu]').textContent =
+      D.sekme === 'denklem'
+        ? iki
+          ? 'Sütun resminde b noktasını sürükle: x·sütun₁ + y·sütun₂ yolu b\'ye varır. Mercan ok sütun₁, yeşil ok sütun₂.'
+          : 'Eliminasyon adımlarını ◀ ▶ ile ilerlet; b\'yi yukarıdaki kutulardan yaz.'
+        : iki
+          ? 'Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaştır · v noktasını sürükle: özvektör doğrusuna yaklaşınca kilitlenir.'
+          : 'Sürükle: küpü döndür · Tekerlek: yakınlaştır. Kesik doğrular özvektör doğruları, kırmızı çekirdek.';
     const r = $<HTMLInputElement>('[data-girdi="t"]');
     $('[data-cikti="t"]').textContent = D.t.toFixed(2);
     r.value = String(D.t);
@@ -320,28 +336,37 @@ export function kur(kok: HTMLElement) {
   function panelYaz() {
     const yer = $('[data-sonuc]');
     const ad = D.islem === 'us' ? `A^{${D.us}}` : ADLAR[D.islem];
-    $('[data-panel-baslik]').textContent = D.islem === 'A' ? 'MATRİS A' : 'SONUÇ MATRİSİ';
+    $('[data-panel-baslik]').textContent = D.islem === 'A' ? 'SAYILAR · MATRİS A' : 'SAYILAR · SONUÇ MATRİSİ';
     const bag = $<HTMLAnchorElement>('[data-bag="karmasik"]');
     bag.hidden = true;
+    const ozet = $('[data-ozet]');
+    $('[data-ozet-baslik]').textContent = D.islem === 'A' ? `BU MATRİS ${D.n === 2 ? 'DÜZLEMİ' : 'UZAYI'} NE YAPIYOR?` : `SONUÇ MATRİSİ ${D.n === 2 ? 'DÜZLEMİ' : 'UZAYI'} NE YAPIYOR?`;
     if (!S.num) {
+      ozet.textContent = '';
       yer.innerHTML = '<p class="uyari">Bir hücrede hata var; ayrıntısı soldaki kırmızı kutuda.</p>';
       return;
     }
     if (!S.M || !S.analiz) {
+      ozet.textContent = '';
       yer.innerHTML = `<p class="uyari">${html(S.hata || 'Hesaplanamadı.')}</p>`;
       return;
     }
+    ozet.textContent = donusumCumlesi(S.analiz);
     const a = S.analiz;
     const M = S.M;
     const n = a.n;
     const o: string[] = [];
     o.push(sat(tex(`${ad} = ${ad === 'A' ? matrisTexRenkli(M) : matrisTex(M)}`)));
     const hacim = n === 2 ? 'alan' : 'hacim';
-    o.push(sat(tex(`\\det = \\renk{sonuc}{${sayiTex(a.det)}}, \\qquad \\mathrm{iz} = ${sayiTex(a.iz)}, \\qquad \\mathrm{rank} = ${a.rank}`)));
+    // v0.12: etiketler düz metin (üstüne gelince açıklama çıksın), sayılar TeX
+    o.push(sat(`determinant ${tex(`= \\renk{sonuc}{${sayiTex(a.det)}}`)} &nbsp;&nbsp; iz ${tex(`= ${sayiTex(a.iz)}`)} &nbsp;&nbsp; rank ${tex(`= ${a.rank}`)}`));
     if (!a.tersVar) {
       o.push(`<p class="uyari">det = 0: ${hacim} sıfıra çöküyor, ters yok. Çekirdek (sıfıra giden yönler): ${a.cekirdek.length ? a.cekirdek.map((v) => tex(vektorTex(v.map((x) => +x.toFixed(4))))).join(' ') : '—'}</p>`);
     } else {
-      o.push(`<p class="not">${hacim[0].toUpperCase() + hacim.slice(1)} ${sayiMetin(Math.abs(a.det))} katına ${Math.abs(a.det) >= 1 ? 'büyüyor' : 'küçülüyor'}${a.det < 0 ? '; işaret eksi olduğu için yönelim ters dönüyor (orantılı turuncu şekil)' : ''}.</p>`);
+      const hd = hacimDegisimi(a.det, a.tersVar);
+      const Hacim = hacim[0].toUpperCase() + hacim.slice(1);
+      const yonelim = a.det < 0 ? '; işaret eksi olduğu için yönelim ters dönüyor (orantılı turuncu şekil)' : '';
+      o.push(`<p class="not">${hd === 'ayni' ? `${Hacim} değişmiyor (|det| = 1)` : `${Hacim} ${sayiMetin(Math.abs(a.det))} katına ${hd === 'buyur' ? 'büyüyor' : 'küçülüyor'}`}${yonelim}.</p>`);
     }
     o.push('<h4>ÖZDEĞERLER VE ÖZVEKTÖRLER</h4>');
     let karm: { re: number; im: number } | null = null;
@@ -363,7 +388,7 @@ export function kur(kok: HTMLElement) {
         const r = Math.hypot(re, im);
         const aci = (Math.atan2(im, re) * 180) / Math.PI;
         o.push(sat(tex(`\\lambda = ${sayiTex(re)} \\pm ${sayiTex(im)}\\,i`)));
-        o.push(`<p class="not">Karmaşık özdeğer: gerçek bir özvektör doğrusu yok. Her uygulamada ${sayiMetin(+r.toFixed(4))} katı ölçeklenip ${(+aci.toFixed(2)).toString().replace('-', '−')}° dönme gibi davranıyor (|λ| = ${sayiMetin(+r.toFixed(4))}, açı = ${(+aci.toFixed(2)).toString().replace('-', '−')}°).</p>`);
+        o.push(`<p class="not">Karmaşık özdeğer: gerçek bir özvektör doğrusu yok. Her uygulamada ${olcekParcasi(r).replace(/ (büyütüp|küçültüp)$/, ' ölçeklenip').replace('uzaklıkları değiştirmeden', 'ölçeklenmeden')} ${(+aci.toFixed(2)).toString().replace('-', '−')}° dönme gibi davranıyor (|λ| = ${sayiMetin(+r.toFixed(4))}, açı = ${(+aci.toFixed(2)).toString().replace('-', '−')}°).</p>`);
       }
     }
     if (a.simetrik) o.push(`<p class="iyi">Simetrik matris: farklı özdeğerlerin özvektörleri birbirine dik.</p>`);
@@ -791,8 +816,9 @@ export function kur(kok: HTMLElement) {
         duzS.ok(P(0, 0), c1, RS.x, 2);
         duzS.ok(P(0, 0), c2, RS.y, 2);
       }
-      duzS.nokta(bb, RS.secili, 5.5, false, R.zemin);
-      duzS.etiket('b', duzS.px(bb.re) + 8, duzS.py(bb.im) - 8, RS.secili, R.zemin);
+      duzS.cember(bb, 11 * duzS.gor.s, RS.secili, 1.4);
+      duzS.nokta(bb, RS.secili, 6.5, false, R.zemin);
+      duzS.etiket('b (sürükle)', duzS.px(bb.re) + 8, duzS.py(bb.im) - 8, RS.secili, R.zemin);
     } else {
       // Satır resmi: her denklem x-y düzleminde bir doğru
       if (sigS) {
@@ -815,7 +841,29 @@ export function kur(kok: HTMLElement) {
     }
     $('[data-satir-resmi] .etiket').textContent = D.kolon ? 'SÜTUN RESMİ · SÜTUNLARIN BİLEŞİMİ b\'Yİ VERİR' : 'SATIR RESMİ · HER DENKLEM BİR DOĞRU';
   }
-  duzS.etkilesim({ tutamaklar: () => [], degisti: () => iste(false) });
+  duzS.etkilesim({
+    // v0.12: sütun resminde b noktası sürüklenir; b kutuları ve eliminasyon buna göre güncellenir.
+    tutamaklar: (): Tutamak[] => (D.n === 2 && D.kolon && S.bnum && S.bnum.every(Number.isFinite) ? [{ ad: 'b', px: duzS.px(S.bnum[0]), py: duzS.py(S.bnum[1]) }] : []),
+    tasi(_ad, z, birakildi) {
+      const yuvarla = (x: number) => String(+(Math.round(x * 20) / 20).toFixed(2));
+      D.bv = [yuvarla(z.re), yuvarla(z.im)];
+      $$<HTMLInputElement>('[data-h="b"]').forEach((g, i) => {
+        g.value = D.bv[i];
+        g.classList.remove('hatali');
+      });
+      D.adim = 0;
+      hesapla();
+      iste(birakildi);
+    },
+    degisti: () => iste(false),
+  });
+  function sekmeAc(sekme: 'donusum' | 'denklem') {
+    if (sekme === D.sekme) return;
+    D.sekme = sekme;
+    sigS = true;
+    gorunumKur();
+    iste();
+  }
 
   // ------------------------------------------------------------------------------- Oynat ve çizim döngüsü
   let oynuyor = 0;

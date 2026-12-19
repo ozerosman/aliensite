@@ -230,7 +230,7 @@ const I3 = [['1', '0', '0'], ['0', '1', '0'], ['0', '0', '1']];
 
 export const MORNEKLER: MOrnek[] = [
   { id: 'donme', ad: 'Dönme (2×2)', n: 2, A: [['cos(theta)', '-sin(theta)'], ['sin(theta)', 'cos(theta)']], B: I2, parametreler: { theta: 0.9 }, b: ['1', '0.5'], aciklama: 'Hiçbir doğru yerinde kalmıyor: gerçek özvektör yok, özdeğerler e^(±iθ).' },
-  { id: 'olcekleme', ad: 'Ölçekleme (2×2)', n: 2, A: [['2', '0'], ['0', '0.5']], B: I2, b: ['4', '1'], aciklama: 'Eksenler özvektör; x yönü 2 katına uzuyor, y yönü yarıya iniyor; alan aynı kalıyor (det = 1).' },
+  { id: 'olcekleme', ad: 'Germe (2×2)', n: 2, A: [['2', '0'], ['0', '0.5']], B: I2, b: ['4', '1'], aciklama: 'Eksenler özvektör; x yönü 2 katına uzuyor, y yönü yarıya iniyor; alan aynı kalıyor (det = 1).' },
   { id: 'kayma', ad: 'Kayma (2×2)', n: 2, A: [['1', '1'], ['0', '1']], B: I2, b: ['3', '1'], aciklama: 'Tek özvektör doğrusu (x ekseni): özdeğer 1 iki kez ama yalnızca bir yön.' },
   { id: 'yansima', ad: 'Yansıma (y = x) (2×2)', n: 2, A: [['0', '1'], ['1', '0']], B: I2, b: ['2', '1'], aciklama: 'det = −1: yön ters dönüyor. Özdeğerler +1 (y = x doğrusu) ve −1 (dik doğru).' },
   { id: 'izdusum', ad: 'İzdüşüm, det = 0 (2×2)', n: 2, A: [['0.5', '0.5'], ['0.5', '0.5']], B: I2, b: ['1', '1'], aciklama: 'Düzlem y = x doğrusuna çöküyor; kırmızı doğru (y = −x) sıfıra giden vektörler: çekirdek.' },
@@ -244,3 +244,113 @@ export const MORNEKLER: MOrnek[] = [
   { id: 'izdusum3', ad: 'İzdüşüm, det = 0 (3×3)', n: 3, A: [['1', '0', '0'], ['0', '1', '0'], ['0', '0', '0']], B: I3, b: ['1', '2', '0'], aciklama: 'Küp xy düzlemine çöküyor; z ekseni çekirdek.' },
 ];
 export const mOrnekBul = (id: string) => MORNEKLER.find((o) => o.id === id);
+
+// ------------------------------------------------------------------------------- v0.12 · Düz dille okuma
+
+/** |det| 1'e bu kadar yakınsa "değişmiyor" denir (dönme matrisinde det = 0,99999… çıkabiliyor). */
+const DET_TOL = 1e-9;
+
+export type HacimDegisimi = 'ayni' | 'buyur' | 'kuculur' | 'coker';
+
+/** det'e göre alan (2×2) ya da hacim (3×3) ne oluyor? 1'e çok yakın |det| "ayni" sayılır. */
+export function hacimDegisimi(det: number, tersVar = true): HacimDegisimi {
+  if (!tersVar) return 'coker';
+  const k = Math.abs(det);
+  if (Math.abs(k - 1) <= DET_TOL) return 'ayni';
+  return k > 1 ? 'buyur' : 'kuculur';
+}
+
+/** Karmaşık özdeğer için "r katı ölçeklenip θ° dönme" cümlesindeki ölçek parçası: r ≈ 1 ise değişim yok. */
+export function olcekParcasi(r: number): string {
+  if (Math.abs(r - 1) <= DET_TOL) return 'uzaklıkları değiştirmeden';
+  return `${sayiMetin(+r.toPrecision(4))} kat ${r > 1 ? 'büyütüp' : 'küçültüp'}`;
+}
+
+const EKSEN_ADI = ['x', 'y', 'z'];
+
+/** Özvektörü en büyük bileşeni 1 olacak biçimde yazar; eksen üstündeyse "x yönünde" gibi söyler. */
+function yonAdi(v: Vektor): string {
+  const m = Math.max(...v.map(Math.abs));
+  const u = v.map((x) => x / m);
+  const eksen = u.findIndex((x) => Math.abs(Math.abs(x) - 1) < 1e-9);
+  if (eksen >= 0 && u.every((x, i) => i === eksen || Math.abs(x) < 1e-9)) return `${EKSEN_ADI[eksen]} yönünde`;
+  return `(${tamSayiYon(u).join(', ')}) doğrultusunda`;
+}
+
+/** (−2/3, 1) yerine (−2, 3): bileşenleri küçük tam sayılara çevirebiliyorsak çevirir, yoksa kesir/ondalık yazar. */
+function tamSayiYon(u: number[]): string[] {
+  for (let k = 1; k <= 12; k++) {
+    if (u.every((x) => Math.abs(x * k - Math.round(x * k)) < 1e-6)) return u.map((x) => sayiMetin(Math.round(x * k) + 0));
+  }
+  return u.map((x) => sayiMetin(+x.toFixed(3)));
+}
+
+/** Dönme ekseni için: "z ekseni" ya da "(1, 1, 0) doğrultulu eksen". */
+function eksenAdi(v: Vektor): string {
+  const i = ekseniBul(v);
+  return i < 9 && v.every((x, k) => k === i || Math.abs(x) < 1e-9 * Math.max(1, Math.abs(v[i]))) ? `${EKSEN_ADI[i]} ekseni` : `${yonAdi(v).replace(' doğrultusunda', '')} doğrultulu eksen`;
+}
+
+const derece = (x: number) => String(+x.toFixed(2));
+
+function olcekEylemi(l: number): string {
+  const k = Math.abs(l);
+  const ters = l < 0 ? ' ve ters çevirerek' : '';
+  if (Math.abs(l - 1) < DET_TOL) return 'hiçbir şey yapmıyor';
+  if (Math.abs(l + 1) < DET_TOL) return 'ters çeviriyor (uzunluğu aynı)';
+  if (k < DET_TOL) return 'sıfıra çökertiyor';
+  if (Math.abs(k - 0.5) < DET_TOL) return `yarıya sıkıştırıyor${ters}`;
+  if (k > 1) return `${sayiMetin(k)} kat geriyor${ters}`;
+  return `${sayiMetin(k)} katına sıkıştırıyor${ters}`;
+}
+
+/**
+ * "Bu matris düzlemi (uzayı) ne yapıyor?" sorusunun tek cümlelik cevabı. Panelin en üstünde durur:
+ * sayılardan önce ne yapıldığı söylenir. Hesap analizden gelir, sezgisel tahmin yok.
+ */
+export function donusumCumlesi(a: MatAnaliz): string {
+  const n = a.n;
+  const uzay = n === 2 ? 'düzlemi' : 'uzayı';
+  if (a.rank === 0) return `Her vektörü sıfıra gönderiyor: ${n === 2 ? 'düzlem' : 'uzay'} tek bir noktaya çöküyor.`;
+  if (a.rank < n) {
+    const hedef = a.rank === 1 ? 'bir doğruya' : 'bir düzleme';
+    const c = a.cekirdek.length ? ` ${a.rank === 1 && n === 2 ? 'Kırmızı doğru' : 'Çekirdek'} boyunca her vektör sıfıra gidiyor.` : '';
+    return `${uzay[0].toUpperCase() + uzay.slice(1)} ${hedef} çökertiyor: görüntüde boyut kaybı var, ${n === 2 ? 'alan' : 'hacim'} sıfır.${c}`;
+  }
+  if (a.karmasik) {
+    const z = a.oz.find((g) => g.deger.im > 0)!.deger;
+    const r = Math.hypot(z.re, z.im);
+    const aci = (Math.atan2(z.im, z.re) * 180) / Math.PI;
+    const yon = aci >= 0 ? 'saat yönünün tersine' : 'saat yönünde';
+    const aciMetin = derece(Math.abs(aci));
+    if (n === 2) return `${uzay[0].toUpperCase() + uzay.slice(1)} ${yon} ${aciMetin}° döndürüyor${Math.abs(r - 1) <= DET_TOL ? '; uzaklıklar ve alan değişmiyor' : `, ${olcekParcasi(r).replace(/ (büyütüp|küçültüp)$/, '')} ${r > 1 ? 'büyütüyor' : 'küçültüyor'} (sarmal)`}.`;
+    const gercek = a.oz.find((g) => g.deger.im === 0 && g.vektorler.length);
+    const eks = gercek ? `${eksenAdi(gercek.vektorler[0])} etrafında` : 'bir eksen etrafında';
+    return `Uzayı ${eks} ${yon} ${aciMetin}° döndürüyor${Math.abs(r - 1) <= DET_TOL ? '' : ` ve dönme düzleminde ${r > 1 ? 'büyütüyor' : 'küçültüyor'}`}${gercek ? `; eksen boyunca ${olcekEylemi(gercek.deger.re).replace('hiçbir şey yapmıyor', 'değiştirmiyor')}` : ''}.`;
+  }
+  const bagimsiz = a.oz.reduce((t, g) => t + g.vektorler.length, 0);
+  if (bagimsiz < n) {
+    const g = a.oz.find((x) => x.vektorler.length < x.katlilik)!;
+    const l = g.deger.re;
+    const yerinde = Math.abs(l - 1) < DET_TOL ? 'yerinde kalıyor' : `${olcekEylemi(l).replace(' ve ters çevirerek', '')} (özvektör doğrusu)`;
+    return `Yalnız bir doğrultu (özvektör) ${yerinde}; ${n === 2 ? 'düzlemin' : 'uzayın'} kalanı o doğrultuya doğru kayıyor (kayma).`;
+  }
+  const parcalar: string[] = [];
+  const sirali = a.oz
+    .flatMap((g) => (g.vektorler.length > 1 && n === 3 ? [{ l: g.deger.re, v: null as Vektor | null, say: g.vektorler.length }] : g.vektorler.map((v) => ({ l: g.deger.re, v: v as Vektor | null, say: 1 }))))
+    .sort((p, q) => (p.v && q.v ? ekseniBul(p.v) - ekseniBul(q.v) : 0));
+  if (n === 2 && a.oz.length === 1 && a.oz[0].vektorler.length === 2) return `Her yönde aynı: ${uzay} her doğrultuda ${olcekEylemi(a.oz[0].deger.re).replace('hiçbir şey yapmıyor', 'değiştirmiyor')}.`.replace('Her yönde aynı: düzlemi', 'Düzlemi');
+  for (const p of sirali) {
+    const ne = olcekEylemi(p.l);
+    if (p.v) parcalar.push(`${yonAdi(p.v)} ${ne === 'hiçbir şey yapmıyor' ? 'değiştirmiyor' : ne}`);
+    else parcalar.push(`bir düzlemin her doğrultusunda ${ne === 'hiçbir şey yapmıyor' ? 'değiştirmiyor' : ne}`);
+  }
+  const son = `${parcalar.join(', ')}.`;
+  return /^[xyz] yönünde/.test(son) ? son : son.replace(/^./, (c) => c.toLocaleUpperCase('tr'));
+}
+
+function ekseniBul(v: Vektor): number {
+  const m = Math.max(...v.map(Math.abs));
+  const i = v.findIndex((x) => Math.abs(Math.abs(x) / m - 1) < 1e-9);
+  return i < 0 ? 9 : i;
+}

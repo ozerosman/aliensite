@@ -3,6 +3,23 @@ baslik: Seriler
 aciklama: Bir serinin terimlerini ve kısmi toplamlarını çiz, yakınsıyor mu gör; bir fonksiyonun Taylor serisinin yakınsama diskini karmaşık düzlemde, onu durduran tekil noktayla birlikte gör.
 ilgili: [matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi, matematik-tezgahi/fonksiyonlar/taylor-serisi]
 sira: 0.6
+ilkAdim:
+  - metin: "Harmonik seriyi seç: terimler çubuk, kısmi toplamlar nokta."
+    bak: "1/n serisinin kısmi toplamı sonsuza gidiyor (seri dağılıyor); 1/n² ise bir sayıya yaklaşıyor."
+    vurgu: '[data-ornek]'
+    yap: { ornek: harmonik }
+  - metin: "p-serisini seç ve p'yi değiştir."
+    bak: "p = 1 sınırdır: p > 1'de seri toplanır, p ≤ 1'de dağılır."
+    vurgu: '[data-ornek]'
+    yap: { ornek: pseri }
+  - metin: "'Kuvvet serileri'ne geç; örnek 1/(1 + z²)."
+    bak: "Taylor serisi bu fonksiyonda neden yalnız |z| < 1'de toplanıyor? Tekil noktalar ±i, karmaşık düzlemde işaretli."
+    vurgu: '[data-mod-sec="kuvvet"]'
+    yap: { ornek: lorentz, tikla: '[data-mod-sec="kuvvet"]' }
+  - metin: "Arka planı 'Hata'ya çevir."
+    bak: "|f − Tₙ| yakınsama diskinin içinde küçük, dışında büyük."
+    vurgu: '[data-arka="hata"]'
+    yap: { tikla: '[data-arka="hata"]' }
 ---
 
 import Seriler from '@/components/tezgah/Seriler.astro';

@@ -3,6 +3,19 @@ baslik: Fourier
 aciklama: Periyodik bir fonksiyonu sinüs ve kosinüslerin toplamı olarak kur; kısmi toplamları, harmonikleri, spektrumu, Gibbs taşmasını, Parseval'i gör ve dinle; ya da çizdiğin şekli dönen çarklara çevir.
 ilgili: [matematik-tezgahi/karmasik-seriler/fourier-serisi, integraller/ortogonallik]
 sira: 0.8
+ilkAdim:
+  - metin: "Kare dalgayla başla."
+    bak: "Kare dalga, sinüslerin toplamıdır: kısmi toplamlar kare dalgaya yaklaşıyor."
+    vurgu: '[data-ornek]'
+    yap: { ornek: kare }
+  - metin: "N kaydırıcısıyla terim sayısını artır."
+    bak: "Süreksizliğin yanındaki taşma (Gibbs olayı) terim artınca daralıyor ama yüksekliği değişmiyor."
+    vurgu: '[data-girdi="N"]'
+    yap: { yaz: [{ sec: '[data-girdi="N"]', deger: "9" }] }
+  - metin: "'Çarklar' moduna geç."
+    bak: "Çizdiğin kapalı şekil, dönen çarklarla (karmaşık Fourier serisi) yeniden çiziliyor."
+    vurgu: '[data-mod="cark"]'
+    yap: { tikla: '[data-mod="cark"]' }
 ---
 
 import Fourier from '@/components/tezgah/Fourier.astro';

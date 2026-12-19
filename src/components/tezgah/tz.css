@@ -412,3 +412,14 @@ details.tz-kutu[open] > summary {
   text-decoration: line-through;
   opacity: 0.55;
 }
+
+/* v0.12 · Matris aracı: panel sekmeleri ve "ne yapıyor" cümlesi */
+.tz-sekmeler {
+  margin-bottom: 0.1rem;
+}
+.tz-ozet {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--metin);
+}

@@ -3,6 +3,26 @@ baslik: Matris
 aciklama: Bir matrisin düzlemi (ya da uzayı) nasıl büktüğünü gör; determinant, bileşke, ters, özdeğer ve özvektör, Aⁿ ve Ax = b için adım adım eliminasyon.
 ilgili: [matematik-tezgahi/lineer-cebir/matris-donusumdur, matematik-tezgahi/lineer-cebir/ozdeger-ozvektor]
 sira: 0.7
+ilkAdim:
+  - metin: "Oynat'a bas: ızgara birim matristen A'ya doğru bükülür."
+    bak: "Bu örnek bir germe: x yönü 2 kat uzuyor, y yönü yarıya sıkışıyor. Sağ paneldeki ilk cümle de aynısını söylüyor."
+    vurgu: '[data-oynat], [data-ozet]'
+    yap: { ornek: olcekleme, tikla: '[data-oynat]' }
+  - metin: "Sahnedeki v noktasını sürükle."
+    bak: "Av (kesikli ok) v ile aynı doğruya düştüğünde v bir özvektördür: nokta kilitlenir, çevresinde halka çıkar."
+    vurgu: '[data-tuval="2b"]'
+  - metin: "A'nın sağ üst hücresini 1 yap."
+    bak: "Izgara eğilir; özvektörlerden biri artık eksen üstünde değil, eğik bir doğru. Sağ paneldeki cümle hangi doğrultuda ne olduğunu söylüyor."
+    vurgu: '[data-mat="A"]'
+    yap: { yaz: [{ sec: '[data-h="A"][data-i="0"][data-j="1"]', deger: "1" }] }
+  - metin: "'Denklem çöz' sekmesine geç."
+    bak: "Ax = b: sütun resminde b noktasını sürükle; A'nın sütunlarının hangi bileşimi b'ye ulaşıyor?"
+    vurgu: '[data-sekme-sec="denklem"]'
+    yap: { tikla: '[data-sekme-sec="denklem"]' }
+  - metin: "Eliminasyon adımlarını ▶ ile ilerlet."
+    bak: "Her adımda satır işlemi ve onu yapan E matrisi görünür; sona gelince x çıkar."
+    vurgu: '[data-ad="ileri"]'
+    yap: { tikla: '[data-ad="ileri"]' }
 ---
 
 import Matris from '@/components/tezgah/Matris.astro';

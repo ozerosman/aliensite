@@ -81,16 +81,17 @@ export const dunyalar: DunyaAyar[] = [
   { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null },
   // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
   // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
+  // v0.12: varsayılan derin uzay (Osman'ın v0.11 sonrası isteği); ilki varsayılan.
   {
     id: 'tezgah',
     ad: 'Matematik Tezgâhı',
     sahne: null,
-    palet: 'altin-gece',
+    palet: 'derin-uzay',
     muzik: null,
     paletler: [
+      { id: 'derin-uzay', ad: 'Derin uzay' },
       { id: 'altin-gece', ad: 'Altın gece' },
       { id: 'bordo-gece', ad: 'Bordo gece' },
-      { id: 'derin-uzay', ad: 'Derin uzay' },
     ],
   },
   // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.

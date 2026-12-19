@@ -3,6 +3,23 @@ baslik: İntegral tezgâhı
 aciklama: Tek, çift ya da üç katlı integrali kendin yaz; elemanlara ayır, şeritlerle süpür, sırasını değiştir, Jakobiyeni unutunca ne olduğunu gör.
 ilgili: [matematik-tezgahi/integraller/cok-katli-integral, matematik-tezgahi/integraller/jakobiyen]
 sira: 3
+ilkAdim:
+  - metin: "'Oynat'a bas."
+    bak: "Sahne önce küçük bir elemanı, sonra iç integrali, sonra dış integrali gösteriyor: integral, elemanların toplamı."
+    vurgu: '[data-is="oynat"], [data-adimlar]'
+    yap: { tikla: '[data-is="oynat"]' }
+  - metin: "Eleman sayısını artır."
+    bak: "Altta Riemann toplamı kesin değere yaklaşıyor."
+    vurgu: '[data-girdi="n"], [data-grafik="riemann"]'
+    yap: { yaz: [{ sec: '[data-girdi="n"]', deger: "30" }] }
+  - metin: "'Küre hacmi' örneğini seç."
+    bak: "Bu integral küresel koordinatlarda yazılmış; hacim elemanında r² sin θ çarpanı var."
+    vurgu: '[data-ornek]'
+    yap: { ornek: kure }
+  - metin: "'Jakobiyeni unut'a bas."
+    bak: "Çarpanı unutunca sonuç yanlış çıkıyor: kesin değerle yanlış değer yan yana."
+    vurgu: '[data-is="unut"]'
+    yap: { tikla: '[data-is="unut"]' }
 ---
 
 import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';

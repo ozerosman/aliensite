@@ -31,6 +31,7 @@ const sayfa = Astro.url.pathname.replace(/\/+$/, '');
 const tekBasina = sayfa === tekUrl.replace(/\/+$/, '');
 // "Bu nerede çıkar": aracın frontmatter'ındaki ilgili sayfalar (bulunduğumuz sayfa hariç)
 const konular = await tumKonular();
+const ilkAdimlar = arac.data.ilkAdim ?? [];
 const ilgiliIdler = [arac.data.ilgili ?? []].flat();
 const ilgili = ilgiliIdler
   .map((k) => konular.find((x) => x.id === k.replace(/^\/+|\/+$/g, '')))
@@ -49,10 +50,38 @@ const ilgili = ilgiliIdler
           <a class="dugme" href={tekUrl} data-tek-basina title="Aracı kendi sayfasında, şu anki girdiyle aç">Tek başına aç ↗</a>
         )
       }
+      {ilkAdimlar.length > 0 && (
+        <button class="dugme ia-ac" type="button" data-ia-ac aria-expanded="false" aria-label="İlk adım: bu aracı nasıl kullanırım?" title="İlk adım: bu aracı nasıl kullanırım?">?</button>
+      )}
       <button class="dugme" type="button" data-tam-ekran hidden aria-pressed="false">Tam ekran</button>
       <button class="dugme panel-ac" type="button" data-panel-ac aria-expanded="true">Paneli gizle</button>
     </div>
   </header>
+  {
+    ilkAdimlar.length > 0 && (
+      <section class="ia" data-ia-kutu data-adimlar={JSON.stringify(ilkAdimlar)} aria-label="İlk adım" hidden>
+        <div class="ia-ust">
+          <span class="etiket ia-sayac" data-ia-sayac>İLK ADIM</span>
+          <div class="ia-cubuk" data-ia-cubuk aria-hidden="true" />
+          <button class="ia-x" type="button" data-ia="kapat" aria-label="İlk adımı kapat" title="Kapat; bir daha kendiliğinden açılmaz">×</button>
+        </div>
+        <div class="ia-giris" data-ia-giris>
+          <p class="ia-metin">Bu aracı ilk kez mi açtın? {ilkAdimlar.length} adımda ne yaptığını göstereyim; her adımda aracı kendin de oynatabilirsin.</p>
+          <div class="ia-dugmeler">
+            <button class="dugme ia-ana" type="button" data-ia="basla">Başla</button>
+          </div>
+        </div>
+        <div class="ia-govde" data-ia-govde hidden>
+          <p class="ia-metin" data-ia-metin />
+          <p class="ia-bak" data-ia-bak />
+          <div class="ia-dugmeler">
+            <button class="dugme" type="button" data-ia="geri">← Geri</button>
+            <button class="dugme ia-ana" type="button" data-ia="ileri">İleri →</button>
+          </div>
+        </div>
+      </section>
+    )
+  }
   <slot />
   {
     ilgili.length > 0 && (
@@ -153,6 +182,78 @@ const ilgili = ilgiliIdler
     display: none;
   }
 
+  /* ---- İlk adım (v0.12) ---- */
+  .ia {
+    margin: 0.7rem 0 0.2rem;
+    padding: 0.7rem 0.9rem 0.8rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-left: 3px solid var(--vurgu);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--vurgu) 7%, var(--panel));
+  }
+  .ia-ust {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .ia-sayac {
+    color: var(--vurgu);
+  }
+  .ia-cubuk {
+    display: flex;
+    gap: 0.3rem;
+    margin-right: auto;
+  }
+  .ia-cubuk :global(span) {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--cizgi-parlak);
+  }
+  .ia-cubuk :global(span.simdiki) {
+    background: var(--vurgu);
+  }
+  .ia-x {
+    font: inherit;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--soluk);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0.1rem 0.35rem;
+  }
+  .ia-x:hover {
+    color: var(--metin);
+  }
+  .ia-metin {
+    margin: 0.35rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+  .ia-bak {
+    margin: 0.2rem 0 0;
+    color: var(--soluk);
+    font-size: 0.92rem;
+  }
+  .ia-bak[hidden] {
+    display: none;
+  }
+  .ia-dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .ia-ana {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .ia-ac {
+    min-width: 2rem;
+    font-weight: 700;
+  }
+
   /* ---- Kendi sayfasında (v0.11): çerçevesiz, ilk ekranı kaplar; sahne büyük, panel yanında ---- */
   .arac[data-tek] {
     /* v0.11: üst şerit, sekmeler, başlık ve örnek satırı (≈15rem) ile alttaki HUD çerçevesi (≈3rem) düşülür; sahne ilk ekrana sığar */
@@ -202,7 +303,11 @@ const ilgili = ilgiliIdler
 </style>
 
 <script>
+  import { kur as ilkAdimKur } from '../../scripts/tezgah/ilkAdim';
+  import { terimIzle } from '../../scripts/gorsel/terimler';
   document.querySelectorAll<HTMLElement>('[data-arac]').forEach((kok) => {
+    ilkAdimKur(kok);
+    terimIzle(kok);
     const tamD = kok.querySelector<HTMLButtonElement>('[data-tam-ekran]')!;
     const panelD = kok.querySelector<HTMLButtonElement>('[data-panel-ac]')!;
     panelD.addEventListener('click', () => {
