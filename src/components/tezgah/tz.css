@@ -423,3 +423,34 @@ details.tz-kutu[open] > summary {
   line-height: 1.5;
   color: var(--metin);
 }
+
+/* v0.13 · Devrik sekmesi: hücreler (i, j) konumundan (j, i)'ye kayar */
+.tz-devrik {
+  --hw: 3.6rem;
+  --hh: 2.3rem;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), var(--hw));
+  grid-auto-rows: var(--hh);
+  width: max-content;
+  padding: 0.4rem 0.7rem;
+  border-left: 2px solid var(--cizgi-parlak);
+  border-right: 2px solid var(--cizgi-parlak);
+  border-radius: 6px;
+  font-family: var(--yazi-mono, ui-monospace, monospace);
+}
+.tz-devrik > span {
+  display: grid;
+  place-items: center;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.tz-devrik.cevrildi > span {
+  transform: translate(calc((var(--ri) - var(--ci)) * var(--hw)), calc((var(--ci) - var(--ri)) * var(--hh)));
+}
+.tz-devrik > span.kose {
+  color: var(--tz-a, currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tz-devrik > span {
+    transition: none;
+  }
+}
