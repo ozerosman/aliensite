@@ -281,8 +281,9 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.10 · Matematik Tezgâhı VII – Fourier, matris ve Lagrange:** Fourier serisi ve sinyalin sinüslere ayrılması, matris hesap makinesi ve dönüşümlerin görsel hali (özvektörler), Lagrange çarpanları (alan tezgâhının üstünde).
 - **v0.11 · Görsel dil I:** 19 Aralık videolarından çıkan görsel kurallar, logo (yön 2 · Uzaylı imzası), Matematik Tezgâhı'nda üç renk havası arasında anahtar, anlatı oynatıcısı (9:16 kayıtla), formül–sahne renk bağı, HUD kutuları, ortak 3B stil, araç sayfası düzeni, menünün tek başlıkta birleşmesi; alan, matris ve integral tezgâhının yeni dile taşınması; üç anlatı. Claude önerdi, Osman kabul etti (19 Aralık 2026). Plan: `docs/planlar/v0.11-gorsel-dil.md`, kurallar: `docs/gorsel-dil.md`.
 - **v0.12 · Anlaşılırlık ve fizik:** her araca "İlk adım", matrisin baştan anlaşılır hale gelmesi, integral tezgâhına fizik modu, yuvarlanma yarışı ve Monte Carlo; hatalar ve varsayılan palet (derin uzay). Osman'ın v0.11 denemesinden sonra (19 Aralık 2026). Plan: `docs/planlar/v0.12-anlasilirlik.md`.
-- **v0.13 · Görsel dil II:** kalan yedi araç ve ana sayfa aynı kurallarla (v0.12 planının onay noktası 1'e bağlı); 9:16 kaydın sinematikleşmesi (kamera hareketi, tempo, başlık ve kapanış kartı) — Osman "çok sakin duruyor" dedi.
-- **v0.14 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v0.13 · Ses, matris ve keşif:** ses sayfalar arasında kesilmesin (sayfa geçişi), ses havaları (derin uzay, karanlık — Osman'ın en sevdiği dizi *Dark*'ın havasından esinlenen —, kristal, darbe), matriste ters, devrik ve özdeğer–özvektör adım adım, yuvarlanma yarışı kendi aracı (`/tezgah/yaris`). Osman'ın v0.12 geri bildirimi (19 Aralık 2026). Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`.
+- **v0.14 · Görsel dil II:** kalan yedi araç, ana sayfa, 9:16 kaydın sinematikleşmesi (v0.13 planının onay noktası 1'e bağlı).
+- **v0.15 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
 - **v1.0.0 · EMT ve klasik mekanik:** Kepler türetmesi ve EMT alan çizgileriyle başlar (EMT alan tezgâhının motorunu kullanır); Osman tatilde bu iki konuda sağlam bir altyapı istiyor, gerekirse iki aşamaya bölünür. Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)
