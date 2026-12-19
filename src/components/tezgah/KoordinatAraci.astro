@@ -293,18 +293,22 @@ const KATMANLAR: [Katman, string][] = [
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  // Her araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
-  document.querySelectorAll<HTMLElement>('[data-koordinat-araci]').forEach((kok) => {
-    const ayar = JSON.parse(kok.dataset.ayar!);
-    yakindaCalistir(kok, async () => {
-      try {
-        const { kur } = await import('../../scripts/tezgah/koordinatAraci');
-        await kur(kok, ayar);
-      } catch (e) {
-        console.error(e);
-        const y = kok.querySelector('.ka-yukleniyor');
-        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-      }
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    // Her araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+    document.querySelectorAll<HTMLElement>('[data-koordinat-araci]').forEach((kok) => {
+      const ayar = JSON.parse(kok.dataset.ayar!);
+      yakindaCalistir(kok, async () => {
+        try {
+          const { kur } = await import('../../scripts/tezgah/koordinatAraci');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.ka-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      });
     });
   });
 </script>

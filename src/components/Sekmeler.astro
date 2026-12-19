@@ -61,18 +61,22 @@ const icerikler = await Promise.all(basliklar.map((_, i) => (Astro.slots.has(`s$
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-sekmeler]').forEach((kok) => {
-    const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('[data-sekme]')];
-    const paneller = [...kok.querySelectorAll<HTMLElement>('[data-panel]')];
-    const sec = (n: number) => {
-      dugmeler.forEach((d, i) => {
-        d.setAttribute('aria-selected', String(i === n));
-        d.setAttribute('aria-pressed', String(i === n));
-      });
-      paneller.forEach((p, i) => (p.hidden = i !== n));
-    };
-    dugmeler.forEach((d, i) => d.addEventListener('click', () => sec(i)));
-    sec(0);
-    kok.classList.add('hazir');
+  import { sayfada } from '../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-sekmeler]').forEach((kok) => {
+      const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('[data-sekme]')];
+      const paneller = [...kok.querySelectorAll<HTMLElement>('[data-panel]')];
+      const sec = (n: number) => {
+        dugmeler.forEach((d, i) => {
+          d.setAttribute('aria-selected', String(i === n));
+          d.setAttribute('aria-pressed', String(i === n));
+        });
+        paneller.forEach((p, i) => (p.hidden = i !== n));
+      };
+      dugmeler.forEach((d, i) => d.addEventListener('click', () => sec(i)));
+      sec(0);
+      kok.classList.add('hazir');
+    });
   });
 </script>

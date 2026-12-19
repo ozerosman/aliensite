@@ -125,6 +125,43 @@ export function ters(m: Matris): Matris {
   return a.map((s) => s.slice(n));
 }
 
+
+export interface TersSonuc {
+  /** [A | I] */
+  baslangic: Matris;
+  /** Her satır işlemi ayrı adım; `matris` işlemden sonraki [sol | sağ]. */
+  adimlar: EmeAdim[];
+  /** Son hali: tersi varsa [I | A⁻¹]. */
+  son: Matris;
+  pivotlar: number[];
+  tekil: boolean;
+  /** Tekilse: pivot bulunamayan ilk sütun (0'dan). */
+  tekilSutun?: number;
+  /** Tersi varsa A⁻¹ (son matrisin sağ yarısı). */
+  ters?: Matris;
+}
+
+/**
+ * Ters matris, Gauss–Jordan ile adım adım: [A | I] → [I | A⁻¹]. Her satır işlemi ayrı adım ve onu yapan
+ * matris E ile birlikte; bütün E'lerin çarpımı A⁻¹'dir. Pivot bulunamazsa (det = 0) o sütunda durur.
+ */
+export function tersAdimlari(A: Matris): TersSonuc {
+  const n = kareMi(A, 'Ters matris');
+  const I = birimMatris(n);
+  const M: Matris = A.map((s, i) => [...s, ...I[i]]);
+  const g = gaussJordan(M, n, n, true);
+  const tekil = g.pivotlar.length < n;
+  return {
+    baslangic: g.baslangic,
+    adimlar: g.adimlar,
+    son: M,
+    pivotlar: g.pivotlar,
+    tekil,
+    tekilSutun: tekil ? g.eksikSutun : undefined,
+    ters: tekil ? undefined : M.map((s) => s.slice(n)),
+  };
+}
+
 // ---------- Özdeğer, rank, çekirdek, eliminasyon ----------
 // Matris aracı (2×2 ve 3×3) için. Özdeğerler karakteristik polinomun köklerinden: 2. ve 3. derecede
 // kapalı formül (3. derecede Cardano, üç gerçek kök varsa trigonometrik), sonra Newton ile cilalama.
@@ -321,14 +358,10 @@ export interface EmeSonuc {
 }
 
 /**
- * [A | b] üzerinde Gauss–Jordan: her satır işlemi ayrı bir adım (satır değiş, satırı ölçekle, bir
- * katını çıkar), her adımda yapan matris E ve işlemden sonraki matris. Pivot olarak sütunun ilk
- * sıfır olmayan elemanı seçilir (kesirler sade kalsın diye en büyüğü değil).
+ * Gauss–Jordan çekirdeği: M = [A | sağ taraf] üzerinde (yerinde), yalnız ilk `sut` sütunda pivot arar.
+ * `eksikteDur`: pivotsuz bir sütun çıkınca durur (ters için: pivot yoksa ters yok, gerisini yapmanın anlamı yok).
  */
-export function elemeAdimlari(A: Matris, b: Vektor): EmeSonuc {
-  const [n, sut] = boyut(A);
-  if (b.length !== n) throw new Error(`b ${n} elemanlı olmalı (${b.length} verildi).`);
-  const M: Matris = A.map((s, i) => [...s, b[i]]);
+function gaussJordan(M: Matris, n: number, sut: number, eksikteDur = false) {
   const tol = 1e-10 * olcekBul(M);
   const temizle = () => M.forEach((s) => s.forEach((x, j) => (s[j] = Math.abs(x) < tol ? 0 : x === 0 ? 0 : x)));
   temizle();
@@ -336,6 +369,7 @@ export function elemeAdimlari(A: Matris, b: Vektor): EmeSonuc {
   const adimlar: EmeAdim[] = [];
   const kaydet = (a: Omit<EmeAdim, 'E' | 'matris'>, E: Matris) => adimlar.push({ ...a, E, matris: M.map((s) => [...s]) });
   const pivotlar: number[] = [];
+  let eksikSutun = -1;
   let r = 0;
   for (let c = 0; c < sut && r < n; c++) {
     let p = -1;
@@ -344,7 +378,13 @@ export function elemeAdimlari(A: Matris, b: Vektor): EmeSonuc {
         p = i;
         break;
       }
-    if (p < 0) continue;
+    if (p < 0) {
+      if (eksikteDur) {
+        eksikSutun = c;
+        break;
+      }
+      continue;
+    }
     if (p !== r) {
       [M[p], M[r]] = [M[r], M[p]];
       const E = birimMatris(n);
@@ -372,6 +412,19 @@ export function elemeAdimlari(A: Matris, b: Vektor): EmeSonuc {
     pivotlar.push(c);
     r++;
   }
+  return { baslangic, adimlar, pivotlar, r, tol, eksikSutun };
+}
+
+/**
+ * [A | b] üzerinde Gauss–Jordan: her satır işlemi ayrı bir adım (satır değiş, satırı ölçekle, bir
+ * katını çıkar), her adımda yapan matris E ve işlemden sonraki matris. Pivot olarak sütunun ilk
+ * sıfır olmayan elemanı seçilir (kesirler sade kalsın diye en büyüğü değil).
+ */
+export function elemeAdimlari(A: Matris, b: Vektor): EmeSonuc {
+  const [n, sut] = boyut(A);
+  if (b.length !== n) throw new Error(`b ${n} elemanlı olmalı (${b.length} verildi).`);
+  const M: Matris = A.map((s, i) => [...s, b[i]]);
+  const { baslangic, adimlar, pivotlar, r, tol } = gaussJordan(M, n, sut);
   const sonuc: EmeSonuc = { baslangic, adimlar, son: M, pivotlar, sonuc: 'tek' };
   for (let i = r; i < n; i++)
     if (Math.abs(M[i][sut]) > tol) {

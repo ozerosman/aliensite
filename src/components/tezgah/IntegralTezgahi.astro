@@ -78,50 +78,12 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
       </div>
 
       <div class="it-panel">
-        <section class="it-kutu">
-          <div class="it-satir">
-            <div class="it-secici" role="group" aria-label="Katlılık">
-              <button class="dugme" type="button" data-katlilik-sec="1" aria-pressed="false">Tek</button>
-              <button class="dugme" type="button" data-katlilik-sec="2" aria-pressed="false">Çift</button>
-              <button class="dugme" type="button" data-katlilik-sec="3" aria-pressed="false">Üç katlı</button>
-            </div>
-            <div class="it-secici" role="group" aria-label="Koordinat sistemi" data-sistemler></div>
-          </div>
-          <label class="it-ifade">
-            <span class="it-ad">f =</span>
-            <input type="text" data-f spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="İntegrali alınan fonksiyon f" placeholder="1" />
-            <pre class="it-hata" data-hata="f" hidden></pre>
-          </label>
-          <label class="it-sira yalniz-cok">
-            <span class="etiket soluk">SIRA</span>
-            <select data-sira="A" aria-label="İntegral sırası"></select>
-          </label>
-          <div class="it-sinirlar" data-sinirlar="A"></div>
-          <p class="it-onizleme" data-onizleme aria-live="polite"></p>
-          <Yardim baslik="İntegral nasıl yazılır?">
-            Boş f = 1: alan ya da hacim. Dıştaki değişkenin sınırları sayı, içtekilerin sınırları dıştakilere bağlı olabilir (<code>sqrt(1 - x^2)</code>). Adlar: <code>x y z s r θ φ</code> (<code>theta</code>, <code>phi</code> da olur); f'de kartezyen adlar her sistemde kullanılabilir. Fonksiyonlar: <code>sin cos exp ln sqrt abs</code>…
-          </Yardim>
-        </section>
-
-        <section class="it-kutu">
-          <header class="it-baslik"><span class="etiket">SONUÇ</span><small class="soluk" data-sure></small>
-            <Yardim baslik="Nasıl hesaplanıyor?">
-              Boş yeri sürükleyince sahne döner, tekerlek yakınlaştırır. Kesin değer iç içe uyarlamalı Gauss–Kronrod ile, Riemann toplamı her değişkende eşit parçaların orta noktasıyla. Hepsi sayısal; sonuçlar kesin değerden 8.–9. basamakta ayrılabilir.
-            </Yardim>
-          </header>
-          <div class="it-sonuc" data-sonuc aria-live="polite"></div>
-          <div class="it-jakobiyen yalniz-egri" data-jakobiyen-kutu>
-            <div class="it-sonuc" data-jakobiyen></div>
-            <button class="dugme" type="button" data-is="unut" aria-pressed="false">Jakobiyeni unut</button>
-          </div>
-          <canvas class="it-grafik" data-grafik="riemann" aria-label="Eleman sayısı arttıkça Riemann toplamı ve kesin değer"></canvas>
-        </section>
-
-        <section class="it-kutu">
-          <header class="it-baslik"><span class="etiket">ŞERİTLER</span><small class="soluk" data-serit-not></small></header>
-          <canvas class="it-grafik buyuk" data-grafik="serit" aria-label="Dış değişkene göre şeritlerin değeri; altındaki alan integral"></canvas>
-        </section>
-
+        <div class="it-sekmeler" role="group" aria-label="Deneyler" data-deney-sekmeler>
+          <button class="dugme" type="button" data-deney-sec="" aria-pressed="true">İntegral</button>
+          <button class="dugme" type="button" data-deney-sec="fizik" aria-pressed="false">Fizik</button>
+          <button class="dugme" type="button" data-deney-sec="yaris" aria-pressed="false">Yuvarlanma yarışı</button>
+          <button class="dugme" type="button" data-deney-sec="mc" aria-pressed="false">Monte Carlo</button>
+        </div>
         <details class="it-kutu it-sira-kutu" data-deney="fizik">
           <summary><span class="etiket">FİZİK</span> <small class="soluk">f yoğunluk olsun: kütle, merkez, eylemsizlik</small></summary>
           <div class="it-sira-ic">
@@ -174,6 +136,50 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
             <canvas class="it-grafik buyuk" data-mc-hata aria-label="Dart sayısına göre hata, 1 bölü karekök N eğrisiyle"></canvas>
           </div>
         </details>
+
+        <section class="it-kutu">
+          <div class="it-satir">
+            <div class="it-secici" role="group" aria-label="Katlılık">
+              <button class="dugme" type="button" data-katlilik-sec="1" aria-pressed="false">Tek</button>
+              <button class="dugme" type="button" data-katlilik-sec="2" aria-pressed="false">Çift</button>
+              <button class="dugme" type="button" data-katlilik-sec="3" aria-pressed="false">Üç katlı</button>
+            </div>
+            <div class="it-secici" role="group" aria-label="Koordinat sistemi" data-sistemler></div>
+          </div>
+          <label class="it-ifade">
+            <span class="it-ad">f =</span>
+            <input type="text" data-f spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="İntegrali alınan fonksiyon f" placeholder="1" />
+            <pre class="it-hata" data-hata="f" hidden></pre>
+          </label>
+          <label class="it-sira yalniz-cok">
+            <span class="etiket soluk">SIRA</span>
+            <select data-sira="A" aria-label="İntegral sırası"></select>
+          </label>
+          <div class="it-sinirlar" data-sinirlar="A"></div>
+          <p class="it-onizleme" data-onizleme aria-live="polite"></p>
+          <Yardim baslik="İntegral nasıl yazılır?">
+            Boş f = 1: alan ya da hacim. Dıştaki değişkenin sınırları sayı, içtekilerin sınırları dıştakilere bağlı olabilir (<code>sqrt(1 - x^2)</code>). Adlar: <code>x y z s r θ φ</code> (<code>theta</code>, <code>phi</code> da olur); f'de kartezyen adlar her sistemde kullanılabilir. Fonksiyonlar: <code>sin cos exp ln sqrt abs</code>…
+          </Yardim>
+        </section>
+
+        <section class="it-kutu">
+          <header class="it-baslik"><span class="etiket">SONUÇ</span><small class="soluk" data-sure></small>
+            <Yardim baslik="Nasıl hesaplanıyor?">
+              Boş yeri sürükleyince sahne döner, tekerlek yakınlaştırır. Kesin değer iç içe uyarlamalı Gauss–Kronrod ile, Riemann toplamı her değişkende eşit parçaların orta noktasıyla. Hepsi sayısal; sonuçlar kesin değerden 8.–9. basamakta ayrılabilir.
+            </Yardim>
+          </header>
+          <div class="it-sonuc" data-sonuc aria-live="polite"></div>
+          <div class="it-jakobiyen yalniz-egri" data-jakobiyen-kutu>
+            <div class="it-sonuc" data-jakobiyen></div>
+            <button class="dugme" type="button" data-is="unut" aria-pressed="false">Jakobiyeni unut</button>
+          </div>
+          <canvas class="it-grafik" data-grafik="riemann" aria-label="Eleman sayısı arttıkça Riemann toplamı ve kesin değer"></canvas>
+        </section>
+
+        <section class="it-kutu">
+          <header class="it-baslik"><span class="etiket">ŞERİTLER</span><small class="soluk" data-serit-not></small></header>
+          <canvas class="it-grafik buyuk" data-grafik="serit" aria-label="Dış değişkene göre şeritlerin değeri; altındaki alan integral"></canvas>
+        </section>
 
         <details class="it-kutu it-sira-kutu yalniz-cok" data-sira-kutu>
           <summary><span class="etiket">SIRAYI DEĞİŞTİR</span> <small class="soluk">aynı bölgeyi öbür yönden oku</small></summary>
@@ -444,6 +450,17 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
   .it-grafik.buyuk {
     height: 150px;
   }
+  .it-sekmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .it-sira-kutu[data-deney] > summary {
+    display: none;
+  }
+  .it-sira-kutu {
+    min-width: 0;
+  }
   .it-sira-kutu summary {
     cursor: pointer;
     list-style: none;
@@ -493,18 +510,41 @@ const grup = (k: number) => IORNEKLER.filter((o) => o.tanim.katlilik === k);
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
-  document.querySelectorAll<HTMLElement>('[data-integral-tezgahi]').forEach((kok) => {
-    const ayar = JSON.parse(kok.dataset.ayar!);
-    yakindaCalistir(kok, async () => {
-      try {
-        const { kur } = await import('../../scripts/tezgah/integralTezgahi');
-        await kur(kok, ayar);
-      } catch (e) {
-        console.error(e);
-        const y = kok.querySelector('.it-yukleniyor');
-        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-      }
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+    document.querySelectorAll<HTMLElement>('[data-integral-tezgahi]').forEach((kok) => {
+      const ayar = JSON.parse(kok.dataset.ayar!);
+      // Deney sekmeleri: sekme düğmesi ilgili <details>'i açar, ötekileri kapatır; hangisi açıksa düğme ona basılı görünür.
+      const deneyler = [...kok.querySelectorAll<HTMLDetailsElement>('details[data-deney]')];
+      const sekmeDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-deney-sec]')];
+      const sekmeYenile = () => {
+        const acik = deneyler.find((d) => d.open)?.dataset.deney ?? '';
+        sekmeDugmeleri.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deneySec === acik)));
+      };
+      sekmeDugmeleri.forEach((b) =>
+        b.addEventListener('click', () => {
+          for (const d of deneyler) d.open = d.dataset.deney === b.dataset.deneySec;
+          sekmeYenile();
+        }),
+      );
+      deneyler.forEach((d) => d.addEventListener('toggle', () => {
+        // Biri açılınca öbürleri kapanır (ilk adım ve adres de buradan geçer)
+        if (d.open) for (const o of deneyler) if (o !== d && o.open) o.open = false;
+        sekmeYenile();
+      }));
+      sekmeYenile();
+      yakindaCalistir(kok, async () => {
+        try {
+          const { kur } = await import('../../scripts/tezgah/integralTezgahi');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.it-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      });
     });
   });
 </script>

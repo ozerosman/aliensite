@@ -18,11 +18,13 @@ import { MORNEKLER, ISLEMLER } from '../../scripts/tezgah/matris';
 interface Props {
   ornek?: string;
   baslik?: string;
+  /** Açılışta hangi sekme: donusum (varsayılan), denklem, ters, devrik, ozdeger */
+  sekme?: 'donusum' | 'denklem' | 'ters' | 'devrik' | 'ozdeger';
 }
-const { ornek = 'olcekleme', baslik } = Astro.props;
+const { ornek = 'olcekleme', baslik, sekme = 'donusum' } = Astro.props;
 const o = MORNEKLER.find((x) => x.id === ornek);
 if (!o) throw new Error(`Matris: "${ornek}" adında örnek yok. Olanlar: ${MORNEKLER.map((x) => x.id).join(', ')}`);
-const ayar = JSON.stringify({ ornek });
+const ayar = JSON.stringify({ ornek, sekme });
 ---
 
 <Arac id="matris" baslik={baslik}>
@@ -93,6 +95,9 @@ const ayar = JSON.stringify({ ornek });
         <div class="tz-dugmeler tz-sekmeler" role="group" aria-label="Panel">
           <button class="dugme" type="button" data-sekme-sec="donusum" aria-pressed="true">Dönüşüm</button>
           <button class="dugme" type="button" data-sekme-sec="denklem" aria-pressed="false">Denklem çöz · Ax = b</button>
+          <button class="dugme" type="button" data-sekme-sec="ters" aria-pressed="false">Ters · A⁻¹</button>
+          <button class="dugme" type="button" data-sekme-sec="devrik" aria-pressed="false">Devrik · Aᵀ</button>
+          <button class="dugme" type="button" data-sekme-sec="ozdeger" aria-pressed="false">Özdeğer · Av = λv</button>
         </div>
 
         <section class="tz-kutu" data-sekme="donusum">
@@ -129,6 +134,50 @@ const ayar = JSON.stringify({ ornek });
             </div>
           </div>
         </section>
+
+        <section class="tz-kutu" data-sekme="ters" hidden>
+          <header class="tz-baslik"><span class="etiket">A⁻¹ · [A | I] → [I | A⁻¹]</span></header>
+          <div class="tz-sonuc">
+            <p class="not">A'nın yanına birim matrisi yaz ve satır işlemleriyle sol yanı birime getir. Sağ yan, aynı işlemlerin birime yaptığı iş: A⁻¹. Soldaki sahnede A'nın birim kareye ne yaptığı, her işlemde geri alınıyor.</p>
+          </div>
+          <div class="tz-adimlar">
+            <button class="dugme" type="button" data-sa="ters:geri" aria-label="Önceki adım">◀</button>
+            <button class="dugme" type="button" data-sa="ters:ileri" aria-label="Sonraki adım">▶</button>
+            <button class="dugme" type="button" data-sa="ters:son">Sona git</button>
+            <span class="tz-kucuk" data-sa-yazi="ters"></span>
+          </div>
+          <div class="tz-sonuc" data-ters-sonuc aria-live="polite"></div>
+        </section>
+
+        <section class="tz-kutu" data-sekme="devrik" hidden>
+          <header class="tz-baslik"><span class="etiket">Aᵀ · SATIRLAR SÜTUN OLUYOR</span></header>
+          <div class="tz-satir">
+            <button class="dugme" type="button" data-devrik-cevir>Çevir: A ⇄ Aᵀ</button>
+            <span class="tz-kucuk" data-devrik-yazi></span>
+          </div>
+          <div class="tz-devrik" data-devrik-mat aria-hidden="true"></div>
+          <div class="tz-sonuc" data-devrik-sonuc aria-live="polite"></div>
+        </section>
+
+        <section class="tz-kutu" data-sekme="ozdeger" hidden>
+          <header class="tz-baslik"><span class="etiket">ÖZDEĞER · ADIM ADIM</span></header>
+          <div class="tz-adimlar">
+            <button class="dugme" type="button" data-sa="oz:geri" aria-label="Önceki adım">◀</button>
+            <button class="dugme" type="button" data-sa="oz:ileri" aria-label="Sonraki adım">▶</button>
+            <button class="dugme" type="button" data-sa="oz:son">Sona git</button>
+            <span class="tz-kucuk" data-sa-yazi="oz"></span>
+          </div>
+          <div class="tz-sonuc" data-oz-sonuc aria-live="polite"></div>
+          <label class="tz-kaydirici">
+            <span>λ</span>
+            <input type="range" data-girdi="lam" min="-5" max="5" step="0.01" value="0" aria-label="λ değeri: det(A − λI)'yı okur" />
+            <output data-cikti="lam"></output>
+          </label>
+          <span class="etiket soluk">det(A − λI) · SIFIRI KESTİĞİ YER ÖZDEĞER</span>
+          <div class="tz-sahne" style="height: 220px; margin-top: 0.3rem">
+            <canvas data-tuval="pol" aria-label="det(A − λI) eğrisi; λ kaydırıcısı eğri üzerinde bir noktayı gezdirir."></canvas>
+          </div>
+        </section>
       </div>
     </div>
     <p class="tz-ipucu soluk" data-ipucu></p>
@@ -138,10 +187,14 @@ const ayar = JSON.stringify({ ornek });
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-matris]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/matrisTezgahi');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-matris]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/matrisTezgahi');
+        kur(kok);
+      });
     });
   });
 </script>

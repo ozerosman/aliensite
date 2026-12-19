@@ -1,0 +1,50 @@
+---
+baslik: Ters ve devrik
+ozet: "Ters matris bir dönüşümü geri alır; devrik matris satırlarla sütunları değiştirir ve iç çarpımın öbür tarafına geçer. İkisini de adım adım gör: ters satır işlemleriyle çıkıyor, devrik ise (Av)·w = v·(Aᵀw) eşitliğiyle anlam kazanıyor."
+seviye: giris
+sira: 2
+etiketler: [ters matris, devrik, Gauss–Jordan, elemanter matris, iç çarpım, simetrik matris]
+onceki: matematik-tezgahi/lineer-cebir/matris-donusumdur
+---
+
+import Matris from '@/components/tezgah/Matris.astro';
+
+## Ters: dönüşümü geri almak
+
+$A$ düzlemi büküyorsa $A^{-1}$ onu eski haline getirir:
+$$
+A^{-1}A = A A^{-1} = I
+$$
+Hesabı tek hamlede değil, satır işlemleriyle yapıyoruz. $A$'nın yanına birim matrisi yazıyoruz, $[A \mid I]$, ve soldaki yarıyı birime çevirecek işlemleri sırayla uyguluyoruz. Her işlem aslında bir elemanter matris $E$ ile soldan çarpmak. Sol yarı $E_k \cdots E_1 A$ olur; $I$'ya da aynı işlemler uygulandığı için sağ yarı $E_k \cdots E_1$ olur. Sol yarı $I$'ya vardığında $E_k \cdots E_1 A = I$; yani sağ yarı tam olarak $A^{-1}$.
+
+<Matris ornek="olcekleme" sekme="ters" baslik="Ters: [A | I] → [I | A⁻¹]" />
+
+Araçta ▶'e bas. Her işlemde üç şey görünür: işlemin kendisi ve $E$ matrisi, neden o işlemi yaptığın ve sahnede ne olduğu. Satır değiştirmek bir yansıma, bir satırı ölçeklemek bir germe, bir satırdan ötekinin katını çıkarmak bir kayma. Sahnedeki dolu şekil $A$'nın birim karesi; her işlemde birim kareye biraz daha yaklaşıyor, kesikli şekil başlangıçtaki $A$.
+
+### Ters ne zaman yok
+
+Bir sütunda pivot yapacak sıfırdan farklı sayı kalmazsa işlem durur. Bu, $\det A = 0$ demek: düzlem bir doğruya çöküyor ve birden çok nokta aynı noktaya gidiyor. Geri dönerken hangisine döneceğini bilemezsin. Araçta $A$'yı $\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ yap: işlemler ikinci sütunu sıfırlıyor ve araç "ters yok" diyor.
+
+### 2×2 için kısa yol
+
+$A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ ve $ad - bc \ne 0$ ise
+$$
+A^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
+$$
+Bu, satır işlemlerinin 2×2'deki sonucunun kapalı yazılışı. Araç son adımda bunu senin sayılarınla da yazıyor.
+
+## Devrik: satırları sütun yapmak
+
+$A^{T}$'nin $i$. satırı $A$'nın $i$. sütunu: $(A^{T})_{ij} = A_{ji}$. Araçta "Çevir" düğmesine bas: her sayı köşegene göre karşı tarafa kayıyor.
+
+<Matris ornek="simetrik" sekme="devrik" baslik="Devrik: A ⇄ Aᵀ" />
+
+Bu tanımın neden önemli olduğunu iç çarpım gösteriyor. İç çarpımı $v \cdot w = v^{T}w$ diye yazınca
+$$
+(Av) \cdot w = (Av)^{T} w = v^{T} A^{T} w = v \cdot (A^{T} w)
+$$
+çıkıyor: $A$'yı iç çarpımın öbür tarafına geçirirsen yerine $A^{T}$ yazmalısın. Araçta $v$ ve $w$ noktalarını sürükle; iki taraf her konumda aynı sayıyı veriyor. Aynı hesaptan çarpımın devriğinin sırayı ters çevirdiği de çıkıyor: $(AB)^{T} = B^{T}A^{T}$.
+
+### Simetrik matris
+
+$A = A^{T}$ ise $\lambda_1 (v_1 \cdot v_2) = (Av_1) \cdot v_2 = v_1 \cdot (Av_2) = \lambda_2 (v_1 \cdot v_2)$ olur. Buradan $(\lambda_1 - \lambda_2)(v_1 \cdot v_2) = 0$: özdeğerler farklıysa özvektörler birbirine dik. Bu yüzden simetrik matrislerin özvektör doğruları hep dik çıkıyor; sıradaki derste özvektörleri bulunca göreceksin.

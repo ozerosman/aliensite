@@ -524,18 +524,22 @@ const sistem: Sistem = bas.tanim.sistem;
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
-  document.querySelectorAll<HTMLElement>('[data-alan-tezgahi]').forEach((kok) => {
-    const ayar = JSON.parse(kok.dataset.ayar!);
-    yakindaCalistir(kok, async () => {
-      try {
-        const { kur } = await import('../../scripts/tezgah/alanTezgahi');
-        await kur(kok, ayar);
-      } catch (e) {
-        console.error(e);
-        const y = kok.querySelector('.at-yukleniyor');
-        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-      }
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+    document.querySelectorAll<HTMLElement>('[data-alan-tezgahi]').forEach((kok) => {
+      const ayar = JSON.parse(kok.dataset.ayar!);
+      yakindaCalistir(kok, async () => {
+        try {
+          const { kur } = await import('../../scripts/tezgah/alanTezgahi');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.at-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      });
     });
   });
 </script>

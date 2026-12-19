@@ -5,6 +5,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { site, ekSayfalar } from '../site.config';
 import { agac, yol, dosya, dunyaBul, adresinBolumu } from '../lib/icerik';
 import { enYeniSurum } from '../lib/surum';
@@ -87,6 +88,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
       })();
     </script>
     <slot name="head" />
+    <ClientRouter />
   </head>
   <body data-sakin={sakin ? '' : undefined}>
     <!-- Dünyanın arka plan sahnesi (varsa). İçeriğin arkasında durur. -->
@@ -182,8 +184,12 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
     </footer>
 
     <script>
-      import { ayarPaneliKur } from '../scripts/ayarlar.js';
-      ayarPaneliKur();
-    </script>
+  import { ayarPaneliKur } from '../scripts/ayarlar.js';
+  import { sayfada } from '../scripts/sayfa';
+
+  sayfada(() => {
+        ayarPaneliKur();
+  });
+</script>
   </body>
 </html>

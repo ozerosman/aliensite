@@ -91,10 +91,14 @@ const ayar = JSON.stringify({ ornek });
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  document.querySelectorAll<HTMLElement>('[data-lagrange]').forEach((kok) => {
-    yakindaCalistir(kok, async () => {
-      const { kur } = await import('../../scripts/tezgah/lagrangeTezgahi');
-      kur(kok);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-lagrange]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/tezgah/lagrangeTezgahi');
+        kur(kok);
+      });
     });
   });
 </script>

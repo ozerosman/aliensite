@@ -24,10 +24,13 @@ ilkAdim:
     bak: "f artık yoğunluk. Kütle 2π/3, kütle merkezi ekseni üstünde z = 3/8 yüksekte; nokta bulutu seçili eksen etrafında dönüyor."
     vurgu: '[data-deney="fizik"]'
     yap: { ornek: yarim-kure-homojen, ac: '[data-deney="fizik"]' }
-  - metin: "'Yuvarlanma yarışı'nı aç, bir tahmin seç ve başlat."
+  - metin: "Üstteki sekmelerden 'Yuvarlanma yarışı'nı aç, bir tahmin seç ve başlat."
     bak: "Hepsi aynı eğimden bırakılıyor. Kütle ve yarıçap fark etmiyor; sırayı sadece I/(m r²) belirliyor."
+    vurgu: '[data-deney-sec="yaris"], [data-deney="yaris"]'
+    yap: { tikla: '[data-deney-sec="yaris"]' }
+  - metin: "Cismini yarışa sok: hangisi önce iner?"
+    bak: "Yoğunluğu (f) değiştirince cismin eylemsizlik momenti değişiyor, yarışta k = I/(m r²) ona göre yeni bir yarışçı oluyor. Disk, halka ve küreyle karşılaştır."
     vurgu: '[data-deney="yaris"]'
-    yap: { ac: '[data-deney="yaris"]' }
   - metin: "'Monte Carlo'yu aç, 'π'yi dartla'ya bas."
     bak: "Dartlar çeyrek dairenin kutusuna düşüyor; içine düşenlerin oranının dört katı π'yi veriyor. Daha çok dart at: hata 1/√N gidiyor."
     vurgu: '[data-deney="mc"]'

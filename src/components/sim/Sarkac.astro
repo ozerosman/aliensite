@@ -163,171 +163,174 @@ const { uzunluk = 1, aci = 60, g = 9.81 } = Astro.props;
 <script>
   import { ayarDegisince } from '../../scripts/ayarlar.js';
   import { donguKur, rk4, tuvalHazirla, renkler, Eksen, sayiYaz, aciYaz, yuzdeYaz, YAZI_HUD } from '../../scripts/sim';
+  import { sayfada } from '../../scripts/sayfa';
 
-  const PERIYOT_SAYISI = 6; // grafikte kaç yaklaşım periyodu gösterilsin
-  const NOKTA = 400; // periyot başına hesap adımı
+  sayfada(() => {
+    const PERIYOT_SAYISI = 6; // grafikte kaç yaklaşım periyodu gösterilsin
+    const NOKTA = 400; // periyot başına hesap adımı
 
-  document.querySelectorAll<HTMLElement>('[data-sarkac]').forEach((kok) => {
-    const cS = kok.querySelector<HTMLCanvasElement>('.sarkaclar')!;
-    const cG = kok.querySelector<HTMLCanvasElement>('.grafik')!;
-    const xS = cS.getContext('2d')!;
-    const xG = cG.getContext('2d')!;
-    const giris = (ad: string) => kok.querySelector<HTMLInputElement>(`[data-giris="${ad}"]`)!;
-    const cikti = (ad: string) => kok.querySelector<HTMLElement>(`[data-cikti="${ad}"]`)!;
-    const oynatDugme = kok.querySelector<HTMLButtonElement>('[data-is="oynat"]')!;
+    document.querySelectorAll<HTMLElement>('[data-sarkac]').forEach((kok) => {
+      const cS = kok.querySelector<HTMLCanvasElement>('.sarkaclar')!;
+      const cG = kok.querySelector<HTMLCanvasElement>('.grafik')!;
+      const xS = cS.getContext('2d')!;
+      const xG = cG.getContext('2d')!;
+      const giris = (ad: string) => kok.querySelector<HTMLInputElement>(`[data-giris="${ad}"]`)!;
+      const cikti = (ad: string) => kok.querySelector<HTMLElement>(`[data-cikti="${ad}"]`)!;
+      const oynatDugme = kok.querySelector<HTMLButtonElement>('[data-is="oynat"]')!;
 
-    // Durum
-    let L = 1;
-    let aci0 = 1; // radyan
-    let T0 = 1; // küçük açı periyodu
-    let cozum: Float32Array = new Float32Array(0); // gerçek hareketin açı değerleri
-    let h = 0.001; // zaman adımı
-    let t = 0;
+      // Durum
+      let L = 1;
+      let aci0 = 1; // radyan
+      let T0 = 1; // küçük açı periyodu
+      let cozum: Float32Array = new Float32Array(0); // gerçek hareketin açı değerleri
+      let h = 0.001; // zaman adımı
+      let t = 0;
 
-    /** Parametreler değişince: periyotları ve sayısal çözümü baştan hesapla. */
-    function hesapla() {
-      L = +giris('L').value;
-      const g = +giris('g').value;
-      aci0 = (+giris('aci').value * Math.PI) / 180;
-      const w2 = g / L; // omega²
-      T0 = (2 * Math.PI) / Math.sqrt(w2);
+      /** Parametreler değişince: periyotları ve sayısal çözümü baştan hesapla. */
+      function hesapla() {
+        L = +giris('L').value;
+        const g = +giris('g').value;
+        aci0 = (+giris('aci').value * Math.PI) / 180;
+        const w2 = g / L; // omega²
+        T0 = (2 * Math.PI) / Math.sqrt(w2);
 
-      // Gerçek periyot: T = T0 / AGM(1, cos(aci0/2)). AGM = aritmetik-geometrik ortalama.
-      let a = 1;
-      let b = Math.cos(aci0 / 2);
-      for (let i = 0; i < 12; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)];
-      const T = T0 / a;
+        // Gerçek periyot: T = T0 / AGM(1, cos(aci0/2)). AGM = aritmetik-geometrik ortalama.
+        let a = 1;
+        let b = Math.cos(aci0 / 2);
+        for (let i = 0; i < 12; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)];
+        const T = T0 / a;
 
-      // Gerçek hareket: θ'' = −(g/L) sin θ. Durum [θ, ω] (açı, açısal hız);
-      // türev [ω, −(g/L) sin θ]. 4. derece Runge–Kutta (rk4) ile adım adım çözülür.
-      const n = PERIYOT_SAYISI * NOKTA + 1;
-      h = T0 / NOKTA;
-      cozum = new Float32Array(n);
-      const f = (_t: number, [th, w]: number[]) => [w, -w2 * Math.sin(th)];
-      let y = [aci0, 0];
-      for (let i = 0; i < n; i++) {
-        cozum[i] = y[0];
-        y = rk4(f, i * h, y, h);
-      }
+        // Gerçek hareket: θ'' = −(g/L) sin θ. Durum [θ, ω] (açı, açısal hız);
+        // türev [ω, −(g/L) sin θ]. 4. derece Runge–Kutta (rk4) ile adım adım çözülür.
+        const n = PERIYOT_SAYISI * NOKTA + 1;
+        h = T0 / NOKTA;
+        cozum = new Float32Array(n);
+        const f = (_t: number, [th, w]: number[]) => [w, -w2 * Math.sin(th)];
+        let y = [aci0, 0];
+        for (let i = 0; i < n; i++) {
+          cozum[i] = y[0];
+          y = rk4(f, i * h, y, h);
+        }
 
-      cikti('L').textContent = L.toFixed(2);
-      cikti('g').textContent = g.toFixed(2);
-      cikti('aci').textContent = giris('aci').value;
-      cikti('T0').textContent = sayiYaz(T0, 3) + ' s';
-      cikti('T').textContent = sayiYaz(T, 3) + ' s';
-      cikti('fark').textContent = yuzdeYaz(T / T0 - 1);
-      t = 0;
-      ciz();
-    }
-
-    const yaklasim = (zaman: number) => aci0 * Math.cos((2 * Math.PI * zaman) / T0);
-    function gercek(zaman: number) {
-      const u = zaman / h;
-      const i = Math.min(Math.floor(u), cozum.length - 2);
-      return cozum[i] + (cozum[i + 1] - cozum[i]) * (u - i);
-    }
-
-    function ciz() {
-      const r = renkler(kok);
-      const font = '12px ui-monospace, monospace';
-
-      // ---- Sarkaçlar ----
-      {
-        const [w, hh] = tuvalHazirla(cS, xS);
-        const olcek = Math.min((hh - 70) / 3, w / 4 / 3.1); // piksel / metre (en uzun ip sığacak şekilde)
-        const Lp = L * olcek;
-        // Açı 90°'yi geçince top askı noktasının üstüne çıkar; askıyı o kadar aşağı al
-        const askiY = 34 + Math.max(0, -Math.cos(aci0)) * Lp;
-        const tek = (merkezX: number, aci: number, renk: string, ad: string) => {
-          const bx = merkezX + Lp * Math.sin(aci);
-          const by = askiY + Lp * Math.cos(aci);
-          xS.strokeStyle = r.cizgi;
-          xS.lineWidth = 1;
-          xS.setLineDash([4, 4]);
-          xS.beginPath(); // düşey denge çizgisi
-          xS.moveTo(merkezX, askiY);
-          xS.lineTo(merkezX, askiY + Lp + 14);
-          xS.stroke();
-          xS.setLineDash([]);
-          xS.strokeStyle = r.soluk;
-          xS.lineWidth = 1.5;
-          xS.beginPath(); // ip
-          xS.moveTo(merkezX, askiY);
-          xS.lineTo(bx, by);
-          xS.stroke();
-          xS.fillStyle = r.soluk;
-          xS.fillRect(merkezX - 16, askiY - 3, 32, 3); // askı
-          xS.fillStyle = renk;
-          xS.beginPath(); // top
-          xS.arc(bx, by, 9, 0, Math.PI * 2);
-          xS.fill();
-          xS.fillStyle = r.metin;
-          xS.font = font;
-          xS.textAlign = 'center';
-          xS.fillText(ad, merkezX, 16);
-          xS.fillStyle = r.soluk;
-          xS.fillText(aciYaz(aci), merkezX, hh - 8);
-        };
-        tek(w * 0.27, yaklasim(t), r.sicak, 'Küçük açı yaklaşımı');
-        tek(w * 0.73, gercek(t), r.vurgu, 'Gerçek');
-      }
-
-      // ---- Grafik: açı – zaman ----
-      {
-        const [w, hh] = tuvalHazirla(cG, xG);
-        // y aralığı ±aci0; üst ve altta 18 piksel pay (eski görünümle aynı)
-        const eksen = new Eksen({ x: [0, PERIYOT_SAYISI * T0], y: [-aci0, aci0], bosluk: [18, 8, 18, 8] }).boyut(w, hh);
-        xG.strokeStyle = r.cizgi;
-        xG.lineWidth = 1;
-        xG.beginPath();
-        xG.moveTo(eksen.sol, eksen.py(0));
-        xG.lineTo(eksen.sag, eksen.py(0));
-        xG.stroke();
-        eksen.egri(xG, yaklasim, r.sicak);
-        eksen.egri(xG, gercek, r.vurgu);
-        // şimdiki an
-        xG.strokeStyle = r.soluk;
-        xG.beginPath();
-        xG.moveTo(eksen.px(t), 6);
-        xG.lineTo(eksen.px(t), hh - 6);
-        xG.stroke();
-        eksen.nokta(xG, t, yaklasim(t), r.sicak);
-        eksen.nokta(xG, t, gercek(t), r.vurgu);
-        xG.fillStyle = r.soluk;
-        xG.font = YAZI_HUD;
-        xG.textAlign = 'left';
-        xG.fillText('açı', eksen.sol + 2, 13);
-        xG.textAlign = 'right';
-        xG.fillText('zaman →  t = ' + sayiYaz(t, 2) + ' s', eksen.sag - 2, hh - 6);
-      }
-    }
-
-    // Döngü: sekme gizliyken, sarkaç ekranda değilken ve animasyonlar kapalıyken kendiliğinden durur.
-    const dongu = donguKur({
-      eleman: kok,
-      adim: (dt) => {
-        t += dt;
-        if (t > PERIYOT_SAYISI * T0) t = 0; // grafik bitince baştan başla
+        cikti('L').textContent = L.toFixed(2);
+        cikti('g').textContent = g.toFixed(2);
+        cikti('aci').textContent = giris('aci').value;
+        cikti('T0').textContent = sayiYaz(T0, 3) + ' s';
+        cikti('T').textContent = sayiYaz(T, 3) + ' s';
+        cikti('fark').textContent = yuzdeYaz(T / T0 - 1);
+        t = 0;
         ciz();
-      },
-      degisince: (oynuyor) => (oynatDugme.textContent = oynuyor ? 'Durdur' : 'Başlat'),
-    });
+      }
 
-    kok.querySelectorAll<HTMLInputElement>('[data-giris]').forEach((el) => el.addEventListener('input', hesapla));
-    kok.querySelectorAll<HTMLButtonElement>('[data-g]').forEach((d) =>
-      d.addEventListener('click', () => {
-        giris('g').value = d.dataset.g!;
-        hesapla();
-      }),
-    );
-    oynatDugme.addEventListener('click', () => dongu.degistir());
-    kok.querySelector('[data-is="bastan"]')!.addEventListener('click', () => {
-      t = 0;
-      ciz();
-    });
-    window.addEventListener('resize', ciz);
-    ayarDegisince(ciz);
+      const yaklasim = (zaman: number) => aci0 * Math.cos((2 * Math.PI * zaman) / T0);
+      function gercek(zaman: number) {
+        const u = zaman / h;
+        const i = Math.min(Math.floor(u), cozum.length - 2);
+        return cozum[i] + (cozum[i + 1] - cozum[i]) * (u - i);
+      }
 
-    hesapla();
+      function ciz() {
+        const r = renkler(kok);
+        const font = '12px ui-monospace, monospace';
+
+        // ---- Sarkaçlar ----
+        {
+          const [w, hh] = tuvalHazirla(cS, xS);
+          const olcek = Math.min((hh - 70) / 3, w / 4 / 3.1); // piksel / metre (en uzun ip sığacak şekilde)
+          const Lp = L * olcek;
+          // Açı 90°'yi geçince top askı noktasının üstüne çıkar; askıyı o kadar aşağı al
+          const askiY = 34 + Math.max(0, -Math.cos(aci0)) * Lp;
+          const tek = (merkezX: number, aci: number, renk: string, ad: string) => {
+            const bx = merkezX + Lp * Math.sin(aci);
+            const by = askiY + Lp * Math.cos(aci);
+            xS.strokeStyle = r.cizgi;
+            xS.lineWidth = 1;
+            xS.setLineDash([4, 4]);
+            xS.beginPath(); // düşey denge çizgisi
+            xS.moveTo(merkezX, askiY);
+            xS.lineTo(merkezX, askiY + Lp + 14);
+            xS.stroke();
+            xS.setLineDash([]);
+            xS.strokeStyle = r.soluk;
+            xS.lineWidth = 1.5;
+            xS.beginPath(); // ip
+            xS.moveTo(merkezX, askiY);
+            xS.lineTo(bx, by);
+            xS.stroke();
+            xS.fillStyle = r.soluk;
+            xS.fillRect(merkezX - 16, askiY - 3, 32, 3); // askı
+            xS.fillStyle = renk;
+            xS.beginPath(); // top
+            xS.arc(bx, by, 9, 0, Math.PI * 2);
+            xS.fill();
+            xS.fillStyle = r.metin;
+            xS.font = font;
+            xS.textAlign = 'center';
+            xS.fillText(ad, merkezX, 16);
+            xS.fillStyle = r.soluk;
+            xS.fillText(aciYaz(aci), merkezX, hh - 8);
+          };
+          tek(w * 0.27, yaklasim(t), r.sicak, 'Küçük açı yaklaşımı');
+          tek(w * 0.73, gercek(t), r.vurgu, 'Gerçek');
+        }
+
+        // ---- Grafik: açı – zaman ----
+        {
+          const [w, hh] = tuvalHazirla(cG, xG);
+          // y aralığı ±aci0; üst ve altta 18 piksel pay (eski görünümle aynı)
+          const eksen = new Eksen({ x: [0, PERIYOT_SAYISI * T0], y: [-aci0, aci0], bosluk: [18, 8, 18, 8] }).boyut(w, hh);
+          xG.strokeStyle = r.cizgi;
+          xG.lineWidth = 1;
+          xG.beginPath();
+          xG.moveTo(eksen.sol, eksen.py(0));
+          xG.lineTo(eksen.sag, eksen.py(0));
+          xG.stroke();
+          eksen.egri(xG, yaklasim, r.sicak);
+          eksen.egri(xG, gercek, r.vurgu);
+          // şimdiki an
+          xG.strokeStyle = r.soluk;
+          xG.beginPath();
+          xG.moveTo(eksen.px(t), 6);
+          xG.lineTo(eksen.px(t), hh - 6);
+          xG.stroke();
+          eksen.nokta(xG, t, yaklasim(t), r.sicak);
+          eksen.nokta(xG, t, gercek(t), r.vurgu);
+          xG.fillStyle = r.soluk;
+          xG.font = YAZI_HUD;
+          xG.textAlign = 'left';
+          xG.fillText('açı', eksen.sol + 2, 13);
+          xG.textAlign = 'right';
+          xG.fillText('zaman →  t = ' + sayiYaz(t, 2) + ' s', eksen.sag - 2, hh - 6);
+        }
+      }
+
+      // Döngü: sekme gizliyken, sarkaç ekranda değilken ve animasyonlar kapalıyken kendiliğinden durur.
+      const dongu = donguKur({
+        eleman: kok,
+        adim: (dt) => {
+          t += dt;
+          if (t > PERIYOT_SAYISI * T0) t = 0; // grafik bitince baştan başla
+          ciz();
+        },
+        degisince: (oynuyor) => (oynatDugme.textContent = oynuyor ? 'Durdur' : 'Başlat'),
+      });
+
+      kok.querySelectorAll<HTMLInputElement>('[data-giris]').forEach((el) => el.addEventListener('input', hesapla));
+      kok.querySelectorAll<HTMLButtonElement>('[data-g]').forEach((d) =>
+        d.addEventListener('click', () => {
+          giris('g').value = d.dataset.g!;
+          hesapla();
+        }),
+      );
+      oynatDugme.addEventListener('click', () => dongu.degistir());
+      kok.querySelector('[data-is="bastan"]')!.addEventListener('click', () => {
+        t = 0;
+        ciz();
+      });
+      window.addEventListener('resize', ciz);
+      ayarDegisince(ciz);
+
+      hesapla();
+    });
   });
 </script>

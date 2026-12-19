@@ -4,7 +4,27 @@ import { sozlukRenkleri } from '../gorsel/renkler';
 import { hudKutusu, hudYaz, hudOlcek, hudSayi } from '../gorsel/hud';
 import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
 import { Duzlem, type Tutamak } from './duzlem2b';
-import { elemeAdimlari, type Matris, type Vektor, type EmeAdim, type EmeSonuc } from '../mat/index';
+import { elemeAdimlari, devrik, type Matris, type Vektor, type EmeSonuc } from '../mat/index';
+import {
+  tersAdimlari,
+  ozAdimlari,
+  adimTex,
+  adimNeden,
+  adimGeo,
+  tersSolBlok,
+  tersKontrol,
+  tersFormul2x2,
+  tersTekilNeden,
+  devrikNokta,
+  simetrikMi,
+  aEksiLambda,
+  aEksiLambdaTex,
+  aEksiLambdaSayili,
+  detAEksiLambda,
+  ozKontrol,
+  type TersSonuc,
+  type OzAdimlar,
+} from './matrisAdim';
 import {
   matrisDerle,
   islemUygula,
@@ -29,7 +49,12 @@ import type { K } from '../mat/karmasik';
 
 interface Ayar {
   ornek: string;
+  sekme?: string;
 }
+type Sekme = 'donusum' | 'denklem' | 'ters' | 'devrik' | 'ozdeger';
+const SEKMELER: Sekme[] = ['donusum', 'denklem', 'ters', 'devrik', 'ozdeger'];
+const sekmeMi = (x: string | null | undefined): x is Sekme => !!x && (SEKMELER as string[]).includes(x);
+const OZ_ADIM = 6;
 type Hucre = string[][];
 const P = (x: number, y: number): K => ({ re: x, im: y });
 const birimHucre = (n: number): Hucre => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? '1' : '0')));
@@ -47,6 +72,7 @@ export function kur(kok: HTMLElement) {
   const ctx3 = tuval3.getContext('2d')!;
   const duz = new Duzlem($<HTMLCanvasElement>('[data-tuval="2b"]'), { cx: 0, cy: 0, s: 0.012 });
   const duzS = new Duzlem($<HTMLCanvasElement>('[data-tuval="satir"]'), { cx: 0, cy: 0, s: 0.02 });
+  const duzP = new Duzlem($<HTMLCanvasElement>('[data-tuval="pol"]'), { cx: 0, cy: 0, s: 0.02 });
 
   // v0.11 · HUD: sahnenin altında canlı kutular. Geçiş sırasında da güncellenir: matris yavaşça
   // uygulanırken det birimden hedef değere akar (determinant videosundaki "Volume = …" satırı).
@@ -83,7 +109,15 @@ export function kur(kok: HTMLElement) {
     vg: true,
     kolon: true,
     adim: 0,
-    sekme: 'donusum' as 'donusum' | 'denklem',
+    sekme: (sekmeMi(ayar.sekme) ? ayar.sekme : 'donusum') as Sekme,
+    /** Ters ve Özdeğer sekmelerinin adım sayaçları */
+    sa: { ters: 0, oz: 0 },
+    /** Devrik sekmesi: ikinci vektör w, çevirme animasyonunun durumu */
+    w: P(0.6, 1),
+    dev: false,
+    /** Özdeğer sekmesi: λ kaydırıcısı; elle oynatılana dek ilk özdeğerde durur */
+    lam: 0,
+    lamOto: true,
   };
   // Hesaplanan durum
   const S: {
@@ -95,7 +129,9 @@ export function kur(kok: HTMLElement) {
     bnum: Vektor | null;
     eme: EmeSonuc | null;
     emeHata: string;
-  } = { hatalar: false, num: null, M: null, hata: '', analiz: null, bnum: null, eme: null, emeHata: '' };
+    ters: TersSonuc | null;
+    oz: OzAdimlar | null;
+  } = { hatalar: false, num: null, M: null, hata: '', analiz: null, bnum: null, eme: null, emeHata: '', ters: null, oz: null };
 
   let yaw = 0.75;
   let pitch = 0.45;
@@ -120,6 +156,8 @@ export function kur(kok: HTMLElement) {
     D.p = { ...(o.parametreler ?? {}) };
     D.bv = [...(o.b ?? Array(o.n).fill('1'))];
     D.adim = 0;
+    D.sa = { ters: 0, oz: 0 };
+    D.lamOto = true;
     D.v = P(1, 0.6);
     sig3 = sigS = true;
     hucreKur();
@@ -143,7 +181,8 @@ export function kur(kok: HTMLElement) {
     if (v) D.v = P(v[0], v[1]);
     const bv = listeOku(u.get('b'));
     D.bv = bv && bv.length === n ? bv : Array(n).fill('0');
-    D.sekme = u.get('sekme') === 'denklem' ? 'denklem' : 'donusum';
+    const sk = u.get('sekme');
+    if (sekmeMi(sk)) D.sekme = sk;
     D.p = {};
     for (const [k, x] of u) if (k.startsWith('p.') && Number.isFinite(+x)) D.p[k.slice(2)] = +x;
     hucreKur();
@@ -159,7 +198,7 @@ export function kur(kok: HTMLElement) {
     if (D.t !== 1) q.set('t', String(+D.t.toFixed(3)));
     if (D.n === 2) q.set('v', sayilarYaz([D.v.re, D.v.im]));
     q.set('b', listeYaz(D.bv));
-    if (D.sekme === 'denklem') q.set('sekme', 'denklem');
+    if (D.sekme !== 'donusum') q.set('sekme', D.sekme);
     for (const p of Object.keys(D.p)) if (kullanilanParametreler.includes(p)) q.set('p.' + p, String(+D.p[p].toPrecision(5)));
     kab.yaz(q);
   }
@@ -198,6 +237,8 @@ export function kur(kok: HTMLElement) {
       else D[t.dataset.h as 'A' | 'B'][i][+t.dataset.j!] = t.value;
       if (t.dataset.h === 'A' || t.dataset.h === 'b') sigS = true;
       D.adim = 0;
+      D.sa = { ters: 0, oz: 0 };
+      D.lamOto = true;
       sig3 = true;
       ornekIsaretle();
       hesapla();
@@ -210,6 +251,11 @@ export function kur(kok: HTMLElement) {
       D.t = +t.value;
       oynatDur();
       iste();
+    } else if (t.dataset.girdi === 'lam') {
+      D.lam = +t.value;
+      D.lamOto = false;
+      lamYaz();
+      iste(false);
     }
   });
   kok.addEventListener('change', (e) => {
@@ -239,7 +285,20 @@ export function kur(kok: HTMLElement) {
       D.islem = t.dataset.islem as Islem;
       $$<HTMLButtonElement>('[data-islem]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
     } else if (t.dataset.sekmeSec) {
-      sekmeAc(t.dataset.sekmeSec as 'donusum' | 'denklem');
+      sekmeAc(t.dataset.sekmeSec as Sekme);
+      return;
+    } else if (t.dataset.sa) {
+      const [hangi, ne] = t.dataset.sa.split(':') as ['ters' | 'oz', string];
+      const N = hangi === 'ters' ? (S.ters?.adimlar.length ?? 0) : OZ_ADIM - 1;
+      const k = D.sa[hangi];
+      D.sa[hangi] = ne === 'geri' ? Math.max(0, k - 1) : ne === 'ileri' ? Math.min(N, k + 1) : N;
+      sig3 = true;
+      hesapla();
+      iste();
+      return;
+    } else if (t.hasAttribute('data-devrik-cevir')) {
+      D.dev = !D.dev;
+      devrikDurum();
       return;
     } else if (t.dataset.ad) {
       const N = S.eme?.adimlar.length ?? 0;
@@ -300,9 +359,38 @@ export function kur(kok: HTMLElement) {
         S.emeHata = e instanceof Error ? e.message : String(e);
       }
     }
+    S.ters = null;
+    S.oz = null;
+    const A0 = S.num?.A;
+    if (A0 && A0.flat().every(Number.isFinite)) {
+      try {
+        S.ters = tersAdimlari(A0);
+        D.sa.ters = Math.min(D.sa.ters, S.ters.adimlar.length);
+      } catch {
+        S.ters = null;
+      }
+      try {
+        S.oz = ozAdimlari(A0);
+      } catch {
+        S.oz = null;
+      }
+    }
+    if (S.oz) {
+      const [lo, hi] = S.oz.aralik;
+      const r = $<HTMLInputElement>('[data-girdi="lam"]');
+      r.min = String(lo);
+      r.max = String(hi);
+      if (D.lamOto && S.oz.kokler.length) D.lam = S.oz.kokler[0].deger;
+      D.lam = kis(D.lam, lo, hi);
+      r.value = String(D.lam);
+    }
     gorunumKur();
     panelYaz();
     axYaz();
+    tersYaz();
+    devrikYaz();
+    ozYaz();
+    lamYaz();
   }
 
   function gorunumKur() {
@@ -311,13 +399,23 @@ export function kur(kok: HTMLElement) {
     $<HTMLElement>('[data-tuval="2b"]').hidden = !iki;
     tuval3.hidden = iki;
     $('[data-satir-resmi]').hidden = !iki;
-    $('[data-v-kutu]').hidden = !iki;
+    $('[data-v-kutu]').hidden = !iki || D.sekme === 'ters';
     $('[data-b-kutu]').hidden = !(D.islem === 'AB' || D.islem === 'BA');
     $('[data-us-kutu]').hidden = D.islem !== 'us';
     $$<HTMLElement>('[data-sekme]').forEach((k) => (k.hidden = k.dataset.sekme !== D.sekme));
     $$<HTMLButtonElement>('[data-sekme-sec]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekmeSec === D.sekme)));
     $('[data-ipucu]').textContent =
-      D.sekme === 'denklem'
+      D.sekme === 'ters'
+        ? 'Sahne: A\'nın birim kareye yaptığı iş (dolu) ve A (kesikli). Her işlemde dolu şekil birim kareye biraz daha yaklaşır; sonunda birim kare.'
+        : D.sekme === 'devrik'
+          ? iki
+            ? 'v ve w noktalarını sürükle: (Av)·w ile v·(Aᵀw) her konumda eşit çıkıyor. Kesikli şekil Aᵀ\'nin birim kareye yaptığı iş.'
+            : 'Sürükle: küpü döndür · Tekerlek: yakınlaştır. 3B\'de v ve w sabit; sayılar sağdaki panelde.'
+          : D.sekme === 'ozdeger'
+            ? iki
+              ? 'λ kaydırıcısını gezdir: kesikli şekil A − λI\'nin birim kareye yaptığı iş; λ özdeğere gelince bir doğruya çöküyor (det = 0).'
+              : 'λ kaydırıcısını gezdir; sağdaki eğri det(A − λI)\'yı gösteriyor. Sıfırı kestiği yer özdeğer.'
+            : D.sekme === 'denklem'
         ? iki
           ? 'Sütun resminde b noktasını sürükle: x·sütun₁ + y·sütun₂ yolu b\'ye varır. Mercan ok sütun₁, yeşil ok sütun₂.'
           : 'Eliminasyon adımlarını ◀ ▶ ile ilerlet; b\'yi yukarıdaki kutulardan yaz.'
@@ -429,17 +527,224 @@ export function kur(kok: HTMLElement) {
   }
 
   // ------------------------------------------------------------------------------- Ax = b paneli
-  const SAT = (i: number) => `S_{${i + 1}}`;
-  function adimTex(a: EmeAdim): string {
-    if (a.tur === 'degis') return `${SAT(a.i)} \\leftrightarrow ${SAT(a.j!)}`;
-    if (a.tur === 'olcekle') return `${SAT(a.i)} \\to ${sayiTex(a.c!)}\\,${SAT(a.i)}`;
-    return `${SAT(a.i)} \\to ${SAT(a.i)} ${a.c! >= 0 ? '-' : '+'} ${sayiTex(Math.abs(a.c!))}\\,${SAT(a.j!)}`;
+  // ------------------------------------------------------------------------------- Sahne: sekmeye göre hangi matris çizilir
+  const TEK: Sekme[] = ['ters', 'devrik', 'ozdeger'];
+  const tEf = () => (TEK.includes(D.sekme) ? 1 : D.t);
+  interface Sahne {
+    M: Matris;
+    analiz: MatAnaliz;
+    ref: Matris | null;
+    refAd: string;
   }
-  function adimNeden(a: EmeAdim): string {
-    if (a.tur === 'degis') return `Pivot için ${a.i + 1}. ve ${a.j! + 1}. satırın yerini değiştir: pivot yerinde sıfır olmasın.`;
-    if (a.tur === 'olcekle') return `${a.i + 1}. satırı pivot 1 olacak kadar ölçekle.`;
-    return `${a.j! + 1}. satırın katını ${a.i + 1}. satırdan çıkar: pivot sütununda ${a.i + 1}. satır sıfırlansın.`;
+  let sahneAnahtar = '';
+  let sahneDeger: Sahne | null = null;
+  function sahne(): Sahne | null {
+    const sk = D.sekme;
+    if (!TEK.includes(sk)) return S.M && S.analiz ? { M: S.M, analiz: S.analiz, ref: null, refAd: '' } : null;
+    const A = S.num?.A;
+    if (!A || !A.flat().every(Number.isFinite)) return null;
+    const anahtar = JSON.stringify([sk, A, sk === 'ters' ? D.sa.ters : 0, sk === 'ozdeger' ? D.lam : 0, S.ters?.adimlar.length]);
+    if (anahtar === sahneAnahtar) return sahneDeger;
+    let r: Sahne | null = null;
+    if (sk === 'ters') {
+      if (!S.ters) return null;
+      const L = tersSolBlok(S.ters, D.sa.ters, D.n);
+      r = { M: L, analiz: matrisIncele(L), ref: A, refAd: 'A' };
+    } else if (sk === 'devrik') r = { M: A, analiz: matrisIncele(A), ref: devrik(A), refAd: 'Aᵀ' };
+    else r = { M: A, analiz: matrisIncele(A), ref: aEksiLambda(A, D.lam), refAd: 'A − λI' };
+    sahneAnahtar = anahtar;
+    sahneDeger = r;
+    return r;
   }
+  /** v noktası hangi sekmelerde çizilir */
+  const vGor = () => D.vg && D.n === 2 && D.sekme !== 'ters';
+  /** Özvektör doğruları: Dönüşüm'de hep, Özdeğer'de 5. adımdan sonra (çekirdek adımı) */
+  const ozGor = () => D.oz && (D.sekme === 'donusum' || (D.sekme === 'ozdeger' && D.sa.oz >= 4));
+
+  // ------------------------------------------------------------------------------- Ters paneli
+  const temiz = (x: number) => (Math.abs(x) < 1e-9 ? 0 : +x.toFixed(6));
+  function tersYaz() {
+    const yer = $('[data-ters-sonuc]');
+    const yazi = $('[data-sa-yazi="ters"]');
+    const T = S.ters;
+    if (!T) {
+      yer.innerHTML = '<p class="uyari">A geçerli sayılar olunca başlar.</p>';
+      yazi.textContent = '';
+      return;
+    }
+    const n = D.n;
+    const N = T.adimlar.length;
+    const k = D.sa.ters;
+    yazi.textContent = `adım ${k} / ${N}`;
+    const mat = k === 0 ? T.baslangic : T.adimlar[k - 1].matris;
+    const o: string[] = [];
+    o.push(sat(tex(matrisTex(mat, n), true)));
+    if (k === 0) o.push('<p class="not">Başlangıç: [A | I]. Hedef: sol yanı birim matrise getirmek; sağ yanda A⁻¹ oluşur.</p>');
+    else {
+      const a = T.adimlar[k - 1];
+      o.push(sat(tex(`${adimTex(a)}, \\qquad E_{${k}} = ${matrisTex(a.E)}`)));
+      o.push(`<p class="not">${adimNeden(a)} Bu işlem, önceki matrisi soldan E ile çarpmaya eşit; sağdaki I'ya da aynı işlem uygulandığı için sağ yan her adımda bu E'lerin çarpımı olur.</p>`);
+      o.push(`<p class="not">${adimGeo(a, n)}</p>`);
+    }
+    if (k === N) {
+      if (T.tekil) o.push(`<p class="uyari">Ters yok. ${tersTekilNeden(n, T.tekilSutun ?? 0)}</p>`);
+      else if (T.ters) {
+        o.push('<h4>SONUÇ</h4>');
+        o.push(sat(tex(`A^{-1} = ${matrisTex(T.ters)}`)));
+        const kt = tersKontrol(S.num!.A, T.ters);
+        o.push(sat(tex(`A\\,A^{-1} = ${matrisTex(kt.carpim.map((s) => s.map(temiz)))}`)));
+        o.push(kt.tamam ? '<p class="iyi">A·A⁻¹ birim matris: ters doğru.</p>' : `<p class="uyari">Çarpım birimden ${kt.sapma.toExponential(1)} kadar sapıyor.</p>`);
+        const f = n === 2 ? tersFormul2x2(S.num!.A) : null;
+        if (f) {
+          o.push('<h4>2×2 İÇİN KISA YOL</h4>');
+          o.push(sat(tex(f.genel)));
+          o.push(sat(tex(f.sayili)));
+          o.push(`<p class="not">${f.neden}</p>`);
+        }
+      }
+    }
+    yer.innerHTML = o.join('');
+  }
+
+  // ------------------------------------------------------------------------------- Devrik paneli
+  function devrikDurum() {
+    $('[data-devrik-mat]').classList.toggle('cevrildi', D.dev);
+    $('[data-devrik-yazi]').textContent = D.dev ? 'Aᵀ: i. satır, i. sütun oldu' : 'A';
+  }
+  function devrikVektorler(): [number[], number[]] {
+    return D.n === 2 ? [[D.v.re, D.v.im], [D.w.re, D.w.im]] : [[1, 0.5, -1], [0.5, 1, 2]];
+  }
+  function devrikYaz() {
+    const yer = $('[data-devrik-sonuc]');
+    const kutu = $('[data-devrik-mat]');
+    const A = S.num?.A;
+    if (!A || !A.flat().every(Number.isFinite)) {
+      kutu.innerHTML = '';
+      yer.innerHTML = '<p class="uyari">A geçerli sayılar olunca başlar.</p>';
+      return;
+    }
+    const n = D.n;
+    kutu.style.setProperty('--n', String(n));
+    kutu.innerHTML = A.flatMap((sat_, i) => sat_.map((x, j) => `<span class="${i === j ? 'kose' : ''}" style="grid-row:${i + 1};grid-column:${j + 1};--ri:${i};--ci:${j}">${html(sayiMetin(x))}</span>`)).join('');
+    devrikDurum();
+    const At = devrik(A);
+    const [v, w] = devrikVektorler();
+    const d = devrikNokta(A, v, w);
+    const f = (x: number) => sayiTex(+x.toFixed(4));
+    const o: string[] = [];
+    o.push(sat(tex(`A = ${matrisTex(A)}, \\qquad A^{T} = ${matrisTex(At)}`)));
+    o.push('<p class="not">Aᵀ\'nin i. satırı A\'nın i. sütunu: (Aᵀ)ᵢⱼ = Aⱼᵢ. Köşegendeki sayılar yerinde kalır, ötekiler köşegene göre yer değiştirir.</p>');
+    o.push('<h4>NEDEN BU İŞE YARIYOR?</h4>');
+    o.push(sat(tex(`(Av)\\cdot w = ${f(d.sol)}, \\qquad v\\cdot(A^{T}w) = ${f(d.sag)}`)));
+    o.push(`<p class="${Math.abs(d.sol - d.sag) < 1e-9 * Math.max(1, Math.abs(d.sol)) ? 'iyi' : 'uyari'}">${D.n === 2 ? 'v ve w\'yu sürüklesen de' : 'Bu v ve w için'} iki sayı hep aynı: (Av)·w = v·(Aᵀw). Devrik, A'yı iç çarpımın öbür tarafına geçirince yazılan matris. Bu tanımı ${n === 2 ? 'yukarıdaki' : ''} satır-sütun değişiminden çıkarmak için v·w = vᵀw yazıp (Av)ᵀw = vᵀAᵀw'ya bak.</p>`);
+    o.push(sat(tex(`(Av)\\cdot w = (Av)^{T}w = v^{T}A^{T}w = v\\cdot(A^{T}w)`)));
+    o.push('<p class="not">Çarpımın devriği sırayı ters çevirir: (AB)ᵀ = BᵀAᵀ. Çünkü iç çarpımdan geçerken önce B, sonra A geçiyor.</p>');
+    if (simetrikMi(A)) {
+      o.push('<h4>SİMETRİK: A = Aᵀ</h4>');
+      o.push(sat(tex(`\\lambda_1\\,(v_1\\cdot v_2) = (Av_1)\\cdot v_2 = v_1\\cdot(A^{T}v_2) = v_1\\cdot(Av_2) = \\lambda_2\\,(v_1\\cdot v_2)`)));
+      o.push('<p class="iyi">Buradan (λ₁ − λ₂)(v₁·v₂) = 0 çıkıyor: özdeğerler farklıysa özvektörler dik. Özdeğer sekmesinde bu matrisin özvektör doğrularına bakabilirsin.</p>');
+    } else o.push('<p class="not">A simetrik değil (A ≠ Aᵀ): özvektörlerin dik olması gerekmez.</p>');
+    yer.innerHTML = o.join('');
+  }
+
+  // ------------------------------------------------------------------------------- Özdeğer paneli
+  const lamTex = (x: number) => sayiTex(+x.toFixed(5));
+  function ozYaz() {
+    const yer = $('[data-oz-sonuc]');
+    const yazi = $('[data-sa-yazi="oz"]');
+    const O = S.oz;
+    const A = S.num?.A;
+    if (!O || !A) {
+      yer.innerHTML = '<p class="uyari">A geçerli sayılar olunca başlar.</p>';
+      yazi.textContent = '';
+      return;
+    }
+    const k = D.sa.oz;
+    yazi.textContent = `adım ${k + 1} / ${OZ_ADIM}`;
+    const o: string[] = [];
+    const m = O.kokler;
+    if (k === 0) {
+      o.push('<h4>1 · SORU</h4>');
+      o.push(sat(tex('A v = \\lambda v')));
+      o.push('<p class="not">A çoğu v\'yi hem uzatıyor hem döndürüyor. Biz öyle bir v ≠ 0 arıyoruz ki A onu yalnız uzatsın ya da kısaltsın. Bu kat λ.</p>');
+    } else if (k === 1) {
+      o.push('<h4>2 · BİR YANA TOPLA</h4>');
+      o.push(sat(tex('A v = \\lambda v \\iff (A - \\lambda I)\\,v = 0')));
+      o.push(sat(tex(`${aEksiLambdaTex(A)}\\, v = 0`)));
+      o.push('<p class="not">λv\'yi sola atınca v ortak çarpan olarak kaldı. A − λI bir matris; sıfırdan farklı bir v\'yi sıfıra götürüyorsa o matris düzlemi bir doğruya (3B\'de bir düzleme ya da doğruya) çökertiyor, yani ters çevrilemiyor. Sahnedeki kesikli şekil tam bu: A − λI\'nin birim karesi.</p>');
+    } else if (k === 2) {
+      o.push('<h4>3 · DETERMİNANT SIFIR OLMALI</h4>');
+      o.push('<p class="not">Çöken bir matrisin determinantı 0. Yani λ şu denklemi sağlamalı:</p>');
+      o.push(sat(tex(`\\det(\\lambda I - A) = ${O.genelTex ? O.genelTex + ' = ' : ''}${O.polTex} = 0`)));
+      o.push(`<p class="not">Bu bir polinom: karakteristik polinom. Aşağıdaki eğri det(A − λI)'yı gösteriyor${O.n === 3 ? ' (3×3\'te det(λI − A)\'nın işaretlisi; kökleri aynı)' : ''}. λ kaydırıcısını gezdir, eğrinin sıfırı kestiği yeri bul.</p>`);
+    } else if (k === 3) {
+      o.push('<h4>4 · KÖKLER = ÖZDEĞERLER</h4>');
+      if (m.length) {
+        for (const g of m) o.push(sat(tex(`\\lambda = ${lamTex(g.deger)}` + (g.katlilik > 1 ? `\\ (${g.katlilik}\\text{ kez})` : ''))));
+        o.push(`<p class="not">Eğri sıfırı ${m.length} yerde kesiyor${O.karmasik ? ' (kalan kökler karmaşık)' : ''}.</p>`);
+      }
+      if (O.karmasik) {
+        o.push(sat(tex(`\\lambda = ${lamTex(O.karmasik.re)} \\pm ${lamTex(O.karmasik.im)}\\,i`)));
+        o.push('<p class="not">Karmaşık kökler: eğri bu değerlerde sıfırı kesmiyor. A hiçbir gerçek doğruyu yalnız uzatmıyor; döndürme içeriyor.</p>');
+      }
+      if (!m.length && !O.karmasik) o.push('<p class="not">Kök bulunamadı.</p>');
+    } else if (k === 4) {
+      o.push('<h4>5 · HER λ İÇİN ÇEKİRDEK</h4>');
+      if (!m.length) o.push('<p class="not">Gerçek özdeğer yok, dolayısıyla gerçek özvektör de yok.</p>');
+      for (const g of m) {
+        o.push(sat(tex(`(A - ${lamTex(g.deger)}\\,I)\\,v = 0, \\quad ${aEksiLambdaSayili(A, g.deger)}\\, v = 0`)));
+        o.push(sat(g.vektorler.length ? g.vektorler.map((v) => tex(`v = ${vektorTex(v.map((x) => +x.toFixed(4)))}`)).join(' &nbsp; ') : '—'));
+        if (g.vektorler.length < g.katlilik) o.push(`<p class="not">${g.katlilik} kez kök ama yalnız ${g.vektorler.length} bağımsız özvektör yönü var.</p>`);
+      }
+      if (m.length) o.push('<p class="not">Sahnede turuncu kesik doğrular: bu v\'lerin yönü. Her biri, A − λI\'nin sıfıra götürdüğü doğru.</p>');
+    } else {
+      o.push('<h4>6 · KONTROL</h4>');
+      let hepsi = true;
+      for (const g of m)
+        for (const v of g.vektorler) {
+          const c = ozKontrol(A, g.deger, v);
+          if (c.sapma > 1e-6) hepsi = false;
+          o.push(sat(tex(`Av = ${vektorTex(c.Av.map((x) => +x.toFixed(4)))}, \\quad \\lambda v = ${vektorTex(c.lv.map((x) => +x.toFixed(4)))}`)));
+        }
+      if (!m.length) o.push('<p class="not">Kontrol edilecek gerçek özvektör yok.</p>');
+      else o.push(hepsi ? '<p class="iyi">Her çiftte Av = λv: özdeğerler ve özvektörler doğru.</p>' : '<p class="uyari">Bir çiftte Av ile λv tutmuyor.</p>');
+      if (m.length >= 2 && S.analiz?.simetrik) o.push('<p class="iyi">A simetrik: farklı özdeğerlerin özvektörleri birbirine dik.</p>');
+    }
+    yer.innerHTML = o.join('');
+  }
+  function lamYaz() {
+    const A = S.num?.A;
+    const c = $('[data-cikti="lam"]');
+    if (!A || !A.flat().every(Number.isFinite)) {
+      c.textContent = '';
+      return;
+    }
+    const d = detAEksiLambda(A, D.lam);
+    c.textContent = `λ = ${sayi4(D.lam)} · det = ${Math.abs(d) < 5e-3 ? '0' : sayi4(d)}`;
+  }
+  function cizPol() {
+    if (D.sekme !== 'ozdeger' || !duzP.hazirla()) return;
+    const R = renkler();
+    const RS = sozlukRenkleri();
+    const A = S.num?.A;
+    const O = S.oz;
+    duzP.ctx.clearRect(0, 0, duzP.w, duzP.h);
+    if (!A || !O) return;
+    const [lo, hi] = O.aralik;
+    const N = 240;
+    const xs = Array.from({ length: N + 1 }, (_, i) => lo + ((hi - lo) * i) / N);
+    const ys = xs.map((x) => detAEksiLambda(A, x));
+    const mut = ys.map(Math.abs).sort((p, q) => p - q);
+    const Y = Math.max(1, mut[Math.floor(mut.length * 0.6)] * 2.4);
+    duzP.sigdir({ x0: lo, x1: hi, y0: -Y, y1: Y }, duzP.w, duzP.h);
+    duzP.eksen(R, ['λ', 'det'], true, '');
+    duzP.cizgiler([xs.flatMap((x, i) => [x, ys[i]])], RS.sonuc, 2.2, 1);
+    for (const g of O.kokler) duzP.nokta(P(g.deger, 0), RS.secili, 5, false, R.zemin);
+    const d = detAEksiLambda(A, D.lam);
+    duzP.cizgiler([[D.lam, 0, D.lam, d]], R.soluk, 1.2, 0.8, [4, 3]);
+    duzP.nokta(P(D.lam, d), RS.x, 5.5, false, R.zemin);
+  }
+
   function axYaz() {
     const yer = $('[data-ax-sonuc]');
     const yazi = $('[data-ad-yazi]');
@@ -496,10 +801,10 @@ export function kur(kok: HTMLElement) {
   const kareKose = (M: Matris): [number, number][] => [uyg(M, 0, 0), uyg(M, 1, 0), uyg(M, 1, 1), uyg(M, 0, 1)];
 
   function sigdir2() {
-    if (!S.M || D.n !== 2) return;
-    const Mt = araMatris(S.M, 1);
+    const SH = sahne();
+    if (!SH || D.n !== 2) return;
     let m = 2.2;
-    for (const [x, y] of kareKose(Mt)) m = Math.max(m, Math.abs(x) * 1.25, Math.abs(y) * 1.25);
+    for (const Mx of [SH.M, ...(SH.ref ? [SH.ref] : [])]) for (const [x, y] of kareKose(araMatris(Mx, 1))) m = Math.max(m, Math.abs(x) * 1.25, Math.abs(y) * 1.25);
     const en = duz.w && duz.h ? duz.h / duz.w : 0.7;
     duz.sigdir({ x0: -m / Math.min(1, en) * 0.9, x1: m / Math.min(1, en) * 0.9, y0: -m * Math.max(1, en) * 0.9, y1: m * Math.max(1, en) * 0.9 }, duz.w || 600, duz.h || 420);
   }
@@ -516,9 +821,10 @@ export function kur(kok: HTMLElement) {
     const RS = sozlukRenkleri();
     duz.ctx.clearRect(0, 0, duz.w, duz.h);
     duz.eksen(R, ['x', 'y'], true, '');
-    if (!S.M || !S.analiz) return;
-    const a = S.analiz;
-    const Mt = araMatris(S.M, D.t);
+    const SH = sahne();
+    if (!SH) return;
+    const a = SH.analiz;
+    const Mt = araMatris(SH.M, tEf());
     hudGuncelle(Mt);
     const E = 60;
     const det = a.det;
@@ -552,6 +858,11 @@ export function kur(kok: HTMLElement) {
       const q2 = uyg(araMatris(sira2, D.t), 1, 1);
       duz.etiket(D.islem === 'AB' ? 'BA' : 'AB', duz.px(q2[0]) + 6, duz.py(q2[1]) + 14, R.soluk, R.zemin);
     }
+    if (SH.ref) {
+      cokgen(duz, kareKose(SH.ref), null, 0, R.metin, 1.5, [6, 4], 0.75);
+      const q = uyg(SH.ref, 1, 1);
+      duz.etiket(SH.refAd, duz.px(q[0]) + 6, duz.py(q[1]) - 6, R.metin, R.zemin);
+    }
     cokgen(duz, kareKose(Mt), renk, 0.2, renk, 1.8);
     // Sütunlar: e₁ ve e₂'nin görüntüsü
     const c1 = uyg(Mt, 1, 0);
@@ -561,7 +872,7 @@ export function kur(kok: HTMLElement) {
     duz.etiket('A·e₁', duz.px(c1[0]) + 6, duz.py(c1[1]) + 14, RS.x, R.zemin);
     duz.etiket('A·e₂', duz.px(c2[0]) + 6, duz.py(c2[1]) - 6, RS.y, R.zemin);
     // Özvektör doğruları ve çekirdek
-    if (D.oz && !a.karmasik) {
+    if (ozGor() && !a.karmasik) {
       for (const g of a.oz) {
         if (g.vektorler.length >= 2) continue;
         for (const v of g.vektorler) {
@@ -580,25 +891,44 @@ export function kur(kok: HTMLElement) {
       duz.etiket('çekirdek → 0', duz.px(1.4 * v[0]) + 6, duz.py(1.4 * v[1]) - 6, RS.kisit, R.zemin);
     } else if (a.rank === 0) duz.etiket('her şey 0\'a gidiyor', 12, 18, RS.kisit, R.zemin);
     // Sürüklenen vektör
-    if (D.vg) {
+    if (D.sekme === 'devrik') {
+      const At = devrik(SH.M);
+      const u = uyg(At, D.w.re, D.w.im);
+      duz.ok(P(0, 0), D.w, RS.z, 2);
+      duz.ok(P(0, 0), P(u[0], u[1]), RS.z, 2, [5, 3], 0.9);
+      duz.nokta(D.w, RS.z, 6, false, R.zemin);
+      duz.etiket('w', duz.px(D.w.re) + 8, duz.py(D.w.im) - 8, RS.z, R.zemin);
+      duz.etiket('Aᵀw', duz.px(u[0]) + 8, duz.py(u[1]) + 14, RS.z, R.zemin);
+    }
+    if (vGor()) {
       const w = uyg(Mt, D.v.re, D.v.im);
       duz.ok(P(0, 0), D.v, R.metin, 2, [], 0.9);
       duz.ok(P(0, 0), P(w[0], w[1]), RS.y, 2, [5, 3], 0.95);
       duz.nokta(D.v, R.metin, 6, false, R.zemin);
       duz.etiket('v', duz.px(D.v.re) + 8, duz.py(D.v.im) - 8, R.metin, R.zemin);
       duz.etiket('Av', duz.px(w[0]) + 8, duz.py(w[1]) + 14, RS.y, R.zemin);
-      const l = ozLambda([D.v.re, D.v.im], uyg(S.M, D.v.re, D.v.im) as number[]);
+      const l = ozLambda([D.v.re, D.v.im], uyg(SH.M, D.v.re, D.v.im) as number[]);
       if (l !== null) duz.cember(D.v, 11 * duz.gor.s, RS.secili, 1.6);
     }
   }
   duz.etkilesim({
-    tutamaklar: (): Tutamak[] => (D.vg ? [{ ad: 'v', px: duz.px(D.v.re), py: duz.py(D.v.im) }] : []),
-    tasi(_ad, z, birakildi) {
+    tutamaklar: (): Tutamak[] => [
+      ...(vGor() ? [{ ad: 'v', px: duz.px(D.v.re), py: duz.py(D.v.im) }] : []),
+      ...(D.sekme === 'devrik' ? [{ ad: 'w', px: duz.px(D.w.re), py: duz.py(D.w.im) }] : []),
+    ],
+    tasi(ad, z, birakildi) {
+      if (ad === 'w') {
+        D.w = z;
+        devrikYaz();
+        iste(birakildi);
+        return;
+      }
       let v = z;
-      if (S.analiz && !S.analiz.karmasik) {
+      const SH = sahne();
+      if (SH && !SH.analiz.karmasik) {
         // özvektör doğrusuna 3° içinde kilitle
         const L = Math.hypot(v.re, v.im);
-        for (const g of S.analiz.oz) {
+        for (const g of SH.analiz.oz) {
           if (g.vektorler.length >= 2) continue;
           for (const u of g.vektorler) {
             const p = v.re * u[0] + v.im * u[1];
@@ -609,15 +939,17 @@ export function kur(kok: HTMLElement) {
       }
       D.v = v;
       panelYaz();
+      if (D.sekme === 'devrik') devrikYaz();
       iste(birakildi);
     },
     degisti: () => iste(false),
     imlec(z, px, py) {
-      if (!z || !S.M) {
+      const SH = sahne();
+      if (!z || !SH) {
         imlecEl.hidden = true;
         return;
       }
-      const w = uyg(araMatris(S.M, D.t), z.re, z.im);
+      const w = uyg(araMatris(SH.M, tEf()), z.re, z.im);
       imlecEl.hidden = false;
       imlecEl.textContent = `(${sayi4(z.re)}, ${sayi4(z.im)}) → (${sayi4(w[0])}, ${sayi4(w[1])})`;
       imlecEl.style.left = Math.min(px + 12, duz.w - 190) + 'px';
@@ -634,7 +966,8 @@ export function kur(kok: HTMLElement) {
     const RS = sozlukRenkleri();
     const c = ctx3;
     c.clearRect(0, 0, w, h);
-    const M = S.M;
+    const SH = sahne();
+    const M = SH ? SH.M : null;
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
     const cp = Math.cos(pitch);
@@ -686,9 +1019,9 @@ export function kur(kok: HTMLElement) {
     const kose = (i: number) => [i & 1, (i >> 1) & 1, (i >> 2) & 1];
     const kenar: [number, number][] = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
     for (const [a, b] of kenar) cizgi(kose(a), kose(b), R.soluk, 1, 0.35);
-    if (!M || !S.analiz) return;
-    const a = S.analiz;
-    const Mt = araMatris(M, D.t);
+    if (!M || !SH) return;
+    const a = SH.analiz;
+    const Mt = araMatris(M, tEf());
     hudGuncelle(Mt);
     const V = Array.from({ length: 8 }, (_, i) => {
       const p = kose(i);
@@ -733,7 +1066,7 @@ export function kur(kok: HTMLElement) {
     }
     // Özvektör doğruları ve çekirdek doğrusu
     const E = 40;
-    if (D.oz && !a.karmasik) {
+    if (ozGor() && !a.karmasik) {
       for (const g of a.oz) {
         if (g.vektorler.length >= 3) continue;
         for (const v of g.vektorler) {
@@ -857,11 +1190,13 @@ export function kur(kok: HTMLElement) {
     },
     degisti: () => iste(false),
   });
-  function sekmeAc(sekme: 'donusum' | 'denklem') {
+  function sekmeAc(sekme: Sekme) {
     if (sekme === D.sekme) return;
     D.sekme = sekme;
     sigS = true;
+    sig3 = true;
     gorunumKur();
+    if (D.n === 2 && TEK.includes(sekme)) sigdir2();
     iste();
   }
 
@@ -895,6 +1230,7 @@ export function kur(kok: HTMLElement) {
       if (D.n === 2) ciz2();
       else ciz3();
       cizSatir();
+      cizPol();
       if (adreseYaz) {
         adreseYaz = false;
         adresYaz();
@@ -915,6 +1251,7 @@ export function kur(kok: HTMLElement) {
   const ro = new ResizeObserver(() => iste(false));
   ro.observe($('[data-sahne]'));
   ro.observe($('[data-satir-resmi] .tz-sahne'));
+  ro.observe($('[data-tuval="pol"]').parentElement!);
 
   // ------------------------------------------------------------------------------- Başlangıç
   ornekYukle(mOrnekBul(ayar.ornek) ?? MORNEKLER[0]);

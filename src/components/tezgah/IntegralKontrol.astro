@@ -146,8 +146,12 @@ const formuller = veri.varyantlar?.length ? veri.varyantlar.map((v) => v.formul 
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-integral-kontrol]').forEach(async (kok) => {
-    const { kur } = await import('../../scripts/tezgah/integralKontrol');
-    kur(kok, JSON.parse(kok.dataset.veri!));
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-integral-kontrol]').forEach(async (kok) => {
+      const { kur } = await import('../../scripts/tezgah/integralKontrol');
+      kur(kok, JSON.parse(kok.dataset.veri!));
+    });
   });
 </script>

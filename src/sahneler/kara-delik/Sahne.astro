@@ -77,5 +77,10 @@ body[data-sakin] .uzay {
 
 <script>
   import { yildizAlaniKur } from '../../scripts/yildiz-alani.js';
-  yildizAlaniKur(document.getElementById('yildiz-alani') as HTMLCanvasElement);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const t = document.getElementById('yildiz-alani') as HTMLCanvasElement | null;
+    if (t) yildizAlaniKur(t);
+  });
 </script>

@@ -305,59 +305,63 @@ const ilgili = ilgiliIdler
 <script>
   import { kur as ilkAdimKur } from '../../scripts/tezgah/ilkAdim';
   import { terimIzle } from '../../scripts/gorsel/terimler';
-  document.querySelectorAll<HTMLElement>('[data-arac]').forEach((kok) => {
-    ilkAdimKur(kok);
-    terimIzle(kok);
-    const tamD = kok.querySelector<HTMLButtonElement>('[data-tam-ekran]')!;
-    const panelD = kok.querySelector<HTMLButtonElement>('[data-panel-ac]')!;
-    panelD.addEventListener('click', () => {
-      const kapali = kok.classList.toggle('panel-kapali');
-      panelD.textContent = kapali ? 'Paneli aç' : 'Paneli gizle';
-      panelD.setAttribute('aria-expanded', String(!kapali));
-    });
-    const kopyalaD = kok.querySelector<HTMLButtonElement>('[data-kopyala]');
-    tamD.hidden = false;
-    const gercek = () => document.fullscreenElement === kok;
-    const yaz = () => {
-      const tam = kok.classList.contains('tam');
-      tamD.textContent = tam ? 'Tam ekrandan çık' : 'Tam ekran';
-      tamD.setAttribute('aria-pressed', String(tam));
-      document.documentElement.style.overflow = tam && !gercek() ? 'hidden' : '';
-    };
-    const ac = async () => {
-      kok.classList.add('tam');
-      if (kok.requestFullscreen && document.fullscreenEnabled) {
-        try {
-          await kok.requestFullscreen({ navigationUI: 'hide' });
-        } catch {
-          /* izin yoksa sayfayı kaplayan görünümde kal */
-        }
-      }
-      yaz();
-    };
-    const kapat = () => {
-      kok.classList.remove('tam');
-      if (gercek()) document.exitFullscreen().catch(() => {});
-      yaz();
-    };
-    tamD.addEventListener('click', () => (kok.classList.contains('tam') ? kapat() : ac()));
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && kok.classList.contains('tam')) kapat();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && kok.classList.contains('tam') && !gercek()) kapat();
-    });
-    if (kopyalaD) {
-      kopyalaD.hidden = !navigator.clipboard;
-      kopyalaD.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(location.href);
-          kopyalaD.textContent = 'Kopyalandı';
-        } catch {
-          kopyalaD.textContent = 'Kopyalanamadı';
-        }
-        setTimeout(() => (kopyalaD.textContent = 'Bağlantıyı kopyala'), 1600);
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-arac]').forEach((kok) => {
+      ilkAdimKur(kok);
+      terimIzle(kok);
+      const tamD = kok.querySelector<HTMLButtonElement>('[data-tam-ekran]')!;
+      const panelD = kok.querySelector<HTMLButtonElement>('[data-panel-ac]')!;
+      panelD.addEventListener('click', () => {
+        const kapali = kok.classList.toggle('panel-kapali');
+        panelD.textContent = kapali ? 'Paneli aç' : 'Paneli gizle';
+        panelD.setAttribute('aria-expanded', String(!kapali));
       });
-    }
+      const kopyalaD = kok.querySelector<HTMLButtonElement>('[data-kopyala]');
+      tamD.hidden = false;
+      const gercek = () => document.fullscreenElement === kok;
+      const yaz = () => {
+        const tam = kok.classList.contains('tam');
+        tamD.textContent = tam ? 'Tam ekrandan çık' : 'Tam ekran';
+        tamD.setAttribute('aria-pressed', String(tam));
+        document.documentElement.style.overflow = tam && !gercek() ? 'hidden' : '';
+      };
+      const ac = async () => {
+        kok.classList.add('tam');
+        if (kok.requestFullscreen && document.fullscreenEnabled) {
+          try {
+            await kok.requestFullscreen({ navigationUI: 'hide' });
+          } catch {
+            /* izin yoksa sayfayı kaplayan görünümde kal */
+          }
+        }
+        yaz();
+      };
+      const kapat = () => {
+        kok.classList.remove('tam');
+        if (gercek()) document.exitFullscreen().catch(() => {});
+        yaz();
+      };
+      tamD.addEventListener('click', () => (kok.classList.contains('tam') ? kapat() : ac()));
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && kok.classList.contains('tam')) kapat();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && kok.classList.contains('tam') && !gercek()) kapat();
+      });
+      if (kopyalaD) {
+        kopyalaD.hidden = !navigator.clipboard;
+        kopyalaD.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            kopyalaD.textContent = 'Kopyalandı';
+          } catch {
+            kopyalaD.textContent = 'Kopyalanamadı';
+          }
+          setTimeout(() => (kopyalaD.textContent = 'Bağlantıyı kopyala'), 1600);
+        });
+      }
+    });
   });
 </script>

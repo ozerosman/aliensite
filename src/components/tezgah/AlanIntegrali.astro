@@ -580,18 +580,22 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';
-  // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
-  document.querySelectorAll<HTMLElement>('[data-alan-integrali]').forEach((kok) => {
-    const ayar = JSON.parse(kok.dataset.ayar!);
-    yakindaCalistir(kok, async () => {
-      try {
-        const { kur } = await import('../../scripts/tezgah/alanIntegraliTezgahi');
-        await kur(kok, ayar);
-      } catch (e) {
-        console.error(e);
-        const y = kok.querySelector('.ai-yukleniyor');
-        if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
-      }
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    // Araç ekrana yaklaşınca kendi 3B parçasını yükler (Three.js sadece bu sayfada iner).
+    document.querySelectorAll<HTMLElement>('[data-alan-integrali]').forEach((kok) => {
+      const ayar = JSON.parse(kok.dataset.ayar!);
+      yakindaCalistir(kok, async () => {
+        try {
+          const { kur } = await import('../../scripts/tezgah/alanIntegraliTezgahi');
+          await kur(kok, ayar);
+        } catch (e) {
+          console.error(e);
+          const y = kok.querySelector('.ai-yukleniyor');
+          if (y) y.textContent = 'Araç yüklenemedi: ' + ((e as Error).message || e);
+        }
+      });
     });
   });
 </script>

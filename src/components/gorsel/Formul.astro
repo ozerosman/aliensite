@@ -22,7 +22,11 @@ const Etiket = satir ? 'span' : 'div';
 
 <script>
   import { parcaBagla, bagKapsami } from '../../scripts/gorsel/bag';
-  document.querySelectorAll<HTMLElement>('[data-formul]').forEach((f) => parcaBagla(bagKapsami(f)));
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-formul]').forEach((f) => parcaBagla(bagKapsami(f)));
+  });
 </script>
 
 <style>
