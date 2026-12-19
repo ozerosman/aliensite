@@ -1,0 +1,22 @@
+/* Bordo gece paleti: Matematik Tezgâhı'nın ikinci havası (v0.11, renk anahtarında B).
+   4rchive.md kalkülüs serisinden: koyu bordo-mor zemin, magenta ikincil, camgöbeği soğuk renk,
+   altın sonuç. Bütün tezgâh paletleri aynı değişken adlarını tanımlar. */
+:root[data-palet='bordo-gece'] {
+  --zemin: #160a0f;
+  --zemin-2: #2a121b;
+  --panel: rgba(70, 26, 40, 0.42);
+  --panel-koyu: rgba(26, 10, 16, 0.88);
+  --cizgi: rgba(255, 170, 190, 0.15);
+  --cizgi-parlak: rgba(255, 170, 190, 0.4);
+  --metin: #f1e6e8;
+  --soluk: #b49aa2;
+  --vurgu: #63d2e0; /* camgöbeği: seçili, etkileşim */
+  --vurgu-2: #ff4f8b; /* magenta: ikincil */
+  --sicak: #f2b544; /* altın: sonuç */
+  --ana: #f2b544;
+  --parilti: 0 0 18px rgba(255, 79, 139, 0.2);
+  --zemin-gorunum:
+    radial-gradient(70% 45% at 50% 36%, rgba(255, 79, 139, 0.07), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, #3a1820 0%, #160a0f 64%);
+  color-scheme: dark;
+}

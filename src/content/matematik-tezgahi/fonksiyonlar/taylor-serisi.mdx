@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/fonksiyonlar/turev
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <FonksiyonCizici ornek="sin" mod="taylor" baslik="Taylor serisi" />
 
@@ -37,7 +37,7 @@ Son satırlardaki fonksiyonlar her yerde düzgün olsa bile seri belli bir uzakl
 
 <NedenBoyle baslik="Katsayılar neden f⁽ᵏ⁾(a) / k!">
 
-<Turetme baslik="Katsayıları bulmak" id="katsayilar">
+<Anlati baslik="Katsayıları bulmak" id="katsayilar">
   <Adim baslik="Bir polinom yaz" denklem="T(x) = c_0 + c_1 (x - a) + c_2 (x - a)^2 + \dots + c_n (x - a)^n">
     Katsayıları bilmiyoruz. Şartımız: $T$ ve ilk $n$ türevi $a$'da $f$ ve türevleriyle aynı olsun.
   </Adim>
@@ -50,7 +50,7 @@ Son satırlardaki fonksiyonlar her yerde düzgün olsa bile seri belli bir uzakl
   <Adim baslik="k kez türev al" denklem="T^{(k)}(a) = k!\,c_k \;\Rightarrow\; c_k = \frac{f^{(k)}(a)}{k!}">
     $(x - a)^k$'nın $k$. türevi $k(k-1)\cdots 1 = k!$, sabit. Ondan küçük kuvvetler türev alırken çoktan gitti, büyük kuvvetler $a$'da sıfır. $k!$'in nereden geldiği bu.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

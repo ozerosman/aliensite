@@ -9,8 +9,8 @@ onceki: [matematik-tezgahi/integraller/cizgi-ve-yuzey-integralleri, matematik-te
 
 import AlanIntegrali from '@/components/tezgah/AlanIntegrali.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <AlanIntegrali mod="stokes" ornek="donen" sekil="yarim-kure" katmanlar={['ok', 'normal', 'halka']} baslik="Stokes teoremi" />
 
@@ -21,6 +21,16 @@ $$
 $$
 
 "Kapak değiştir"e bas: aynı çember için disk, yarım küre ve paraboloit arasında geçiyor. Yüzey değişiyor, rotasyonelin akısı değişmiyor; paneldeki tablo üçünü yan yana yazıyor. Sağ taraf yüzeye değil, sadece sınıra bağlı. Küçük halkalar bunun nedenini gösteriyor: komşu halkaların ortak kenarları birbirini götürüyor, geriye sadece dış kenar kalıyor.
+
+<Anlati gorsel="stokes-kapak" id="kapak" baslik="Aynı sınır, aynı akı" egik="akı"
+  formul="\parca{sinir}{sinir}{\oint_{\partial S}}\vec F\cdot d\vec r \;=\; \iint_{\parca{kapak}{aki}{S}}\parca{rot}{rotasyonel}{(\nabla\times\vec F)}\cdot\parca{aki}{aki}{d\vec S}"
+  dene="tezgah/alan-integrali/?m=stokes&mod=vektor&sistem=kartezyen&F1=-y&F2=x&F3=0&sekil=paraboloit">
+  <Adim baslik="Sınır" vurgu="sinir" durum={{ kapak: 'yok' }}>$\vec F = (-y,\ x,\ 0)$ çemberin etrafında dönüyor; çember boyunca dolaşım $2\pi R^2$.</Adim>
+  <Adim baslik="Disk kapak" vurgu="rot" durum={{ kapak: 'disk' }} sure={4.5}>Rotasyonel her yerde $(0, 0, 2)$; düz diskten geçen akısı alan çarpı 2, yani $2\pi R^2$.</Adim>
+  <Adim baslik="Yarım küre" vurgu="kapak" durum={{ kapak: 'yarimkure' }}>Aynı çembere yarım küre geçiriyoruz: alan iki katına çıkıyor, akı yine $2\pi R^2$.</Adim>
+  <Adim baslik="Paraboloit" vurgu="kapak" durum={{ kapak: 'paraboloit' }}>Kapak paraboloite dönüyor: alan yine değişiyor, akı değişmiyor.</Adim>
+  <Adim baslik="Sadece sınır önemli" vurgu="aki" durum={{ kapak: 'paraboloit' }} sure={4.5}>Akı kapağa değil sınıra bağlı; bu yüzden Stokes'ta en kolay kapağı seçebiliyoruz.</Adim>
+</Anlati>
 
 ## Diverjans teoremi
 
@@ -42,7 +52,7 @@ Nokta yükün alanı $\hat r/r^2$. Orijin dışında her yerde $\nabla\cdot\vec 
 
 <NedenBoyle baslik="Stokes: küçük halkalardan büyük eğriye">
 
-<Turetme baslik="Stokes teoremi" id="stokes">
+<Anlati baslik="Stokes teoremi" id="stokes">
   <Adim baslik="Küçük halka" denklem="\oint_{\text{halka}}\vec F\cdot d\vec r \approx (\nabla\times\vec F)\cdot\hat n\,\Delta A">
     Rotasyonelin tanımı bu: küçük bir halkadaki dolaşımın halkanın alanına oranı, halka küçülürken $(\nabla\times\vec F)\cdot\hat n$'ye gidiyor. [grad-div-curl](/matematik-tezgahi/koordinat-sistemleri/grad-div-curl/) sayfasındaki dolaşım halkası tam olarak bunu ölçüyor.
   </Adim>
@@ -55,13 +65,13 @@ Nokta yükün alanı $\hat r/r^2$. Orijin dışında her yerde $\nabla\cdot\vec 
   <Adim baslik="Kapak neden fark etmiyor" denklem="\iint_{S_1}(\nabla\times\vec F)\cdot\hat n\,dA - \iint_{S_2}(\nabla\times\vec F)\cdot\hat n\,dA = \oiint(\nabla\times\vec F)\cdot\hat n\,dA = \iiint\nabla\cdot(\nabla\times\vec F)\,dV = 0">
     Aynı sınırı paylaşan iki kapak birlikte kapalı bir yüzey oluşturuyor (birinin normali dışa, ötekininki içe). Aradaki fark bu kapalı yüzeyden geçen rotasyonel akısı; diverjans teoremiyle içerideki $\nabla\cdot(\nabla\times\vec F)$'nin toplamı. Bir rotasyonelin diverjansı her zaman 0, fark 0.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Diverjans: küçük kutulardan büyük hacme">
 
-<Turetme baslik="Diverjans teoremi" id="diverjans">
+<Anlati baslik="Diverjans teoremi" id="diverjans">
   <Adim baslik="Küçük kutu" denklem="\oiint_{\text{kutu}}\vec F\cdot\hat n\,dA \approx (\nabla\cdot\vec F)\,\Delta V">
     Diverjansın tanımı: küçük bir kutudan çıkan akının kutunun hacmine oranı, kutu küçülürken $\nabla\cdot\vec F$'ye gidiyor (alan tezgâhındaki diverjans kutusu).
   </Adim>
@@ -71,13 +81,13 @@ Nokta yükün alanı $\hat r/r^2$. Orijin dışında her yerde $\nabla\cdot\vec 
   <Adim baslik="İç yüzler götürüyor" denklem="\sum_i\oiint_{\text{kutu}_i}\vec F\cdot\hat n\,dA = \oiint_S\vec F\cdot\hat n\,dA">
     Komşu iki kutunun ortak yüzü, birinde dışa doğru normalle, ötekinde ters normalle sayılıyor: akıları birbirini götürüyor. Geriye dış yüzler, yani $S$ kalıyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Nokta yükte ∇·F = 0 iken akı neden 4π">
 
-<Turetme baslik="Nokta yük" id="nokta-yuk">
+<Anlati baslik="Nokta yük" id="nokta-yuk">
   <Adim baslik="Orijin merkezli küre" denklem="\oiint\frac{\hat r}{r^2}\cdot\hat r\,dA = \frac{1}{R^2}\cdot 4\pi R^2 = 4\pi">
     Kürenin her yerinde $\vec F\cdot\hat n = 1/R^2$, alanı $4\pi R^2$. $R$ sadeleşiyor: alan $1/r^2$ ile azalıyor, kürenin alanı $r^2$ ile büyüyor.
   </Adim>
@@ -90,6 +100,6 @@ Nokta yükün alanı $\hat r/r^2$. Orijin dışında her yerde $\nabla\cdot\vec 
   <Adim baslik="Bütün akı tek noktadan" denklem="\nabla\cdot\frac{\hat r}{r^2} = 4\pi\,\delta^3(\vec r)">
     Diverjans orijin dışında her yerde 0, ama orijini içeren her hacimde integrali $4\pi$. Bunu yazmanın yolu Dirac deltası (Dirac delta): her yerde 0 olan, integrali 1 olan "fonksiyon". Tezgâh sayısal integral aldığı için bu noktayı toplayamıyor, "tanımsız" diyor; yüzey integrali ise orijine hiç değmediği için sorunsuz.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>

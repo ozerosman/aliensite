@@ -6,6 +6,7 @@
 // Yeni bölüm/ders/konu için bu dosyaya dokunmana gerek yok.
 import { render } from 'astro:content';
 import 'katex/dist/katex.min.css';
+import { baslikHtml } from '../lib/baslik';
 import Base from '../layouts/Base.astro';
 import KonuListesi from '../components/KonuListesi.astro';
 import { agac, tumKonular, sektorNo, seviyeAdi, yol, type Bolum, type Ders, type Konu } from '../lib/icerik';
@@ -84,6 +85,8 @@ const {
 
 const Icerik = konu ? (await render(konu.entry)).Content : null;
 const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sektor) : ''} · ${bolum.baslik}`;
+// v0.11: araç ilk ekranda mı (bölümün ayarı, sayfa frontmatter'ı ile ezilebilir)
+const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? false);
 ---
 
 {/* ---------------- BÖLÜM SAYFASI ---------------- */}
@@ -166,7 +169,7 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
   tur === 'konu' && konu && Icerik && (
     <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin>
       <div class="sarici dar">
-        <header class="sayfa-bas">
+        <header class="sayfa-bas" data-sikisik={aracUstte ? '' : undefined}>
           <nav class="iz">
             <a href={bolum.url}>{bolum.baslik}</a> /{' '}
             {ders && (
@@ -175,15 +178,17 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
               </>
             )}
           </nav>
-          <h1>{konu.baslik}</h1>
+          <h1 set:html={baslikHtml(konu.baslik, konu.entry.data.egik)} />
           {konu.ozet && <p>{konu.ozet}</p>}
-          <div>
+          {!aracUstte && (
+            <div class="rozetler">
             {konu.seviye && <span class="rozet seviye">{seviyeAdi(konu.seviye)}</span>}
             {konu.taslak && <span class="rozet taslak">Taslak · yayında görünmez</span>}
             {konu.etiketler.map((e) => (
               <span class="rozet">{e}</span>
             ))}
           </div>
+          )}
         </header>
 
         {onKosullar.length > 0 && (
@@ -198,9 +203,21 @@ const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sek
           </p>
         )}
 
-        <article class="yazi">
+        <article class="yazi" data-arac-ustte={aracUstte ? '' : undefined}>
           <Icerik />
         </article>
+        {/* Araç öndeyken etiketler başlıkta yer kaplamasın: yazının sonuna iner. */}
+        {aracUstte && (
+          <footer class="sayfa-bas rozet-alt">
+          <div class="rozetler">
+            {konu.seviye && <span class="rozet seviye">{seviyeAdi(konu.seviye)}</span>}
+            {konu.taslak && <span class="rozet taslak">Taslak · yayında görünmez</span>}
+            {konu.etiketler.map((e) => (
+              <span class="rozet">{e}</span>
+            ))}
+          </div>
+          </footer>
+        )}
 
         {(araclar.length > 0 || kullanildigiYerler.length > 0) && (
           <section class="nerede">

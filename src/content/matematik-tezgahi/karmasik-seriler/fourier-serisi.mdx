@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/karmasik-seriler/yakinsama-yaricapi
 
 import Fourier from '@/components/tezgah/Fourier.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <Fourier ornek="kare" baslik="Kare dalga ve kısmi toplamları" />
 
@@ -50,7 +50,7 @@ Kutudaki kısmi toplam $N$ ile bu sayıya yaklaşıyor. "$x^2$" örneğinde ayn�
 
 <NedenBoyle baslik="Katsayı formülü neden böyle">
 
-<Turetme baslik="Ortogonallikle katsayıyı süzmek" id="katsayi">
+<Anlati baslik="Ortogonallikle katsayıyı süzmek" id="katsayi">
   <Adim baslik="Bir harmoniği seç" denklem="\int_{-L}^{L} \sin\frac{m\pi x}{L}\,\sin\frac{n\pi x}{L}\,dx = \begin{cases} L & m = n \\ 0 & m \ne n \end{cases}">
     Farklı harmonikler birbirine dik: çarpımlarının integrali sıfır. Aynı harmonik kendiyle çarpılınca $L$ kalıyor. Aynısı kosinüs–kosinüs için de geçerli; sinüs–kosinüs çarpımı her zaman sıfır.
   </Adim>
@@ -63,13 +63,13 @@ Kutudaki kısmi toplam $N$ ile bu sayıya yaklaşıyor. "$x^2$" örneğinde ayn�
   <Adim baslik="Kare dalga için" denklem="b_n = \frac{2}{\pi}\int_0^{\pi} \sin(nx)\,dx = \frac{2}{n\pi}\,(1 - \cos n\pi) = \begin{cases} 4/(n\pi) & n \text{ tek} \\ 0 & n \text{ çift} \end{cases}">
     $f = \operatorname{sign}(x)$ tek fonksiyon: $a_n = 0$. $b_n$'de $[-\pi, 0]$ aralığı $[0, \pi]$ ile aynı katkıyı veriyor, iki kat alıyoruz.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Parseval ve ζ(2), ζ(4)">
 
-<Turetme baslik="Testere dişi ve x² ile" id="parseval">
+<Anlati baslik="Testere dişi ve x² ile" id="parseval">
   <Adim baslik="Testere dişinin katsayıları" denklem="b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} x \sin(nx)\,dx = -\frac{2\cos n\pi}{n} = \frac{2(-1)^{n+1}}{n}">
     Kısmi integralle: $\int x \sin nx\,dx = -x\cos nx / n + \int \cos nx / n\,dx$; ikinci terim bir periyotta sıfır.
   </Adim>
@@ -85,7 +85,7 @@ Kutudaki kısmi toplam $N$ ile bu sayıya yaklaşıyor. "$x^2$" örneğinde ayn�
   <Adim baslik="x = π'de seriyi değerlendir" denklem="\pi^2 = \frac{\pi^2}{3} + \sum \frac{4(-1)^n\cos n\pi}{n^2} = \frac{\pi^2}{3} + 4\sum\frac{1}{n^2} \;\Rightarrow\; \sum\frac{1}{n^2} = \frac{\pi^2}{6}">
     $x^2$ sürekli ve periyodik uzantısı $\pi$'de kırık ama süreksiz değil: seri orada $f$'ye yakınsıyor. İkinci yoldan aynı $\pi^2/6$.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

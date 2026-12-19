@@ -1,0 +1,36 @@
+---
+// FORMÜL (v0.11). KaTeX formülü; parçaları renk sözlüğüyle boyanır ve sahneye bağlanır.
+//
+//   import Formul from '@/components/gorsel/Formul.astro';
+//   <Formul tex="dV = \parca{jak}{sonuc}{r^2\sin\theta}\,\parca{dr}{x}{dr}\,\parca{dt}{y}{d\theta}\,\parca{dp}{z}{d\varphi}" />
+//
+// \parca{kimlik}{renk}{içerik}: üstüne gelince aynı kapsamdaki (data-bag) sahne o kimliği parlatır.
+// \renk{renk}{içerik}: sadece boyar. Renk adları: src/scripts/gorsel/renkler.ts.
+// satir: true ise metin içinde (inline) yazılır.
+import { formulHtml } from '../../scripts/gorsel/formul';
+
+interface Props {
+  tex: string;
+  satir?: boolean;
+}
+const { tex, satir = false } = Astro.props;
+const html = formulHtml(tex, !satir);
+const Etiket = satir ? 'span' : 'div';
+---
+
+<Etiket class:list={['formul', { 'formul-satir': satir }]} data-formul set:html={html} />
+
+<script>
+  import { parcaBagla, bagKapsami } from '../../scripts/gorsel/bag';
+  document.querySelectorAll<HTMLElement>('[data-formul]').forEach((f) => parcaBagla(bagKapsami(f)));
+</script>
+
+<style>
+  .formul {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .formul :global(.katex-display) {
+    margin: 0.4em 0;
+  }
+</style>

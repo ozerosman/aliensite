@@ -15,14 +15,14 @@ tezgahOrnegi: gauss-kare
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 $a$ büyüdükçe çan daralıyor ve alan $1/\sqrt a$ gibi küçülüyor. $a = 1$'de alan $\sqrt\pi \approx 1.7725$.
 
 <NedenBoyle baslik="Karesini alıp kutupsala geçmek">
 
-<Turetme baslik="Gauss integrali" id="gauss">
+<Anlati baslik="Gauss integrali" id="gauss">
   <Adim baslik="İntegrali iki kez yaz" denklem="I^2 = \int_{-\infty}^{\infty} e^{-a x^2}\,dx \int_{-\infty}^{\infty} e^{-a y^2}\,dy = \iint_{\mathbb{R}^2} e^{-a(x^2+y^2)}\,dx\,dy">
     $e^{-a x^2}$'nin ilkeli (antiderivative) sin, üs, logaritma gibi temel fonksiyonlarla yazılamıyor; tek değişkenle doğrudan almanın yolu yok. Hile şu: aynı integrali bir kez $x$, bir kez $y$ harfiyle yazıp çarpıyoruz. İki ayrı integralin çarpımı, düzlemin tamamında tek bir çift katlı integral oluyor, çünkü $e^{-ax^2}e^{-ay^2} = e^{-a(x^2+y^2)}$.
 
@@ -37,7 +37,7 @@ $a$ büyüdükçe çan daralıyor ve alan $1/\sqrt a$ gibi küçülüyor. $a = 1
   <Adim baslik="Açı ve sonuç" denklem="I^2 = 2\pi\cdot\frac{1}{2a} = \frac{\pi}{a}, \qquad I = \sqrt{\frac{\pi}{a}}">
     İç integral $\theta$'ya bağlı değil, dış integral sadece $2\pi$ ile çarpıyor. $I^2 = \pi/a$. İntegrand her yerde pozitif olduğu için $I$ de pozitif; karekökün artı olanı.
   </Adim>
-</Turetme>
+</Anlati>
 
 Tezgâhta "Gauss integralinin karesi" örneği bu hesabı kutupsalda yapıyor: $r$'yi 4'te kesiyor (sonsuz çizilemiyor), kesilen kısım $\pi e^{-16}$ kadar.
 

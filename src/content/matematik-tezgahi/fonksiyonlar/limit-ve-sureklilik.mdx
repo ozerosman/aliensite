@@ -8,8 +8,8 @@ etiketler: [limit, süreklilik, epsilon-delta, sıkıştırma teoremi, sıçrama
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <FonksiyonCizici ornek="sinc" mod="limit" baslik="Limit ve ε–δ" />
 
@@ -51,7 +51,7 @@ $0 < |x - a|$ şartı $x = a$'yı dışarıda bırakıyor. $f(a)$'nın değeri l
 
 Elle bir δ bulmak araçtakinden farklı bir iş: araç en büyük δ'yı sayısal olarak arıyor, ispatta ise çalışan herhangi bir δ yetiyor.
 
-<Turetme baslik="x² için δ bulmak" id="kare-delta">
+<Anlati baslik="x² için δ bulmak" id="kare-delta">
   <Adim baslik="İstenen" denklem="\lim_{x \to 2} x^2 = 4 \quad\Longleftrightarrow\quad |x^2 - 4| < \varepsilon">
     Her ε için, $|x - 2| < \delta$ olunca $|x^2 - 4| < \varepsilon$'u sağlayan bir δ bulmamız gerekiyor.
   </Adim>
@@ -64,7 +64,7 @@ Elle bir δ bulmak araçtakinden farklı bir iş: araç en büyük δ'yı sayıs
   <Adim baslik="δ'yı seç" denklem="\delta = \min\!\left(1,\ \frac{\varepsilon}{5}\right) \;\Rightarrow\; |x^2 - 4| < \delta \cdot 5 \le \varepsilon">
     İki şartı birden sağlamak için küçüğünü alıyoruz. ε ne olursa olsun bu δ çalışıyor, limit $4$. Araçta $f = x^2$, $a = 2$, $\varepsilon = 0.1$ yaz: araç $\delta \approx 0.0248$ buluyor, bizim seçtiğimiz $0.02$ ondan küçük. İspat için yeter.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
@@ -72,7 +72,7 @@ Elle bir δ bulmak araçtakinden farklı bir iş: araç en büyük δ'yı sayıs
 
 Sıkıştırma teoremi (squeeze theorem): $g(x) \le f(x) \le h(x)$ ve $g$ ile $h$ aynı $L$'ye gidiyorsa, aradaki $f$ de $L$'ye gidiyor.
 
-<Turetme baslik="sin x / x → 1" id="sinc-limit">
+<Anlati baslik="sin x / x → 1" id="sinc-limit">
   <Adim baslik="Birim çemberde üç alan" denklem="\frac{1}{2}\sin x \;\le\; \frac{1}{2}x \;\le\; \frac{1}{2}\tan x \qquad (0 < x < \tfrac{\pi}{2})">
     Birim çemberde $x$ açısıyla bir üçgen (yüksekliği $\sin x$), bir daire dilimi (alanı $x/2$) ve teğete uzanan büyük üçgen (yüksekliği $\tan x$) çiziyoruz. Üçü iç içe, alanları da bu sırayla büyüyor.
   </Adim>
@@ -85,7 +85,7 @@ Sıkıştırma teoremi (squeeze theorem): $g(x) \le f(x) \le h(x)$ ve $g$ ile $h
   <Adim baslik="Sıkıştır" denklem="\lim_{x\to 0}\cos x = 1 = \lim_{x\to 0} 1 \;\Rightarrow\; \lim_{x\to 0}\frac{\sin x}{x} = 1">
     Alt ve üst sınır $1$'e gidiyor; arada kalan da. Türev sayfasında $\sin$'in türevini bulurken bu limite ihtiyaç var.
   </Adim>
-</Turetme>
+</Anlati>
 
 $x\sin(1/x)$ da aynı yolla: $-|x| \le x\sin(1/x) \le |x|$, iki sınır da $0$'a gidiyor. Örnek seçiciden $x\sin(1/x)$'i aç, $g$ kutusuna `abs(x)`, $h$ kutusuna `-abs(x)` yaz: salınım bu iki çizginin arasına sıkışıp $0$'a iniyor.
 

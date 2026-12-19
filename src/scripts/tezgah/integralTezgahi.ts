@@ -7,7 +7,9 @@
 // Sadece değişen şey yeniden çizilir: konum kaydırılınca hücrelerin indeksleri ve renkleri;
 // eleman sayısı değişince hücreler; integral değişince her şey.
 import katex from 'katex';
-import { sahneKur, webglVar, eksenler, etiket, THREE, type Sahne3B } from '../sahne3b';
+import { sahneKur, webglVar, eksenler, etiket, inceIzgara, pusulaHalkasi, THREE, type Sahne3B } from '../sahne3b';
+import { formulAyari } from '../gorsel/formul';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 import { tuvalHazirla, Eksen } from '../sim/grafik';
 import { animAcik } from '../ayarlar.js';
 import {
@@ -55,7 +57,8 @@ const N_EN_COK: Record<Katlilik, number> = { 1: 80, 2: 60, 3: 12 };
 const N_BAS: Record<Katlilik, number> = { 1: 10, 2: 12, 3: 6 };
 const KIRMIZI = '#ff6b6b';
 const kis = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+// v0.11: formüller renk sözlüğü makrolarını (\renk, \parca) tanır
+const tex = (s: string) => katex.renderToString(s, formulAyari(false));
 
 /** LaTeX sayı: b anlamlı basamak, çok büyük/küçükte 10'un kuvveti. */
 function sayi(x: number, b = 6): string {
@@ -188,6 +191,14 @@ export async function kur(kok: HTMLElement, sayfaAyari: IntegralAyar) {
     karsilastir: new THREE.Group(),
   };
   if (s) for (const g of Object.values(gruplar)) s.sahne.add(g);
+  // v0.11 3B stili: soluk ince zemin ızgarası ve tabanda açı işaretli pusula halkası
+  if (s) s.sahne.add(inceIzgara(7, 0.5), pusulaHalkasi(3.7, R.soluk, { opaklik: 0.28 }));
+  // v0.11 · HUD: sonuç ve Riemann toplamı sahnenin altında, eleman sayısı değiştikçe akar
+  const hudYer = kok.querySelector<HTMLElement>('[data-hud-yer]');
+  hudYer?.append(
+    hudKutusu('İntegral', [{ ad: 'I =', id: 'I', sonuc: true }], { nokta: 'var(--r-sonuc)' }),
+    hudKutusu('Riemann', [{ ad: 'n', id: 'n' }, { ad: 'toplam', id: 'rt' }, { ad: 'fark', id: 'fark' }], { nokta: 'var(--r-secili)' }),
+  );
   const iste = () => s?.iste();
 
   function temizle(g: THREE.Object3D) {
@@ -1046,8 +1057,9 @@ export async function kur(kok: HTMLElement, sayfaAyari: IntegralAyar) {
     const rA = riemannAktif();
     const satir = (x: string) => `<div class="satir">${tex(x)}</div>`;
     const ak = kesinAktif();
+    if (hudYer) hudYaz(hudYer, { I: kesin.A, n, rt: rA, fark: rA - ak });
     sonucEl.innerHTML =
-      satir(`I = ${sayi(kesin.A, 10)}`) +
+      satir(`\\renk{sonuc}{I} = ${sayi(kesin.A, 10)}`) +
       (aktif === kB ? `<small>Elemanlar yeni sırayla dilimleniyor; Riemann toplamı da o sırayla.</small>` : '') +
       satir(`\\text{Riemann } (n = ${n}): \\; ${sayi(rA, 8)}`) +
       satir(`\\text{fark}: \\; ${sayi(rA - ak, 3)}`) +

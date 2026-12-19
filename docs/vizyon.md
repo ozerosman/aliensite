@@ -279,8 +279,9 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.8 · Matematik Tezgâhı V – Fonksiyon çizici:** 2B grafik, limit, türev, Taylor, Riemann.
 - **v0.9 · Matematik Tezgâhı VI – Karmaşık düzlem ve seriler:** karmaşık düzlem aracı (sayılar, Euler, dönüşüm, renkli alan), seriler aracı (sayı serileri, kuvvet serileri ve yakınsama diski), fonksiyon çiziciye parametrik ve kutupsal eğriler. Eski "Ek araçlar" ikiye bölündü (Claude önerdi, Osman onayladı, 13 Aralık 2026). Plan: `docs/planlar/v0.9-karmasik-seriler.md`.
 - **v0.10 · Matematik Tezgâhı VII – Fourier, matris ve Lagrange:** Fourier serisi ve sinyalin sinüslere ayrılması, matris hesap makinesi ve dönüşümlerin görsel hali (özvektörler), Lagrange çarpanları (alan tezgâhının üstünde).
-- **v0.11 · Görsel dil:** 19 Aralık videolarından çıkan görsel kurallar, logo, anlatı oynatıcısı, formül–sahne renk bağı, araç sayfası düzeni; var olan araçların bu dile taşınması. Claude önerdi, Osman kabul etti (19 Aralık 2026). Plan: `docs/planlar/v0.11-gorsel-dil.md`. Planın onay noktası 1 kabul edilirse ikiye bölünür (v0.12 · Görsel dil II: kalan araçlar ve ana sayfa) ve Günlük Düşünce v0.13'e kayar.
-- **v0.12 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v0.11 · Görsel dil I:** 19 Aralık videolarından çıkan görsel kurallar, logo (yön 2 · Uzaylı imzası), Matematik Tezgâhı'nda üç renk havası arasında anahtar, anlatı oynatıcısı (9:16 kayıtla), formül–sahne renk bağı, HUD kutuları, ortak 3B stil, araç sayfası düzeni, menünün tek başlıkta birleşmesi; alan, matris ve integral tezgâhının yeni dile taşınması; üç anlatı. Claude önerdi, Osman kabul etti (19 Aralık 2026). Plan: `docs/planlar/v0.11-gorsel-dil.md`, kurallar: `docs/gorsel-dil.md`.
+- **v0.12 · Görsel dil II:** kalan yedi araç ve ana sayfa aynı kurallarla (onay noktası 1, 19 Aralık 2026).
+- **v0.13 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
 - **v1.0.0 · EMT ve klasik mekanik:** Kepler türetmesi ve EMT alan çizgileriyle başlar (EMT alan tezgâhının motorunu kullanır); Osman tatilde bu iki konuda sağlam bir altyapı istiyor, gerekirse iki aşamaya bölünür. Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)

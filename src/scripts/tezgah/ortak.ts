@@ -1,9 +1,11 @@
 // Matris, Fourier ve Lagrange araçlarının ortak arayüz yardımcıları: KaTeX, metin kaçırma,
 // parametre kaydırıcıları, adreste sayı listesi.
 import katex from 'katex';
+import { formulAyari } from '../gorsel/formul';
 import { latexYaz } from '../mat/index';
 
-export const tex = (s: string, blok = false) => katex.renderToString(s, { throwOnError: false, displayMode: blok });
+// v0.11: bütün araç formülleri renk sözlüğü makrolarını (\parca, \renk) tanır.
+export const tex = (s: string, blok = false) => katex.renderToString(s, formulAyari(blok));
 export const html = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const kis = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export const sayi = (x: number, b = 5) => (Number.isFinite(x) ? String(+x.toPrecision(b)).replace('-', '−') : Number.isNaN(x) ? '—' : x > 0 ? '∞' : '−∞');

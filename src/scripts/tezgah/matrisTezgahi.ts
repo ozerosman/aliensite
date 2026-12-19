@@ -1,5 +1,7 @@
 // Matris aracının arayüzü. Hesap matris.ts ve mat/lineer.ts'te (saf); burada DOM ve çizim.
 import { tuvalHazirla, renkler } from '../sim/grafik';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz, hudOlcek, hudSayi } from '../gorsel/hud';
 import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
 import { Duzlem, type Tutamak } from './duzlem2b';
 import { elemeAdimlari, type Matris, type Vektor, type EmeAdim, type EmeSonuc } from '../mat/index';
@@ -9,6 +11,7 @@ import {
   araMatris,
   matrisIncele,
   matrisTex,
+  matrisTexRenkli,
   vektorTex,
   sayiTex,
   sayiMetin,
@@ -25,7 +28,6 @@ interface Ayar {
   ornek: string;
 }
 type Hucre = string[][];
-const KIRMIZI = '#ff5c6c';
 const P = (x: number, y: number): K => ({ re: x, im: y });
 const birimHucre = (n: number): Hucre => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? '1' : '0')));
 const yeniBoyut = (m: Hucre, n: number): Hucre => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => m[i]?.[j] ?? (i === j ? '1' : '0')));
@@ -42,6 +44,27 @@ export function kur(kok: HTMLElement) {
   const ctx3 = tuval3.getContext('2d')!;
   const duz = new Duzlem($<HTMLCanvasElement>('[data-tuval="2b"]'), { cx: 0, cy: 0, s: 0.012 });
   const duzS = new Duzlem($<HTMLCanvasElement>('[data-tuval="satir"]'), { cx: 0, cy: 0, s: 0.02 });
+
+  // v0.11 · HUD: sahnenin altında canlı kutular. Geçiş sırasında da güncellenir: matris yavaşça
+  // uygulanırken det birimden hedef değere akar (determinant videosundaki "Volume = …" satırı).
+  const hudYer = $('[data-hud-yer]');
+  hudYer.append(
+    hudKutusu('Determinant', [{ ad: 'det =', id: 'det', sonuc: true }, { ad: 'ölçek', id: 'kat' }], { nokta: 'var(--r-sonuc)', olcek: 'det' }),
+    hudKutusu('Yönelim', [{ ad: 'durum', id: 'yon' }], { nokta: 'var(--r-rotasyonel)' }),
+  );
+  function hudGuncelle(Mt: Matris) {
+    const d =
+      Mt.length === 2
+        ? Mt[0][0] * Mt[1][1] - Mt[0][1] * Mt[1][0]
+        : Mt[0][0] * (Mt[1][1] * Mt[2][2] - Mt[1][2] * Mt[2][1]) - Mt[0][1] * (Mt[1][0] * Mt[2][2] - Mt[1][2] * Mt[2][0]) + Mt[0][2] * (Mt[1][0] * Mt[2][1] - Mt[1][1] * Mt[2][0]);
+    const sifir = Math.abs(d) < 1e-9;
+    hudYaz(hudYer, {
+      det: d,
+      kat: `${Mt.length === 2 ? 'alan' : 'hacim'} ×${hudSayi(Math.abs(d))}`,
+      yon: sifir ? (Mt.length === 2 ? 'doğruya çöktü' : 'düzleme çöktü') : d < 0 ? 'ters döndü' : 'korundu',
+    });
+    hudOlcek(hudYer, 'det', 0.5 + 0.5 * Math.tanh(d / 2));
+  }
 
   const D = {
     n: 2 as 2 | 3,
@@ -312,9 +335,9 @@ export function kur(kok: HTMLElement) {
     const M = S.M;
     const n = a.n;
     const o: string[] = [];
-    o.push(sat(tex(`${ad} = ${matrisTex(M)}`)));
+    o.push(sat(tex(`${ad} = ${ad === 'A' ? matrisTexRenkli(M) : matrisTex(M)}`)));
     const hacim = n === 2 ? 'alan' : 'hacim';
-    o.push(sat(tex(`\\det = ${sayiTex(a.det)}, \\qquad \\mathrm{iz} = ${sayiTex(a.iz)}, \\qquad \\mathrm{rank} = ${a.rank}`)));
+    o.push(sat(tex(`\\det = \\renk{sonuc}{${sayiTex(a.det)}}, \\qquad \\mathrm{iz} = ${sayiTex(a.iz)}, \\qquad \\mathrm{rank} = ${a.rank}`)));
     if (!a.tersVar) {
       o.push(`<p class="uyari">det = 0: ${hacim} sıfıra çöküyor, ters yok. Çekirdek (sıfıra giden yönler): ${a.cekirdek.length ? a.cekirdek.map((v) => tex(vektorTex(v.map((x) => +x.toFixed(4))))).join(' ') : '—'}</p>`);
     } else {
@@ -464,14 +487,17 @@ export function kur(kok: HTMLElement) {
       sigdir2();
     }
     const R = renkler();
+    // Renk sözlüğü: sütunlar x ŷ ẑ renginde, det > 0 sonuç (altın), det < 0 rotasyonel, özvektör seçili, çekirdek kısıt
+    const RS = sozlukRenkleri();
     duz.ctx.clearRect(0, 0, duz.w, duz.h);
     duz.eksen(R, ['x', 'y'], true, '');
     if (!S.M || !S.analiz) return;
     const a = S.analiz;
     const Mt = araMatris(S.M, D.t);
+    hudGuncelle(Mt);
     const E = 60;
     const det = a.det;
-    const renk = det < 0 ? R.sicak : R.vurgu;
+    const renk = det < 0 ? RS.rotasyonel : RS.sonuc;
     const izg: number[][] = [];
     const izg2: number[][] = [];
     const zx: number[][] = [];
@@ -485,10 +511,10 @@ export function kur(kok: HTMLElement) {
       izg.push([...uyg(Mt, -E, k), ...uyg(Mt, E, k)]);
       izg2.push([...uyg(Mt, k, -E), ...uyg(Mt, k, E)]);
     }
-    duz.cizgiler(izg, R.vurgu, 1, 0.38);
-    duz.cizgiler(izg2, R.vurgu2, 1, 0.38);
-    duz.cizgiler(zx, R.vurgu, 1.8, 0.85);
-    duz.cizgiler(zy, R.vurgu2, 1.8, 0.85);
+    duz.cizgiler(izg, RS.x, 1, 0.38);
+    duz.cizgiler(izg2, RS.y, 1, 0.38);
+    duz.cizgiler(zx, RS.x, 1.8, 0.85);
+    duz.cizgiler(zy, RS.y, 1.8, 0.85);
     // Bileşke sıralaması: önce uygulanan ve öteki sıra
     if (D.islem === 'AB' || D.islem === 'BA') {
       const ilk = D.islem === 'AB' ? S.num!.B : S.num!.A;
@@ -505,39 +531,39 @@ export function kur(kok: HTMLElement) {
     // Sütunlar: e₁ ve e₂'nin görüntüsü
     const c1 = uyg(Mt, 1, 0);
     const c2 = uyg(Mt, 0, 1);
-    duz.ok(P(0, 0), P(c1[0], c1[1]), R.vurgu, 2.6);
-    duz.ok(P(0, 0), P(c2[0], c2[1]), R.vurgu2, 2.6);
-    duz.etiket('A·e₁', duz.px(c1[0]) + 6, duz.py(c1[1]) + 14, R.vurgu, R.zemin);
-    duz.etiket('A·e₂', duz.px(c2[0]) + 6, duz.py(c2[1]) - 6, R.vurgu2, R.zemin);
+    duz.ok(P(0, 0), P(c1[0], c1[1]), RS.x, 2.6);
+    duz.ok(P(0, 0), P(c2[0], c2[1]), RS.y, 2.6);
+    duz.etiket('A·e₁', duz.px(c1[0]) + 6, duz.py(c1[1]) + 14, RS.x, R.zemin);
+    duz.etiket('A·e₂', duz.px(c2[0]) + 6, duz.py(c2[1]) - 6, RS.y, R.zemin);
     // Özvektör doğruları ve çekirdek
     if (D.oz && !a.karmasik) {
       for (const g of a.oz) {
         if (g.vektorler.length >= 2) continue;
         for (const v of g.vektorler) {
-          duz.cizgiler([[-E * v[0], -E * v[1], E * v[0], E * v[1]]], R.sicak, 1.5, 0.9, [7, 5]);
+          duz.cizgiler([[-E * v[0], -E * v[1], E * v[0], E * v[1]]], RS.secili, 1.5, 0.9, [7, 5]);
           const s = v[0] > 1e-9 || (Math.abs(v[0]) <= 1e-9 && v[1] > 0) ? 1 : -1;
           const L = 0.3 * Math.min(duz.w, duz.h) * duz.gor.s;
           const px = kis(duz.px(s * v[0] * L), 14, duz.w - 70);
           const py = kis(duz.py(s * v[1] * L), 16, duz.h - 10);
-          duz.etiket(`λ = ${sayiMetin(g.deger.re)}`, px, py, R.sicak, R.zemin);
+          duz.etiket(`λ = ${sayiMetin(g.deger.re)}`, px, py, RS.secili, R.zemin);
         }
       }
     }
     if (a.rank === 1 && a.cekirdek[0]) {
       const v = a.cekirdek[0];
-      duz.cizgiler([[-E * v[0], -E * v[1], E * v[0], E * v[1]]], KIRMIZI, 2.2, 0.95, [3, 4]);
-      duz.etiket('çekirdek → 0', duz.px(1.4 * v[0]) + 6, duz.py(1.4 * v[1]) - 6, KIRMIZI, R.zemin);
-    } else if (a.rank === 0) duz.etiket('her şey 0\'a gidiyor', 12, 18, KIRMIZI, R.zemin);
+      duz.cizgiler([[-E * v[0], -E * v[1], E * v[0], E * v[1]]], RS.kisit, 2.2, 0.95, [3, 4]);
+      duz.etiket('çekirdek → 0', duz.px(1.4 * v[0]) + 6, duz.py(1.4 * v[1]) - 6, RS.kisit, R.zemin);
+    } else if (a.rank === 0) duz.etiket('her şey 0\'a gidiyor', 12, 18, RS.kisit, R.zemin);
     // Sürüklenen vektör
     if (D.vg) {
       const w = uyg(Mt, D.v.re, D.v.im);
       duz.ok(P(0, 0), D.v, R.metin, 2, [], 0.9);
-      duz.ok(P(0, 0), P(w[0], w[1]), R.vurgu2, 2, [5, 3], 0.95);
+      duz.ok(P(0, 0), P(w[0], w[1]), RS.y, 2, [5, 3], 0.95);
       duz.nokta(D.v, R.metin, 6, false, R.zemin);
       duz.etiket('v', duz.px(D.v.re) + 8, duz.py(D.v.im) - 8, R.metin, R.zemin);
-      duz.etiket('Av', duz.px(w[0]) + 8, duz.py(w[1]) + 14, R.vurgu2, R.zemin);
+      duz.etiket('Av', duz.px(w[0]) + 8, duz.py(w[1]) + 14, RS.y, R.zemin);
       const l = ozLambda([D.v.re, D.v.im], uyg(S.M, D.v.re, D.v.im) as number[]);
-      if (l !== null) duz.cember(D.v, 11 * duz.gor.s, R.sicak, 1.6);
+      if (l !== null) duz.cember(D.v, 11 * duz.gor.s, RS.secili, 1.6);
     }
   }
   duz.etkilesim({
@@ -579,6 +605,8 @@ export function kur(kok: HTMLElement) {
     const [w, h] = tuvalHazirla(tuval3, ctx3);
     if (!w) return;
     const R = renkler();
+    // Renk sözlüğü: sütunlar x ŷ ẑ renginde, det > 0 sonuç (altın), det < 0 rotasyonel, özvektör seçili, çekirdek kısıt
+    const RS = sozlukRenkleri();
     const c = ctx3;
     c.clearRect(0, 0, w, h);
     const M = S.M;
@@ -636,20 +664,21 @@ export function kur(kok: HTMLElement) {
     if (!M || !S.analiz) return;
     const a = S.analiz;
     const Mt = araMatris(M, D.t);
+    hudGuncelle(Mt);
     const V = Array.from({ length: 8 }, (_, i) => {
       const p = kose(i);
       return Mt.map((s) => s[0] * p[0] + s[1] * p[1] + s[2] * p[2]);
     });
     const yuzler = [[0, 2, 6, 4], [1, 3, 7, 5], [0, 1, 5, 4], [2, 3, 7, 6], [0, 1, 3, 2], [4, 5, 7, 6]];
     const sirali = yuzler.map((y) => ({ y, d: y.reduce((t, i) => t + pr(V[i][0], V[i][1], V[i][2])[2], 0) / 4 })).sort((p, q) => q.d - p.d);
-    const renk = a.det < 0 ? R.sicak : R.vurgu;
+    const renk = a.det < 0 ? RS.rotasyonel : RS.sonuc;
     // Çekirdek düzlemi (rank 1) en arkada
     if (a.rank === 1 && a.cekirdek.length === 2) {
       const [u, v] = a.cekirdek;
       const kb = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => pr(1.6 * (s * u[0] + t * v[0]), 1.6 * (s * u[1] + t * v[1]), 1.6 * (s * u[2] + t * v[2])));
       c.save();
       c.globalAlpha = 0.14;
-      c.fillStyle = KIRMIZI;
+      c.fillStyle = RS.kisit;
       c.beginPath();
       kb.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
       c.fill();
@@ -671,7 +700,7 @@ export function kur(kok: HTMLElement) {
       c.restore();
     }
     // Sütunların görüntüleri
-    const kol = [R.vurgu, R.vurgu2, R.metin];
+    const kol = [RS.x, RS.y, RS.z];
     for (let i = 0; i < 3; i++) {
       const u = [Mt[0][i], Mt[1][i], Mt[2][i]];
       cizgi([0, 0, 0], u, kol[i], 2.6);
@@ -683,15 +712,15 @@ export function kur(kok: HTMLElement) {
       for (const g of a.oz) {
         if (g.vektorler.length >= 3) continue;
         for (const v of g.vektorler) {
-          cizgi(v.map((x) => -E * x), v.map((x) => E * x), R.sicak, 1.5, 0.9, [7, 5]);
-          yaz(`λ=${sayiMetin(g.deger.re)}`, v.map((x) => 1.3 * x), R.sicak);
+          cizgi(v.map((x) => -E * x), v.map((x) => E * x), RS.secili, 1.5, 0.9, [7, 5]);
+          yaz(`λ=${sayiMetin(g.deger.re)}`, v.map((x) => 1.3 * x), RS.secili);
         }
       }
     }
     if (a.rank === 2 && a.cekirdek[0]) {
       const v = a.cekirdek[0];
-      cizgi(v.map((x) => -E * x), v.map((x) => E * x), KIRMIZI, 2.2, 0.95, [3, 4]);
-      yaz('çekirdek → 0', v.map((x) => 1.3 * x), KIRMIZI);
+      cizgi(v.map((x) => -E * x), v.map((x) => E * x), RS.kisit, 2.2, 0.95, [3, 4]);
+      yaz('çekirdek → 0', v.map((x) => 1.3 * x), RS.kisit);
     }
   }
   {
@@ -730,6 +759,8 @@ export function kur(kok: HTMLElement) {
     if (D.n !== 2) return;
     if (!duzS.hazirla()) return;
     const R = renkler();
+    // Renk sözlüğü: sütunlar x ŷ ẑ renginde, det > 0 sonuç (altın), det < 0 rotasyonel, özvektör seçili, çekirdek kısıt
+    const RS = sozlukRenkleri();
     duzS.ctx.clearRect(0, 0, duzS.w, duzS.h);
     const e = S.eme;
     const A = S.num?.A;
@@ -752,16 +783,16 @@ export function kur(kok: HTMLElement) {
       duzS.eksen(R, ['b₁', 'b₂'], true, '');
       if (sol) {
         const k1 = P(sol[0] * c1.re, sol[0] * c1.im);
-        duzS.ok(P(0, 0), k1, R.vurgu, 2.4);
-        duzS.ok(k1, P(k1.re + sol[1] * c2.re, k1.im + sol[1] * c2.im), R.vurgu2, 2.4);
-        duzS.etiket(`${sayi4(sol[0])}·sütun₁`, duzS.px(k1.re / 2) + 4, duzS.py(k1.im / 2) + 14, R.vurgu, R.zemin);
-        duzS.etiket(`${sayi4(sol[1])}·sütun₂`, duzS.px(k1.re + (sol[1] * c2.re) / 2) + 4, duzS.py(k1.im + (sol[1] * c2.im) / 2) - 6, R.vurgu2, R.zemin);
+        duzS.ok(P(0, 0), k1, RS.x, 2.4);
+        duzS.ok(k1, P(k1.re + sol[1] * c2.re, k1.im + sol[1] * c2.im), RS.y, 2.4);
+        duzS.etiket(`${sayi4(sol[0])}·sütun₁`, duzS.px(k1.re / 2) + 4, duzS.py(k1.im / 2) + 14, RS.x, R.zemin);
+        duzS.etiket(`${sayi4(sol[1])}·sütun₂`, duzS.px(k1.re + (sol[1] * c2.re) / 2) + 4, duzS.py(k1.im + (sol[1] * c2.im) / 2) - 6, RS.y, R.zemin);
       } else {
-        duzS.ok(P(0, 0), c1, R.vurgu, 2);
-        duzS.ok(P(0, 0), c2, R.vurgu2, 2);
+        duzS.ok(P(0, 0), c1, RS.x, 2);
+        duzS.ok(P(0, 0), c2, RS.y, 2);
       }
-      duzS.nokta(bb, R.sicak, 5.5, false, R.zemin);
-      duzS.etiket('b', duzS.px(bb.re) + 8, duzS.py(bb.im) - 8, R.sicak, R.zemin);
+      duzS.nokta(bb, RS.secili, 5.5, false, R.zemin);
+      duzS.etiket('b', duzS.px(bb.re) + 8, duzS.py(bb.im) - 8, RS.secili, R.zemin);
     } else {
       // Satır resmi: her denklem x-y düzleminde bir doğru
       if (sigS) {
@@ -771,7 +802,7 @@ export function kur(kok: HTMLElement) {
       }
       duzS.eksen(R, ['x', 'y'], true, '');
       const E = 400;
-      [R.vurgu, R.vurgu2].forEach((renk, i) => {
+      [RS.x, RS.y].forEach((renk, i) => {
         const [p, q] = A[i];
         const nn = p * p + q * q;
         if (nn < 1e-18) return;
@@ -780,7 +811,7 @@ export function kur(kok: HTMLElement) {
         duzS.cizgiler([[x0 + E * -q, y0 + E * p, x0 - E * -q, y0 - E * p]], renk, 2, 0.95);
         duzS.etiket(`S${'₁₂'[i]}`, 10, 16 + i * 16, renk, R.zemin);
       });
-      if (sol && e.sonuc === 'tek') duzS.nokta(P(sol[0], sol[1]), R.sicak, 6, false, R.zemin);
+      if (sol && e.sonuc === 'tek') duzS.nokta(P(sol[0], sol[1]), RS.secili, 6, false, R.zemin);
     }
     $('[data-satir-resmi] .etiket').textContent = D.kolon ? 'SÜTUN RESMİ · SÜTUNLARIN BİLEŞİMİ b\'Yİ VERİR' : 'SATIR RESMİ · HER DENKLEM BİR DOĞRU';
   }

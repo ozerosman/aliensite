@@ -9,8 +9,8 @@ onceki: matematik-tezgahi/fonksiyonlar/taylor-serisi
 
 import KarmasikDuzlem from '@/components/tezgah/KarmasikDuzlem.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <KarmasikDuzlem ornek="carpim" baslik="Karmaşık sayılar" />
 
@@ -42,7 +42,7 @@ $$
 
 <NedenBoyle baslik="Euler formülü nereden çıkıyor">
 
-<Turetme baslik="Üstelin serisine iθ koymak" id="euler">
+<Anlati baslik="Üstelin serisine iθ koymak" id="euler">
   <Adim baslik="Üstelin Taylor serisi" denklem="e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \dots">
     [Taylor serisi](/matematik-tezgahi/fonksiyonlar/taylor-serisi/) sayfasından: her yerde yakınsıyor. Karmaşık sayılarla da toplama ve çarpma tanımlı olduğu için aynı seriyi $x$ yerine karmaşık bir sayıyla yazabiliriz; $e^z$'nin tanımı bu.
   </Adim>
@@ -55,13 +55,13 @@ $$
   <Adim baslik="Gerçek ve sanal terimleri ayır" denklem="e^{i\theta} = \Big(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \dots\Big) + i\Big(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \dots\Big) = \cos\theta + i\sin\theta">
     Birinci parantez $\cos\theta$'nın, ikincisi $\sin\theta$'nın Taylor serisi. Seri mutlak yakınsadığı için terimlerin sırasını değiştirip böyle gruplamak serbest.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="Çarpımda açılar neden toplanıyor">
 
-<Turetme baslik="Trigonometrinin toplam formülleri" id="carpim">
+<Anlati baslik="Trigonometrinin toplam formülleri" id="carpim">
   <Adim baslik="İki birim sayıyı çarp" denklem="(\cos a + i\sin a)(\cos b + i\sin b) = (\cos a\cos b - \sin a\sin b) + i(\sin a\cos b + \cos a\sin b)">
     Parantezleri aç, $i \cdot i$ gördüğün yere $-1$ koy.
   </Adim>
@@ -71,13 +71,13 @@ $$
   <Adim baslik="Boyları da ekle" denklem="r_1 e^{i\theta_1}\cdot r_2 e^{i\theta_2} = r_1 r_2\, e^{i(\theta_1 + \theta_2)}">
     Boylar sadece gerçek sayı çarpanı. Tersinden okuyunca trigonometrinin toplam formüllerini ezberlemene gerek kalmıyor: $e^{i(a+b)}$'yi iki yoldan yazıp karşılaştırmak yetiyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
 <NedenBoyle baslik="n. kökler neden düzgün çokgen">
 
-<Turetme baslik="wⁿ = z'yi çözmek" id="kokler">
+<Anlati baslik="wⁿ = z'yi çözmek" id="kokler">
   <Adim baslik="w'yi kutupsal yaz" denklem="w = \rho\,e^{i\varphi} \;\Rightarrow\; w^n = \rho^n e^{in\varphi}">
     $n$ kez çarpmak boyu $n$. kuvvetine çıkarıyor, açıyı $n$ ile çarpıyor (De Moivre formülü).
   </Adim>
@@ -87,6 +87,6 @@ $$
   <Adim baslik="Farklı kökleri say" denklem="w_k = r^{1/n}\, e^{i(\theta + 2\pi k)/n}, \qquad k = 0, 1, \dots, n - 1">
     $k = n$'de açı $2\pi$ artıyor, $w_0$'a geri dönüyoruz. Aradaki açı $2\pi/n$, hepsi aynı çemberde: düzgün $n$-gen. Gerçek sayılarda $x^2 = -1$'in çözümü yoktu; burada her sayının tam $n$ tane $n$. kökü var.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>

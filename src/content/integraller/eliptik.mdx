@@ -14,14 +14,14 @@ baglantilar: [fizik/klasik-mekanik/basit-sarkac]
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 $k = 0$'da integrand 1 ve $K = \pi/2$. $k \to 1$'de $x = \pi/2$ civarında integrand büyüyor ve $K$ sonsuza gidiyor: tepeye çok yakın bırakılan sarkaç orada çok uzun bekliyor. Sarkaçta $k = \sin(\theta_0/2)$, $\theta_0$ genlik.
 
 <NedenBoyle baslik="Sarkacın periyodu nasıl K(k)'ya dönüşüyor">
 
-<Turetme baslik="Eliptik integral ve sarkaç" id="eliptik">
+<Anlati baslik="Eliptik integral ve sarkaç" id="eliptik">
   <Adim baslik="Enerjiden periyot" denklem="T = 4\sqrt{\frac{L}{2g}}\int_0^{\theta_0}\frac{d\theta}{\sqrt{\cos\theta - \cos\theta_0}}">
     [Basit sarkaç](/fizik/klasik-mekanik/basit-sarkac/) sayfasında enerji korunumundan çıkan ifade. Sorun $\theta = \theta_0$'da: payda sıfır oluyor (integrand sonsuz) ve integral bu haliyle hem elle hem sayısal olarak rahatsız.
   </Adim>
@@ -37,7 +37,7 @@ $k = 0$'da integrand 1 ve $K = \pi/2$. $k \to 1$'de $x = \pi/2$ civarında integ
   <Adim baslik="Hesaplamak: agm" denklem="K(k) = \frac{\pi}{2\,\mathrm{agm}(1, \sqrt{1-k^2})}, \qquad a_{i+1} = \tfrac{a_i + b_i}{2},\ \ b_{i+1} = \sqrt{a_i b_i}">
     Gauss'un bulduğu sonuç: iki sayının aritmetik ve geometrik ortalamasını alıp tekrarlayınca ikisi aynı sayıya, aritmetik-geometrik ortalamaya (agm) gidiyor. Bunun ispatı uzun; burada sonucu kullanıyorum. Yakınsama çok hızlı, her adımda doğru basamak sayısı ikiye katlanıyor. Kontrol aracı bu formülü sayısal integralle karşılaştırıyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

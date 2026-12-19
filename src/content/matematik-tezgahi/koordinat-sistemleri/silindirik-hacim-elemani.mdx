@@ -6,8 +6,8 @@ sira: 3
 etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
 ---
 
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 
@@ -27,7 +27,7 @@ Kenarların boyları bir önceki sayfadaki ölçek çarpanlarından geliyor: $q_
 
 Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar arasında düğmelerle, adım çubuğuyla ya da klavyenin sol/sağ oklarıyla geçebilirsin.
 
-<Turetme gorsel="silindirik-hacim" baslik="Silindirik hacim elemanı">
+<Anlati gorsel="silindirik-hacim" baslik="Silindirik hacim elemanı">
   <Adim baslik="Nokta ve üç koordinatı" denklem="x = s\cos\varphi,\quad y = s\sin\varphi,\quad z = z">
     $P$ noktasını $z$ eksenine uzaklığı $s$, $x$ ekseninden $xy$ düzleminde ölçülen açısı $\varphi$ ve yüksekliği $z$ ile veriyoruz. Şimdi her koordinatı sırayla çok az artırıp $P$'nin uzayda ne kadar yol aldığına bakacağız.
   </Adim>
@@ -60,6 +60,6 @@ Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar ar
 
     Bu çarpanın adı Jakobiyen (Jacobian). İntegral sırasını ve koordinat değişimini 3B gösteren integral modu Matematik Tezgâhı'nın bir sonraki aşamasında geliyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>

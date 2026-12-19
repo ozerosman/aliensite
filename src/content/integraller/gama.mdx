@@ -15,14 +15,14 @@ cizim: [0, 14]
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 $n$'yi tam sayılar arasında kaydır: integral yine düzgün bir sayı veriyor. $n = \tfrac12$'de $\Gamma(\tfrac32) = \tfrac{\sqrt\pi}{2}$: faktöriyelin "yarım" hali.
 
 <NedenBoyle baslik="Kısmi integrasyon ve faktöriyel">
 
-<Turetme baslik="Gama fonksiyonu" id="gama">
+<Anlati baslik="Gama fonksiyonu" id="gama">
   <Adim baslik="Kısmi integrasyon" denklem="I_n = \int_0^{\infty} x^n e^{-ax}\,dx = \Big[-\tfrac{1}{a}x^n e^{-ax}\Big]_0^{\infty} + \frac{n}{a}\int_0^{\infty} x^{n-1}e^{-ax}\,dx">
     $u = x^n$ ve $dv = e^{-ax}dx$ seçiyoruz: $x^n$ türev aldıkça basitleşiyor, $e^{-ax}$ integral aldıkça aynı kalıyor. Köşeli parantez iki uçta da sıfır: $x = 0$'da $x^n = 0$ ($n > 0$), sonsuzda üstel her kuvveti yeniyor.
   </Adim>
@@ -37,7 +37,7 @@ $n$'yi tam sayılar arasında kaydır: integral yine düzgün bir sayı veriyor.
 
     $\Gamma(\tfrac12)$: $x = u^2$ koyunca $\int_0^\infty x^{-1/2}e^{-x}dx = 2\int_0^\infty e^{-u^2}du = \sqrt\pi$, yani Gauss integrali.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

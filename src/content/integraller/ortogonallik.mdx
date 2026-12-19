@@ -27,14 +27,14 @@ varyantlar:
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 $m, n$ pozitif tam sayılar; $\delta_{mn}$, $m = n$ ise 1, değilse 0 (Kronecker deltası). $m \ne n$ iken grafikte pozitif ve negatif alanlar birbirini tam götürüyor.
 
 <NedenBoyle baslik="Çarpımı toplama çevirmek">
 
-<Turetme baslik="Ortogonallik" id="ortogonallik">
+<Anlati baslik="Ortogonallik" id="ortogonallik">
   <Adim baslik="Çarpımdan toplama" denklem="\sin(mx)\sin(nx) = \tfrac12\big[\cos((m-n)x) - \cos((m+n)x)\big]">
     İki kosinüs toplama formülünü ($\cos(a\mp b) = \cos a\cos b \pm \sin a\sin b$) birbirinden çıkarınca geliyor. İki sinüsün çarpımı yerine iki kosinüsün farkı: tek tek integrali kolay.
   </Adim>
@@ -47,7 +47,7 @@ $m, n$ pozitif tam sayılar; $\delta_{mn}$, $m = n$ ise 1, değilse 0 (Kronecker
   <Adim baslik="Neden 'ortogonal'" denklem="\langle f, g\rangle = \int_0^{2\pi} f(x)\,g(x)\,dx, \qquad a_n = \frac{1}{\pi}\int_0^{2\pi} f(x)\cos(nx)\,dx">
     Fonksiyonları vektör, bu integrali iç çarpım gibi düşün: $\sin(mx)$ ve $\sin(nx)$ "dik", tıpkı $\hat x$ ile $\hat y$ gibi. Bir vektörün $\hat x$ bileşenini $\hat x$ ile iç çarpımla buluyoruz; bir fonksiyonun $\cos(nx)$ bileşenini (Fourier katsayısı) da onunla çarpıp integral alarak buluyoruz. Öbür bütün terimler ortogonallik yüzünden sıfırlanıyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

@@ -14,14 +14,14 @@ parametreler:
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 Kontrol aracı $-L$'den $L$'ye alıyor: uzunluğu $2L$ olan telin ortasından $a$ uzaklıktaki noktaya karşılık geliyor. $L$'yi büyüt: değer $2/a^2$'ye oturuyor, yani sonsuz tel.
 
 <NedenBoyle baslik="x = a tan u değişimi">
 
-<Turetme baslik="Yüklü telin integrali" id="tel">
+<Anlati baslik="Yüklü telin integrali" id="tel">
   <Adim baslik="Dik üçgeni gör" denklem="x = a\tan u, \qquad dx = a\sec^2 u\,du, \qquad x^2 + a^2 = a^2\sec^2 u">
     Paydadaki $\sqrt{x^2 + a^2}$, kenarları $x$ ve $a$ olan dik üçgenin hipotenüsü. Tel üzerindeki noktayı, gözlem noktasından bakınca görülen $u$ açısıyla veriyoruz: $\tan u = x/a$. $1 + \tan^2 u = \sec^2 u$ olduğu için kök kalkıyor.
   </Adim>
@@ -34,7 +34,7 @@ Kontrol aracı $-L$'den $L$'ye alıyor: uzunluğu $2L$ olan telin ortasından $a
   <Adim baslik="Sonsuz tel" denklem="\int_{-L}^{L} \frac{dx}{(x^2+a^2)^{3/2}} = \frac{2L}{a^2\sqrt{L^2+a^2}} \;\xrightarrow{L\to\infty}\; \frac{2}{a^2}">
     $L$ büyüdükçe $\sqrt{L^2 + a^2} \approx L$. Açı diliyle: tel uçları $u = \pm 90°$'ye gidiyor ve $\sin u$ farkı 2 oluyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

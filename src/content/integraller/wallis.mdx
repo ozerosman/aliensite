@@ -13,14 +13,14 @@ parametreler:
 ---
 
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 Çift faktöriyelle: çift $n$'de $\frac{(n-1)!!}{n!!}\cdot\frac{\pi}{2}$, tek $n$'de $\frac{(n-1)!!}{n!!}$. Örneğin $n = 3$: $\frac{2}{3}$; $n = 4$: $\frac{3}{8}\cdot\frac{\pi}{2} = \frac{3\pi}{16}$.
 
 <NedenBoyle baslik="Kısmi integrasyonla ikişer düşürmek">
 
-<Turetme baslik="Wallis integrali" id="wallis">
+<Anlati baslik="Wallis integrali" id="wallis">
   <Adim baslik="Bir sinüsü ayır" denklem="I_n = \int_0^{\pi/2}\sin^{n-1}x\,\sin x\,dx">
     $u = \sin^{n-1}x$, $dv = \sin x\,dx$ seçiyoruz; $v = -\cos x$.
   </Adim>
@@ -36,7 +36,7 @@ import Adim from '@/components/turetme/Adim.astro';
   <Adim baslik="Wallis çarpımı" denklem="\frac{\pi}{2} = \frac{2}{1}\cdot\frac{2}{3}\cdot\frac{4}{3}\cdot\frac{4}{5}\cdot\frac{6}{5}\cdot\frac{6}{7}\cdots">
     $I_n$ $n$ arttıkça azalıyor ve ardışık iki tanesinin oranı 1'e gidiyor: $I_{2m}/I_{2m+1} \to 1$. Çift ve tek formülleri oranlayınca içinde $\pi$ olan bu sonsuz çarpım çıkıyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

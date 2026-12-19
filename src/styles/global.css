@@ -7,12 +7,17 @@
 @import './paletler/koyu.css';
 @import './paletler/aydinlik-yesil.css';
 @import './paletler/kum-gece.css';
+@import './paletler/altin-gece.css';
+@import './paletler/bordo-gece.css';
+@import './paletler/derin-uzay.css';
 
 /* ---- Yazı tipleri ve ölçüler (bütün paletlerde aynı) ---- */
 :root {
   --yazi-baslik: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   --yazi-metin: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --yazi-hud: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  /* Başlıklarda tek kelimelik eğik vurgu (v0.11): "Küresel hacim *elemanı*" */
+  --yazi-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --genislik: 1120px;
   --okuma: 760px;
 }
@@ -32,6 +37,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--zemin);
+  background-image: var(--zemin-gorunum, none);
+  background-attachment: fixed;
   color: var(--metin);
   font-family: var(--yazi-metin);
   font-size: 17px;
@@ -63,6 +70,18 @@ h4 {
 }
 h1 {
   font-size: clamp(2rem, 5vw, 3.1rem);
+}
+/* İki yazı tipli başlık: kalın sans içinde tek kelime eğik serif (videolardaki "Stack *slices* into volume"). */
+h1 em,
+h2 em,
+h3 em,
+h4 em,
+.egik-baslik em {
+  font-family: var(--yazi-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ana, var(--sicak));
 }
 
 img,
@@ -191,20 +210,17 @@ svg {
   text-decoration: none;
   color: var(--vurgu);
 }
-.logo b {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #000;
-  box-shadow:
-    0 0 0 2px var(--sicak),
-    0 0 12px var(--sicak);
+.logo img {
+  width: 26px;
+  height: 26px;
+  flex: none;
 }
 .menu {
   display: flex;
-  gap: 0.2rem;
+  gap: 0.1rem;
   margin-left: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .menu a {
   font-family: var(--yazi-hud);
@@ -286,6 +302,26 @@ svg {
 .ayar-kutu .dugme {
   flex: 1;
 }
+/* Renk havası seçici (v0.11): her düğmede paletin zemin–vurgu–altın örneği */
+.ayar-kutu .palet-secici {
+  flex-direction: column;
+}
+.palet-secici .dugme {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: flex-start;
+}
+.palet-ornek {
+  width: 34px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  flex: none;
+}
+.palet-ornek[data-ornek='altin-gece'] { background: linear-gradient(90deg, #0a0a1c 0 34%, #5fe3ff 34% 67%, #f2b544 67%); }
+.palet-ornek[data-ornek='bordo-gece'] { background: linear-gradient(90deg, #160a0f 0 34%, #ff4f8b 34% 67%, #f2b544 67%); }
+.palet-ornek[data-ornek='derin-uzay'] { background: linear-gradient(90deg, #06070b 0 34%, #6cb8ff 34% 67%, #f2b544 67%); }
 @media (max-width: 860px) {
   .menu-ac {
     display: inline-block;
@@ -356,6 +392,21 @@ main {
   color: var(--soluk);
   max-width: 60ch;
   margin: 0;
+}
+/* v0.11: araç öndeyken başlık küçük bir şerit; açıklama tek paragraf, etiketler yazının sonunda */
+.sayfa-bas[data-sikisik] {
+  margin-bottom: 1rem;
+}
+.sayfa-bas[data-sikisik] h1 {
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  margin: 0.2rem 0 0.35rem;
+}
+.sayfa-bas[data-sikisik] p {
+  font-size: 0.95rem;
+  max-width: 80ch;
+}
+.rozet-alt {
+  margin: 2.5rem 0 0;
 }
 .iz {
   font-family: var(--yazi-hud);
@@ -692,4 +743,316 @@ a.panel:hover::after {
 }
 .sahne3b-etiket .katex {
   font-size: 1.05em;
+}
+
+
+/* ==========================================================================
+   v0.11 · GÖRSEL DİL — ortak parçalar. Kuralların kısa rehberi: docs/gorsel-dil.md
+   ========================================================================== */
+
+/* ---- Renk sözlüğü: matematik nesneleri her araçta, formülde ve sahnede aynı renkte.
+   Sabit üçlü (eksenler, matris sütunları) paletten bağımsız; geri kalanı paletten gelir.
+   Betik tarafındaki karşılığı: src/scripts/gorsel/renkler.ts ---- */
+:root {
+  --r-x: #ff7a6b;
+  --r-y: #6bd98c;
+  --r-z: #5aa9ff;
+  --r-sonuc: var(--ana, var(--sicak));
+  --r-secili: var(--vurgu);
+  --r-gradyan: #ffa24a;
+  --r-rotasyonel: var(--vurgu-2);
+  --r-aki: var(--vurgu);
+  --r-sinir: var(--metin);
+  --r-kisit: #a98bff;
+}
+.r-x { color: var(--r-x); }
+.r-y { color: var(--r-y); }
+.r-z { color: var(--r-z); }
+.r-sonuc { color: var(--r-sonuc); }
+.r-secili { color: var(--r-secili); }
+.r-gradyan { color: var(--r-gradyan); }
+.r-rotasyonel { color: var(--r-rotasyonel); }
+.r-aki { color: var(--r-aki); }
+.r-sinir { color: var(--r-sinir); }
+.r-kisit { color: var(--r-kisit); }
+
+/* ---- Formül–sahne bağı: formülün işaretli parçaları (src/scripts/gorsel/formul.ts) ---- */
+[data-parca] {
+  border-radius: 4px;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.25s ease;
+}
+[data-bag] [data-parca] {
+  cursor: help;
+}
+[data-parca].parlak {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, currentColor 70%, transparent),
+    0 0 14px color-mix(in srgb, currentColor 45%, transparent);
+}
+/* Anlatıda vurgulanan parça dışındakiler biraz söner */
+.parca-odak [data-parca]:not(.parlak) {
+  opacity: 0.55;
+}
+
+/* ---- HUD kutuları: canlı sayılar (Hud.astro, src/scripts/gorsel/hud.ts) ---- */
+.hud-kutular {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+.hud-kutu {
+  background: color-mix(in srgb, var(--zemin-2, var(--zemin)) 70%, transparent);
+  border: 1px solid var(--cizgi);
+  border-radius: 9px;
+  padding: 0.5rem 0.65rem 0.55rem;
+  font-family: var(--yazi-hud);
+  font-size: 12px;
+  line-height: 1.55;
+  min-width: 0;
+}
+.hud-kutu-bas {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soluk);
+  margin-bottom: 0.3rem;
+}
+.hud-kutu-bas::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hud-nokta, var(--vurgu));
+  box-shadow: 0 0 8px var(--hud-nokta, var(--vurgu));
+  flex: none;
+}
+.hud-satir {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--soluk);
+  white-space: nowrap;
+}
+.hud-satir b {
+  color: var(--metin);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-satir b.sonuc {
+  color: var(--r-sonuc);
+}
+.hud-olcek {
+  height: 8px;
+  border-radius: 2px;
+  margin: 0.35rem 0 0.2rem;
+  background: linear-gradient(90deg, var(--vurgu-2), var(--ana, var(--sicak)), #fff4d0);
+  position: relative;
+}
+.hud-olcek i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--metin);
+  box-shadow: 0 0 6px var(--metin);
+  left: var(--konum, 50%);
+  transition: left 0.3s ease;
+}
+.hud-grafik {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-top: 0.3rem;
+}
+
+/* ---- "?" yardım: uzun yardım metinleri panelde yer kaplamasın ---- */
+.yardim {
+  position: relative;
+  display: inline-block;
+}
+.yardim > summary {
+  list-style: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--cizgi-parlak);
+  color: var(--soluk);
+  font-family: var(--yazi-hud);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+}
+.yardim > summary::-webkit-details-marker {
+  display: none;
+}
+.yardim > summary:hover,
+.yardim[open] > summary {
+  color: var(--vurgu);
+  border-color: var(--vurgu);
+}
+.yardim-ic {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(320px, 80vw);
+  padding: 0.7rem 0.8rem;
+  background: var(--panel-koyu);
+  border: 1px solid var(--cizgi-parlak);
+  border-radius: 9px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--metin);
+  white-space: normal;
+}
+.yardim-ic code {
+  font-family: var(--yazi-hud);
+  font-size: 0.92em;
+  color: var(--vurgu);
+}
+
+/* ---- Bölüm sekmeleri: menüde tek başlık, altında dersler / araçlar / kütüphane ---- */
+.sekme-serit {
+  border-top: 1px solid var(--cizgi);
+}
+.sekme-ic {
+  max-width: var(--genislik);
+  margin: 0 auto;
+  padding: 0.3rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.sekme-ic .etiket {
+  margin-right: 0.8rem;
+  font-size: 10px;
+}
+.sekme-ic a {
+  font-family: var(--yazi-baslik);
+  font-size: 13px;
+  color: var(--soluk);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.sekme-ic a:hover {
+  color: var(--metin);
+  text-decoration: none;
+}
+.sekme-ic a[aria-current='page'] {
+  color: var(--ana, var(--vurgu));
+  border-color: color-mix(in srgb, var(--ana, var(--vurgu)) 45%, transparent);
+  background: color-mix(in srgb, var(--ana, var(--vurgu)) 8%, transparent);
+}
+
+/* ---- Hareket azaltılınca geçişler kısalır ---- */
+:root[data-anim='kapali'] [data-parca],
+:root[data-anim='kapali'] .hud-olcek i {
+  transition: none;
+}
+
+/* ---- Ders sayfaları (v0.11) ---- */
+/* Altın gece dünyasında okuma sütunu panelsiz: metin doğrudan zeminde (videolardaki gibi);
+   genişleyen araç ve anlatıların arkasında boş çerçeve kalmaz. */
+:root[data-palet='altin-gece'] .yazi {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+/* "Araç ilk ekranda, metin altta": bölümde aracUstte açıksa sayfadaki ilk araç ya da anlatı öne alınır.
+   Esnek kutuda kenar boşlukları birleşmediği için başlıkların üst boşluğu o kadar azaltılır. */
+.yazi[data-arac-ustte] {
+  display: flex;
+  flex-direction: column;
+}
+.yazi[data-arac-ustte] > figure:is(.arac, .anlati):first-of-type {
+  order: -1;
+  margin-top: 0;
+}
+.yazi[data-arac-ustte] > h2 {
+  margin-top: 1.5rem;
+}
+.yazi[data-arac-ustte] > h3 {
+  margin-top: 0.8rem;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   v0.11 · Görsel dil. data-dil="v11" taşıyan araçlar (alan, matris, integral) yeni dili kullanır;
+   kalan araçlar v0.12'de aynı işareti alacak. Kurallar: docs/gorsel-dil.md
+   - sahne çerçevesiz, zemine karışan koyu bir pencere; ortada tek obje
+   - canlı sayılar sahnenin altına binen HUD kutularında (.tz-hud)
+   - panel kutuları HUD diliyle: ince kenar, monospace büyük harfli başlık
+   --------------------------------------------------------------------------------------------- */
+[data-dil='v11'] .tz-sahne {
+  border-color: transparent;
+  border-radius: 14px;
+  background:
+    radial-gradient(80% 70% at 50% 45%, color-mix(in srgb, var(--zemin-2) 70%, transparent), transparent 75%),
+    color-mix(in srgb, var(--zemin) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cizgi) 55%, transparent);
+}
+.tz-hud {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: min(420px, calc(100% - 24px));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  pointer-events: none;
+  z-index: 2;
+}
+.tz-hud:empty {
+  display: none;
+}
+.tz-hud .hud-kutu {
+  background: color-mix(in srgb, var(--zemin) 72%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+[data-dil='v11'] .tz-kutu {
+  background: color-mix(in srgb, var(--zemin-2) 55%, transparent);
+  border-color: color-mix(in srgb, var(--cizgi) 80%, transparent);
+  border-radius: 10px;
+}
+[data-dil='v11'] .tz-sonuc h4,
+[data-dil='v11'] .tz-baslik > .etiket {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* Geçişler: düğme ve kutu durum değişiklikleri zıplamasın */
+[data-dil='v11'] .dugme,
+[data-dil='v11'] .tz-kutu {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+@media (max-width: 640px) {
+  .tz-hud {
+    left: 8px;
+    bottom: 8px;
+    width: calc(100% - 16px);
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+  .tz-hud .hud-kutu {
+    font-size: 11px;
+    padding: 0.35rem 0.5rem;
+  }
 }

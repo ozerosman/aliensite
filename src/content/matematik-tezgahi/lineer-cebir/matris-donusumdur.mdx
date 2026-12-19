@@ -8,8 +8,8 @@ etiketler: [matris, doğrusal dönüşüm, determinant, matris çarpımı, bile�
 
 import Matris from '@/components/tezgah/Matris.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <Matris ornek="donme" baslik="Matris düzlemi büküyor" />
 
@@ -25,9 +25,19 @@ Birim karenin görüntüsü sütunların gerdiği paralelkenar. Alanı $\det A$ 
 
 İşaret yönelimi söylüyor. $\det A < 0$ ise düzlem bir kâğıt gibi ters çevrilmiş; araçta birim kare turuncuya dönüyor. Yukarıdan "Yansıma" örneğini seç. $\det A = 0$ ise paralelkenar bir doğruya çöküyor: "İzdüşüm" örneğinde kırmızı doğru **çekirdek** (kernel), yani $Av = 0$ olan vektörlerin kümesi. Bu vektörler sıfıra gittiği için dönüşüm geri alınamıyor: ters matris yok.
 
+<Anlati gorsel="determinant" id="det-hacim" baslik="Determinant bir hacimdir" egik="hacimdir"
+  formul="\det\big[\,\parca{a1}{x}{\vec a_1}\;\;\parca{a2}{y}{\vec a_2}\;\;\parca{a3}{z}{\vec a_3}\,\big] = \parca{V}{sonuc}{\pm\,\text{hacim}}"
+  dene="tezgah/matris/?n=3&A=1|0|1|0|1|1|0|0|0">
+  <Adim baslik="Birim küp" vurgu="V" durum={{ A: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }} denklem="\det\begin{bmatrix}\renk{x}{1}&\renk{y}{0}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{1}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{0}&\renk{z}{1}\end{bmatrix}=\renk{sonuc}{1}">Birim matrisin sütunları $\hat x$, $\hat y$, $\hat z$; gerdikleri küpün hacmi 1.</Adim>
+  <Adim baslik="Kaydır ve uzat" vurgu="a2" durum={{ A: [[1, 1, 0], [0, 2, 0], [0, 0, 1]] }} denklem="\det\begin{bmatrix}\renk{x}{1}&\renk{y}{1}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{2}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{0}&\renk{z}{1}\end{bmatrix}=\renk{sonuc}{2}">İkinci sütun $(1, 2, 0)$ oluyor: küp eğiliyor ve uzuyor, hacim iki katına çıkıyor.</Adim>
+  <Adim baslik="İki yönde ger" vurgu="V" durum={{ A: [[2, 0, 0], [0, 1, 0], [0, 0, 2]] }} denklem="\det\begin{bmatrix}\renk{x}{2}&\renk{y}{0}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{1}&\renk{z}{0}\\\renk{x}{0}&\renk{y}{0}&\renk{z}{2}\end{bmatrix}=\renk{sonuc}{4}">$x$ ve $z$ yönünde 2 kat germek hacmi $2 \cdot 2 = 4$ katına çıkarıyor.</Adim>
+  <Adim baslik="Yönü çevir" vurgu="a3" durum={{ A: [[1, 0, 0.5], [0, 1, 0.5], [0, 0, -0.5]] }} denklem="\det\begin{bmatrix}\renk{x}{1}&\renk{y}{0}&\renk{z}{0.5}\\\renk{x}{0}&\renk{y}{1}&\renk{z}{0.5}\\\renk{x}{0}&\renk{y}{0}&\renk{z}{-0.5}\end{bmatrix}=\renk{sonuc}{-0.5}">Üçüncü sütun $xy$ düzleminin altına iniyor: paralelyüz aynadaki görüntüsüne dönüyor, determinantın işareti eksi.</Adim>
+  <Adim baslik="Düzleme çöküş" vurgu="a3" sure={4.5} durum={{ A: [[1, 0, 1], [0, 1, 1], [0, 0, 0]] }} denklem="\det\begin{bmatrix}\renk{x}{1}&\renk{y}{0}&\renk{z}{1}\\\renk{x}{0}&\renk{y}{1}&\renk{z}{1}\\\renk{x}{0}&\renk{y}{0}&\renk{z}{0}\end{bmatrix}=\renk{sonuc}{0}">Üçüncü sütun ilk ikisinin toplamı: üç sütun tek düzlemde, hacim sıfır. Bu matrisin tersi yok.</Adim>
+</Anlati>
+
 <NedenBoyle baslik="Determinant neden ad − bc">
 
-<Turetme baslik="Paralelkenarın alanı" id="det">
+<Anlati baslik="Paralelkenarın alanı" id="det">
   <Adim baslik="Sütunlar paralelkenarı geriyor" denklem="u = \begin{bmatrix} a \\ c \end{bmatrix}, \quad w = \begin{bmatrix} b \\ d \end{bmatrix}, \qquad \text{köşeler: } 0,\ u,\ w,\ u + w">
     Birim karenin görüntüsü bu dört köşeli paralelkenar. İlk bakışta $a, b, c, d \ge 0$ ve $u$, $w$'nun altında olsun.
   </Adim>
@@ -40,7 +50,7 @@ Birim karenin görüntüsü sütunların gerdiği paralelkenar. Alanı $\det A$ 
   <Adim baslik="Alan" denklem="(ac + ad + bc + bd) - (ac + bd + 2bc) = ad - bc">
     Geriye $ad - bc$ kalıyor. İşaretli hali ($u$, $w$'nun üstündeyken eksi çıkması) doğrusallıktan geliyor: iki sütunu yer değiştirince işaret değişiyor. $3 \times 3$'te sütunların gerdiği paralelyüzün hacmi $u \cdot (w \times z)$; determinant bu sayı.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
@@ -50,7 +60,7 @@ $AB$ çarpımı "önce $B$, sonra $A$" demek: $(AB)v = A(Bv)$. Matris çarpımı
 
 <NedenBoyle baslik="Çarpma kuralı neden böyle">
 
-<Turetme baslik="(AB)v = A(Bv)'den çarpma formülü" id="carpim">
+<Anlati baslik="(AB)v = A(Bv)'den çarpma formülü" id="carpim">
   <Adim baslik="Önce B" denklem="Bv = x\, Be_1 + y\, Be_2 = x\, b_1 + y\, b_2">
     $b_1$ ve $b_2$, $B$'nin sütunları. $B$ vektörü kendi sütunlarının bileşimine çeviriyor.
   </Adim>
@@ -63,7 +73,7 @@ $AB$ çarpımı "önce $B$, sonra $A$" demek: $(AB)v = A(Bv)$. Matris çarpımı
   <Adim baslik="Eleman eleman" denklem="(AB)_{ij} = \sum_k a_{ik}\, b_{kj}">
     $Ab_j$'nin $i$-inci elemanı $A$'nın $i$-inci satırı ile $b_j$'nin çarpımı. "Satır çarpı sütun" kuralı bu.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 
@@ -86,7 +96,7 @@ $Ax = b$ bir soru: $A$ hangi vektörü $b$'ye götürüyor? Aracın altındaki $
 
 <NedenBoyle baslik="Satır işlemleri çözümü neden bozmuyor">
 
-<Turetme baslik="Her işlemin tersi var" id="eliminasyon">
+<Anlati baslik="Her işlemin tersi var" id="eliminasyon">
   <Adim baslik="Bir satır işlemi, soldan çarpmadır" denklem="Ax = b \;\Longrightarrow\; (EA)\,x = Eb">
     İki yanı aynı $E$ ile çarpıyoruz. Bir çözüm hâlâ çözüm.
   </Adim>
@@ -96,7 +106,7 @@ $Ax = b$ bir soru: $A$ hangi vektörü $b$'ye götürüyor? Aracın altındaki $
   <Adim baslik="Üç sonuç" denklem="\text{tek çözüm} \quad|\quad \text{sonsuz çözüm} \quad|\quad \text{çözüm yok}">
     Eliminasyonun sonunda üç şey olabilir. Her sütunda pivot varsa tek çözüm. Pivotsuz sütun (serbest değişken) varsa sonsuz çözüm: bir özel çözüme çekirdekten bir doğru ekleniyor. Bir satır $0 = 1$ gibi bir şeye dönerse çözüm yok: $b$, sütunların gerdiği doğrunun ya da düzlemin dışında. Aracı "İzdüşüm" örneğinde dene: $b = (1, 1)$ sonsuz çözüm veriyor (iki denklem de aynı doğru), $b = (1, 0)$ çözümsüz (iki paralel doğru).
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>
 

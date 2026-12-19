@@ -2,10 +2,15 @@
 // ARACIN KENDİ SAYFASI: /tezgah/<arac>/. Her araç src/content/araclar/<arac>.mdx dosyasından
 // üretilir; dosyanın gövdesi (araç bileşeni + kısa metin) burada gösterilir. Yeni araç için
 // bu dosyaya dokunmana gerek yok.
+//
+// Düzen (v0.11): üstte küçük bir şerit (iz + başlık), araç ilk ekranı kaplar; açıklama,
+// "Neden böyle?" ve metin aracın altında, okuma sütununda. Araç MDX'te nerede yazılmış olursa
+// olsun öne alınır (CSS order), metin sütununun panel çerçevesi aracın arkasında kalmaz.
 import { getCollection, render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import Base from '../../layouts/Base.astro';
 import { yol } from '../../lib/icerik';
+import { baslikHtml } from '../../lib/baslik';
 
 export async function getStaticPaths() {
   const araclar = await getCollection('araclar');
@@ -17,19 +22,64 @@ const { Content } = await render(arac);
 ---
 
 <Base baslik={arac.data.baslik} aciklama={arac.data.aciklama} konum={`TEZGÂH · ${arac.data.baslik}`} sakin>
-  <div class="sarici dar">
-    <header class="sayfa-bas">
-      <nav class="iz">
-        <a href={yol('tezgah')}>Araçlar</a> /
-      </nav>
-      <h1>{arac.data.baslik}</h1>
-      <p>{arac.data.aciklama}</p>
+  <div class="arac-sayfa">
+    <header class="arac-serit">
+      <nav class="iz etiket soluk"><a href={yol('tezgah')}>Araçlar</a> /</nav>
+      <h1 set:html={baslikHtml(arac.data.baslik, arac.data.egik)} />
     </header>
-    <article class="yazi">
+    <div class="arac-icerik yazi">
+      <p class="arac-aciklama">{arac.data.aciklama}</p>
       <Content />
-    </article>
-    <p style="margin-top:2rem">
-      <a href={yol('tezgah')}>← Bütün araçlar</a>
-    </p>
+      <p class="arac-geri"><a href={yol('tezgah')}>← Bütün araçlar</a></p>
+    </div>
   </div>
 </Base>
+
+<style>
+  .arac-sayfa {
+    padding: 0.4rem clamp(0.8rem, 2.4vw, 2rem) 3rem;
+  }
+  .arac-serit {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    max-width: 1500px;
+    margin: 0 auto 0.4rem;
+  }
+  .arac-serit h1 {
+    font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+    margin: 0;
+  }
+  .arac-serit .iz {
+    font-size: 10px;
+  }
+  /* Okuma sütunu: araç tam genişlik, geri kalan her şey ortada dar sütunda. Panel görünümü yok. */
+  .arac-icerik {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--okuma), 100%) minmax(0, 1fr);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+  .arac-icerik > :global(*) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .arac-icerik > :global(figure.arac) {
+    grid-column: 1 / -1;
+    order: -1;
+    width: auto;
+    max-width: 1500px;
+    margin: 0 auto 1.6rem;
+    transform: none;
+    justify-self: stretch;
+  }
+  .arac-aciklama {
+    font-size: 1.05rem;
+    color: var(--soluk);
+  }
+  .arac-geri {
+    margin-top: 2rem;
+  }
+</style>

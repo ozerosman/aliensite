@@ -1,0 +1,22 @@
+/* Derin uzay paleti: Matematik Tezgâhı'nın üçüncü havası (v0.11, renk anahtarında C).
+   LISA kapağı, küresel integral ve determinant videolarından: neredeyse siyah zemin,
+   gök mavisi soğuk renk, menekşe ikincil, altın sonuç. */
+:root[data-palet='derin-uzay'] {
+  --zemin: #06070b;
+  --zemin-2: #0d1220;
+  --panel: rgba(18, 26, 48, 0.5);
+  --panel-koyu: rgba(6, 8, 14, 0.88);
+  --cizgi: rgba(140, 190, 255, 0.15);
+  --cizgi-parlak: rgba(140, 190, 255, 0.42);
+  --metin: #e4ebf6;
+  --soluk: #8f9ab0;
+  --vurgu: #6cb8ff; /* gök mavisi: seçili, etkileşim */
+  --vurgu-2: #9b7bff; /* menekşe: ikincil */
+  --sicak: #f2b544; /* altın: sonuç */
+  --ana: #f2b544;
+  --parilti: 0 0 18px rgba(108, 184, 255, 0.22);
+  --zemin-gorunum:
+    radial-gradient(70% 45% at 50% 40%, rgba(108, 184, 255, 0.04), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, #121a2e 0%, #06070b 62%);
+  color-scheme: dark;
+}

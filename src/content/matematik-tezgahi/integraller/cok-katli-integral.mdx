@@ -8,8 +8,8 @@ etiketler: [integral, çift katlı integral, integral sırası, Riemann toplamı
 
 import IntegralTezgahi from '@/components/tezgah/IntegralTezgahi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 <IntegralTezgahi ornek="ceyrek-daire" sira baslik="Çok katlı integral ve sıra" />
 
@@ -41,7 +41,7 @@ Hangi sırayla topladığımızın önemli olmadığını söyleyen teoremin ad�
 
 <NedenBoyle baslik="Sırayı değiştirince integral kolaylaşabilir">
 
-<Turetme baslik="Sırayı değiştirmek" id="sira">
+<Anlati baslik="Sırayı değiştirmek" id="sira">
   <Adim baslik="Bu sırada alınamıyor" denklem="I = \int_0^1\!\!\int_x^1 e^{y^2}\,dy\,dx">
     İçteki integral $e^{y^2}$'nin $y$'ye göre integrali. Bunun ilkeli temel fonksiyonlarla yazılamıyor ([Gauss integralindeki](/integraller/gauss/) $e^{-x^2}$ ile aynı dert). Bu sırayla elle ilerleyemiyoruz.
   </Adim>
@@ -57,7 +57,7 @@ Hangi sırayla topladığımızın önemli olmadığını söyleyen teoremin ad�
   <Adim baslik="Sonuç" denklem="\int_0^1 y\,e^{y^2}\,dy = \Big[\tfrac12 e^{y^2}\Big]_0^1 = \frac{e - 1}{2}">
     Gelen $y$ çarpanı $e^{y^2}$'nin türevinin parçası ($\frac{d}{dy}e^{y^2} = 2y\,e^{y^2}$), ilkel hazır. Sırayı değiştirmek, alınamayan integrali alınabilir yaptı. Sonuç $\approx 0.859141$; tezgâhta iki sıra da bunu veriyor.
   </Adim>
-</Turetme>
+</Anlati>
 
 Üç katlı integralde aynı fikir bir kat daha: en içte bir çizgi boyunca, ortada çizgileri bir dilim boyunca, dışta dilimleri bölge boyunca topluyoruz. Üç değişkenin $3! = 6$ sırası var; tezgâhtaki sıra seçicisi hepsini veriyor.
 

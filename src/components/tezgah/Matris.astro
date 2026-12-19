@@ -39,7 +39,7 @@ const ayar = JSON.stringify({ ornek });
     </select>
   </label>
 
-  <div class="tz" data-matris data-ayar={ayar}>
+  <div class="tz" data-matris data-dil="v11" data-ayar={ayar}>
     <div class="tz-ust">
       <div class="tz-dugmeler" role="group" aria-label="Boyut">
         <button class="dugme" type="button" data-boyut="2" aria-pressed="true">2 × 2</button>
@@ -57,6 +57,7 @@ const ayar = JSON.stringify({ ornek });
           <canvas data-tuval="2b" aria-label="Düzlem: ızgara matrisle bükülüyor. Vektör v'yi sürükle."></canvas>
           <canvas data-tuval="3b" aria-label="3B: birim küp matrisle paralelyüze dönüşüyor. Sürükleyerek döndür." hidden></canvas>
           <div class="tz-imlec" data-imlec hidden></div>
+          <div class="hud-kutular tz-hud" data-hud-yer></div>
         </div>
 
         <div class="tz-kontrol">

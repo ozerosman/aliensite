@@ -6,8 +6,8 @@ sira: 4
 etiketler: [koordinat sistemleri, hacim elemanı, yüzey elemanı, türetme]
 ---
 
-import Turetme from '@/components/turetme/Turetme.astro';
-import Adim from '@/components/turetme/Adim.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 import KoordinatAraci from '@/components/tezgah/KoordinatAraci.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 
@@ -25,7 +25,7 @@ Silindirik koordinatlarda hacim elemanına bir $s$ çarpanı giriyordu. Küresel
 
 Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar arasında düğmelerle, adım çubuğuyla ya da klavyenin sol/sağ oklarıyla geçebilirsin.
 
-<Turetme gorsel="kuresel-hacim" baslik="Küresel hacim elemanı">
+<Anlati gorsel="kuresel-hacim" baslik="Küresel hacim elemanı">
   <Adim baslik="Nokta ve üç koordinatı" denklem="x = r\sin\theta\cos\varphi,\quad y = r\sin\theta\sin\varphi,\quad z = r\cos\theta">
     $P$ noktasını üç sayıyla veriyoruz: merkezden uzaklık $r$, $z$ ekseninden aşağı doğru ölçülen kutup açısı (polar angle) $\theta$ ve $x$ ekseninden $xy$ düzleminde ölçülen azimut açısı (azimuthal angle) $\varphi$. Bu, fizikteki gelenek; matematik kitaplarının bir kısmı iki harfin yerini değiştirir.
 
@@ -62,6 +62,6 @@ Görseli fareyle döndürebilir, tekerlekle yakınlaştırabilirsin. Adımlar ar
   <Adim baslik="Genel kural" denklem="dV = h_1 h_2 h_3\,dq_1\,dq_2\,dq_3 = (1)(r)(r\sin\theta)\,dr\,d\theta\,d\varphi">
     Silindirikte olduğu gibi burada da yaptığımız şey her kenarı $h_i\,dq_i$ olarak yazıp çarpmaktı. Hacim elemanı üç ölçek çarpanının çarpımı; bir yüzey elemanı da o yüzeyde sabit kalmayan iki koordinatın ölçek çarpanlarının çarpımı. Bir sonraki sayfada aynı küçük kutuyu diverjansı türetmek için kullanacağız: bu sefer kutunun yüzlerinden geçen akıyı sayacağız.
   </Adim>
-</Turetme>
+</Anlati>
 
 </NedenBoyle>

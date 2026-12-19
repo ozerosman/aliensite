@@ -141,6 +141,18 @@ export async function agac(): Promise<Bolum[]> {
   });
 }
 
+/**
+ * Bir adresin ait olduğu bölüm: bölümün kendi adresi ya da ekleri (site.config.ts → ekler, ör.
+ * Matematik Tezgâhı'nın "tezgah" ve "integraller" ekleri). Menüde hangi başlığın yanacağını ve
+ * dünyası yazılmamış sayfaların (ör. /tezgah/alan/) hangi dünyayı alacağını bulur.
+ */
+export function adresinBolumu(adres: string): BolumAyar | undefined {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const ilk = adres.slice(base.length).replace(/^\/+/, '').split('/')[0];
+  if (!ilk) return undefined;
+  return bolumler.find((b) => b.id === ilk || (b.ekler ?? []).some((e) => e.yol.replace(/^\/+|\/+$/g, '').split('/')[0] === ilk));
+}
+
 /** Dünya ayarını bulur; bilinmeyen bir id yazılmışsa derleme anlaşılır bir hatayla durur. */
 export function dunyaBul(id: string = varsayilanDunya): DunyaAyar {
   const d = dunyalar.find((x) => x.id === id);

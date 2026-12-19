@@ -1,9 +1,9 @@
 # Durum
 
-Son güncelleme: 19 Aralık 2026 (v0.10.1 · Lagrange grafiğinde sürükleme).
+Son güncelleme: 19 Aralık 2026 (v0.11.0 · Görsel dil I).
 
 ## Sürüm
-v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, PR #14). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.11.0 (`v0.11-gorsel` dalında, PR bekliyor). Yayında v0.10.1. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -12,6 +12,51 @@ v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, 
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.9.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.11'de yapılanlar (Görsel dil I)
+Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil.md`.
+1. **Kararlar (Osman, 19 Aralık):**
+   - Aşama ikiye bölündü; v0.12 · Görsel dil II kalan yedi araç ve ana sayfa, Günlük Düşünce v0.13.
+   - Logo yön 2 (Uzaylı imzası).
+   - Menü tek başlıkta.
+   - 9:16 kayıt bu aşamada.
+   - Renkte tek palet yerine üçü arasında anahtar (Osman'ın eklemesi).
+2. **Logo:** `araclar/marka.mjs` SVG'leri üretiyor (`public/favicon.svg`, `public/marka/logo*.svg`). `public/marka/kapak.html` şablonundan çekilenler: `paylasim.png`, `instagram-profil.png`, gönderi ve reels kapak örnekleri. Şablonun yazı tipleri `public/marka/fontlar/` altında.
+3. **Paletler:**
+   - Tezgâh dünyası `tezgah`, arka planda sahne yok.
+   - Paletler: `altin-gece` (varsayılan), `bordo-gece`, `derin-uzay`. `site.config.ts`'te `DunyaAyar.paletler`.
+   - `Base.astro` seçimi çizimden önce uyguluyor; Ayar panelinde "Renk havası" var.
+   - `ayarlar.js → paletAyarla`: CSS anında değişiyor, anlatılar `uzayli:palet` olayıyla yeniden kuruluyor.
+   - Çalışan 3B araç (`data-renk-yenile`, `sahneKur` koyuyor) varsa sayfa aynı adresle yenileniyor.
+4. **Ortak parçalar:**
+   - Renk sözlüğü `src/scripts/gorsel/renkler.ts` (CSS `--r-*`, `.r-*`).
+   - Formül makroları `\parca`, `\renk` (`formul.ts`; araç `tex`'leri de tanıyor).
+   - Formül–sahne bağı `bag.ts`.
+   - HUD: `hud.ts`, `Hud.astro`, `.tz-hud`.
+   - `Yardim.astro` ("?" düğmesi).
+   - 3B stil `sahne3b/stil.ts`; eksen renkleri sözlükten, yumuşak ışık.
+   - İki yazı tipli başlık: `egik` frontmatter, `lib/baslik.ts`.
+5. **Anlatı oynatıcısı:** `components/anlati/Anlati.astro` + `Adim.astro`.
+   - `<Turetme>` bunun içine alındı; bütün MDX'ler güncellendi.
+   - Adımlar, Oynat, adres `#<id>-<adım>`, klavye okları, "Şimdi sen dene".
+   - 9:16 kadraj ve kayıt: `scripts/gorsel/kayit.ts`, MediaRecorder.
+   - Görseller `src/gorseller/`: `determinant.ts` (Matris bir dönüşümdür), `kuresel-integral.ts` (Jakobiyen), `stokes-kapak.ts` (Stokes ve diverjans).
+6. **Sayfa düzeni:**
+   - `/tezgah/<arac>/` kendi bölgesinde; boş çerçeve hatası yok. Sahne yüksekliği `100svh − 18rem`, araç ilk ekrana sığıyor.
+   - Ders sayfalarında `aracUstte` (bölümde açık): sıkışık başlık, ilk araç/anlatı önde, etiketler sonda.
+   - Menü: `ekSayfalar` Araçlar ve İntegraller `menude: false`; bölümün `ekler`'i sekme şeridinde.
+7. **Taşınan araçlar** (`data-dil="v11"`, kuralları `global.css` sonunda):
+   - **Matris:** sütun okları ve formüldeki sütunlar x̂ ŷ renginde (`matrisTexRenkli`). det > 0 altın, det < 0 ikincil. Özvektör seçili renk, çekirdek kısıt rengi. HUD: det, ölçek, yönelim; geçiş sırasında canlı.
+   - **Alan:** büyüklük rampası paletten. ∇f, ∇·F, ∇×F formülde sözlük renginde. HUD: P'de |F| ve ∇·F (ölçekli) ya da f ve ∇²f, |∇×F| ya da |∇f|. İnce ızgara ve pusula halkası. Yardım metinleri "?" arkasında.
+   - **İntegral:** HUD: I, Riemann n, toplam, fark. İnce ızgara ve pusula halkası. Üç yardım metni "?" arkasında.
+8. Testler: `tests/gorsel.test.ts` (6 test: sözlük–CSS eşliği, paletlerin değişkenleri, palet seçenekleri, makrolar, renkli matris, renk ölçeği). `npm test` 130/130, `npm run check` 0 hata 0 uyarı, `npm run build` temiz.
+9. **Kontrol** (başsız Chrome, SwiftShader):
+   - Üç araç 1440 px ve 390 px'te.
+   - Üç anlatı son adıma kadar.
+   - Üç palet arasında geçiş ve hatırlama; 9:16 kadraj açılıyor.
+   - Önce/sonra görüntüleri sohbette.
+   - 9:16 kaydın kendisi (video dosyası) başsız tarayıcıda denenmedi; Osman'ın telefonda ve masaüstünde bir kez denemesi gerekiyor.
+10. Sabahki (03:17) commit edilmemiş deneme incelenip temel alındı. Logo ve palet seçimleri Osman'ın kararına göre yeniden yapıldı. Denemenin ham hali yerel `git stash`'te kaldı (yalnız bu çalışma alanında).
 
 ## v0.10.1'de yapılanlar
 1. Lagrange aracında "kısıt boyunca f" grafiğinde nokta artık tıklayarak değil sürükleyerek taşınıyor (pointer olayları, dokunmatikte `touch-action: none`); eksen yazısı alt kenarda kesilmiyordu diye 3 px yukarı alındı. `araclar/lagrange.mdx` ve başlık metni güncellendi. Başsız Chrome'da sürükleme denendi (nokta grafikle birlikte kayıyor, bırakınca duruyor), sayfa hatası yok.
@@ -141,11 +186,10 @@ v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, 
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `merkez-v0.11-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. Proje eşitlemesi: "Sync now".
-3. Projede yeni sohbet: "v0.11 · Görsel dil".
-4. Yayındaki araçları dene; "kullanışlı değil" ya da "güzel durmuyor" dediğin yerleri söyle (v0.11 araçları elden geçirecek).
-5. Ders sayfalarının metinlerini oku, düzeltmek istediğin yeri söyle.
+1. `v0.11-gorsel` PR'ını "Squash and merge" ile birleştir, dalı sil; sonra `v0.11.0` Release'i.
+2. Yayında Matematik Tezgâhı'nda Ayar → Renk havası: üç paleti dene, hangisinin varsayılan kalacağını söyle.
+3. Bir anlatıda "9:16 kaydet"i telefonda ve masaüstünde bir kez dene; inen videonun Instagram'a uygun olup olmadığını söyle.
+4. Alan, matris ve integral tezgâhında "kullanışlı değil" ya da "güzel durmuyor" dediğin yerleri söyle; v0.12 aynı kuralları kalan yedi araca taşıyacak.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -154,4 +198,4 @@ v0.10.1 (`v0.10.1-surukle` dalında, PR bekliyor). Yayında v0.10.0 (`0533126`, 
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.11 · Görsel dil (ayrı sohbet). Plan hazır: `docs/planlar/v0.11-gorsel-dil.md`; dört onay noktası var. Dal adı `v0.11-gorsel`. Etiketler: `v0.10.0` ve `v0.10.1` → `52db583` (v0.10.0 Release'i v0.10.1 birleştikten sonra konduğu için ikisi aynı commit'te). 19 Aralık'ta Osman'ın verdiği fikirler (görsel dil videoları, logo ve Instagram, elektronik dizisi, bileşen görüntüleyici, 3B sanal laboratuvar, LTspice ile doğrulama, KiCad görüntüleyici, bilgisayar, evren gezgini, roket, 3B optik, tatilde EMT ve klasik mekanik) `vizyon.md`'ye işlendi.
+v0.12 · Görsel dil II (ayrı sohbet): kalan yedi araç (fonksiyon çizici, karmaşık düzlem, seriler, Fourier, Lagrange, koordinat aracı, alan integrali tezgâhı) ve ana sayfa. Kontrol listesi `docs/gorsel-dil.md` bölüm 7'de. Sonra v0.13 · Günlük Düşünce.

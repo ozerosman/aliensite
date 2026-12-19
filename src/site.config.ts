@@ -26,8 +26,13 @@ export interface DunyaAyar {
   ad: string;
   /** Arka plan sahnesi: src/sahneler/<sahne>/Sahne.astro. Dosya yoksa ya da null ise düz zemin. */
   sahne: string | null;
-  /** Renk paleti: src/styles/paletler/<palet>.css */
+  /** Renk paleti (varsayılan): src/styles/paletler/<palet>.css */
   palet: string;
+  /**
+   * Ziyaretçinin Ayar panelinden geçebileceği paletler (v0.11). İlki varsayılan olmalı.
+   * Seçim tarayıcıda o dünya için hatırlanır. Boş ya da yoksa anahtar görünmez.
+   */
+  paletler?: { id: string; ad: string }[];
   /** Ambiyans müziği; null ise yok. */
   muzik: MuzikAyar | null;
 }
@@ -46,6 +51,11 @@ export interface BolumAyar {
   menude?: boolean;
   /** Dersler bu sırayla listelenir. Boş bırakılabilir. */
   dersler?: DersAyar[];
+  /**
+   * true ise bu bölümün ders sayfalarında sayfadaki ilk araç ya da anlatı metnin önüne alınır
+   * (v0.11: "araç ilk ekranda, metin altta"). Bir sayfada istemezsen frontmatter'a aracUstte: false.
+   */
+  aracUstte?: boolean;
   /** Bölüm sayfasının başında kart olarak görünen, ders olmayan sayfalar (ör. araçlar, kütüphane). */
   ekler?: { baslik: string; yol: string; aciklama?: string }[];
 }
@@ -69,6 +79,20 @@ export const site = {
  */
 export const dunyalar: DunyaAyar[] = [
   { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null },
+  // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
+  // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
+  {
+    id: 'tezgah',
+    ad: 'Matematik Tezgâhı',
+    sahne: null,
+    palet: 'altin-gece',
+    muzik: null,
+    paletler: [
+      { id: 'altin-gece', ad: 'Altın gece' },
+      { id: 'bordo-gece', ad: 'Bordo gece' },
+      { id: 'derin-uzay', ad: 'Derin uzay' },
+    ],
+  },
   // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.
   { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null },
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
@@ -151,8 +175,9 @@ export const bolumler: BolumAyar[] = [
     id: 'matematik-tezgahi',
     baslik: 'Matematik Tezgâhı',
     aciklama: 'Fizik için gereken matematik, görerek ve temelden.',
-    dunya: 'uzay',
+    dunya: 'tezgah',
     kapi: true,
+    aracUstte: true,
     dersler: [
       { id: 'fonksiyonlar', baslik: 'Fonksiyonlar, limit ve türev', aciklama: 'Limit ve süreklilik, ε–δ; türev, kesenden teğete; Taylor serisi' },
       { id: 'karmasik-seriler', baslik: 'Karmaşık sayılar ve seriler', aciklama: 'Karmaşık sayılar ve Euler formülü; karmaşık fonksiyonlar düzlemi nasıl büker; seriler ve yakınsama yarıçapı' },
@@ -175,9 +200,13 @@ export const bolumler: BolumAyar[] = [
   },
 ];
 
-/** Bölüm olmayan tekil sayfalar (src/pages altındaki dosyalar). Menünün sonuna eklenir. */
-export const ekSayfalar = [
-  { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.' },
-  { baslik: 'İntegraller', yol: 'integraller', aciklama: 'Sık kullanılan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır.' },
+/**
+ * Bölüm olmayan tekil sayfalar (src/pages altındaki dosyalar). Menünün sonuna eklenir.
+ * menude: false olanlar menüde görünmez; bir bölümün eki ise (ör. Araçlar → Matematik Tezgâhı)
+ * o bölümün başlığı altında sekme olarak çıkar ve o bölümün dünyasını alır.
+ */
+export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menude?: boolean }[] = [
+  { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.', menude: false },
+  { baslik: 'İntegraller', yol: 'integraller', aciklama: 'Sık kullanılan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır.', menude: false },
   { baslik: 'Hakkımda', yol: 'hakkimda', aciklama: 'Ben kimim, bu site ne.' },
 ];

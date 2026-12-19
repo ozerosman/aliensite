@@ -24,6 +24,9 @@ import {
   ucgenYuzey,
   parcaciklar,
   cark,
+  inceIzgara,
+  pusulaHalkasi,
+  STIL,
   THREE,
   type Sahne3B,
   type SurukleMod,
@@ -59,6 +62,8 @@ import {
 import { konturlar, esDegerYuzey } from './yuruyus';
 import { sistemde, kartezyene, birimVektorler, KOORDINAT_ADLARI, BIRIM_ADLARI, SISTEMLER, boy, type Sistem, type V3 } from './koordinat';
 import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
+import { formulAyari } from '../gorsel/formul';
+import { hudKutusu, hudYaz, hudOlcek } from '../gorsel/hud';
 
 export type AlanKatman = 'kontur' | 'renk' | 'esdeger' | 'gradyan' | 'ok' | 'parcacik' | 'cark' | 'kutu' | 'halka';
 const SKALER_KATMANLAR: AlanKatman[] = ['renk', 'kontur', 'gradyan', 'esdeger'];
@@ -97,7 +102,8 @@ const sayiDuz = (x: number, olcek = 1) =>
     .replace('}', '')
     .replace('\\text{—', '—')
     .replace('-', '−');
-const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+// v0.11: formüller renk sözlüğü makrolarını (\renk, \parca) tanır
+const tex = (s: string) => katex.renderToString(s, formulAyari(false));
 
 /** Bileşenleri o sistemin birim vektörleriyle LaTeX'te yazar: 1.2 r̂ − 0.4 θ̂ (sıfırlar atlanır). */
 function vektorTex(S: Sistem, v: V3, olcek: number): string {
@@ -109,7 +115,12 @@ function vektorTex(S: Sistem, v: V3, olcek: number): string {
 }
 
 // Renk rampası (skaler değer → renk): koyu mor → mavi → camgöbeği → yeşil → sarı. Algısal olarak düzgün artar.
-const RAMPA = ['#2a1b5c', '#2f4f9c', '#21918c', '#5ec962', '#f5e24b'].map((c) => new THREE.Color(c));
+// Büyüklük rampası (v0.11): paletin ikincil renginden altına; kurulumda paletten okunur
+// (rampaKur). Varsayılan altın gece paletindeki değerler.
+let RAMPA = ['#2b2160', '#e25aa8', '#f2b544', '#fff1c9'].map((c) => new THREE.Color(c));
+function rampaKur(R: { vurgu2: string; sicak: string }) {
+  RAMPA = ['#2b2160', R.vurgu2, R.sicak, '#fff1c9'].map((c) => new THREE.Color(c));
+}
 function rampa(t: number, c = new THREE.Color()): THREE.Color {
   const x = kis(t, 0, 1) * (RAMPA.length - 1);
   const i = Math.min(RAMPA.length - 2, Math.floor(x));
@@ -237,6 +248,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
     kap.querySelector('.at-yukleniyor')?.remove();
   }
   const R = s?.renk ?? { metin: '#ddd', soluk: '#889', cizgi: '#334', vurgu: '#7de1ff', vurgu2: '#9d8cff', sicak: '#ffb36b', zemin: '#04050b' };
+  rampaKur(R);
   const renk = (c: string) => new THREE.Color(c);
   const RENK = { vurgu: renk(R.vurgu), vurgu2: renk(R.vurgu2), sicak: renk(R.sicak), metin: renk(R.metin), soluk: renk(R.soluk) };
 
@@ -265,7 +277,8 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
       for (const b of [-L, L]) {
         kose.push(-L, a, b, L, a, b, a, -L, b, a, L, b, a, b, -L, a, b, L);
       }
-    s.sahne.add(eksenler(3, { eksi: 3 }), izgara(6, 1, R.soluk, 0.08), cizgiParcalari(kose, R.soluk, 0.18));
+    // v0.11 3B stili: soluk ince ızgara, çok soluk küp kenarları, tabanda açı işaretli pusula halkası
+    s.sahne.add(eksenler(3, { eksi: 3 }), inceIzgara(6, 0.5), cizgiParcalari(kose, R.soluk, STIL.izgara), pusulaHalkasi(L * 1.55, R.soluk, { yukseklik: -L, opaklik: 0.3 }));
     skalerGrup.add(duzlem.nesne, gradOklari.nesne, esdegerGrup);
     vektorGrup.add(okIz.nesne, akis.nesne, carkGrup);
     pGrup.add(pNokta, pEtiket, tutamak, kutuGrup, halkaGrup);
@@ -348,6 +361,30 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
     $('[data-p-sistem]')!.textContent = SISTEM_ADI[sistem];
   }
 
+  // v0.11 · HUD: P'deki canlı sayılar sahnenin altında (P sürüklenirken akar)
+  const hudYer = kok.querySelector<HTMLElement>('[data-hud-yer]');
+  function hudGuncelle(n: ReturnType<typeof noktada>) {
+    if (!hudYer || !alan) return;
+    const skaler = !!alan.f;
+    if (hudYer.dataset.tur !== (skaler ? 'f' : 'F')) {
+      hudYer.dataset.tur = skaler ? 'f' : 'F';
+      hudYer.replaceChildren(
+        skaler
+          ? hudKutusu("P'de f", [{ ad: 'f(P)', id: 'deger', sonuc: true }, { ad: '∇²f', id: 'lap' }], { nokta: 'var(--r-sonuc)' })
+          : hudKutusu("P'de F", [{ ad: '|F|', id: 'deger', sonuc: true }, { ad: '∇·F', id: 'div' }], { nokta: 'var(--r-aki)', olcek: 'div' }),
+        skaler
+          ? hudKutusu('Gradyan', [{ ad: '|∇f|', id: 'grad' }], { nokta: 'var(--r-gradyan)' })
+          : hudKutusu('Dönme', [{ ad: '|∇×F|', id: 'curl' }], { nokta: 'var(--r-rotasyonel)' }),
+      );
+    }
+    const t = (x: number | undefined) => (n.tekil || x === undefined ? '—' : x);
+    if (skaler) hudYaz(hudYer, { deger: n.deger ?? '—', lap: t(n.lap), grad: n.tekil ? '—' : boy(n.grad!) });
+    else {
+      hudYaz(hudYer, { deger: n.vektor ? boy(n.vektor) : '—', div: t(n.div), curl: n.tekil ? '—' : boy(n.curl!) });
+      if (!n.tekil) hudOlcek(hudYer, 'div', 0.5 + 0.5 * Math.tanh(n.div! / 2));
+    }
+  }
+
   function panelYaz() {
     uyariEl.textContent = '';
     if (!alan) {
@@ -367,7 +404,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
       if (n.deger !== undefined && Number.isFinite(n.deger)) html += satir(`f(P) = ${sayi(n.deger)}`);
       if (!n.tekil) {
         const ol = Math.abs(n.deger!) + boy(n.grad!);
-        html += satir(`\\nabla f = ${vektorTex(S, sistemdeYaz(S, P, n.grad!), ol)}`);
+        html += satir(`\\renk{gradyan}{\\nabla f} = ${vektorTex(S, sistemdeYaz(S, P, n.grad!), ol)}`);
         html += satir(`|\\nabla f| = ${sayi(boy(n.grad!), ol)}`);
         html += satir(`\\nabla^2 f = ${Number.isFinite(n.lap!) ? sayi(n.lap!, ol) : '\\text{güvenilir değil}'}`);
       }
@@ -378,13 +415,14 @@ export async function kur(kok: HTMLElement, sayfaAyari: AlanAyar) {
       }
       if (!n.tekil) {
         const ol = boy(n.vektor!) + Math.abs(n.div!) + boy(n.curl!);
-        html += satir(`\\nabla\\cdot\\vec F = ${sayi(n.div!, ol)}`);
-        html += satir(`\\nabla\\times\\vec F = ${vektorTex(S, sistemdeYaz(S, P, n.curl!), ol)}`);
+        html += satir(`\\renk{aki}{\\nabla\\cdot\\vec F} = ${sayi(n.div!, ol)}`);
+        html += satir(`\\renk{rotasyonel}{\\nabla\\times\\vec F} = ${vektorTex(S, sistemdeYaz(S, P, n.curl!), ol)}`);
         html += satir(`|\\nabla\\times\\vec F| = ${sayi(boy(n.curl!), ol)}`);
       }
     }
     degerlerEl.innerHTML = html;
     uyariEl.textContent = notlar.join(' ');
+    hudGuncelle(n);
     if (ucAcik) ucYaz();
   }
 
