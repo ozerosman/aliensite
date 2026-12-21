@@ -3,7 +3,7 @@
 Son güncelleme: 22 Aralık 2026 (v0.14.0 · Görsel dil II).
 
 ## Sürüm
-v0.14.0 kodu hazır, birleştirme ve Release bekliyor (aşağıda "Osman'ın yapacakları"). v0.13.0 yayında (etiket `v0.13.0` → `630c133`; #21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.14.0 yayında (etiket `v0.14.0` → `a1bb92e`, PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -231,8 +231,8 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. v0.14 PR'ını "Squash and merge" ile birleştir, dalı sil; sonra `v0.14.0` Release'ini yayınla (etiket birleşen commit'e gitsin).
-2. Ana sayfaya, yedi araca ve üç yeni anlatıya gerçek telefonda bak; 9:16'da bir anlatıyı gerçekten kaydedip (Kaydı başlat) videoyu izle.
+1. v0.15 plan PR'ını (`merkez-v0.15-plan` → `main`) "Squash and merge" ile birleştir, dalı sil.
+2. Projede yeni sohbet aç, v0.15 · Günlük Düşünce'yi başlat; plandaki dört onay noktasına cevabını yaz.
 3. Sesleri zamanla dinle; sıkan bir hava olursa listeyi `site.config.ts`'te ya da havayı `src/scripts/ses/havalar.ts`'te değiştirttir.
 4. Proje eşitlemesi: "Sync now".
 
@@ -243,4 +243,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.15 · Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. v0.14.0 birleşip etiketlenince etiketin commit'i bu dosyaya yazılır. Etiket: `v0.13.0` → `630c133`.
+v0.15 · Günlük Düşünce: `/dusunce/` sayfası, ilk 60 soru, "Claude'da tartış", Gözlem dünyası (aurora), v0.14'ten kalan iki küçük düzeltme. Plan: `docs/planlar/v0.15-gunluk-dusunce.md` (Merkez, 22 Aralık 2026). Ardından v1.0.0 (Kepler + EMT). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.14.0` → `a1bb92e`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil (22 Aralık 2026).
