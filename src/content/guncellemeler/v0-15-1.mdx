@@ -1,0 +1,15 @@
+---
+surum: 0.15.1
+tarih: 2026-12-22
+baslik: Buzlu cam geri geldi
+ozet: Üst menü ve yarı saydam paneller Chrome'da arkalarındaki yazıyı bulanıklaştırmıyordu; menünün altından geçen başlıklar okunur halde görünüyordu. Düzeldi.
+---
+
+**Görünen değişiklikler**
+
+- Üst menü kaydırınca arkasından geçen yazıyı yeniden bulanıklaştırıyor; Günlük Düşünce'de giriş cümlesi menünün içinde okunur halde görünmüyor.
+- Aynı düzeltme sitedeki bütün buzlu cam yüzeylerde geçerli: Ayar paneli, HUD kutuları, ana sayfadaki istasyon kartları.
+
+**Altyapı**
+
+- Kaynak CSS'te `backdrop-filter` önce, `-webkit-backdrop-filter` sonra yazılıydı. Derleme sırasında CSS küçültücü aynı özelliğin iki yazımından sonuncusunu tutuyor; geriye yalnız Safari'nin anladığı `-webkit-` yazımı kalıyordu ve Chrome bulanıklaştırmayı hiç uygulamıyordu. Artık önekli yazım önce, standart yazım sonra geliyor. Çıktıda artık standart `backdrop-filter` var (Chrome, Firefox, Safari 18 ve sonrası).
