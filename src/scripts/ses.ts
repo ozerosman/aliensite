@@ -99,8 +99,11 @@ let zamanlayici = 0;
 let kayitKullanimi = 0;
 let dinlemede = false;
 
+/** Araç sesi çalarken ambiyansı kısma çarpanı (1 = kısma yok). Yalnız hoparlörü etkiler, kayıt yolunu değil. */
+let kisma = 1;
+
 /** Hoparlör düzeyi: açıksa kayıtlı düzey, kapalıysa 0. Kayıt yolu bundan etkilenmez. */
-const hoparlorDuzeyi = () => (sesAcik() ? sesDuzey() ** 2 * 1.1 : 0);
+const hoparlorDuzeyi = () => (sesAcik() ? sesDuzey() ** 2 * 1.1 * kisma : 0);
 
 function bagla(): boolean {
   if (ctx) return true;
@@ -146,6 +149,15 @@ export const sesCaliyor = () => !!ctx && ctx.state === 'running';
 
 function duzeyiUygula() {
   if (ctx && hoparlor) hoparlor.gain.setTargetAtTime(hoparlorDuzeyi(), ctx.currentTime, 0.25);
+}
+
+/**
+ * Bir araç kendi sesini çalarken (ör. Fourier'de "Sesi aç") arka plandaki havayı kısar (ducking);
+ * araç sesi kapanınca sesKis(1) ile yumuşakça geri gelir. İki ses üst üste binmez.
+ */
+export function sesKis(carpan: number) {
+  kisma = Math.min(1, Math.max(0, carpan));
+  duzeyiUygula();
 }
 
 /** Dokunuşla çağrılmalı: sesi başlatır (açık ayarında). */

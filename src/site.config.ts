@@ -74,6 +74,8 @@ export interface BolumAyar {
 
 export const site = {
   ad: 'Uzaylı',
+  /** Adın eğik serifle yazılan kısmı (başlık yazı tipi: kalın sans + eğik serif). */
+  adEgik: 'lı',
   baslik: 'Uzaylı · Fizik ve Elektronik',
   aciklama: 'Fizik ve elektronik üzerine notlar, simülasyonlar ve projeler.',
   yazar: 'Osman Özer',

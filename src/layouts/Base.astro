@@ -22,8 +22,10 @@ interface Props {
   dunya?: string;
   /** Sahnenin tam halini ister (Uzay'da: kara delik). Ana sayfa kullanır. */
   kahraman?: boolean;
+  /** Aracın kendi sayfası (/tezgah/<arac>/): alt köşe etiketleri araç içeriğinin üstüne binmesin diye gizlenir. */
+  aracSayfa?: boolean;
 }
-const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS', kahraman = false } = Astro.props;
+const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS', kahraman = false, aracSayfa = false } = Astro.props;
 
 // Dünya → palet ve sahne. Sahne dosyası src/sahneler/<sahne>/Sahne.astro; yoksa düz zemin.
 // Dünyası verilmemiş sayfa adresinin bölümünden alır (ör. /tezgah/alan/ → Matematik Tezgâhı'nın dünyası).
@@ -91,7 +93,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
     <slot name="head" />
     <ClientRouter />
   </head>
-  <body data-sakin={sakin ? '' : undefined}>
+  <body data-sakin={sakin ? '' : undefined} data-arac-sayfa={aracSayfa ? '' : undefined}>
     <!-- Dünyanın arka plan sahnesi (varsa). İçeriğin arkasında durur. -->
     {Sahne && <Sahne kahraman={kahraman} />}
     <!-- Sayfaya özel ek sahne katmanı (isteğe bağlı) -->

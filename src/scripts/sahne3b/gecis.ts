@@ -13,10 +13,13 @@ export interface Gecis {
   bitir(): void;
 }
 
+/** Geçişlerin süresini çarpar. 9:16 kayıt geçişleri kısaltmak için 0.7 yapar, bitince 1'e döner. */
+export const gecisAyari = { carpan: 1 };
+
 /** sure saniyede 0'dan 1'e giden u değeriyle `adim(u)` çağırır. */
 export function gecisYap(sure: number, adim: (u: number) => void, egri = yumusak): Gecis {
   const bas = performance.now();
-  const s = animAcik() ? sure * 1000 : 0;
+  const s = animAcik() ? sure * 1000 * gecisAyari.carpan : 0;
   let bitti = false;
   return {
     ilerle(simdi) {

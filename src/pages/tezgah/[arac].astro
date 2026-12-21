@@ -21,7 +21,7 @@ const { arac } = Astro.props;
 const { Content } = await render(arac);
 ---
 
-<Base baslik={arac.data.baslik} aciklama={arac.data.aciklama} konum={`TEZGÂH · ${arac.data.baslik}`} sakin>
+<Base baslik={arac.data.baslik} aciklama={arac.data.aciklama} konum={`TEZGÂH · ${arac.data.baslik}`} sakin aracSayfa>
   <div class="arac-sayfa">
     <header class="arac-serit">
       <nav class="iz etiket soluk"><a href={yol('tezgah')}>Araçlar</a> /</nav>

@@ -11,6 +11,7 @@
 // mod: 'seri' (varsayılan) ya da 'cark'
 import './tz.css';
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { FORNEKLER, SEKILLER } from '../../scripts/tezgah/fourier';
 
 interface Props {
@@ -33,7 +34,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     </select>
   </label>
 
-  <div class="tz" data-fourier data-ayar={ayar} data-ort={`${base}/integraller/ortogonallik/`}>
+  <div class="tz" data-fourier data-dil="v11" data-ayar={ayar} data-ort={`${base}/integraller/ortogonallik/`}>
     <div class="tz-ust">
       <div class="tz-dugmeler" role="group" aria-label="Mod">
         <button class="dugme" type="button" data-mod="seri" aria-pressed={mod === 'seri'}>Seri</button>
@@ -99,7 +100,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <output data-cikti="hiz"></output>
             </label>
           </div>
-          <p class="tz-not soluk">Çiz'e bas, sahnede kapalı bir şekil çiz, bırak: çarklar o şekli çizmeye başlar. Çarkları azaltıp artırarak şeklin nasıl keskinleştiğini izle.</p>
+          <Yardim baslik="Çarklar nasıl çalışır?"><p class="tz-not soluk">Çiz'e bas, sahnede kapalı bir şekil çiz, bırak: çarklar o şekli çizmeye başlar. Çarkları azaltıp artırarak şeklin nasıl keskinleştiğini izle.</p></Yardim>
         </div>
       </div>
 
@@ -131,7 +132,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </section>
       </div>
     </div>
-    <p class="tz-ipucu soluk" data-ipucu></p>
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="tz-ipucu soluk" data-ipucu></p></Yardim>
     <noscript><p class="soluk">Fourier aracı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>

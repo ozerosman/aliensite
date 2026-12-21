@@ -16,6 +16,7 @@
 //
 // Kendi sayfası /tezgah/karmasik/; orada girdiğin her şey adrese yazılır.
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { KORNEKLER, ISLEMLER, type KMod } from '../../scripts/tezgah/karmasikDuzlem';
 
 interface Props {
@@ -42,7 +43,7 @@ const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
     </select>
   </label>
 
-  <div class="kd" data-karmasik data-ayar={ayar} data-mod={ilkMod} data-gorunum="iki">
+  <div class="kd" data-karmasik data-dil="v11" data-ayar={ayar} data-mod={ilkMod} data-gorunum="iki">
     <div class="kd-ust">
       <div class="kd-dugmeler" role="group" aria-label="Mod">
         <button class="dugme" type="button" data-mod-sec="sayilar" aria-pressed={ilkMod === 'sayilar' ? 'true' : 'false'}>Sayılar</button>
@@ -110,9 +111,9 @@ const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
             <button class="dugme" type="button" data-katman="kesik" aria-pressed="true">Dal kesikleri</button>
             <button class="dugme" type="button" data-katman="halka" aria-pressed="true" title="|f|'nin 2'nin kuvvetlerinde ince halkalar">|f| halkaları</button>
           </div>
-          <p class="kd-yardim soluk">
+          <Yardim baslik="Fonksiyon kutusu nasıl yazılır?"><p class="kd-yardim soluk">
             <code>i</code> sanal birim, <code>e</code> ve <code>pi</code> sabit. Fonksiyonlar: <code>exp log sqrt sin cos tan sinh cosh tanh asin acos atan</code>, analitik olmayanlar <code>Re Im conj abs arg</code>. z dışındaki tek harfler (<code>a</code>, <code>c</code>) kaydırıcı olur.
-          </p>
+          </p></Yardim>
         </div>
       </div>
 
@@ -124,17 +125,18 @@ const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
         </section>
       </div>
     </div>
-    <p class="kd-ipucu soluk" data-ipucu></p>
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="kd-ipucu soluk" data-ipucu></p></Yardim>
     <noscript><p class="soluk">Karmaşık düzlem aracı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>
 
 <style>
   .kd {
-    --kd-1: var(--vurgu);
-    --kd-2: var(--sicak);
-    --kd-3: var(--vurgu-2);
-    --kd-4: #7ee08a;
+    /* v0.14: renk sözlüğünden. 1 = z₁ (seçili), 2 = z₂ (rotasyonel), 3 = sonuç, 4 = dördüncü şekil */
+    --kd-1: var(--r-secili);
+    --kd-2: var(--r-rotasyonel);
+    --kd-3: var(--r-sonuc);
+    --kd-4: var(--r-y);
     margin-top: 0.8rem;
   }
   .kd-ornek {
@@ -414,6 +416,9 @@ const ilkMod = mod ?? (kendi ? 'donusum' : o.mod);
   }
   .kd [data-islem-ic][hidden],
   .kd [data-gorunum-ic][hidden] {
+    display: none;
+  }
+  :global(.yardim:has(.kd-ipucu:empty)) {
     display: none;
   }
 </style>

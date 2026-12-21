@@ -22,6 +22,18 @@ $$
 
 Böyle bir $v \ne 0$'a özvektör (eigenvector), katsayı $\lambda$'ya özdeğer (eigenvalue) denir. Turuncu kesik doğrular özvektör doğruları. $v$'yi bu doğrulardan birine yaklaştırınca araç 3° içinde onu doğruya kilitliyor ve panel "$Av = \lambda v$" yazıyor. Bu örnekte $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$: $(1, 1)$ yönü 3 kat, $(1, -1)$ yönü 1 kat uzuyor.
 
+<Anlati gorsel="ozdeger" id="ozdeger-yonler" baslik="Özdeğer: kendi doğrultusunda kalan vektörler" egik="kendi doğrultusunda"
+  formul="A\,\parca{v}{secili}{\vec v} = \parca{l}{sonuc}{\lambda}\,\parca{v2}{secili}{\vec v}"
+  dene="tezgah/matris/?n=2&A=2|1|1|2&sekme=ozdeger">
+  <Adim baslik="Birim çember" vurgu="v" durum={{ M: [[1, 0], [0, 1]], cember: 1 }} denklem="A = \begin{bmatrix}2&1\\1&2\end{bmatrix}">Orijinden her yöne birim uzunlukta bir vektör çiziyorum. Hepsi birim çemberin üstünde.</Adim>
+  <Adim baslik="A hepsini oynatıyor" vurgu="v" durum={{ M: [[2, 1], [1, 2]], cember: 1 }} denklem="\vec v \;\longmapsto\; A\vec v">Matrisi uygulayınca vektörler hem uzuyor hem dönüyor; çember bir elipse dönüşüyor. Çoğu vektör doğrultusunu terk ediyor.</Adim>
+  <Adim baslik="İki doğru yalnız uzanıyor" vurgu="l" durum={{ M: [[2, 1], [1, 2]], cember: 1, ozv: 1 }} denklem="A\,\vec v = \renk{sonuc}{\lambda}\,\vec v \qquad \renk{sonuc}{\lambda} = 3,\ 1">Elipsin eksenlerindeki iki doğru dönmüyor: $(1, 1)$ yönü 3 kat, $(1, -1)$ yönü 1 kat uzuyor. Bunlar özvektörler; katları da özdeğerler.</Adim>
+  <Adim baslik="λ'yı kaydır: kare çöker" vurgu="l" durum={{ M: [[2, 1], [1, 2]], cember: 0.2, ozv: 0.3, kare: 1, lam: 1, egri: 1 }} denklem="\det\begin{bmatrix}2-\renk{sonuc}{\lambda}&1\\1&2-\renk{sonuc}{\lambda}\end{bmatrix} = 0">$A - \lambda I$'nın birim karesine bakıyorum. $\lambda = 1$ olunca kare bir doğruya çöküyor: determinant sıfır, yani bu $\lambda$ için $(A - \lambda I)v = 0$'ın sıfırdan farklı çözümü var.</Adim>
+  <Adim baslik="İkinci kez çöküyor" vurgu="l" durum={{ M: [[2, 1], [1, 2]], cember: 0.2, ozv: 0.3, kare: 1, lam: 3, egri: 1 }} denklem="\renk{sonuc}{\lambda} = 3:\quad \begin{bmatrix}-1&1\\1&-1\end{bmatrix}">$\lambda = 3$'te kare yine bir doğruya çöküyor. Başka bir değerde alan sıfırdan farklı.</Adim>
+  <Adim baslik="Kökler eğrinin sıfırları" vurgu="l" sure={4.5} durum={{ M: [[2, 1], [1, 2]], cember: 0.2, ozv: 1, kare: 1, lam: 3, egri: 1, kok: 1 }} denklem="(2-\renk{sonuc}{\lambda})^2 - 1 = (\renk{sonuc}{\lambda}-1)(\renk{sonuc}{\lambda}-3)">$\det(A - \lambda I)$ eğrisi $\lambda = 1$ ve $\lambda = 3$'te sıfırı kesiyor. Özdeğerler bu iki kök.</Adim>
+</Anlati>
+
+
 ## Nasıl bulunur
 
 $Av = \lambda v$ yazılışı $(A - \lambda I)v = 0$ ile aynı. Sıfırdan farklı bir $v$ ancak $A - \lambda I$ çekirdeği olan bir matris ise çıkar, yani determinantı sıfırsa:

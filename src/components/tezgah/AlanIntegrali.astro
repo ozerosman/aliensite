@@ -17,6 +17,7 @@
 // Alan tezgâhındaki "Bu alanın integralini al" bağlantısı alanı adresle buraya taşır.
 import katex from 'katex';
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { ORNEKLER } from '../../scripts/tezgah/alan';
 import { BIRIM_ADLARI, KOORDINAT_ADLARI, SISTEMLER, type Sistem } from '../../scripts/tezgah/koordinat';
 import {
@@ -98,7 +99,7 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
     </select>
   </label>
 
-  <div class="ai" data-alan-integrali data-ayar={ayar} data-mod={mod} data-alan-mod={alanMod} data-sistem={sistem}>
+  <div class="ai" data-alan-integrali data-dil="v11" data-ayar={ayar} data-mod={mod} data-alan-mod={alanMod} data-sistem={sistem}>
     <div class="ai-modlar" role="group" aria-label="Mod">
       {MODLAR.map((m) => <button class="dugme" type="button" data-mod-sec={m} aria-pressed={m === mod ? 'true' : 'false'}>{MOD_ADLARI[m]}</button>)}
     </div>
@@ -155,7 +156,7 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
           <div class="ai-isler">
             <button class="dugme" type="button" data-is="unut" aria-pressed="false" data-modlar="cizgi aki">Unut</button>
           </div>
-          <p class="ai-aciklama soluk" data-aciklama></p>
+          <Yardim baslik="Bu sonuç ne diyor?"><p class="ai-aciklama soluk" data-aciklama></p></Yardim>
           <canvas class="ai-grafik" data-grafik="birikim" aria-label="Eğri boyunca biriken integral"></canvas>
           <canvas class="ai-grafik" data-grafik="seri" aria-label="Parça sayısı arttıkça toplam"></canvas>
           <div class="ai-ek" data-ek></div>
@@ -220,7 +221,7 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
               ))
             }
           </div>
-          <p class="ai-yardim soluk" data-sekil-yardim></p>
+          <Yardim baslik="Bu şekil için not"><p class="ai-yardim soluk" data-sekil-yardim></p></Yardim>
         </section>
 
         <section class="ai-kutu">
@@ -263,16 +264,16 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
             }
           </div>
           <p class="ai-onizleme" data-onizleme aria-live="polite"></p>
-          <p class="ai-yardim soluk">
+          <Yardim baslik="Alan kutuları nasıl yazılır?"><p class="ai-yardim soluk">
             Alan tezgâhıyla aynı kutular: adlar <code>x y z s r θ φ</code> (<code>theta</code>, <code>phi</code> da olur); vektörü tek satırda yazmak için ilk kutuya <code>[-y, x, 0]</code>.
             Skaler alan sadece çizgi integralinde (∫ f ds) kullanılıyor.
-          </p>
+          </p></Yardim>
         </section>
       </div>
     </div>
-    <p class="ai-ipucu soluk">
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="ai-ipucu soluk">
       Boş yeri sürükleyince sahne döner. Yamalar açıkken bir yamaya tıklayınca kenarları ve alanı yazılır. Bütün integraller sayısal (uyarlamalı Gauss–Kronrod); türevler merkezi farkla. Sonuçlar kesin değerden 7.–9. basamakta ayrılabilir.
-    </p>
+    </p></Yardim>
     <noscript><p class="soluk">Alan integrali tezgâhı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>
@@ -495,10 +496,16 @@ const KENDI_Y_KUTU: [keyof typeof KENDI_YUZEY, string][] = [
   .ai-ek :global(tr.secili td) {
     color: var(--vurgu);
   }
+  /* v0.14: grafikler "minik grafik" boyunda; sayılar sahnedeki HUD'da */
   .ai-grafik {
     width: 100%;
-    height: 130px;
+    height: 84px;
     display: block;
+  }
+  /* Boş açıklama ya da yardım varsa "?" düğmesi de görünmesin */
+  :global(.yardim:has(.ai-aciklama:empty)),
+  :global(.yardim:has(.ai-yardim:empty)) {
+    display: none;
   }
   .ai-satir {
     display: flex;

@@ -3,7 +3,8 @@
 // Hangi bölümün "istasyon" olacağını site.config.ts içindeki `kapi: true` belirler.
 import Base from '../layouts/Base.astro';
 import { site, ekSayfalar } from '../site.config';
-import { agac, sektorNo, yol } from '../lib/icerik';
+import { agac, sektorNo, yol, dosya } from '../lib/icerik';
+import { baslikHtml } from '../lib/baslik';
 
 const bolumler = await agac();
 const kapilar = bolumler.filter((b) => b.kapi);
@@ -16,7 +17,10 @@ const digerleri = bolumler.filter((b) => !b.kapi);
   <section class="giris" id="giris">
     <div class="tanitim">
       <span class="etiket">// GÖZLEMCİ KAYDI</span>
-      <h1>{site.ad}</h1>
+      <div class="marka-satir">
+        <img class="imza" src={dosya('marka/logo.svg')} alt="" width="76" height="76" />
+        <h1 class="egik-baslik" set:html={baslikHtml(site.ad, site.adEgik)} />
+      </div>
       <p>{site.tanitim}</p>
     </div>
 
@@ -24,7 +28,7 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     <nav class="yorunge" id="yorunge" aria-label="Ana kapılar">
       {
         kapilar.map((b, i) => (
-          <a class="istasyon" href={b.url}>
+          <a class="istasyon" href={b.url} style={`--i:${i}`}>
             <span class="etiket">İSTASYON {sektorNo(i + 1)}</span>
             <strong>{b.baslik}</strong>
             <small>{b.aciklama}</small>
@@ -44,17 +48,17 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     <div class="izgara">
       {
         digerleri.map((b) => (
-          <a class="panel" href={b.url}>
+          <a class:list={['panel', 'sektor', { bos: b.toplam === 0 }]} href={b.url}>
             <span class="etiket">SEKTÖR {sektorNo(b.sektor)}</span>
             <h3>{b.baslik}</h3>
             {b.aciklama && <p>{b.aciklama}</p>}
-            <span class="rozet">{b.toplam} kayıt</span>
+            <span class="durum">{b.toplam === 0 ? 'yakında' : `${b.toplam} kayıt`}</span>
           </a>
         ))
       }
       {
         ekSayfalar.map((s, i) => (
-          <a class="panel" href={yol(s.yol)}>
+          <a class="panel sektor" href={yol(s.yol)}>
             <span class="etiket">SEKTÖR {sektorNo(bolumler.length + i + 1)}</span>
             <h3>{s.baslik}</h3>
             {s.aciklama && <p>{s.aciklama}</p>}
@@ -76,13 +80,13 @@ const digerleri = bolumler.filter((b) => !b.kapi);
           </div>
           <div class="izgara">
             {b.dersler.map((d) => (
-              <a class="panel" href={d.url}>
+              <a class:list={['panel', 'sektor', { bos: d.konular.length === 0 }]} href={d.url}>
                 <span class="etiket soluk">
                   {sektorNo(b.sektor)}.{sektorNo(d.sektor)}
                 </span>
                 <h3>{d.baslik}</h3>
                 {d.aciklama && <p>{d.aciklama}</p>}
-                <span class="rozet">{d.konular.length} kayıt</span>
+                <span class="durum">{d.konular.length === 0 ? 'yakında' : `${d.konular.length} kayıt`}</span>
               </a>
             ))}
           </div>
@@ -99,21 +103,33 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     min-height: 520px;
   }
   .tanitim {
+    z-index: 4;
     position: absolute;
     top: clamp(1.2rem, 5vh, 3.5rem);
     left: max(1.4rem, calc((100vw - var(--genislik)) / 2 + 1.4rem));
     max-width: 22rem;
     text-shadow: 0 2px 14px var(--zemin);
   }
+  .marka-satir {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0.35rem 0 0.5rem;
+  }
+  .imza {
+    flex: none;
+    width: clamp(52px, 7vw, 76px);
+    height: auto;
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--sicak) 40%, transparent));
+  }
   .tanitim h1 {
-    font-size: clamp(2.6rem, 8vw, 4.6rem);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin: 0.2rem 0 0.4rem;
-    background: linear-gradient(100deg, var(--metin) 30%, var(--vurgu) 70%, var(--vurgu-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: clamp(2.8rem, 8.5vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .tanitim h1 :global(em) {
+    font-size: 1.08em;
   }
   .tanitim p {
     margin: 0;
@@ -173,6 +189,47 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     font-size: 0.78rem;
     line-height: 1.35;
   }
+  /* Sayfa açılınca istasyonlar sırayla belirir. Animasyon kapalıysa global.css süreyi sıfırlıyor. */
+  .istasyon {
+    animation: istasyon-gel 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(0.5s + var(--i, 0) * 0.4s);
+  }
+  @keyframes istasyon-gel {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      filter: blur(6px);
+    }
+  }
+  /* Dar ekran ya da yörüngeye sığmayan genişlik: istasyonlar sahnenin altında yan yana dizilir (JS .dar ekler). */
+  .giris.dar .yorunge {
+    top: auto;
+    bottom: 3.4rem;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0 0.8rem;
+  }
+  .giris.dar .istasyon {
+    position: relative;
+    transform: none;
+    width: min(200px, 30vw);
+    padding: 0.6rem 0.6rem;
+    text-align: center;
+  }
+  .giris.dar .istasyon::before {
+    display: none;
+  }
+  .giris.dar .istasyon strong {
+    font-size: clamp(0.8rem, 3.4vw, 1.2rem);
+  }
+  .giris.dar .istasyon small {
+    display: none;
+  }
   .asagi {
     position: absolute;
     left: 50%;
@@ -188,24 +245,49 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     .tanitim p {
       font-size: 0.88rem;
     }
-    .istasyon {
-      width: 104px;
-      padding: 0.55rem 0.5rem;
-      text-align: center;
-    }
-    .istasyon strong {
-      font-size: 0.82rem;
-    }
-    .istasyon small,
-    .istasyon .etiket {
-      display: none;
-    }
+  }
+
+  /* Sektör kartları: HUD dili (monospace durum satırı, nokta, boş sektör soluk) */
+  .sektor {
+    position: relative;
+  }
+  .sektor .durum {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soluk);
+  }
+  .sektor .durum::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vurgu);
+    box-shadow: 0 0 8px var(--vurgu);
+  }
+  .sektor.bos {
+    opacity: 0.5;
+  }
+  .sektor.bos .durum::before {
+    background: transparent;
+    border: 1px solid var(--soluk);
+    box-shadow: none;
+  }
+  .sektor.bos:hover,
+  .sektor.bos:focus-visible {
+    opacity: 0.85;
   }
 </style>
 
 <script>
   import { animAcik, ayarDegisince } from '../scripts/ayarlar.js';
   import { sayfada } from '../scripts/sayfa';
+  import { yorungeOlcu, istasyonKonumu, type YorungeAyar } from '../scripts/yorunge';
 
   sayfada(() => {
     if (!document.getElementById('giris') || !document.getElementById('yorunge')) return; // başka bir sayfadayız
@@ -213,38 +295,46 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     const yorunge = document.getElementById('yorunge')!;
     const sahne = document.getElementById('sahne')!;
     const istasyonlar = [...yorunge.querySelectorAll<HTMLElement>('.istasyon')];
+    let dar = false;
     const kdEl = sahne.querySelector<HTMLElement>('[data-kara-delik]')!;
 
     // ---------- İstasyonların yörüngesi ----------
     const TUR_SURESI = 80; // saniye: bir tam tur
-    const YATIS = (-7 * Math.PI) / 180; // kara deliğin yatış açısıyla aynı
     let aci = 0;
     let onceki = performance.now();
     let beklet = false; // fare bir istasyonun üstündeyken yörünge durur (tıklaması kolay olsun)
     let kareId = 0;
 
+    const tanitim = document.querySelector<HTMLElement>('.tanitim');
     function yerlestir() {
       const g = window.innerWidth;
       const y = window.innerHeight;
-      // Yörüngenin merkezi = ekranın ortası = kara deliğin merkezi
-      yorunge.style.top = `${y / 2 - giris.offsetTop}px`;
-      const kart = istasyonlar[0]?.offsetWidth ?? 0;
-      const a = Math.min(Math.min(g, y) * (g < y ? 0.5 : 0.62), g / 2 - kart / 2 - 10); // yatay yarıçap
-      // Düşey yarıçap kameranın eğimine göre: kenardan bakınca (≈80°) basık elips, tepeden bakınca
-      // daire. Kara delik sürüklenince yörünge de onunla birlikte döner.
       const kam = (kdEl as any).karaDelik?.kamera?.() ?? { egim: 80, ekAz: 0 };
-      const b = a * 1.15 * Math.cos((kam.egim * Math.PI) / 180);
-      const donus = (kam.ekAz * Math.PI) / 180;
+      const merkezY = y / 2 - giris.offsetTop; // yörüngenin merkezi (giriş bölümüne göre)
+      const ayar: YorungeAyar = {
+        g,
+        y,
+        kartG: istasyonlar[0]?.offsetWidth || 200,
+        kartY: istasyonlar[0]?.offsetHeight || 90,
+        egim: kam.egim,
+        ekAz: kam.ekAz,
+        metin: tanitim
+          ? { sol: tanitim.offsetLeft - g / 2, sag: tanitim.offsetLeft + tanitim.offsetWidth - g / 2, alt: tanitim.offsetTop + tanitim.offsetHeight - merkezY }
+          : null,
+      };
+      const olcu = yorungeOlcu(ayar);
+      if (olcu.dar !== dar) {
+        dar = olcu.dar;
+        giris.classList.toggle('dar', dar);
+        if (dar) istasyonlar.forEach((el) => ['transform', 'opacity', 'zIndex'].forEach((k) => ((el.style as any)[k] = '')));
+      }
+      if (dar) return;
+      yorunge.style.top = `${merkezY}px`;
       istasyonlar.forEach((el, i) => {
-        const t = aci - donus + (i / istasyonlar.length) * Math.PI * 2;
-        const x0 = a * Math.cos(t);
-        const y0 = b * Math.sin(t);
-        const x = x0 * Math.cos(YATIS) - y0 * Math.sin(YATIS);
-        const yy = x0 * Math.sin(YATIS) + y0 * Math.cos(YATIS);
-        const on = Math.sin(t); // +1: bize en yakın, −1: deliğin arkasında
-        el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${yy.toFixed(1)}px) scale(${(0.9 + 0.1 * on).toFixed(3)})`;
-        el.style.opacity = (0.78 + 0.22 * on).toFixed(2);
-        el.style.zIndex = on > 0 ? '3' : '1';
+        const p = istasyonKonumu(aci + (i / istasyonlar.length) * Math.PI * 2, ayar, olcu);
+        el.style.transform = `translate(-50%, -50%) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(0.9 + 0.1 * p.on).toFixed(3)})`;
+        el.style.opacity = ((0.78 + 0.22 * p.on) * p.soluk).toFixed(2);
+        el.style.zIndex = p.on > 0 ? '3' : '1';
       });
     }
 

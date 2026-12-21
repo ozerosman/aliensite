@@ -1,9 +1,9 @@
 # Durum
 
-Son güncelleme: 22 Aralık 2026 (v0.13.0 · Ses, matris ve keşif).
+Son güncelleme: 22 Aralık 2026 (v0.14.0 · Görsel dil II).
 
 ## Sürüm
-v0.13.0 yayında (etiket `v0.13.0` → `630c133`; #21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.14.0 kodu hazır, birleştirme ve Release bekliyor (aşağıda "Osman'ın yapacakları"). v0.13.0 yayında (etiket `v0.13.0` → `630c133`; #21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -12,6 +12,15 @@ v0.13.0 yayında (etiket `v0.13.0` → `630c133`; #21 taslak ve #22 ses PR'ı). 
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.13.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.14'te yapılanlar (Görsel dil II)
+Plan: `docs/planlar/v0.14-gorsel-dil-2.md`. Dört onay noktasının hepsi Claude'un önerisiyle kabul edildi: (1) hepsi tek aşamada, sıra yedi araç → matris → ana sayfa → 9:16 (9:16 şişerse v0.14.1'e bölünecekti, şişmedi, hepsi v0.14.0'da); (2) boş sektörler ana sayfada soluk ve "yakında"; (3) 9:16'da kamera hareketi otomatik, adımda `kamera="…"` ile değişir; (4) kayıt yolu ekran paylaşımı yakalama olarak kaldı.
+1. **Köşe etiketleri ve ortak:** araç sayfalarında (`Base.astro` → `aracSayfa`, `body[data-arac-sayfa]`) alt köşe etiketleri gizli. `.yazi details` kuralı `.yardim`'a da bulaşıp "?" düğmelerini kutu yapıyordu; `.yazi details.yardim` ile düzeltildi.
+2. **Yedi araç:** koordinat, alan-integrali, fonksiyon, karmaşık, seriler, fourier, lagrange. Her birinde `data-dil="v11"`, renkler `sozlukRenkleri()` ile, formül parçaları `\renk`/`\parca`, canlı sayılar HUD'da (`hudKutusu`, `hudYaz`), uzun metinler `<Yardim>` ya da `notlariYardimaAl` ile "?" içinde, sabit `#fff/#000` yerine `R.metin/R.zemin`. Alan integralinde yön renkleri sözlükten (SICAK = sonuç, SOGUK = akı, NOTR = sınır). Fourier'de `sesKis(0.12)` ile arka plan sesi kısılıyor, kapatınca ve sayfadan çıkınca `sesKis(1)`.
+3. **Matris:** İlk adım sekiz adım (Devrik eklendi, `[data-sekme-sec="devrik"]`). Üç yeni anlatı: `eliminasyon` (matris-donusumdur, `id="ax-b-yolu"`, 7 adım), `ters` (ters-ve-devrik, `id="ters-geri-alir"`, 7 adım, sonda devrik), `ozdeger` (ozdeger-ozvektor, `id="ozdeger-yonler"`, 6 adım). Üçü 2B ve `gorseller/duzlem.ts` üzerinde. Örnek matrisler: elemede ve terste A = [[1,2],[1,3]] (det 1, ters [[3,−2],[−1,1]]), özdeğerde [[2,1],[1,2]] (λ = 1, 3).
+4. **Ana sayfa:** başlık logo + `baslikHtml(site.ad, site.adEgik)`; yörünge hesabı `scripts/yorunge.ts`'te saf (disk elipsi kartın yarım boyuyla şişirilip kart dışarı itiliyor, yazının arkasından geçen kart soluklaşıyor; 900 px ve altında ya da yörüngeye sığmayan genişlikte `.giris.dar` ile kartlar sahnenin altına diziliyor); giriş animasyonu sırayla (`istasyon-gel`, animasyon kapalıysa global.css süreyi sıfırlıyor); sektör kartları HUD dilinde, boş sektör `.bos` + "yakında".
+5. **9:16:** `Anlati.astro`. Açılış kartı ≈1,5 sn, adım varsayılan 2,5 sn, kapanış kartı ≈2 sn; `gecisAyari.carpan = 0.7`; kamera `uzayli:sinema` olayıyla (3B döner ve yaklaşır, 2B yaklaşır); sürekli duran formül gizli, HUD sahnenin alt kenarında, yazılar büyük, kenar boşlukları Instagram şeritleri için; adım numarası `counter-set` ile düzeltildi. `<Adim kamera="sabit | yavas | tur | yaklas | uzaklas">`.
+6. **Denetim (burada çalıştırılan):** `npm test` 165/165 (yörünge 3 yeni), `npx astro check` 0 hata, `npm run build` 68 sayfa. Başsız Chrome'da (Playwright): on araç iki tur gezildi, tam yükleme olmadı, konsolda hata yok; on aracın 1440 px'te, yedisinin 390 px'te ekran görüntüsü alındı; üç yeni anlatının her adımı 1200 px'te; ana sayfa 1440 ve 390 px'te önce/sonra; 9:16'da iki anlatı (eleme 2B, determinant 3B) Oynat ile baştan sona oynatıldı ve karelerle bakıldı.
 
 ## v0.13'te yapılanlar (Ses, matris ve keşif)
 Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`. Aşama iki PR'da geldi: #21 (matris sekmeleri, integral sekmeleri, sayfa geçişi) ve ses PR'ı (bu dosyayla birlikte). Onay noktaları: (1) Görsel dil II v0.14'e kaldı; (2) sayfa geçişi (ClientRouter) açıldı; (3) ses havaları ve Karışık çalma listesi onaylandı, havaları Osman dinleyip seçti; (4) matriste ters, devrik ve özdeğer üçü de bu aşamada; (5) yarış üstte sekme ve "İlk adım" adımı olarak görünür oldu.
@@ -177,6 +186,8 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 14. **Kontrol**: tarayıcıda (SwiftShader) alan tezgâhı masaüstünde vektör (kutu + halka, küresel bileşenler) ve skaler (renk, kontur, gradyan, eş-değer, eğik kesit) halleriyle, 390 px telefon genişliğinde (yatay taşma yok), grad-div-curl sayfası ve içindeki "Neden böyle?" türetmesi (açılınca yükleniyor), küresel hacim sayfasındaki hacim katmanı açılıp bakıldı; konsolda hata yok.
 
 ## Bilinen sorunlar ve notlar
+- v0.14 (denetimde yapılamayanlar): Fourier'de ses kısmanın gerçek tarayıcıda dinlenerek doğrulanması; başsız Chrome'da ses duyulmuyor, yalnız hata olmadığı görüldü. 9:16 kaydın kendisi (`getDisplayMedia` ile video indirme) burada denenmedi, Oynat ile adımlar ve kartlar kare kare görüldü. Yedi araç için "önce" ekran görüntüsü alınmadı (yalnız ana sayfa için var); karşılaştırma yalnız sonraki hali üzerinden. Ana sayfa disk ölçüsü (`yorunge.ts`: genişliğin ve yüksekliğin küçüğünün %48'i) kara deliğin görünen diskine göre elle ayarlandı, kara delik `uzaklik` ayarı değişirse yeniden bakılmalı. `<Adim kamera>` özelliği hazır ama hiçbir anlatıda kullanılmadı.
+- v0.14: 9:16'da sürekli duran formül gizli (sahne büyüsün); adım denklemi yeterli bulunmazsa geri açılabilir (`.anlati.dikey .an-formul`). `notlariYardimaAl` regex'le çalışıyor ve çağrı başına tek sınıf alıyor.
 - Sayfa geçişi (v0.13): animasyon döngüleri ve WebGL bağlamları ayrılırken bırakılıyor, ama eski sayfaların `window` dinleyicileri (ör. `resize`, `keydown`) temizlenmiyor; gezdikçe birikebilir, ölçülebilir bir yavaşlık görülmedi. Ayar paneli ses ipucu dinleyicisi tek tutuluyor. Gerçek tarayıcıda elle denenmedi; yalnız başsız Chrome.
 - Ses (v0.13): geçişte sesin kesilmemesi tasarımdan geliyor (motor modül durumunda); gerçek tarayıcıda dinleyerek doğrulanmadı. Tarayıcılar kullanıcı etkileşimi olmadan sesi başlatmaz: ses açık kayıtlıysa ilk dokunuş ya da tuşta başlar, panelde ipucu çıkar. Havalar telefon hoparlöründe farklı duyulabilir; gürlük eşitlemesi ölçümle yapıldı, kulakla yalnız Osman denedi.
 - Alan integrali tezgâhı: diverjans modunda kendi yüzeyin yok (hacmi tanımlanamıyor); hacim integrali sadece hazır kapalı yüzeylerde. Tekil kontrol ızgarayla (ve orijin, z ekseni denenerek) yapılıyor; çok ince bir tekil yeri kaçırabilir. Hacim integrali 100–150 ms sürüyor; kaydırıcı sürüklenirken değerler 0.2 s'de bir yenileniyor. Gauss örneğinde orijin içerideyken küçük kutular çizilmiyor (bir kutu tekil yeri içeriyor). Kendi eğride türev uçta formülün dışına taşıyorsa tek yanlı farka düşüyor.
@@ -220,8 +231,8 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. v0.14 plan PR'ını (`merkez-v0.14-plan` → `main`) "Squash and merge" ile birleştir, dalı sil.
-2. Projede yeni sohbet aç, v0.14 · Görsel dil II'yi başlat; plandaki dört onay noktasına cevabını yaz.
+1. v0.14 PR'ını "Squash and merge" ile birleştir, dalı sil; sonra `v0.14.0` Release'ini yayınla (etiket birleşen commit'e gitsin).
+2. Ana sayfaya, yedi araca ve üç yeni anlatıya gerçek telefonda bak; 9:16'da bir anlatıyı gerçekten kaydedip (Kaydı başlat) videoyu izle.
 3. Sesleri zamanla dinle; sıkan bir hava olursa listeyi `site.config.ts`'te ya da havayı `src/scripts/ses/havalar.ts`'te değiştirttir.
 4. Proje eşitlemesi: "Sync now".
 
@@ -232,4 +243,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.14 · Görsel dil II: kalan yedi aracın yeni dile taşınması, ana sayfa, 9:16 kaydın sinematikleşmesi. Plan: `docs/planlar/v0.14-gorsel-dil-2.md` (Merkez, 22 Aralık 2026). Ardından v0.15 Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.13.0` → `630c133`.
+v0.15 · Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. v0.14.0 birleşip etiketlenince etiketin commit'i bu dosyaya yazılır. Etiket: `v0.13.0` → `630c133`.

@@ -24,6 +24,7 @@
 import { formulHtml } from '../../scripts/gorsel/formul';
 import { baslikHtml } from '../../lib/baslik';
 import { yol, dosya } from '../../lib/icerik';
+import { site } from '../../site.config';
 
 interface Props {
   gorsel?: string;
@@ -37,6 +38,7 @@ interface Props {
 }
 const { gorsel, baslik = gorsel ? 'Anlatı' : 'Türetme', egik, id = gorsel ?? 'anlati', formul, dene, dikey = !!gorsel } = Astro.props;
 const tur = gorsel ? 'ANLATI' : 'TÜRETME';
+const adres = (Astro.site ?? new URL(Astro.url.origin)).host;
 const formulH = formul ? formulHtml(formul) : '';
 const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')) : undefined;
 ---
@@ -85,7 +87,23 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
       )
     }
   </div>
-  <div class="an-imza" aria-hidden="true"><img src={dosya('marka/logo-kucuk.svg')} alt="" width="22" height="22" />UZAYLI · ALIENSITE.VERCEL.APP</div>
+  <div class="an-imza" aria-hidden="true"><img src={dosya('marka/logo-kucuk.svg')} alt="" width="22" height="22" />{site.ad.toUpperCase()} · {adres.toUpperCase()}</div>
+  {
+    dikey && (
+      <>
+        <div class="an-kart an-acilis" aria-hidden="true">
+          <img src={dosya('marka/logo.svg')} alt="" width="96" height="96" />
+          <div class="an-kart-baslik egik-baslik" set:html={baslikHtml(baslik, egik)} />
+          <p class="an-kart-not">{site.ad} · {tur.toLowerCase()}</p>
+        </div>
+        <div class="an-kart an-kapanis" aria-hidden="true">
+          <img src={dosya('marka/logo.svg')} alt="" width="96" height="96" />
+          <p class="an-kart-adres">{adres}</p>
+          <p class="an-kart-dene">Şimdi sen dene</p>
+        </div>
+      </>
+    )
+  }
 </figure>
 
 <style>
@@ -335,7 +353,8 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     aspect-ratio: 9 / 16;
     max-width: calc(100vw - 1rem);
     margin: 0;
-    padding: 3.2% 4.5% 2.6%;
+    /* Instagram arayüzünün şeritleri (üstte hesap çubuğu, altta açıklama ve düğmeler, sağda simgeler) içeriğin dışında kalır. */
+    padding: 8.5% 10% 15% 6.5%;
     display: flex;
     flex-direction: column;
     border: 0;
@@ -357,7 +376,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     font-size: 0.7em;
   }
   .anlati.dikey .an-baslik {
-    font-size: 2.1em;
+    font-size: 1.9em;
     line-height: 1.05;
   }
   .anlati.dikey .tr-govde {
@@ -379,17 +398,25 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     min-height: 0;
     background: none;
   }
+  /* HUD kutuları sahnenin alt kenarına biner (sahne daha büyük kalsın). */
+  .anlati.dikey .tr-sol {
+    position: relative;
+  }
   .anlati.dikey .an-hud {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
   .anlati.dikey .tr-sag {
     flex: none;
     text-align: center;
   }
+  /* Her adım kendi denklemini taşıyor; sahne için yer açmak üzere sürekli duran formül 9:16'da gizli. */
   .anlati.dikey .an-formul {
-    font-size: 1.25em;
-    border: 0;
-    margin: 0;
+    display: none;
   }
   .anlati.dikey.hazir :global(.tr-adim.gecmis) {
     display: none;
@@ -401,14 +428,80 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
     min-height: 4.2em;
   }
   .anlati.dikey :global(.tr-baslik) {
-    font-size: 1.05em;
+    font-size: 1.3em;
   }
   .anlati.dikey :global(.tr-aciklama) {
-    font-size: 0.95em;
+    font-size: 1.15em;
+    line-height: 1.45;
     color: var(--metin);
   }
   .anlati.dikey :global(.tr-denklem) {
-    font-size: 0.9em;
+    font-size: 1.4em;
+  }
+  .anlati.dikey :global(.tr-denklem .katex-display) {
+    margin: 0.3em 0;
+  }
+  .anlati.dikey :global(.tr-adim.aktif) {
+    min-height: 5.5em;
+  }
+  /* Açılış ve kapanış kartları: yalnız 9:16'da, kaydın başında (~1,5 sn) ve sonunda (~2 sn). */
+  .an-kart {
+    display: none;
+  }
+  .anlati.dikey .an-kart {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1em;
+    padding: 12% 10% 18% 8%;
+    text-align: center;
+    background:
+      radial-gradient(70% 40% at 50% 40%, rgba(242, 181, 68, 0.1), transparent 70%),
+      radial-gradient(120% 60% at 50% 0%, #1a1745 0%, var(--zemin) 65%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .anlati.dikey.acilis .an-acilis,
+  .anlati.dikey.kapanis .an-kapanis {
+    opacity: 1;
+  }
+  .an-kart img {
+    width: 4.6em;
+    height: auto;
+    filter: drop-shadow(0 0 1em color-mix(in srgb, var(--sicak) 45%, transparent));
+  }
+  .an-kart-baslik {
+    font-family: var(--yazi-baslik);
+    font-weight: 700;
+    font-size: 3em;
+    line-height: 1.05;
+  }
+  .an-kart-not {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.7em;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--soluk);
+  }
+  .an-kart-adres {
+    margin: 0;
+    font-family: var(--yazi-baslik);
+    font-weight: 700;
+    font-size: 1.9em;
+    letter-spacing: 0.01em;
+  }
+  .an-kart-dene {
+    margin: 0;
+    font-family: var(--yazi-serif);
+    font-style: italic;
+    font-size: 2.4em;
+    color: var(--ana, var(--sicak));
   }
   .anlati.dikey .an-dene {
     display: none;
@@ -443,6 +536,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
   import { dikeyKaydet, kayitDestekli } from '../../scripts/gorsel/kayit';
   import { sesIsareti, sesVar, sayfaRuhu } from '../../scripts/ses';
   import { sayfada } from '../../scripts/sayfa';
+  import { gecisAyari } from '../../scripts/sahne3b/gecis';
 
   sayfada(() => {
     // Görseller sadece istenince yüklenir; her biri (ve Three.js) ayrı bir parça olur.
@@ -470,6 +564,8 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
       const sureler = adimlar.map((a) => (Number(a.dataset.sure) || 3.5) * 1000);
 
       parcaBagla(kok);
+      // Adım numarası: geçmiş adımlar gizliyken (9:16) sayaç bozulmasın.
+      adimlar.forEach((a, i) => a.style.setProperty('counter-set', `adim ${i + 1}`));
 
       // Adres: #<id>-<adım> (1'den sayılır)
       const adrestenAdim = () => {
@@ -552,17 +648,48 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
         oynatSonraki();
       });
 
-      /** Baştan sona oynatır, bitince çözülür (9:16 kayıt için). */
+      /**
+       * Baştan sona oynatır, bitince çözülür (9:16 kayıt için).
+       * Açılış kartı ≈1,5 sn, her adım varsayılan 2,5 sn (adımın kendi `sure`'si geçerli), kapanış kartı ≈2 sn.
+       * Kamera adımlar arasında yavaşça kayar (adımda `kamera` ile değişir); geçişler %30 kısalır.
+       */
+      const KAMERA: Record<string, { donus: number; yakin: number }> = {
+        sabit: { donus: 0, yakin: 0 },
+        yavas: { donus: 3, yakin: 0.012 },
+        tur: { donus: 8, yakin: 0.012 },
+        yaklas: { donus: 3, yakin: 0.04 },
+        uzaklas: { donus: 3, yakin: -0.03 },
+      };
+      const sinemaGonder = (d: { donus: number; yakin: number } | null) =>
+        kok.querySelector('[data-gorsel-kap]')?.dispatchEvent(new CustomEvent('uzayli:sinema', { detail: d }));
       async function bastanSona() {
         durdur();
         simdiki = 0;
         goster(false);
-        await bekle(Math.min(1500, sureler[0]));
-        for (let i = 1; i < N; i++) {
-          await bekle(sureler[i - 1] - (i === 1 ? Math.min(1500, sureler[0]) : 0));
-          git(i, false);
+        const hareketli = !azHareket();
+        gecisAyari.carpan = 0.7;
+        const dikeySure = (i: number) => (Number(adimlar[i].dataset.sure) || 2.5) * 1000;
+        const kamera = (i: number) => (hareketli ? (KAMERA[adimlar[i].dataset.kamera ?? 'yavas'] ?? KAMERA.yavas) : null);
+        try {
+          kok.classList.add('acilis');
+          await bekle(1500);
+          kok.classList.remove('acilis');
+          await bekle(350);
+          sinemaGonder(kamera(0));
+          for (let i = 1; i < N; i++) {
+            await bekle(dikeySure(i - 1));
+            git(i, false);
+            sinemaGonder(kamera(i));
+          }
+          await bekle(dikeySure(N - 1));
+          kok.classList.add('kapanis');
+          await bekle(2000);
+          kok.classList.remove('kapanis');
+        } finally {
+          sinemaGonder(null);
+          gecisAyari.carpan = 1;
+          kok.classList.remove('acilis', 'kapanis');
         }
-        await bekle(sureler[N - 1]);
       }
 
       geriD.addEventListener('click', () => {

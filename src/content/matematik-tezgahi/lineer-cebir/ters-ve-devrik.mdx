@@ -8,6 +8,8 @@ onceki: matematik-tezgahi/lineer-cebir/matris-donusumdur
 ---
 
 import Matris from '@/components/tezgah/Matris.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
 
 ## Ters: dönüşümü geri almak
 
@@ -18,6 +20,19 @@ $$
 Hesabı tek hamlede değil, satır işlemleriyle yapıyoruz. $A$'nın yanına birim matrisi yazıyoruz, $[A \mid I]$, ve soldaki yarıyı birime çevirecek işlemleri sırayla uyguluyoruz. Her işlem aslında bir elemanter matris $E$ ile soldan çarpmak. Sol yarı $E_k \cdots E_1 A$ olur; $I$'ya da aynı işlemler uygulandığı için sağ yarı $E_k \cdots E_1$ olur. Sol yarı $I$'ya vardığında $E_k \cdots E_1 A = I$; yani sağ yarı tam olarak $A^{-1}$.
 
 <Matris ornek="olcekleme" sekme="ters" baslik="Ters: [A | I] → [I | A⁻¹]" />
+
+
+<Anlati gorsel="ters" id="ters-geri-alir" baslik="Ters, dönüşümü geri alır" egik="geri alır"
+  formul="\parca{Ai}{sonuc}{A^{-1}}\,\parca{A}{secili}{A} = I"
+  dene="tezgah/matris/?n=2&A=1|2|1|3&sekme=ters">
+  <Adim baslik="Birim kare" vurgu="A" durum={{ M: [[1, 0], [0, 1]] }} denklem="I = \begin{bmatrix}\renk{x}{1}&\renk{y}{0}\\\renk{x}{0}&\renk{y}{1}\end{bmatrix}">Birim matriste kırmızı ve yeşil sütunlar $\hat x$ ve $\hat y$; gerdikleri kare alanı 1 olan başlangıç şekli.</Adim>
+  <Adim baslik="A kafesi büküyor" vurgu="A" durum={{ M: [[1, 2], [1, 3]] }} denklem="A = \begin{bmatrix}\renk{x}{1}&\renk{y}{2}\\\renk{x}{1}&\renk{y}{3}\end{bmatrix}">Sütunlar yeni yerlerine gidiyor, kare paralelkenara dönüyor. Determinant 1: alan aynı, şekil eğik.</Adim>
+  <Adim baslik="A⁻¹ geri açıyor" vurgu="Ai" durum={{ M: [[1, 0], [0, 1]] }} denklem="A^{-1}A = I">Bükülmüş kafese $A^{-1}$'i uyguluyorum: her nokta ilk yerine dönüyor, paralelkenar yine birim kare.</Adim>
+  <Adim baslik="Yanına I yaz" vurgu="A" durum={{ M: [[1, 2], [1, 3]], panel: 1, g: 0 }} denklem="[\,A \mid I\,]">Aynı işi sayılarla yapmak için $A$'nın yanına $I$'yı yazıyorum. Sol yarı kafesin matrisi.</Adim>
+  <Adim baslik="Sağ yarı A⁻¹ olur" vurgu="Ai" durum={{ M: [[1, 0], [0, 1]], panel: 1, g: 1 }} denklem="[\,I \mid \renk{sonuc}{A^{-1}}\,] = \left[\begin{matrix}1&0\\0&1\end{matrix}\;\middle|\;\begin{matrix}\renk{sonuc}{3}&\renk{sonuc}{-2}\\\renk{sonuc}{-1}&\renk{sonuc}{1}\end{matrix}\right]">Satır işlemleri sol yarıyı birime çevirdikçe kafes açılıyor; sağ yarı da $A^{-1}$ oluyor. Aynı işlemler iki yanda da yapıldığı için sağ yarı onların toplam etkisi.</Adim>
+  <Adim baslik="Alan sıfırsa ters yok" vurgu="A" durum={{ M: [[1, 2], [0.5, 1]] }} denklem="\det A = \renk{sonuc}{0} \;\Rightarrow\; A^{-1}\ \text{yok}">Sütunlardan biri ötekinin katı olunca kafes bir doğruya çöküyor. Çökmüş noktaları geri ayırmanın yolu yok: bu matrisin tersi yok.</Adim>
+  <Adim baslik="Devrik: köşegen aynası" vurgu="A" sure={4.5} durum={{ M: [[1, 0], [0, 1]], kare: 0, devrik: 1, dt: 1 }} denklem="(A^{\mathsf T})_{ij} = A_{ji}">Devrik, girdileri köşegen boyunca aynalıyor: 2 ile 1 yer değiştiriyor, köşegendeki 1 ve 3 yerinde duruyor.</Adim>
+</Anlati>
 
 Araçta ▶'e bas. Her işlemde üç şey görünür: işlemin kendisi ve $E$ matrisi, neden o işlemi yaptığın ve sahnede ne olduğu. Satır değiştirmek bir yansıma, bir satırı ölçeklemek bir germe, bir satırdan ötekinin katını çıkarmak bir kayma. Sahnedeki dolu şekil $A$'nın birim karesi; her işlemde birim kareye biraz daha yaklaşıyor, kesikli şekil başlangıçtaki $A$.
 

@@ -15,6 +15,7 @@
 //
 // Kendi sayfası /tezgah/fonksiyon/; orada yazdığın her şey adrese yazılır.
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { FORNEKLER, MODLAR, YONTEMLER, FADLAR, type Mod } from '../../scripts/tezgah/fonksiyon';
 
 interface Props {
@@ -45,7 +46,7 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
     </select>
   </label>
 
-  <div class="fc" data-fonksiyon-cizici data-ayar={ayar} data-mod={mod}>
+  <div class="fc" data-fonksiyon-cizici data-dil="v11" data-ayar={ayar} data-mod={mod}>
     <div class="fc-govde">
       <div class="fc-sol">
         <div class="fc-ust">
@@ -207,10 +208,10 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
               </div>
             ))
           }
-          <p class="fc-yardim soluk">
+          <Yardim baslik="Kutular nasıl yazılır?"><p class="fc-yardim soluk">
             Soldaki seçiciyle bir kutu parametrik eğri (<code>x(t)</code>, <code>y(t)</code>) ya da kutupsal eğri (<code>r(θ)</code>; <code>theta</code> diye de yazılır) olur.
             Bir fonksiyon ötekini kullanabilir: <code>f(x)^2</code>, <code>f(g(x))</code>. x dışındaki tek harfler (<code>a</code>, <code>b</code>, <code>ω</code>, <code>v0</code>) parametre olur, altlarında kaydırıcı çıkar. Mutlak değer <code>abs(x)</code>, kök <code>sqrt(x)</code>, <code>e^x</code>, <code>ln</code>, <code>sin</code>, <code>atan</code>…
-          </p>
+          </p></Yardim>
         </section>
 
         <section class="fc-kutu" data-param-kutu hidden>
@@ -259,21 +260,22 @@ const ADLAR_TR: Record<string, string> = { f: 'f', g: 'g', h: 'h', k: 'k' };
         </section>
       </div>
     </div>
-    <p class="fc-ipucu soluk">
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="fc-ipucu soluk">
       Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaştır · Noktaları ve sınırları tutup sürükleyebilirsin · İşaretlerin üstüne gelince koordinatı yazar.
-    </p>
+    </p></Yardim>
     <noscript><p class="soluk">Fonksiyon çizici JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>
 
 <style>
   .fc {
-    --fc-f: var(--vurgu);
-    --fc-g: var(--sicak);
-    --fc-h: var(--vurgu-2);
-    --fc-k: #7ee08a;
-    --fc-artan: #7ee08a;
-    --fc-azalan: #ff8a8a;
+    /* v0.14: fonksiyon renkleri renk sözlüğünden; sıra sabit f, g, h, k */
+    --fc-f: var(--r-secili);
+    --fc-g: var(--r-sonuc);
+    --fc-h: var(--r-rotasyonel);
+    --fc-k: var(--r-y);
+    --fc-artan: var(--r-y);
+    --fc-azalan: var(--r-x);
     margin-top: 0.8rem;
   }
   .fc-ornek {

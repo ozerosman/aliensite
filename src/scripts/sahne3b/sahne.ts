@@ -77,14 +77,36 @@ export function sahneKur(kap: HTMLElement, ayar: SahneAyar = {}): Sahne3B {
 
   let gecisler: Gecis[] = [];
   let kareId = 0;
+  // Sinema: 9:16 kayıtta kamera adımlar arasında yavaşça döner ve yaklaşır (uzayli:sinema olayı).
+  // donus: derece/saniye (z ekseni etrafında), yakin: saniyede uzaklığın kesri (+ yaklaşır). Geçiş sürerken durur.
+  let sinema: { donus: number; yakin: number } | null = null;
+  let sonKare = 0;
+  const sinemaDinle = (e: Event) => {
+    sinema = (e as CustomEvent<{ donus: number; yakin: number } | null>).detail ?? null;
+    sonKare = performance.now();
+    iste();
+  };
+  kap.addEventListener('uzayli:sinema', sinemaDinle);
 
   function kare(simdi: number) {
     kareId = 0;
+    const dt = Math.min(0.1, Math.max(0, (simdi - sonKare) / 1000));
+    sonKare = simdi;
     gecisler = gecisler.filter((g) => g.ilerle(simdi));
+    if (sinema && !gecisler.length) {
+      const o = kamera.position.clone().sub(kontrol.target);
+      const a = (sinema.donus * Math.PI * dt) / 180;
+      const [c, sn] = [Math.cos(a), Math.sin(a)];
+      o.set(o.x * c - o.y * sn, o.x * sn + o.y * c, o.z);
+      const r = o.length();
+      if (r > 1e-6) o.multiplyScalar(Math.min(kontrol.maxDistance, Math.max(kontrol.minDistance, r * (1 - sinema.yakin * dt))) / r);
+      kamera.position.copy(kontrol.target).add(o);
+      kamera.lookAt(kontrol.target);
+    }
     const hareket = kontrol.update(); // sönümleme sürüyorsa true
     renderer.render(sahne, kamera);
     etiketci.render(sahne, kamera);
-    if (gecisler.length || hareket) iste();
+    if (gecisler.length || hareket || sinema) iste();
   }
   function iste() {
     if (!kareId) kareId = requestAnimationFrame(kare);
@@ -185,6 +207,7 @@ export function sahneKur(kap: HTMLElement, ayar: SahneAyar = {}): Sahne3B {
       );
     },
     yokEt() {
+      kap.removeEventListener('uzayli:sinema', sinemaDinle);
       izleyici.disconnect();
       kontrol.dispose();
       renderer.dispose();

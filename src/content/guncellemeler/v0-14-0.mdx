@@ -1,0 +1,31 @@
+---
+surum: 0.14.0
+tarih: 2026-12-22
+baslik: Görsel dil II
+ozet: Kalan yedi araç yeni görsel dilde; ana sayfa logo ve yeni başlıkla, istasyonlar kara deliğin diskine binmeden dönüyor; matriste üç yeni anlatı ve Devrik adımı; 9:16 kayıt açılış ve kapanış kartlı, kameralı ve daha tempolu.
+---
+
+**Görünen değişiklikler**
+
+- **Yedi araç yeni dilde:** Koordinat, Alan integrali, Fonksiyon çizici, Karmaşık düzlem, Seriler, Fourier ve Lagrange artık Matematik Tezgâhı'nın öteki araçları gibi.
+  - Renkler sözlükten: kırmızı, yeşil, mavi eksenler ve sütunlar; sarı sonuç; seçili nesne ve rotasyonel kendi renginde. Formüllerde parçalar sahnedeki karşılığıyla aynı renkte.
+  - Canlı sayılar sahnenin üstünde küçük HUD kutularında (örneğin Karmaşık düzlemde $z_1$, $z_2$ ve sonuç; Seriler'de $S_n$, kalan ve karar).
+  - Uzun açıklamalar "?" düğmesinin arkasında; sahne ekranın çoğunu tutuyor.
+  - Araç sayfalarında alt köşelerdeki küçük etiketler gizli, sahneye karışmıyor.
+  - Fourier'de ses açıkken sayfanın arka plan sesi kısılıyor, kapatınca geri geliyor.
+- **Matris anlatıları:** üç yeni 9:16'lık anlatı, hepsinde "Şimdi sen dene".
+  - *Ax = b'ye elemeyle var:* sütun resmi, satır işlemi bütün resmi kaydırıyor ama çözüm değişmiyor, alttan yukarı yerine koyma.
+  - *Ters, dönüşümü geri alır:* kafes $A$ ile bükülüyor, $A^{-1}$ ile açılıyor; $[A \mid I]$'nın sağ yarısı $A^{-1}$ oluyor; determinant sıfırsa kafes çöküyor; sonda devrik.
+  - *Özdeğer: kendi doğrultusunda kalan vektörler:* birim çember elipse dönüyor, iki doğru yalnız uzuyor; $A - \lambda I$'nın karesi çöküyor; kökler $\det(A - \lambda I)$ eğrisinin sıfırları.
+  - Matris aracının "İlk adım" turu sekiz adım: Devrik sekmesi eklendi.
+- **Ana sayfa:** başlık logoyla birlikte, kalın sans ve eğik serif ("Uzay*lı*"). İstasyon kartları kara deliğin diskinin ve tanıtım yazısının üstüne binmiyor; sayfa açılınca sırayla beliriyor. Dar ekranda kartlar sahnenin altında yan yana. Sektör kartları HUD diliyle; içi boş sektörler soluk ve "yakında" yazıyor.
+- **9:16 kayıt:** 1,5 sn'lik açılış kartı (logo, anlatı başlığı) ve 2 sn'lik kapanış kartı (logo, adres, "Şimdi sen dene"). Varsayılan adım 2,5 sn (adımın kendi süresi geçerli), geçişler %30 kısa. 3B anlatılarda kamera adımlar arasında yavaşça dönüp yaklaşıyor, 2B'de hafifçe yaklaşıyor. Yazılar büyük, Instagram arayüzünün şeritleri için kenar boşluğu bırakıldı. Adım numaraları artık doğru (hepsi "01" yazmıyordu).
+
+**Altyapı**
+
+- `src/gorseller/duzlem.ts`: 2B anlatı görselleri için ortak tuval yardımcısı (kafes, ok, çokgen, yazı, yumuşak geçiş). Yeni 2B görseller: `eliminasyon.ts`, `ters.ts`, `ozdeger.ts`.
+- `src/scripts/yorunge.ts`: ana sayfa yörüngesinin saf hesabı (disk ve yazıdan kaçınma, sığmazsa dar yerleşim); `tests/yorunge.test.ts`.
+- `<Adim kamera="sabit | yavas | tur | yaklas | uzaklas">`: 9:16 kayıtta adımın kamera hareketi (varsayılan `yavas`).
+- `scripts/tezgah/ortak.ts`: `notlariYardimaAl` (araç notlarını "?" içine alır). `scripts/ses.ts`: `sesKis` (arka plan sesini kısar).
+- `scripts/sahne3b`: `gecisAyari.carpan` (geçiş süresi çarpanı) ve `uzayli:sinema` olayı (kamera kayması).
+- Testler: toplam 165 (yörünge 3).
