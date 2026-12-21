@@ -10,6 +10,7 @@
 @import './paletler/altin-gece.css';
 @import './paletler/bordo-gece.css';
 @import './paletler/derin-uzay.css';
+@import './paletler/gozlem.css';
 
 /* ---- Yazı tipleri ve ölçüler (bütün paletlerde aynı) ---- */
 :root {
@@ -1058,6 +1059,19 @@ a.panel:hover::after {
   width: min(176px, calc(100% - 24px));
   grid-template-columns: 1fr;
   gap: 0.35rem;
+}
+/* v0.15 · Fonksiyon çizici: HUD kutusu sağ üstte, Sığdır / 1:1 / Baştan düğmelerinin altında; imleç yaklaşınca sol üste
+   geçer (data-yan, fonksiyonCizici.ts). Sol üstteki f(x) etiketi ve eğrinin ilk tepesi açıkta kalır. Alt köşe seçilmedi:
+   tuval ekrandan uzun olduğunda alt köşe fare gezinirken görünmez. */
+.tz-hud.tz-hud-2b.tz-hud-kacak {
+  top: 54px;
+  bottom: auto;
+  left: auto;
+  right: 12px;
+}
+.tz-hud.tz-hud-2b.tz-hud-kacak[data-yan='sol'] {
+  left: 12px;
+  right: auto;
 }
 .tz-hud .hud-kutu {
   background: color-mix(in srgb, var(--zemin) 72%, transparent);

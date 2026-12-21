@@ -44,6 +44,8 @@ Matematik Tezgâhı'nda üç palet var (Osman üçünün de kalmasını istedi):
 | Bordo gece | #160A0F bordo | #63D2E0 camgöbeği | #FF4F8B magenta | #F2B544 altın |
 | Derin uzay | #06070B siyaha yakın | #6CB8FF gök mavisi | #9B7BFF menekşe | #F2B544 altın |
 
+Gözlem dünyasının paleti `gozlem` (aurora yeşili `--vurgu`, mor `--vurgu-2`, sıcak sarı vurgu); Matematik Tezgâhı'ndaki gibi seçici yok, tek palet.
+
 Yeni palet eklerken `koyu.css`'teki bütün değişkenler tanımlanır. Test bunu denetler.
 
 Palet değişince:

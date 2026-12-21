@@ -117,7 +117,10 @@ export const dunyalar: DunyaAyar[] = [
   { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
   { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
-  { id: 'gozlem', ad: 'Gözlem', sahne: null, palet: 'koyu', muzik: null },
+  // Gözlem (v0.15): Günlük Düşünce'nin dünyası. Koyu gece göğü üstünde yavaş kıpırdayan kuzey ışıkları (aurora).
+  // Ses listesi: Sarkaç ve Zaman organı (yeni hava yok).
+  { id: 'gozlem', ad: 'Gözlem', sahne: 'aurora', palet: 'gozlem', muzik: null,
+    ses: { havalar: [{ id: 'sarkac' }, { id: 'zaman' }] } },
 ];
 
 /** Bölüme bağlı olmayan sayfaların (ana sayfa, Hakkımda, Güncellemeler) ve dünyası yazılmamış bölümlerin dünyası. */
@@ -225,7 +228,18 @@ export const bolumler: BolumAyar[] = [
  * o bölümün başlığı altında sekme olarak çıkar ve o bölümün dünyasını alır.
  */
 export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menude?: boolean }[] = [
+  { baslik: 'Günlük Düşünce', yol: 'dusunce', aciklama: 'Her gün bir düşünme sorusu: ipucunu aç, cevabını yaz, Claude ile tartış.' },
   { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.', menude: false },
   { baslik: 'İntegraller', yol: 'integraller', aciklama: 'Sık kullanılan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır.', menude: false },
   { baslik: 'Hakkımda', yol: 'hakkimda', aciklama: 'Ben kimim, bu site ne.' },
 ];
+
+/**
+ * Günlük Düşünce (v0.15). Soru havuzu src/content/dusunce/ altındaki MDX dosyalarıdır.
+ * Sıra sabit ve tarihe bağlıdır: aynı gün herkes için aynı soru. Gün İstanbul saatine göre gece yarısı değişir.
+ * Hafta içi normal havuzdan, cumartesi ve pazar "Haftanın sorusu" havuzundan (ikisinde de aynı soru) çıkar.
+ */
+export const dusunce = {
+  /** İlk sorunun çıktığı gün (YYYY-AA-GG). Yayına çıkış gününe ayarla; öncesindeki günler ilk soruyu gösterir. */
+  baslangic: '2026-12-22',
+};

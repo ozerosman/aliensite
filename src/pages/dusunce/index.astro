@@ -1,0 +1,292 @@
+---
+// GÜNLÜK DÜŞÜNCE: /dusunce/ (v0.15). Gözlem dünyasının ilk sayfası.
+// Soru havuzu src/content/dusunce/ altındaki MDX dosyalarıdır. Hangi günün hangi soru olduğu src/lib/dusunce.ts'te
+// hesaplanır ve tarayıcıda İstanbul gününe göre seçilir (site statik; sunucu yok). Cevaplar sadece bu tarayıcıda saklanır.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site, dusunce as ayar } from '../../site.config';
+import { baslikHtml } from '../../lib/baslik';
+import type { Soru } from '../../lib/dusunce';
+
+const girdiler = await getCollection('dusunce');
+const sorular: Soru[] = girdiler.map((g) => ({
+  id: g.id,
+  tur: g.data.tur,
+  zorluk: g.data.zorluk,
+  haftalik: g.data.haftalik,
+  ipucu: g.data.ipucu,
+  metin: (g.body ?? '').trim(),
+  bak: g.data.bak,
+  olcek: g.data.olcek,
+  sira: g.data.sira,
+}));
+const veri = JSON.stringify({ baslangic: ayar.baslangic, taban: import.meta.env.BASE_URL, sorular }).replace(/</g, '\\u003c');
+---
+
+<Base
+  baslik="Günlük Düşünce"
+  dunya="gozlem"
+  aciklama="Her gün bir düşünme sorusu: ipucunu aç, cevabını yaz, istersen Claude ile tartış."
+  konum="GÖZLEM · GÜNLÜK DÜŞÜNCE"
+  sakin
+>
+  <div class="sarici" data-dusunce>
+    <header class="sayfa-bas">
+      <span class="etiket">// GÖZLEM</span>
+      <h1 class="egik-baslik" set:html={baslikHtml('Günlük Düşünce', 'Düşünce')} />
+      <p>Her gün bir soru. Önce kendin düşün, cevabını yaz; takılırsan düşünme yolunu aç. Cevaplar bu tarayıcıda kalır, sunucuya gitmez.</p>
+    </header>
+
+    <div class="yerlesim">
+      <section class="panel soru" aria-labelledby="soru-metin">
+        <div class="soru-ust">
+          <span class="etiket" data-etiket>BUGÜNÜN SORUSU</span>
+          <span class="rozet" data-tur></span>
+          <span class="rozet" data-zorluk></span>
+          <span class="rozet haftalik" data-haftalik hidden>haftanın sorusu</span>
+          <span class="soluk tarih" data-tarih></span>
+        </div>
+        <p class="soru-metin" id="soru-metin" data-soru-metin>Soru yükleniyor…</p>
+        <p class="bak soluk" data-bak hidden></p>
+
+        <details class="kutu" data-ipucu-kutu>
+          <summary>Bir düşünme yolu</summary>
+          <p data-ipucu></p>
+        </details>
+        <details class="kutu" data-olcek-kutu hidden>
+          <summary>Büyüklük mertebesi (önce kendin tahmin et)</summary>
+          <p data-olcek></p>
+        </details>
+
+        <label class="cevap-etiket etiket" for="cevap">Cevabın</label>
+        <textarea id="cevap" data-cevap rows="6" placeholder="Aklına geleni yaz: tahminin, varsayımların, nerede takıldığın. Yarım cevap da cevaptır." spellcheck="true"></textarea>
+        <p class="soluk durum" data-cevap-durum aria-live="polite"></p>
+
+        <div class="dugmeler">
+          <a class="dugme ana" data-tartis href="#" title="Claude masaüstü uygulamasını mesaj kutusu dolu olarak açar; göndermeyi sen yaparsın">Claude'da tartış</a>
+          <button class="dugme" type="button" data-kopyala title="Mesajı panoya al; uygulaman yoksa ya da tarayıcıda açmak istersen yapıştır">Kopyala</button>
+          <button class="dugme" type="button" data-indir title="Bütün cevapların tek bir .md dosyası olarak iner">Cevaplarımı indir</button>
+          <button class="dugme" type="button" data-bugune-don hidden>Bugünün sorusuna dön</button>
+        </div>
+        <p class="soluk durum" data-kopya-durum aria-live="polite"></p>
+      </section>
+
+      <aside class="panel gecmis" aria-labelledby="gecmis-baslik">
+        <div class="gecmis-ust">
+          <h2 id="gecmis-baslik" class="etiket">Geçmiş</h2>
+          <span class="soluk" data-gecmis-sayi></span>
+        </div>
+        <ol class="gecmis-liste" data-gecmis></ol>
+        <p class="soluk not">Yeşil nokta, o soruya cevap yazdığın anlamına gelir. Eski bir soruya tıklayıp cevap yazabilirsin.</p>
+      </aside>
+    </div>
+
+    <script type="application/json" id="dusunce-veri" set:html={veri} />
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/dusunce';
+</script>
+
+<style>
+  .yerlesim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: 1.4rem;
+    align-items: start;
+  }
+  .soru {
+    padding: 1.6rem 1.8rem 1.4rem;
+  }
+  .soru-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+  .tarih {
+    margin-left: auto;
+    font-size: 0.85rem;
+  }
+  .rozet.haftalik {
+    border-color: var(--vurgu-2);
+    color: var(--vurgu-2);
+  }
+  .soru-metin {
+    font-family: var(--yazi-baslik, inherit);
+    font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+    line-height: 1.3;
+    margin: 0.2rem 0 1.1rem;
+    color: var(--metin);
+    text-wrap: balance;
+  }
+  .bak {
+    margin: -0.4rem 0 1.1rem;
+    font-size: 0.92rem;
+  }
+  .bak :global(a) {
+    color: var(--vurgu);
+  }
+  .kutu {
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    margin: 0 0 0.7rem;
+    background: var(--panel-koyu);
+  }
+  .kutu[hidden] {
+    display: none;
+  }
+  .kutu summary {
+    cursor: pointer;
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--vurgu);
+  }
+  .kutu p {
+    margin: 0.6rem 0 0.2rem;
+    color: var(--metin);
+  }
+  .cevap-etiket {
+    display: block;
+    margin: 1.2rem 0 0.4rem;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--metin);
+    background: var(--panel-koyu);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    padding: 0.8rem 0.95rem;
+    resize: vertical;
+    min-height: 8rem;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--vurgu);
+    box-shadow: var(--parilti);
+  }
+  .durum {
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+    min-height: 1.2em;
+  }
+  .dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+  .dugmeler .dugme {
+    text-decoration: none;
+    display: inline-block;
+  }
+  .dugme.ana {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .dugme[hidden] {
+    display: none;
+  }
+  .gecmis {
+    padding: 1.1rem 1rem 0.9rem;
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100svh - 6rem);
+    display: flex;
+    flex-direction: column;
+  }
+  .gecmis-ust {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .gecmis-ust h2 {
+    margin: 0;
+  }
+  .gecmis-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .gecmis .not {
+    font-size: 0.8rem;
+    margin: 0.7rem 0 0;
+  }
+  .gecmis-liste :global(.gecmis-oge) {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 0.55rem 1fr;
+    column-gap: 0.6rem;
+    row-gap: 0.15rem;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .gecmis-liste :global(.gecmis-oge:hover) {
+    border-color: var(--cizgi-parlak);
+  }
+  .gecmis-liste :global(.gecmis-oge[aria-current='true']) {
+    border-color: var(--vurgu);
+    background: var(--panel-koyu);
+  }
+  .gecmis-liste :global(.gecmis-oge:focus-visible) {
+    outline: 2px solid var(--vurgu);
+  }
+  .gecmis-liste :global(.gecmis-iz) {
+    grid-row: 1 / span 2;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+    border: 1px solid var(--cizgi-parlak);
+  }
+  .gecmis-liste :global(.gecmis-iz.dolu) {
+    background: var(--vurgu);
+    border-color: var(--vurgu);
+    box-shadow: var(--parilti);
+  }
+  .gecmis-liste :global(.gecmis-gun) {
+    font-size: 10px;
+  }
+  .gecmis-liste :global(.gecmis-metin) {
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--metin);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  @media (max-width: 900px) {
+    .yerlesim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gecmis {
+      position: static;
+      max-height: none;
+    }
+    .gecmis-liste {
+      max-height: 22rem;
+    }
+    .tarih {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+</style>

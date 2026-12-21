@@ -2,13 +2,17 @@
 // ANA SAYFA: kara delik, tanıtım, yörüngedeki istasyonlar (kapılar) ve diğer bölümlerin kartları.
 // Hangi bölümün "istasyon" olacağını site.config.ts içindeki `kapi: true` belirler.
 import Base from '../layouts/Base.astro';
-import { site, ekSayfalar } from '../site.config';
+import { getCollection } from 'astro:content';
+import { site, ekSayfalar, dusunce as dusunceAyar } from '../site.config';
 import { agac, sektorNo, yol, dosya } from '../lib/icerik';
 import { baslikHtml } from '../lib/baslik';
 
 const bolumler = await agac();
 const kapilar = bolumler.filter((b) => b.kapi);
 const digerleri = bolumler.filter((b) => !b.kapi);
+// "Bugünün sorusu" kartı (v0.15): hangi sorunun bugün olduğu tarayıcıda İstanbul gününe göre seçilir (src/scripts/dusunce-kart.ts).
+const kartSorulari = (await getCollection('dusunce')).map((g) => ({ id: g.id, haftalik: g.data.haftalik, sira: g.data.sira, metin: (g.body ?? '').trim() }));
+const kartVeri = JSON.stringify({ baslangic: dusunceAyar.baslangic, sorular: kartSorulari }).replace(/</g, '\\u003c');
 ---
 
 <!-- kahraman: Uzay sahnesi kara deliği de çizer (src/sahneler/kara-delik/Sahne.astro). -->
@@ -36,6 +40,14 @@ const digerleri = bolumler.filter((b) => !b.kapi);
         ))
       }
     </nav>
+
+    <!-- Bugünün sorusu: tek satır, tıklayınca /dusunce/ (JS dolduruyor; JS yoksa gizli kalır) -->
+    <a class="bugun-kart" id="bugun-kart" href={yol('dusunce')} hidden>
+      <span class="etiket" data-bugun-etiket>BUGÜNÜN SORUSU</span>
+      <span class="bugun-metin" data-bugun-metin></span>
+      <span class="bugun-ok" aria-hidden="true">→</span>
+    </a>
+    <script type="application/json" id="bugun-veri" set:html={kartVeri} />
 
     <a class="asagi etiket soluk" href="#sektorler">▾ sektörler</a>
   </section>
@@ -236,6 +248,55 @@ const digerleri = bolumler.filter((b) => !b.kapi);
     bottom: 1.2rem;
     transform: translateX(-50%);
   }
+  /* Bugünün sorusu: kara deliğin altında tek satır (v0.15). İstasyonların altında kalır (z-index 2). */
+  .bugun-kart {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 3.6rem;
+    transform: translateX(-50%);
+    width: min(46rem, calc(100vw - 2.4rem));
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 1rem;
+    color: var(--metin);
+    text-decoration: none;
+    background: var(--panel);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .bugun-kart[hidden] {
+    display: none;
+  }
+  .bugun-kart:hover,
+  .bugun-kart:focus-visible {
+    text-decoration: none;
+    border-color: var(--vurgu);
+    box-shadow: var(--parilti);
+  }
+  .bugun-kart .etiket {
+    flex: none;
+  }
+  .bugun-metin {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+  }
+  .bugun-ok {
+    flex: none;
+    color: var(--vurgu);
+  }
+  /* Dar düzende istasyonlar altta dizildiği için kart onların üstüne çıkar */
+  .giris.dar .bugun-kart {
+    bottom: calc(3.4rem + var(--yor-yuk, 5rem) + 0.7rem);
+  }
   @media (max-width: 720px) {
     .tanitim {
       left: 1.2rem;
@@ -288,6 +349,7 @@ const digerleri = bolumler.filter((b) => !b.kapi);
   import { animAcik, ayarDegisince } from '../scripts/ayarlar.js';
   import { sayfada } from '../scripts/sayfa';
   import { yorungeOlcu, istasyonKonumu, type YorungeAyar } from '../scripts/yorunge';
+  import '../scripts/dusunce-kart';
 
   sayfada(() => {
     if (!document.getElementById('giris') || !document.getElementById('yorunge')) return; // başka bir sayfadayız
@@ -328,7 +390,12 @@ const digerleri = bolumler.filter((b) => !b.kapi);
         giris.classList.toggle('dar', dar);
         if (dar) istasyonlar.forEach((el) => ['transform', 'opacity', 'zIndex'].forEach((k) => ((el.style as any)[k] = '')));
       }
-      if (dar) return;
+      if (dar) {
+        // Kart, altta dizilen istasyonların (ikinci satıra sarılabilir) hemen üstünde dursun
+        const yuk = `${yorunge.offsetHeight}px`;
+        if (giris.style.getPropertyValue('--yor-yuk') !== yuk) giris.style.setProperty('--yor-yuk', yuk);
+        return;
+      }
       yorunge.style.top = `${merkezY}px`;
       istasyonlar.forEach((el, i) => {
         const p = istasyonKonumu(aci + (i / istasyonlar.length) * Math.PI * 2, ayar, olcu);

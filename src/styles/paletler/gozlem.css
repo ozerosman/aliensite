@@ -1,0 +1,21 @@
+/* Gözlem paleti (v0.15): Günlük Düşünce'nin gece göğü. Koyu zemin, aurora yeşili vurgu (seçili, etkileşim),
+   mor ikinci renk, sıcak sarı sonuç. Renk sözlüğü (--r-*) bu değişkenlerden türediği için ayrıca bir şey gerekmez. */
+:root[data-palet='gozlem'] {
+  --zemin: #03060a;
+  --zemin-2: #08121a;
+  --panel: rgba(12, 26, 34, 0.55);
+  --panel-koyu: rgba(4, 10, 15, 0.86);
+  --cizgi: rgba(120, 235, 190, 0.16);
+  --cizgi-parlak: rgba(120, 240, 195, 0.46);
+  --metin: #dfeae8;
+  --soluk: #8aa09f;
+  --vurgu: #5ff0b0; /* aurora yeşili: seçili, etkileşim */
+  --vurgu-2: #a98bff; /* mor: ikincil, aurora'nın üst kenarı */
+  --sicak: #ffcf70; /* sonuç */
+  --ana: #ffcf70;
+  --parilti: 0 0 18px rgba(95, 240, 176, 0.22);
+  --zemin-gorunum:
+    radial-gradient(80% 50% at 50% 100%, rgba(95, 240, 176, 0.05), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, #07131c 0%, #03060a 62%);
+  color-scheme: dark;
+}
