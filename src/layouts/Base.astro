@@ -9,6 +9,7 @@ import { ClientRouter } from 'astro:transitions';
 import { site, ekSayfalar } from '../site.config';
 import { agac, yol, dosya, dunyaBul, adresinBolumu } from '../lib/icerik';
 import { enYeniSurum } from '../lib/surum';
+import { HAVA_ADLARI as havaAdlari } from '../scripts/ses/adlar';
 
 interface Props {
   baslik?: string;
@@ -51,7 +52,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
 ---
 
 <!doctype html>
-<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined} data-ses={dunya.ses ?? undefined}>
+<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined} data-ses-liste={dunya.ses ? JSON.stringify(dunya.ses) : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -138,6 +139,14 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
                     <button class="dugme" data-ses-sec="kapali">Kapalı</button>
                   </div>
                   <input type="range" data-ses-duzey min="0" max="1" step="0.05" aria-label="Ses düzeyi" />
+                  <label for="ses-hava">Ses havası</label>
+                  <select id="ses-hava" data-ses-hava>
+                    <option value="karisik">Karışık</option>
+                    {dunya.ses.havalar.map((h) => (
+                      <option value={h.id}>{havaAdlari[h.id] ?? h.id}</option>
+                    ))}
+                  </select>
+                  <p class="ses-ipucu" data-ses-ipucu hidden>Ses açık; tarayıcı bir dokunuş bekliyor. Sayfada herhangi bir yere dokun.</p>
                 </div>
               )
             }

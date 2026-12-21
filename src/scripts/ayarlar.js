@@ -1,7 +1,7 @@
 // Animasyon ayarı. Tarayıcının hafızasında (localStorage) saklanır.
 // Diğer bileşenler (yıldız alanı, kara delik, simülasyonlar) animasyon durumunu buradan öğrenir.
 
-import { sesAcik, sesDuzey, sesAyarla, sesDuzeyAyarla, sesIlkDokunus, sesVar } from './ses';
+import { sesAcik, sesDuzey, sesAyarla, sesDuzeyAyarla, sesIlkDokunus, sesVar, sesHavaAyarla, sesHavaSecimi, sesCaliyor, sesSayfaGirdi } from './ses';
 
 const kok = document.documentElement;
 
@@ -83,11 +83,26 @@ export function ayarPaneliKur() {
       d.addEventListener('click', async () => {
         await sesAyarla(d.dataset.sesSec === 'acik');
         sesGuncelle();
+        ipucuGuncelle();
       }),
     );
     duzey.addEventListener('input', () => sesDuzeyAyarla(Number(duzey.value)));
+    // Hava seçici: 'Karışık' ya da tek bir hava; seçim bu dünyanın listesinde yoksa Karışık'a döner
+    const hava = sesKutu.querySelector('[data-ses-hava]');
+    const ipucu = sesKutu.querySelector('[data-ses-ipucu]');
+    const secim = sesHavaSecimi();
+    hava.value = [...hava.options].some((o) => o.value === secim) ? secim : 'karisik';
+    hava.addEventListener('change', () => sesHavaAyarla(hava.value));
+    const ipucuGuncelle = () => {
+      ipucu.hidden = !(sesAcik() && !sesCaliyor());
+    };
+    // Panel her sayfa girişinde yeniden kurulur: eski sayfanın dinleyicisini bırak
+    if (window.__sesIpucu) window.removeEventListener('uzayli:ses-durum', window.__sesIpucu);
+    window.__sesIpucu = ipucuGuncelle;
+    window.addEventListener('uzayli:ses-durum', ipucuGuncelle);
     sesGuncelle();
-    sesIlkDokunus();
+    ipucuGuncelle();
+    sesSayfaGirdi();
   }
 
   // Telefon menüsü

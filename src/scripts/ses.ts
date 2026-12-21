@@ -1,38 +1,35 @@
-// AMBİYANS SESİ (v0.12). Hiç ses dosyası yok: her şey Web Audio ile kodla üretilir.
+// AMBİYANS SESİ (v0.12, v0.13'te havalar ve çalma listesi eklendi). Hiç ses dosyası yok: her şey
+// Web Audio ile kodla üretilir.
 //
-// Üç katman: (1) alçak, yavaş nefes alan bir "uğultu" (birkaç sinüs + kahverengi gürültü),
-// (2) seyrek, uzun yankılı tek notalar (pentatonik: hangi nota gelirse gelsin uyumlu kalır),
-// (3) isteğe bağlı küçük adım işareti (anlatıda adım değişince). Hangi ruh çalacağı dünyanın
-// site.config.ts'teki `ses` alanından gelir (data-ses); ruhların kendisi aşağıdaki tabloda.
+// Havalar (src/scripts/ses/havalar.ts): Derin uzay, Karanlık, Darbe, Zaman organı, Sarkaç, Tezgâh.
+// Her dünya site.config.ts'te `ses` alanında hangi havaların hangi ağırlıkla çalacağını söyler; liste
+// (src/scripts/ses/liste.ts) onları karışık sırayla uzunca çalar ve yumuşakça birinden ötekine akar.
+// Ayar panelinden tek bir hava sabitlenebilir. Ses motoru modül durumunda yaşar: sayfa geçişinde
+// (ClientRouter) kesilmez; yeni dünyanın listesi gelirse çalan hava listede varsa kesilmeden, yoksa
+// yumuşak geçişle yeni listeye akar.
 //
 // Varsayılan KAPALI. Açma/kapama ve düzey Ayar panelinde; seçim tarayıcıda hatırlanır. Tarayıcılar
 // ses başlatmak için dokunuş ister: kayıtlı ayar "açık" ise ilk dokunuşta/tuşta başlar.
 // 9:16 kayıtta ses, hoparlörden bağımsız bir yoldan (MediaStream) kayda karışır; düzey ayarından etkilenmez.
 
-export interface Ruh {
-  ad: string;
-  /** Uğultunun temel frekansı (Hz) ve temele göre oranları. */
-  temel: number;
-  oranlar: number[];
-  /** Nota frekansı = temel × 4 × 2^(yarım ses / 12); pentatonik dizi. */
-  notalar: number[];
-  /** İki nota arası bekleme aralığı (sn). */
-  aralik: [number, number];
-  /** Süzgeç tepe frekansı (Hz): büyüdükçe parlak. */
-  suzgec: number;
-  /** Notaların gürlüğü (0–1). */
-  notaSes: number;
-}
+import { RUHLAR, ambiyansKur, type Ambiyans, type Ruh } from './ses/ruhlar.ts';
+import { HAVALAR } from './ses/havalar.ts';
+import { listeKur, VARSAYILAN_LISTE, type Liste, type ListeAyar, type ListeOge } from './ses/liste.ts';
+export { RUHLAR, ambiyansKur, HAVALAR };
+export type { Ambiyans, Ruh };
 
-export const RUHLAR: Record<string, Ruh> = {
-  // Uzay: A, koyu, geniş; seyrek ve yavaş notalar
-  uzay: { ad: 'Uzay', temel: 55, oranlar: [1, 1.5, 2, 3], notalar: [0, 3, 7, 10, 14], aralik: [6, 11], suzgec: 520, notaSes: 0.05 },
-  // Matematik Tezgâhı: D, biraz daha parlak ve hareketli; "düşünme" havası
-  tezgah: { ad: 'Matematik Tezgâhı', temel: 73.42, oranlar: [1, 1.5, 2, 3], notalar: [0, 2, 4, 7, 9], aralik: [3.5, 7.5], suzgec: 900, notaSes: 0.06 },
-};
+/** Bir dünyanın ses ayarı (site.config.ts → dunyalar[].ses). */
+export interface DunyaSes {
+  havalar: { id: string; agirlik?: number }[];
+  /** Her havanın çalma süresi aralığı (sn). */
+  havaSn?: [number, number];
+  /** Havalar arası geçiş süresi aralığı (sn). */
+  gecisSn?: [number, number];
+}
 
 export const SES_ANAHTAR = 'uzayli-ses';
 export const DUZEY_ANAHTAR = 'uzayli-ses-duzey';
+export const HAVA_ANAHTAR = 'uzayli-ses-hava';
 
 const oku = (a: string): string | null => {
   try {
@@ -56,179 +53,39 @@ export function sesDuzey(): number {
   const v = Number(oku(DUZEY_ANAHTAR));
   return oku(DUZEY_ANAHTAR) !== null && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.4;
 }
-/** Sayfanın dünyasının ses ruhu (yoksa null: bu dünyada ses yok). */
-export const sayfaRuhu = (): string | null => {
-  const r = document.documentElement.dataset.ses;
-  return r && RUHLAR[r] ? r : null;
-};
+/** Sayfanın dünyasının ses listesi (yoksa null: bu dünyada ses yok). Base.astro <html data-ses-liste> yazar. */
+export function sayfaListesi(): DunyaSes | null {
+  const ham = document.documentElement.dataset.sesListe;
+  if (!ham) return null;
+  try {
+    const l = JSON.parse(ham) as DunyaSes;
+    return l.havalar?.some((h) => HAVALAR[h.id]) ? l : null;
+  } catch {
+    return null;
+  }
+}
+/** Sayfa dünyasında ses var mı? (Eski ad: v0.12'de ruhun adını verirdi; şimdi dünyanın kimliği.) */
+export const sayfaRuhu = (): string | null => (sayfaListesi() ? (document.documentElement.dataset.dunya ?? 'uzay') : null);
+
+/** Ayar panelindeki hava seçimi: 'karisik' (dünyanın listesi) ya da bir havanın kimliği. */
+export function sesHavaSecimi(): string {
+  const v = oku(HAVA_ANAHTAR);
+  return v && HAVALAR[v] ? v : 'karisik';
+}
+
+/** Çalınacak liste: sabitlenmiş hava varsa tek hava, yoksa dünyanın karışık listesi. */
+function ogeler(): ListeOge[] {
+  const sec = sesHavaSecimi();
+  const l = sayfaListesi();
+  // Sabitlenen hava bu dünyanın listesinde yoksa (başka dünyadan kalmış) Karışık çalar; panel de öyle gösterir
+  if (sec !== 'karisik' && (!l || l.havalar.some((h) => h.id === sec))) return [{ id: sec, agirlik: 1 }];
+  return (l?.havalar ?? [{ id: 'uzay' }]).filter((h) => HAVALAR[h.id]).map((h) => ({ id: h.id, agirlik: h.agirlik ?? 1 }));
+}
+function listeAyari(): ListeAyar {
+  const l = sayfaListesi();
+  return { havaSn: l?.havaSn ?? VARSAYILAN_LISTE.havaSn, gecisSn: l?.gecisSn ?? VARSAYILAN_LISTE.gecisSn };
+}
 export const sesVar = () => typeof AudioContext !== 'undefined' || typeof (window as any).webkitAudioContext !== 'undefined';
-
-// ---------------------------------------------------------------------------------------------
-//  Üretim (BaseAudioContext ile çalışır; testlerde OfflineAudioContext'e de kurulabilir)
-// ---------------------------------------------------------------------------------------------
-
-/** Kahverengi gürültü tamponu (alçak frekanslar ağır): hafif "boşluk" sesi. */
-function gurultuTamponu(ctx: BaseAudioContext, sn: number): AudioBuffer {
-  const n = Math.floor(ctx.sampleRate * sn);
-  const t = ctx.createBuffer(2, n, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = t.getChannelData(c);
-    let son = 0;
-    for (let i = 0; i < n; i++) {
-      son = (son + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-      d[i] = son * 3.5;
-    }
-  }
-  return t;
-}
-
-/** Yankı için kendiliğinden sönen gürültü darbesi (konvolüsyon cevabı). */
-function yankiCevabi(ctx: BaseAudioContext, sn = 3.2): AudioBuffer {
-  const n = Math.floor(ctx.sampleRate * sn);
-  const t = ctx.createBuffer(2, n, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = t.getChannelData(c);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
-  }
-  return t;
-}
-
-export interface Ambiyans {
-  /** [bas, bit) aralığındaki notaları çizelgeye yazar (gerçek zamanda her saniye az sonrası için çağrılır). */
-  planla(bas: number, bit: number): void;
-  /** Küçük yumuşak işaret (adım değişimi). */
-  isaret(t: number): void;
-  /** Sürekli kaynakları durdur. */
-  durdur(t: number): void;
-}
-
-/**
- * Ambiyansı kurar ve çıkışa (cikis) bağlar. Uğultu hemen başlar; notalar planla() ile gelir.
- */
-export function ambiyansKur(ctx: BaseAudioContext, cikis: AudioNode, ruhId: string, baslangic = 0): Ambiyans {
-  const r = RUHLAR[ruhId] ?? RUHLAR.uzay;
-  const bus = ctx.createGain();
-  bus.gain.value = 1;
-  const suzgec = ctx.createBiquadFilter();
-  suzgec.type = 'lowpass';
-  suzgec.frequency.value = r.suzgec;
-  suzgec.Q.value = 0.4;
-  bus.connect(cikis);
-
-  // Yankı kolu (notalar buradan geçer)
-  const konv = ctx.createConvolver();
-  konv.buffer = yankiCevabi(ctx);
-  const yankiSes = ctx.createGain();
-  yankiSes.gain.value = 0.9;
-  konv.connect(yankiSes);
-  yankiSes.connect(bus);
-
-  // (1) Uğultu: her oran için iki hafif ayarsız sinüs → yavaş "çırpınma"
-  const ugultu = ctx.createGain();
-  ugultu.gain.value = 0;
-  ugultu.gain.setTargetAtTime(0.05, baslangic, 3); // 3 sn'de yumuşakça gelir
-  const kaynaklar: AudioScheduledSourceNode[] = [];
-  r.oranlar.forEach((oran, i) => {
-    for (const ayar of [-4, 5]) {
-      const o = ctx.createOscillator();
-      o.type = i === 0 ? 'triangle' : 'sine';
-      o.frequency.value = r.temel * oran;
-      o.detune.value = ayar;
-      const g = ctx.createGain();
-      g.gain.value = (i === 0 ? 0.55 : 0.4) / (1 + i * 0.5);
-      o.connect(g);
-      g.connect(suzgec);
-      o.start(baslangic);
-      kaynaklar.push(o);
-    }
-  });
-  suzgec.connect(ugultu);
-  ugultu.connect(bus);
-  // Süzgecin yavaş nefesi (çok yavaş LFO)
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 0.045;
-  const lfoDerinlik = ctx.createGain();
-  lfoDerinlik.gain.value = r.suzgec * 0.35;
-  lfo.connect(lfoDerinlik);
-  lfoDerinlik.connect(suzgec.frequency);
-  lfo.start(baslangic);
-  kaynaklar.push(lfo);
-
-  // Gürültü tabanı
-  const gur = ctx.createBufferSource();
-  gur.buffer = gurultuTamponu(ctx, 6);
-  gur.loop = true;
-  const gurSuz = ctx.createBiquadFilter();
-  gurSuz.type = 'lowpass';
-  gurSuz.frequency.value = 220;
-  const gurSes = ctx.createGain();
-  gurSes.gain.value = 0.35;
-  gur.connect(gurSuz);
-  gurSuz.connect(gurSes);
-  gurSes.connect(ugultu);
-  gur.start(baslangic);
-  kaynaklar.push(gur);
-
-  // (2) Notalar
-  let sonNota = baslangic + 1.5 + Math.random() * 2;
-  let sonIndeks = -1;
-  const nota = (t: number, frekans: number, ses: number, uzun = 1) => {
-    const o = ctx.createOscillator();
-    o.type = 'sine';
-    o.frequency.value = frekans;
-    const o2 = ctx.createOscillator(); // yarım oktav üstü ince bir ton: çan gibi
-    o2.type = 'sine';
-    o2.frequency.value = frekans * 2.0;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(ses, t + 1.1 * uzun);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 6 * uzun);
-    const g2 = ctx.createGain();
-    g2.gain.value = 0.18;
-    o.connect(g);
-    o2.connect(g2);
-    g2.connect(g);
-    g.connect(konv);
-    const kuru = ctx.createGain();
-    kuru.gain.value = 0.25;
-    g.connect(kuru);
-    kuru.connect(bus);
-    o.start(t);
-    o2.start(t);
-    o.stop(t + 6.2 * uzun);
-    o2.stop(t + 6.2 * uzun);
-  };
-
-  return {
-    planla(bas, bit) {
-      while (sonNota < bit) {
-        if (sonNota >= bas) {
-          // Aynı notayı arka arkaya çalma
-          let i = Math.floor(Math.random() * r.notalar.length);
-          if (i === sonIndeks) i = (i + 1) % r.notalar.length;
-          sonIndeks = i;
-          nota(sonNota, r.temel * 4 * Math.pow(2, r.notalar[i] / 12), r.notaSes);
-        }
-        sonNota += r.aralik[0] + Math.random() * (r.aralik[1] - r.aralik[0]);
-      }
-    },
-    isaret(t) {
-      const f = r.temel * 8 * Math.pow(2, r.notalar[2] / 12);
-      nota(t, f, r.notaSes * 0.7, 0.35);
-    },
-    durdur(t) {
-      ugultu.gain.cancelScheduledValues(t);
-      ugultu.gain.setTargetAtTime(0, t, 0.4);
-      for (const k of kaynaklar) {
-        try {
-          k.stop(t + 2);
-        } catch {
-          /* zaten durmuş */
-        }
-      }
-    },
-  };
-}
 
 // ---------------------------------------------------------------------------------------------
 //  Sayfadaki çalıcı (tek örnek)
@@ -237,7 +94,7 @@ export function ambiyansKur(ctx: BaseAudioContext, cikis: AudioNode, ruhId: stri
 let ctx: AudioContext | null = null;
 let hoparlor: GainNode | null = null;
 let kayitHedefi: MediaStreamAudioDestinationNode | null = null;
-let ambi: Ambiyans | null = null;
+let liste: Liste | null = null;
 let zamanlayici = 0;
 let kayitKullanimi = 0;
 let dinlemede = false;
@@ -259,24 +116,33 @@ function bagla(): boolean {
   yol.gain.value = 1;
   yol.connect(hoparlor);
   yol.connect(kayitHedefi);
-  ambi = ambiyansKur(ctx, yol, ruh, ctx.currentTime);
+  liste = listeKur(ctx, yol, HAVALAR, ogeler(), listeAyari(), ctx.currentTime);
   zamanlayici = window.setInterval(() => {
-    if (ctx && ctx.state === 'running') ambi?.planla(ctx.currentTime, ctx.currentTime + 14);
+    if (ctx && ctx.state === 'running') liste?.planla(ctx.currentTime);
   }, 1000);
+  ctx.addEventListener('statechange', durumHaber);
   return true;
 }
 
 function sustur() {
   if (!ctx) return;
   window.clearInterval(zamanlayici);
-  ambi?.durdur(ctx.currentTime);
+  liste?.durdur(ctx.currentTime, 2);
   const c = ctx;
   setTimeout(() => c.close().catch(() => {}), 2600);
   ctx = null;
   hoparlor = null;
   kayitHedefi = null;
-  ambi = null;
+  liste = null;
+  durumHaber();
 }
+
+/** Ses durumu değişince panel haberdar olsun (ipucu satırı, düğmeler). */
+function durumHaber() {
+  window.dispatchEvent(new Event('uzayli:ses-durum'));
+}
+/** Ses şu an gerçekten çalıyor mu (bağlam çalışıyor mu)? */
+export const sesCaliyor = () => !!ctx && ctx.state === 'running';
 
 function duzeyiUygula() {
   if (ctx && hoparlor) hoparlor.gain.setTargetAtTime(hoparlorDuzeyi(), ctx.currentTime, 0.25);
@@ -287,6 +153,7 @@ export async function sesBaslat(): Promise<boolean> {
   if (!bagla() || !ctx) return false;
   if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
   duzeyiUygula();
+  durumHaber();
   return ctx.state === 'running';
 }
 
@@ -320,8 +187,33 @@ export function sesIlkDokunus() {
 
 /** Küçük adım işareti: yalnız ses açıkken çalar. */
 export function sesIsareti() {
-  if (!ctx || ctx.state !== 'running' || !ambi || !sesAcik()) return;
-  ambi.isaret(ctx.currentTime + 0.02);
+  if (!ctx || ctx.state !== 'running' || !liste || !sesAcik()) return;
+  liste.isaret(ctx.currentTime + 0.02);
+}
+
+/** Ayar panelinden hava seçimi: 'karisik' ya da bir hava kimliği. Çalıyorsa 6 sn'de yumuşakça geçer. */
+export function sesHavaAyarla(id: string) {
+  yaz(HAVA_ANAHTAR, id !== 'karisik' && HAVALAR[id] ? id : 'karisik');
+  liste?.yeniListe(ogeler(), 6, ctx?.currentTime);
+}
+
+/**
+ * Her sayfa girişinde (ClientRouter) çağrılır. Ses motoru sayfalar arasında yaşar; burada yalnız
+ * yeni dünyaya uyarız: listesi varsa çalan hava listede kalıyorsa kesilmez, kalmıyorsa yumuşakça akar;
+ * dünyada ses yoksa yumuşakça kapanır; ses açık ama henüz çalmıyorsa (ilk giriş ya da yeni açılış)
+ * başlatmayı dener.
+ */
+export function sesSayfaGirdi() {
+  const var_ = !!sayfaRuhu();
+  if (ctx) {
+    if (!var_) sustur();
+    else liste?.yeniListe(ogeler(), 8, ctx.currentTime);
+    return;
+  }
+  if (!var_ || !sesAcik()) return;
+  // Kullanıcı bu belgede zaten dokunmuşsa tarayıcı sessiz başlatmaya izin verir
+  if ((navigator as any).userActivation?.hasBeenActive) void sesBaslat();
+  else sesIlkDokunus();
 }
 
 /**
