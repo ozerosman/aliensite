@@ -3,7 +3,7 @@
 Son güncelleme: 22 Aralık 2026 (v0.15.0 · Günlük Düşünce).
 
 ## Sürüm
-v0.15.1 PR'da (üst menünün buzlu camı; birleşince Osman `v0.15.1` Release'ini koyar). v0.15.0 yayında (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (, PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.15.1 PR'da (üst menünün buzlu camı; birleşince Osman `v0.15.1` Release'ini koyar). v0.15.0 yayında (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
