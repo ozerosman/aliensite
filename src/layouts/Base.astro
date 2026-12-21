@@ -22,7 +22,7 @@ interface Props {
   dunya?: string;
   /** Sahnenin tam halini ister (Uzay'da: kara delik). Ana sayfa kullanır. */
   kahraman?: boolean;
-  /** Aracın kendi sayfası (/tezgah/<arac>/): alt köşe etiketleri araç içeriğinin üstüne binmesin diye gizlenir. */
+  /** Aracın kendi sayfası (/tezgah/<arac>/) ve aracı ilk ekranda tutan ders sayfaları (v0.15): alt köşe etiketleri araç içeriğinin üstüne binmesin diye gizlenir. */
   aracSayfa?: boolean;
 }
 const { baslik, aciklama = site.aciklama, sakin = false, konum = 'SEKTÖR 00 · ANA ÜS', kahraman = false, aracSayfa = false } = Astro.props;

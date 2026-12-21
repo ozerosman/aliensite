@@ -3,6 +3,7 @@
 //   guncellemeler : src/content/guncellemeler/ altındaki sürüm kayıtları (her sürüm bir dosya)
 //   araclar       : src/content/araclar/ altındaki Matematik Tezgâhı araçları (her araç bir dosya)
 //   integraller   : src/content/integraller/ altındaki sık kullanılan integraller (her integral bir dosya)
+//   dusunce       : src/content/dusunce/ altındaki Günlük Düşünce soruları (her soru bir dosya)
 // Aşağıdaki şema, dosyaların başındaki bilgilerin (frontmatter) hangi alanları taşıyabileceğini söyler.
 // "optional" olanları yazmak zorunda değilsin.
 import { defineCollection } from 'astro:content';
@@ -12,7 +13,7 @@ import { z } from 'astro/zod';
 const birYaDaCok = z.union([z.string(), z.array(z.string())]).optional();
 
 const icerik = defineCollection({
-  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**', '!integraller/**'], base: './src/content' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**', '!integraller/**', '!dusunce/**'], base: './src/content' }),
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
@@ -164,4 +165,29 @@ const integraller = defineCollection({
   }),
 });
 
-export const collections = { icerik, guncellemeler, araclar, integraller };
+/**
+ * Günlük Düşünce soruları (v0.15). Yeni soru = bu klasöre yeni bir MDX dosyası; dosya adı sorunun kimliği.
+ * Gövde soru metnidir (düz yazı, en fazla üç cümle). Hangi gün hangi sorunun çıkacağını `sira` ve
+ * `haftalik` belirler (src/lib/dusunce.ts): yeni soruları büyük sira numarasıyla sona ekle, eski günler değişmez.
+ */
+const dusunce = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/dusunce' }),
+  schema: z.object({
+    /** Soru türü: altı türden biri. */
+    tur: z.enum(['neden', 'fermi', 'gozlem', 'mantik', 'tarih', 'etik']),
+    /** 1 kolay, 2 orta, 3 zor. */
+    zorluk: z.number().int().min(1).max(3),
+    /** true ise "Haftanın sorusu" havuzunda (cumartesi ve pazar çıkar). */
+    haftalik: z.boolean().default(false),
+    /** Düşünme yolu: cevabı vermez, nereden başlanacağını söyler. */
+    ipucu: z.string().min(1),
+    /** Havuz sırası; küçük olan önce. */
+    sira: z.number(),
+    /** Sitede ilgili sayfa: yol ("tezgah/integral") ve görünen ad. */
+    bak: z.object({ yol: z.string(), ad: z.string() }).optional(),
+    /** Fermi sorularında beklenen büyüklük mertebesi. */
+    olcek: z.string().optional(),
+  }),
+});
+
+export const collections = { icerik, guncellemeler, araclar, integraller, dusunce };

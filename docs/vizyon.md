@@ -123,7 +123,7 @@ Amaç: fizik için gereken matematiği görerek, temelden kurmak. Araçlar ortak
 - **Güneş Sistemi gezisi:** gerçek ölçek / görünür ölçek düğmesi (gerçek ölçekte gezegenlerin kaybolması başlı başına öğretici), gezegen ve Güneş katmanları, manyetik alanlar, gerçek yörünge verisiyle Kepler yasalarının kontrolü.
 - **Komşu yıldızlar → Samanyolu → galaksiler → kozmik ağ → gözlemlenebilir evren → olası evrenler** (kozmoloji; spekülatif kısımlar etiketli).
 - **Gökyüzü:** Ankara (ya da seçilen konum) ve tarih için gökyüzü, takımyıldızları, hangisi ne zaman nereden görünür; teleskopla gözlem planlayıcı.
-- **Kuzey ışıkları:** güneş rüzgârı, manyetosfer, renklerin kaynağı (oksijen 557.7 nm yeşil, 630 nm kırmızı; azot mor-mavi). Aynı zamanda Gözlem dünyasının arka planı (WebGL shader ile perde perde dalgalanan ışık).
+- **Kuzey ışıkları:** güneş rüzgârı, manyetosfer, renklerin kaynağı (oksijen 557.7 nm yeşil, 630 nm kırmızı; azot mor-mavi). Aynı zamanda Gözlem dünyasının arka planı (perde perde dalgalanan ışık; v0.15'te 2B tuvalde yapıldı, WebGL gerekmedi).
 - **Gözlemevleri ve araştırma kurumları:** dünya haritası üzerinde (LIGO, CERN, ALMA, TÜBİTAK Ulusal Gözlemevi, Doğu Anadolu Gözlemevi...).
 
 ### Elektronik
@@ -283,7 +283,7 @@ Katman 1 · Temel (v0.2 → v1.0.0)
 - **v0.12 · Anlaşılırlık ve fizik:** her araca "İlk adım", matrisin baştan anlaşılır hale gelmesi, integral tezgâhına fizik modu, yuvarlanma yarışı ve Monte Carlo; hatalar ve varsayılan palet (derin uzay). Osman'ın v0.11 denemesinden sonra (19 Aralık 2026). Plan: `docs/planlar/v0.12-anlasilirlik.md`.
 - **v0.13 · Ses, matris ve keşif:** ses sayfalar arasında kesilmesin (sayfa geçişi), ses havaları (derin uzay, karanlık — Osman'ın en sevdiği dizi *Dark*'ın havasından esinlenen —, kristal, darbe, ilham; Matematik Tezgâhı'nda karışık çalma listesi), matriste ters, devrik ve özdeğer–özvektör adım adım, yuvarlanma yarışı integral tezgâhında görünür bir sekme. Osman'ın v0.12 geri bildirimi (19 Aralık 2026). Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`.
 - **v0.14 · Görsel dil II:** kalan yedi araç, ana sayfa, 9:16 kaydın sinematikleşmesi (v0.13 planının onay noktası 1'e bağlı).
-- **v0.15 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi.
+- **v0.15 · Günlük Düşünce:** ilk 60 soru + "Claude'da tartış" düğmesi; Gözlem dünyası aurora sahnesiyle açıldı. Tamamlandı (22 Aralık 2026).
 - **v1.0.0 · EMT ve klasik mekanik:** Kepler türetmesi ve EMT alan çizgileriyle başlar (EMT alan tezgâhının motorunu kullanır); Osman tatilde bu iki konuda sağlam bir altyapı istiyor, gerekirse iki aşamaya bölünür. Bu aşama bitince Katman 1 tamam.
 
 Katman 2 · Büyüme (v1.x)

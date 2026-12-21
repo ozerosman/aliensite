@@ -112,7 +112,8 @@ export function kur(kok: HTMLElement) {
   const imlecEl = $('[data-imlec]');
   // v0.14: imlecin altındaki x, f(x), f′(x) sahnenin içindeki HUD'da (aktif fonksiyon için)
   const hudYer = document.createElement('div');
-  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b tz-hud-kacak';
+  hudYer.dataset.yan = 'sag';
   const hudKutu = hudKutusu('İmleç', [{ ad: 'x', id: 'x' }, { ad: 'f(x)', id: 'y', sonuc: true }, { ad: 'f′(x)', id: 'd' }], { nokta: 'var(--fc-f)' });
   hudYer.append(hudKutu);
   imlecEl.parentElement!.append(hudYer);
@@ -125,6 +126,18 @@ export function kur(kok: HTMLElement) {
     hudAd[2].textContent = `${ad}′(x)`;
     if (x === null || !b || D.gizli.has(ad)) return hudYaz(hudYer, { x: '—', y: '—', d: '—' });
     hudYaz(hudYer, { x, y: b.f(x), d: b.d1(x) });
+  }
+  // v0.15: HUD kutusu sağ altta durur (sol üstteki f(x) etiketini ve eğrinin ilk tepesini örtmesin);
+  // imleç kutuya yaklaşınca öbür alt köşeye geçer, eğri üstünde gezerken kutunun altında kalmasın.
+  function hudYanSec(px: number, py: number) {
+    const sahne = hudYer.parentElement!.getBoundingClientRect();
+    const r = hudYer.getBoundingClientRect();
+    const pay = 40;
+    const sol = r.left - sahne.left;
+    const ust = r.top - sahne.top;
+    if (px > sol - pay && px < sol + r.width + pay && py > ust - pay && py < ust + r.height + pay) {
+      hudYer.dataset.yan = hudYer.dataset.yan === 'sol' ? 'sag' : 'sol';
+    }
   }
   const ornekSec = kok.closest('[data-arac]')?.querySelector<HTMLSelectElement>('[data-ornek]') ?? null;
   const girdi = (ad: string) => $<HTMLInputElement>(`[data-girdi="${ad}"]`);
@@ -890,6 +903,7 @@ export function kur(kok: HTMLElement) {
     if (!fare || surukle) return hudImlec(null);
     const { px, py } = fare;
     if (px < eksen.sol || px > eksen.sag || py < eksen.ust || py > eksen.alt) return hudImlec(null);
+    hudYanSec(px, py);
     hudImlec(eksen.veriX(px));
     let yakin: (typeof cizilenIsaretler)[number] | null = null;
     let enAz = 10;

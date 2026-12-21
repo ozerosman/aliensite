@@ -1,0 +1,38 @@
+---
+// GÖZLEM DÜNYASININ SAHNESİ (sahne: 'aurora'), v0.15.
+// Koyu gece göğü, az sayıda yıldız ve üstünde yavaş kıpırdayan kuzey ışığı perdeleri (yeşil–mor).
+// 2B tuval, WebGL değil. Animasyon ayarı kapalıysa tek kare çizilir ve durur.
+// Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+---
+
+<div class="gece" aria-hidden="true">
+  <canvas id="aurora-tuval"></canvas>
+</div>
+
+<style is:global>
+  .gece {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .gece canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* İçerik sayfalarında gökyüzü biraz daha sakin; yazı okunaklı kalsın. */
+  body[data-sakin] .gece {
+    opacity: 0.8;
+  }
+</style>
+
+<script>
+  import { auroraKur } from '../../scripts/aurora';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const t = document.getElementById('aurora-tuval') as HTMLCanvasElement | null;
+    if (t) auroraKur(t);
+  });
+</script>

@@ -167,7 +167,7 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
 {/* ---------------- KONU SAYFASI ---------------- */}
 {
   tur === 'konu' && konu && Icerik && (
-    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin>
+    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin aracSayfa={aracUstte}>
       <div class="sarici dar">
         <header class="sayfa-bas" data-sikisik={aracUstte ? '' : undefined}>
           <nav class="iz">

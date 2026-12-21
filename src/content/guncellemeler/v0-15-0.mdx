@@ -1,0 +1,28 @@
+---
+surum: 0.15.0
+tarih: 2026-12-22
+baslik: Günlük Düşünce
+ozet: Her gün için bir düşünme sorusu, ipucu, tarayıcında saklanan cevap kutusu ve "Claude'da tartış" düğmesi; Gözlem dünyası aurora sahnesiyle açıldı; fonksiyon çizicideki HUD kutusu eğrinin üstünü kapatmıyor.
+---
+
+**Görünen değişiklikler**
+
+- **Günlük Düşünce (`/dusunce/`):** her gün İstanbul saatine göre değişen bir soru. Altı türü var: neden böyle, Fermi tahmini, gözlem, mantık, tarih, etik. Cumartesi ve pazar aynı soru gelir; hafta sonunun sorusu daha zordur ve "Haftanın sorusu" diye işaretlenir.
+  - **Düşünme yolu:** soruyla birlikte gelen kapalı bir ipucu kutusu; cevabı vermez, nereden başlayacağını söyler.
+  - **Cevap kutusu:** yazdığın cevap yalnız bu tarayıcında saklanır; sunucuya gitmez.
+  - **Claude'da tartış:** soruyu, ipucunu ve yazdığın cevabı hazır bir mesaj olarak Claude masaüstü uygulamasında yeni sohbete açar. Yanındaki "Kopyala" düğmesi aynı mesajı panoya alır. Göndermek sende.
+  - **Geçmiş:** yan sütunda şimdiye kadar gelen sorular; cevap yazdıklarının noktası dolu. Eski bir soruya tıklayıp cevabını düzeltebilirsin; "bugüne dön" ile geri gelirsin. Gelecekteki sorulara bağlantıyla da girilmez.
+  - **Cevaplarımı indir:** yazdığın bütün cevaplar tek bir Markdown dosyası olarak iner.
+  - Soru havuzunda 60 soru var (14 neden, 12 Fermi, 8 gözlem, 10 mantık, 8 tarih, 8 etik; 8'i haftanın sorusu). Yeni sorular havuzun sonuna eklenir, geçmiş günlerin sorusu değişmez. Bazı sorularda sitedeki ilgili araç ya da sayfaya "Bak" bağlantısı var.
+- **Ana sayfa:** kara deliğin altında tek satırlık "Bugünün sorusu" kartı; tıklayınca `/dusunce/` açılır. Dar ekranda kart istasyonların üstünde durur.
+- **Gözlem dünyası açıldı:** Günlük Düşünce bu dünyada. Sahnesi aurora: yeşil ve mor perdeler, sabit yıldızlar. Animasyon kapalıysa tek kare çizilir. Ses listesi kendine ait: Sarkaç ve Zaman organı.
+- **Fonksiyon çizici:** canlı değerlerin HUD kutusu sağ üste taşındı, imleç kutuya yaklaşınca sola geçer; ilk tepe noktası ve "f(x)" yazısı artık kapanmıyor.
+- **Ders sayfaları:** aracın en üstte olduğu sayfalarda alt köşe etiketleri gizli; sürüm şeridi araca binmiyor.
+
+**Altyapı**
+
+- `src/lib/dusunce.ts`: seçim, geçmiş, cevap anahtarı, indirme dosyası ve Claude mesajı için saf hesap; tarayıcıya ya da Astro'ya bağlı değil, testlerde saat sahte verilebiliyor.
+- `src/content/dusunce/*.mdx`: soru havuzu (yeni `dusunce` koleksiyonu; `tur`, `zorluk`, `haftalik`, `ipucu`, `sira`, isteğe bağlı `bak` ve `olcek`). `site.config.ts → dusunce.baslangic` ilk günü belirler.
+- `src/sahneler/aurora/` ve `src/scripts/aurora.ts`: aurora sahnesi (2B tuval); Gözlem paleti `src/styles/paletler/gozlem.css`.
+- `src/scripts/dusunce.ts` ve `dusunce-kart.ts`: sayfanın ve ana sayfa kartının tarayıcı kodu.
+- Testler: toplam 190 (Günlük Düşünce için 25).
