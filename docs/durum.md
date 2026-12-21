@@ -3,7 +3,7 @@
 Son güncelleme: 22 Aralık 2026 (v0.13.0 · Ses, matris ve keşif).
 
 ## Sürüm
-v0.13.0 (`v0.13-ses-matris` dalında, ses PR'ı bekliyor; taslağı #21 ile main'de). Yayında v0.12.0 (etiket `v0.12.0` → `bb2a888`). `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.13.0 yayında (etiket `v0.13.0` → `630c133`; #21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -220,11 +220,10 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. Ses PR'ını (`v0.13-ses-matris` → `main`) "Squash and merge" ile birleştir. Birleşmeden etiket koyma: `v0.13.0` ses PR'ının commit'ini göstermeli.
-2. GitHub Release ile `v0.13.0` etiketini koy (hedef: main'deki birleşme commit'i).
-3. Canlı sitede (aliensite.vercel.app) ses açıp dünyalar arasında gezerek sesin kesilmediğini ve ipucu satırını kendi kulağınla doğrula; Uzay, Atölye, Kütüphane ve Matematik Tezgâhı hava listelerini istersen `site.config.ts`'te değiştirttir.
+1. v0.14 plan PR'ını (`merkez-v0.14-plan` → `main`) "Squash and merge" ile birleştir, dalı sil.
+2. Projede yeni sohbet aç, v0.14 · Görsel dil II'yi başlat; plandaki dört onay noktasına cevabını yaz.
+3. Sesleri zamanla dinle; sıkan bir hava olursa listeyi `site.config.ts`'te ya da havayı `src/scripts/ses/havalar.ts`'te değiştirttir.
 4. Proje eşitlemesi: "Sync now".
-5. Merkez'de v0.14 · Görsel dil II planını hazırlat.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -233,4 +232,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.14 · Görsel dil II (kalan yedi araç ve ana sayfa; v0.11'in devamı). Ardından v0.15 Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Plan Merkez'de hazırlanır; her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.12.0` → `bb2a888`.
+v0.14 · Görsel dil II: kalan yedi aracın yeni dile taşınması, ana sayfa, 9:16 kaydın sinematikleşmesi. Plan: `docs/planlar/v0.14-gorsel-dil-2.md` (Merkez, 22 Aralık 2026). Ardından v0.15 Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.13.0` → `630c133`.
