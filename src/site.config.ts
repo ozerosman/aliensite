@@ -36,10 +36,17 @@ export interface DunyaAyar {
   /** Ambiyans müziği; null ise yok. */
   muzik: MuzikAyar | null;
   /**
-   * Kodla üretilen ambiyans sesi (v0.12): src/scripts/ses.ts → RUHLAR'daki ruhun adı. Yoksa bu dünyada
-   * ses yok ve Ayar panelinde ses anahtarı görünmez. Varsayılan hep kapalı; ziyaretçi açar.
+   * Kodla üretilen ambiyans sesi (v0.12, v0.13'te çalma listesi oldu): bu dünyada hangi havaların çalacağı
+   * (src/scripts/ses/havalar.ts → HAVALAR'daki kimlikler) ve her birinin ağırlığı. Hava sırası her ziyarette
+   * karışıktır, aynı hava arka arkaya gelmez. `havaSn` bir havanın çalma süresi, `gecisSn` iki hava arası
+   * yumuşak geçiş süresi (saniye aralığı). Yoksa bu dünyada ses yok ve Ayar panelinde ses anahtarı
+   * görünmez. Varsayılan hep kapalı; ziyaretçi açar. Ziyaretçi Ayar panelinden tek bir havayı sabitleyebilir.
    */
-  ses?: string | null;
+  ses?: {
+    havalar: { id: string; agirlik?: number }[];
+    havaSn?: [number, number];
+    gecisSn?: [number, number];
+  } | null;
 }
 
 export interface BolumAyar {
@@ -83,7 +90,8 @@ export const site = {
  * Sahnesi henüz yazılmamış dünyalar düz zeminle çalışır.
  */
 export const dunyalar: DunyaAyar[] = [
-  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null, ses: 'uzay' },
+  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
   // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
   // v0.12: varsayılan derin uzay (Osman'ın v0.11 sonrası isteği); ilki varsayılan.
@@ -93,7 +101,7 @@ export const dunyalar: DunyaAyar[] = [
     sahne: null,
     palet: 'derin-uzay',
     muzik: null,
-    ses: 'tezgah',
+    ses: { havalar: [{ id: 'zaman', agirlik: 2 }, { id: 'karanlik' }, { id: 'sarkac' }, { id: 'tezgah' }] },
     paletler: [
       { id: 'derin-uzay', ad: 'Derin uzay' },
       { id: 'altin-gece', ad: 'Altın gece' },
@@ -101,10 +109,12 @@ export const dunyalar: DunyaAyar[] = [
     ],
   },
   // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null },
+  { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
   { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
-  { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null },
+  { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   { id: 'gozlem', ad: 'Gözlem', sahne: null, palet: 'koyu', muzik: null },
 ];
 

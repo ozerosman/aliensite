@@ -1120,3 +1120,27 @@ a.panel:hover::after {
 .ses-ayar input[type='range']:disabled {
   opacity: 0.4;
 }
+
+/* Ayar paneli · Ses havası seçici ve dokunuş ipucu (v0.13) */
+.ses-ayar select {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.35rem 0.5rem;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--cizgi, rgba(255, 255, 255, 0.25));
+  border-radius: 6px;
+  font: inherit;
+}
+.ses-ayar label[for='ses-hava'] {
+  display: block;
+  margin-top: 0.7rem;
+}
+.ses-ipucu {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.ses-ipucu[hidden] {
+  display: none;
+}

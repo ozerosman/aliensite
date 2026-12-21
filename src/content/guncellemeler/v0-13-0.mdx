@@ -1,0 +1,29 @@
+---
+surum: 0.13.0
+tarih: 2026-12-22
+baslik: Ses, matris ve keşif
+ozet: Sayfa geçişinde kesilmeyen, her dünyada karışık çalan beş havalı ses; matriste ters, devrik ve özdeğer sekmeleri; integral tezgâhında yarışın ve deneylerin üstte sekmeler olarak görünmesi.
+---
+
+**Görünen değişiklikler**
+
+- **Ses:**
+  - Beş yeni hava: Derin uzay, Karanlık, Darbe, Zaman organı ve Sarkaç. Hepsi kodla üretiliyor, ses dosyası yok. Zaman organı uzay filmlerini, Sarkaç ise loş ve soğuk bir diziyi anımsatıyor; ikisi de özgün besteler.
+  - Her dünya kendi listesinden karışık sırayla, uzunca çalıyor (bir hava dört ila altı dakika), havalar arasında yumuşakça akıyor ve aynı hava arka arkaya gelmiyor.
+  - Sayfadan sayfaya geçerken ses kesilmiyor. Başka bir dünyaya geçince çalan hava yeni listede varsa sürüyor, yoksa yumuşakça yeni listeye akıyor.
+  - Ayar panelinde "Ses havası": Karışık ya da tek bir hava sabitlenebiliyor. 9:16 kayıtta seçili hava giriyor. Ses açık ama tarayıcı henüz dokunuş beklerken panelde küçük bir ipucu çıkıyor.
+- **Matris:** üç yeni sekme.
+  - **Ters:** $[A \mid I]$ üzerinde Gauss–Jordan adım adım; her satır işleminin yanında temel matrisi ve geometrik anlamı, sonda $AA^{-1}=I$ kontrolü. Determinantı sıfır olan matriste neden tersi olmadığı yazıyor.
+  - **Devrik:** $A^T$, simetrik olup olmadığı ve noktasal çarpım ilişkisi.
+  - **Özdeğer:** $\det(A-\lambda I)$ eğrisi ve $\lambda$ kaydırıcısı; kökler özdeğer, her biri için özvektör adımları.
+  - Yeni ders "Ters ve devrik"; özdeğer dersi aracı doğrudan Özdeğer sekmesinde açıyor.
+- **İntegral tezgâhı:** Fizik, Yuvarlanma yarışı ve Monte Carlo üstte sekme olarak duruyor; "Cismini yarışa sok" adımı yarışa götürüyor.
+- **Sayfa geçişi:** sayfalar arasında geçerken tam yükleme yok; menü, ses ve Ayar paneli yerinde kalıyor.
+
+**Altyapı**
+
+- `src/scripts/ses/`: `havalar.ts` (altı hava ve her birinin ölçülerek eşitlenmiş gürlük çarpanı), `liste.ts` (ağırlıklı karışık sıra, eşit güçlü çapraz geçiş), `ruhlar.ts` (v0.12'den gelen iki ruh), `adlar.ts` (panel adları). `ses.ts` çalıcıyı listeye bağlıyor.
+- `site.config.ts → DunyaAyar.ses` artık bir liste: `{ havalar: [{ id, agirlik }], havaSn, gecisSn }`. Yeni bir hava eklemek `havalar.ts`'e bir kayıt ve `adlar.ts`'e bir satır.
+- `src/scripts/sayfa.ts`: `sayfada(...)` bütün sayfa betiklerini `astro:page-load` altına alıyor, ayrılırken animasyon döngülerini ve WebGL bağlamlarını bırakıyor.
+- `src/scripts/mat/lineer.ts` ve `src/scripts/tezgah/matrisAdim.ts`: matris adımları saf fonksiyon olarak.
+- Testler: toplam 162 (ses 6, matris adımları 12).

@@ -1,17 +1,28 @@
 # Durum
 
-Son güncelleme: 19 Aralık 2026 (v0.12.0 · Anlaşılırlık ve fizik).
+Son güncelleme: 22 Aralık 2026 (v0.13.0 · Ses, matris ve keşif).
 
 ## Sürüm
-v0.12.0 (`v0.12-anlasilir` dalında, PR bekliyor). Yayında v0.11.0 (etiket `v0.11.0` → `762deb0`). Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.13.0 (`v0.13-ses-matris` dalında, ses PR'ı bekliyor; taslağı #21 ile main'de). Yayında v0.12.0 (etiket `v0.12.0` → `bb2a888`). `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
 - Yayın: Vercel, https://aliensite.vercel.app/ (main'e her push'ta otomatik).
 - Yayında v0.10.0 var (PR #14, `0533126`). v0.10.1, PR birleşince yayına çıkar.
-- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.12.0); 5 MDX şablonu.
+- İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.13.0); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.13'te yapılanlar (Ses, matris ve keşif)
+Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`. Aşama iki PR'da geldi: #21 (matris sekmeleri, integral sekmeleri, sayfa geçişi) ve ses PR'ı (bu dosyayla birlikte). Onay noktaları: (1) Görsel dil II v0.14'e kaldı; (2) sayfa geçişi (ClientRouter) açıldı; (3) ses havaları ve Karışık çalma listesi onaylandı, havaları Osman dinleyip seçti; (4) matriste ters, devrik ve özdeğer üçü de bu aşamada; (5) yarış üstte sekme ve "İlk adım" adımı olarak görünür oldu.
+1. **Ses havaları:** Osman altı denemeyi dinleyip Kristal ve İlham'ı çıkardı. Kalanlar: Derin uzay (v0.12'deki), Karanlık, Darbe, Zaman organı (org akorları, yükselen arpej, uzaktan saat tıkırtısı; arpej ikinci akorda, yaklaşık 16. saniyede giriyor, "fazla uzun" geri bildirimiyle kısaltıldı), Sarkaç (D minör drone, rüzgâr, seyrek piyano, uzaktan kapı gümbürtüsü). Bunların hepsi özgün besteler; hiçbir yerden örneklenmedi. Gürlükler A-ağırlıklı RMS ile yaklaşık −50 dB'de eşitlendi; çarpanlar `havalar.ts`'te: uzay 1, karanlık 0,2744, darbe 0,231, zaman 0,148, sarkaç 0,164.
+2. **Çalma listesi:** `liste.ts`; her dünya `site.config.ts`'teki listesinden ağırlıklı karışık sırayla çalar, bir hava 240–360 sn sürer, geçiş 20–30 sn, aynı hava arka arkaya gelmez. Dünya listeleri (Osman'ın sonradan değiştirebileceği ilk öneri): Uzay, Atölye, Kütüphane = Derin uzay (ağırlık 2), Darbe, Zaman organı, Sarkaç; Matematik Tezgâhı = Zaman organı (2), Karanlık, Sarkaç, Tezgâh (v0.12'deki tezgâh havası).
+3. **Çalıcı:** `ses.ts` artık `listeKur` kullanıyor. Motor modül durumunda yaşıyor, sayfa geçişinde yeniden kurulmuyor. `sesSayfaGirdi()` her sayfa girişinde yeni dünyanın listesini veriyor (çalan hava listede varsa kesilmez, yoksa 8 sn'de akar). Ses açık kayıtlıysa ve tarayıcı bu belgede zaten etkileşim görmüşse doğrudan başlıyor, görmemişse ilk dokunuş ya da tuşta; bu durumda Ayar panelinde ipucu çıkıyor.
+4. **Ayar paneli:** "Ses havası" seçici (Karışık ya da dünyanın havalarından biri); seçim `uzayli-ses-hava` anahtarıyla hatırlanıyor, o dünyada olmayan bir hava kayıtlıysa Karışık çalıyor. 9:16 kayıt seçili havayı kaydediyor.
+5. **Matris:** `ters`, `devrik`, `ozdeger` sekmeleri; Gauss–Jordan çekirdeği `mat/lineer.ts`'te paylaşılıyor; adım metinleri ve geometrik anlamlar `matrisAdim.ts`'te saf fonksiyonlar. Yeni ders `lineer-cebir/ters-ve-devrik` (sıra 2), özdeğer dersi sıra 3.
+6. **İntegral tezgâhı:** üç deney paneli `.it-sekmeler` ile üstte; `integral.mdx`'e "Yuvarlanma yarışı" sekme adımı ve "Cismini yarışa sok" adımı.
+7. **Sayfa geçişi:** `Base.astro`'da `<ClientRouter />`; bütün sayfa betikleri `sayfada(...)` ile `astro:page-load` altında, ayrılırken `requestAnimationFrame` döngüleri iptal ve WebGL bağlamları bırakılıyor; sayfaya özel betiklere "bu sayfadayım" koruması (`/integraller/`, ana sayfa, deneme, kara delik sahnesi).
+8. **Denetim (burada çalıştırılan):** `npm test` 162/162, `npx astro check` 0 hata, `npm run build` 68 sayfa. Başsız Chrome'da (Playwright): on aracın her biri iki kez açılıp kapatıldı, tam yükleme olmadı, sayfa hatası yok, bekleyen animasyon döngüsü en çok 1, tuval sayıları sabit. Ses için: panelden açma, hava seçme, Uzay'dan Tezgâh'a istemci geçişi hatasız, Tezgâh'ta listede olmayan seçim Karışık'a dönüyor.
 
 ## v0.12'de yapılanlar (Anlaşılırlık ve fizik)
 Plan: `docs/planlar/v0.12-anlasilirlik.md`. Beş onay noktasının hepsi Claude'un önerisiyle kabul edildi: (1) Görsel dil II (kalan yedi araç ve ana sayfa) v0.13'e, Günlük Düşünce v0.14'e; (2) integral eklerinin üçü de bu aşamada; (3) "İlk adım" ilk ziyarette kendiliğinden açılıyor; (4) matris açılış örneği germe diag(2, 1/2); (5) ambiyans sesi bu aşamada, küçük tutuldu.
@@ -166,6 +177,8 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 14. **Kontrol**: tarayıcıda (SwiftShader) alan tezgâhı masaüstünde vektör (kutu + halka, küresel bileşenler) ve skaler (renk, kontur, gradyan, eş-değer, eğik kesit) halleriyle, 390 px telefon genişliğinde (yatay taşma yok), grad-div-curl sayfası ve içindeki "Neden böyle?" türetmesi (açılınca yükleniyor), küresel hacim sayfasındaki hacim katmanı açılıp bakıldı; konsolda hata yok.
 
 ## Bilinen sorunlar ve notlar
+- Sayfa geçişi (v0.13): animasyon döngüleri ve WebGL bağlamları ayrılırken bırakılıyor, ama eski sayfaların `window` dinleyicileri (ör. `resize`, `keydown`) temizlenmiyor; gezdikçe birikebilir, ölçülebilir bir yavaşlık görülmedi. Ayar paneli ses ipucu dinleyicisi tek tutuluyor. Gerçek tarayıcıda elle denenmedi; yalnız başsız Chrome.
+- Ses (v0.13): geçişte sesin kesilmemesi tasarımdan geliyor (motor modül durumunda); gerçek tarayıcıda dinleyerek doğrulanmadı. Tarayıcılar kullanıcı etkileşimi olmadan sesi başlatmaz: ses açık kayıtlıysa ilk dokunuş ya da tuşta başlar, panelde ipucu çıkar. Havalar telefon hoparlöründe farklı duyulabilir; gürlük eşitlemesi ölçümle yapıldı, kulakla yalnız Osman denedi.
 - Alan integrali tezgâhı: diverjans modunda kendi yüzeyin yok (hacmi tanımlanamıyor); hacim integrali sadece hazır kapalı yüzeylerde. Tekil kontrol ızgarayla (ve orijin, z ekseni denenerek) yapılıyor; çok ince bir tekil yeri kaçırabilir. Hacim integrali 100–150 ms sürüyor; kaydırıcı sürüklenirken değerler 0.2 s'de bir yenileniyor. Gauss örneğinde orijin içerideyken küçük kutular çizilmiyor (bir kutu tekil yeri içeriyor). Kendi eğride türev uçta formülün dışına taşıyorsa tek yanlı farka düşüyor.
 - İntegral tezgâhı: üç katlıda eleman sayısı en fazla 12 (12³ hücre); soluk hücreler yarı saydam olduğu için yoğun yerde üst üste binip hafif bir bulut gibi görünüyor. Ağır integrallerde (kartezyende küre gibi) hesap 100–200 ms sürüyor; değerlendirme bütçesi dolarsa panel "yaklaşık" diyor. Kesin değer 8.–9. basamakta, süpürmedeki "buraya kadar" değerleri 5 basamakla yazılıyor. Bölge karşılaştırması ızgarada örneklemeyle (2B 90², 3B 22³); çok ince farkları kaçırabilir.
 - Fonksiyon çizici dışındaki araçlarda türevler ve integraller sayısal; sonuçlar kesin değerden 5.–6. basamakta ayrılabiliyor, araçta yazıyor. Fonksiyon çizicide türev formülle (tanınmayan fonksiyonda sayısal), integraller sayısal.
@@ -188,6 +201,7 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - KaTeX derlemede `unicodeTextInMathMode` uyarısı (bir "ç"); v0.9'dan önce de vardı, bu aşamadan gelmiyor.
 
 ## Kararlar
+- v0.13 (22 Aralık 2026): Görsel dil II (kalan yedi araç ve ana sayfa) v0.14'e; Günlük Düşünce v0.15'e; v1.0.0 (Kepler + EMT) değişmedi. Kristal ve İlham havaları Osman'ın dinleyip beğenmemesiyle çıkarıldı; ses havaları yalnız kodla üretilir, ileride CC0 kayıt eklemek için motor `Hava.kur`'u bir ses dosyası çalan hava da olabilecek biçimde bıraktı.
 - Büyük resim ve bölüm kararları `docs/vizyon.md`'de.
 - Çalışma biçimi: Merkez sohbetinde kararlar; her aşama ayrı sohbet; önce plan (PDF), onaydan sonra kod; aşama sonunda bu dosya güncellenir.
 - v0.4 planındaki dört öneri Osman'ın onayıyla uygulandı: (1) girdi adreste saklanıyor (gömülü araçta adres yerine "Tek başına aç" bağlantısına; ayrıntı yukarıda, madde 6); (2) "Aynı alan üç sistemde" aracı kaldırıldı, işi "Üç sistemde göster" panelinde; (3) curl için dolaşım halkası eklendi, kutuyla aynı hesap modülünde; (4) vektör üç kutuya yazılıyor, tek satır yedek olarak çalışıyor.
@@ -206,9 +220,11 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. `merkez-v0.13-plan` dalının PR'ını "Squash and merge" ile birleştir, dalı sil.
-2. Proje eşitlemesi: "Sync now".
-3. Projede yeni sohbet: "v0.13 · Ses, matris ve keşif".
+1. Ses PR'ını (`v0.13-ses-matris` → `main`) "Squash and merge" ile birleştir. Birleşmeden etiket koyma: `v0.13.0` ses PR'ının commit'ini göstermeli.
+2. GitHub Release ile `v0.13.0` etiketini koy (hedef: main'deki birleşme commit'i).
+3. Canlı sitede (aliensite.vercel.app) ses açıp dünyalar arasında gezerek sesin kesilmediğini ve ipucu satırını kendi kulağınla doğrula; Uzay, Atölye, Kütüphane ve Matematik Tezgâhı hava listelerini istersen `site.config.ts`'te değiştirttir.
+4. Proje eşitlemesi: "Sync now".
+5. Merkez'de v0.14 · Görsel dil II planını hazırlat.
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -217,4 +233,4 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.13 · Ses, matris ve keşif (ayrı sohbet). Plan: `docs/planlar/v0.13-ses-matris-gorsel.md`; Osman'ın v0.12 sonrası geri bildirimine dayanıyor (ses sayfa geçişinde kesiliyor, çeşit az, matriste sadece eliminasyon var, yuvarlanma yarışı bulunamadı; İlk adım ve integraller çok beğenildi, ses Dark dizisini anımsattı). Beş onay noktası var. Dal adı `v0.13-ses-matris`. Etiket: `v0.12.0` → `bb2a888`.
+v0.14 · Görsel dil II (kalan yedi araç ve ana sayfa; v0.11'in devamı). Ardından v0.15 Günlük Düşünce, sonra v1.0.0 (Kepler + EMT). Plan Merkez'de hazırlanır; her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.12.0` → `bb2a888`.
