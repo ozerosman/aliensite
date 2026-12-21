@@ -241,5 +241,5 @@ export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menud
  */
 export const dusunce = {
   /** İlk sorunun çıktığı gün (YYYY-AA-GG). Yayına çıkış gününe ayarla; öncesindeki günler ilk soruyu gösterir. */
-  baslangic: '2026-12-23',
+  baslangic: '2026-12-22',
 };
