@@ -94,6 +94,19 @@ $Ax = b$ bir soru: $A$ hangi vektörü $b$'ye götürüyor? Aracın altındaki $
 
 Çözümü eliminasyonla (Gauss–Jordan) buluyoruz: genişletilmiş $[A \mid b]$ matrisinde üç satır işlemi yapıyoruz: iki satırın yerini değiştir, bir satırı bir sayıyla çarp, bir satırdan ötekinin katını çıkar. Hedef sol yanı birim matris yapmak; sağdaki sütun çözüm oluyor. Araçta ▶ düğmesine bas: her adımda hangi satır işleminin yapıldığı ve onu yapan matris $E$ görünüyor. Her satır işlemi aslında soldan bir $E$ ile çarpmak.
 
+
+<Anlati gorsel="eliminasyon" id="ax-b-yolu" baslik="Ax = b'ye elemeyle var" egik="elemeyle"
+  formul="x_1\,\parca{a1}{x}{\vec a_1} + x_2\,\parca{a2}{y}{\vec a_2} = \parca{b}{sonuc}{\vec b}"
+  dene="tezgah/matris/?n=2&A=1|2|1|3&b=4|5&sekme=denklem">
+  <Adim baslik="Sütunlarla b'ye var" vurgu="b" durum={{ A: [[1, 2], [1, 3]], b: [4, 5], yol: 0, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₁ + 3x₂ = 5' } }} denklem="x_1\begin{bmatrix}\renk{x}{1}\\\renk{x}{1}\end{bmatrix} + x_2\begin{bmatrix}\renk{y}{2}\\\renk{y}{3}\end{bmatrix} = \begin{bmatrix}\renk{sonuc}{4}\\\renk{sonuc}{5}\end{bmatrix}">$Ax = b$'yi sütun resmiyle okuyorum: kırmızı sütunu $x_1$ kat, yeşil sütunu $x_2$ kat alıp uç uca ekleyince sarı noktaya, $b$'ye varmak istiyorum.</Adim>
+  <Adim baslik="Aradığım yol" vurgu="a1" durum={{ A: [[1, 2], [1, 3]], b: [4, 5], yol: 2, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₁ + 3x₂ = 5', x: '(2, 1)' } }} denklem="2\cdot\begin{bmatrix}\renk{x}{1}\\\renk{x}{1}\end{bmatrix} + 1\cdot\begin{bmatrix}\renk{y}{2}\\\renk{y}{3}\end{bmatrix} = \begin{bmatrix}\renk{sonuc}{4}\\\renk{sonuc}{5}\end{bmatrix}">Cevap bu yol: kırmızıdan 2, yeşilden 1 kat. Çözümü baştan gösteriyorum; elemenin işi aynı sayıları denklemlerden bulmak.</Adim>
+  <Adim baslik="Satır 2 − satır 1" vurgu="b" durum={{ A: [[1, 2], [0, 1]], b: [4, 1], yol: 2, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₂ = 1', x: '(2, 1)', islem: 'sat₂ − sat₁', E: '[1 0; −1 1]' } }} denklem="\underbrace{\begin{bmatrix}1&0\\-1&1\end{bmatrix}}_{E}\,A\,x = E\,b">İkinci satırdan birinciyi çıkarıyorum. Bu işlem soldan bir $E$ ile çarpmak; bütün resim kayıyor: iki sütun da, $b$ de birlikte.</Adim>
+  <Adim baslik="Üst üçgen" vurgu="a1" durum={{ A: [[1, 2], [0, 1]], b: [4, 1], yol: 2, ust: 1, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₂ = 1', x: '(2, 1)', islem: 'sat₂ − sat₁', E: '[1 0; −1 1]' } }} denklem="EA = \begin{bmatrix}\renk{x}{1}&\renk{y}{2}\\\renk{x}{0}&\renk{y}{1}\end{bmatrix}">İlk sütun $x$ eksenine yattı, matris üst üçgen oldu. Yol hâlâ $b$'ye varıyor: $x$ değişmedi.</Adim>
+  <Adim baslik="Alttan başla" vurgu="a2" durum={{ A: [[1, 2], [0, 1]], b: [4, 1], yol: 2, rehber: 1, k2: 2.4, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₂ = 1', x: '(2, 1)', islem: 'sat₂ − sat₁', E: '[1 0; −1 1]' } }} denklem="\renk{y}{1}\cdot x_2 = \renk{sonuc}{1}">Son denklemde yalnız $x_2$ var. Yeşil sütunun yüksekliği 1, $b$'nin yüksekliği 1: yeşilden tam 1 kat alıyorum.</Adim>
+  <Adim baslik="Yukarı yerine koy" vurgu="a1" durum={{ A: [[1, 2], [0, 1]], b: [4, 1], yol: 2, k1: 2.4, hud: { s1: 'x₁ + 2·1 = 4', s2: 'x₂ = 1', x: '(2, 1)', islem: 'sat₂ − sat₁', E: '[1 0; −1 1]' } }} denklem="\renk{x}{x_1} + 2\cdot\renk{y}{1} = \renk{sonuc}{4} \;\Rightarrow\; \renk{x}{x_1} = 2">$x_2 = 1$'i ilk denklemde yerine koyuyorum: $x_1 + 2 = 4$, yani $x_1 = 2$. Kırmızıdan 2 kat.</Adim>
+  <Adim baslik="Çözüm değişmedi" vurgu="b" sure={4.5} durum={{ A: [[1, 2], [0, 1]], b: [4, 1], yol: 2, k1: 1.5, k2: 1.5, hud: { s1: 'x₁ + 2x₂ = 4', s2: 'x₂ = 1', x: '(2, 1)', islem: 'sat₂ − sat₁', E: '[1 0; −1 1]' } }} denklem="x = \begin{bmatrix}\renk{x}{2}\\\renk{y}{1}\end{bmatrix}">Başta bulduğum $x = (2, 1)$ ile aynı: satır işlemi resmi kaydırıyor ama çözümü bozmuyor.</Adim>
+</Anlati>
+
 <NedenBoyle baslik="Satır işlemleri çözümü neden bozmuyor">
 
 <Anlati baslik="Her işlemin tersi var" id="eliminasyon">

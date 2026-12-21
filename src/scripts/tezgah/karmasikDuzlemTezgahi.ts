@@ -6,6 +6,9 @@
 import katex from 'katex';
 import { renkler, Eksen, YAZI_HUD, type Renkler } from '../sim/grafik';
 import { kabuk } from './kabuk';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
+import { notlariYardimaAl } from './ortak';
 import { Duzlem, gorYaz, gorOku, type Tutamak } from './duzlem2b';
 import { latexYaz } from '../mat/index';
 import {
@@ -302,7 +305,8 @@ export function kur(kok: HTMLElement) {
     const s = getComputedStyle(kok);
     R = renkler(kok);
     const v = (a: string, y: string) => s.getPropertyValue(a).trim() || y;
-    renk = { 1: v('--kd-1', R.vurgu), 2: v('--kd-2', R.sicak), 3: v('--kd-3', R.vurgu2), 4: v('--kd-4', '#7ee08a') };
+    const RS = sozlukRenkleri(kok);
+    renk = { 1: v('--kd-1', RS.secili), 2: v('--kd-2', RS.rotasyonel), 3: v('--kd-3', RS.sonuc), 4: v('--kd-4', RS.y) };
     renk.y = renk[1];
     renk.d = renk[2];
     renk.b = renk[3];
@@ -547,7 +551,7 @@ export function kur(kok: HTMLElement) {
       if (D.katman.kesik && ince.kesik.length) {
         const p: number[][] = [];
         for (let j = 0; j < ince.kesik.length; j += 4) p.push(ince.kesik.slice(j, j + 4));
-        sol.cizgiler(p, '#ffffff', 2, 0.95, [6, 4]);
+        sol.cizgiler(p, R.metin, 2, 0.95, [6, 4]);
       }
       if (D.katman.isaret) {
         for (const s of ince.sifirlar) isaretCiz(s, 'sifir');
@@ -561,7 +565,7 @@ export function kur(kok: HTMLElement) {
     const c = sol.ctx;
     c.save();
     c.lineWidth = 2;
-    c.strokeStyle = tur === 'sifir' ? '#ffffff' : '#000000';
+    c.strokeStyle = tur === 'sifir' ? R.metin : R.zemin;
     c.fillStyle = tur === 'sifir' ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.7)';
     c.beginPath();
     if (tur === 'sifir') c.arc(x, y, 6, 0, 2 * Math.PI);
@@ -574,7 +578,7 @@ export function kur(kok: HTMLElement) {
     if (tur === 'sifir') c.fill();
     c.stroke();
     c.restore();
-    if (n.mertebe > 1) sol.etiket(`×${n.mertebe}`, x + 8, y - 6, '#ffffff', '#000000');
+    if (n.mertebe > 1) sol.etiket(`×${n.mertebe}`, x + 8, y - 6, R.metin, R.zemin);
   }
 
   // ---- İmleç
@@ -616,8 +620,57 @@ export function kur(kok: HTMLElement) {
     imlecEl.style.top = `${Math.max(4, y)}px`;
   }
 
+  // ------------------------------------------------------------------------------- HUD (v0.14)
+  // z₁, z₂ ve sonuç sahnenin içinde: a + bi ve kutupsal (r, θ). Dönüşümde imlecin altındaki z ve f(z).
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  const HUD_KUTULAR = ['a', 'b', 'c'].map((id, i) =>
+    hudKutusu('', [{ ad: 'a + bi', id: `${id}k` }, { ad: 'r', id: `${id}r` }, { ad: 'θ', id: `${id}t` }], { nokta: `var(--kd-${i + 1})` }),
+  );
+  $('[data-sahne]').append(hudYer);
+  const hudBaslik = (i: number, t: string) => (HUD_KUTULAR[i].querySelector('.hud-kutu-bas')!.textContent = t);
+  function hudKutuYaz(i: number, baslik: string, z: K) {
+    hudBaslik(i, baslik);
+    const id = 'abc'[i];
+    hudYaz(hudYer, { [`${id}k`]: kMetin(z), [`${id}r`]: sayi(mutlak(z)), [`${id}t`]: derece(arg(z)) });
+  }
+  function sayilarSonuc(): { ad: string; z: K } | null {
+    const z1 = D.z1;
+    const z2 = D.z2;
+    switch (D.islem) {
+      case 'toplam': return { ad: 'z₁ + z₂', z: topla(z1, z2) };
+      case 'fark': return { ad: 'z₁ − z₂', z: cikar(z1, z2) };
+      case 'carpim': return { ad: 'z₁ z₂', z: carp(z1, z2) };
+      case 'bolum': return { ad: 'z₁ / z₂', z: bol(z1, z2) };
+      case 'eslenik': return { ad: 'z̄₁', z: eslenik(z1) };
+      case 'ters': return { ad: '1 / z₁', z: ters(z1) };
+      case 'kuvvet': return { ad: `z₁${ust(D.n)}`, z: kuvvet(z1, k(D.n)) };
+      case 'kok': {
+        const r = mutlak(z1) ** (1 / D.n);
+        return { ad: 'w₀', z: k(r * Math.cos(arg(z1) / D.n), r * Math.sin(arg(z1) / D.n)) };
+      }
+      case 'euler': return { ad: 'e^(iθ)', z: exp(k(0, D.t)) };
+    }
+    return null;
+  }
+  function hudGuncelle() {
+    const goster: HTMLElement[] = [];
+    if (D.mod === 'sayilar') {
+      const sn = sayilarSonuc();
+      if (D.islem !== 'euler') (hudKutuYaz(0, 'z₁', D.z1), goster.push(HUD_KUTULAR[0]));
+      if (ISLEM_Z2.has(D.islem)) (hudKutuYaz(1, 'z₂', D.z2), goster.push(HUD_KUTULAR[1]));
+      if (sn) (hudKutuYaz(2, sn.ad, sn.z), goster.push(HUD_KUTULAR[2]));
+    } else if (D.gorunum === 'iki' && f && imlec?.duzlem === 'sol') {
+      hudKutuYaz(0, 'z', imlec.z);
+      hudKutuYaz(2, 'f(z)', f(imlec.z));
+      goster.push(HUD_KUTULAR[0], HUD_KUTULAR[2]);
+    }
+    hudYer.replaceChildren(...goster);
+  }
+
   // ------------------------------------------------------------------------------- Panel
   function yaz(el: Element, icerik: string) {
+    icerik = notlariYardimaAl(icerik);
     const e = el as HTMLElement;
     if (e.dataset.son !== icerik) {
       e.dataset.son = icerik;
@@ -629,6 +682,7 @@ export function kur(kok: HTMLElement) {
   const kutupsal = (z: K, ad: string) => `${ad} = ${kTex(z)} = ${sayiTex(mutlak(z))}\\,e^{i\\,${sayiTex(arg(z), 3)}}`;
 
   function paneller() {
+    hudGuncelle();
     const el = $('[data-sonuc]');
     const baslik = $('[data-panel-baslik]');
     if (D.mod === 'sayilar') {

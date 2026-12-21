@@ -7,6 +7,8 @@
 import katex from 'katex';
 import { tuvalHazirla, renkler, Eksen, guzelAdim, YAZI_HUD, type Renkler } from '../sim/grafik';
 import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 import { hesapla as ifadeHesapla, latexYaz, turev as sayisalTurev, taylorDeger } from '../mat/index';
 import {
   FADLAR,
@@ -108,6 +110,22 @@ export function kur(kok: HTMLElement) {
   const tuval = $<HTMLCanvasElement>('[data-tuval]');
   const ctx = tuval.getContext('2d')!;
   const imlecEl = $('[data-imlec]');
+  // v0.14: imlecin altındaki x, f(x), f′(x) sahnenin içindeki HUD'da (aktif fonksiyon için)
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  const hudKutu = hudKutusu('İmleç', [{ ad: 'x', id: 'x' }, { ad: 'f(x)', id: 'y', sonuc: true }, { ad: 'f′(x)', id: 'd' }], { nokta: 'var(--fc-f)' });
+  hudYer.append(hudKutu);
+  imlecEl.parentElement!.append(hudYer);
+  const hudAd = [...hudKutu.querySelectorAll<HTMLElement>('.hud-satir > span')];
+  function hudImlec(x: number | null) {
+    const ad = D.aktif;
+    const b = bagli[ad];
+    hudKutu.style.setProperty('--hud-nokta', `var(--fc-${ad})`);
+    hudAd[1].textContent = `${ad}(x)`;
+    hudAd[2].textContent = `${ad}′(x)`;
+    if (x === null || !b || D.gizli.has(ad)) return hudYaz(hudYer, { x: '—', y: '—', d: '—' });
+    hudYaz(hudYer, { x, y: b.f(x), d: b.d1(x) });
+  }
   const ornekSec = kok.closest('[data-arac]')?.querySelector<HTMLSelectElement>('[data-ornek]') ?? null;
   const girdi = (ad: string) => $<HTMLInputElement>(`[data-girdi="${ad}"]`);
   const cikti = (ad: string) => $<HTMLOutputElement>(`[data-cikti="${ad}"]`);
@@ -634,9 +652,10 @@ export function kur(kok: HTMLElement) {
     R = renkler(kok);
     const s = getComputedStyle(kok);
     const v = (a: string, yedek: string) => s.getPropertyValue(a).trim() || yedek;
-    renkF = { f: v('--fc-f', R.vurgu), g: v('--fc-g', R.sicak), h: v('--fc-h', R.vurgu2), k: v('--fc-k', '#7ee08a') };
-    renkArtan = v('--fc-artan', '#7ee08a');
-    renkAzalan = v('--fc-azalan', '#ff8a8a');
+    const RS = sozlukRenkleri(kok);
+    renkF = { f: v('--fc-f', RS.secili), g: v('--fc-g', RS.sonuc), h: v('--fc-h', RS.rotasyonel), k: v('--fc-k', RS.y) };
+    renkArtan = v('--fc-artan', RS.y);
+    renkAzalan = v('--fc-azalan', RS.x);
     eksen = new Eksen({ x: [D.gor.x0, D.gor.x1], y: [D.gor.y0, D.gor.y1], bosluk: [10, 10, 20, 42] }).boyut(w, h);
     eksen.ciz(ctx, R, { xAd: 'x', yAd: 'y' });
     cizilenIsaretler = [];
@@ -868,9 +887,10 @@ export function kur(kok: HTMLElement) {
   // ---- İmleç: eğri üstünde gezen noktalar ve değerler
   function imlecCiz() {
     imlecEl.hidden = true;
-    if (!fare || surukle) return;
+    if (!fare || surukle) return hudImlec(null);
     const { px, py } = fare;
-    if (px < eksen.sol || px > eksen.sag || py < eksen.ust || py > eksen.alt) return;
+    if (px < eksen.sol || px > eksen.sag || py < eksen.ust || py > eksen.alt) return hudImlec(null);
+    hudImlec(eksen.veriX(px));
     let yakin: (typeof cizilenIsaretler)[number] | null = null;
     let enAz = 10;
     for (const i of cizilenIsaretler) {

@@ -1,6 +1,9 @@
 // Fourier aracının arayüzü. Hesap fourier.ts'te (saf); burada DOM, çizim ve ses.
 import { tuvalHazirla, renkler, Eksen } from '../sim/grafik';
 import { kabuk, sayilarOku } from './kabuk';
+import { sesKis } from '../ses';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 import { Duzlem, type Tutamak } from './duzlem2b';
 import {
   fourierDerle,
@@ -29,7 +32,7 @@ import {
   type Nokta,
   type Cark,
 } from './fourier';
-import { tex, kis, hataMetni, parametreKurucu, sayi } from './ortak';
+import { tex, kis, hataMetni, parametreKurucu, sayi, notlariYardimaAl } from './ortak';
 
 interface Ayar {
   ornek: string;
@@ -40,6 +43,13 @@ const ALT = (n: number) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅�
 const CIPLER = 12;
 const NB = 40;
 const HATA_N = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 100];
+
+/** Paletin sıcak/soğuk renkleri yerine renk sözlüğü (v0.14): vurgu = seçili, sıcak = sonuç, vurgu2 = rotasyonel. */
+function RR() {
+  const r = renkler();
+  const d = sozlukRenkleri();
+  return { ...r, vurgu: d.secili, sicak: d.sonuc, vurgu2: d.rotasyonel };
+}
 
 export function kur(kok: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(s: string) => kok.querySelector<T>(s)!;
@@ -55,6 +65,13 @@ export function kur(kok: HTMLElement) {
     const t = $<HTMLCanvasElement>(`[data-tuval="${ad}"]`);
     return { t, c: t.getContext('2d')! };
   };
+  // v0.14: N, RMS hata ve en büyük hata sahnenin içinde (HUD); çarklarda çark sayısı ve şekil hatası
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  const hudKismi = hudKutusu('Kısmi toplam', [{ ad: 'N', id: 'N', sonuc: true }, { ad: 'RMS hata', id: 'rms' }, { ad: 'en büyük', id: 'enb' }], { nokta: 'var(--r-sonuc)' });
+  const hudCark = hudKutusu('Çarklar', [{ ad: 'çark', id: 'W', sonuc: true }, { ad: 'şekil hatası', id: 'sh' }], { nokta: 'var(--r-secili)' });
+  $('[data-sahne]').append(hudYer);
+  const hudGoster = (kutu: HTMLElement | null) => (kutu ? hudYer.replaceChildren(kutu) : hudYer.replaceChildren());
   const gTerim = G('terim');
   const gSpek = G('spektrum');
   const gCarpim = G('carpim');
@@ -350,7 +367,7 @@ export function kur(kok: HTMLElement) {
   function cizAna() {
     const [w, h] = tuvalHazirla(tuvalAna, ctxAna);
     if (!w) return;
-    const R = renkler();
+    const R = RR();
     const c = ctxAna;
     c.clearRect(0, 0, w, h);
     if (!S.f || !S.c) {
@@ -413,7 +430,7 @@ export function kur(kok: HTMLElement) {
   function cizTerim() {
     const [w, h] = tuvalHazirla(gTerim.t, gTerim.c);
     if (!w || !S.c) return;
-    const R = renkler();
+    const R = RR();
     const c = gTerim.c;
     c.clearRect(0, 0, w, h);
     const L = S.Lv;
@@ -435,7 +452,7 @@ export function kur(kok: HTMLElement) {
   function cizSpek() {
     const [w, h] = tuvalHazirla(gSpek.t, gSpek.c);
     if (!w || !S.c) return;
-    const R = renkler();
+    const R = RR();
     const c = gSpek.c;
     c.clearRect(0, 0, w, h);
     const cc = S.c;
@@ -468,7 +485,7 @@ export function kur(kok: HTMLElement) {
       bilgi.innerHTML = '';
       return;
     }
-    const R = renkler();
+    const R = RR();
     const c = gCarpim.c;
     c.clearRect(0, 0, w, h);
     const cc = S.c;
@@ -496,16 +513,17 @@ export function kur(kok: HTMLElement) {
     c.restore();
     egri(c, e, g, 800, R.metin, 1.4, 0.9);
     const ad = tur === 'a' ? `cos(${n}πx/L)` : `sin(${n}πx/L)`;
-    bilgi.innerHTML =
+    bilgi.innerHTML = notlariYardimaAl(
       `<p class="not">${tex(`${tur}_{${n}} = \\dfrac{1}{L}\\displaystyle\\int_{-L}^{L} f(x)\\,\\${tur === 'a' ? 'cos' : 'sin'}\\!\\left(\\dfrac{${n}\\pi x}{L}\\right) dx = ${+temiz(cc[tur][n]).toPrecision(5)}`)}</p>` +
-      `<p class="not">Altta çizilen: f(x)·${ad}. Mavi alan artı, turuncu alan eksi; ikisi birbirini götürüyor, geriye kalan toplam katsayıyı veriyor. Genlik A${ALT(n)} = ${sayi(genlik(cc, n), 5)} (a${ALT(n)} = ${sayi(temiz(cc.a[n]), 4)}, b${ALT(n)} = ${sayi(temiz(cc.b[n]), 4)}).</p>`;
+      `<p class="not">Altta çizilen: f(x)·${ad}. Mavi alan artı, turuncu alan eksi; ikisi birbirini götürüyor, geriye kalan toplam katsayıyı veriyor. Genlik A${ALT(n)} = ${sayi(genlik(cc, n), 5)} (a${ALT(n)} = ${sayi(temiz(cc.a[n]), 4)}, b${ALT(n)} = ${sayi(temiz(cc.b[n]), 4)}).</p>`,
+    );
   }
 
   function cizHata() {
     const [w, h] = tuvalHazirla(gHata.t, gHata.c);
     const yer = $('[data-gibbs]');
     if (!w || !S.c || !S.f) return;
-    const R = renkler();
+    const R = RR();
     const c = gHata.c;
     c.clearRect(0, 0, w, h);
     const egri2 = hataEgrisi();
@@ -566,11 +584,14 @@ export function kur(kok: HTMLElement) {
     // Gibbs özeti
     const g = gibbs(S.c, D.N, S.sic, ac);
     const mevcut = hataHesap(S.f, S.c, D.N, ac);
-    yer.innerHTML =
+    hudGoster(hudKismi);
+    hudYaz(hudYer, { N: D.N, rms: mevcut.kok, enb: mevcut.enBuyuk });
+    yer.innerHTML = notlariYardimaAl(
       `<p class="not">N = ${D.N}: RMS hata ${sayi(mevcut.kok, 3)}, en büyük hata ${sayi(mevcut.enBuyuk, 3)}.</p>` +
       (g.length
         ? `<p class="uyari">Sıçrama var (${S.sic.length} yerde): S${ALT(D.N)} sıçramanın %${(g[0].oran * 100).toFixed(1)}'i kadar taşıyor. N artınca taşma incelir ama yüksekliği ≈ %8.95'te kalır (Gibbs olgusu); en büyük hata bu yüzden küçülmez, RMS hata küçülür.</p>`
-        : `<p class="iyi">Sıçrama yok: en büyük hata da N ile birlikte küçülüyor.</p>`);
+        : `<p class="iyi">Sıçrama yok: en büyük hata da N ile birlikte küçülüyor.</p>`),
+    );
   }
 
   function parsevalYaz() {
@@ -607,7 +628,7 @@ export function kur(kok: HTMLElement) {
         o.push(`<p class="not">Σ(tek) 1/n² ≈ ${top.toFixed(6)}; π²/8 = ${(pi * pi / 8).toFixed(6)}.</p>`);
       }
     }
-    yer.innerHTML = o.join('');
+    yer.innerHTML = notlariYardimaAl(o.join(''));
   }
 
   // ------------------------------------------------------------------------------- Topla animasyonu
@@ -671,6 +692,7 @@ export function kur(kok: HTMLElement) {
       kazanc.gain.setTargetAtTime(0.16, ctx.currentTime, 0.05);
       ses = { ctx, osc, kazanc };
       D.sesAcik = true;
+      sesKis(0.12);
     } catch {
       D.sesAcik = false;
     }
@@ -687,6 +709,7 @@ export function kur(kok: HTMLElement) {
       }, 200);
     }
     D.sesAcik = false;
+    sesKis(1);
     sesDugme();
   }
   function sesDugme() {
@@ -697,6 +720,8 @@ export function kur(kok: HTMLElement) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sesDur();
   });
+  // Sayfa değişirken araç sesi de ambiyans kısması da kalmasın
+  document.addEventListener('astro:before-swap', () => sesDur(), { once: true });
 
   // ------------------------------------------------------------------------------- Çarklar
   function carkHesapla(yeni: boolean) {
@@ -723,12 +748,15 @@ export function kur(kok: HTMLElement) {
       return;
     }
     const ilk = C.seri.slice(0, Math.min(D.W, 6));
-    yer.innerHTML =
+    hudGoster(hudCark);
+    hudYaz(hudYer, { W: `${D.W} / ${C.seri.length}`, sh: C.hata === null ? '—' : C.hata });
+    yer.innerHTML = notlariYardimaAl(
       `<p class="not">${D.W} çark / ${C.seri.length}. Her çark e<sup>int</sup> dönüşü: n tam tur, işareti yönü verir.</p>` +
       `<div class="tz-tablo-sar"><table class="tz-tablo"><thead><tr><th>n</th><th>yarıçap</th><th>yön</th></tr></thead><tbody>` +
       ilk.map((q) => `<tr><td>${q.n}</td><td>${q.r.toFixed(3)}</td><td>${q.n === 0 ? 'sabit' : q.n > 0 ? 'ters saat' : 'saat'}</td></tr>`).join('') +
       `</tbody></table></div>` +
-      `<p class="not">Ortalama uzaklık (şekle): ${C.hata === null ? '—' : C.hata.toFixed(4)}.</p>`;
+      `<p class="not">Ortalama uzaklık (şekle): ${C.hata === null ? '—' : C.hata.toFixed(4)}.</p>`,
+    );
   }
   function cizCark() {
     if (!duz.hazirla()) return;
@@ -736,7 +764,7 @@ export function kur(kok: HTMLElement) {
       ilkCark = false;
       duz.sigdir({ x0: -2.6, x1: 2.6, y0: -2.6, y1: 2.6 });
     }
-    const R = renkler();
+    const R = RR();
     const c = duz.ctx;
     c.clearRect(0, 0, duz.w, duz.h);
     // sade ızgara: ekseni soluk çiz

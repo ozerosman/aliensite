@@ -160,6 +160,12 @@ svg {
   text-decoration: none;
   border-color: var(--cizgi-parlak);
 }
+/* v0.14: araç sayfasında alt köşe etiketleri (sürüm şeridi, koordinat, TEZGÂH · …) gizlenir; araç
+   ilk ekranı kaplıyor ve etiketler sahnenin, panelin ve eksenlerin üstüne biniyordu. Sürüm yine
+   Güncellemeler sayfasında ve araç dışındaki bütün sayfalarda görünür. */
+body[data-arac-sayfa] .hud > span {
+  display: none;
+}
 @media (max-width: 720px) {
   .hud .hud-sag,
   .hud .hud-koord {
@@ -905,6 +911,21 @@ a.panel:hover::after {
   color: var(--vurgu);
   border-color: var(--vurgu);
 }
+/* Yazı sütunundaki genel <details> çerçevesi "?" düğmesine geçmesin (araç sayfaları .yazi içinde) */
+.yazi details.yardim {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+.yazi details.yardim[open] > summary {
+  margin-bottom: 0;
+}
+.yazi details.yardim > summary {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .yardim-ic {
   position: absolute;
   z-index: 20;
@@ -1004,7 +1025,12 @@ a.panel:hover::after {
    - canlı sayılar sahnenin altına binen HUD kutularında (.tz-hud)
    - panel kutuları HUD diliyle: ince kenar, monospace büyük harfli başlık
    --------------------------------------------------------------------------------------------- */
-[data-dil='v11'] .tz-sahne {
+[data-dil='v11'] .tz-sahne,
+[data-dil='v11'] .ka-sahne,
+[data-dil='v11'] .ai-sahne,
+[data-dil='v11'] .fc-sahne,
+[data-dil='v11'] .kd-sahne,
+[data-dil='v11'] .sr-sahne {
   border-color: transparent;
   border-radius: 14px;
   background:
@@ -1021,8 +1047,17 @@ a.panel:hover::after {
   pointer-events: none;
   z-index: 2;
 }
-.tz-hud:empty {
+.tz-hud:empty,
+.tz-hud[hidden] {
   display: none;
+}
+/* 2B araçlarda HUD sol üstte, dar: eksen etiketlerinin ve eğrilerin altında kalmasın */
+.tz-hud.tz-hud-2b {
+  top: 10px;
+  bottom: auto;
+  width: min(176px, calc(100% - 24px));
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
 }
 .tz-hud .hud-kutu {
   background: color-mix(in srgb, var(--zemin) 72%, transparent);
@@ -1039,6 +1074,11 @@ a.panel:hover::after {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+/* Uzun tablolar (Lagrange kritik noktaları gibi) panelde kesilmez, kendi içinde kayar */
+[data-dil='v11'] .tz-tablo-sar {
+  max-height: 15rem;
+  overflow: auto;
 }
 /* Geçişler: düğme ve kutu durum değişiklikleri zıplamasın */
 [data-dil='v11'] .dugme,

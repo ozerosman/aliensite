@@ -10,6 +10,7 @@
 // ornek: src/scripts/tezgah/lagrange.ts → LORNEKLER'deki id
 import './tz.css';
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { LORNEKLER } from '../../scripts/tezgah/lagrange';
 
 interface Props {
@@ -30,7 +31,7 @@ const ayar = JSON.stringify({ ornek });
     </select>
   </label>
 
-  <div class="tz" data-lagrange data-ayar={ayar}>
+  <div class="tz" data-lagrange data-dil="v11" data-ayar={ayar}>
     <div class="tz-govde">
       <div class="tz-sol">
         <div class="tz-sahne" data-sahne>
@@ -84,7 +85,7 @@ const ayar = JSON.stringify({ ornek });
         </section>
       </div>
     </div>
-    <p class="tz-ipucu soluk">Noktayı sürükle: kısıt eğrisi boyunca kayar. ∇f ile ∇g aynı doğrultuya gelince nokta bir kritik noktadır. Tekerlek: yakınlaştır, boş yerden sürükle: kaydır.</p>
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="tz-ipucu soluk">Noktayı sürükle: kısıt eğrisi boyunca kayar. ∇f ile ∇g aynı doğrultuya gelince nokta bir kritik noktadır. Tekerlek: yakınlaştır, boş yerden sürükle: kaydır.</p></Yardim>
     <noscript><p class="soluk">Lagrange aracı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>

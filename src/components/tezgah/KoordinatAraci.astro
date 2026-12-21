@@ -14,6 +14,7 @@
 // Araç kabuğunun (Arac.astro) içinde durur; kendi sayfası /tezgah/koordinat/.
 import katex from 'katex';
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { sistemde, type Sistem, type V3 } from '../../scripts/tezgah/koordinat';
 import type { Katman } from '../../scripts/tezgah/koordinatAraci';
 
@@ -70,7 +71,7 @@ const KATMANLAR: [Katman, string][] = [
 ---
 
 <Arac id="koordinat" baslik={baslik}>
-<div class="ka" data-koordinat-araci data-ayar={ayar}>
+<div class="ka" data-koordinat-araci data-dil="v11" data-ayar={ayar}>
   <div class="ka-govde">
     <div class="ka-sahne" data-sahne>
       <p class="ka-yukleniyor etiket soluk">3B sahne yükleniyor…</p>
@@ -85,7 +86,7 @@ const KATMANLAR: [Katman, string][] = [
                 {p.ad}
               </button>
               {p.id === 'silindirik' && <span class="ka-kutupsal">= kutupsal <span set:html={k('(s,\\varphi)')} /></span>}
-              <span class="ka-formul" set:html={k(p.formul)} />
+              <Yardim baslik={`${p.ad}: dönüşüm formülü`}><span class="ka-formul" set:html={k(p.formul)} /></Yardim>
             </header>
             <div class="ka-girisler">
               {p.q.map((q, i) => (
@@ -122,7 +123,7 @@ const KATMANLAR: [Katman, string][] = [
       <button class="dugme" data-is="bastan">Baştan</button>
     </div>
   </div>
-  <p class="ka-ipucu soluk">P'yi tutup sürükle; boş yeri sürükleyince sahne döner, tekerlek ya da iki parmak yakınlaştırır. Kutulara değer yazınca diğer iki sistem birlikte değişir.</p>
+  <Yardim baslik="Aracı nasıl kullanırım?">P'yi tutup sürükle; boş yeri sürükleyince sahne döner, tekerlek ya da iki parmak yakınlaştırır. Kutulara değer yazınca diğer iki sistem birlikte değişir.</Yardim>
 </div>
 </Arac>
 
@@ -162,19 +163,22 @@ const KATMANLAR: [Katman, string][] = [
     display: grid;
     gap: 0.7rem;
   }
+  /* v0.14: HUD dili. Tek sütun, ince kenar, başlıkta renkli nokta; renkler sözlükten. */
   .ka-sistem {
     --renk: var(--metin);
     border: 1px solid var(--cizgi);
-    border-left: 3px solid var(--renk);
-    border-radius: 8px;
-    padding: 0.55rem 0.7rem 0.6rem;
-    transition: opacity 0.2s;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--zemin-2) 55%, transparent);
+    padding: 0.5rem 0.7rem 0.6rem;
+    transition:
+      opacity 0.3s ease,
+      border-color 0.3s ease;
   }
   .ka-sistem.silindirik {
-    --renk: var(--vurgu-2);
+    --renk: var(--r-rotasyonel);
   }
   .ka-sistem.kuresel {
-    --renk: var(--sicak);
+    --renk: var(--r-secili);
   }
   .ka-sistem.kapali {
     opacity: 0.55;
@@ -202,10 +206,8 @@ const KATMANLAR: [Katman, string][] = [
     outline: 1px solid var(--renk);
   }
   .ka-formul {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     color: var(--soluk);
-    overflow-x: auto;
-    max-width: 100%;
   }
   .ka-girisler {
     display: grid;
@@ -280,13 +282,8 @@ const KATMANLAR: [Katman, string][] = [
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .ka-ipucu {
-    font-size: 0.8rem;
-    margin: 0.6rem 0 0;
-  }
   /* JS yokken çalışmayan düğmeler gizli */
-  .ka:not(.hazir) .ka-kontrol,
-  .ka:not(.hazir) .ka-ipucu {
+  .ka:not(.hazir) .ka-kontrol {
     display: none;
   }
 </style>

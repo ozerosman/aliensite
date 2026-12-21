@@ -6,6 +6,7 @@
 // vurgu : bu adımda formülde parlayan parçanın kimliği (\parca{kimlik}{…}{…}).
 // durum : görsele bu adımda iletilecek veri (isteğe bağlı), ör. durum={{ A: [[1,0,0],[0,1,0],[0,0,1]] }}.
 // sure  : "Oynat"ta ve 9:16 kayıtta bu adımda kaç saniye durulacağı (varsayılan 3.5).
+// kamera: yalnız 9:16 kayıtta; bu adımda kameranın nasıl hareket edeceği. sabit | yavas (varsayılan) | tur | yaklas | uzaklas.
 // denklem: KaTeX; \parca ve \renk yazılabilir (src/scripts/gorsel/formul.ts).
 import { formulHtml } from '../../scripts/gorsel/formul';
 
@@ -15,12 +16,13 @@ interface Props {
   durum?: unknown;
   vurgu?: string;
   sure?: number;
+  kamera?: 'sabit' | 'yavas' | 'tur' | 'yaklas' | 'uzaklas';
 }
-const { denklem, baslik, durum, vurgu, sure } = Astro.props;
+const { denklem, baslik, durum, vurgu, sure, kamera } = Astro.props;
 const html = denklem ? formulHtml(denklem) : '';
 ---
 
-<li class="tr-adim" data-adim data-durum={durum === undefined ? undefined : JSON.stringify(durum)} data-vurgu={vurgu} data-sure={sure}>
+<li class="tr-adim" data-adim data-durum={durum === undefined ? undefined : JSON.stringify(durum)} data-vurgu={vurgu} data-sure={sure} data-kamera={kamera}>
   {baslik && <h4 class="tr-baslik">{baslik}</h4>}
   {html && <div class="tr-denklem" set:html={html} />}
   <div class="tr-aciklama"><slot /></div>

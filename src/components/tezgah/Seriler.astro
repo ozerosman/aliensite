@@ -15,6 +15,7 @@
 //
 // Kendi sayfası /tezgah/seriler/; orada girdiğin her şey adrese yazılır.
 import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
 import { SORNEKLER, type SMod } from '../../scripts/tezgah/seriler';
 
 interface Props {
@@ -46,7 +47,7 @@ const ayar = JSON.stringify({ ornek, mod: ilkMod, a, f });
     </select>
   </label>
 
-  <div class="sr" data-seriler data-ayar={ayar} data-mod={ilkMod}>
+  <div class="sr" data-seriler data-dil="v11" data-ayar={ayar} data-mod={ilkMod}>
     <div class="sr-ust">
       <div class="sr-dugmeler" role="group" aria-label="Mod">
         <button class="dugme" type="button" data-mod-sec="sayi" aria-pressed={ilkMod === 'sayi' ? 'true' : 'false'}>Sayı serileri</button>
@@ -126,20 +127,21 @@ const ayar = JSON.stringify({ ornek, mod: ilkMod, a, f });
         <section class="sr-kutu" data-mod-ic="sayi">
           <header class="sr-baslik"><span class="etiket">ORAN VE KÖK TESTİ</span></header>
           <canvas class="sr-grafik" data-grafik="oran" aria-label="|aₙ₊₁ / aₙ| ve |aₙ|^(1/n), n'ye göre"></canvas>
-          <p class="sr-not soluk">Çizgi 1'in altında bir sayıya yerleşirse seri yakınsak, üstündeyse ıraksak. Tam 1'e gidiyorsa (1/n, 1/n²) bu testler karar veremez.</p>
+          <Yardim baslik="Oran ve kök testi nasıl okunur?"><p class="sr-not soluk">Çizgi 1'in altında bir sayıya yerleşirse seri yakınsak, üstündeyse ıraksak. Tam 1'e gidiyorsa (1/n, 1/n²) bu testler karar veremez.</p></Yardim>
         </section>
       </div>
     </div>
-    <p class="sr-ipucu soluk" data-ipucu></p>
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="sr-ipucu soluk" data-ipucu></p></Yardim>
     <noscript><p class="soluk">Seriler aracı JavaScript ile çalışıyor.</p></noscript>
   </div>
 </Arac>
 
 <style>
   .sr {
-    --sr-a: var(--vurgu);
-    --sr-b: var(--sicak);
-    --sr-c: var(--vurgu-2);
+    /* v0.14: renk sözlüğünden. a = seçili, b = rotasyonel, c = sonuç */
+    --sr-a: var(--r-secili);
+    --sr-b: var(--r-rotasyonel);
+    --sr-c: var(--r-sonuc);
     margin-top: 0.8rem;
   }
   .sr-ornek {
@@ -403,6 +405,9 @@ const ayar = JSON.stringify({ ornek, mod: ilkMod, a, f });
   }
   .sr[data-mod='sayi'] [data-mod-ic]:not([data-mod-ic~='sayi']),
   .sr[data-mod='kuvvet'] [data-mod-ic]:not([data-mod-ic~='kuvvet']) {
+    display: none;
+  }
+  :global(.yardim:has(.sr-ipucu:empty)) {
     display: none;
   }
 </style>

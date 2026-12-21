@@ -26,6 +26,9 @@ import {
   type Sahne3B,
   type SurukleMod,
 } from '../sahne3b';
+import { pusulaHalkasi } from '../sahne3b/stil';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 import { donustur, kartezyene, birimVektorler, olcekCarpanlari, sistemde, BIRIM_ADLARI, SISTEMLER, aciDuzelt, type Sistem, type V3 } from './koordinat';
 import { kabuk, sayilarOku, sayilarYaz } from './kabuk';
 
@@ -169,18 +172,43 @@ export async function kur(kok: HTMLElement, sayfaAyari: AracAyar) {
   const s: Sahne3B = sahneKur(kap, { kamera: { konum: [7.4, 2.9, 4.3], hedef: [0, 0, 0.6] }, yakinlik: [3, 22] });
   kap.querySelector('.ka-yukleniyor')?.remove();
   const R = s.renk;
-  const RENK: Record<Sistem, string> = { kartezyen: R.metin, silindirik: R.vurgu2, kuresel: R.sicak };
+  // v0.14: sistem renkleri renk sözlüğünden. Kartezyen eksenleri x/y/z renginde; silindirik
+  // "rotasyonel" (dönme açısı φ onun), küresel "seçili"; P noktası "sonuç" rengi.
+  const RS = sozlukRenkleri();
+  const RENK: Record<Sistem, string> = { kartezyen: R.metin, silindirik: RS.rotasyonel, kuresel: RS.secili };
+  const P_RENK = RS.sonuc;
 
   s.sahne.add(eksenler(3), izgara(6, 0.5, R.soluk, 0.12));
 
   // P noktası ve görünmez büyük tutamak (parmakla tutmak kolay olsun)
-  const pNokta = nokta([0, 0, 0], R.vurgu, 0.075);
-  const pEtiket = etiket('P', [0, 0, 0], { renk: R.vurgu });
+  const pNokta = nokta([0, 0, 0], P_RENK, 0.075);
+  const pEtiket = etiket('P', [0, 0, 0], { renk: P_RENK });
   const tutamak = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
   s.sahne.add(pNokta, pEtiket, tutamak);
 
   const katmanGrup = new THREE.Group();
   s.sahne.add(katmanGrup);
+
+  // Canlı sayılar sahnenin içinde (HUD): görünen her sistem için bir kutu.
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  kap.append(hudYer);
+  const hudKutu: Record<Sistem, HTMLElement> = {
+    kartezyen: hudKutusu('Kartezyen', [{ ad: 'x', id: 'k0' }, { ad: 'y', id: 'k1' }, { ad: 'z', id: 'k2' }], { nokta: 'var(--r-x)' }),
+    silindirik: hudKutusu('Silindirik', [{ ad: 's', id: 's0' }, { ad: 'φ', id: 's1' }, { ad: 'z', id: 's2' }], { nokta: 'var(--r-rotasyonel)' }),
+    kuresel: hudKutusu('Küresel', [{ ad: 'r', id: 'u0' }, { ad: 'θ', id: 'u1' }, { ad: 'φ', id: 'u2' }], { nokta: 'var(--r-secili)' }),
+  };
+  function hudGuncelle() {
+    hudYer.replaceChildren(...SISTEMLER.filter((x) => gorunen.has(x)).map((x) => hudKutu[x]));
+    const d = (r: number) => `${(r * DERECE).toFixed(1)}°`;
+    const k = donustur(P);
+    const f = (x: number) => x.toFixed(2).replace('-', '−');
+    hudYaz(hudYer, {
+      k0: f(P[0]), k1: f(P[1]), k2: f(P[2]),
+      s0: f(k.silindirik.s), s1: k.phiTanimsiz ? 'tanımsız' : d(k.silindirik.phi), s2: f(P[2]),
+      u0: f(k.kuresel.r), u1: k.thetaTanimsiz ? 'tanımsız' : d(k.kuresel.theta), u2: k.phiTanimsiz ? 'tanımsız' : d(k.kuresel.phi),
+    });
+  }
 
   function temizle(g: THREE.Object3D) {
     g.traverse((o) => {
@@ -248,6 +276,8 @@ export async function kur(kok: HTMLElement, sayfaAyari: AracAyar) {
         const c = gorunen.has('silindirik') ? RENK.silindirik : RENK.kuresel;
         const rr = kis(k.silindirik.s * 0.45, 0.35, 0.9);
         if (phi > 0.01) ekle(yay(O, [1, 0, 0], [0, 1, 0], phi, rr, c, { dolu: true }));
+        // Açı işaretli halka: φ'nin okunacağı cetvel (v0.14, stil.ts)
+        ekle(pusulaHalkasi(rr + 0.12, c, { yazili: false, opaklik: 0.3 }));
         ekle(etiket('\\varphi', new THREE.Vector3(Math.cos(phi / 2), Math.sin(phi / 2), 0).multiplyScalar(rr + 0.22), { renk: c }));
       }
       if (gorunen.has('kuresel') && k.kuresel.r > 1e-6) {
@@ -327,7 +357,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: AracAyar) {
         const dq = h.map((hi) => KENAR / hi) as V3;
         // Kutu P'den başlayıp koordinatların arttığı yöne uzanıyor (türetme sayfalarındaki gibi)
         const yer = (a: number, b: number, c: number) => v(kartezyene(sistem, [q0[0] + a * dq[0], q0[1] + b * dq[1], q0[2] + c * dq[2]]));
-        const renk = sistem === 'kartezyen' ? R.vurgu : RENK[sistem];
+        const renk = sistem === 'kartezyen' ? P_RENK : RENK[sistem];
         ekle(egriKutu(yer, renk, { opaklik: 0.18, bolum: sistem === 'kartezyen' ? 1 : 8 }));
         const ad = KENAR_AD[sistem];
         ekle(
@@ -337,6 +367,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: AracAyar) {
         );
       }
     }
+    hudGuncelle();
     s.iste();
   }
 

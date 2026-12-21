@@ -13,6 +13,8 @@ import * as AI from './alanIntegral';
 import { derle } from '../mat/index';
 import { SISTEMLER, boy, nokta as ic, type Sistem, type V3 } from './koordinat';
 import { kabuk } from './kabuk';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 
 type Mod = AI.Mod;
 export type AIKatman = 'ok' | 'parcacik' | 'teget' | 'normal' | 'parca' | 'halka' | 'hucre' | 'div';
@@ -49,10 +51,17 @@ const sayiDuz = (x: number, olcek = 1, b = 3) =>
 const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
 const satir = (s: string, sinif = 'satir') => `<div class="${sinif}">${tex(s)}</div>`;
 
-// Renkler: pozitif (eğri yönünde iten, dışa akan, kaynak) sıcak; negatif soğuk.
-const SICAK = '#ff7a4d';
-const SOGUK = '#4da6ff';
-const NOTR = '#7c86a0';
+// Renkler (v0.14, renk sözlüğünden): pozitif (eğri yönünde iten, dışa akan, kaynak) "sonuç" altını;
+// negatif "akı" soğuğu; sıfıra yakın olan sınır (metin) rengine doğru söner. kur() başında doldurulur.
+let SICAK = '#ffffff';
+let SOGUK = '#ffffff';
+let NOTR = '#ffffff';
+function isaretRenkleriniAl() {
+  const r = sozlukRenkleri();
+  SICAK = r.sonuc;
+  SOGUK = r.aki;
+  NOTR = r.sinir;
+}
 function isaretRengi(t: number, c = new THREE.Color()): THREE.Color {
   const a = Math.pow(Math.min(1, Math.abs(t)), 0.6);
   return c.set(NOTR).lerp(new THREE.Color(t >= 0 ? SICAK : SOGUK), Number.isFinite(a) ? a : 0);
@@ -215,6 +224,26 @@ export async function kur(kok: HTMLElement, sayfaAyari: AIAyar) {
 
   // ---------- Sahne ----------
   const kap = $('[data-sahne]')!;
+  isaretRenkleriniAl();
+
+  // v0.14: sonuç ve parça toplamı sahnenin içinde (HUD). Başlık ve satır adları mod'a göre değişir.
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud';
+  const hudKutu = hudKutusu('İntegral', [{ ad: 'değer', id: 'ana', sonuc: true }, { ad: 'parça toplamı', id: 'parca' }, { ad: 'fark', id: 'fark' }], { nokta: 'var(--r-sonuc)' });
+  hudYer.append(hudKutu);
+  kap.append(hudYer);
+  const hudBas = hudKutu.querySelector<HTMLElement>('.hud-kutu-bas')!;
+  const hudAd = [...hudKutu.querySelectorAll<HTMLElement>('.hud-satir > span')];
+  function hudDoldur(baslik: string, adlar: [string, string], ana: number, parca: number) {
+    hudYer.hidden = false;
+    hudBas.textContent = baslik;
+    hudAd[0].textContent = adlar[0];
+    hudAd[1].textContent = adlar[1];
+    hudYaz(hudYer, { ana, parca, fark: ana - parca });
+  }
+  function hudBosalt() {
+    hudYer.hidden = true;
+  }
   let s: Sahne3B | null = null;
   if (!webglVar()) kap.querySelector('.ai-yukleniyor')!.textContent = 'Bu tarayıcı WebGL çizemiyor; sonuçları panelden okuyabilirsin.';
   else {
@@ -555,6 +584,7 @@ export async function kur(kok: HTMLElement, sayfaAyari: AIAyar) {
   }
 
   function panelYaz() {
+    hudBosalt();
     ekEl.innerHTML = '';
     aciklamaEl.textContent = '';
     sonucNot.textContent = '';
@@ -683,6 +713,11 @@ export async function kur(kok: HTMLElement, sayfaAyari: AIAyar) {
       }
       sonucNot.textContent = ters ? 'normal içe dönük: işaretler ters' : 'dışa akı = içerideki kaynakların toplamı';
     }
+    // HUD: modun ana sayısı ve parçalı toplamı
+    if (mod === 'cizgi' && sonuc.kesin && sonuc.parcaToplam !== undefined) hudDoldur('Çizgi integrali', ['∫ değeri', `${parcaN} parça`], sonuc.kesin.deger, sonuc.parcaToplam);
+    else if (mod === 'aki' && sonuc.kesin && sonuc.yamaToplam !== undefined) hudDoldur('Akı', ['∯ değeri', `${yamaN}×${yamaN} yama`], sonuc.kesin.deger, sonuc.yamaToplam);
+    else if (mod === 'stokes' && sonuc.dolasim && sonuc.rot) hudDoldur('Stokes', ['∮ F·dr', '∬ rot F·n dA'], sonuc.dolasim.deger, sonuc.rot.deger);
+    else if (mod === 'diverjans' && sonuc.kesin && sonuc.hacim) hudDoldur('Diverjans', ['∯ F·n dA', '∭ ∇·F dV'], sonuc.kesin.deger, sonuc.hacim.deger);
     sonucEl.innerHTML = h;
   }
 

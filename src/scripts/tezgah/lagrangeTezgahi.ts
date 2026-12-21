@@ -19,12 +19,21 @@ import {
   type Kritik,
   type LOrnek,
 } from './lagrange';
-import { tex, kis, hataMetni, parametreKurucu, sayi } from './ortak';
+import { tex, kis, hataMetni, parametreKurucu, sayi, notlariYardimaAl } from './ortak';
+import { sozlukRenkleri } from '../gorsel/renkler';
+import { hudKutusu, hudYaz } from '../gorsel/hud';
 
 interface Ayar {
   ornek: string;
 }
 type Takim = { f: F2; grad: (x: number, y: number) => [number, number] };
+
+/** Paletin sıcak/soğuk renkleri yerine renk sözlüğü (v0.14): vurgu = seçili, sıcak = sonuç, vurgu2 = rotasyonel (∇f). */
+function RR() {
+  const r = renkler();
+  const d = sozlukRenkleri();
+  return { ...r, vurgu: d.secili, sicak: d.sonuc, vurgu2: d.rotasyonel };
+}
 
 export function kur(kok: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(s: string) => kok.querySelector<T>(s)!;
@@ -292,7 +301,7 @@ export function kur(kok: HTMLElement) {
       kirli = true;
     }
     kisitHesap();
-    const R = renkler();
+    const R = RR();
     const c = duz.ctx;
     c.clearRect(0, 0, duz.w, duz.h);
     if (!S.F || !S.G) {
@@ -406,7 +415,7 @@ export function kur(kok: HTMLElement) {
   function cizBoyunca() {
     const [w, h] = tuvalHazirla(tB, cB);
     if (!w) return;
-    const R = renkler();
+    const R = RR();
     cB.clearRect(0, 0, w, h);
     const z = S.zincirler[S.zi] ?? S.zincirler[0];
     if (!z || !S.F) return;
@@ -493,8 +502,16 @@ export function kur(kok: HTMLElement) {
   tB.addEventListener('pointercancel', boyBirak);
 
   // ------------------------------------------------------------------------------- Paneller
+  // v0.14: f, ∇f, ∇g ve paralellik ölçüsü sahnenin içinde (HUD)
+  const hudYer = document.createElement('div');
+  hudYer.className = 'hud-kutular tz-hud tz-hud-2b';
+  const hudKutu = hudKutusu('Seçili nokta', [{ ad: 'f', id: 'f', sonuc: true }, { ad: '∇f', id: 'gf' }, { ad: '∇g', id: 'gg' }, { ad: 'paralellik', id: 'par' }], { nokta: 'var(--r-sonuc)' });
+  hudYer.append(hudKutu);
+  $('[data-sahne]').append(hudYer);
+
   function noktaPanel() {
     const yer = $('[data-nokta]');
+    hudYer.hidden = true;
     if (!S.F || !S.G) {
       yer.innerHTML = '<p class="uyari">f ya da g hesaplanamadı; hata soldaki kırmızı kutuda.</p>';
       return;
@@ -510,12 +527,14 @@ export function kur(kok: HTMLElement) {
     const o: string[] = [];
     o.push(`<div class="satir">${tex(`(x, y) = (${sayi(x, 4)},\\ ${sayi(y, 4)}), \\qquad f = ${sayi(S.F.f(x, y), 5)}`)}</div>`);
     o.push(`<div class="satir">${tex(`\\nabla f = (${sayi(fx, 4)},\\ ${sayi(fy, 4)}), \\quad \\nabla g = (${sayi(gx, 4)},\\ ${sayi(gy, 4)})`)}</div>`);
-    o.push(`<p class="not">Paralellik ölçüsü |∇f × ∇g| / (|∇f||∇g|) = ${par.toFixed(3)} (0 ise paralel).</p>`);
+    hudYer.hidden = false;
+    hudYaz(hudYer, { f: S.F.f(x, y), gf: `(${sayi(fx, 3)}, ${sayi(fy, 3)})`, gg: `(${sayi(gx, 3)}, ${sayi(gy, 3)})`, par: par.toFixed(3) });
+    o.push(`<p class="not">Paralellik ölçüsü |∇f × ∇g| / (|∇f||∇g|) (HUD'da) 0 ise gradyanlar paralel.</p>`);
     if (par < 0.02) {
       const n2 = gx * gx + gy * gy;
       o.push(`<p class="iyi">∇f ∥ ∇g: ${tex(`\\lambda = ${sayi((fx * gx + fy * gy) / n2, 4)}`)}. Seviye eğrisi kısıta teğet; kısıt boyunca f burada durağan.</p>`);
     } else o.push('<p class="not">Gradyanlar paralel değil: kısıt boyunca ilerlersen f değişiyor, bu nokta bir uç değer olamaz.</p>');
-    yer.innerHTML = o.join('');
+    yer.innerHTML = notlariYardimaAl(o.join(''));
   }
   function kritikPanel() {
     const yer = $('[data-kritik]');
@@ -533,6 +552,7 @@ export function kur(kok: HTMLElement) {
         .map((k, i) => `<tr data-satir="${i}"><td>${k.tur}</td><td>${sayi(k.x, 4)}</td><td>${sayi(k.y, 4)}</td><td>${sayi(k.f, 5)}</td><td>${sayi(k.lambda, 4)}</td></tr>`)
         .join('') +
       `</tbody></table></div><p class="not">Satıra tıkla: nokta oraya gider. Görünüm dışında kalan noktalar listelenmez.</p>`;
+    yer.innerHTML = notlariYardimaAl(yer.innerHTML);
   }
   function golgePanel() {
     const yer = $('[data-golge]');
@@ -560,6 +580,7 @@ export function kur(kok: HTMLElement) {
       .map((t) => `<p class="not">${t === 'maks' ? 'En büyük' : 'En küçük'} değer: df*/dc ≈ ${sayi(g[t]!.dfdc, 4)}, λ = ${sayi(g[t]!.lambda, 4)}.</p>`);
     yer.innerHTML =
       satirlar.join('') + `<p class="not">c'yi biraz değiştirince en iyi değer λ kadar hızla değişiyor: λ, kısıtı gevşetmenin birim fiyatı (gölge fiyat).</p>`;
+    yer.innerHTML = notlariYardimaAl(yer.innerHTML);
   }
 
   // ------------------------------------------------------------------------------- Döngü ve başlangıç

@@ -75,3 +75,17 @@ export const hataMetni = (e: unknown) => (e as { goster?: () => string }).goster
 /** URL'de metin listesi: hücreler '|' ile ayrılır. */
 export const listeYaz = (a: string[]) => a.join('|');
 export const listeOku = (s: string | null | undefined) => (s === null || s === undefined ? null : s.split('|'));
+
+/**
+ * Panel HTML'indeki açıklama paragraflarını (<p class="not">…</p>) tek bir "?" düğmesinin arkasına toplar
+ * (v0.14, v11 dili: uzun yazı panelde durmaz). Uyarılar (class="uyari") yerinde kalır.
+ */
+export function notlariYardimaAl(h: string, sinif = 'not'): string {
+  const re = new RegExp(`<p class="${sinif}">[\\s\\S]*?</p>`, 'g');
+  const notlar = h.match(re);
+  if (!notlar) return h;
+  return (
+    h.replace(re, '') +
+    `<details class="yardim"><summary aria-label="Bu ne diyor?" title="Bu ne diyor?">?</summary><div class="yardim-ic">${notlar.join('')}</div></details>`
+  );
+}

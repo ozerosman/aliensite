@@ -99,3 +99,11 @@ v0.12'de kalan yedi araç için kontrol listesi:
 5. Panelde uzun yardım metinlerini `<Yardim>` içine al.
 6. 3B'de ızgara, halka, cam cisim ve ok için `stil.ts`'i kullan.
 7. Aynı açıdan önce/sonra görüntüsü al: masaüstü 1440 px, telefon 390 px.
+
+## 9 · 2B anlatılar ve 9:16 (v0.14)
+
+- 2B anlatı görseli `src/gorseller/duzlem.ts` üzerine kurulur: `duzlemKur(kap, görünüm, çiz)`, `durumGit` (sayısal durumu geçişle taşır), `kafesCiz`, `okCiz`, `cokgenCiz`, `yaziCiz`. Renkler `sozlukRenkleri` ve `renkler`'den gelir; koda renk gömülmez. Örnekler: `eliminasyon.ts`, `ters.ts`, `ozdeger.ts`.
+- Ana sayfa: başlık logo + kalın sans + eğik serif (`site.config.ts → adEgik`). İstasyon yörüngesi `src/scripts/yorunge.ts`'te saf hesap; kartlar diskin dışında kalır, sığmıyorsa sahnenin altına dizilir. Sektör kartlarında durum satırı (`● 3 kayıt` ya da `○ yakında`, boş sektör soluk).
+- 9:16 kayıt akışı (`Anlati.astro → bastanSona`): açılış kartı ≈1,5 sn, her adım varsayılan 2,5 sn (`sure` ile değişir), kapanış kartı ≈2 sn. Geçişler `gecisAyari.carpan = 0.7`. Kamera `uzayli:sinema` olayıyla: 3B sahne döner ve yaklaşır, 2B hafifçe yaklaşır; adımda `kamera="…"` ile değişir.
+- 9:16 kadrajda sürekli duran formül ve geçmiş adımlar gizli; sahne ana nesne, HUD sahnenin alt kenarında. Kenar boşlukları (üst %8,5, alt %15, sağ %10) Instagram arayüzü içindir.
+
