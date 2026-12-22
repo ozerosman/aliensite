@@ -1,0 +1,72 @@
+---
+// Gerçek lazerlerin eşik tablosu (v0.16): ön ayarlardan hesaplanır, koda sayı gömülmez.
+// g_eşik · L (kazanç yolu), 12 / g_eşik (tek geçişte doyum için gereken ortam), gerçek L ve geçiş sayısı m.
+import { LAZERLER, KAZANC_HEDEF } from '../../scripts/lazer/fizik';
+import { bilimsel, trSayi, uzunlukYaz, zamanYaz, dalgaYaz } from '../../scripts/lazer/bicim';
+const satirlar = LAZERLER.map((o) => {
+  const tek = KAZANC_HEDEF / o.amp.gth;
+  return { o, tek, oran: tek / o.amp.L };
+});
+---
+
+<div class="tablo-kutu">
+  <table>
+    <thead>
+      <tr>
+        <th>Lazer</th>
+        <th>λ</th>
+        <th>σ (m²)</th>
+        <th>g_eşik (m⁻¹)</th>
+        <th>Aynasız için gereken uzunluk 12 / g_eşik</th>
+        <th>Gerçek ortam L</th>
+        <th>Geçiş sayısı m</th>
+        <th>t_s</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        satirlar.map(({ o, tek }) => (
+          <tr>
+            <td>{o.ad}</td>
+            <td>{dalgaYaz(o.lambda)}</td>
+            <td>{bilimsel(o.sigma)}</td>
+            <td>{trSayi(o.amp.gth, 2)}</td>
+            <td>{uzunlukYaz(tek)}</td>
+            <td>{uzunlukYaz(o.amp.L)}</td>
+            <td>{trSayi(o.amp.m, 3)}</td>
+            <td>{zamanYaz(o.amp.ts)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .tablo-kutu {
+    overflow-x: auto;
+    margin: 1.2rem 0;
+  }
+  table {
+    border-collapse: collapse;
+    font-family: var(--yazi-hud);
+    font-size: 12.5px;
+    width: 100%;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--cizgi);
+    padding: 0.45rem 0.7rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+  th {
+    color: var(--soluk);
+    font-weight: 500;
+    white-space: normal;
+  }
+</style>

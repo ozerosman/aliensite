@@ -1,0 +1,63 @@
+---
+baslik: Lazerin koşulları
+egik: koşulları
+ozet: Işık bir ortamda nasıl çoğalıyor, kazanç eşiği ne zaman aşılıyor, neden aynalar gerekiyor ve demet neden bu kadar dar? Sahneleri yavaşlatıp izliyorum.
+seviye: orta
+sira: 1
+etiketler: [lazer, kazanç, eşik, uyarılmış salım, silfvast]
+---
+
+import LazerSahne from '@/components/lazer/LazerSahne.astro';
+import LazerTablo from '@/components/lazer/LazerTablo.astro';
+
+Bu sayfa bir ders notu değil, bir görme alanı: lazerin koşullarını sahnelerde izliyor, sonra gerçek lazerlerde ne anlama geldiklerine bakıyorum. Zaman kontrolü gerçek zamanı 10⁶ ile 10¹² kat yavaşlatıyor; köşedeki saat gerçek zamanı gösteriyor.
+
+## Sahne
+
+### Lazerin hikâyesi
+
+Önce atoma ve ışığa bakıyorum: bir foton atomun yanından geçerken ne yapıyor? Altı adımı sırayla açıyorum; her adımın tek cümlesi sahnenin üstünde.
+
+<LazerSahne sahne="hikaye" yukseklik={420} />
+
+### Kazanç ve üstel büyüme
+
+Işık nüfus terslemesi olan bir ortamdan geçince uyarılmış salımla çoğalıyor; her adımda kazandığı kadar daha çoğalıyor, bu yüzden büyüme üstel. Şiddet doyum şiddetine yaklaşınca ortamdaki üst düzey atomlar tükeniyor ve büyüme yavaşlıyor.
+
+<LazerSahne sahne="buyume" yukseklik={400} />
+
+### Aynalar ve eşik
+
+Tek geçişte doyuma ulaşmak için ortamın çok uzun olması gerekiyor. Aynalar ışığı aynı ortamdan defalarca geçiriyor. Her turda kazanç kayıptan büyükse ışık büyüyor; eşit olduğu yerde lazer eşiğe geliyor.
+
+<LazerSahne sahne="ayna" yukseklik={390} />
+
+### Şişman-kısa ve sıska-uzun
+
+Kendiliğinden salınan ışık her yöne gidiyor. Ortam ne kadar ince ve uzunsa, kazancı yeterince görebilen ışınlar yalnız eksen boyunca gidenler oluyor.
+
+<LazerSahne sahne="sisman" yukseklik={300} />
+
+### Doyuma ulaşma süresi
+
+Kovukta ışığın doyuma çıkması $m$ geçiş sürüyor; her geçiş ortamın uzunluğundan çok daha uzun sürebilir. Pompa kazancı bu süre kadar açık tutmuyorsa ışın gelişmiyor.
+
+<LazerSahne sahne="doyum" yukseklik={350} />
+
+## Uygulama
+
+### Neden aynalar?
+
+Aşağıdaki tablo, notlardaki gerçek lazerlerin değerlerinden hesaplandı. Dördüncü sütun, aynasız bir lazerin tek geçişte doyuma çıkması için ortamın ne kadar uzun olması gerektiğini veriyor; beşincisi lazerin gerçekten kaç metre olduğunu. İkisinin arasındaki farkı aynalar kapatıyor: ışık ortamdan $m$ kez geçiyor.
+
+<LazerTablo />
+
+Aynasız çalışan lazerler de var. Bunlara süperradyan (superradiant) lazer diyoruz: azot lazeri ve X-ışını serbest elektron lazerleri. Kazançları o kadar büyük ki tek geçiş yetiyor; ayna gerekmiyor.
+
+### Yön ve ıraksama
+
+Sıska-uzun sahnesinde gördüğüm şey, lazer işaretçisiyle el fenerinin arasındaki farkı veriyor. El feneri her yöne ışık yayan geniş bir kaynak; lazer ise kazancı yalnız eksen boyunca yeterince gördüğü için dar bir demet çıkarıyor. Demetin açılması yaklaşık $d_a / L_{sat}$ kadar: $L_{sat}/d_a = 100$ olan bir ortamda yaklaşık 10 mrad, yani her metrede 1 cm.
+
+## Kaynak
+
+Silfvast, *Laser Fundamentals*, 7. bölüm (Laser Conditions). Çizgi genişliği, kesit alanı ve eşik formülleri bu bölümden; tablodaki değerler Tablo 7-1 ve 7-2'den.

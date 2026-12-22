@@ -1,9 +1,9 @@
 # Durum
 
-Son güncelleme: 22 Aralık 2026 (v0.15.0 · Günlük Düşünce).
+Son güncelleme: 23 Aralık 2026 (v0.16.0 · Lazer I, Araç 1).
 
 ## Sürüm
-v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.16.0 (Lazer I · Araç 1) PR'da, birleşince yayına çıkar; sonraki araçlar v0.16.1–v0.16.3 yama sürümleri olarak gelecek (her araç kendi PR'ı). v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -12,6 +12,15 @@ v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.1
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.15.0); Günlük Düşünce (`/dusunce/`, 60 soru); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.16'da yapılanlar (Lazer I · Araç 1: Silfvast 7, Lazerin koşulları)
+Plan: `docs/planlar/v0.16-lazer-1.md`. Onay noktası (Merkez'in önerisi): parça parça birleştirme, Araç 1 hazır olunca PR. Bu PR ortak parçaları ve Araç 1'i taşıyor; Araç 2, 3 ve 4 ayrı PR'larla (v0.16.1–v0.16.3) gelecek. Ders notlarının kendisi depoya girmedi.
+1. **Fizik katmanı:** `src/scripts/lazer/fizik.ts` saf (DOM yok). σ (Lorentz ve Doppler), g = σΔN, I_sat, F_sat, `e^x = 16 (L_sat/d_a)²` (`doyumUssu`, `lsat`, `iraksama`), doyumlu büyüme (`buyumeDoygun`), iki ayna eşiği (`gEsik`, `gGereken`), geçiş sayısı m ve doyuma ulaşma süresi t_s. `bicim.ts` Türkçe sayı biçimi (`6,5×10⁻²³`, "3,2 ns"). Beş ön ayar: He-Ne, Ar⁺, He-Cd, bakır buharı, Nd:YAG (Tablo 7-1 ve 7-2'de verisi olanlar). A'sı olmayan lazerlerde (Ar⁺, Cu) I_sat "—". τ_u verilmediyse 1/A alındı (sadeleştirme).
+2. **Ortak kabuk:** `kabuk.ts`. Ön ayar seçici, zaman kontrolü (yavaşlatma 10⁶–10¹² kat, durdur / adım / oynat, köşede gerçek zaman saati), canlı KaTeX formülü (sözlük renkleri, `\parca` ile sahneye bağlı), HUD, kaydırıcılar, kip düğmeleri, tuval boyutu (`ResizeObserver`), palet değişince yeniden çizim. Sayfadan çıkınca döngü ve dinleyiciler temizleniyor (`ayrilirkenYap`). Sahneler `sahneler.ts`'teki tanımlardan üretiliyor; tek bileşen `src/components/lazer/LazerSahne.astro` (prop `sahne`). Çizim yardımcıları `cizim.ts`.
+3. **Beş sahne** (`hikaye`, `buyume`, `ayna`, `sisman`, `doyum`): Lazerin hikâyesi (atom, soğurma, uyarılmış salım, tersleme, σ, Δν; atomlar tohumlu, etkileşim kesit yarıçapına göre), kazanç ve üstel büyüme (log I(z), doyumsuz ve doyumlu eğri), aynalar ve eşik (aynasız, tek ayna, iki ayna; kazanç ve kayıp çubukları, "LAZER" ışığı, "Hızlı sar"), şişman-kısa ve sıska-uzun (L_sat/d_a, ıraksama), doyuma ulaşma süresi (Tablo 7-2 ön ayarları, darbeli pompada kazanç süresi t_p < t_s ise ışın gelişmez).
+4. **Sayfa:** `src/content/fizik/lazer-ve-optik/lazer-kosullari.mdx` (Sahne ve Uygulama bölümleri). Uygulama yüzü: "Neden aynalar?" (`LazerTablo.astro`, gerçek lazerler için aynasız gereken uzunluk 12/g_eşik, gerçek L, m, t_s; ön ayarlardan hesaplanıyor) ve "Yön ve ıraksama". `site.config.ts`'te Lazer ve Optik dersine açıklama eklendi. Güncellemeler'e v0.16.0, `package.json` ve kilit dosyası 0.16.0.
+5. **Karar ve bilinen fark:** sahnelerde Tablo 7-1'deki σ kullanılıyor; formülle hesaplanan σ testlerde (Nd:YAG formülü ≈ 3,1×10⁻²² m², tablo 6,5×10⁻²³; He-Ne 3,39×10⁻¹⁷ ve 3,0×10⁻¹⁷; He-Cd 9,28×10⁻¹⁸ ve 9,0×10⁻¹⁸). Nd:YVO₄ ve yakut ön ayarları Araç 3'e kaldı: değerleri notlarda ve planda tam değil (yakutun hiç yok, YVO₄'ün Tablo 7-2 satırı yok).
+6. **Denetim (burada çalıştırılan):** `npm test` 204/204 (14'ü yeni: σ formülleri, g = σΔN ve 80 m örneği, I_sat ve F_sat, `e^x` değerleri, `lsat`, ıraksama, doyumlu büyüme, iki ayna eşiği, üç durumda gereken kazanç, Tablo 7-2'de m ve t_s %4 içinde, optik yol, ön ayar tutarlılığı, sayı biçimi), `npm run check` 0 hata, `npm run build` 70 sayfa. Başsız Chrome'da (Playwright, 1440×900): beş sahne çiziliyor, konsolda hata yok, durdur saati donduruyor ve adım ilerletiyor, iki ayna kipinde "Hızlı sar" doyuma çıkarıyor, sayfa geçişinde hata yok. Her sahnenin zaman kontrolünü tek tek elle denemedim: saat ve düğmeler ortak kabuktan geliyor, durdur/adım yalnız ayna sahnesinde sınandı.
 
 ## v0.15'te yapılanlar (Günlük Düşünce)
 Plan: `docs/planlar/v0.15-gunluk-dusunce.md`. Dört onay noktasının hepsi Claude'un önerisiyle kabul edildi: (1) Gözlem dünyası aurora ile açıldı, kendi ses listesi Sarkaç + Zaman organı; (2) "Claude'da tartış" masaüstü uygulamasını açar (`claude://claude.ai/new?q=…`), yanında "Kopyala" düğmesi; (3) haftanın sorusu: cumartesi ve pazar aynı soru; (4) ana sayfada kara deliğin altında tek satırlık "Bugünün sorusu" kartı. Plan dalı (`merkez-v0.15-plan`) main'e birleşmemişti; bu PR plan dosyasını ve plandaki `durum.md` değişikliğini de taşıyor.
@@ -241,9 +250,9 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. v0.16 plan PR'ını (`merkez-v0.16-plan`) "Squash and merge" ile birleştir, dalı sil.
-2. Projede yeni sohbet aç; dört ders notu PDF'ini o sohbete ekle (depoya girmez); v0.16'yı başlat.
-3. Her araç PR'ından sonra Merkez'e "bak" de; birleştir.
+1. Araç 1 PR'ını (`lazer-1-arac-1`) "Squash and merge" ile birleştir, dalı sil.
+2. Merkez'e "bak" de.
+3. Araç 2 için ders notlarını (Silfvast 8) yeni sohbete ekle (depoya girmez).
 4. Proje eşitlemesi: "Sync now".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
@@ -253,6 +262,6 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.16 · Lazer I: Silfvast 7, 8, 9, 11 için dört araç (Sahne + Uygulama yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026): hesap, ödev, formül kâğıdı sitede yok; ders çalışma PHYS425 projesinde. Plan: `docs/planlar/v0.16-lazer-1.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
+v0.16 · Lazer I: Araç 1 (Silfvast 7) PR'da; sırada Araç 2 (Silfvast 8). Silfvast 7, 8, 9, 11 için dört araç (Sahne + Uygulama yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026): hesap, ödev, formül kâğıdı sitede yok; ders çalışma PHYS425 projesinde. Plan: `docs/planlar/v0.16-lazer-1.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
