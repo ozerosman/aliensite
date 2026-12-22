@@ -7,6 +7,7 @@
 
 <div class="gece" aria-hidden="true">
   <canvas id="aurora-tuval"></canvas>
+  <canvas id="aurora-perde" class="perde"></canvas>
 </div>
 
 <style is:global>
@@ -17,9 +18,20 @@
     pointer-events: none;
   }
   .gece canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: block;
+  }
+  /* Perdeler düşük çözünürlükte çiziliyor; büyütülüp bulanıklaştırılınca basamaklar kayboluyor.
+     Kenarlarda bulanıklığın kararmaması için tuval biraz taşırılıyor. screen: perdeler yıldızların üstüne ışık gibi biniyor. */
+  .gece canvas.perde {
+    inset: -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+    filter: blur(3px);
+    mix-blend-mode: screen;
   }
   /* İçerik sayfalarında gökyüzü biraz daha sakin; yazı okunaklı kalsın. */
   body[data-sakin] .gece {
@@ -33,6 +45,7 @@
 
   sayfada(() => {
     const t = document.getElementById('aurora-tuval') as HTMLCanvasElement | null;
-    if (t) auroraKur(t);
+    const p = document.getElementById('aurora-perde') as HTMLCanvasElement | null;
+    if (t) auroraKur(t, p);
   });
 </script>

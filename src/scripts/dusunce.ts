@@ -17,7 +17,7 @@ import {
   cevaplarMarkdown,
   indirmeDosyaAdi,
   tartismaMesaji,
-  tartismaBaglantisi,
+  CLAUDE_YENI_SOHBET,
   type Soru,
   type Gun,
   type IndirmeGirdisi,
@@ -88,8 +88,7 @@ function kur() {
 
   /** Mesajı ve bağlantıyı yazılı cevaba göre günceller. */
   function tartismaGuncelle() {
-    const mesaj = tartismaMesaji(gosterilen, el.cevap.value);
-    el.tartis.href = tartismaBaglantisi(mesaj);
+    el.tartis.href = CLAUDE_YENI_SOHBET;
   }
 
   function soruGoster(soru: Soru, gun: Gun) {
@@ -205,6 +204,14 @@ function kur() {
       return ok;
     }
   }
+  // Tartış: önce mesaj panoya, sonra bağlantı kendi işini yapıp yeni sekmede Claude'u açar.
+  el.tartis.addEventListener('click', () => {
+    void panoyaKopyala(tartismaMesaji(gosterilen, el.cevap.value)).then((ok) => {
+      el.kopyaDurum.textContent = ok
+        ? 'Mesaj panoya kopyalandı. Açılan Claude sekmesinde mesaj kutusuna yapıştır (⌘V) ve gönder.'
+        : 'Kopyalanamadı; tarayıcı izin vermedi. Önce "Kopyala"yı dene.';
+    });
+  });
   el.kopyala.addEventListener('click', async () => {
     const ok = await panoyaKopyala(tartismaMesaji(gosterilen, el.cevap.value));
     el.kopyaDurum.textContent = ok ? 'Mesaj panoya kopyalandı; Claude\u2019a yapıştırabilirsin.' : 'Kopyalanamadı; tarayıcı izin vermedi.';

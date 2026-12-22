@@ -61,15 +61,18 @@ function dokuYap(renkAlt: string, renkUst: string): HTMLCanvasElement {
   return d;
 }
 
-export function auroraKur(canvas: HTMLCanvasElement) {
+export function auroraKur(canvas: HTMLCanvasElement, perdeTuval?: HTMLCanvasElement | null) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const telefon = matchMedia('(max-width: 720px)').matches;
 
-  // Ara tuval: ana tuvalin çeyreği (telefonda sekizde biri)
-  const ara = document.createElement('canvas');
+  // Perdelerin tuvali: ana tuvalin yarısı (telefonda çeyreği). Sayfada ayrı bir <canvas> olarak duruyor;
+  // tarayıcı onu ekrana büyütüyor ve CSS bulanıklığı (Sahne.astro → .perde) kenarlarını yumuşatıyor.
+  // Böylece düşük çözünürlüğün basamakları (piksel piksel görünüm) kayboluyor ve büyütme işi ekran kartına kalıyor.
+  // Perde tuvali verilmezse eski yol: ara tuval ana tuvale büyütülerek çiziliyor.
+  const ara = perdeTuval ?? document.createElement('canvas');
   const actx = ara.getContext('2d')!;
-  const ARA_ORAN = telefon ? 8 : 4;
+  const ARA_ORAN = telefon ? 4 : 2;
 
   const yesilDoku = dokuYap('rgba(95,240,176,0.95)', 'rgba(70,200,150,0.30)');
   const morDoku = dokuYap('rgba(120,235,190,0.6)', 'rgba(169,139,255,0.34)');
@@ -153,13 +156,15 @@ export function auroraKur(canvas: HTMLCanvasElement) {
     }
     ctx!.globalAlpha = 1;
 
-    // Perdeler: ara tuvalde çiz, büyüterek ana tuvale koy (yumuşak büyütme istenen şey)
+    // Perdeler
     perdeleriCiz(t);
-    ctx!.imageSmoothingEnabled = true;
-    ctx!.imageSmoothingQuality = 'high';
-    ctx!.globalCompositeOperation = 'lighter';
-    ctx!.drawImage(ara, 0, 0, gen, yuk);
-    ctx!.globalCompositeOperation = 'source-over';
+    if (!perdeTuval) {
+      ctx!.imageSmoothingEnabled = true;
+      ctx!.imageSmoothingQuality = 'high';
+      ctx!.globalCompositeOperation = 'lighter';
+      ctx!.drawImage(ara, 0, 0, gen, yuk);
+      ctx!.globalCompositeOperation = 'source-over';
+    }
 
     kareId = hareketli && !document.hidden ? requestAnimationFrame(ciz) : 0;
   }
