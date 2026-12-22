@@ -3,7 +3,7 @@
 Son güncelleme: 22 Aralık 2026 (v0.15.0 · Günlük Düşünce).
 
 ## Sürüm
-v0.15.1 PR'da (üst menünün buzlu camı, pürüzsüz aurora, Claude düğmesi kopyala + yeni sekme; birleşince Osman `v0.15.1` Release'ini koyar). v0.15.0 yayında (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -241,12 +241,10 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. v0.15 PR'ını (`v015-gunluk-dusunce` → `main`) "Squash and merge" ile birleştir, dalı sil. Plan dalı `merkez-v0.15-plan` ayrıca birleştirilmesin; içeriği bu PR'da var, o dalı kapat.
-2. **60 soruyu oku** (PDF'i bu sohbetten aldın): değiştirmek, çıkarmak ya da zorluğunu oynatmak istediklerini söyle. Sorular Claude'un yazdığı ilk parti; senin ağzından yazılmadı, yalnız soru.
-3. **"Claude'da tartış"ı kendi bilgisayarında dene.** Burada (başsız Chrome) masaüstü uygulamasını açamıyorum; yalnız bağlantının ve mesajın doğru üretildiğini doğruladım. Uygulama açılmazsa "Kopyala" düğmesi yedek.
-4. Başlangıç tarihini onayla: `site.config.ts → dusunce.baslangic` şu an `2026-12-23`. Yayın günü farklıysa söyle, tek satırda değişir.
-5. GitHub'da Release: `v0.15.0` etiketini koy ("Create release"). Ardından proje eşitlemesi: "Sync now".
-6. Sesleri zamanla dinle; sıkan bir hava olursa listeyi `site.config.ts`'te ya da havayı `src/scripts/ses/havalar.ts`'te değiştirttir.
+1. v0.16 plan PR'ını (`merkez-v0.16-plan`) "Squash and merge" ile birleştir, dalı sil.
+2. Projede yeni sohbet aç; dört ders notu PDF'ini, HW 3'ü ve Silfvast sayfalarını o sohbete ekle (depoya girmez); v0.16'yı başlat.
+3. Her araç PR'ından sonra Merkez'e "bak" de; birleştir.
+4. Proje eşitlemesi: "Sync now".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
 - Temel ilke (vizyon.md başında): okunan değil, kullanışlı site. Her sayfa araçla açılır, metin kısa, türetmeler katlanabilir "Neden böyle?" bölümünde; her araçta kendi girdin; Matematik Tezgâhı araçları sayfadan bağımsız ve tam ekran açılabilir.
@@ -255,6 +253,6 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v1.0.0 · Kepler + EMT (Katman 1'in sonu; gerekirse iki aşamaya bölünür). Osman'ın tatilde bu iki konuda sağlam bir altyapı istemesi var; Kepler türetmesi ve EMT alan çizgileri (alan tezgâhının motoruyla) ilk iş. Ondan önce Merkez sohbetinde plan yazılır. v0.15 ile açılan Gözlem dünyasına Galeri ve yeni sorular sonradan eklenir; yeni soru eklemek yalnız `src/content/dusunce/` altına MDX koymak (en büyük `sira`ndan sonra). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.14.0` → `a1bb92e`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil (22 Aralık 2026).
+v0.16 · Lazer I (MT3): PHYS 425 MT3 26 Aralık; Silfvast 7, 8, 9, 11 için dört araç (Sahne + Hesap yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Plan: `docs/planlar/v0.16-lazer-1-mt3.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
