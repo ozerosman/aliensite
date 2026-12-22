@@ -19,7 +19,7 @@ import {
   cevaplarMarkdown,
   indirmeDosyaAdi,
   tartismaMesaji,
-  tartismaBaglantisi,
+  CLAUDE_YENI_SOHBET,
   type Soru,
 } from '../src/lib/dusunce.ts';
 import { dusunce as ayar, dunyalar, ekSayfalar } from '../src/site.config.ts';
@@ -210,12 +210,8 @@ test('tartışma mesajı soru, düşünme yolu ve cevabı içerir; cevap yoksa b
   assert.ok(!bos.includes('Benim cevabım'));
 });
 
-test('tartışma bağlantısı masaüstü uygulamasını açar ve mesaj kodlanmış taşınır', () => {
-  const mesaj = 'Soru? A & B\nİkinci satır #1';
-  const b = tartismaBaglantisi(mesaj);
-  assert.ok(b.startsWith('claude://claude.ai/new?q='));
-  assert.equal(decodeURIComponent(b.slice('claude://claude.ai/new?q='.length)), mesaj);
-  assert.ok(!b.slice('claude://claude.ai/new?q='.length).includes('&'), '& kodlanmalı');
+test('tartış düğmesi tarayıcıda yeni Claude sohbetini açar', () => {
+  assert.equal(CLAUDE_YENI_SOHBET, 'https://claude.ai/new');
 });
 
 // ---------- Havuz biçimi ----------

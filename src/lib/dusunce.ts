@@ -237,7 +237,9 @@ export function tartismaMesaji(soru: Soru, cevap: string): string {
   return satirlar.join('\n');
 }
 
-/** Masaüstü uygulamasını mesaj kutusu dolu olarak açan bağlantı (gönderme kararı kullanıcıda). */
-export function tartismaBaglantisi(mesaj: string): string {
-  return `claude://claude.ai/new?q=${encodeURIComponent(mesaj)}`;
-}
+/**
+ * "Claude'da tartış" düğmesinin açtığı adres: tarayıcıda yeni bir Claude sohbeti.
+ * Mesaj adrese konmuyor; düğme önce mesajı panoya kopyalıyor, kullanıcı açılan sekmede yapıştırıp kendisi gönderiyor.
+ * (v0.15.0'daki claude:// masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; v0.15.1'de bu yola geçildi.)
+ */
+export const CLAUDE_YENI_SOHBET = 'https://claude.ai/new';

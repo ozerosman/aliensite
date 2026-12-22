@@ -3,7 +3,7 @@
 Son güncelleme: 22 Aralık 2026 (v0.15.0 · Günlük Düşünce).
 
 ## Sürüm
-v0.15.0 PR'da (birleşince yayına çıkar; etiketi Osman Release ile koyar). v0.14.0 yayında (etiket `v0.14.0` → `a1bb92e`, PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.15.1 PR'da (üst menünün buzlu camı, pürüzsüz aurora, Claude düğmesi kopyala + yeni sekme; birleşince Osman `v0.15.1` Release'ini koyar). v0.15.0 yayında (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -256,3 +256,5 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 
 ## Sıradaki adım
 v1.0.0 · Kepler + EMT (Katman 1'in sonu; gerekirse iki aşamaya bölünür). Osman'ın tatilde bu iki konuda sağlam bir altyapı istemesi var; Kepler türetmesi ve EMT alan çizgileri (alan tezgâhının motoruyla) ilk iş. Ondan önce Merkez sohbetinde plan yazılır. v0.15 ile açılan Gözlem dünyasına Galeri ve yeni sorular sonradan eklenir; yeni soru eklemek yalnız `src/content/dusunce/` altına MDX koymak (en büyük `sira`ndan sonra). Her aşama ayrı sohbette, önce kısa plan, onaydan sonra kod. Etiket: `v0.14.0` → `a1bb92e`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil (22 Aralık 2026).
+- v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
+- v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.

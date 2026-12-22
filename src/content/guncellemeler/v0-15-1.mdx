@@ -1,0 +1,18 @@
+---
+surum: 0.15.1
+tarih: 2026-12-22
+baslik: Buzlu cam, pürüzsüz aurora, Claude düğmesi
+ozet: Üst menü Chrome'da arkasındaki yazıyı yeniden bulanıklaştırıyor; Günlük Düşünce'nin kuzey ışıkları piksel piksel değil, pürüzsüz; "Claude'da tartış" mesajı panoya kopyalayıp Claude'u yeni sekmede açıyor.
+---
+
+**Görünen değişiklikler**
+
+- Üst menü kaydırınca arkasından geçen yazıyı yeniden bulanıklaştırıyor; Günlük Düşünce'de giriş cümlesi menünün içinde okunur halde görünmüyor.
+- Aynı düzeltme sitedeki bütün buzlu cam yüzeylerde geçerli: Ayar paneli, HUD kutuları, ana sayfadaki istasyon kartları.
+- Günlük Düşünce'de kuzey ışığı perdeleri iki kat çözünürlükte çiziliyor ve hafifçe yumuşatılıyor; büyük ekranda görünen basamaklı, piksel piksel görüntü gitti, ışınlar yerinde.
+- "Claude'da tartış" artık soruyu, düşünme yolunu ve cevabını panoya kopyalıyor ve Claude'u tarayıcıda yeni sekmede açıyor; mesaj kutusuna yapıştırıp (⌘V) gönderiyorsun. Masaüstü uygulamasını açan eski bağlantı açılmıyordu.
+
+**Altyapı**
+
+- Aurora: perdeler kendi `<canvas>`'ında, ekranın yarı çözünürlüğünde; tarayıcı büyütüyor ve CSS bulanıklığı (3 px) kenarları yumuşatıyor. Yıldızlar ayrı tuvalde, keskin.
+- Kaynak CSS'te `backdrop-filter` önce, `-webkit-backdrop-filter` sonra yazılıydı. Derleme sırasında CSS küçültücü aynı özelliğin iki yazımından sonuncusunu tutuyor; geriye yalnız Safari'nin anladığı `-webkit-` yazımı kalıyordu ve Chrome bulanıklaştırmayı hiç uygulamıyordu. Artık önekli yazım önce, standart yazım sonra geliyor. Çıktıda artık standart `backdrop-filter` var (Chrome, Firefox, Safari 18 ve sonrası).

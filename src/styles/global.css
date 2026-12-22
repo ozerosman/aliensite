@@ -190,8 +190,8 @@ body[data-arac-sayfa] .hud > span {
   position: sticky;
   top: 0;
   z-index: 30;
-  backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   background: linear-gradient(var(--panel-koyu), var(--panel));
   border-bottom: 1px solid var(--cizgi);
 }
@@ -290,8 +290,8 @@ body[data-arac-sayfa] .hud > span {
   background: var(--panel-koyu);
   border: 1px solid var(--cizgi);
   border-radius: 10px;
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .ayar-kutu label {
   font-family: var(--yazi-hud);
@@ -344,8 +344,8 @@ body[data-arac-sayfa] .hud > span {
     padding: 0.6rem 1rem 1rem;
     background: var(--panel-koyu);
     border-bottom: 1px solid var(--cizgi);
-    backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
   .menu.acik {
     display: flex;
@@ -436,8 +436,8 @@ main {
   background: var(--panel);
   border: 1px solid var(--cizgi);
   border-radius: 12px;
-  backdrop-filter: blur(12px) saturate(130%);
   -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
   padding: 1.3rem 1.4rem;
 }
 /* Köşelerdeki ince kokpit çizgileri */
@@ -937,8 +937,8 @@ a.panel:hover::after {
   background: var(--panel-koyu);
   border: 1px solid var(--cizgi-parlak);
   border-radius: 9px;
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   font-size: 13px;
   line-height: 1.55;
   color: var(--metin);
@@ -1075,8 +1075,8 @@ a.panel:hover::after {
 }
 .tz-hud .hud-kutu {
   background: color-mix(in srgb, var(--zemin) 72%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 [data-dil='v11'] .tz-kutu {
   background: color-mix(in srgb, var(--zemin-2) 55%, transparent);
