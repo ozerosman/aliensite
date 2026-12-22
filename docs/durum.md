@@ -242,7 +242,7 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 
 ## Osman'ın yapacakları
 1. v0.16 plan PR'ını (`merkez-v0.16-plan`) "Squash and merge" ile birleştir, dalı sil.
-2. Projede yeni sohbet aç; dört ders notu PDF'ini, HW 3'ü ve Silfvast sayfalarını o sohbete ekle (depoya girmez); v0.16'yı başlat.
+2. Projede yeni sohbet aç; dört ders notu PDF'ini o sohbete ekle (depoya girmez); v0.16'yı başlat.
 3. Her araç PR'ından sonra Merkez'e "bak" de; birleştir.
 4. Proje eşitlemesi: "Sync now".
 
@@ -253,6 +253,6 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.16 · Lazer I (MT3): PHYS 425 MT3 26 Aralık; Silfvast 7, 8, 9, 11 için dört araç (Sahne + Hesap yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Plan: `docs/planlar/v0.16-lazer-1-mt3.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
+v0.16 · Lazer I: Silfvast 7, 8, 9, 11 için dört araç (Sahne + Uygulama yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026): hesap, ödev, formül kâğıdı sitede yok; ders çalışma PHYS425 projesinde. Plan: `docs/planlar/v0.16-lazer-1.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
