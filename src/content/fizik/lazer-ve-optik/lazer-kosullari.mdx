@@ -18,31 +18,31 @@ Bu sayfa bir ders notu değil, bir görme alanı: lazerin koşullarını sahnele
 
 Önce atoma ve ışığa bakıyorum: bir foton atomun yanından geçerken ne yapıyor? Altı adımı sırayla açıyorum; her adımın tek cümlesi sahnenin üstünde.
 
-<LazerSahne sahne="hikaye" yukseklik={420} />
+<LazerSahne sahne="hikaye" />
 
 ### Kazanç ve üstel büyüme
 
 Işık nüfus terslemesi olan bir ortamdan geçince uyarılmış salımla çoğalıyor; her adımda kazandığı kadar daha çoğalıyor, bu yüzden büyüme üstel. Şiddet doyum şiddetine yaklaşınca ortamdaki üst düzey atomlar tükeniyor ve büyüme yavaşlıyor.
 
-<LazerSahne sahne="buyume" yukseklik={400} />
+<LazerSahne sahne="buyume" />
 
 ### Aynalar ve eşik
 
 Tek geçişte doyuma ulaşmak için ortamın çok uzun olması gerekiyor. Aynalar ışığı aynı ortamdan defalarca geçiriyor. Her turda kazanç kayıptan büyükse ışık büyüyor; eşit olduğu yerde lazer eşiğe geliyor.
 
-<LazerSahne sahne="ayna" yukseklik={390} />
+<LazerSahne sahne="ayna" />
 
 ### Şişman-kısa ve sıska-uzun
 
 Kendiliğinden salınan ışık her yöne gidiyor. Ortam ne kadar ince ve uzunsa, kazancı yeterince görebilen ışınlar yalnız eksen boyunca gidenler oluyor.
 
-<LazerSahne sahne="sisman" yukseklik={300} />
+<LazerSahne sahne="sisman" />
 
 ### Doyuma ulaşma süresi
 
 Kovukta ışığın doyuma çıkması $m$ geçiş sürüyor; her geçiş ortamın uzunluğundan çok daha uzun sürebilir. Pompa kazancı bu süre kadar açık tutmuyorsa ışın gelişmiyor.
 
-<LazerSahne sahne="doyum" yukseklik={350} />
+<LazerSahne sahne="doyum" />
 
 ## Uygulama
 
@@ -51,6 +51,8 @@ Kovukta ışığın doyuma çıkması $m$ geçiş sürüyor; her geçiş ortamı
 Aşağıdaki tablo, notlardaki gerçek lazerlerin değerlerinden hesaplandı. Dördüncü sütun, aynasız bir lazerin tek geçişte doyuma çıkması için ortamın ne kadar uzun olması gerektiğini veriyor; beşincisi lazerin gerçekten kaç metre olduğunu. İkisinin arasındaki farkı aynalar kapatıyor: ışık ortamdan $m$ kez geçiyor.
 
 <LazerTablo />
+
+Nd:YAG için bu sayfada hocanın Tablo 7-1'deki değerini kullanıyorum: σ = 6,5×10⁻²³ m². Silfvast'ın Tablo 15-5'i 2,8×10⁻²³ m² veriyor; iki kaynak aynı lazeri farklı koşullar için vermiş olabilir, ben hocanın tablosuyla gidiyorum.
 
 Aynasız çalışan lazerler de var. Bunlara süperradyan (superradiant) lazer diyoruz: azot lazeri ve X-ışını serbest elektron lazerleri. Kazançları o kadar büyük ki tek geçiş yetiyor; ayna gerekmiyor.
 

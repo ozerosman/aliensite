@@ -86,6 +86,9 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
 
   let simdikiFormul = '';
   let kapaliAnim = false;
+  const aralik = tanim.yavas ?? YAVAS_ARALIK;
+  yavasEl.min = String(aralik[0]);
+  yavasEl.max = String(aralik[1]);
   const mesafe = { yavas: +yavasEl.value };
 
   const k: Kabuk = {
@@ -98,7 +101,7 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
       return mesafe.yavas;
     },
     set yavas(v: number) {
-      mesafe.yavas = kis(v, YAVAS_ARALIK[0], YAVAS_ARALIK[1]);
+      mesafe.yavas = kis(v, +yavasEl.min, +yavasEl.max);
       yavasEl.value = String(mesafe.yavas);
       yavasCikti.textContent = `gerçeğin 10${ustSayi(mesafe.yavas)} katı yavaş`;
     },
@@ -232,6 +235,47 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
     k.iste();
   });
 
+  // Tam ekran: tarayıcı tam ekranı; yoksa sayfayı kaplayan görünüm. Esc ile çıkılır.
+  const tamD = kok.querySelector<HTMLButtonElement>('[data-lz-tam]');
+  const tamGercek = () => document.fullscreenElement === kok;
+  const tamYaz = () => {
+    const tam = kok.classList.contains('tam');
+    if (tamD) {
+      tamD.textContent = tam ? 'Tam ekrandan çık' : 'Tam ekran';
+      tamD.setAttribute('aria-pressed', String(tam));
+    }
+    document.documentElement.style.overflow = tam && !tamGercek() ? 'hidden' : '';
+    requestAnimationFrame(() => k.iste());
+  };
+  const tamAc = async () => {
+    kok.classList.add('tam');
+    if (kok.requestFullscreen && document.fullscreenEnabled) {
+      try {
+        await kok.requestFullscreen({ navigationUI: 'hide' });
+      } catch {
+        /* izin yoksa sayfayı kaplayan görünümde kal */
+      }
+    }
+    tamYaz();
+  };
+  const tamKapat = () => {
+    kok.classList.remove('tam');
+    if (tamGercek()) document.exitFullscreen().catch(() => {});
+    tamYaz();
+  };
+  const tamDegisti = () => {
+    if (!document.fullscreenElement && kok.classList.contains('tam')) tamKapat();
+  };
+  const tamTus = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && kok.classList.contains('tam') && !tamGercek()) tamKapat();
+  };
+  if (tamD) {
+    tamD.hidden = false;
+    tamD.addEventListener('click', () => (kok.classList.contains('tam') ? tamKapat() : tamAc()));
+  }
+  document.addEventListener('fullscreenchange', tamDegisti);
+  window.addEventListener('keydown', tamTus);
+
   // Boyut ve palet değişince, ayrıca sekme/ayrıntı açılınca yeniden çiz
   const boyutIzle = new ResizeObserver(() => k.iste());
   boyutIzle.observe(tuval);
@@ -249,6 +293,9 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
   ayrilirkenYap(() => {
     dongu.durdur();
     boyutIzle.disconnect();
+    document.removeEventListener('fullscreenchange', tamDegisti);
+    window.removeEventListener('keydown', tamTus);
+    document.documentElement.style.overflow = '';
     window.removeEventListener('uzayli:palet', paletDegisti);
     window.removeEventListener('uzayli:ayar', ayarDegisti);
   });

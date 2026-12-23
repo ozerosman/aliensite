@@ -1,0 +1,19 @@
+---
+surum: 0.16.1
+tarih: 2026-12-23
+baslik: "Lazer I · Araç 2: eşiğin üstü, Araç 1'e düzeltmeler"
+ozet: "Lazer ve Optik'e ikinci sayfa geldi: kazanç doyumu, çıkış aynası, gevşeme salınımları, yükselteç, CPA. Sahneler artık geniş; ayarlar sağda, sahne ve ayarlar aynı ekranda, tam ekran düğmesiyle."
+---
+
+**Görünen değişiklikler**
+
+- Yeni sayfa: "Eşiğin üstü". Altı sahne: kazanç doyumu ve kilitlenme, üstelden doğrusala, çıkış gücü ve en iyi ayna, foton ömrü ve gevşeme salınımları, yükselteç, kısa atımlar ve CPA. Uygulama yüzünde "Ayna seçimi" ve "Işık nasıl güçlendirilir".
+- Lazer sahnelerinin düzeni değişti: geniş sahne solda, ayarlar ve zaman kontrolü dar bir panelde sağda; formül sahnenin altında ince bir şeritte. Her sahnede "Tam ekran" düğmesi var, Esc ile çıkılıyor.
+- Lazerin hikâyesi: uyarılmış salımda doğan ikinci foton artık gelenin yanında görünüyor ve "aynı yön, aynı faz, aynı frekans" etiketi var. Atomlar durum değiştiriyor (salımdan sonra gri, pompayla yeniden turuncu; soğurmada tersi). Olay halka değil kısa bir parlamayla gösteriliyor; her yöne yayılan halka yalnız kendiliğinden salımda.
+- Şişman-kısa ve sıska-uzun: sahne artık canlı. İki ortam aynı anda ve aynı hacimde; ışınlar rastgele yönlere çıkıyor, aldıkları yol kadar parlıyor. Uca ulaşan ışınların açı aralığı ve çıkan demetin ıraksaması canlı gösteriliyor.
+- Lazerin koşulları sayfasında Nd:YAG için hangi σ değerinin kullanıldığı yazıyor (hocanın Tablo 7-1 değeri; Silfvast Tablo 15-5 farklı).
+
+**Altyapı**
+
+- `fizik.ts`'e eşiğin üstü fiziği eklendi (doymuş kazanç, kararlı şiddet, en iyi geçirgenlik, foton ömrü, gevşeme, yükselteç); `tests/lazer.test.ts` yeni denklemleri sınıyor.
+- Sahneler için yavaşlatma aralığı sahne başına ayarlanabiliyor (gevşeme sahnesi mikro-milisaniye süreçleri için daha düşük aralık kullanıyor).

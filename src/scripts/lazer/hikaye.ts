@@ -7,7 +7,7 @@
 // Atomlar etkileşimden sonra ilk durumlarına döner (pompa ve bozunma oranı sabit tutuyor). Bu yüzden ortalama
 // çarpan her etkileşimde 2·f_u: f_u = 0,5'te denge, üstünde büyüme, altında sönme.
 import { kabukKur, type SahneKodu, type Kabuk } from './kabuk';
-import { rastgele, dikdortgen, daire, isima, dalga, yazi, cizgi, kis } from './cizim';
+import { karis, rastgele, dikdortgen, daire, isima, dalga, yazi, cizgi, kis, rozet } from './cizim';
 import { gecisSuresi } from './fizik';
 import { bilimsel, dalgaYaz, trSayi } from './bicim';
 
@@ -18,8 +18,13 @@ const MAKS_FOTON = 220;
 /** Hedef alanı yarıçapı, kutu yüksekliğinin oranı (σ kaydırıcısı = 1, ön ayar çarpanı = 1). */
 const R0 = 0.04;
 
-interface Atom { u: number; v: number; sira: number; fl: number; tur: 0 | 1 | 2 } // tur: 1 soğurma, 2 salım
+interface Atom { u: number; v: number; sira: number; ust: boolean; g: number; don: number; fl: number; tur: 0 | 1 | 2 } // g: gösterilen düzey 0..1; don: tabana dönmeye kalan süre; tur: 1 soğurma, 2 salım
 interface Foton { u: number; v: number; faz: number; yeni: number }
+interface Halka { u: number; v: number; t: number } // kendiliğinden salım: her yöne yayılan dalga
+/** Uyarılmış salımda doğan ikinci fotonun gelenin yanına konduğu uzaklık (kutu yüksekliğinin oranı). */
+const IKIZ_ARALIK = 0.05;
+/** Atomun bir olaydan sonra pompa ya da kendiliğinden bozunmayla tabanına dönme süresi (ortam geçişi birimiyle). */
+const DONUS = 0.9;
 
 const S = {
   atomlar: [] as Atom[],
@@ -32,6 +37,9 @@ const S = {
   rng: rastgele(7),
   imza: '',
   tBox: 1,
+  halkalar: [] as Halka[],
+  etiket: { u: 0, v: 0, kalan: 0 },
+  kendiliginden: 0,
 };
 
 function atomlariKur() {
@@ -43,6 +51,9 @@ function atomlariKur() {
         u: 0.07 + ((i + 0.5 + (r() - 0.5) * 0.7) / SUTUN) * 0.86,
         v: 0.08 + ((j + 0.5 + (r() - 0.5) * 0.7) / SATIR) * 0.84,
         sira: r(),
+        ust: false,
+        g: 0,
+        don: 0,
         fl: 0,
         tur: 0,
       });
@@ -56,7 +67,15 @@ function bastan(k: Kabuk) {
   S.cikan = 0;
   S.t = 0;
   S.rng = rastgele(7);
-  for (const a of S.atomlar) a.fl = 0;
+  S.halkalar = [];
+  S.etiket.kalan = 0;
+  S.kendiliginden = 1.2 * S.tBox;
+  for (const a of S.atomlar) {
+    a.ust = a.sira < ustOran(k);
+    a.g = a.ust ? 1 : 0;
+    a.don = 0;
+    a.fl = 0;
+  }
   k.iste();
 }
 
@@ -72,25 +91,29 @@ function etkinYaricap(k: Kabuk): number {
   return r;
 }
 
-const ustOran = (k: Kabuk) => (k.kip === 'atom' && false ? 0 : k.deger('ust') / 100);
+const ustOran = (k: Kabuk) => k.deger('ust') / 100;
 
-function fotonIlerle(p: Foton, hedef: number, r: number, f: number) {
+function fotonIlerle(p: Foton, hedef: number, r: number) {
   // p.u'dan hedef'e giderken yoluna çıkan atomlar (u'ya göre sıralı)
   for (const a of S.atomlar) {
     if (a.u <= p.u) continue;
     if (a.u > hedef) break;
     if (Math.abs(a.v - p.v) >= r) continue;
-    const ust = a.sira < f;
     a.fl = 1;
-    a.tur = ust ? 2 : 1;
-    if (!ust) {
-      p.u = 2; // yutuldu
+    a.tur = a.ust ? 2 : 1;
+    a.don = DONUS * S.tBox;
+    if (!a.ust) {
+      a.ust = true; // soğurma: atom fotonu yutar, üst düzeye çıkar
+      p.u = 2;
       return;
     }
+    a.ust = false; // uyarılmış salım: atom alt düzeye iner, ikinci foton gelenin yanında doğar
     if (S.fotonlar.length < MAKS_FOTON) {
-      const ikiz: Foton = { u: a.u, v: p.v, faz: p.faz, yeni: 1 };
+      const yon = p.v > 0.5 ? -1 : 1;
+      const ikiz: Foton = { u: a.u, v: kis(p.v + yon * IKIZ_ARALIK, 0.04, 0.96), faz: p.faz, yeni: 1 };
       S.fotonlar.push(ikiz);
-      fotonIlerle(ikiz, hedef, r, f);
+      S.etiket = { u: a.u, v: (p.v + ikiz.v) / 2, kalan: 1 };
+      fotonIlerle(ikiz, hedef, r);
     }
     p.u = a.u;
   }
@@ -159,7 +182,37 @@ const kod: SahneKodu = {
     const fotonVar = k.kip !== 'atom';
     S.t += dt;
     k.saat(S.t);
-    for (const a of S.atomlar) if (a.fl > 0) a.fl = Math.max(0, a.fl - dt / (0.22 * S.tBox));
+    const adim = dt / S.tBox;
+    // atomlar: parlama sönüyor, düzey yumuşakça değişiyor, süre dolunca pompa / bozunma tabana döndürüyor
+    for (const a of S.atomlar) {
+      if (a.fl > 0) a.fl = Math.max(0, a.fl - dt / (0.22 * S.tBox));
+      if (a.don > 0) {
+        a.don -= dt;
+        if (a.don <= 0) {
+          a.don = 0;
+          a.ust = a.sira < f;
+        }
+      } else a.ust = a.sira < f;
+      const hedefG = a.ust ? 1 : 0;
+      a.g += (hedefG - a.g) * Math.min(1, adim * 9);
+    }
+    // kendiliğinden salım: bir üst düzey atom rastgele bir anda her yöne ışık verip iner
+    S.kendiliginden -= dt;
+    if (S.kendiliginden <= 0) {
+      S.kendiliginden = (0.8 + 1.6 * S.rng()) * S.tBox;
+      const adaylar = S.atomlar.filter((a) => a.ust && a.don === 0);
+      if (adaylar.length) {
+        const a = adaylar[Math.floor(S.rng() * adaylar.length)];
+        a.ust = false;
+        a.don = DONUS * S.tBox;
+        a.fl = 1;
+        a.tur = 2;
+        S.halkalar.push({ u: a.u, v: a.v, t: 0 });
+      }
+    }
+    for (const h of S.halkalar) h.t += adim;
+    S.halkalar = S.halkalar.filter((h) => h.t < 0.5);
+    S.etiket.kalan = Math.max(0, S.etiket.kalan - adim * 0.7);
     if (!fotonVar) return;
     // giriş: her 0,5 ortam geçişinde bir foton, rastgele yükseklikte
     S.enjekte -= dt;
@@ -171,12 +224,11 @@ const kod: SahneKodu = {
         S.giren++;
       }
     }
-    const adim = dt / S.tBox;
     const mevcut = S.fotonlar.slice();
     for (const p of mevcut) {
       p.faz += adim * 60;
       p.yeni = Math.max(0, p.yeni - adim * 6);
-      fotonIlerle(p, p.u + adim, r, f);
+      fotonIlerle(p, p.u + adim, r);
     }
     // çıkanlar ve yutulanlar
     const kalan: Foton[] = [];
@@ -219,24 +271,24 @@ const kod: SahneKodu = {
     yazi(x, 'giriş', bx, by + bh + 8, R.soluk, { boyut: 10, hiza: 'left' });
     yazi(x, 'çıkış', bx + bw + 8, by + bh + 8, R.soluk, { boyut: 10, hiza: 'right' });
 
-    // atomlar
+    // atomlar: düzey gösterilen değere (a.g) göre gri ↔ turuncu; olay anında kısa bir parlama (halka yok)
     const sigVurgu = k.kip === 'sigma' || k.kip === 'dnu' || vur === 'sigma';
     for (const a of S.atomlar) {
       const px = bx + a.u * bw;
       const py = by + a.v * bh;
-      const ust = a.sira < f;
       // hedef alanı
       daire(x, px, py, rpx, { kenar: C.kisit, kenarOpak: sigVurgu ? 0.55 : 0.14, dolgu: C.kisit, dolguOpak: sigVurgu ? 0.07 : 0.015, kalin: 1 });
-      // atom
-      const renk = ust ? C.gradyan : R.soluk;
-      const parla = ust && (vur === 'ust' || k.kip === 'tersleme' || k.kip === 'atom');
-      if (ust) isima(x, px, py, 15 + (parla ? 4 : 0), renk, 0.28 + (parla ? 0.18 : 0));
-      daire(x, px, py, 5.2, { dolgu: ust ? renk : R.zemin, kenar: renk, kenarOpak: ust ? 1 : 0.9, kalin: 1.6 });
-      if (a.fl > 0) {
-        const halka = a.tur === 2 ? C.sonuc : C.rotasyonel;
-        daire(x, px, py, 7 + (1 - a.fl) * 16, { kenar: halka, kenarOpak: a.fl, kalin: 2 });
-        isima(x, px, py, 22, halka, 0.35 * a.fl);
-      }
+      const parla = vur === 'ust' || k.kip === 'tersleme' || k.kip === 'atom';
+      if (a.g > 0.02) isima(x, px, py, 15 + (parla ? 4 : 0), C.gradyan, (0.28 + (parla ? 0.18 : 0)) * a.g);
+      const renk = karis(R.soluk, C.gradyan, a.g);
+      daire(x, px, py, 5.2, { dolgu: karis(R.zemin, C.gradyan, a.g), kenar: renk, kalin: 1.6 });
+      if (a.fl > 0) isima(x, px, py, 24, a.tur === 2 ? C.sonuc : C.rotasyonel, 0.75 * a.fl);
+    }
+
+    // kendiliğinden salım: her yöne yayılan dalga (uyarılmış salımın yönlü, paralel fotonundan farkı)
+    for (const h of S.halkalar) {
+      const q = h.t / 0.5;
+      daire(x, bx + h.u * bw, by + h.v * bh, 6 + q * 46, { kenar: R.soluk, kenarOpak: 0.7 * (1 - q), kalin: 1.2 });
     }
 
     // fotonlar
@@ -244,8 +296,21 @@ const kod: SahneKodu = {
     for (const p of S.fotonlar) {
       const px = bx + p.u * bw;
       const py = by + p.v * bh;
-      if (p.yeni > 0) daire(x, px, py, 6 + (1 - p.yeni) * 14, { kenar: C.sonuc, kenarOpak: p.yeni * 0.8, kalin: 1.6 });
-      dalga(x, px, py, 22, 5, C.secili, { faz: p.faz, opak: fp, kalin: 1.8 });
+      if (p.yeni > 0) isima(x, px, py, 22, C.sonuc, 0.35 * p.yeni);
+      dalga(x, px, py, 22, 5, p.yeni > 0 ? C.sonuc : C.secili, { faz: p.faz, opak: fp, kalin: 1.8 });
+    }
+
+    // uyarılmış salım etiketi: gelen ve doğan foton paralel, aynı fazda
+    if (k.kip === 'salim' && S.etiket.kalan > 0) {
+      const ex = bx + S.etiket.u * bw;
+      const ey = by + S.etiket.v * bh;
+      const yazi_ = 'aynı yön, aynı faz, aynı frekans';
+      cizgi(x, ex + 6, ey, ex + 26, ey - 22, C.sonuc, { opak: S.etiket.kalan, kalin: 1.2 });
+      rozet(x, yazi_, Math.min(ex + 28, bx + bw - 240), Math.max(by + 14, ey - 24), C.sonuc, R.zemin, { boyut: 10.5, dolguOpak: 0.85 * Math.min(1, S.etiket.kalan * 2) });
+    }
+    if (k.kip === 'salim' || k.kip === 'tersleme') {
+      yazi(x, 'uyarılmış salım: tek yön, aynı faz', bx + 10, by + bh - 24, C.sonuc, { boyut: 10 });
+      yazi(x, 'kendiliğinden salım: her yöne, rastgele', bx + 10, by + bh - 10, R.soluk, { boyut: 10 });
     }
 
     // açıklama: renkler
