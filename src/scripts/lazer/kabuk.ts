@@ -12,7 +12,7 @@ import { hudKutusu, hudYaz, type HudSatir } from '../gorsel/hud';
 import { parcaBagla, parcaDinle, bagKapsami } from '../gorsel/bag';
 import { formulAyari } from '../gorsel/formul';
 import { LAZERLER, lazerBul, type LazerOn } from './fizik';
-import { zamanYaz } from './bicim';
+import { zamanYaz, trSayi } from './bicim';
 import { kis, type Cizim } from './cizim';
 import { ayrilirkenYap } from '../sayfa';
 import { SAHNELER, type SahneTanim } from './sahneler';
@@ -42,6 +42,8 @@ export interface Kabuk {
   ayarla(ad: string, v: number): void;
   hud(v: Record<string, string | number>): void;
   saat(t: number): void;
+  /** Birimsiz sahnelerde köşe saatine hazır metin yazar. */
+  saatMetin(s: string): void;
   formul(tex: string): void;
   cumle(s: string): void;
   /** Yavaşlatmayı bir döngünün (gerçek saniye) yaklaşık `hedefSn` duvar saniyesi sürmesine göre ayarlar. */
@@ -103,7 +105,7 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
     set yavas(v: number) {
       mesafe.yavas = kis(v, +yavasEl.min, +yavasEl.max);
       yavasEl.value = String(mesafe.yavas);
-      yavasCikti.textContent = `gerçeğin 10${ustSayi(mesafe.yavas)} katı yavaş`;
+      yavasCikti.textContent = tanim.birimsiz ? `saniyede ${trSayi(10 ** -mesafe.yavas, 2)} zaman birimi` : `gerçeğin 10${ustSayi(mesafe.yavas)} katı yavaş`;
     },
     oynuyor: () => dongu.oynuyor,
     deger(ad) {
@@ -123,6 +125,9 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
     },
     saat(t) {
       saatEl.textContent = `t = ${zamanYaz(t)}`;
+    },
+    saatMetin(s) {
+      saatEl.textContent = s;
     },
     formul(tex) {
       if (tex === simdikiFormul) return;

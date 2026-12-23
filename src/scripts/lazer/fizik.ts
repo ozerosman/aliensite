@@ -259,3 +259,159 @@ export function yukseltecAkisi(F0: number, Fsat: number, g0: number, z: number):
   const em = u < 1e-6 ? u : Math.expm1(u);
   return Fsat * (g0 * z + Math.log(em + Math.exp(-g0 * z)));
 }
+
+// ---------- Nüfus terslemesi (Silfvast 9, v0.16.2) ----------
+
+/** Seviyeler arası bir geçiş: `den` numaralı seviyeden `ye` numaralıya, `hiz` (1/zaman) hızıyla. */
+export interface Gecis {
+  den: number;
+  ye: number;
+  hiz: number;
+}
+
+/**
+ * Hız denklemlerinin kararlı hâli. n seviye, toplam nüfus 1; her seviye için girenler = çıkanlar (son denklem yerine toplam 1).
+ * Dönüş: her seviyenin nüfus kesri.
+ */
+export function kararliHal(n: number, g: Gecis[]): number[] {
+  const A = Array.from({ length: n }, () => new Array(n + 1).fill(0));
+  for (const t of g) {
+    A[t.ye][t.den] += t.hiz;
+    A[t.den][t.den] -= t.hiz;
+  }
+  // son denklem: toplam nüfus = 1
+  for (let j = 0; j < n; j++) A[n - 1][j] = 1;
+  A[n - 1][n] = 1;
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c || A[c][c] === 0) continue;
+      const f = A[r][c] / A[c][c];
+      for (let j = c; j <= n; j++) A[r][j] -= f * A[c][j];
+    }
+  }
+  return A.map((s, i) => s[n] / s[i]);
+}
+
+export type SistemTuru = 'iki' | 'yakut' | 'gaz' | 'dort';
+
+export interface SistemPar {
+  /** Pompa hızı (γ_ul = 1 biriminde). Yakutta Γ_li, gazda Γ_0u, dört seviyede Γ_0i, iki seviyede soğurma/uyarılmış salım hızı W. */
+  pompa: number;
+  /** Yakutta γ_il / γ_iu; gazda γ_l0 / γ_ul; dört seviyede ΔE_l0 / kT. İki seviyede kullanılmaz. */
+  oran: number;
+  /** Gazda alt düzeyin ışınım tuzaklanma olasılığı p: etkin γ_l0 → γ_l0 (1 − p). */
+  tuzak?: number;
+  /** Gazda elektron çarpışmalarının u ↔ l geçiş hızı (γ_ul biriminde) ve ΔE_ul / kT. */
+  carpisma?: number;
+  ekUL?: number;
+}
+
+export interface Sistem {
+  ad: string[];
+  gecis: Gecis[];
+  /** Üst ve alt lazer seviyelerinin indeksleri. */
+  u: number;
+  l: number;
+}
+
+/** Notlardaki sistemlerin hız denklemleri (γ_ul = 1; hızlı bozunmalar 100 alındı, şematik). */
+export const HIZLI = 100;
+export function sistemKur(tur: SistemTuru, p: SistemPar): Sistem {
+  if (tur === 'iki') {
+    // l → u: pompa W; u → l: W (uyarılmış salım) + γ_ul = 1
+    return { ad: ['l', 'u'], u: 1, l: 0, gecis: [{ den: 0, ye: 1, hiz: p.pompa }, { den: 1, ye: 0, hiz: p.pompa + 1 }] };
+  }
+  if (tur === 'yakut') {
+    // seviyeler: 0 = l (taban), 1 = u, 2 = i
+    return {
+      ad: ['l', 'u', 'i'], u: 1, l: 0,
+      gecis: [
+        { den: 0, ye: 2, hiz: p.pompa },
+        { den: 2, ye: 1, hiz: HIZLI },
+        { den: 2, ye: 0, hiz: HIZLI * p.oran },
+        { den: 1, ye: 0, hiz: 1 },
+      ],
+    };
+  }
+  if (tur === 'gaz') {
+    // seviyeler: 0 = taban, 1 = l, 2 = u. Γ_0l ihmal (notlardaki gibi); γ_u0 = 0,2 γ_ul (şematik).
+    const gl0 = p.oran * (1 - (p.tuzak ?? 0));
+    const g: Gecis[] = [
+      { den: 0, ye: 2, hiz: p.pompa },
+      { den: 2, ye: 1, hiz: 1 },
+      { den: 2, ye: 0, hiz: 0.2 },
+      { den: 1, ye: 0, hiz: gl0 },
+    ];
+    if (p.carpisma && p.carpisma > 0) {
+      // elektron çarpışmaları: aşağı k, yukarı k e^{−ΔE/kT} (denge)
+      g.push({ den: 2, ye: 1, hiz: p.carpisma }, { den: 1, ye: 2, hiz: p.carpisma * Math.exp(-(p.ekUL ?? 1)) });
+    }
+    return { ad: ['0', 'l', 'u'], u: 2, l: 1, gecis: g };
+  }
+  // dört seviye: 0 = taban, 1 = l, 2 = u, 3 = i
+  return {
+    ad: ['0', 'l', 'u', 'i'], u: 2, l: 1,
+    gecis: [
+      { den: 0, ye: 3, hiz: p.pompa },
+      { den: 3, ye: 2, hiz: HIZLI },
+      { den: 2, ye: 1, hiz: 1 },
+      { den: 1, ye: 0, hiz: HIZLI },
+      { den: 0, ye: 1, hiz: HIZLI * Math.exp(-p.oran) },
+    ],
+  };
+}
+
+/** Kararlı hâlde N_u / N_l (g_u = g_l). 1'in üstü: tersleme. */
+export function terslemeOrani(tur: SistemTuru, p: SistemPar): number {
+  const s = sistemKur(tur, p);
+  const x = kararliHal(s.ad.length, s.gecis);
+  return x[s.u] / x[s.l];
+}
+
+/** Yakut tipi: Γ_li > γ_ul (1 + γ_il/γ_iu). γ_ul = 1. */
+export const yakutEsik = (oran: number) => 1 + oran;
+/** Dört seviye: Γ_0i > γ_0l γ_ul / (γ_l0 − γ_ul) ≈ e^{−ΔE/kT} γ_ul. */
+export const dortEsik = (ek: number) => (HIZLI * Math.exp(-ek)) / (HIZLI - 1);
+
+/** Işınımsal bozunma ΔE² ile artar, elektron çarpışmalı bozunma sabiti 1/ΔE ile azalır (ΔE = 1 birimde ikisi eşit alındı, şematik). */
+export const isinimsalHiz = (dE: number) => dE * dE;
+export const carpismaHizi = (dE: number) => 1 / dE;
+
+/** Eşik için gereken pompa akısı: σ N_j Γ_ju τ_u L = x ⇒ N_j Γ_ju L = x / (σ τ_u). Aynasız x = 12; iki aynada x = ½ ln(1/R₁R₂). */
+export const AYNASIZ_X = 12;
+export const aynaliX = (R1: number, R2: number) => 0.5 * Math.log(1 / (R1 * R2));
+export const pompaAkisi = (x: number, sigma: number, tauU: number) => x / (sigma * tauU);
+
+/** Tablo 10-2: katı hâl lazerlerinin σ_ul (m²) ve τ_u (s) değerleri. Çarpım σ τ hesaplanıyor. */
+export interface KatiHal {
+  ad: string;
+  sigma: number;
+  tauU: number;
+  /** Dalga boyu (m); notlarda verilen ya da plandaki değer, yoksa boş. */
+  lambda?: number;
+}
+export const KATI_HAL: KatiHal[] = [
+  { ad: 'Yakut', sigma: 2.5e-24, tauU: 3000e-6, lambda: 694.3e-9 },
+  { ad: 'Nd:YAG', sigma: 2.8e-23, tauU: 230e-6, lambda: 1064.1e-9 },
+  { ad: 'Nd:cam', sigma: 3.5e-24, tauU: 315e-6 },
+  { ad: 'Cr:BeAl₂O₄', sigma: 1.0e-24, tauU: 260e-6 },
+  { ad: 'Ti:Al₂O₃', sigma: 3.4e-23, tauU: 3.8e-6 },
+  { ad: 'Li:SAF', sigma: 4.8e-24, tauU: 67e-6 },
+  { ad: 'Li:CAF', sigma: 1.3e-24, tauU: 170e-6 },
+  { ad: 'Erbiyum', sigma: 7.0e-25, tauU: 11000e-6 },
+  { ad: 'Nd:YVO₄', sigma: 3.0e-22, tauU: 100e-6, lambda: 1064e-9 },
+  { ad: 'Nd:YLF', sigma: 1.2e-23, tauU: 480e-6 },
+  { ad: 'Yb:YAG', sigma: 2.1e-24, tauU: 960e-6 },
+];
+
+/** Pompa fotonunun lazer fotonuna oranı (kuantum verimi): η = λ_pompa / λ_lazer. */
+export const kuantumVerimi = (lambdaPompa: number, lambdaLazer: number) => lambdaPompa / lambdaLazer;
+
+/** Yarı iletken eşik akım yoğunluğu: j = n_c e v_D, v_D = d / τ_R. */
+export const QE = 1.602176634e-19;
+export const akimYogunlugu = (nc: number, d: number, tauR: number) => (nc * QE * d) / tauR;
+/** Yayılma uzunluğu: d ≈ (D_c τ_R)^{1/2}. */
+export const yayilmaUzunlugu = (Dc: number, tauR: number) => Math.sqrt(Dc * tauR);

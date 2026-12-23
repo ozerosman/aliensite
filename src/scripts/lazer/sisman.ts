@@ -49,7 +49,8 @@ function dogur(m: Ortam): Isin {
 
 function olcum(m: Ortam) {
   const iyi = m.cikan.filter((e) => e.u >= 0.25);
-  if (iyi.length < 3) return { aralik: NaN, irak: NaN };
+  // Ölçecek yeterli ışın yoksa (üçten az) kuram değeri gösterilir: ıraksama ≈ d_a / L_sat.
+  if (iyi.length < 3) return { aralik: iraksama(m.r), irak: iraksama(m.r), kuram: true };
   const aralik = Math.max(...iyi.map((e) => Math.abs(e.a)));
   let pay = 0;
   let payda = 0;
@@ -57,11 +58,11 @@ function olcum(m: Ortam) {
     pay += e.u * e.a * e.a;
     payda += e.u;
   }
-  return { aralik, irak: Math.sqrt(pay / payda) };
+  return { aralik, irak: Math.sqrt(pay / payda), kuram: false };
 }
 
-const aralikYaz = (v: number) => (Number.isFinite(v) ? `±${aciYaz(v)}` : '—');
-const irakYaz = (v: number) => (Number.isFinite(v) ? aciYaz(v) : '—');
+const aralikYaz = (v: number, kuram: boolean) => `±${aciYaz(v)}${kuram ? ' (kuram)' : ''}`;
+const irakYaz = (v: number, kuram: boolean) => `${aciYaz(v)}${kuram ? ' (kuram)' : ''}`;
 
 const kod: SahneKodu = {
   hudKutulari: [
@@ -127,7 +128,7 @@ const kod: SahneKodu = {
     }
     const a = olcum(S.o[0]);
     const b = olcum(S.o[1]);
-    k.hud({ a1: aralikYaz(a.aralik), i1: irakYaz(a.irak), a2: aralikYaz(b.aralik), i2: irakYaz(b.irak) });
+    k.hud({ a1: aralikYaz(a.aralik, a.kuram), i1: irakYaz(a.irak, a.kuram), a2: aralikYaz(b.aralik, b.kuram), i2: irakYaz(b.irak, b.kuram) });
   },
   ciz({ x, W, H, C, R }, k) {
     const [r1, r2] = cift(k);
