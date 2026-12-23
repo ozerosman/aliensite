@@ -1,0 +1,17 @@
+---
+surum: 0.16.2
+tarih: 2026-12-23
+baslik: "Lazer I · Araç 3: nüfus terslemesi, sıska-uzun ölçümü düzeltildi"
+ozet: "Lazer ve Optik'e üçüncü sayfa geldi: seviye diyagramı, bozunma, terslemeyi bozan süreçler, pompalama gereksinimi, yeşil lazer ve yarı iletken lazer."
+---
+
+**Görünen değişiklikler**
+
+- Yeni sayfa: "Nüfus terslemesi". Altı sahne: seviye diyagramı (iki seviye, yakut tipi, gaz tipi, dört seviye), ışınımlı ve çarpışmalı bozunma, terslemeyi bozan süreçler, pompalama gereksinimi (Tablo 10-2), yeşil lazer işaretleyici, yarı iletken lazer. Uygulama yüzünde "Hangi lazer hangi sisteme benziyor", "Diyot pompalama", "Yarı iletken lazer".
+- Bu sahnelerin zamanı saniye değil, sahnenin kendi birimi; yavaşlatma etiketi "saniyede x zaman birimi" diyor.
+- Şişman-kısa ve sıska-uzun: sıska-uzun ortamda uca ulaşan ışın üçten azsa açı aralığı ve ıraksama "—" yerine teorik değeri ($d_a / L_{sat}$) gösteriyor, yanında "(kuram)" yazıyor.
+
+**Altyapı**
+
+- `fizik.ts`'e nüfus terslemesi fiziği eklendi (hız denklemlerinin kararlı hâli, üç ve dört seviye eşikleri, Tablo 10-2); `tests/lazer.test.ts` 10 yeni test.
+- Yakut ve Nd:YVO₄ yalnız pompalama sahnesinde var (Tablo 7-2'de kovuk verisi yok), öteki sahnelerin lazer listesine girmedi.

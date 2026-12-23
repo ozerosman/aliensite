@@ -286,3 +286,108 @@ test('yükselteç: F₀ ≪ F_sat üstel, F₀ ≫ F_sat doğrusal', () => {
 test('Nd:YAG yükselteç örneği: 296 mJ, F_sat = 3,77 kJ/m² ve 1 cm çap (Silfvast 13.1)', () => {
   yakin(3.77e3 * Math.PI * 0.005 * 0.005, 0.296, 0.002);
 });
+
+// ---------- Silfvast 9: nüfus terslemesi ----------
+import { kararliHal, sistemKur, terslemeOrani, yakutEsik, dortEsik, isinimsalHiz, carpismaHizi, aynaliX, pompaAkisi, KATI_HAL, kuantumVerimi, akimYogunlugu, yayilmaUzunlugu, AYNASIZ_X, HIZLI } from '../src/scripts/lazer/fizik.ts';
+
+test('iki seviye: ne kadar pompalansa N_l/N = 0,5 altına inmez, tersleme olmaz', () => {
+  for (const W of [0.1, 1, 10, 1e3, 1e6]) {
+    const s = sistemKur('iki', { pompa: W, oran: 0 });
+    const x = kararliHal(2, s.gecis);
+    assert.ok(Math.abs(x[0] + x[1] - 1) < 1e-12);
+    assert.ok(x[0] > 0.5 && x[1] < 0.5, `W=${W}`);
+    assert.ok(terslemeOrani('iki', { pompa: W, oran: 0 }) < 1);
+  }
+  // W → ∞: N_l/N → 0,5
+  const x = kararliHal(2, sistemKur('iki', { pompa: 1e9, oran: 0 }).gecis);
+  assert.ok(Math.abs(x[0] - 0.5) < 1e-6);
+});
+
+test('yakut (üç seviye, ara seviye üst): N_u/N_l = γ_iu Γ / (γ_ul (γ_iu + γ_il)), eşik Γ = γ_ul (1 + γ_il/γ_iu)', () => {
+  const oran = 0.05; // γ_il / γ_iu
+  const gI = HIZLI * oran;
+  for (const G of [0.5, 1.05, 3, 50]) {
+    const beklenen = (HIZLI * G) / (1 * (HIZLI + gI));
+    assert.ok(Math.abs(terslemeOrani('yakut', { pompa: G, oran }) - beklenen) < 1e-9 * Math.max(1, beklenen));
+  }
+  const esik = yakutEsik(oran);
+  assert.ok(terslemeOrani('yakut', { pompa: esik * 0.99, oran }) < 1);
+  assert.ok(terslemeOrani('yakut', { pompa: esik * 1.01, oran }) > 1);
+  // eşik her zaman γ_ul'dan büyük: terslemeye hep γ_ul'dan fazla pompa gerekir
+  assert.ok(esik > 1);
+});
+
+test('gaz tipi (üç seviye, en üst seviye üst): N_u/N_l = γ_l0/γ_ul, pompadan bağımsız; alt seviye hızlı boşalmalı', () => {
+  for (const oran of [0.3, 1, 10, 100]) {
+    for (const G of [0.01, 1, 100]) {
+      const r = terslemeOrani('gaz', { pompa: G, oran });
+      assert.ok(Math.abs(r - oran) < 1e-9 * Math.max(1, oran), `oran=${oran} G=${G} r=${r}`);
+    }
+  }
+  assert.ok(terslemeOrani('gaz', { pompa: 5, oran: 0.5 }) < 1);
+  assert.ok(terslemeOrani('gaz', { pompa: 5, oran: 5 }) > 1);
+});
+
+test('gaz: ışınım tuzaklanması etkin γ_l0\'ı (1 − p) ile azaltır ve terslemeyi bozar', () => {
+  const temiz = terslemeOrani('gaz', { pompa: 5, oran: 4 });
+  const tuzakli = terslemeOrani('gaz', { pompa: 5, oran: 4, tuzak: 0.8 });
+  assert.ok(Math.abs(tuzakli - 4 * 0.2) < 1e-9);
+  assert.ok(temiz > 1 && tuzakli < 1);
+});
+
+test('gaz: elektron çarpışmaları u ve l\'yi ısıl dengeye çeker, oran e^{-ΔE/kT}\'ye yaklaşır', () => {
+  const ek = 3;
+  const r0 = terslemeOrani('gaz', { pompa: 5, oran: 10 });
+  const rk = terslemeOrani('gaz', { pompa: 5, oran: 10, carpisma: 1e6, ekUL: ek });
+  assert.ok(rk < r0);
+  assert.ok(Math.abs(rk - Math.exp(-ek)) / Math.exp(-ek) < 0.01, String(rk));
+});
+
+test('dört seviye: N_u/N_l = γ_l0 Γ / (γ_ul (γ_0l + Γ)); pompa eşiği ≈ e^{-ΔE/kT} γ_ul', () => {
+  const ek = 8;
+  const g0l = HIZLI * Math.exp(-ek);
+  for (const G of [1e-4, 1e-3, 0.1, 5]) {
+    const beklenen = (HIZLI * G) / (1 * (g0l + G));
+    assert.ok(Math.abs(terslemeOrani('dort', { pompa: G, oran: ek }) - beklenen) < 1e-9 * Math.max(1, beklenen));
+  }
+  const esik = dortEsik(ek);
+  assert.ok(Math.abs(esik / Math.exp(-ek) - 1) < 0.02);
+  assert.ok(terslemeOrani('dort', { pompa: esik * 0.9, oran: ek }) < 1 && terslemeOrani('dort', { pompa: esik * 1.1, oran: ek }) > 1);
+  // dört seviyede eşik, yakut tipi üç seviyenin eşiğinden e^{-ΔE/kT} kat küçük
+  assert.ok(esik < 1e-2 * yakutEsik(0.05));
+});
+
+test('bozunma ölçekleri: ışınımsal ΔE², çarpışmalı 1/ΔE', () => {
+  assert.ok(Math.abs(isinimsalHiz(4) / isinimsalHiz(2) - 4) < 1e-12);
+  assert.ok(Math.abs(carpismaHizi(4) / carpismaHizi(2) - 0.5) < 1e-12);
+});
+
+test('pompa gereksinimi: Tablo 10-2 çarpımları ve Nd:YVO₄ için gerekli akış', () => {
+  // Tablo 10-2: σ τ (m²·s)
+  const beklenen: Record<string, number> = { 'Yakut': 7.5e-27, 'Nd:YAG': 6.44e-27, 'Nd:cam': 1.1e-27, 'Cr:BeAl₂O₄': 2.6e-28, 'Ti:Al₂O₃': 1.29e-28, 'Li:SAF': 3.22e-28, 'Li:CAF': 2.21e-28, 'Erbiyum': 7.7e-27, 'Nd:YVO₄': 3.0e-26, 'Nd:YLF': 5.76e-27, 'Yb:YAG': 2.02e-27 };
+  for (const k of KATI_HAL) {
+    const sg = k.sigma * k.tauU;
+    assert.ok(Math.abs(sg / beklenen[k.ad] - 1) < 0.02, `${k.ad}: ${sg}`);
+  }
+  const yvo = KATI_HAL.find((k) => k.ad === 'Nd:YVO₄')!;
+  const yag = KATI_HAL.find((k) => k.ad === 'Nd:YAG')!;
+  // Aynasız: N_j Γ L = 12 / (σ τ); Nd:YVO₄ Nd:YAG'dan yaklaşık 4,7 kat az pompa ister
+  const a = pompaAkisi(AYNASIZ_X, yag.sigma, yag.tauU) / pompaAkisi(AYNASIZ_X, yvo.sigma, yvo.tauU);
+  assert.ok(Math.abs(a - 3.0e-26 / 6.44e-27) / a < 0.01);
+  // İki ayna: ½ ln(1/R₁R₂); R₁R₂ = 0,99·0,95
+  assert.ok(Math.abs(aynaliX(0.99, 0.95) - 0.5 * Math.log(1 / (0.99 * 0.95))) < 1e-12);
+  assert.ok(aynaliX(0.99, 0.95) < AYNASIZ_X);
+});
+
+test('yeşil lazer işaretleyici: 808 nm pompa, 1064 nm lazer; kuantum verimi ≈ 0,76', () => {
+  assert.ok(Math.abs(kuantumVerimi(808e-9, 1064e-9) - 0.7594) < 1e-3);
+});
+
+test('yarı iletken: j = n_c e d / τ_R, d ≈ √(D τ_R); heteroeklemde d 10 kat küçülünce j 10 kat azalır', () => {
+  const nc = 1e24;
+  const tau = 1e-9;
+  const j1 = akimYogunlugu(nc, 1e-6, tau);
+  const j2 = akimYogunlugu(nc, 1e-7, tau);
+  assert.ok(Math.abs(j1 / j2 - 10) < 1e-9);
+  assert.ok(Math.abs(yayilmaUzunlugu(1e-3, 1e-9) - Math.sqrt(1e-12)) < 1e-18);
+});

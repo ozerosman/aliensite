@@ -1,0 +1,60 @@
+---
+baslik: Nüfus terslemesi
+egik: terslemesi
+ozet: İki seviyeli bir sistem neden lazer olamaz, üç ve dört seviye terslemeyi nasıl kuruyor, hangi süreçler terslemeyi bozuyor, bir lazeri çalıştırmak için ne kadar pompa gerekiyor? Seviye diyagramında atomları izliyorum.
+seviye: orta
+sira: 3
+etiketler: [lazer, nüfus terslemesi, üç seviye, dört seviye, pompalama, silfvast]
+---
+
+import LazerSahne from '@/components/lazer/LazerSahne.astro';
+
+Önceki sayfalarda ortamın kazancına ve eşiğe baktım; kazancın olması için üst seviyenin alt seviyeden kalabalık olması, yani nüfus terslemesi gerekiyor. Burada tersleme nasıl kuruluyor, hangi seviye düzeni işe yarıyor, hangi süreçler onu bozuyor, ona bakıyorum. Sahnelerdeki zaman saniye değil, $\gamma_{ul} = 1$ birimi.
+
+## Sahne
+
+### Seviye diyagramı
+
+Atomlar seviyeler arasında rastgele atlıyor; oklar geçiş hızını kalınlıkla gösteriyor, sağdaki çubuklar nüfus kesirlerini. Çubuktaki çizgi hız denklemlerinin kararlı hâli, atom sayımı ona yaklaşıyor. Dört sekmeyi sırayla deniyorum: iki seviyede $N_l/N$ pompa ne kadar artarsa artsın $0{,}5$'e iniyor ama altına inmiyor. Üç seviyeli yakut tipinde tersleme için pompanın $\Gamma_{li} > \gamma_{ul}(1 + \gamma_{il}/\gamma_{iu})$ olması gerekiyor. Gaz tipinde alt seviyenin hızlı boşalması işi çözüyor. Dört seviyede alt lazer seviyesi tabanın üstünde olduğu için neredeyse boş, pompa gereksinimi $e^{-\Delta E_{l0}/kT}$ kadar düşüyor.
+
+<LazerSahne sahne="seviye" />
+
+### Işınımlı ve çarpışmalı bozunma
+
+Bir seviyenin boşalması iki yoldan oluyor. Işınımlı bozunma enerji aralığı $\Delta E$ büyüdükçe artıyor ($\propto \Delta E^2$), çarpışmalı bozunma azalıyor ($\propto 1/\Delta E$). Alt lazer seviyesinin hızlı boşalması bu yüzden geçişe bağlı.
+
+<LazerSahne sahne="bozunma" />
+
+### Terslemeyi bozan süreçler
+
+Gaz tipi sistemde iki süreç terslemeyi öldürüyor. Işınım tuzaklanmasında alt seviyeden çıkan foton başka bir atom tarafından yutuluyor, alt seviye boşalamıyor. Elektron çarpışmalarında ise üst ve alt seviye ısıl dengeye çekiliyor, oran $e^{-\Delta E/kT}$ gibi 1'den küçük bir değere iniyor.
+
+<LazerSahne sahne="bozan" />
+
+### Ne kadar pompa gerek
+
+Eşikte $\sigma_{ul} N_u L \approx x$ olmalı. Aynasız çubukta $x \approx 12$, iki aynada $x = \tfrac{1}{2}\ln(1/R_1R_2)$. Üst seviyenin nüfusu $N_u = N_j \Gamma_{ju}\tau_u$ olduğundan gereken pompa akışı $x/(\sigma_{ul}\tau_u)$; yani $\sigma_{ul}\tau_u$ büyük olan malzemenin eşiği düşük. Sahnede Tablo 10-2'deki lazerleri karşılaştırıyorum.
+
+<LazerSahne sahne="pompa" />
+
+## Uygulama
+
+### Hangi lazer hangi sisteme benziyor
+
+Yakut lazeri üç seviyeli: 1960'taki ilk lazer, 694,3 nm. Ortadaki seviye üst lazer seviyesi, alt lazer seviyesi taban; bu yüzden çok büyük pompa istiyor, flaş lambasıyla pompalanıyor. He-Ne ve Ar⁺ gaz lazerleri gaz tipi üç seviyeli: en üst seviye üst lazer seviyesi, alt seviyenin hızlı boşalması gerekiyor, elektriksel boşalmayla pompalanıyorlar. Nd:YAG dört seviyeli (1,06 µm); önceki sahnede gördüğüm gibi alt seviye boş olduğu için eşiği düşük. Pompa türleri: flaş lambası, elektriksel boşalma, diyot.
+
+### Diyot pompalama
+
+Yeşil lazer işaretleyicide 808 nm'lik bir diyot Nd:YVO₄ kristalini pompalıyor, kristal 1064 nm veriyor, bir frekans ikileyici kristal 532 nm'ye çeviriyor. Pompa fotonunun enerjisi lazer fotonunkinden büyük olduğu için enerji verimi en çok $808/1064 \approx 0{,}76$.
+
+<LazerSahne sahne="yesil" />
+
+### Yarı iletken lazer
+
+Yarı iletken lazerde tersleme p-n eklemden geçen akımla kuruluyor. Homoeklemde aktif bölge geniş (yaklaşık 1 µm), gereken akım yoğunluğu yüksek. Heteroeklem taşıyıcıları incecik bir katmana hapsediyor (yaklaşık 0,1 µm, kuantum kuyusunda 10 nm); aynı taşıyıcı yoğunluğu için akım katman kalınlığı kadar düşüyor.
+
+<LazerSahne sahne="yariiletken" />
+
+## Kaynak
+
+Silfvast, *Laser Fundamentals*, 9. bölüm (Pumping Requirements) ve ders notları (Lecture 9), Tablo 10-2.

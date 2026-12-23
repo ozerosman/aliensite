@@ -44,6 +44,8 @@ export interface SahneTanim {
   not?: string;
   /** Yavaşlatma kaydırıcısının aralığı (log10; varsayılan [6, 12]). Mikro-milisaniye süreçleri için daha düşük. */
   yavas?: [number, number];
+  /** Zamanı saniye değil sahnenin kendi birimi olan sahneler: yavaşlatma etiketi "saniyede x birim" olur. */
+  birimsiz?: boolean;
 }
 
 export const SAHNELER: Record<string, SahneTanim> = {
@@ -196,5 +198,103 @@ export const SAHNELER: Record<string, SahneTanim> = {
       { ad: 'kazanc', etiket: 'Yükselteç kazancı', min: 10, max: 1e9, adim: 0.01, deger: 1e6, log: true },
     ],
     not: 'Şematik: başlangıç atımı 100 fs alındı, hasar eşiği başlangıç tepe gücünün 10⁵ katı olarak çizildi; gerçek eşik ortama ve ışın alanına bağlı. Uzatma ve sıkıştırma kayıpsız varsayıldı.',
+  },
+
+  seviye: {
+    id: 'seviye',
+    baslik: 'SAHNE · SEVİYE DİYAGRAMI VE NÜFUS TERSLEMESİ',
+    kipler: [
+      { id: 'iki', etiket: 'İki seviye', cumle: 'Pompa ne kadar artarsa artsın N_l/N yarıya iniyor ama aşağı inmiyor: iki seviyeli sistemde tersleme olmaz.' },
+      { id: 'yakut', etiket: 'Üç seviye · yakut', cumle: 'Alt lazer seviyesi taban. Ortadaki seviye üst lazer seviyesi; terslemek için atomların yarısından fazlasını tabandan çekmek gerekiyor.' },
+      { id: 'gaz', etiket: 'Üç seviye · gaz', cumle: 'En üst seviye üst lazer seviyesi, alt lazer seviyesi tabanın üstünde. Alt seviye hızlı boşalırsa tersleme pompadan bağımsız kuruluyor.' },
+      { id: 'dort', etiket: 'Dört seviye', cumle: 'Alt lazer seviyesi tabanın epeyce üstünde ve hızla boşalıyor; neredeyse boş olduğu için çok az pompa yetiyor.' },
+    ],
+    kaydiricilar: [
+      { ad: 'pompa', etiket: 'Pompa hızı (γ_ul = 1)', min: 0.01, max: 1000, adim: 0.01, deger: 3, log: true },
+      { ad: 'gil', etiket: 'γ_il / γ_iu', min: 0.01, max: 10, adim: 0.01, deger: 0.05, log: true, modlar: ['yakut'] },
+      { ad: 'gl0', etiket: 'γ_l0 / γ_ul (alt seviyenin boşalması)', min: 0.1, max: 100, adim: 0.01, deger: 10, log: true, modlar: ['gaz'] },
+      { ad: 'ek', etiket: 'ΔE_l0 / kT', min: 0.5, max: 15, adim: 0.1, deger: 8, modlar: ['dort'] },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Zaman γ_ul = 1 biriminde, saniye değil. Atomlar rastgele atlıyor (150 atom); çubuklardaki çizgi hız denklemlerinin kararlı hâli. Seçilenler şematik: hızlı bozunmalar 100 γ_ul, gazda γ_u0 = 0,2 γ_ul, Γ_0l ihmal, sıcaklık yerine ΔE_l0/kT doğrudan kaydırıcıda. Degeneres seviyeler g_u = g_l alındı.',
+  },
+
+  bozunma: {
+    id: 'bozunma',
+    baslik: 'SAHNE · IŞINIMLI VE ÇARPIŞMALI BOZUNMA',
+    cumle: 'Işınımlı bozunma ΔE² ile artıyor, çarpışmalı bozunma 1/ΔE ile azalıyor. Aralık büyüdükçe ışınım baskın oluyor: bu yüzden alt lazer seviyesinin boşalması geçişin enerjisine bağlı.',
+    kaydiricilar: [{ ad: 'de', etiket: 'Enerji aralığı ΔE', min: 0.1, max: 10, adim: 0.01, deger: 1, log: true }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Ölçekleme notlardan (A_ul ∝ ΔE², k_ul ∝ 1/ΔE). İki eğrinin ΔE = 1 birimde kesişmesi şematik seçim; gerçek kesişme geçişe göre değişiyor. Eksenler birimsiz.',
+  },
+
+  bozan: {
+    id: 'bozan',
+    baslik: 'SAHNE · TERSLEMEYİ BOZAN SÜREÇLER',
+    kipler: [
+      { id: 'tuzak', etiket: 'Işınım tuzaklanması', cumle: 'Alt seviyeden çıkan foton gazın başka atomlarınca yutulursa alt seviye boşalmıyor: etkin γ_l0 düşüyor, tersleme kayboluyor.' },
+      { id: 'carpisma', etiket: 'Elektron çarpışmaları', cumle: 'Elektronlar üst ve alt seviyeyi ısıl dengeye çekiyor: oran e^(−ΔE/kT)’ye iniyor ve 1’den küçük kalıyor.' },
+    ],
+    kaydiricilar: [
+      { ad: 'pompa', etiket: 'Pompa hızı Γ_0u (γ_ul = 1)', min: 0.1, max: 100, adim: 0.01, deger: 5, log: true },
+      { ad: 'gl0', etiket: 'Temiz γ_l0 / γ_ul', min: 0.1, max: 100, adim: 0.01, deger: 10, log: true },
+      { ad: 'tuz', etiket: 'Tuzaklanma olasılığı p', min: 0, max: 0.99, adim: 0.01, deger: 0.8, modlar: ['tuzak'] },
+      { ad: 'ke', etiket: 'Çarpışma hızı k (γ_ul = 1)', min: 0.1, max: 1000, adim: 0.01, deger: 30, log: true, modlar: ['carpisma'] },
+      { ad: 'ekul', etiket: 'ΔE_ul / kT', min: 0.1, max: 8, adim: 0.1, deger: 3, modlar: ['carpisma'] },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Gaz tipi üç seviyeli sistem. Tuzaklanma etkin γ_l0 → γ_l0 (1 − p) olarak modellendi; çarpışmada yukarı hız k e^(−ΔE_ul/kT) (denge). Sayılar şematik.',
+  },
+
+  pompa: {
+    id: 'pompa',
+    baslik: 'SAHNE · POMPALAMA GEREKSİNİMİ',
+    kipler: [
+      { id: 'aynasiz', etiket: 'Aynasız', cumle: 'Aynasız bir çubukta bile ışığın bir geçişte yaklaşık e^12 kat büyümesi gerekiyor.' },
+      { id: 'aynali', etiket: 'İki aynalı', cumle: 'Aynalar ışığı geri gönderince gereken çarpım ½ ln(1/R₁R₂) kadar düşüyor.' },
+    ],
+    kaydiricilar: [
+      { ad: 'lazer', etiket: 'Katı hâl lazeri', min: 0, max: 10, adim: 1, deger: 1 },
+      { ad: 'R', etiket: 'Çıkış aynası yansıtıcılığı R (öteki ayna 1)', min: 0.5, max: 0.999, adim: 0.001, deger: 0.9, modlar: ['aynali'] },
+    ],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'σ_ul ve τ_u Tablo 10-2 (hocanın notları). Nd:YVO₄ ve yakut bu tabloda var, kovuk tablosunda (Tablo 7-2) yok; bu yüzden öteki sahnelerin lazer listesinde değiller. Pompa gücü oranı yalnız σ_ul τ_u’ya bağlı (aynı x için). Yakut üç seviyeli olduğu için gerçekte taban nüfusunun yarısından fazlasının pompalanması gerekiyor; bu çubuğa girmiyor, yani yakutun gerçek eşiği çubuğun gösterdiğinden yüksek.',
+  },
+
+  yesil: {
+    id: 'yesil',
+    baslik: 'SAHNE · YEŞİL LAZER İŞARETLEYİCİ',
+    cumle: '808 nm diyot Nd:YVO₄ kristalini pompalıyor, kristal 1064 nm veriyor, ikileyici kristal iki 1064 nm fotonunu bir 532 nm fotonuna çeviriyor.',
+    kaydiricilar: [
+      { ad: 'hiz', etiket: 'Pompa foton hızı (birim zamanda)', min: 1, max: 20, adim: 0.5, deger: 6 },
+      { ad: 'eta', etiket: 'İkileme verimi (1064 fotonlarının oranı)', min: 0, max: 1, adim: 0.01, deger: 0.8 },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Her 808 nm fotondan bir 1064 nm foton çıktığı varsayıldı (sayım için). Güç oranı 808/1064 ≈ 0,76 enerji korunumundan çıkıyor. İkileme verimi kaydırıcıda serbest; gerçek değeri uydurmadım. Renkler simgesel: 808 ve 1064 nm gözle görünmez.',
+  },
+
+  yariiletken: {
+    id: 'yariiletken',
+    baslik: 'SAHNE · YARI İLETKEN LAZER VE HETEROEKLEM',
+    cumle: 'Aktif katman inceldikçe, aynı taşıyıcı yoğunluğu için gereken akım düşüyor: j = n_c e d / τ_R.',
+    kaydiricilar: [{ ad: 'd', etiket: 'Aktif katman kalınlığı d', min: 10, max: 2000, adim: 0.01, deger: 100, log: true }],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Yalnız göreli akım: homoeklem d ≈ 1 µm referans (Silfvast şeklindeki değerler: 1 µm, 0,1 µm, 10 nm). Mutlak n_c ve τ_R verilmedi, uydurmadım. Taşıyıcı sayısı aktif katmanın alanıyla orantılı çizildi.',
   },
 };
