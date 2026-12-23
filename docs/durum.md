@@ -1,9 +1,9 @@
 # Durum
 
-Son güncelleme: 23 Aralık 2026 (v0.16.2 · Lazer I, Araç 3: nüfus terslemesi).
+Son güncelleme: 23 Aralık 2026 (v0.16.3 · Lazer I, Araç 4: kovuk modları ve rezonatörler).
 
 ## Sürüm
-v0.16.2 (Lazer I · Araç 3 + sıska-uzun HUD düzeltmesi) PR'da (dal `lazer-3-arac-3`), birleşince yayına çıkar. v0.16.1 (Araç 2) birleşti ve Release yapıldı (PR #30, `6874637`); v0.16.0 (Araç 1) PR #29, `83e7f1a`. Sonraki araç v0.16.3 (her araç kendi PR'ı). v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
+v0.16.3 (Lazer I · Araç 4) PR'da (dal `lazer-4-arac-4`), birleşince yayına çıkar. v0.16.2 (Araç 3 + sıska-uzun HUD düzeltmesi) birleşti ve Release yapıldı (PR #31, `04e0b78`). v0.16.1 (Araç 2) birleşti ve Release yapıldı (PR #30, `6874637`); v0.16.0 (Araç 1) PR #29, `83e7f1a`. Lazer I'in dört aracı bitti; sonraki aşama v0.17 (Lazer II). v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
 - Kod: https://github.com/ozerosman/aliensite
@@ -12,6 +12,15 @@ v0.16.2 (Lazer I · Araç 3 + sıska-uzun HUD düzeltmesi) PR'da (dal `lazer-3-a
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.15.0); Günlük Düşünce (`/dusunce/`, 60 soru); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: Kadim Dünya bölümü, aydınlık palet deneme sayfası ve kara delik deneme sayfası (`/deneme/kara-delik`).
+
+## v0.16.3'te yapılanlar (Lazer I · Araç 4: Silfvast 11, Kovuk modları ve rezonatörler)
+Plan: `docs/planlar/v0.16-lazer-1.md`. Tek PR, dal `lazer-4-arac-4`.
+- **Yeni sayfa** `kovuk-modlari.mdx` (sıra 4): Sahne (altı sahne) + Uygulama ("Fabry-Perot'nun uzaktaki akrabası: LIGO", "Tek modlu lazer", "Gauss demetini odaklamak"). LIGO ve LISA sayıları (4 km kol, yaklaşık 280 tur, 10⁻¹⁸–10⁻¹⁹ m mertebesi, LISA 2,5 milyon km) web aramasıyla doğrulandı.
+- `fizik.ts` yeni bölüm: Airy (`fpGecirgen` eşit olmayan aynalar için genel biçim, `incelikKatsayisi`, `incelik`, `fpTepe`, `fpYariGenislik`), `fsr`, `kazancAraligi`, `kazancGauss`, Gauss demeti (`rayleigh`, `demetYaricapi`, `egrilikYaricapi`, `iraksamaAcisi`, `gouyFazi`, `belYaricapi`), ABCD (`qAbcd`, `matDus`, `matMercek`, `matAyna`, `matCarp`, `turMatrisi`), kararlılık (`gParam`, `kararliKovuk`, `kovukDemeti` konfokal 0/0 sınırı dahil, `gouyKovuk`, `enineOfset`), `hermite`, `hgSiddet`, `laguerre`, `lgSiddet`. `tests/lazer.test.ts` 10 yeni test (Airy sınırları, incelik ≈ 29,8 ve FSR/FWHM, 30 cm → 499,65 MHz, z₀ = 1,2405 m, mercek-bel sonucu, konfokal tur matrisi = −I, Gouy açıları, Hermite ve Laguerre).
+- **Sahneler:** `fabry` (fazör zinciri, T(δ), FSR ve FWHM okları), `boyuna` (kovuk tarağı + Gauss kazanç eğrisi, eşik çizgisi, canlı mod sayısı, ince uzunluk ayarı), `gauss` (kip demet: w(z), R(z), z₀, dalga cepheleri; kip mercek: q ABCD ile ince mercekten geçiyor), `moddesen` (kip Hermite-Gauss ve Laguerre-Gauss, 4×4 galeri), `kararlilik` (g₁g₂ diyagramı, ABCD ışın izi, dört özel nokta düğmesi), `enine` (satır başına l+m, TEM₀₀ çizgileriyle çakışma).
+- **Şematik seçimler ve notlar (sahne notlarında da yazıyor):** kazanç eğrisi Gauss, merkezi 632,8 nm (He-Ne); ışın izinde λ = 633 nm ve ayna açıklığı yarıçapı 5 mm; Gauss sahnesinde çizimde z₀ ≈ 3,3 w₀ (HUD'daki sayılar gerçek); Laguerre-Gauss hocanın notlarında yok (yalnız Hermite-Gauss fotoğrafları), silindirik çözüm olarak eklendi; Fabry sahnesi eşit olmayan aynaları da gösteriyor (hocanın türetmesi eşit aynalar için); spot boyutlarda ABCD'nin B formülü konfokalde 0/0 verdiği için Kogelnik biçimi kullanıldı; sayfada yalnız TEM₀₀ ailesi karşılaştırma çizgisi olarak çiziliyor (notlardaki "boyuna modlarla çakışır ya da tam arada" ifadesi bu karşılaştırma ile okundu).
+- Sürüm: `package.json` ve kilit dosyası 0.16.3, Güncellemeler'e v0.16.3.
+**Denetim (burada çalıştırılan):** `npm test` 233/233, `npm run check` 0 hata, `npm run build` 73 sayfa. Başsız Chrome'da (1440×900): altı sahnenin her kipi çiziliyor, konsolda hata yok; kararlılık ve enine sahnelerin düğmeleri sınandı; kararsız kovukta ışın kaçıyor. Ekran görüntülerinden üç hata bulunup düzeltildi (Fabry ekseni etiketleri ve işaret konumu, Gauss dalga cephelerinin eğrilik yönü, enine sahnenin çizimi baştan yazıldı). Elle denemediğim: boyuna sahnesinde kovuk uzunluğunun uç değerleri, tam ekran bu altı sahnede, sayfa geçişinde temizlenme, 𝓕 gibi Unicode simgelerinin farklı tarayıcıda görünümü.
 
 ## v0.16.2'de yapılanlar (Lazer I · Araç 3: Silfvast 9, Nüfus terslemesi)
 Plan: `docs/planlar/v0.16-lazer-1.md`. Tek PR, dal `lazer-3-arac-3`.
@@ -281,9 +290,9 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. v0.16.2 PR'ını (`lazer-3-arac-3`) "Squash and merge" ile birleştir, dalı sil, Release `v0.16.2`.
-2. Merkez'e "bak" de.
-3. Araç 4 için ders notlarını (Silfvast 11, Lecture 10 kovuk kipleri) yeni sohbete ekle (depoya girmez).
+1. v0.16.3 PR'ını (`lazer-4-arac-4`) "Squash and merge" ile birleştir, dalı sil, Release `v0.16.3`.
+2. Merkez'e "bak" de (Lazer I bitti; sırada v0.17 Lazer II, final).
+3. Lazer II için ders notlarını yeni sohbete ekle (depoya girmez).
 4. Proje eşitlemesi: "Sync now".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
@@ -293,6 +302,6 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
-v0.16 · Lazer I: Araç 1 (v0.16.0) ve Araç 2 (v0.16.1) yayında; Araç 3 (Silfvast 9, v0.16.2) PR'da; sırada Araç 4 (Silfvast 11, kovuk kipleri). Silfvast 7, 8, 9, 11 için dört araç (Sahne + Uygulama yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026): hesap, ödev, formül kâğıdı sitede yok; ders çalışma PHYS425 projesinde. Plan: `docs/planlar/v0.16-lazer-1.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
+v0.16 · Lazer I: Araç 1 (v0.16.0), Araç 2 (v0.16.1) ve Araç 3 (v0.16.2) yayında; Araç 4 (Silfvast 11, v0.16.3) PR'da; birleşince Lazer I biter. Silfvast 7, 8, 9, 11 için dört araç (Sahne + Uygulama yüzü), sıra 7 → 8 → 9 → 11, parça parça PR. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026): hesap, ödev, formül kâğıdı sitede yok; ders çalışma PHYS425 projesinde. Plan: `docs/planlar/v0.16-lazer-1.md` (Merkez, 23 Aralık 2026). Ardından v0.17 · Lazer II (final). EMT ve mekanik için yön değişti: kitap kopyası değil kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak, notları yok (22 Aralık 2026). Etiket: `v0.15.1` → `7301700`. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
