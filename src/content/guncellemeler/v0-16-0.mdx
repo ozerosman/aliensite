@@ -1,0 +1,20 @@
+---
+surum: 0.16.0
+tarih: 2026-12-23
+baslik: "Lazer I başladı, lazerin koşulları"
+ozet: "Fizik dünyası › Lazer ve Optik açıldı. İlk sayfada beş sahne var: lazerin hikâyesi, kazanç, aynalar ve eşik, şişman-sıska ortam, doyuma ulaşma süresi. Hepsinde zaman 10⁶–10¹² kat yavaşlatılabiliyor."
+---
+
+**Görünen değişiklikler**
+
+- Fizik dünyası › Lazer ve Optik'te ilk sayfa: "Lazerin koşulları". Sayfa bir ders notu değil, sahnelerden ve uygulamalardan oluşuyor.
+- Her sahnede ortak bir zaman kontrolü var: yavaşlatma kaydırıcısı (10⁶–10¹² kat), durdur / adım / oynat ve köşede gerçek zamanı gösteren saat ("t = 3,2 ns").
+- Beş gerçek lazer ön ayarı: He-Ne, Ar⁺, He-Cd, bakır buharı, Nd:YAG. Kesit alanı σ, dalga boyu ve eşik değerleri Silfvast'ın Tablo 7-1 ve 7-2'sinden.
+- Formül sahnenin yanında canlı; üstüne gelince sahnedeki karşılığı parlıyor.
+- Uygulama yüzü: gerçek lazerler için "aynasız ne kadar uzun olmalı" tablosu ve yön / ıraksama anlatısı.
+
+**Altyapı**
+
+- `src/scripts/lazer/fizik.ts`: saf fizik (σ formülleri, kazanç, I_sat, `e^x = 16 (L_sat/d_a)²`, eşik, geçiş sayısı, doyuma ulaşma süresi). `tests/lazer.test.ts` Tablo 7-2'deki m ve t_s değerlerini %4 içinde yeniden üretiyor.
+- `kabuk.ts` her sahnenin ortak kabuğu; sahneler `sahneler.ts`'teki tanımlardan üretiliyor, tek bileşen (`LazerSahne.astro`) beş sahneyi çiziyor.
+- Nd:YVO₄ ve yakut ön ayarları sonraki araca (Araç 3) kaldı: değerleri notlarda tam değildi.

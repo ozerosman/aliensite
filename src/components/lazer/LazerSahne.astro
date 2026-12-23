@@ -1,0 +1,240 @@
+---
+// LAZER SAHNESİ (v0.16). Tek bileşen, beş sahne: <LazerSahne sahne="hikaye" />.
+// Sahnenin başlığı, cümleleri, kaydırıcıları ve kipleri src/scripts/lazer/sahneler.ts'ten gelir (koda sabit yazılmaz);
+// çizim ve fizik src/scripts/lazer/<sahne>.ts içinde. Ortak kabuk (zaman kontrolü, ön ayar, HUD, formül): kabuk.ts.
+import { SAHNELER } from '../../scripts/lazer/sahneler';
+import { LAZERLER } from '../../scripts/lazer/fizik';
+
+interface Props {
+  sahne: keyof typeof SAHNELER;
+  /** Tuval yüksekliği (px); çok kipli sahnelerde daha yüksek. */
+  yukseklik?: number;
+}
+const { sahne, yukseklik = 380 } = Astro.props;
+const t = SAHNELER[sahne];
+if (!t) throw new Error(`Lazer sahnesi yok: ${sahne}`);
+const log = (v: number) => Math.log10(v);
+---
+
+<figure class="lz" data-lazer-sahne data-sahne={t.id} data-bag>
+  <figcaption class="etiket">{t.baslik}</figcaption>
+
+  {
+    t.onAyar !== false && (
+      <label class="lz-on">
+        <span>Lazer</span>
+        <select data-lz-on>
+          {LAZERLER.map((l) => (
+            <option value={l.id}>{l.ad}</option>
+          ))}
+        </select>
+      </label>
+    )
+  }
+
+  {
+    t.kipler && (
+      <div class="lz-kipler" role="group" aria-label="Aşamalar">
+        {t.kipler.map((k, i) => (
+          <button class="dugme" type="button" data-lz-kip={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {k.etiket}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <p class="lz-cumle" data-lz-cumle>{t.cumle ?? t.kipler?.[0].cumle}</p>
+
+  <div class="lz-sahne">
+    <canvas data-lz-tuval style={`height:${yukseklik}px`} aria-label={t.baslik}></canvas>
+    <div class="lz-saat" data-lz-saat>t = 0 s</div>
+  </div>
+
+  <div class="lz-formul" data-lz-formul aria-live="polite"></div>
+
+  <div class="lz-zaman">
+    <button class="dugme" type="button" data-lz-oynat aria-pressed="true">Durdur</button>
+    <button class="dugme" type="button" data-lz-adim>Adım</button>
+    <label class="lz-yavas">
+      <span>Yavaşlatma: <output data-lz-yavas-cikti></output></span>
+      <input type="range" data-lz-yavas min="6" max="12" step="0.25" value="9" />
+    </label>
+  </div>
+
+  <div class="lz-kontroller">
+    {
+      t.kaydiricilar.map((k) => (
+        <label data-modlar={k.modlar?.join(' ')}>
+          <span>
+            {k.etiket}: <output data-c={k.ad}></output>
+          </span>
+          <input
+            type="range"
+            data-k={k.ad}
+            data-log={k.log ? '1' : undefined}
+            min={k.log ? log(k.min) : k.min}
+            max={k.log ? log(k.max) : k.max}
+            step={k.log ? 0.005 : k.adim}
+            value={k.log ? log(k.deger) : k.deger}
+          />
+        </label>
+      ))
+    }
+  </div>
+
+  {
+    t.dugmeler && (
+      <div class="lz-dugmeler">
+        {t.dugmeler.map((d) => (
+          <button class="dugme" type="button" data-lz-dugme={d.ad}>
+            {d.etiket}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="hud-kutular" data-lz-hud></div>
+
+  {t.not && <p class="lz-not">{t.not}</p>}
+</figure>
+
+<style>
+  .lz {
+    margin: 1.8rem 0;
+    padding: 1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 70%, transparent);
+  }
+  .lz-on {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.4rem 0 0.2rem;
+    font-family: var(--yazi-hud);
+    font-size: 12.5px;
+    color: var(--soluk);
+  }
+  select {
+    font: inherit;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+  }
+  .lz-kipler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0;
+  }
+  .lz-kipler .dugme[aria-pressed='true'] {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .lz-cumle {
+    margin: 0.6rem 0;
+    min-height: 3.2em;
+    color: var(--metin);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .lz-sahne {
+    position: relative;
+  }
+  canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .lz-saat {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    color: var(--metin);
+    background: color-mix(in srgb, var(--zemin) 80%, transparent);
+    border: 1px solid var(--cizgi);
+    border-radius: 999px;
+    padding: 1px 10px;
+    pointer-events: none;
+  }
+  .lz-formul {
+    min-height: 3.4em;
+    margin: 0.6rem 0 0.2rem;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .lz-zaman {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem 1.2rem;
+    margin: 0.5rem 0 0.8rem;
+  }
+  .lz-yavas {
+    flex: 1 1 260px;
+  }
+  .lz-kontroller {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.6rem 1.4rem;
+  }
+  .lz-kontroller [hidden] {
+    display: none;
+  }
+  label span {
+    display: block;
+    font-family: var(--yazi-hud);
+    font-size: 12.5px;
+    color: var(--soluk);
+  }
+  output {
+    color: var(--metin);
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+    height: 28px;
+  }
+  .lz-dugmeler {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.7rem 0 0.2rem;
+  }
+  .hud-kutular {
+    margin-top: 0.8rem;
+  }
+  .lz-not {
+    margin: 0.7rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+
+  const sahneler: Record<string, () => Promise<{ kur: (kok: HTMLElement) => unknown }>> = {
+    hikaye: () => import('../../scripts/lazer/hikaye'),
+    buyume: () => import('../../scripts/lazer/buyume'),
+    ayna: () => import('../../scripts/lazer/ayna'),
+    sisman: () => import('../../scripts/lazer/sisman'),
+    doyum: () => import('../../scripts/lazer/doyum'),
+  };
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-lazer-sahne]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const yukle = sahneler[kok.dataset.sahne ?? ''];
+        if (yukle) (await yukle()).kur(kok);
+      });
+    });
+  });
+</script>

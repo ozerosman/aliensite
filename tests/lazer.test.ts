@@ -1,0 +1,185 @@
+// Lazer I · Silfvast 7 fiziği (v0.16). Çalıştırmak için: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  LAZERLER, lazerBul, sigmaLorentz, sigmaDoppler, sigmaFormul, isat, fsat, fotonEnerjisi, kazanc, tersleme,
+  doyumUssu, doyumOrani, lsat, iraksama, buyumeDoygun, buyumeUstel,
+  turKazanci, turKaybi, gEsik, gGereken, gecisSayisi, optikYol, doyumSuresi, turSuresi, gecisSuresi, C,
+} from '../src/scripts/lazer/fizik.ts';
+import { trSayi, bilimsel, bilimselTex, zamanYaz, uzunlukYaz, ustYaz, aciYaz, dalgaYaz } from '../src/scripts/lazer/bicim.ts';
+
+const yakin = (a: number, b: number, tol: number, ad = '') => assert.ok(Math.abs(a - b) <= tol, `${ad} ${a} ≠ ${b} (±${tol})`);
+const goreli = (a: number, b: number, tol: number, ad = '') => yakin(a / b, 1, tol, ad);
+
+test('σ: Nd:YAG Lorentz formülüyle ≈ 3,1×10⁻²², He-Ne Doppler formülüyle ≈ 3,4×10⁻¹⁷', () => {
+  const yag = lazerBul('nd-yag');
+  goreli(sigmaLorentz(1.064e-6, yag.A!, yag.n, yag.dnuH!), 3.1e-22, 0.02, 'YAG');
+  const hene = lazerBul('he-ne');
+  goreli(sigmaDoppler(632.8e-9, hene.A!, hene.dnuD!), 3.4e-17, 0.02, 'He-Ne');
+  // ön ayardan aynı sonuç (λ tablodaki 1064,1 nm olduğu için çok az farklı)
+  goreli(sigmaFormul(yag), 3.1e-22, 0.02, 'YAG ön ayar');
+  goreli(sigmaFormul(hene), 3.4e-17, 0.02, 'He-Ne ön ayar');
+  assert.ok(Number.isNaN(sigmaFormul(lazerBul('ar'))), 'A bilinmiyorsa NaN');
+});
+
+test('σ: formül Tablo 7-1 değerine He-Ne ve He-Cd için %15 içinde yakın; YAG\'da beş kat fark var', () => {
+  const hecd = lazerBul('he-cd');
+  goreli(sigmaFormul(hecd), hecd.sigma, 0.05, 'He-Cd');
+  const hene = lazerBul('he-ne');
+  goreli(sigmaFormul(hene), hene.sigma, 0.15, 'He-Ne');
+  const yag = lazerBul('nd-yag');
+  const oran = sigmaFormul(yag) / yag.sigma;
+  assert.ok(oran > 4 && oran < 5.5, `YAG formül/tablo oranı ${oran}`);
+});
+
+test('g = σΔN: ΔN = 5×10¹⁵ m⁻³, σ = 3×10⁻¹⁷ m² → g = 0,15 m⁻¹; 12 / g = 80 m', () => {
+  const g = kazanc(3e-17, 5e15);
+  yakin(g, 0.15, 1e-12);
+  yakin(12 / g, 80, 1e-9);
+  goreli(tersleme(3e-17, g), 5e15, 1e-12);
+});
+
+test('foton enerjisi ve doyum: hν, I_sat = hν/(σ τ_u), F_sat = hν/σ', () => {
+  yakin(fotonEnerjisi(632.8e-9) * 1e19, 3.139, 0.002, 'hν He-Ne (×10⁻¹⁹ J)');
+  const yag = lazerBul('nd-yag');
+  const beklenen = fotonEnerjisi(yag.lambda) / (yag.sigma * (1 / yag.A!));
+  goreli(isat(yag), beklenen, 1e-12, 'I_sat YAG');
+  // 1/A = 232,6 µs → I_sat yaklaşık 1,2×10⁷ W/m²
+  goreli(isat(yag), 1.235e7, 0.01);
+  goreli(fsat(yag.lambda, yag.sigma), fotonEnerjisi(yag.lambda) / yag.sigma, 1e-12);
+  assert.ok(Number.isNaN(isat(lazerBul('ar'))), 'τ_u ve A yoksa I_sat bilinmiyor');
+  // τ_u verilirse o kullanılır
+  const o = { ...yag, tauU: 100e-6 };
+  goreli(isat(o), fotonEnerjisi(yag.lambda) / (yag.sigma * 100e-6), 1e-12);
+});
+
+test('doyuma ulaşma: e^x = 16 (L_sat/d_a)²; r = 1 → 2,77; r = 100 → ≈ 12; r = 10 … 1000 → 7 … 17', () => {
+  yakin(doyumUssu(1), Math.log(16), 1e-12);
+  yakin(doyumUssu(1), 2.77, 0.01);
+  yakin(Math.exp(doyumUssu(1)), 16, 1e-9);
+  yakin(doyumUssu(100), 11.98, 0.01);
+  goreli(Math.exp(12), 1.6e5, 0.03); // notlarda e¹² ≈ 1,6×10⁵
+  yakin(doyumUssu(10), 7.38, 0.01);
+  yakin(doyumUssu(1000), 16.59, 0.01);
+  for (const r of [1, 3, 10, 100, 1000]) yakin(doyumOrani(doyumUssu(r)), r, 1e-9, 'ters');
+});
+
+test('L_sat: g = 0,15 m⁻¹ ve d_a = 0,8 m için ≈ 80 m (L_sat/d_a ≈ 100); g büyüdükçe L_sat kısalır', () => {
+  const L = lsat(0.15, 0.8);
+  yakin(L, 80, 0.5);
+  yakin(L / 0.8, 100, 1);
+  // tutarlılık: bulunan L denklemi sağlıyor
+  yakin(0.15 * L, doyumUssu(L / 0.8), 1e-9);
+  assert.ok(lsat(1.5, 0.8) < L);
+  assert.ok(Number.isNaN(lsat(0, 1)));
+  assert.ok(Number.isNaN(lsat(1, -1)));
+});
+
+test('ıraksama: ince-uzun ortamda küçük (L_sat/d_a = 100 → 10 mrad), şişman-kısa ortamda büyük (≈ 1 rad)', () => {
+  yakin(iraksama(100), 0.01, 1e-12);
+  yakin(iraksama(1), 1, 1e-12);
+  assert.ok(iraksama(1000) < iraksama(10));
+});
+
+test('doyuma giden büyüme: küçük şiddette üstel, büyük şiddette doğrusal; kapalı çözümü sağlar', () => {
+  const Isat = 1;
+  const I0 = 1e-6;
+  const g = 1;
+  // ilk bölge: doyum yokmuş gibi
+  goreli(buyumeDoygun(g, 3, I0, Isat), buyumeUstel(g, 3, I0), 1e-4, 'üstel bölge');
+  // denklem: ln(I/I0) + (I − I0)/Isat = g z
+  for (const z of [1, 5, 10, 13.8, 14.5, 20, 40]) {
+    const I = buyumeDoygun(g, z, I0, Isat);
+    yakin(Math.log(I / I0) + (I - I0) / Isat, g * z, 1e-8, `z=${z}`);
+  }
+  // büyük şiddette artış z ile doğrusal: dI/dz ≈ g I_sat
+  const a = buyumeDoygun(g, 1000, I0, Isat);
+  const b = buyumeDoygun(g, 1001, I0, Isat);
+  yakin(b - a, g * Isat, 0.01);
+  // tek yönlü artıyor
+  let onceki = 0;
+  for (let z = 0; z <= 30; z += 0.5) {
+    const I = buyumeDoygun(g, z, I0, Isat);
+    assert.ok(I >= onceki);
+    onceki = I;
+  }
+  yakin(buyumeDoygun(g, 0, I0, Isat), I0, 1e-18);
+});
+
+test('eşik: iki özdeş aynada g_th = ln(1/R²)/(2L); eşikte tur çarpanı 1; kayıplar eşiği yükseltir', () => {
+  const R = 0.98;
+  const k = { L: 0.3, R1: R, R2: R, a1: 0, a2: 0, alfa: 0 };
+  const gth = gEsik(k);
+  yakin(gth, Math.log(1 / (R * R)) / (2 * k.L), 1e-12);
+  yakin(turKazanci({ ...k, g: gth }), 1, 1e-12);
+  assert.ok(turKazanci({ ...k, g: gth * 1.1 }) > 1);
+  assert.ok(turKazanci({ ...k, g: gth * 0.9 }) < 1);
+  // a₁, a₂ ve α eşiği yükseltir; α doğrudan eklenir
+  const kayipli = { ...k, a1: 0.01, a2: 0.01, alfa: 0.05 };
+  assert.ok(gEsik(kayipli) > gth + 0.05);
+  yakin(gEsik({ ...k, alfa: 0.05 }), gth + 0.05, 1e-12);
+  yakin(turKazanci({ ...kayipli, g: gEsik(kayipli) }), 1, 1e-12);
+  yakin(turKaybi(kayipli), 1 / (R * R * 0.99 * 0.99), 1e-12);
+});
+
+test('üç durumda gereken kazanç: aynasız 12/L, tek aynada 12/2L, iki aynada eşik', () => {
+  const k = { L: 0.2, R1: 0.99, R2: 0.95, a1: 0.005, a2: 0.005, alfa: 0 };
+  yakin(gGereken('aynasiz', k), 60, 1e-9);
+  yakin(gGereken('tek', k), 30, 1e-9);
+  yakin(gGereken('iki', k), gEsik(k), 1e-12);
+  assert.ok(gGereken('iki', k) < gGereken('tek', k) / 50, 'aynalar gereken kazancı çok azaltıyor');
+});
+
+test('Tablo 7-2: geçiş sayısı m = 12/(g_th L) ve doyuma ulaşma süresi t_s notlardaki değerler', () => {
+  for (const o of LAZERLER) {
+    const { gth, L, m, d, eta, ts } = o.amp;
+    goreli(gecisSayisi(gth, L), m, 0.01, `${o.ad} m`);
+    const etaL = eta;
+    // kovuğun geri kalanı (aynalar arası boşluk) havada: η_C = 1
+    const t = doyumSuresi(m, d, L, 1, etaL);
+    goreli(t, ts, 0.04, `${o.ad} t_s`);
+  }
+});
+
+test('optik yol: d\' = η_C(d − L) + η_L L; Nd:YAG kovuğunda t_s ≈ 1,1×10⁻⁸ s', () => {
+  yakin(optikYol(0.2, 0.1, 1, 1.82), 0.1 + 0.182, 1e-12);
+  // η_C = η_L = 1 ise yol d
+  yakin(optikYol(0.2, 0.1, 1, 1), 0.2, 1e-12);
+  goreli(doyumSuresi(12, 0.2, 0.1, 1, 1.82), 1.1e-8, 0.03);
+  yakin(turSuresi(0.2, 0.1, 1, 1), 2 * 0.2 / C, 1e-18);
+  yakin(gecisSuresi(0.1, 1.82), 0.182 / C, 1e-18);
+});
+
+test('ön ayarlar: sayılar tutarlı ve kimlikler benzersiz', () => {
+  assert.equal(new Set(LAZERLER.map((l) => l.id)).size, LAZERLER.length);
+  for (const l of LAZERLER) {
+    assert.ok(l.lambda > 1e-7 && l.lambda < 2e-6, l.id);
+    assert.ok(l.sigma > 0 && l.n >= 1, l.id);
+    assert.ok(l.amp.gth > 0 && l.amp.L > 0 && l.amp.d >= l.amp.L, l.id);
+  }
+  assert.equal(lazerBul('olmayan').id, LAZERLER[0].id);
+  // gazlarda gerekli uzunluk 12/g_th: He-Ne 80 m, bakır buharı 2,4 m
+  yakin(12 / lazerBul('he-ne').amp.gth, 80, 1e-9);
+  yakin(12 / lazerBul('cu').amp.gth, 2.4, 1e-9);
+});
+
+test('sayı yazımı: ondalık virgül, bilimsel gösterim, zaman ve uzunluk', () => {
+  assert.equal(trSayi(0.1523, 2), '0,15');
+  assert.equal(trSayi(-2.5, 2), '−2,5');
+  assert.equal(trSayi(100, 3), '100');
+  assert.equal(ustYaz(-23), '⁻²³');
+  assert.equal(bilimsel(6.5e-23), '6,5×10⁻²³');
+  assert.equal(bilimsel(3.0e-17), '3×10⁻¹⁷');
+  assert.equal(bilimsel(1.2e11), '1,2×10¹¹');
+  assert.equal(bilimsel(0.15), '0,15');
+  assert.equal(bilimsel(9.96e-6), '1×10⁻⁵');
+  assert.equal(bilimselTex(6.5e-23), '6{,}5\\times 10^{-23}');
+  assert.equal(zamanYaz(3.2e-9), '3,2 ns');
+  assert.equal(zamanYaz(2.7e-7), '270 ns');
+  assert.equal(zamanYaz(1.1e-8), '11 ns');
+  assert.equal(uzunlukYaz(0.2), '20 cm');
+  assert.equal(uzunlukYaz(80), '80 m');
+  assert.equal(aciYaz(0.01), '10 mrad');
+  assert.equal(dalgaYaz(632.8e-9), '632,8 nm');
+  assert.equal(dalgaYaz(1064.1e-9), '1,064 µm');
+});
