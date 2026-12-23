@@ -297,4 +297,117 @@ export const SAHNELER: Record<string, SahneTanim> = {
     birimsiz: true,
     not: 'Yalnız göreli akım: homoeklem d ≈ 1 µm referans (Silfvast şeklindeki değerler: 1 µm, 0,1 µm, 10 nm). Mutlak n_c ve τ_R verilmedi, uydurmadım. Taşıyıcı sayısı aktif katmanın alanıyla orantılı çizildi.',
   },
+
+  fabry: {
+    id: 'fabry',
+    baslik: 'SAHNE · FABRY-PEROT',
+    cumle: 'İki ayna arasında gidip gelen ışınların toplamı: faz 2π’nin katında hepsi aynı yönde toplanıyor ve ışık geçiyor.',
+    kaydiricilar: [
+      { ad: 'r1', etiket: 'Ayna 1 yansıtıcılığı R₁', min: 0.05, max: 0.995, adim: 0.001, deger: 0.9 },
+      { ad: 'r2', etiket: 'Ayna 2 yansıtıcılığı R₂', min: 0.05, max: 0.995, adim: 0.001, deger: 0.9 },
+      { ad: 'faz', etiket: 'Tur fazı δ (π biriminde)', min: 0, max: 2, adim: 0.001, deger: 0.25 },
+      { ad: 'd', etiket: 'Ayna aralığı d', min: 0.01, max: 1, adim: 0.001, deger: 0.1, log: true },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Geçirgenlik T = (1−R₁)(1−R₂) / [(1−√(R₁R₂))² + 4√(R₁R₂) sin²(δ/2)]. R₁ = R₂ için hocanın Airy ifadesine iniyor. Aradaki ortam hava (η = 1) alındı. Ok uzunlukları gerçek: FSR = c/2ηd, FWHM = FSR / incelik.',
+  },
+
+  boyuna: {
+    id: 'boyuna',
+    baslik: 'SAHNE · BOYUNA MODLAR',
+    cumle: 'Kovuğun izin verdiği frekanslar bir tarak oluşturuyor; kazanç eğrisi eşiğin üstünde kalan dişler lazer yapıyor.',
+    kaydiricilar: [
+      { ad: 'd', etiket: 'Kovuk uzunluğu d', min: 0.005, max: 3, adim: 0.001, deger: 0.3, log: true },
+      { ad: 'dnu', etiket: 'Kazanç eğrisinin genişliği Δν', min: 1e8, max: 1e12, adim: 0.001, deger: 1.5e9, log: true },
+      { ad: 'r', etiket: 'Pompa: tepe kazanç / eşik kazancı', min: 0.5, max: 10, adim: 0.01, deger: 3 },
+      { ad: 'ince', etiket: 'Uzunluğa ince ayar (µm)', min: 0, max: 0.4, adim: 0.001, deger: 0 },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Kazanç eğrisi şematik (Gauss), merkezi 632,8 nm alındı (He-Ne). Eşik çizgisi kazancın tepeye göre 1/r oranı. İnce ayar kutusu tarağı kaydırıyor; mod sayısı bu yüzden bazen değişiyor.',
+  },
+
+  gauss: {
+    id: 'gauss',
+    baslik: 'SAHNE · GAUSS DEMETİ VE ABCD',
+    kipler: [
+      { id: 'demet', etiket: 'Demet', cumle: 'Bel yarıçapı w₀ Rayleigh uzunluğunu z₀ = π w₀² / λ olarak belirliyor; z₀’da demet √2 kat genişliyor.' },
+      { id: 'mercek', etiket: 'Mercek', cumle: 'Karmaşık demet parametresi q = z + i z₀ ince mercekten ABCD yasasıyla geçiyor; yeni bel ve yeni z₀ çıkıyor.' },
+    ],
+    kaydiricilar: [
+      { ad: 'lam', etiket: 'Dalga boyu λ', min: 4e-7, max: 1.1e-6, adim: 0.001, deger: 6.33e-7, log: true },
+      { ad: 'w0', etiket: 'Bel yarıçapı w₀', min: 5e-5, max: 5e-3, adim: 0.001, deger: 3e-4, log: true },
+      { ad: 's', etiket: 'Mercek konumu (z₀ biriminde)', min: 0.2, max: 2.5, adim: 0.01, deger: 1, modlar: ['mercek'] },
+      { ad: 'f', etiket: 'Odak uzaklığı f (z₀ biriminde)', min: 0.1, max: 4, adim: 0.01, deger: 0.8, modlar: ['mercek'] },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'HUD’daki sayılar gerçek (w₀, λ’dan). Çizimde yatay eksen z₀ biriminde, dikey eksen w₀ biriminde ve ıraksama görünsün diye z₀ ≈ 3,3 w₀ alındı; gerçekte z₀ ≫ w₀ olduğundan demet çok daha ince uzar.',
+  },
+
+  moddesen: {
+    id: 'moddesen',
+    baslik: 'SAHNE · YÜKSEK MERTEBE ENİNE MODLAR',
+    kipler: [
+      { id: 'hermite', etiket: 'Hermite-Gauss', cumle: 'Dikdörtgen kovukta TEM_lm: x’te l, y’de m tane karanlık çizgi.' },
+      { id: 'laguerre', etiket: 'Laguerre-Gauss', cumle: 'Silindirik simetrik kovukta p halkalı, merkezi (l ≠ 0 ise) karanlık desenler.' },
+    ],
+    kaydiricilar: [
+      { ad: 'l', etiket: 'l (x doğrultusu)', min: 0, max: 6, adim: 1, deger: 2, modlar: ['hermite'] },
+      { ad: 'm', etiket: 'm (y doğrultusu)', min: 0, max: 6, adim: 1, deger: 1, modlar: ['hermite'] },
+      { ad: 'p', etiket: 'p (halka sayısı)', min: 0, max: 5, adim: 1, deger: 1, modlar: ['laguerre'] },
+      { ad: 'az', etiket: 'l (açısal)', min: 0, max: 6, adim: 1, deger: 2, modlar: ['laguerre'] },
+    ],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Hocanın notlarındaki fotoğraflar Hermite-Gauss (TEM₀₀ … TEM₃₃). Laguerre-Gauss notlarda yok; aynı kovuk fiziğinin silindirik çözümü olarak ekledim. Her desen kendi tepesine göre normalleştirildi: parlaklıklar kendi aralarında kıyaslanmaz.',
+  },
+
+  kararlilik: {
+    id: 'kararlilik',
+    baslik: 'SAHNE · REZONATÖR KARARLILIĞI',
+    cumle: 'Işın aynalar arasında ABCD matrisleriyle gidip geliyor; g₁g₂ düzleminde 0 ile 1 arasında kalıyorsa kovukta tutuluyor.',
+    kaydiricilar: [
+      { ad: 'L', etiket: 'Ayna aralığı L', min: 0.1, max: 2, adim: 0.01, deger: 0.5 },
+      { ad: 'k1', etiket: 'Ayna 1 eğriliği 1/R₁ (eksi: tümsek)', min: -4, max: 8, adim: 0.01, deger: 1 },
+      { ad: 'k2', etiket: 'Ayna 2 eğriliği 1/R₂ (eksi: tümsek)', min: -4, max: 8, adim: 0.01, deger: 1 },
+    ],
+    dugmeler: [
+      { ad: 'duzlem', etiket: 'Düzlem-düzlem' },
+      { ad: 'konfokal', etiket: 'Konfokal' },
+      { ad: 'esmerkezli', etiket: 'Eşmerkezli' },
+      { ad: 'yarikure', etiket: 'Yarıküre' },
+    ],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Işın izi ince ayna matrisleriyle (ABCD) hesaplanıyor; ayna açıklığı yarıçapı 5 mm şematik seçim. Kararlıysa gösterilen spot boyutlar λ = 633 nm için. Sınırdaki (g₁g₂ = 0 veya 1) kovuklarda ışın kaçmasa da ilerleyen turlarda yavaş sürüklenir.',
+  },
+
+  enine: {
+    id: 'enine',
+    baslik: 'SAHNE · ENİNE MODLARIN FREKANSLARI',
+    cumle: 'Her l + m, frekansı Gouy faz farkı kadar kaydırıyor; kovuğun şekli enine modların boyuna modlarla çakışıp çakışmadığını belirliyor.',
+    kaydiricilar: [
+      { ad: 'gouy', etiket: 'Gouy faz farkı Δθ / π', min: 0.02, max: 1, adim: 0.001, deger: 0.5 },
+      { ad: 'smax', etiket: 'En büyük l + m', min: 1, max: 8, adim: 1, deger: 4 },
+    ],
+    dugmeler: [
+      { ad: 'yakinduzlem', etiket: 'Yakın düzlem' },
+      { ad: 'konfokal', etiket: 'Konfokal' },
+      { ad: 'esmerkezli', etiket: 'Eşmerkezli' },
+    ],
+    onAyar: false,
+    yavas: [-1.5, 2],
+    birimsiz: true,
+    not: 'Frekans ekseni c/2ηd biriminde; ν = [q + (l + m + 1) Δθ/π] ile çiziliyor, yani her q için bir grup var ve gruplar üst üste biniyor. Simetrik kovukta g = cos Δθ.',
+  },
 };

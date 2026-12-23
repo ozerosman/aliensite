@@ -391,3 +391,103 @@ test('yarı iletken: j = n_c e d / τ_R, d ≈ √(D τ_R); heteroeklemde d 10 k
   assert.ok(Math.abs(j1 / j2 - 10) < 1e-9);
   assert.ok(Math.abs(yayilmaUzunlugu(1e-3, 1e-9) - Math.sqrt(1e-12)) < 1e-18);
 });
+
+// ───────────── Kovuk modları (v0.16.3) ─────────────
+import {
+  fpGecirgen, incelik, incelikKatsayisi, fpTepe, fpYariGenislik, fsr, kazancAraligi, rayleigh, demetYaricapi, egrilikYaricapi,
+  qAbcd, matDus, matMercek, matCarp, turMatrisi, belYaricapi, gParam, kararliKovuk, kovukDemeti, gouyKovuk, hermite, laguerre,
+  hgSiddet, lgSiddet, iraksamaAcisi,
+} from '../src/scripts/lazer/fizik.ts';
+
+test('Airy: eşit aynalarda T_max = 1, T_min = 1/(1+F); aynalarda uyumsuzlukla T_max < 1', () => {
+  assert.ok(Math.abs(fpGecirgen(0.9, 0.9, 0) - 1) < 1e-12);
+  const F = incelikKatsayisi(0.9, 0.9);
+  assert.ok(Math.abs(fpGecirgen(0.9, 0.9, Math.PI) - 1 / (1 + F)) < 1e-12);
+  assert.ok(Math.abs(fpTepe(0.9, 0.5) - fpGecirgen(0.9, 0.5, 0)) < 1e-12);
+  assert.ok(fpTepe(0.9, 0.5) < 1);
+});
+
+test('incelik: 𝓕 = FSR/FWHM (faz uzayında 2π / 2δ_1/2); R = 0,9 için ≈ 29,8', () => {
+  const f = incelik(0.9, 0.9);
+  assert.ok(Math.abs(f - 29.8) < 0.1, String(f));
+  const ratio = Math.PI / fpYariGenislik(0.9, 0.9);
+  assert.ok(Math.abs(ratio / f - 1) < 0.01, `${ratio} ${f}`);
+  // sayısal yarı genişlik: T(δ_1/2) = T_max / 2
+  const dh = fpYariGenislik(0.9, 0.9);
+  assert.ok(Math.abs(fpGecirgen(0.9, 0.9, dh) - 0.5) < 1e-9);
+});
+
+test('FSR = c/2ηd: d = 30 cm, η = 1 → 500 MHz; mod sayısı: Δν = 1,5 GHz, g₀/g_th = 2 → ≈ 1,8 GHz aralık', () => {
+  assert.ok(Math.abs(fsr(1, 0.3) - 499654097) < 1e5);
+  const a = kazancAraligi(1.5e9, 2);
+  assert.ok(Math.abs(a - 1.5e9 * Math.sqrt(1)) < 1e3, String(a)); // ln2/ln2 = 1
+});
+
+test('Gauss demeti: w(z₀) = √2 w₀, R(z₀) = 2 z₀, θ = λ/(π w₀)', () => {
+  const lam = 633e-9, w0 = 0.5e-3;
+  const z0 = rayleigh(w0, lam);
+  assert.ok(Math.abs(demetYaricapi(z0, w0, z0) / w0 - Math.SQRT2) < 1e-12);
+  assert.ok(Math.abs(egrilikYaricapi(z0, z0) - 2 * z0) < 1e-9);
+  assert.ok(Math.abs(iraksamaAcisi(w0, lam) - lam / (Math.PI * w0)) < 1e-15);
+  assert.ok(Math.abs(z0 - 1.2405) < 1e-3, String(z0));
+});
+
+test('ABCD: serbest yayılım q = z + i z₀; belinde mercek (f): w₀′ = w₀/√(1+(z₀/f)²), bel mercekten f/(1+(f/z₀)²) sonra', () => {
+  const z0 = 2, f = 1.5;
+  const q = qAbcd({ re: 0, im: z0 }, matDus(3));
+  assert.ok(Math.abs(q.re - 3) < 1e-12 && Math.abs(q.im - z0) < 1e-12);
+  const q2 = qAbcd({ re: 0, im: z0 }, matMercek(f));
+  const z0n = q2.im, dBel = -q2.re;
+  assert.ok(Math.abs(dBel - f / (1 + (f / z0) ** 2)) < 1e-9, `${dBel}`);
+  const w0 = 1, lam = 1;
+  const kar = belYaricapi(z0n, lam) / belYaricapi(z0, lam);
+  assert.ok(Math.abs(kar - 1 / Math.sqrt(1 + (z0 / f) ** 2)) < 1e-9, `${kar}`);
+});
+
+test('kararlılık: konfokal g = 0, düzlem-düzlem g = 1, eşmerkezli g = −1; kararlı ⇔ 0 ≤ g₁g₂ ≤ 1', () => {
+  assert.equal(gParam(1, 1), 0);
+  assert.equal(gParam(1, Infinity), 1);
+  assert.equal(gParam(1, 0.5), -1);
+  assert.ok(kararliKovuk(0, 0) && kararliKovuk(0.5, 0.5) && kararliKovuk(1, 1) && kararliKovuk(-1, -1));
+  assert.ok(!kararliKovuk(1.5, 1) && !kararliKovuk(-0.5, 0.5));
+});
+
+test('simetrik konfokal: tur matrisi −I (notlardaki örnek); w₁² = λL/π; Gouy farkı π/2', () => {
+  const L = 0.5;
+  const M = turMatrisi(L, L, L);
+  assert.ok(Math.abs(M[0] + 1) < 1e-12 && Math.abs(M[3] + 1) < 1e-12 && Math.abs(M[1]) < 1e-12 && Math.abs(M[2]) < 1e-12);
+  const lam = 633e-9;
+  const d = kovukDemeti(0, 0, L, lam);
+  assert.ok(Math.abs(d.w1 ** 2 / ((lam * L) / Math.PI) - 1) < 1e-6);
+  assert.ok(Math.abs(d.w0 ** 2 / ((lam * L) / (2 * Math.PI)) - 1) < 1e-3, `${d.w0}`);
+  assert.ok(Math.abs(gouyKovuk(0, 0) - Math.PI / 2) < 1e-9);
+  assert.ok(Math.abs(gouyKovuk(1, 1)) < 1e-9 && Math.abs(gouyKovuk(-1, -1) - Math.PI) < 1e-9);
+});
+
+test('simetrik g = 0,5 kovuk: w² = (λL/π) / √(1−g²) aynada', () => {
+  const lam = 1e-6, L = 1;
+  const d = kovukDemeti(0.5, 0.5, L, lam);
+  assert.ok(Math.abs(d.w1 ** 2 / ((lam * L) / Math.PI) - 1 / Math.sqrt(1 - 0.25)) < 1e-9);
+  const M = turMatrisi(L, 2 * L / (1 - 0.5), 2 * L / (1 - 0.5)); // R = L/(1−g) = 2L
+  assert.ok(Math.abs((M[0] + M[3]) / 2) < 1, 'kararlı: |(A+D)/2| < 1');
+});
+
+test('Hermite ve Laguerre: H₂ = 4x²−2, H₃ = 8x³−12x, L₁^α = 1+α−x, L₂⁰ = (x²−4x+2)/2', () => {
+  const x = 0.7;
+  assert.ok(Math.abs(hermite(2, x) - (4 * x * x - 2)) < 1e-12);
+  assert.ok(Math.abs(hermite(3, x) - (8 * x ** 3 - 12 * x)) < 1e-12);
+  assert.ok(Math.abs(laguerre(1, 2, x) - (3 - x)) < 1e-12);
+  assert.ok(Math.abs(laguerre(2, 0, x) - (x * x - 4 * x + 2) / 2) < 1e-12);
+});
+
+test('HG ve LG desenleri: TEM₀₀ tepe 1 merkezde, TEM₁₀ merkezde sıfır; LG(0,0) = TEM₀₀ ile aynı biçim', () => {
+  assert.ok(Math.abs(hgSiddet(0, 0, 0, 0, 1) - 1) < 1e-12);
+  assert.ok(hgSiddet(1, 0, 0, 0, 1) < 1e-12);
+  assert.ok(Math.abs(lgSiddet(0, 0, 0, 1) - 1) < 1e-12);
+  assert.ok(lgSiddet(0, 1, 0, 1) < 1e-12 && lgSiddet(0, 1, 0.7, 1) > 0.1);
+  const r = 0.8;
+  assert.ok(Math.abs(lgSiddet(0, 0, r, 1) - Math.exp(-2 * r * r)) < 1e-12);
+  // ABCD birleşimi: iki serbest yayılım toplanır
+  const M = matCarp(matDus(1), matDus(2));
+  assert.ok(Math.abs(M[1] - 3) < 1e-12);
+});

@@ -415,3 +415,99 @@ export const QE = 1.602176634e-19;
 export const akimYogunlugu = (nc: number, d: number, tauR: number) => (nc * QE * d) / tauR;
 /** Yayılma uzunluğu: d ≈ (D_c τ_R)^{1/2}. */
 export const yayilmaUzunlugu = (Dc: number, tauR: number) => Math.sqrt(Dc * tauR);
+
+// ───────────── Kovuk modları ve rezonatörler (Silfvast 11 · Lecture 10, v0.16.3) ─────────────
+
+/** Fabry-Perot geçirgenliği, farklı aynalar: T = (1−R₁)(1−R₂) / [(1−√R₁R₂)² + 4√R₁R₂ sin²(δ/2)]. R₁ = R₂ için Airy fonksiyonu. */
+export function fpGecirgen(R1: number, R2: number, delta: number): number {
+  const s = Math.sqrt(R1 * R2);
+  return ((1 - R1) * (1 - R2)) / ((1 - s) ** 2 + 4 * s * Math.sin(delta / 2) ** 2);
+}
+/** Fabry'nin incelik katsayısı F = 4r²/(1−r²)², burada r² → √(R₁R₂). */
+export const incelikKatsayisi = (R1: number, R2: number) => (4 * Math.sqrt(R1 * R2)) / (1 - Math.sqrt(R1 * R2)) ** 2;
+/** Kovuğun inceliği 𝓕 = π (R₁R₂)^{1/4} / (1 − √R₁R₂) (notlar). */
+export const incelik = (R1: number, R2: number) => (Math.PI * (R1 * R2) ** 0.25) / (1 - Math.sqrt(R1 * R2));
+export const fpTepe = (R1: number, R2: number) => ((1 - R1) * (1 - R2)) / (1 - Math.sqrt(R1 * R2)) ** 2;
+/** Tepe değerinin yarısındaki yarı genişlik δ_{1/2} (kesin): sin²(δ/2) = 1/F. */
+export const fpYariGenislik = (R1: number, R2: number) => 2 * Math.asin(1 / Math.sqrt(incelikKatsayisi(R1, R2)));
+/** Serbest spektral aralık (boyuna mod aralığı): c / 2ηd. */
+export const fsr = (eta: number, d: number) => C / (2 * eta * d);
+/** Gauss bant genişliği Δν'li kazanç eğrisi tepe g₀'da; g_th'yi aşan frekans aralığı genişliği. */
+export const kazancAraligi = (dnu: number, g0gth: number) => (g0gth > 1 ? dnu * Math.sqrt(Math.log(g0gth) / Math.log(2)) : 0);
+export const kazancGauss = (nu: number, nu0: number, dnu: number, g0: number) => g0 * Math.exp((-4 * Math.log(2) * (nu - nu0) ** 2) / dnu ** 2);
+
+/** Gauss demeti: z₀ = π n w₀² / λ, w(z), R(z), Gouy fazı, uzak alan ıraksaması. */
+export const rayleigh = (w0: number, lambda: number, n = 1) => (Math.PI * n * w0 * w0) / lambda;
+export const demetYaricapi = (z: number, w0: number, z0: number) => w0 * Math.sqrt(1 + (z / z0) ** 2);
+export const egrilikYaricapi = (z: number, z0: number) => (z === 0 ? Infinity : z * (1 + (z0 / z) ** 2));
+export const iraksamaAcisi = (w0: number, lambda: number, n = 1) => lambda / (Math.PI * n * w0);
+export const gouyFazi = (z: number, z0: number) => Math.atan(z / z0);
+
+/** Karmaşık demet parametresi q = z + i z₀ ve ABCD yasası q₂ = (A q₁ + B)/(C q₁ + D). */
+export interface KC { re: number; im: number }
+export type Mat = [number, number, number, number];
+export function qAbcd(q: KC, [A, B, Cc, D]: Mat): KC {
+  const nr = A * q.re + B, ni = A * q.im;
+  const dr = Cc * q.re + D, di = Cc * q.im;
+  const m = dr * dr + di * di;
+  return { re: (nr * dr + ni * di) / m, im: (ni * dr - nr * di) / m };
+}
+export const matDus = (d: number): Mat => [1, d, 0, 1];
+export const matMercek = (f: number): Mat => [1, 0, -1 / f, 1];
+export const matAyna = (R: number): Mat => [1, 0, -2 / R, 1];
+export function matCarp(a: Mat, b: Mat): Mat {
+  // a · b (b önce uygulanır)
+  return [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
+}
+/** Demetin bel yarıçapı: q = z + i z₀ → w₀² = λ z₀ / (π n). */
+export const belYaricapi = (z0: number, lambda: number, n = 1) => Math.sqrt((lambda * z0) / (Math.PI * n));
+
+/** Kovuk kararlılığı: g_i = 1 − L/R_i; kararlı ⇔ 0 ≤ g₁g₂ ≤ 1. */
+export const gParam = (L: number, R: number) => (R === 0 || !isFinite(R) ? 1 : 1 - L / R);
+export const kararliKovuk = (g1: number, g2: number) => g1 * g2 >= 0 && g1 * g2 <= 1;
+/** Bir tam tur ABCD (ayna 1'den başlayıp ayna 2'ye gidip dönüyor); R ≤ 0 yerine düzlem için R = Infinity. */
+export function turMatrisi(L: number, R1: number, R2: number): Mat {
+  const ayna = (R: number): Mat => (isFinite(R) ? matAyna(R) : [1, 0, 0, 1]);
+  return matCarp(ayna(R1), matCarp(matDus(L), matCarp(ayna(R2), matDus(L))));
+}
+/** Kogelnik: ayna yüzeylerindeki ve beldeki yarıçap² (λL/π birimli çarpanla). g₁ = g₂ = 0 sınırı simetrik alınır. */
+export function kovukDemeti(g1: number, g2: number, L: number, lambda: number) {
+  const k = (lambda * L) / Math.PI;
+  const e = 1e-9;
+  const a = Math.abs(g1) < e && Math.abs(g2) < e ? 1 : g2 / (Math.abs(g1) < e ? e : g1);
+  const b = Math.abs(g2) < e && Math.abs(g1) < e ? 1 : g1 / (Math.abs(g2) < e ? e : g2);
+  const p = 1 - g1 * g2;
+  const w1 = Math.sqrt(k * Math.sqrt(Math.abs(a) / p));
+  const w2 = Math.sqrt(k * Math.sqrt(Math.abs(b) / p));
+  const den = Math.abs(g1 + g2 - 2 * g1 * g2);
+  // g₁ = g₂ = 0 (konfokal) 0/0: simetrik sınır w₀² = λL/2π; öteki g₁+g₂ = 2g₁g₂ durumunda bel kovukta tanımsız
+  const w0 = Math.abs(g1) < e && Math.abs(g2) < e ? Math.sqrt(k / 2) : den < 1e-9 ? Infinity : Math.sqrt((k * Math.sqrt(Math.max(g1 * g2 * p, 0))) / den);
+  return { w1, w2, w0 };
+}
+/** Kovuk içi toplam Gouy fazı farkı Δθ = arccos(sgn(g₁) √(g₁g₂)). */
+export const gouyKovuk = (g1: number, g2: number) => Math.acos(kis0(Math.sign(g1 || 1) * Math.sqrt(Math.max(g1 * g2, 0))));
+const kis0 = (v: number) => Math.max(-1, Math.min(1, v));
+/** Enine mod (l, m) ve boyuna q için frekans: ν = c/(2ηd) [q + (l+m+1) Δθ/π]. Δθ/π birimli ofset döner (q hariç). */
+export const enineOfset = (lm: number, gouyOverPi: number) => (lm + 1) * gouyOverPi;
+
+/** Hermite polinomu H_n(x) (fizikçi), Hermite-Gauss ve Laguerre-Gauss şiddetleri. */
+export function hermite(n: number, x: number): number {
+  let a = 1, b = 2 * x;
+  if (n === 0) return a;
+  for (let k = 1; k < n; k++) [a, b] = [b, 2 * x * b - 2 * k * a];
+  return b;
+}
+export const hgSiddet = (l: number, m: number, x: number, y: number, w: number) =>
+  (hermite(l, (Math.SQRT2 * x) / w) * hermite(m, (Math.SQRT2 * y) / w) * Math.exp(-(x * x + y * y) / (w * w))) ** 2;
+/** Genelleştirilmiş Laguerre L_p^α(x). */
+export function laguerre(p: number, alfa: number, x: number): number {
+  let a = 1, b = 1 + alfa - x;
+  if (p === 0) return a;
+  for (let k = 1; k < p; k++) [a, b] = [b, ((2 * k + 1 + alfa - x) * b - (k + alfa) * a) / (k + 1)];
+  return b;
+}
+export function lgSiddet(p: number, l: number, r: number, w: number): number {
+  const u = (2 * r * r) / (w * w);
+  const L = Math.abs(l);
+  return u ** L * laguerre(p, L, u) ** 2 * Math.exp(-u);
+}

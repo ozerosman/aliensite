@@ -1,0 +1,68 @@
+---
+baslik: Kovuk modları ve rezonatörler
+egik: rezonatörler
+ozet: İki ayna arasında hangi frekanslar ve hangi demet biçimleri yaşayabiliyor? Fabry-Perot'tan boyuna modlara, Gauss demetinden Hermite-Gauss desenlerine, kararlılık diyagramından enine modların frekanslarına bakıyorum.
+seviye: orta
+sira: 4
+etiketler: [lazer, kovuk, rezonatör, fabry-perot, gauss demeti, kararlılık, silfvast]
+---
+
+import LazerSahne from '@/components/lazer/LazerSahne.astro';
+
+Önceki sayfalarda ortamın kazancına ve terslemeye baktım. Burada ortamı iki aynanın arasına koyuyorum ve kovuğun kendisine bakıyorum: hangi frekanslar kovukta yaşıyor, ışık hangi biçimde duruyor, hangi ayna çiftleri ışını tutuyor. Bütün koşulların kaynağı aynı: ışık kovukta bir tur atınca fazı $2\pi$'nin tam katı kadar değişmeli, yoksa kendi kendini söndürüyor. Gitar telinin boyuna uyan dalga boyları yaşıyor, ötekiler yaşamıyor; kovuk tel gibi davranıyor. Sahnelerde zaman saniye değil, sahnenin kendi birimi.
+
+## Sahne
+
+### Fabry-Perot
+
+İki ayna arasında gidip gelen ışınları tek tek topluyorum. Her turda genlik $\sqrt{R_1 R_2}$ kadar küçülüyor, faz $\delta = 2kd$ kadar ilerliyor; fazör zincirinin toplamı geçen genliği veriyor. Faz $2\pi$'nin katında bütün ışınlar aynı yöne bakıyor ve geçirgenlik tepe yapıyor. Yansıtıcılığı artırınca tepeler daralıyor. Oklarda iki sayı var: tepeler arası uzaklık (FSR, serbest tayf aralığı, $c/2\eta d$) ve tepenin yarı yükseklikteki genişliği (FWHM, tam yarı maksimum genişliği). İkisinin oranı incelik (finesse): $\mathcal{F} = \mathrm{FSR}/\mathrm{FWHM}$. İki ayna aynıysa $\mathcal{F} = \pi r/(1-r^2)$ çıkıyor ($r$ genlik yansıtıcılığı).
+
+<LazerSahne sahne="fabry" />
+
+### Boyuna modlar
+
+Fabry-Perot'nun tepeleri kovuğun izin verdiği frekanslar: $\nu_q = q\, c/(2\eta d)$. Komşu iki mod arasındaki aralık yalnız kovuk uzunluğuna bağlı. Ortamın kazancı ise geniş bir eğri; yalnız eşiğin üstünde kalan dişler lazer yapıyor. Kovuğu kısaltınca tarak seyrekleşiyor ve bir noktada eğrinin altına tek diş sığıyor: tek modlu lazer. Uzatınca diş sayısı artıyor. İnce ayar kaydırıcısı tarağı kaydırıyor, diş eşiğin hemen kenarındaysa mod sayısı oynuyor.
+
+<LazerSahne sahne="boyuna" />
+
+### Gauss demeti ve ABCD
+
+Kovuğun içindeki ışık düzlem dalga değil, yavaş değişen bir zarfı olan demet. Demetin her şeyi tek bir karmaşık sayıda toplanıyor: $q = z + i z_0$, $z_0 = \pi n w_0^2/\lambda$. Bel yarıçapı $w_0$ ne kadar küçükse demet o kadar çabuk açılıyor ($\theta \approx \lambda/\pi w_0 n$). $z = z_0$ noktasında demet $\sqrt{2}$ kat genişlemiş oluyor, eğrilik yarıçapı $2 z_0$ oluyor. Mercek kipinde ABCD yasasıyla $q_2 = (A q_1 + B)/(C q_1 + D)$ hesaplıyorum; ince mercek için $C = -1/f$. Çıkan $q_2$'nin gerçek kısmı yeni belin yerini, sanal kısmı yeni $z_0$'ı veriyor.
+
+<LazerSahne sahne="gauss" />
+
+### Yüksek mertebe modlar
+
+Gauss demeti kovuğun en basit çözümü (TEM$_{00}$). Dikdörtgen kovukta daha karmaşık çözümler var: Hermite polinomlarıyla $E_{lm} \propto H_l(\sqrt{2}x/w)\, H_m(\sqrt{2}y/w)\, e^{-(x^2+y^2)/w^2}$. $l$ ve $m$ karanlık çizgilerin sayısı. Silindirik simetri varsa çözümler halkalı Laguerre-Gauss desenleri oluyor. Hocanın notlarındaki fotoğraflar Hermite-Gauss; Laguerre-Gauss'u aynı fiziğin silindirik çözümü olarak ekledim.
+
+<LazerSahne sahne="moddesen" />
+
+### Kararlılık
+
+İki ayna çiftinin ışını tutması için $0 \le g_1 g_2 \le 1$ gerekiyor; $g_i = 1 - L/R_i$. Sol tarafta bir ışını ABCD matrisleriyle kovukta gezdiriyorum: kararlıysa ayna ile eksen arasında salınıyor, kararsızsa her turda uzaklaşıp ayna açıklığından kaçıyor. Sağ tarafta aynı kovuk $g_1 g_2$ düzleminde bir nokta. Düğmeler özel noktalara götürüyor: düzlem-düzlem $(1,1)$, konfokal $(0,0)$, eşmerkezli $(-1,-1)$, yarıküre $(1,0)$. Bunlar kararlı bölgenin kenarında; ışın kaçmıyor ama küçücük bir ayar bozukluğu onu kararsız tarafa atıyor.
+
+<LazerSahne sahne="kararlilik" />
+
+### Enine modların frekansları
+
+Her enine mod, boyuna moda göre bir Gouy fazı kadar kayıyor: $\nu = \dfrac{c}{2\eta d}\left[q + (l+m+1)\dfrac{\Delta\theta}{\pi}\right]$. $\Delta\theta$ kovuğun içinde demetin Gouy fazının değişimi. Konfokal kovukta $\Delta\theta/\pi = 1/2$; $l + m$ çift olan modlar TEM$_{00}$ frekanslarıyla çakışıyor, tek olanlar iki TEM$_{00}$ çizgisinin tam ortasına düşüyor. Yakın düzlem kovukta $\Delta\theta$ küçük; aynı $q$'nun bütün enine modları TEM$_{00}$ çizgisinin hemen yanına sıkışıyor. Bu yüzden kovuğun şekli, lazerin çıkış tayfında hangi frekansların yan yana çıkacağını belirliyor.
+
+<LazerSahne sahne="enine" />
+
+## Uygulama
+
+### Fabry-Perot'nun uzaktaki akrabası: LIGO
+
+Kütle çekimi dalgası dedektörü LIGO bir Michelson interferometresi, ama iki kolunun her biri 4 km'lik bir Fabry-Perot kovuğu. Işık kolda yaklaşık 280 kez gidip geliyor; bu etkin yolu yaklaşık 1120 km'ye çıkarıyor. Aradığı uzunluk değişimi 10⁻¹⁸ ile 10⁻¹⁹ m mertebesinde. Uzayda LISA aynı fikri 2,5 milyon km kenarlı üçgen kollarla uyguluyor. Bu sayfadaki incelik ve yansıtıcılık ilişkisi orada da geçerli: ayna ne kadar iyiyse ışık o kadar çok tur atıyor.
+
+### Tek modlu lazer
+
+Spektroskopide ve girişimölçümde tek frekanslı ışık gerekiyor. Kazanç eğrisi birkaç modu birden eşiğin üstüne taşıyorsa kovuğun içine ince bir Fabry-Perot (etalon) koyuyorum: etalonun tepeleri yalnız bir kovuk moduna denk geliyor, ötekiler kayıpla eşiğin altına iniyor.
+
+### Gauss demetini odaklamak
+
+Lazerle kesme ve kaynakta odak noktasının boyutu işi belirliyor. Gauss demeti bir mercekle ABCD yasasına göre yeni bir bele sıkışıyor; yeni bel yarıçapı kabaca $\lambda f/(\pi w)$. Küçük bel için ya kısa $f$ ya da geniş giriş demeti gerekiyor, ama küçük bel $z_0$'ı da kısaltıyor, yani odak derinliği azalıyor.
+
+## Kaynak
+
+Silfvast, *Laser Fundamentals*, 11. bölüm (Laser Cavities) ve ders notları (Lecture 10, Cavity Modes).
