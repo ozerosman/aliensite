@@ -199,3 +199,63 @@ export const turSuresi = (d: number, L: number, etaC: number, etaL: number) => (
 
 /** Tek geçişte ortamdan geçen ışığın süresi (s). */
 export const gecisSuresi = (L: number, n: number) => (L * n) / C;
+
+// ---------- Eşiğin üstü (Silfvast 8, v0.16.1) ----------
+
+/** Doymuş kazanç: g = g₀ / (1 + I/I_sat). */
+export const doymusKazanc = (g0: number, I: number, Isat: number) => g0 / (1 + I / Isat);
+
+/** Kovuk içindeki kararlı şiddet: I_ss = (g₀/g_th − 1) I_sat (eşiğin altında 0). */
+export const kararliSiddet = (g0: number, gth: number, Isat: number) => Math.max(0, (g0 / gth - 1) * Isat);
+
+/**
+ * Doğrusal büyüme: I ≫ I_sat için dI/dz = g₀ I_sat ve I = I₀ + g₀ I_sat z.
+ * Üstel bölge I ≪ I_sat, doğrusal bölge I ≫ I_sat.
+ */
+export const buyumeDogrusal = (g0: number, z: number, I0: number, Isat: number) => I0 + g0 * Isat * z;
+
+/** Çıkış aynasından çıkan şiddet (iki özdeş ayna, a kayıp, t geçirgenlik, g_th L = a + t): I_t = (I_sat/2)[g₀L/(a+t) − 1] t. */
+export function cikisSiddeti(g0L: number, a: number, t: number, Isat: number): number {
+  return Math.max(0, (Isat / 2) * (g0L / (a + t) - 1) * t);
+}
+
+/** En iyi geçirgenlik: t_opt = (g₀ L a)^{1/2} − a = (g₀ L a)^{1/2} [1 − (a/g₀L)^{1/2}]. Eşiğin altında 0. */
+export const enIyiGecirgenlik = (g0L: number, a: number) => Math.max(0, Math.sqrt(g0L * a) - a);
+
+/** En iyi geçirgenlikte çıkış şiddeti: I_t^opt = (t_opt² / 2a) I_sat. */
+export const enIyiCikis = (g0L: number, a: number, Isat: number) => {
+  const t = enIyiGecirgenlik(g0L, a);
+  return (t * t * Isat) / (2 * a);
+};
+
+/** Foton ömrü: t_c = η d / (c [α l − ln √(R₁R₂)]). */
+export function fotonOmru(eta: number, d: number, alfa: number, l: number, R1: number, R2: number): number {
+  return (eta * d) / (C * (alfa * l - Math.log(Math.sqrt(R1 * R2))));
+}
+
+/** Gevşeme salınımı açısal frekansı: ω_ro ≈ √[(P/P_th − 1)/(τ_u t_c)] ve sönüm γ_ro = P/P_th / (2 τ_u) (τ_u ≫ t_c). */
+export const gevsemeFrekansi = (r: number, tauU: number, tc: number) => Math.sqrt(Math.max(0, r - 1) / (tauU * tc));
+export const gevsemeSonum = (r: number, tauU: number) => r / (2 * tauU);
+
+/**
+ * Boyutsuz hız denklemleri (zaman τ_u biriminde, K = τ_u / t_c, r = P / P_th):
+ * dm/ds = r − m (1 + n),  dn/ds = K (m − 1) n.  m = M_u / M_u^th, n = K_ph τ_u φ. Kararlı hâl: m = 1, n = r − 1.
+ * Dördüncü derece Runge-Kutta, adım ds. Kararlılık için ds ≲ 1 / (K r) alın.
+ */
+export function gevsemeAdim(durum: { m: number; n: number }, r: number, K: number, ds: number) {
+  const f = (m: number, n: number): [number, number] => [r - m * (1 + n), K * (m - 1) * n];
+  const [a1, b1] = f(durum.m, durum.n);
+  const [a2, b2] = f(durum.m + (ds / 2) * a1, durum.n + (ds / 2) * b1);
+  const [a3, b3] = f(durum.m + (ds / 2) * a2, durum.n + (ds / 2) * b2);
+  const [a4, b4] = f(durum.m + ds * a3, durum.n + ds * b3);
+  durum.m += (ds / 6) * (a1 + 2 * a2 + 2 * a3 + a4);
+  durum.n += (ds / 6) * (b1 + 2 * b2 + 2 * b3 + b4);
+}
+
+/** Yükselteçte enerji akısı: F = F_sat ln{1 + e^{g₀ z} [e^{F₀/F_sat} − 1]}; F₀ ≪ F_sat: F₀ e^{g₀ z}, F₀ ≫ F_sat: F₀ + g₀ F_sat z. */
+export function yukseltecAkisi(F0: number, Fsat: number, g0: number, z: number): number {
+  const u = F0 / Fsat;
+  // e^{g0 z} (e^u − 1) taşmasın: ln(1 + e^{g0 z}(e^u − 1)) = g0 z + ln((e^u − 1) + e^{−g0 z})
+  const em = u < 1e-6 ? u : Math.expm1(u);
+  return Fsat * (g0 * z + Math.log(em + Math.exp(-g0 * z)));
+}

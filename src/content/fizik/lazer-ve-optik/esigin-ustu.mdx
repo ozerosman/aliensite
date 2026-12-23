@@ -1,0 +1,70 @@
+---
+baslik: Eşiğin üstü
+egik: üstü
+ozet: Lazer eşiği aşınca kazanç neden kilitleniyor, pompayı artırınca ne büyüyor, çıkış aynası nasıl seçiliyor, atımlar nasıl yükseltiliyor? Sahneleri yavaşlatıp izliyorum.
+seviye: orta
+sira: 2
+etiketler: [lazer, doyum, çıkış aynası, gevşeme salınımı, yükselteç, CPA, silfvast]
+---
+
+import LazerSahne from '@/components/lazer/LazerSahne.astro';
+
+Önceki sayfada lazerin eşiğe nasıl geldiğine baktım. Burada eşiğin üstüne çıkıyorum: ışık büyüyünce kazanç ne oluyor, çıkış aynasını nasıl seçiyorum, foton sayısı neden salınıyor, bir lazeri yükselteç olarak kullanınca ne değişiyor? Her sahnede zaman kontrolü ve sağdaki ayarlar aynı yerde.
+
+## Sahne
+
+### Kazanç doyumu ve kilitlenme
+
+Işık kovukta büyüdükçe ortamdaki üst düzey atomları tüketiyor ve kazanç düşüyor: $g = g_0 / (1 + I/I_{sat})$. Kazanç eşik değerine inince büyüme duruyor. Kararlı hâlde $g_{ss} = g_{th}$; kazancı eşiğe kilitleyen şey ışığın kendisi. Pompayı artırırsam kazanç değişmiyor, kovuktaki şiddet artıyor: $I_{ss} = (g_0/g_{th} - 1)\,I_{sat}$.
+
+<LazerSahne sahne="doygunluk" />
+
+### Üstelden doğrusala
+
+Tek geçişte ışık zayıfken ($I \ll I_{sat}$) üstel büyüyor. Şiddet $I_{sat}$'ı geçince ($I \gg I_{sat}$) kazanç düşüyor ve büyüme doğrusala dönüyor: $I = I_0 + g_0 I_{sat} z$. Sahnede iki bölgeyi ayrı renkle boyadım.
+
+<LazerSahne sahne="gecis" />
+
+### Çıkış gücü ve en iyi ayna
+
+Çıkış aynasının geçirgenliği $t$ iki şeyi birden değiştiriyor: ışığın dışarı çıkan payını artırıyor, ama eşiği de yükseltiyor. Bu yüzden çıkış $t$'ye göre bir tepeden geçiyor. Pompa sekmesinde çıkışı pompaya göre çiziyorum: eşiğin altında çıkış yok, üstünde pompayla doğrusal artıyor, yani çizgi eşikte kırılıyor.
+
+<LazerSahne sahne="cikis" />
+
+### Foton ömrü ve gevşeme salınımları
+
+Eşiğin hemen üstünde açılan lazerde çıkış önce sivri darbelerle başlıyor, sonra küçülen bir salınımla kararlı değere iniyor. Foton sayısı ile tersleme birbirini kovalıyor. Bu yalnızca üst düzeyin ömrü $\tau_u$, kovuktaki foton ömrü $t_c$'den çok uzunsa oluyor; $\tau_u / t_c$ oranını küçültünce salınım kayboluyor.
+
+<LazerSahne sahne="gevsek" />
+
+### Yükselteç
+
+Lazerin kendisi değil, dışarıdan gelen zayıf bir atımı güçlendiren bir kazanç ortamı. Atımın enerji yoğunluğu $F_{sat}$'ın altındayken üstel, üstündeyken doğrusal büyüyor.
+
+<LazerSahne sahne="yukselt" />
+
+### Kısa atımlar ve CPA
+
+Çok kısa bir atımın tepe gücü çok yüksek olunca yükseltecin ortamı zarar görüyor. Çözüm atımı önce uzatmak, düşük tepe gücüyle yükseltmek, sonra tekrar sıkıştırmak. Bu yönteme chirped pulse amplification (CPA) diyoruz ve Mourou ile Strickland bu çalışmayla 2018 Nobel Fizik Ödülü'nü aldı.
+
+<LazerSahne sahne="cpa" />
+
+## Uygulama
+
+### Ayna seçimi
+
+Ticari lazerlerde çıkış aynası genelde yüzde 1 ile 10 arasında geçirgen. Sebebi sahnedeki tepe: ortamın kazancı sınırlı ve her yüzeyde küçük kayıplar var, o zaman çıkışı en çok yapan $t_{opt}$ küçük bir değere düşüyor. Bir örnek hesaplıyorum: $g_0 L = 0{,}3$ ve $a = 0{,}01$ için
+
+$$t_{opt} = \sqrt{g_0 L\,a} - a = \sqrt{0{,}003} - 0{,}01 \approx 0{,}045,$$
+
+yani yaklaşık yüzde 4,5 geçirgen bir ayna. Bu noktada çıkış $I_t^{opt} = (t_{opt}^2 / 2a)\, I_{sat} \approx 0{,}10\, I_{sat}$. Kazanç büyüdükçe ($g_0 L$ arttıkça) tepe sağa kayıyor; sahnede kaydırıcıyla görüyorum.
+
+### Işık nasıl güçlendirilir
+
+Tek bir yükselteç geçişi yetmiyor: örneğin 10 nJ'lik bir atımı yaklaşık 300 mJ'e çıkarmak için kazancın 10⁷'nin üstünde olması gerekiyor. Bunu zincirleme yükselteçlerle yapıyorlar; ışın her basamakta büyütülüyor ki enerji yoğunluğu $F_{sat}$'a yaklaşırken ortamı zorlamasın. Çok geçişli yükseltecler aynı ortamdan ışığı 5–15 kez geçiriyor, tek geçişin kazancı yalnız 3–10 kadar olduğu için.
+
+Fiber yükselteçler de aynı fikrin başka biçimi. Erbiyum katkılı fiber yükselteçler (EDFA) denizaltı internet kablolarında sinyali yol boyunca güçlendiriyor. CPA ise göz cerrahisinde ve malzeme işlemede kullanılıyor: atım o kadar kısa ki çevreye ısı yayılmadan malzemeyi kesiyor.
+
+## Kaynak
+
+Silfvast, *Laser Fundamentals*, 8. bölüm (Gain Above Threshold) ve ders notları (Lecture 8). Örnek yükselteç sayıları (10 nJ → 296 mJ, çok geçişli yükselteç) 13.1 örneğinden.

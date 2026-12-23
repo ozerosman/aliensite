@@ -183,3 +183,106 @@ test('sayı yazımı: ondalık virgül, bilimsel gösterim, zaman ve uzunluk', (
   assert.equal(dalgaYaz(632.8e-9), '632,8 nm');
   assert.equal(dalgaYaz(1064.1e-9), '1,064 µm');
 });
+
+// ---------- Silfvast 8: eşiğin üstü (v0.16.1) ----------
+import {
+  doymusKazanc, kararliSiddet, buyumeDogrusal, cikisSiddeti, enIyiGecirgenlik, enIyiCikis, fotonOmru,
+  gevsemeFrekansi, gevsemeSonum, gevsemeAdim, yukseltecAkisi,
+} from '../src/scripts/lazer/fizik.ts';
+
+test('doyum: kararlı şiddette kazanç tam eşiğe iner (g_ss = g_th)', () => {
+  const g0 = 0.6;
+  const gth = 0.2;
+  const Iss = kararliSiddet(g0, gth, 1);
+  goreli(Iss, 2, 1e-12, 'I_ss');
+  goreli(doymusKazanc(g0, Iss, 1), gth, 1e-12, 'g_ss');
+  assert.equal(kararliSiddet(0.1, 0.2, 1), 0, 'eşiğin altında ışın yok');
+});
+
+test('doyum: üstelden doğrusala; I ≫ I_sat için eğim g₀ I_sat', () => {
+  const g0 = 2;
+  const I0 = 1e-6;
+  const z1 = 1000;
+  const z2 = 1001;
+  const e1 = buyumeDoygun(g0, z1, I0, 1);
+  const e2 = buyumeDoygun(g0, z2, I0, 1);
+  yakin((e2 - e1) / (g0 * 1 * (z2 - z1)), 1, 0.01, 'doğrusal eğim');
+  // başta üstel
+  goreli(buyumeDoygun(g0, 1, I0, 1), buyumeUstel(g0, 1, I0), 1e-3, 'üstel bölge');
+  // doğrusal ifade büyük z'de aynı basamakta
+  goreli(buyumeDogrusal(g0, z1, I0, 1), e1, 0.5, 'doğrusal bölge');
+});
+
+test('çıkış aynası: t_opt gerçekten maksimum; I_t^opt = (t_opt² / 2a) I_sat', () => {
+  const g0L = 0.3;
+  const a = 0.01;
+  const t0 = enIyiGecirgenlik(g0L, a);
+  yakin(t0, Math.sqrt(0.003) - 0.01, 1e-12, 't_opt');
+  const en = cikisSiddeti(g0L, a, t0, 1);
+  for (let t = 0.002; t < 0.29; t += 0.002) assert.ok(cikisSiddeti(g0L, a, t, 1) <= en + 1e-12, `t = ${t}`);
+  goreli(enIyiCikis(g0L, a, 1), en, 1e-9, 'I_t^opt');
+  // g₀ L büyüdükçe tepe sağa kayıyor, a büyüdükçe de
+  assert.ok(enIyiGecirgenlik(0.6, a) > t0);
+  assert.ok(enIyiGecirgenlik(g0L, 0.02) > 0 && enIyiGecirgenlik(0.02, 0.05) === 0, 'eşiğin altında 0');
+});
+
+test('çıkış gücü pompaya karşı: eşikte kırılan doğru', () => {
+  const a = 0.01;
+  const t = 0.04;
+  const gthL = a + t;
+  assert.equal(cikisSiddeti(0.9 * gthL, a, t, 1), 0);
+  yakin(cikisSiddeti(2 * gthL, a, t, 1), (t / 2) * 1, 1e-12, 'r = 2');
+  yakin(cikisSiddeti(3 * gthL, a, t, 1) - cikisSiddeti(2 * gthL, a, t, 1), t / 2, 1e-12, 'eğim');
+});
+
+test('foton ömrü ve gevşeme frekansı', () => {
+  // He-Ne tipi: d = 0,2 m, η = 1, kayıp: R₁R₂ = 0,99·0,98 → ln√(R₁R₂) ≈ −0,0100
+  const tc = fotonOmru(1, 0.2, 0, 0.2, 0.99, 0.98);
+  yakin(tc * 1e9, (0.2 / (C * -Math.log(Math.sqrt(0.99 * 0.98)))) * 1e9, 0.01, 't_c (ns)');
+  yakin(tc * 1e9, 44.1, 0.2, 't_c ≈ 44 ns');
+  const wro = gevsemeFrekansi(3, 230e-6, 5e-9);
+  goreli(wro, Math.sqrt(2 / (230e-6 * 5e-9)), 1e-12);
+  goreli(gevsemeSonum(3, 230e-6), 3 / (2 * 230e-6), 1e-12);
+});
+
+test('gevşeme salınımı: sayısal çözüm kararlı hâle (m = 1, n = r − 1) iner ve ω_ro ile salınır', () => {
+  const r = 3;
+  const K = 1e4;
+  const d = { m: 0, n: 1e-9 };
+  const ds = 0.8 / (K * r); // kararlılık: K (m−1) ds < 2,5
+  const n: number[] = [];
+  for (let i = 0; i * ds < 12; i++) {
+    gevsemeAdim(d, r, K, ds);
+    n.push(d.n);
+  }
+  yakin(d.m, 1, 1e-3, 'm');
+  yakin(d.n, r - 1, 1e-2, 'n');
+  // küçük salınım bölgesinde (s ≈ 5–6,5; ilk spiking darbeleri sinüs değil ve çok daha yavaş) ardışık yerel tepelerden dönemi ölç; ilk sivri darbeler sinüs değil
+  const tepe: number[] = [];
+  for (let i = 1; i < n.length - 1; i++) if (n[i] > n[i - 1] && n[i] >= n[i + 1] && n[i] > r - 1 + 1e-6 && i * ds > 5 && i * ds < 6.5) tepe.push(i * ds);
+  assert.ok(tepe.length >= 3, 'salınım var');
+  const donem = tepe[2] - tepe[1];
+  const w = (2 * Math.PI) / donem;
+  goreli(w, gevsemeFrekansi(r, 1, 1 / K), 0.15, 'ω_ro');
+});
+
+test('gevşeme: τ_u ≈ t_c olunca salınım yok (K = 1 → tek yönlü yaklaşma)', () => {
+  const d = { m: 0, n: 1e-9 };
+  let maks = 0;
+  for (let i = 0; i < 4000; i++) {
+    gevsemeAdim(d, 3, 1, 0.005);
+    maks = Math.max(maks, d.n);
+  }
+  yakin(d.n, 2, 0.02, 'n');
+  assert.ok(maks < 2 * 1.2, `fazla aşım yok (${maks})`);
+});
+
+test('yükselteç: F₀ ≪ F_sat üstel, F₀ ≫ F_sat doğrusal', () => {
+  goreli(yukseltecAkisi(1e-4, 1, 2, 1), 1e-4 * Math.exp(2), 1e-3, 'üstel');
+  yakin(yukseltecAkisi(20, 1, 2, 3), 20 + 2 * 1 * 3, 1e-6, 'doğrusal');
+  yakin(yukseltecAkisi(0.7, 1, 0, 5), 0.7, 1e-12, 'z = 0');
+});
+
+test('Nd:YAG yükselteç örneği: 296 mJ, F_sat = 3,77 kJ/m² ve 1 cm çap (Silfvast 13.1)', () => {
+  yakin(3.77e3 * Math.PI * 0.005 * 0.005, 0.296, 0.002);
+});

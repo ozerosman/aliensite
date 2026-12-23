@@ -42,6 +42,8 @@ export interface SahneTanim {
   onAyar?: boolean;
   /** Sahnenin altındaki ince açıklama (kaynak ya da varsayım notu). */
   not?: string;
+  /** Yavaşlatma kaydırıcısının aralığı (log10; varsayılan [6, 12]). Mikro-milisaniye süreçleri için daha düşük. */
+  yavas?: [number, number];
 }
 
 export const SAHNELER: Record<string, SahneTanim> = {
@@ -103,10 +105,10 @@ export const SAHNELER: Record<string, SahneTanim> = {
 
   sisman: {
     id: 'sisman',
-    baslik: 'SAHNE · ŞİŞMAN KISA, SISKA UZUN',
-    cumle: 'Kendiliğinden salınan ışık her yöne gider; yalnız ortamın boyunca giden ışınlar yeterince kazanç görür. Ortam ne kadar ince ve uzunsa demet o kadar dar çıkar.',
-    kaydiricilar: [{ ad: 'oran', etiket: 'L_sat / d_a', min: 1, max: 1000, adim: 0.01, deger: 100, log: true }],
-    not: 'Gri çizgiler yana kaçan, mavi çizgiler ortamın boyunca giden ışınlar. Işınlar rastgele seçildi; gerçek oranlar HUD’da.',
+    baslik: 'SAHNE · ŞİŞMAN-KISA VE SIŞKA-UZUN ORTAM',
+    cumle: 'İki ortam aynı hacimde ve aynı anda çalışıyor. Atomlar rastgele yönlere ışık veriyor; her ışın ortamda aldığı yol kadar parlıyor ve kalınlaşıyor. Yan duvara erken çarpan ışın sönük çıkıp kayboluyor; eksen boyunca giden ışın doyuma çıkıp dar bir demet oluyor.',
+    kaydiricilar: [{ ad: 'oran', etiket: 'Sıska ortamın L_sat / d_a oranı', min: 3, max: 1000, adim: 0.01, deger: 100, log: true }],
+    not: 'Kaydırıcı karşılaştırılan çifti birlikte değiştiriyor: sıska ortamın oranı r, şişman ortamınki r^(1/4) (en az 1); bu eşleme sahne için seçildi, notlarda yok. Fizik gerçek oranla hesaplanıyor; çizimde yalnız enine ölçek büyütüldü ve hacimler eşit alındı.',
   },
 
   doyum: {
@@ -121,5 +123,78 @@ export const SAHNELER: Record<string, SahneTanim> = {
     ],
     dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
     not: 'Aynalardaki kayıplar bu sahnede yok sayıldı (notlardaki gibi). Kazanç süresi, pompanın kazancı açık tuttuğu süre; bitince ışık büyümeyi bırakıyor.',
+  },
+  doygunluk: {
+    id: 'doygunluk',
+    baslik: 'SAHNE · KAZANÇ DOYUMU VE KİLİTLENME',
+    cumle: 'Işık büyüdükçe kazanç düşüyor: g = g₀ / (1 + I/I_sat). Kazanç eşik değerine inince büyüme duruyor ve kazanç orada kilitleniyor. Pompayı artırmak kazancı değil, kovuktaki şiddeti artırıyor.',
+    kaydiricilar: [{ ad: 'pompa', etiket: 'Pompa g₀ / g_th', min: 0.5, max: 6, adim: 0.05, deger: 3 }],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    not: 'Şiddet I_sat biriminde, başlangıç 10⁻⁶ I_sat (kendiliğinden salım tohumu olarak seçildi). Ortamın doymuş kazancı g₀ / (1 + I/I_sat) bütün kovukta tek değer alındı (düzgün doyum).',
+  },
+
+  gecis: {
+    id: 'gecis',
+    baslik: 'SAHNE · ÜSTELDEN DOĞRUSALA',
+    cumle: 'Işık zayıfken üstel büyüyor, şiddet I_sat’ı aşınca doğrusal büyüyor. Grafikte iki bölge ayrı renkte; kesikli çizgiler iki sınır davranışı.',
+    kaydiricilar: [
+      { ad: 'i0', etiket: 'Giriş şiddeti I₀ / I_sat', min: 1e-8, max: 1, adim: 0.01, deger: 1e-5, log: true },
+      { ad: 'gl', etiket: 'Toplam kazanç g₀L', min: 1, max: 40, adim: 0.1, deger: 28 },
+    ],
+    not: 'Kazanç yolu birim uzunluk alındı (z / L). Bölgeler: I < 0,1 I_sat üstel, I > 10 I_sat doğrusal; bu iki eşik sahne için seçildi.',
+  },
+
+  cikis: {
+    id: 'cikis',
+    baslik: 'SAHNE · ÇIKIŞ GÜCÜ VE EN İYİ AYNA',
+    kipler: [
+      { id: 'pompa', etiket: 'Pompa → çıkış', cumle: 'Eşiğin altında çıkış yok; eşiğin üstünde çıkış pompayla doğrusal artıyor.' },
+      { id: 'ayna', etiket: 'En iyi çıkış aynası', cumle: 'Ayna çok geçirgense eşik yükseliyor, çok yansıtıcıysa ışık dışarı çıkamıyor: çıkış, t_opt = √(g₀L·a) − a’da tepe yapıyor.' },
+    ],
+    kaydiricilar: [
+      { ad: 'r', etiket: 'Pompa P / P_th', min: 0.5, max: 6, adim: 0.05, deger: 3, modlar: ['pompa'] },
+      { ad: 'g0l', etiket: 'Küçük işaret kazancı g₀L', min: 0.05, max: 5, adim: 0.01, deger: 0.3, log: true, modlar: ['ayna'] },
+      { ad: 'a', etiket: 'Kayıp a (ayna başına)', min: 0.001, max: 0.05, adim: 0.001, deger: 0.01 },
+      { ad: 't', etiket: 'Çıkış aynası geçirgenliği t', min: 0.001, max: 0.5, adim: 0.001, deger: 0.045, log: true },
+    ],
+    not: 'İki özdeş ayna, g_th L = a + t alındı. Çıkış I_sat birimiyle; mutlak güç için I_sat ve ışın alanı gerekir.',
+  },
+
+  gevsek: {
+    id: 'gevsek',
+    baslik: 'SAHNE · FOTON ÖMRÜ VE GEVŞEME SALINIMLARI',
+    cumle: 'Foton sayısı ile tersleme birbirini kovalıyor: önce sivri darbeler, sonra küçülen salınım, sonra kararlı hâl. Bu yalnız üst düzeyin ömrü τ_u foton ömrü t_c’den çok uzunsa oluyor.',
+    kaydiricilar: [
+      { ad: 'r', etiket: 'Pompa P / P_th', min: 1.1, max: 10, adim: 0.05, deger: 3 },
+      { ad: 'K', etiket: 'τ_u / t_c', min: 1, max: 1e6, adim: 0.01, deger: 300, log: true },
+    ],
+    dugmeler: [{ ad: 'bastan', etiket: 'Baştan' }],
+    yavas: [2, 9],
+    not: 'Ön ayarda üst düzey ömrü yoksa 1/A, o da yoksa τ_u = 1 µs varsayıldı (Ar⁺, bakır buharı); salınımın biçimi τ_u / t_c oranına bağlı, saniye cinsinden değerler yalnız bu ön ayara göre. Başlangıç foton tohumu 10⁻³ (kararlı hâl n = P/P_th − 1 biriminde) seçildi. Sönüm ve frekans formülleri K ≫ 1 için.',
+  },
+
+  yukselt: {
+    id: 'yukselt',
+    baslik: 'SAHNE · YÜKSELTEÇ',
+    cumle: 'Zayıf bir atım kazanç ortamından tek kez geçiyor. Atımın enerji yoğunluğu F_sat’ın altındayken üstel, üstündeyken doğrusal büyüyor.',
+    kaydiricilar: [
+      { ad: 'f0', etiket: 'Giriş F₀ / F_sat', min: 1e-3, max: 100, adim: 0.01, deger: 0.01, log: true },
+      { ad: 'gl', etiket: 'Kazanç g₀L', min: 1, max: 20, adim: 0.1, deger: 8 },
+    ],
+    not: 'F_sat = hν / σ; katı hâl ön ayarında alt düzey boşalmadığı için hν / 2σ alındı. Giriş ASE’nin en az 10 katı olmalı; sahne bunu denetlemiyor.',
+  },
+
+  cpa: {
+    id: 'cpa',
+    baslik: 'SAHNE · KISA ATIM YÜKSELTMEK VE CPA',
+    kipler: [
+      { id: 'dogrudan', etiket: 'Doğrudan', cumle: 'Kısa atım yükseltece olduğu gibi giriyor; tepe gücü hasar eşiğini aşıp ortama zarar veriyor.' },
+      { id: 'cpa', etiket: 'CPA', cumle: 'Atım önce uzatılıyor, tepe gücü düşük kalarak yükseltiliyor, sonra tekrar sıkıştırılıyor. Chirped pulse amplification, 2018 Nobel Fizik Ödülü (Mourou, Strickland).' },
+    ],
+    kaydiricilar: [
+      { ad: 'germe', etiket: 'Germe çarpanı', min: 10, max: 1e5, adim: 0.01, deger: 1e4, log: true, modlar: ['cpa'] },
+      { ad: 'kazanc', etiket: 'Yükselteç kazancı', min: 10, max: 1e9, adim: 0.01, deger: 1e6, log: true },
+    ],
+    not: 'Şematik: başlangıç atımı 100 fs alındı, hasar eşiği başlangıç tepe gücünün 10⁵ katı olarak çizildi; gerçek eşik ortama ve ışın alanına bağlı. Uzatma ve sıkıştırma kayıpsız varsayıldı.',
   },
 };

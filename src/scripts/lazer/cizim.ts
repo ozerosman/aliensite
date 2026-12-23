@@ -26,6 +26,15 @@ export function rgba(c: string, a: number): string {
   return c;
 }
 
+/** İki #rrggbb rengi karıştırır (u = 0 → a, u = 1 → b). */
+export function karis(a: string, b: string, u: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return u > 0.5 ? b : a;
+  const p = parseInt(a.slice(1), 16);
+  const q = parseInt(b.slice(1), 16);
+  const f = (sh: number) => Math.round(((p >> sh) & 255) * (1 - u) + ((q >> sh) & 255) * u);
+  return `rgb(${f(16)}, ${f(8)}, ${f(0)})`;
+}
+
 /** Tohumlu rastgele sayı üretici (mulberry32): her ziyarette aynı atom dizilimi. */
 export function rastgele(tohum: number): () => number {
   let t = tohum >>> 0;
