@@ -36,11 +36,14 @@ export function donguKur({ eleman, adim, degisince, otomatik = animAcik(), enBuy
   const calismali = () => istenen && gorunur && !document.hidden;
 
   function kare(simdi: number) {
-    const dt = Math.min(enBuyukDt, (simdi - onceki) / 1000);
+    // requestAnimationFrame'in verdiği zaman damgası, uyandir()'daki performance.now()'dan biraz önce olabilir;
+    // o zaman ilk karede dt eksi çıkar. Zaman geri gitmesin diye 0'ın altına inmiyor.
+    const dt = Math.max(0, Math.min(enBuyukDt, (simdi - onceki) / 1000));
     onceki = simdi;
     t += dt;
-    adim(dt, t);
+    // Sonraki kare, adim() hata verse bile istensin: tek bir hatalı kare sahneyi kalıcı olarak dondurmasın.
     kareId = calismali() ? requestAnimationFrame(kare) : 0;
+    adim(dt, t);
   }
 
   function uyandir() {

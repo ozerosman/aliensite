@@ -1,0 +1,16 @@
+---
+surum: 0.16.4
+tarih: 2026-12-23
+baslik: "Donan sahne düzeltmesi"
+ozet: "Kovuk modları sayfasındaki rezonatör kararlılığı sahnesi bazen açılışta boş kalıp donuyordu. Sebebi bütün sahnelerin ortak çizim döngüsündeydi; düzeldi."
+---
+
+**Görünen değişiklikler**
+
+- "Rezonatör kararlılığı" sahnesi artık açılışta donmuyor; ışın aynalar arasında gidip geliyor, sayaç "ışın: -1. geçiş" göstermiyor.
+
+**Altyapı**
+
+- Çizim döngüsü (`src/scripts/sim/dongu.ts`): ilk karede tarayıcının verdiği zaman damgası, döngünün başlangıç zamanından biraz önce olabiliyordu; o zaman geçen süre eksi çıkıyor ve sahnenin zamanı geri gidiyordu. Geçen süre artık 0'ın altına inmiyor.
+- Aynı dosyada bir sonraki kare, sahnenin çizimi hata verse bile isteniyor. Önceden tek bir hatalı kare döngüyü durduruyor ve sahne kalıcı olarak donuyordu.
+- Kararlılık sahnesinde ışının ilerlemesi eksi zamana karşı ayrıca korunuyor.
