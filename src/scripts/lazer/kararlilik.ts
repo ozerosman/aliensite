@@ -58,7 +58,7 @@ const kod: SahneKodu = {
   },
   ilerle(dt, k) {
     S.t += dt * 3;
-    k.saatMetin(`ışın: ${Math.floor(S.t)}. geçiş`);
+    k.saatMetin(`ışın: ${Math.max(0, Math.floor(S.t))}. geçiş`);
   },
   ciz({ x, W, H, C, R }, k) {
     const L = k.deger('L'), k1 = k.deger('k1'), k2 = k.deger('k2');
@@ -88,7 +88,7 @@ const kod: SahneKodu = {
     cizgi(x, a0, pr(-APERTUR), a1, pr(-APERTUR), C.kisit, { opak: 0.3, kesikli: true });
     yazi(x, 'ayna açıklığı', a1, pr(APERTUR) - 8, C.kisit, { boyut: 10, hiza: 'right' });
     const { pts, escaped } = izle(L, k1, k2);
-    const ilerleme = S.t % (pts.length + 6);
+    const ilerleme = Math.max(0, S.t) % (pts.length + 6);
     const dur = Math.min(ilerleme, pts.length - 1);
     x.beginPath();
     x.moveTo(pz(pts[0].z), pr(pts[0].r));
