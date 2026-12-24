@@ -1,0 +1,35 @@
+---
+baslik: Pasif ve aktif komponentler
+ozet: Pasif komponent neden pasif? Bir parçayı aktif yapan şey ne? Temel komponent ailelerinin haritası.
+seviye: giris
+sira: 1
+etiketler: [pasif, aktif, komponent, güç kazancı]
+ileri: [elektronik/temel-komponentler/led]
+---
+
+import AileKartlari from '@/components/elektronik/AileKartlari.astro';
+import Not from '@/components/Not.astro';
+
+Elektronik komponentleri iki gruba ayırıyorum: pasif ve aktif. Bu bölümde pasifleri tek tek açıyorum. Önce bu ayrımın neye dayandığına bakıyorum, çünkü kaynaklar her yerde aynı çizgiyi çekmiyor.
+
+## Ölçüt: güç kazancı ve ayrı besleme
+
+Bir komponent aktifse iki şeyi birlikte yapar: girişindeki küçük bir değişimle çıkışındaki daha büyük bir gücü yönetir (güç kazancı) ve bunun için devreden ayrı bir besleme gerilimine ihtiyaç duyar. Transistör ve op-amp bunun örneği. Girişteki küçük akım ya da gerilim, beslemeden çekilen çok daha büyük gücü ayarlıyor.
+
+Pasif komponent bunu yapamaz. Devrenin içinden geçen enerjiyi depolar (kondansatör, bobin), ısıya çevirir (direnç), ışığa ya da harekete çevirir (LED, hoparlör) ya da yalnızca yönünü ayırır (diyot). Çıkışındaki güç girişindeki güçten büyük olamaz ve kendi besleme ucu yoktur.
+
+## Sınırdaki parçalar: diyot ve LED
+
+Burada kaynaklar ayrılıyor. Yukarıdaki ölçütle diyot ve LED pasif sayılır: güç kazancı yok, ayrı besleme ucu yok. Ama bazı kitaplar ve derslerde diyotlar, akımı yönüne göre farklı davrandırdığı ve gerilimle değişen bir eleman olduğu için aktif sınıfına konuyor. Ben bu bölümde ilk ölçütü kullanıyorum ve diyotları, LED'i pasif tarafa koyuyorum. Başka bir kaynakta farklı yazdığını görürsen sebebi bu tanım farkı.
+
+<Not tur="ipucu" baslik="Neden önemli?">
+Ayrım bir etiket olmanın ötesinde, parçayı nasıl düşündüğümü belirliyor. Pasif bir parçanın çıkışına ulaşabileceği en büyük güç, girişine verdiğim güçtür. Aktif bir parçada ise çıkış gücünün kaynağı ayrı bir besleme; o yüzden aktif parçada besleme ucunu bağlamayı unutmak, parçanın hiçbir şey yapmamasına yol açar.
+</Not>
+
+## Aileler
+
+Aşağıdaki kartlar bu bölümün haritası. Sayfası hazır olan kart bağlantı oluyor, olmayanda hangi sürümde geleceği yazıyor.
+
+<AileKartlari />
+
+Transistör, op-amp ve regülatör gibi aktif parçalar bu bölümde yok; onlar "Aktif Komponentler" dersine ait.

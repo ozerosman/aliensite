@@ -110,8 +110,8 @@ export const dunyalar: DunyaAyar[] = [
       { id: 'bordo-gece', ad: 'Bordo gece' },
     ],
   },
-  // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+  // Atölye'nin sahnesi v0.17.0'da geldi (PCB izleri). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
   { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
