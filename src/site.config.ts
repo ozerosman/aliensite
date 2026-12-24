@@ -166,6 +166,20 @@ export const bolumler: BolumAyar[] = [
     ],
   },
   {
+    id: 'astronomi',
+    baslik: 'Astronomi',
+    aciklama: 'Güneş Sistemi’nden galaksilere tek bir gezgin.',
+    dunya: 'uzay',
+    kapi: true,
+    dersler: [
+      { id: 'gunes-sistemi', baslik: 'Güneş Sistemi', aciklama: 'Gezegenlerin gerçek yeri, gerçek ölçek ve ışığın yolculuğu.' },
+      { id: 'gokyuzu', baslik: 'Gökyüzü ve Takımyıldızları' },
+      { id: 'teleskop', baslik: 'Teleskop' },
+      { id: 'samanyolu', baslik: 'Yıldızlar ve Samanyolu' },
+      { id: 'galaksiler', baslik: 'Galaksiler' },
+    ],
+  },
+  {
     id: 'elektronik',
     baslik: 'Elektronik',
     aciklama: 'Komponentlerden PCB’ye: ne işe yarar, nasıl bağlanır.',

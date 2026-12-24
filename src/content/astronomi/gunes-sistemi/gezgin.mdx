@@ -1,0 +1,34 @@
+---
+baslik: Güneş Sistemi gezgini
+egik: gezgini
+sira: 1
+ozet: Gezegenler şu anki gerçek yerlerinde. Birine uç, zamanı hızlandır, cisimleri gerçek boyuna indirip boşluğu gör, Güneş'ten ışık gönderip gezegenlere varışını izle.
+seviye: giris
+etiketler: [güneş sistemi, kepler, ışık hızı, ölçek, yörünge]
+---
+
+import EvrenGezgini from '@/components/astronomi/EvrenGezgini.astro';
+
+<EvrenGezgini />
+
+## Ne görüyorum?
+
+Gezegenler rastgele dizilmedi: açtığın anda gerçekten bulundukları yerdeler. Parlak çizgi gezegenin az önce geçtiği yol, sönen kısmı daha eskisi. Dönüş hızları, eksen eğiklikleri ve Ay'ın Dünya'ya hep aynı yüzünü göstermesi de gerçek.
+
+## Üç şey denemeni isterim
+
+1. **Ölçeği sola çek.** Kitaplardaki Güneş Sistemi çizimleri neredeyse hep yanıltır, çünkü gezegenleri büyütmeden göstermenin yolu yoktur. Gerçek boyda hepsi kaybolur ve geriye boşluk kalır.
+2. **Güneş'ten ışık gönder.** Evrendeki en hızlı şey bile Dünya'ya 8 dakikada, Neptün'e 4 saatte varıyor. Sahnedeki saat hızlandırılmış; çarpanı Zaman kutusunda yazıyor. Işık aslında her yöne küre olarak yayılır; gördüğün çember, kürenin gezegenlerin düzlemini kestiği yer.
+3. **Merkür'ü seçip "Eşit sürede eşit alan"a bas.** Yörüngesi en basık gezegen o; dilimlerin şekli en çok onda değişiyor.
+
+## Neden böyle?
+
+Işık yavaş değil, uzaklıklar büyük. Bir gezegene baktığında onu şimdiki haliyle değil, ışığın yola çıktığı andaki haliyle görürsün; sahnenin altındaki satır bu gecikmeyi sayıyor. Kepler'in alan yasası ise açısal momentumun korunmasıdır: Güneş'in çekimi hep Güneş'e doğru olduğu için gezegene tork uygulamaz, bu yüzden süpürülen alan $\frac{dA}{dt} = \frac{L}{2m}$ sabit kalır. Yakındayken hızlanmasının sebebi budur.
+
+## Ne kadar doğru?
+
+- **Konumlar:** JPL'in 1800–2050 için verdiği yaklaşık yörünge öğeleri. Hata Dünya'da yaklaşık 20 yay saniyesi, Satürn'de 600; bu ölçekte gözle seçilmez. Dünya için Dünya–Ay ağırlık merkezi kullanılıyor.
+- **Ay:** yönü ve uzaklığı ayrı bir kuramdan (Meeus), başlıca terimlerle.
+- **Boylar:** görünür ölçekte her cisim farklı oranda büyütülüyor; kaç kat olduğu sol üstteki kutuda.
+- **Dokular:** [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA verisinden, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); küçültüldü, Satürn'ün halkası şeride indirildi. Mars'taki bazı veri boşlukları kaynakta uydurma araziyle doldurulmuş. Plüton'un dokusu yok, düz renk.
+- **Yıldızlar:** Yale Parlak Yıldız Kataloğu'ndan 904 yıldız, gerçek yönlerinde.
