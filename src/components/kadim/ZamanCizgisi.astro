@@ -1,0 +1,337 @@
+---
+// ZAMAN ÇİZGİSİ (v0.18, Kadim Dünya). MDX içinde:
+//   import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
+//   export const noktalar = [ { id, kisa, ad, bas, bit, etiket, cumle, kaynak, kaynakUrl, c14 }, ... ];
+//   <ZamanCizgisi noktalar={noktalar} araliklar={[{ ad: 'A → B', a: 'a-id', b: 'b-id' }]} />
+// Noktaların tarihleri MÖ yıl (MS için negatif). `etiket` site.config.ts → bilgiEtiketleri'nden biri.
+// Veri sayfanın MDX'inde durur, koda gömülü değil. Çizim ve etkileşim: src/scripts/kadim/zaman-cizgisi.ts.
+import { bilgiEtiketleri } from '../../site.config';
+import { aralikYazi, yilOnce, ortaMO, yilOnceYazi, type ZamanNokta } from '../../scripts/kadim/zaman';
+
+interface Props {
+  noktalar: ZamanNokta[];
+  araliklar?: { ad: string; a: string; b: string }[];
+  /** Çizginin sol ucu: bugünden kaç yıl önce. */
+  enFazla?: number;
+  baslik?: string;
+}
+const { noktalar, araliklar = [], enFazla = 12500, baslik = 'Zaman çizgisi · bugünden geriye' } = Astro.props;
+
+for (const n of noktalar) {
+  if (!n.sabit && !bilgiEtiketleri.some((e) => e.id === n.etiket)) {
+    throw new Error(`Zaman çizgisi: "${n.id}" noktasının etiketi "${n.etiket}" site.config.ts → bilgiEtiketleri'nde yok.`);
+  }
+  if (yilOnce(n.bas) > enFazla) throw new Error(`Zaman çizgisi: "${n.id}" çizginin sol ucundan (${enFazla} yıl önce) daha eski.`);
+}
+const veri = JSON.stringify({
+  noktalar,
+  araliklar,
+  enFazla,
+  etiketler: bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.ad, kisa: e.kisa, renk: e.renk })),
+});
+const eskidenYeniye = [...noktalar].filter((n) => !n.sabit).sort((a, b) => ortaMO(b) - ortaMO(a));
+---
+
+<figure class="zc" data-zaman-cizgisi>
+  <div class="zc-ust">
+    <figcaption class="etiket">{baslik}</figcaption>
+    <div class="zc-dugmeler" role="group" aria-label="Ölçek">
+      <button class="dugme" type="button" data-zc-olcek="dogrusal" aria-pressed="true">Doğrusal</button>
+      <button class="dugme" type="button" data-zc-olcek="log" aria-pressed="false">Logaritmik</button>
+    </div>
+  </div>
+
+  <div class="zc-sahne" data-zc-sahne></div>
+  <p class="zc-olcek-aciklama" data-zc-olcek-aciklama></p>
+
+  <div class="zc-oku" data-zc-oku aria-live="polite">
+    <p class="zc-cumle">Bir noktaya dokun: tarihi, tek cümlesi ve etiketi burada çıkar.</p>
+  </div>
+
+  <div class="zc-anahtar" aria-label="Etiketler">
+    {
+      bilgiEtiketleri.map((e) => (
+        <span class="zc-anahtar-oge" style={`--e:${e.renk}`} title={e.aciklama}>
+          <i />
+          {e.kisa}
+        </span>
+      ))
+    }
+  </div>
+
+  <!-- JavaScript açılmazsa ya da ekran okuyucu için aynı bilgi liste olarak -->
+  <details class="zc-liste">
+    <summary>Noktaları liste olarak oku</summary>
+    <ol>
+      {
+        eskidenYeniye.map((n) => (
+          <li>
+            <strong>{n.ad}</strong> ({aralikYazi(n.bas, n.bit)}, {yilOnceYazi(yilOnce(ortaMO(n)))}). {n.cumle}{' '}
+            <em>[{bilgiEtiketleri.find((e) => e.id === n.etiket)?.kisa}]</em>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+
+  <script type="application/json" data-zc-veri set:html={veri.replace(/</g, '\\u003c')} />
+</figure>
+
+<style is:global>
+  .zc {
+    margin: 1.6rem 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin-2) 80%, transparent);
+  }
+  .zc-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+  }
+  .zc-dugmeler {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .zc-sahne {
+    position: relative;
+    height: 220px;
+    margin: 0.3rem 0 0.2rem;
+    user-select: none;
+  }
+  /* Eksen ve çentikler */
+  .zc-eksen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--cizgi-parlak);
+    transform: translateY(-1px);
+  }
+  .zc-centik {
+    position: absolute;
+    width: 1px;
+    height: 8px;
+    background: var(--soluk);
+    transform: translateY(1px);
+    transition: left 0.5s ease;
+  }
+  .zc-centik-yazi {
+    position: absolute;
+    top: 11px;
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    color: var(--soluk);
+  }
+  /* Noktalar */
+  .zc-cubuk {
+    position: absolute;
+    height: 8px;
+    min-width: 3px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--e) 55%, transparent);
+    border: 1px solid var(--e);
+    cursor: pointer;
+    transition:
+      left 0.5s ease,
+      width 0.5s ease;
+  }
+  .zc-cubuk.sec {
+    background: color-mix(in srgb, var(--e) 85%, transparent);
+  }
+  .zc-isaret {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--zemin);
+    border: 2px solid var(--e);
+    cursor: pointer;
+    transition:
+      left 0.5s ease,
+      transform 0.2s ease;
+  }
+  .zc-isaret.sec {
+    background: var(--e);
+    transform: scale(1.35);
+  }
+  .zc-cizgi {
+    position: absolute;
+    width: 1px;
+    background: color-mix(in srgb, var(--e) 55%, transparent);
+    transition:
+      left 0.5s ease,
+      top 0.5s ease,
+      height 0.5s ease;
+  }
+  .zc-cizgi.sec {
+    background: var(--e);
+  }
+  .zc-etiket {
+    position: absolute;
+    height: 22px;
+    padding: 0 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--e) 55%, transparent);
+    border-radius: 11px;
+    background: var(--zemin-2);
+    color: var(--metin);
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition:
+      left 0.5s ease,
+      top 0.5s ease,
+      background 0.2s,
+      border-color 0.2s;
+  }
+  .zc-etiket:hover {
+    border-color: var(--e);
+  }
+  .zc-etiket[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--e) 16%, var(--zemin-2));
+    border-color: var(--e);
+    font-weight: 600;
+  }
+  .zc-etiket.sabit {
+    color: var(--soluk);
+  }
+  /* Boşluk ayraçları */
+  .zc-aralik {
+    position: absolute;
+    height: 10px;
+    border: 1px solid var(--soluk);
+    border-top: 0;
+    transition:
+      left 0.5s ease,
+      width 0.5s ease;
+  }
+  .zc-aralik-yazi {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--metin);
+  }
+  .zc-olcek-aciklama {
+    margin: 0.2rem 0 0.9rem;
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  /* Bilgi kutusu */
+  .zc-oku {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: var(--zemin-2);
+  }
+  .zc-oku p {
+    margin: 0.35rem 0 0;
+  }
+  .zc-oku-bas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.7rem;
+    align-items: baseline;
+  }
+  .zc-rozet {
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--e);
+    border-radius: 999px;
+    color: var(--e);
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .zc-tarih {
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    color: var(--soluk);
+  }
+  .zc-c14 {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.7rem;
+    border-left: 3px solid var(--sicak);
+    background: color-mix(in srgb, var(--sicak) 8%, transparent);
+    border-radius: 0 6px 6px 0;
+  }
+  .zc-kaynak {
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .zc-anahtar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin-top: 0.7rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--soluk);
+  }
+  .zc-anahtar-oge i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    border: 2px solid var(--e);
+    vertical-align: -1px;
+  }
+  .zc-liste {
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
+  }
+  .zc-liste summary {
+    cursor: pointer;
+    color: var(--soluk);
+  }
+  /* Betik çalışınca liste yine açılabilir kalır; JS yoksa çizgi kutuları boş durur, liste asıl içerik olur */
+  .zc:not([data-hazir]) .zc-sahne,
+  .zc:not([data-hazir]) .zc-dugmeler,
+  .zc:not([data-hazir]) .zc-olcek-aciklama,
+  .zc:not([data-hazir]) .zc-oku {
+    display: none;
+  }
+  .zc:not([data-hazir]) .zc-liste > summary {
+    display: none;
+  }
+  .zc:not([data-hazir]) .zc-liste ol {
+    display: block;
+  }
+  :root[data-anim='kapali'] .zc * {
+    transition: none !important;
+  }
+  @media (max-width: 560px) {
+    .zc {
+      padding: 0.8rem 0.7rem;
+    }
+    .zc-etiket {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  import { zamanCizgisiKur } from '../../scripts/kadim/zaman-cizgisi';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-zaman-cizgisi]:not([data-hazir])').forEach((k) => zamanCizgisiKur(k));
+  });
+</script>

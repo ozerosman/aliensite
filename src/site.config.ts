@@ -33,6 +33,11 @@ export interface DunyaAyar {
    * Seçim tarayıcıda o dünya için hatırlanır. Boş ya da yoksa anahtar görünmez.
    */
   paletler?: { id: string; ad: string }[];
+  /**
+   * Sahnenin gerçek bir yeri varsa (v0.18, Kadim Dünya: Göbeklitepe): güneş ve yıldızlar ziyaretçinin saatindeki anda
+   * o yerin gökyüzünde nerede ise orada çizilir. Enlem ve boylam derece (kuzey ve doğu +). Yoksa sahne varsayılan yeri kullanır.
+   */
+  konum?: { ad: string; enlem: number; boylam: number };
   /** Ambiyans müziği; null ise yok. */
   muzik: MuzikAyar | null;
   /**
@@ -110,10 +115,12 @@ export const dunyalar: DunyaAyar[] = [
       { id: 'bordo-gece', ad: 'Bordo gece' },
     ],
   },
-  // Atölye ve Kütüphane'nin kendi sahneleri kendi aşamalarında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+  // Atölye'nin sahnesi v0.17.0'da geldi (PCB izleri). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
-  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
+  // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null,
+    konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 } },
   { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
   { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
@@ -225,9 +232,22 @@ export const bolumler: BolumAyar[] = [
     baslik: 'Kadim Dünya',
     aciklama: 'Medeniyetler, metinler ve inançlar, gizemler.',
     dunya: 'kadim',
-    // Katman 2'de açılacak; şimdilik sadece aydınlık paletin denendiği yerel taslak sayfası var.
-    yayinda: false,
+    // v0.18'de yayına açıldı. Metinler ve inançlar, Gizemler sonraki aşamalarda ders olarak eklenecek.
+    dersler: [
+      { id: 'medeniyetler', baslik: 'Medeniyetler', aciklama: 'Göbeklitepe ile başlıyorum; Sümer, Mısır, Antik Hint ve Yunan sırada.' },
+    ],
   },
+];
+
+/**
+ * Bilgi etiketleri (v0.18, Kadim Dünya ilkesi): her bilgi üç etiketten biriyle durur, okuyan neye baktığını bilir.
+ * <Etiketli tur="bulgu"> kutusu ve zaman çizgisindeki noktalar bu listeden okur. Yeni etiket = bir satır.
+ * renk: paletin CSS değişkeni (var(--vurgu) gibi); adres: kutu kenarı ve rozet o renkte çizilir.
+ */
+export const bilgiEtiketleri: { id: string; ad: string; kisa: string; renk: string; aciklama: string }[] = [
+  { id: 'bulgu', ad: 'Kazı ne buldu', kisa: 'Bulgu', renk: 'var(--vurgu)', aciklama: 'Kazıda ya da ölçümde elde edilen şey: yapı, buluntu, tarih.' },
+  { id: 'yorum', ad: 'Araştırmacılar ne diyor', kisa: 'Yorum', renk: 'var(--vurgu-2)', aciklama: 'Bulguları açıklayan akademik okumalar; araştırmacılar arasında değişebilir.' },
+  { id: 'spekulasyon', ad: 'Spekülasyon', kisa: 'Spekülasyon', renk: '#a23b4a', aciklama: 'Akademik olarak kabul görmeyen ya da tartışmalı okumalar.' },
 ];
 
 /**

@@ -1,0 +1,191 @@
+---
+baslik: Göbeklitepe
+ozet: Tarıma geçişten yaklaşık bin yıl önce, avcı-toplayıcıların taş sütunlarla kurduğu halka biçimli yapılar. Kazının bulduğunu, araştırmacıların yorumunu ve spekülasyonu ayrı etiketlerle okuyoruz.
+seviye: giris
+sira: 1
+etiketler: [Göbeklitepe, Neolitik, radyokarbon, T biçimli sütunlar]
+---
+
+import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
+import Etiketli from '@/components/kadim/Etiketli.astro';
+import Gobekli3B from '@/components/kadim/Gobekli3B.astro';
+
+export const noktalar = [
+  {
+    id: 'd-siva',
+    kisa: 'D yapısı sıvası',
+    ad: 'Göbeklitepe, D yapısı sıvası',
+    bas: 9745,
+    bit: 9314,
+    etiket: 'bulgu',
+    cumle: 'D yapısının taban sıvasından alınan örnek, 9984 ± 42 BP ölçüldü; kalibre edince MÖ 9745–9314 aralığı çıkıyor (%95,4 olasılıkla).',
+    kaynak: 'DAI, "How old is it? Dating Göbekli Tepe"',
+    kaynakUrl: 'https://dainst.blog/the-tepe-telegrams/2016/06/22/how-old-ist-it-dating-gobekli-tepe/',
+    c14: { bp: 9984, sapma: 42 },
+  },
+  {
+    id: 'd-dolgu',
+    kisa: 'D dolgusu',
+    ad: 'D yapısının dolgusundaki kömür',
+    bas: 9127,
+    bit: 8763,
+    etiket: 'yorum',
+    cumle: 'Dolgudaki kömür MÖ 9127–8763 çıkıyor; yapının ne zaman ve neden gömüldüğü konusunda araştırmacılar arasında görüş birliği yok.',
+    kaynak: 'DAI, aynı yazı',
+    kaynakUrl: 'https://dainst.blog/the-tepe-telegrams/2016/06/22/how-old-ist-it-dating-gobekli-tepe/',
+  },
+  {
+    id: 'gt-son',
+    kisa: 'Terk',
+    ad: 'Göbeklitepe\'nin terk edilmesi',
+    bas: 8241,
+    bit: 7795,
+    etiket: 'bulgu',
+    cumle: 'Üst katmanlardan biri MÖ 8241–7795 aralığında tarihleniyor; yerleşim yaklaşık MÖ 8000\'de bırakılmış.',
+    kaynak: 'DAI, aynı yazı',
+    kaynakUrl: 'https://dainst.blog/the-tepe-telegrams/2016/06/22/how-old-ist-it-dating-gobekli-tepe/',
+  },
+  {
+    id: 'tahil',
+    kisa: 'Evcil tahıl',
+    ad: 'Evcilleşmiş tipte tahıl kalıntıları',
+    bas: 8750,
+    bit: 8250,
+    etiket: 'bulgu',
+    cumle: 'Levant\'ın güney-orta kesiminde, tahıl kalıntılarının yaklaşık %30\'u evcilleşmiş tipe ancak bu aralıkta ulaşıyor; Yukarı Fırat\'ta %10\'u geçmesi daha sonra, orta-geç PPNB\'de.',
+    kaynak: 'Arranz-Otaegui ve ark., PNAS 2016',
+  },
+  {
+    id: 'catal',
+    kisa: 'Çatalhöyük',
+    ad: 'Çatalhöyük Doğu Höyüğü',
+    bas: 7400,
+    bit: 6200,
+    etiket: 'bulgu',
+    cumle: 'On sekiz yerleşim katı MÖ 7400–6200 arasına yayılıyor.',
+    kaynak: 'UNESCO Dünya Mirası, Çatalhöyük',
+    kaynakUrl: 'https://whc.unesco.org/en/list/1405',
+  },
+  {
+    id: 'yazi',
+    kisa: 'İlk yazı',
+    ad: 'Uruk\'ta ilk çivi yazısı (proto-çivi yazısı)',
+    bas: 3350,
+    bit: 3000,
+    etiket: 'bulgu',
+    cumle: 'Uruk\'un tabletlerinde yazının ilk biçimi yaklaşık MÖ 3350–3000 arasında görünüyor.',
+    kaynak: 'Antiquity, "Seals and signs"',
+  },
+  {
+    id: 'stonehenge',
+    kisa: 'Stonehenge',
+    ad: 'Stonehenge',
+    bas: 3000,
+    bit: 2500,
+    etiket: 'bulgu',
+    cumle: 'Hendek ve set yaklaşık MÖ 3000\'de, taş halka yaklaşık MÖ 2500\'de yapılmış.',
+    kaynak: 'English Heritage',
+  },
+  {
+    id: 'giza',
+    kisa: 'Giza',
+    ad: 'Büyük Piramit (Giza)',
+    bas: 2560,
+    etiket: 'yorum',
+    cumle: 'Mısırbilimcilerin kronolojisine göre Hufu\'nun piramidi yaklaşık MÖ 2560\'ta tamamlanmış.',
+    kaynak: 'World History Encyclopedia',
+  },
+  {
+    id: 'bugun',
+    kisa: 'Bugün',
+    ad: 'Bugün',
+    bas: -2026,
+    etiket: 'bulgu',
+    cumle: '',
+    sabit: true,
+  },
+];
+
+## Ne bulundu?
+
+Göbeklitepe, Şanlıurfa'nın yaklaşık 15 km kuzeydoğusunda, Germuş dağ silsilesinin üstünde bir tepe. Höyük yaklaşık 15 m yüksekliğinde, yaklaşık 9 hektar ve çapı yaklaşık 300 m. 1963'te İstanbul ve Chicago üniversitelerinin yüzey araştırmasında kayda geçti. Klaus Schmidt 1994'te alanın önemini fark etti ve kazılar 1995'te başladı. Schmidt 2014'te öldü; kazıyı 2020'den beri Necmi Karul yönetiyor. UNESCO alanı 2018'de Dünya Mirası Listesi'ne aldı.
+
+<Etiketli tur="bulgu" kaynak="DAI, Göbeklitepe SSS">
+Kazıda, yuvarlak ya da oval planlı yapılar çıktı; sekiz yapı A'dan H'ye adlandırıldı. Duvarlara T biçimli kireçtaşı sütunlar dizilmiş, ortada ise iki büyük sütun duruyor. D yapısında ortadaki çift 5,5 m yüksekliğinde ve her biri yaklaşık 8–10 ton. İki sütunda kollar ve bir kuşağın üstünde duran eller kabartma olarak işlenmiş.
+</Etiketli>
+
+Sütunlardaki kabartmaların çoğu hayvan: kuşlar, tilkiler, yırtıcılar, örümcekler, böcekler, yılanlar ve akrepler. Hayvanların çoğu yabani; evcil hayvan ya da melez yok.
+
+<Etiketli tur="yorum">
+Kazı ekibi, hayvanların seçimini ve sütunların insan gibi işlenmesini bir inanç ya da tören dünyasının işareti olarak okuyor. DAI bugün alanı törensel yönü olan bir yerleşim olarak tarif ediyor ve "tapınak" demeyi tercih etmiyor. Yani adı yaygın olsa da "dünyanın ilk tapınağı" ifadesi kazı ekibinin kendi dilinden çıkmıyor.
+</Etiketli>
+
+## Ana kazı alanında dolaş
+
+Aşağıdaki sahnede ana kazı alanını yapıların ölçüleriyle kurdum: A, B, C ve D, içlerindeki T biçimli dikilitaşlar ve yanında 1,8 m'lik bir insan. Dikilitaşların yükseklikleri ve yapıların çapları yayınlardan; kalınlıklar, B ile C'nin doğu-batı sırası ve A'nın yeri şematik. Bir dikilitaşa tıkladığında ne olduğunu ve hangi etiketle durduğunu görüyorsun.
+
+<Gobekli3B />
+
+Güneş ve gölge, Göbeklitepe'nin gerçek enlem ve boylamından hesaplanıyor: gün ve saat kaydırıcılarıyla 5,5 m'lik dikilitaşın gölgesinin kışın yazdan kaç kat uzun düştüğünü görebilirsin. "Gölge ucunun izi" düğmesi seçtiğin günde gölgenin ucunun yerde çizdiği eğriyi çiziyor. Bir çubuğun gölge ucu, güneşin yüksekliğine göre $L = h / \tan(a)$ uzaklığında olur ($h$ boy, $a$ güneşin ufkun üstündeki yüksekliği); güneş alçaldıkça $\tan(a)$ küçülür ve gölge uzar.
+
+<Etiketli tur="yorum">
+Yapıların çatılı olup olmadığı ve çatının nasıl olduğu bu sahnede iki halde duruyor. Çatısız hal bulunanı gösteriyor. Çatılı hal bir yorumdur ve çatının biçimini ben çizdim, kazı verisi değil.
+</Etiketli>
+
+<Etiketli tur="yorum">
+B, C ve D'nin merkezleri neredeyse eşkenar bir üçgen kuruyor. Bunu Gil Haklay ve Avi Gopher 2020'de yayımladı ve üç yapının tek bir plandan çıktığını öne sürdü. Bunun şans olmadığı sonucu bir yorum; "Üçgeni göster" ile makalenin ideal üçgenini görüyorsun, "Kendin işaretle" ile üç merkezi kendin işaretleyip ne kadar eşkenar çıktığını ölçüyorsun, "Şansla bu kadar eşkenar çıkar mı?" ile de üç noktayı rastgele atınca bu kadar eşkenar üçgenin ne sıklıkla çıktığını sayıyorsun.
+</Etiketli>
+
+## Ne zaman?
+
+Aşağıdaki çizgi bugünden geriye doğru. Bir noktaya dokunduğunda tarihini, tek cümlelik açıklamasını ve etiketini görüyorsun. Doğrusal ölçekte Göbeklitepe ile Giza arasındaki boşluğun Giza ile bugün arasındaki boşluktan büyük olduğunu net görüyorsun. Logaritmik ölçekte bu görünüm tersine dönüyor; ikisini de açıp karşılaştırmak için iki düğme koydum.
+
+<ZamanCizgisi
+  noktalar={noktalar}
+  araliklar={[
+    { ad: 'Göbeklitepe D → Giza', a: 'd-siva', b: 'giza' },
+    { ad: 'Giza → bugün', a: 'giza', b: 'bugun' },
+  ]}
+/>
+
+D yapısının sıvasındaki ¹⁴C okumasına bak: laboratuvar ölçtüğü ¹⁴C miktarından 9984 BP yaşını çıkarıyor, ama takvim yaşı bundan yaklaşık 1500 yıl daha büyük. Bunun nedeni, ¹⁴C yaşının atmosferdeki ¹⁴C oranını her dönemde bugünkü standartla aynı sayması. O dönemde atmosferde bugünkü standarttan daha fazla ¹⁴C vardı; örnek daha zengin başladı, bu yüzden aynı miktarda ¹⁴C kalmış olması ölçülen yaştan daha eski bir takvim tarihine denk geliyor. Kalibrasyon eğrisi bu farkı ağaç halkaları ve mercanlar gibi bağımsız saatlerle düzeltiyor.
+
+<Etiketli tur="bulgu">
+D yapısının sıvasında ve çevresinde evcilleştirilmiş bitki ya da hayvan kalıntısı bulunmadı. Avcı-toplayıcıların yaptığı bir yapı olarak okunuyor. Aynı dönemde tarımın başladığı bölgelerde evcilleşmiş tipte tahıl kalıntıları ancak 600–1000 yıl sonra görünüyor: D yapısının sıvası, bu eşikten önce yapılmış.
+</Etiketli>
+
+## Kimler yaptı?
+
+Bu yapıları yapan insanlar avcı-toplayıcıydı. Bunun dayanağı, alandaki hayvan kemiklerinin yabani türlerden gelmesi ve çevredeki tahılların henüz evcilleşmemiş tipte olması.
+
+<Etiketli tur="yorum">
+Büyük taş yapıların avcı-toplayıcılar tarafından yapılmış olması, bu işi örgütleyebilen toplulukların tarımdan önce de var olabildiğini gösteriyor. Bunun yerleşik hayata geçişi nasıl etkilediği kazının doğrudan gösterdiği bir şey değil, yorum düzeyinde bir soru.
+</Etiketli>
+
+## Nasıl yapıldı?
+
+Kireçtaşı sütunlar aynı platonun üstündeki taş ocaklarından çıkarılmış. Ocaklardan birinde hâlâ yerinden ayrılmamış, yaklaşık 7 m boyunda bitmemiş bir sütun duruyor. Taş yüzeyleri çakmaktaşı kazma uçlarıyla kesilmiş. C ve D yapılarının zemini düzeltilmiş ana kaya; ortadaki sütunlar kayaya oyulmuş yuvalara oturuyor.
+
+<Etiketli tur="bulgu">
+Taş ocakları, bitmemiş sütun, çakmaktaşı kazma uçları ve kayaya oyulmuş yuvalar kazıda doğrudan görülen şeyler.
+</Etiketli>
+
+## Neden gömüldü?
+
+Yapıların içi kireçtaşı moloz, çakmaktaşı ve hayvan kemikleriyle dolu. Yani yapılar bir noktada bilinçli olarak dolduruldu.
+
+<Etiketli tur="bulgu">
+D yapısının dolgusundaki kömür MÖ 9127–8763 aralığında tarihleniyor. Yapının sıvası ise daha eski. Yani yapı kullanıldıktan sonra, aradan zaman geçip dolduruldu.
+</Etiketli>
+
+<Etiketli tur="yorum">
+Yapıların ne zaman ve neden doldurulduğu konusunda görüş birliği yok. Doldurmanın bilinçli olduğu kazıda görülüyor; nedenini söyleyen okumalar ise kazı verisinden doğrudan çıkmıyor.
+</Etiketli>
+
+<Etiketli tur="spekulasyon">
+Alanı gök cisimleriyle ilişkilendiren okumalar da var. Örneğin sütunlardaki sembolleri bir gök olayının kaydı sayan iddialar akademik dünyada kabul görmüş bir sonuç değil, bu yüzden bu sayfada ayrı bir kutuda duruyor. Bu başlığı sonraki aşamada kendi kutusunda, kaynaklarıyla ele alacağım.
+</Etiketli>
+
+## Sırada ne var?
+
+Sonraki aşamada Taş Tepeler haritasını, "tapınak mı yerleşim mi" sorusunu ve Göbeklitepe'nin çevresindeki öteki yerleri ekliyorum.

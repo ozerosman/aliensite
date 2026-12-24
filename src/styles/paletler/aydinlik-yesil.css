@@ -15,3 +15,50 @@
   --parilti: 0 0 0 rgba(0, 0, 0, 0);
   color-scheme: light;
 }
+
+/* Sahne bu dünyada gece de olabilir (gerçek gökyüzü): sahnenin üstünde duran başlık, kırıntı ve çerçeve yazıları
+   hangi gökte olursa olsun okunsun diye kâğıt gibi bir zemin ve açık renk yazı alır. */
+:root[data-palet='aydinlik-yesil'] main .sayfa-bas,
+:root[data-palet='aydinlik-yesil'] main .bolum-baslik {
+  background: var(--panel-koyu);
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  padding: 1rem 1.3rem;
+}
+:root[data-palet='aydinlik-yesil'] main .sayfa-bas p {
+  color: var(--metin);
+}
+:root[data-palet='aydinlik-yesil'] .hud,
+:root[data-palet='aydinlik-yesil'] footer.alt {
+  color: rgba(255, 252, 240, 0.86);
+  text-shadow: 0 1px 3px rgba(12, 16, 8, 0.7);
+}
+:root[data-palet='aydinlik-yesil'] footer.alt a {
+  color: inherit;
+}
+
+:root[data-palet='aydinlik-yesil'] main .ders-aciklama {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 8px;
+  background: var(--panel-koyu);
+  color: var(--metin) !important;
+}
+
+/* Konu kartları gökyüzünün üstünde: yarı saydam panel gökle karışıp soluk görünüyordu. Kart kâğıt gibi koyu zemin ve koyu yazı alır. */
+:root[data-palet='aydinlik-yesil'] main .izgara .panel {
+  background: var(--panel-koyu);
+  border-color: var(--cizgi-parlak);
+  box-shadow: 0 2px 10px rgba(30, 38, 24, 0.12);
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel h3 {
+  color: var(--metin);
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel p {
+  color: var(--metin);
+  opacity: 0.86;
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel .etiket.soluk,
+:root[data-palet='aydinlik-yesil'] main .izgara .panel .rozet {
+  color: var(--soluk);
+}

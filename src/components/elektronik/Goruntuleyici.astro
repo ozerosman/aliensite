@@ -1,0 +1,402 @@
+---
+// BİLEŞEN GÖRÜNTÜLEYİCİ (v0.17): bir elektronik bileşenin 3B modeli. Kabuğu aç, içindeki parçalara tıkla, Çalıştır'a bas.
+//   import Goruntuleyici from '@/components/elektronik/Goruntuleyici.astro';
+//   <Goruntuleyici bilesen="led" />
+// Bileşenin parçaları, etiketleri ve seçenekleri src/scripts/elektronik/<bilesen>.tanim.ts'ten gelir (koda sabit yazılmaz).
+// Çizim ve etkileşim: src/scripts/elektronik/goruntuleyici.ts (Three.js yalnız ekrana yaklaşınca yüklenir).
+import Hud from '../gorsel/Hud.astro';
+import { bilesenBul } from '../../scripts/elektronik/bilesenler.ts';
+
+interface Props {
+  bilesen: string;
+}
+const { bilesen } = Astro.props;
+const t = bilesenBul(bilesen);
+const ilkCumle = 'Bir parçaya tıkla: ne işe yaradığını burada okursun.';
+---
+
+<figure class="g" data-goruntuleyici data-bilesen={t.id} data-dil="v11" data-bag>
+  <div class="g-ust">
+    <figcaption class="etiket">{t.ad}</figcaption>
+    <p class="g-cumle" data-g-cumle data-varsayilan={ilkCumle}>{ilkCumle}</p>
+  </div>
+
+  <div class="g-govde">
+    <div class="g-sol">
+      <div class="g-sahne" data-g-sahne></div>
+      <div class="g-olcek" data-g-olcek aria-hidden="true"><i></i><span>{t.olcek.yazi}</span></div>
+      <p class="g-ipucu">Sürükle: döndür · Ctrl + tekerlek: yakınlaştır</p>
+      <p class="g-yedek-yazi">Bu tarayıcıda WebGL çalışmıyor; 3B model gösterilemiyor.</p>
+      <noscript><p class="g-yedek-yazi" style="display:block">3B model JavaScript ile çalışıyor.</p></noscript>
+    </div>
+
+    <aside class="g-yan" aria-label={`${t.ad} ayarları`}>
+      <div class="g-satir">
+        <button class="dugme" type="button" data-g-ac-dugme aria-pressed="false">Aç</button>
+        <label class="g-kay">
+          <span>Kesit düzleminden aç</span>
+          <input type="range" data-g-ac min="0" max="1" step="0.005" value="0" aria-label="Kabuğun açılma miktarı" />
+        </label>
+      </div>
+
+      <div class="g-satir g-calis">
+        <button class="dugme g-vurgulu" type="button" data-g-calistir aria-pressed="false">{t.calistir.ac}</button>
+        <button class="dugme" type="button" data-g-etiket-dugme aria-pressed="true">Etiketler</button>
+      </div>
+
+      {
+        (t.secenekler ?? []).map((sc) => (
+          <div class="g-secenek">
+            <span class="g-baslik">{sc.ad}</span>
+            {sc.secenekler.length > 3 ? (
+              <select data-g-secenek={sc.id} aria-label={sc.ad}>
+                {sc.secenekler.map((o) => (
+                  <option value={o.id} selected={o.id === sc.varsayilan}>
+                    {o.ad}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div class="g-ikili" role="group" aria-label={sc.ad} data-g-secenek={sc.id}>
+                {sc.secenekler.map((o) => (
+                  <button class="dugme" type="button" data-deger={o.id} aria-pressed={o.id === sc.varsayilan ? 'true' : 'false'}>
+                    {o.ad}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))
+      }
+
+      <p class="g-calis-cumle" data-g-calistir-cumle hidden>{t.calistir.cumle}</p>
+      <div data-g-hud hidden>
+        <Hud baslik={t.calistir.hud.baslik} satirlar={t.calistir.hud.satirlar} nokta="sonuc" />
+      </div>
+
+      <div class="g-parcalar">
+        <span class="g-baslik">Parçalar</span>
+        {
+          t.parcalar
+            .filter((p) => p.etiket)
+            .map((p) => (
+              <button type="button" class="g-parca" data-g-parca={p.id} aria-pressed="false" style={`--renk: var(--r-${p.renk})`}>
+                <i />
+                {p.ad}
+              </button>
+            ))
+        }
+      </div>
+
+      <div class="g-satir g-alt">
+        <button class="dugme" type="button" data-g-yakin-eks aria-label="Uzaklaş">−</button>
+        <button class="dugme" type="button" data-g-yakin-art aria-label="Yakınlaş">+</button>
+        <button class="dugme" type="button" data-g-sifirla>Görünümü sıfırla</button>
+        <button class="dugme" type="button" data-g-tam aria-pressed="false">Tam ekran</button>
+      </div>
+    </aside>
+  </div>
+  <p class="g-kaynak">{t.kaynak}</p>
+</figure>
+
+<style>
+  /* Sahne, yazı sütunundan geniş açılır; ayarlar sağda dar bir panelde (lazer sahneleriyle aynı yerleşim). */
+  .g {
+    --g-yuk: clamp(460px, calc(100vh - 290px), 680px);
+    position: relative;
+    left: 50%;
+    width: min(1380px, calc(100vw - 2.4rem));
+    transform: translateX(-50%);
+    margin: 1.8rem 0;
+    padding: 0.8rem 1rem 0.9rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    box-sizing: border-box;
+  }
+  .g-ust {
+    margin-bottom: 0.5rem;
+  }
+  .g-cumle {
+    margin: 0.3rem 0 0;
+    min-height: 2.9em;
+    color: var(--metin);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .g-govde {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 0.9rem;
+    height: var(--g-yuk);
+  }
+  .g-sol {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* İş tezgâhı zemini: koyu, alttan hafif ısınan (bakır) bir ton. Üzerindeki canvas saydam. */
+  .g-sahne {
+    /* sahneKur bu öğeyi position: relative yapıyor; yüksekliği açıkça veriyoruz. */
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 60% at 50% 38%, color-mix(in srgb, var(--vurgu) 7%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--zemin-2, var(--zemin)) 80%, transparent), color-mix(in srgb, var(--sicak) 5%, var(--zemin)));
+  }
+  .g-olcek {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--soluk);
+    pointer-events: none;
+  }
+  .g-olcek i {
+    display: block;
+    width: var(--olcek-px, 40px);
+    height: 7px;
+    border: 1px solid var(--soluk);
+    border-top: 0;
+  }
+  .g-ipucu {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--soluk);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .g-yedek-yazi {
+    display: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    place-items: center;
+    text-align: center;
+    padding: 2rem;
+    color: var(--soluk);
+  }
+  .g.g-yedek .g-yedek-yazi {
+    display: grid;
+  }
+  .g-yan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.3rem;
+    scrollbar-width: thin;
+  }
+  .g-satir {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .g .dugme {
+    padding: 0.25rem 0.7rem;
+    font-size: 12.5px;
+  }
+  .g-vurgulu[aria-pressed='true'] {
+    border-color: var(--r-sonuc);
+    color: var(--r-sonuc);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--r-sonuc) 30%, transparent);
+  }
+  .g-kay {
+    flex: 1;
+    min-width: 120px;
+  }
+  .g-kay span,
+  .g-baslik {
+    display: block;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--soluk);
+    line-height: 1.3;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+    height: 20px;
+    margin: 0;
+  }
+  .g-secenek {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .g-ikili {
+    display: flex;
+    gap: 0.35rem;
+  }
+  select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.25rem 0.4rem;
+  }
+  .g-calis-cumle {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--soluk);
+  }
+  .g-parcalar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .g-parca {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--metin);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.2rem 0.4rem;
+    cursor: pointer;
+  }
+  .g-parca i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--renk);
+    box-shadow: 0 0 8px var(--renk);
+  }
+  .g-parca:hover {
+    border-color: var(--cizgi);
+  }
+  .g-parca[aria-pressed='true'] {
+    border-color: var(--renk);
+    background: color-mix(in srgb, var(--renk) 10%, transparent);
+  }
+  .g-alt {
+    margin-top: auto;
+  }
+  .g-kaynak {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--soluk);
+  }
+  /* Tam ekran: tarayıcı tam ekranı, olmazsa sayfayı kaplayan görünüm. */
+  .g.g-tam,
+  .g:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    transform: none;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    background: var(--zemin);
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem 1rem;
+    box-sizing: border-box;
+  }
+  .g.g-tam .g-govde,
+  .g:fullscreen .g-govde {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .g.g-tam .g-cumle,
+  .g:fullscreen .g-cumle {
+    min-height: 0;
+  }
+  @media (max-width: 960px) {
+    .g {
+      left: 0;
+      width: 100%;
+      transform: none;
+    }
+    .g-govde {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    .g-sol {
+      height: 400px;
+    }
+    /* Dar ekranda ipucu ölçek çubuğuna biniyor; dokunmatikte Ctrl+tekerlek zaten yok. */
+    .g-ipucu {
+      display: none;
+    }
+    .g-yan {
+      overflow: visible;
+    }
+  }
+</style>
+
+<!-- 3B etiketler JavaScript ile üretilir; o yüzden global. -->
+<style is:global>
+  .g-etiket {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--metin);
+    background: color-mix(in srgb, var(--zemin) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--renk) 55%, transparent);
+    border-radius: 999px;
+    padding: 2px 9px 2px 7px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .g-etiket i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--renk);
+    box-shadow: 0 0 8px var(--renk);
+  }
+  .g-etiket:hover,
+  .g-etiket.secili {
+    border-color: var(--renk);
+    background: color-mix(in srgb, var(--renk) 16%, var(--zemin));
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-goruntuleyici]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { goruntuleyiciKur } = await import('../../scripts/elektronik/goruntuleyici');
+        await goruntuleyiciKur(kok);
+      });
+    });
+  });
+</script>
