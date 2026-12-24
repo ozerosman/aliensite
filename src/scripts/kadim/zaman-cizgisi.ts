@@ -37,10 +37,13 @@ const el = <K extends keyof HTMLElementTagNameMap>(ad: K, sinif?: string, metin?
 
 export function zamanCizgisiKur(kok: HTMLElement) {
   const veriEl = kok.querySelector<HTMLScriptElement>('script[data-zc-veri]');
-  const sahne = kok.querySelector<HTMLElement>('[data-zc-sahne]');
-  const oku = kok.querySelector<HTMLElement>('[data-zc-oku]');
+  const sahneEl = kok.querySelector<HTMLElement>('[data-zc-sahne]');
+  const okuEl = kok.querySelector<HTMLElement>('[data-zc-oku]');
   const olcekAciklama = kok.querySelector<HTMLElement>('[data-zc-olcek-aciklama]');
-  if (!veriEl || !sahne || !oku) return;
+  if (!veriEl || !sahneEl || !okuEl) return;
+  // Kapanışların içinde de null olmadığı bilinsin diye ayrı sabitler (tür denetimi).
+  const sahne: HTMLElement = sahneEl;
+  const oku: HTMLElement = okuEl;
   const veri: Veri = JSON.parse(veriEl.textContent || '{}');
   const etiketBul = (id: string) => veri.etiketler.find((e) => e.id === id);
   const bul = (id: string) => veri.noktalar.find((n) => n.id === id);
