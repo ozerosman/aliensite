@@ -1,0 +1,19 @@
+---
+surum: 0.18.0
+tarih: 2026-12-25
+baslik: Kadim Dünya açıldı — Göbeklitepe
+ozet: Kadim Dünya bölümü yayında. Sahne, Göbeklitepe'nin enlem ve boylamında gerçek güneş ve yıldızlarla çiziliyor; Göbeklitepe sayfası zaman çizgisi ve etiketli bilgi kutularıyla geldi.
+---
+
+**Görünen değişiklikler**
+
+- Kadim Dünya yayında. Gökyüzü o anki saate göre çiziliyor: gündüz kireçtaşı tepeler ve güneş, gece yıldızlar.
+- Göbeklitepe sayfası: kazı ne buldu, kimler yaptı, nasıl yapıldı, neden gömüldü.
+- Zaman çizgisi: doğrusal ve logaritmik ölçek, tıklanınca tarih, tek cümle ve kaynak.
+- Her bilgi bir etiketle duruyor: kazı bulgusu, araştırmacı yorumu ya da spekülasyon.
+- Zaman çizgisinde ¹⁴C okuması: seçilen noktanın yaşında bir örnekte ne kadar ¹⁴C kaldığı.
+
+**Altyapı**
+
+- `site.config.ts`: dünyaya `konum`, `bilgiEtiketleri` listesi.
+- Güneş ve yıldız konumu hesabı `src/scripts/kadim/gokyuzu.ts`, zaman çizgisi hesabı `zaman.ts`; ikisinin testleri var.

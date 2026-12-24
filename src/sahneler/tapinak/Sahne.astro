@@ -1,0 +1,63 @@
+---
+// KADİM DÜNYANIN SAHNESİ (sahne: 'tapinak'), v0.18.
+// Harran ovasına bakan kireçtaşı sırttan güneye bakış. Güneş, yıldızlar ve gökyüzünün rengi ziyaretçinin saatindeki
+// ANIN, dünyanın `konum` ayarındaki yerinde (site.config.ts → dunyalar → kadim) gerçek gökyüzüdür; süs değil.
+// Hesap src/scripts/kadim/gokyuzu.ts (testli), çizim src/scripts/kadim/tapinak.ts.
+// 2B tuval. Animasyon ayarı kapalıyken tek kare çizilir; sekme gizliyken çizim durur.
+// Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+import { dunyalar } from '../../site.config';
+
+const dunya = dunyalar.find((d) => d.sahne === 'tapinak');
+const konum = dunya?.konum ?? { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 };
+---
+
+<div class="gok-sahne" aria-hidden="true" data-enlem={konum.enlem} data-boylam={konum.boylam} data-yer={konum.ad}>
+  <canvas id="tapinak-tuval"></canvas>
+  <p class="gok-yazi" id="tapinak-yazi"></p>
+</div>
+
+<style is:global>
+  .gok-sahne {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .gok-sahne canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Gökyüzünün gerçek olduğunu söyleyen küçük yazı: ekranın altında ortada, içeriğin altında kalan boşlukta görünür. */
+  .gok-yazi {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 38px;
+    margin: 0;
+    text-align: center;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 252, 240, 0.82);
+    text-shadow: 0 1px 3px rgba(20, 24, 12, 0.55);
+  }
+</style>
+
+<script>
+  import { tapinakKur } from '../../scripts/kadim/tapinak';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('.gok-sahne');
+    const tuval = document.getElementById('tapinak-tuval') as HTMLCanvasElement | null;
+    if (!kok || !tuval) return;
+    tapinakKur(
+      tuval,
+      { enlem: Number(kok.dataset.enlem), boylam: Number(kok.dataset.boylam), ad: kok.dataset.yer ?? '' },
+      document.getElementById('tapinak-yazi'),
+    );
+  });
+</script>
