@@ -1,0 +1,22 @@
+---
+surum: 0.18.1
+tarih: 2026-12-25
+baslik: Göbeklitepe 3B
+ozet: Göbeklitepe sayfasında ana kazı alanı 3B geldi. Güneş ve gölge gerçek enlemde hesaplanıyor, çatılı ve çatısız hal arasında geçiş var, katman kaydırıcısı alanı dolduruyor ve B, C, D merkezlerinin kurduğu üçgeni kendin ölçebiliyorsun.
+---
+
+**Görünen değişiklikler**
+
+- Ana kazı alanı 3B: A, B, C ve D yapıları, çevre dikilitaşları, D'nin ortadaki iki dikilitaşı ve ölçek için 1,8 m'lik bir insan. Bir dikilitaşa tıklayınca adı, açıklaması ve etiketi çıkıyor.
+- Dikilitaş 18 (kollar, eller, kuşak) ve dikilitaş 43 (akbaba, akrep, kuşlar, yılan, başsız figür) yakından; kabartmalar sade çizgiyle çizildi, fotoğraf kopyası değil. Figüre tıklayınca kendi açıklaması geliyor.
+- Güneş ve gölge: gün ve saat kaydırıcıları, "Şimdi" düğmesi; güneş Göbeklitepe'nin enleminde hesaplanıyor, dikilitaşlar gölge düşürüyor.
+- Çatısız ve çatılı anahtarı. Çatılı hal bir yorum; çatının biçimini ben çizdim.
+- Katman kaydırıcısı: yapılar doluyor, üstüne daha küçük dikdörtgen yapılar geliyor, en sonda höyük örtüyor.
+- B, C, D üçgeni: makalenin ideal üçgeni, kendi işaretlediğin üç merkezin çarpıklığı ve "şansla bu kadar eşkenar çıkar mı?" sınaması.
+- Gölge ucunun izi: seçtiğin günde 5,5 m'lik dikilitaşın gölge ucunun yerde çizdiği eğri.
+- v0.18.0'dan iki düzeltme: gündüz sahnesindeki yakın tepeler gerçek bir tepe silueti gibi çiziliyor; Kadim bölümünde Göbeklitepe kartı artık diğer paneller kadar okunaklı.
+
+**Altyapı**
+
+- `src/scripts/kadim/gobekli-geo.ts` (güneş vektörü, gölge, üçgen ölçüsü, rastgele sınama; testli), `gobekli-tanim.ts` (yapı ve kabartma verisi), `gobekli3b.ts` (Three.js sahnesi).
+- Three.js yalnız sahne ekrana yaklaşınca yüklenir; sekme gizliyken ya da sahne görünmüyorken çizim yapılmaz.
