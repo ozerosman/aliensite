@@ -7,13 +7,13 @@
 // Aşağıdaki şema, dosyaların başındaki bilgilerin (frontmatter) hangi alanları taşıyabileceğini söyler.
 // "optional" olanları yazmak zorunda değilsin.
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const birYaDaCok = z.union([z.string(), z.array(z.string())]).optional();
 
 const icerik = defineCollection({
-  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**', '!integraller/**', '!dusunce/**'], base: './src/content' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!guncellemeler/**', '!araclar/**', '!integraller/**', '!dusunce/**', '!siyer/**'], base: './src/content' }),
   schema: z.object({
     /** Sayfa başlığı (zorunlu olan tek alan). */
     baslik: z.string(),
@@ -190,4 +190,68 @@ const dusunce = defineCollection({
   }),
 });
 
-export const collections = { icerik, guncellemeler, araclar, integraller, dusunce };
+/**
+ * Kuran bölümü verisi (v0.19). Yeni olay = src/content/siyer/ altına yeni bir MDX dosyası.
+ *   siyer   : olaylar (tarih, yer, yol, bir cümle, kaynak). Tarihler Jülyen takvimiyle (7. yüzyıl).
+ *   yerler  : src/data/kuran/yerler.json (koordinat, yaklaşık mı)
+ *   yollar  : src/data/kuran/yollar.json (yer kimliklerinden oluşan güzergâh)
+ *   sureler : src/data/kuran/sureler.json (114 sure; nüzul sırası 1924 Kahire mushafı)
+ */
+const siyer = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/siyer' }),
+  schema: z.object({
+    baslik: z.string(),
+    /** Olayların kronolojik sırası. */
+    sira: z.number(),
+    /** Milâdî yıl (Jülyen). */
+    yil: z.number(),
+    /** YYYY-AA-GG (Jülyen). Yoksa yılın ortası kullanılır. */
+    tarih: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    /** Tarihin ne kadar kesin olduğu: gun (gelenek günü), ay (ay biliniyor, gün ayın içine konmuş), yil. */
+    kesinlik: z.enum(['gun', 'ay', 'yil']),
+    hicri: z.string().optional(),
+    yer: z.string(),
+    yol: z.string().optional(),
+    /** Yerel saat (Mekke), gökyüzü için. Yoksa site.config.ts → kuran.gokyuzu.varsayilanSaat. */
+    saat: z.number().min(0).max(24).optional(),
+    /** Haritadaki durakta görünen tek cümle; {anahtar} kişi yer tutucuları kuran.kisiler'dendir. */
+    cumle: z.string(),
+    kaynak: z.array(z.string()).min(1),
+    /** Kaynakların ayrıldığı yer ya da tarihin nasıl konduğu. */
+    ayrilik: z.string().optional(),
+  }),
+});
+const yerler = defineCollection({
+  loader: file('./src/data/kuran/yerler.json'),
+  schema: z.object({
+    ad: z.string(),
+    enlem: z.number(),
+    boylam: z.number(),
+    tur: z.enum(['sehir', 'savas', 'vadi', 'magara', 'liman', 'bolge']),
+    yaklasik: z.boolean(),
+    /** bolge: uzak ölçekte de etiketlenir; yakin: yalnız Hicaz ölçeğine yaklaşınca. */
+    olcek: z.enum(['bolge', 'yakin']),
+  }),
+});
+const yollar = defineCollection({
+  loader: file('./src/data/kuran/yollar.json'),
+  schema: z.object({
+    ad: z.string(),
+    tur: z.enum(['kara', 'karma']),
+    noktalar: z.array(z.string()).min(2),
+    yaklasik: z.boolean(),
+    not: z.string().optional(),
+  }),
+});
+const sureler = defineCollection({
+  loader: file('./src/data/kuran/sureler.json'),
+  schema: z.object({
+    no: z.number(),
+    ad: z.string(),
+    ayet: z.number(),
+    tur: z.enum(['mekki', 'medeni']),
+    nuzul: z.number(),
+  }),
+});
+
+export const collections = { icerik, guncellemeler, araclar, integraller, dusunce, siyer, yerler, yollar, sureler };
