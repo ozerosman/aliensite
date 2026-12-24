@@ -1,0 +1,20 @@
+---
+surum: 0.17.0
+tarih: 2026-12-25
+baslik: "Atölye'nin sahnesi, bileşen görüntüleyici ve LED"
+ozet: "Elektronik bölümü başladı. Atölye dünyasının arka planı bir devre kartının bakır izleri oldu. İlk sayfalar: pasif ve aktif komponentlerin ayrımı, bir de LED. LED'in kabuğunu açıp içindeki çipe, çanağa ve tele bakabiliyorum; rengi seçince ileri gerilimin neden değiştiğini ve seri direncin değerini canlı hesaplıyorum."
+---
+
+**Görünen değişiklikler**
+
+- Atölye dünyasının arka planı değişti: koyu tezgâhta ince bakır izler, lehim pedleri ve via'lar. Işık atımları bir pedden öbürüne iz boyunca yürüyor, vardıkları ped kısa süre yanıyor.
+- Elektronik › Temel Komponentler açıldı: "Pasif ve aktif komponentler" (ayrımın ölçütü ve diyot/LED'in sınır durumu, kartlar sayfa geldikçe doluyor) ve "LED".
+- LED sayfasında 3B görüntüleyici: kabuğu açma kaydırıcısı, parçalara tıklayınca açıklama, "Çalıştır" ile akımın tel boyunca çipe gidişi ve ışığın çanakla öne yansıması, yuvarlak/düz uç seçeneği, ileri/ters yön, yakınlaştırma ve tam ekran. Sayfa kaydırması sahneyi döndürmüyor; yakınlaşmak için Ctrl (⌘) + tekerlek.
+- **Kendi fikrim: LED rengi ↔ ileri gerilim.** Rengi seçince çip malzemesi, foton enerjisi E = hc/λ ve ileri gerilim yan yana çıkıyor; grafikte V_f ≳ E/e doğrusuyla birlikte görülüyor. Seçilen renk görüntüleyiciyle ve seri direnç aracıyla ortak.
+- Seri direnç aracı: kaynak gerilimi ve akım kaydırıcıları, gereken direnç, bir üst standart (E12) değer, gerçek akım, dirençteki güç (¼ W ile karşılaştırma) ve göreli parlaklık.
+
+**Altyapı**
+
+- `src/sahneler/atolye/` + `src/scripts/atolye.ts`: sabit katman bir kez ara tuvale çiziliyor; atımlar yalnız yol boyunca. Sahne ekran dışındayken ya da sekme gizliyken duruyor, azaltılmış hareket ayarına uyuyor, sayfa geçişinde dinleyiciler kalkıyor.
+- `src/components/elektronik/` (`Goruntuleyici`, `LedAraci`, `AileKartlari`) ve `src/scripts/elektronik/`: parça verisi (`led.tanim.ts`), geometri (`led.model.ts`), saf fizik (`led-fizik.ts`, `led-optik.ts`) ayrı dosyalarda. Model koddan üretiliyor, `.glb` yok. Three.js yalnız görüntüleyici ekrana yaklaşınca yükleniyor.
+- `tests/elektronik.test.ts`: E = hc/λ, çip tablosunda V_f ≥ E/e, E12 yuvarlama, seri direnç ve akım tutarlılığı, ışın izlemede yuvarlak uç < düz uç görüş açısı.

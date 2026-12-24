@@ -102,6 +102,16 @@ v0.12'de kalan yedi araç için kontrol listesi:
 6. 3B'de ızgara, halka, cam cisim ve ok için `stil.ts`'i kullan.
 7. Aynı açıdan önce/sonra görüntüsü al: masaüstü 1440 px, telefon 390 px.
 
+## 8 · Elektronik görüntüleyici (v0.17)
+
+Bileşen modelleri (`src/components/elektronik/Goruntuleyici.astro`) aynı sözlüğü kullanır:
+
+- **Akım yolu = `aki`** (cyan): akım noktaları anottan tele, telden çipe yürür; yön yalnız ileri yönde çizilir, ters yönde akım yoktur (HUD'da "≈ 0").
+- **Işık = `sonuc`** (sıcak): fotonlar ve ışınlar çipten çıkar, çanakta yansır, mercekten çıkar. Işınların yönü ışın izleme hesabından gelir (`led-optik.ts`), süs değildir.
+- **Kısıt / gradyan**: bağlantı telleri ve bacaklar `aki`, çanak ve çip `gradyan`/`sonuc`; parça listesindeki nokta rengi modeldeki rengin aynısıdır.
+- Sayfa kaydırması sahneyi döndürmez: tekerlek yakınlaştırması yalnız Ctrl (⌘) ile ya da tam ekranda. Etiketler kabuk açılınca (>%25) belirir.
+- Yeni bileşen eklemek: `<bilesen>.tanim.ts` (parçalar, etiketler, seçenekler, HUD), `<bilesen>.model.ts` (geometri) ve `bilesenler.ts` / `goruntuleyici.ts` içindeki iki kayıt satırı.
+
 ## 9 · 2B anlatılar ve 9:16 (v0.14)
 
 - 2B anlatı görseli `src/gorseller/duzlem.ts` üzerine kurulur: `duzlemKur(kap, görünüm, çiz)`, `durumGit` (sayısal durumu geçişle taşır), `kafesCiz`, `okCiz`, `cokgenCiz`, `yaziCiz`. Renkler `sozlukRenkleri` ve `renkler`'den gelir; koda renk gömülmez. Örnekler: `eliminasyon.ts`, `ters.ts`, `ozdeger.ts`.
