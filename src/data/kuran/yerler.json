@@ -1,0 +1,272 @@
+[
+ {
+  "id": "mekke",
+  "ad": "Mekke",
+  "enlem": 21.4225,
+  "boylam": 39.8262,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "medine",
+  "ad": "Medine (Yesrib)",
+  "enlem": 24.4672,
+  "boylam": 39.6111,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "taif",
+  "ad": "Tâif",
+  "enlem": 21.2703,
+  "boylam": 40.4158,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "bedir",
+  "ad": "Bedir",
+  "enlem": 23.78,
+  "boylam": 38.78,
+  "tur": "savas",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "uhud",
+  "ad": "Uhud",
+  "enlem": 24.5036,
+  "boylam": 39.6122,
+  "tur": "savas",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "hendek",
+  "ad": "Hendek",
+  "enlem": 24.48,
+  "boylam": 39.59,
+  "tur": "savas",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "hudeybiye",
+  "ad": "Hudeybiye",
+  "enlem": 21.43,
+  "boylam": 39.65,
+  "tur": "vadi",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "hayber",
+  "ad": "Hayber",
+  "enlem": 25.6973,
+  "boylam": 39.2925,
+  "tur": "savas",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "huneyn",
+  "ad": "Huneyn",
+  "enlem": 21.35,
+  "boylam": 40.1,
+  "tur": "savas",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "tebuk",
+  "ad": "Tebük",
+  "enlem": 28.3835,
+  "boylam": 36.5662,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "hira",
+  "ad": "Hira mağarası",
+  "enlem": 21.4577,
+  "boylam": 39.858,
+  "tur": "magara",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "sevr",
+  "ad": "Sevr mağarası",
+  "enlem": 21.3772,
+  "boylam": 39.8497,
+  "tur": "magara",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "kuba",
+  "ad": "Kuba",
+  "enlem": 24.4394,
+  "boylam": 39.6173,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "akabe",
+  "ad": "Akabe (Mina)",
+  "enlem": 21.4229,
+  "boylam": 39.8731,
+  "tur": "vadi",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "arafat",
+  "ad": "Arafat",
+  "enlem": 21.3549,
+  "boylam": 39.9841,
+  "tur": "vadi",
+  "yaklasik": false,
+  "olcek": "yakin"
+ },
+ {
+  "id": "suaybe",
+  "ad": "Şuaybe limanı",
+  "enlem": 20.75,
+  "boylam": 39.5,
+  "tur": "liman",
+  "yaklasik": true,
+  "olcek": "yakin"
+ },
+ {
+  "id": "adulis",
+  "ad": "Adulis",
+  "enlem": 15.27,
+  "boylam": 39.67,
+  "tur": "liman",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "aksum",
+  "ad": "Aksum",
+  "enlem": 14.1319,
+  "boylam": 38.7186,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "necran",
+  "ad": "Necran",
+  "enlem": 17.4933,
+  "boylam": 44.1277,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "ula",
+  "ad": "Ulâ",
+  "enlem": 26.6084,
+  "boylam": 37.9217,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "sam",
+  "ad": "Şam",
+  "enlem": 33.5138,
+  "boylam": 36.2765,
+  "tur": "sehir",
+  "yaklasik": false,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-bizans",
+  "ad": "Bizans",
+  "enlem": 38.5,
+  "boylam": 34.0,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-sasani",
+  "ad": "Sâsânî İran",
+  "enlem": 32.5,
+  "boylam": 52.0,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-habesistan",
+  "ad": "Habeşistan",
+  "enlem": 13.0,
+  "boylam": 38.5,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-yemen",
+  "ad": "Yemen",
+  "enlem": 15.0,
+  "boylam": 45.5,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-hicaz",
+  "ad": "Hicaz",
+  "enlem": 23.3,
+  "boylam": 38.6,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-necd",
+  "ad": "Necd",
+  "enlem": 25.5,
+  "boylam": 44.5,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-rubulhali",
+  "ad": "Rub'ülhâli",
+  "enlem": 20.5,
+  "boylam": 51.5,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-kizildeniz",
+  "ad": "Kızıldeniz",
+  "enlem": 20.0,
+  "boylam": 38.0,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ },
+ {
+  "id": "b-basra",
+  "ad": "Basra Körfezi",
+  "enlem": 27.0,
+  "boylam": 51.3,
+  "tur": "bolge",
+  "yaklasik": true,
+  "olcek": "bolge"
+ }
+]

@@ -114,7 +114,7 @@ export const dunyalar: DunyaAyar[] = [
   { id: 'atolye', ad: 'Atölye', sahne: 'kara-delik', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null },
-  { id: 'kuran', ad: 'Kuran', sahne: null, palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
+  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
   { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Gözlem (v0.15): Günlük Düşünce'nin dünyası. Koyu gece göğü üstünde yavaş kıpırdayan kuzey ışıkları (aurora).
@@ -213,6 +213,14 @@ export const bolumler: BolumAyar[] = [
     ],
   },
   {
+    id: 'kuran',
+    baslik: 'Kuran',
+    aciklama: 'Kuran, indiği yer ve dönemle birlikte: harita, siyer ve sureler; sonra ayet ayet kelime katmanı ve tefsirler.',
+    dunya: 'kuran',
+    kapi: true,
+    dersler: [{ id: 'vahiy', baslik: 'Vahyin 23 yılı', aciklama: 'Dönemin haritası, siyer zaman çizgisi ve surelerin dönemlere yerleşmesi' }],
+  },
+  {
     id: 'kadim',
     baslik: 'Kadim Dünya',
     aciklama: 'Medeniyetler, metinler ve inançlar, gizemler.',
@@ -242,4 +250,54 @@ export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menud
 export const dusunce = {
   /** İlk sorunun çıktığı gün (YYYY-AA-GG). Yayına çıkış gününe ayarla; öncesindeki günler ilk soruyu gösterir. */
   baslangic: '2026-12-22',
+};
+
+/**
+ * Kuran bölümü (v0.19). Metin, tarih, yer ve dönem verisi koda gömülü değildir:
+ *   olaylar : src/content/siyer/*.mdx (her olay bir dosya)       yerler, yollar : src/data/kuran/*.json
+ *   sureler : src/data/kuran/sureler.json (114 sure, 1924 Kahire nüzul sırası)
+ * Burada yalnız görünümü ve yorum ayarlarını belirleyen değerler durur.
+ */
+export const kuran = {
+  /** Haritanın ve zaman çizgisinin kapsadığı yıllar (milâdî, Jülyen). */
+  yillar: [610, 632] as [number, number],
+  /**
+   * Hz. Peygamber ve sahabe adlarından sonra saygı ifadesi (s.a.v., r.a.) yazılsın mı?
+   * false yaparsan bütün sitede ifadeler kalkar, olay metinlerine dokunman gerekmez.
+   */
+  sayginIfade: true,
+  saygi: { peygamber: 's.a.v.', sahabe: 'r.a.', sahabiye: 'r.anhâ' },
+  /** Olay cümlelerindeki {anahtar} yer tutucuları. tur: peygamber | sahabe | sahabiye | yok (ifade eklenmez). */
+  kisiler: {
+    muhammed: { ad: 'Hz. Muhammed', tur: 'peygamber' },
+    hatice: { ad: 'Hz. Hatice', tur: 'sahabiye' },
+    'ebu-bekir': { ad: 'Hz. Ebû Bekir', tur: 'sahabe' },
+    'ebu-talib': { ad: 'Ebû Tâlib', tur: 'yok' },
+  } as Record<string, { ad: string; tur: 'peygamber' | 'sahabe' | 'sahabiye' | 'yok' }>,
+  /**
+   * Dönemler: sureler 1924 Kahire nüzul sırasındaki konumlarına göre dönemlere yerleşir; her dönemin içinde
+   * sureler döneme eşit aralıkla dağıtılır. Bu bir YORUMDUR: konum aralıkları bu sitenin ayarıdır, Nöldeke ve
+   * başka akademik dönemlendirmeler farklı sınırlar çizer. Sınırları değiştirmek için yalnız bu liste yeter.
+   */
+  donemler: [
+    { id: 'erken-mekke', ad: 'Erken Mekke', yil: [610, 615], konum: [1, 48], renk: 'mekki' },
+    { id: 'orta-mekke', ad: 'Orta Mekke', yil: [615, 619], konum: [49, 68], renk: 'mekki' },
+    { id: 'gec-mekke', ad: 'Geç Mekke', yil: [619, 622], konum: [69, 86], renk: 'mekki' },
+    { id: 'medine', ad: 'Medine', yil: [622, 632], konum: [87, 114], renk: 'medeni' },
+  ] as { id: string; ad: string; yil: [number, number]; konum: [number, number]; renk: 'mekki' | 'medeni' }[],
+  /** Gökyüzünün hesaplandığı yer: Mekke (Kâbe çevresi). */
+  gokyuzu: { enlem: 21.4225, boylam: 39.8262, /** Ziyaretçiye gösterilen "Mekke saati" (bugünün saat dilimi, UTC+3). Olay saatleri ise yerel güneş saatidir (UT + boylam/15). */ saatFarki: 3, /** "O gün" gökyüzünde saati belirtilmemiş olaylar için yerel saat. */ varsayilanSaat: 21 },
+  /**
+   * Harita. Arazi yüksekliği public/kuran/arazi/meta.json'dan okunur (araclar/kuran/yukseklik-isle.py üretir).
+   * Dosya yoksa arazi düz çizilir ve haritada "yükseklik verisi yok" yazar; kıyı çizgisi her durumda gerçektir.
+   */
+  harita: {
+    araziMeta: '/kuran/arazi/meta.json',
+    /** Düzlemleştirme için standart paralel (derece). */
+    enlem0: 24,
+    /** Kıyı ve arazi penceresi: [boylam0, enlem0, boylam1, enlem1] (kiyi.json ile aynı). */
+    sinir: [28, 6, 64, 42] as [number, number, number, number],
+    /** Dikey abartı varsayılanı (arazi 3000 km'de sığ görünmesin diye); kaydırıcıda 1–12. */
+    dikeyAbarti: 6,
+  },
 };

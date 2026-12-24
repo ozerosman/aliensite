@@ -1,0 +1,38 @@
+---
+// KURAN DÜNYASININ SAHNESİ (sahne: 'kuran'), v0.19.
+// Mekke'den (21,4° K) görünen gerçek gökyüzü: yıldızlar, Güneş, Ay ve ufuk. Hesap src/scripts/kuran/gok.ts'de.
+// 2B tuval. Ses yok. Ayet sayfalarında (data-sakin) sahne geri çekilir. Animasyon ayarı kapalıysa zaman akmaz.
+---
+
+<div class="kuran-gok" aria-hidden="true">
+  <canvas id="kuran-gok-tuval"></canvas>
+</div>
+
+<style is:global>
+  .kuran-gok {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .kuran-gok canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  body[data-sakin] .kuran-gok {
+    opacity: 0.8;
+  }
+</style>
+
+<script>
+  import { gokKur } from '../../scripts/kuran/gok';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const t = document.getElementById('kuran-gok-tuval') as HTMLCanvasElement | null;
+    if (t) gokKur(t);
+  });
+</script>

@@ -1,0 +1,850 @@
+---
+// KURAN · VAHYİN 23 YILI (v0.19). Üç bağlı parça: 3B harita (Oynat ile), siyer zaman çizgisi, 114 sure çubuğu.
+// Veri koda gömülü değil: olaylar src/content/siyer/*.mdx, yerler ve yollar src/data/kuran/*.json, sureler
+// src/data/kuran/sureler.json; saygı ifadeleri, kişi adları ve dönem sınırları site.config.ts → kuran.
+// Bu dosya yalnız veriyi birleştirir ve sayfa iskeletini kurar; etkileşim src/scripts/kuran/vahiy.ts'de.
+import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { kuran } from '../../site.config';
+import { cubukUzunlugu, cumleCoz, donemBul, olayJD, olaySirala, ondalikYil, sureSirala, sureZamani, tarihYaz, type Olay, type Sure } from '../../scripts/kuran/veri';
+
+const [y0, y1] = kuran.yillar;
+// 610–632: 23 takvim yılı (632 de dahil), cetvel y1 + 1'e kadar uzanır
+const span = y1 - y0 + 1;
+const olaylar = olaySirala((await getCollection('siyer')).map((e) => ({ id: e.id, ...e.data }) as Olay));
+const yerler = (await getCollection('yerler')).map((e) => ({ id: e.id, ...e.data }));
+const yollar = (await getCollection('yollar')).map((e) => ({ id: e.id, ...e.data }));
+const sureler = (await getCollection('sureler')).map((e) => ({ id: e.id, ...e.data }) as Sure);
+const yerAd = new Map(yerler.map((y) => [y.id, y.ad]));
+
+const olayGorunum = olaylar.map((o) => ({
+  id: o.id,
+  baslik: o.baslik,
+  tarih: tarihYaz(o),
+  kesinlik: o.kesinlik,
+  hicri: o.hicri ?? null,
+  yer: o.yer,
+  yerAd: yerAd.get(o.yer) ?? o.yer,
+  yol: o.yol ?? null,
+  yil: ondalikYil(o),
+  jd: olayJD(o, kuran.gokyuzu.varsayilanSaat),
+  saatBelli: o.saat !== undefined,
+  cumle: cumleCoz(o.cumle, kuran.kisiler, kuran.saygi, kuran.sayginIfade),
+  kaynak: o.kaynak,
+  ayrilik: o.ayrilik ?? null,
+}));
+
+const donemler = kuran.donemler;
+
+const araziVar = existsSync(join(process.cwd(), 'public', kuran.harita.araziMeta));
+const veri = {
+  olaylar: olayGorunum,
+  yerler,
+  yollar,
+  donemler,
+  sureler: sureler.map((s) => ({ no: s.no, ad: s.ad, ayet: s.ayet, tur: s.tur, nuzul: s.nuzul })),
+  // Arazi verisi dosyası yoksa tarayıcı 404 aramasın: yol null gider, harita düz arazi çizer.
+  ayar: { ...kuran.harita, aralik: span, araziMeta: araziVar ? kuran.harita.araziMeta : null, yillar: kuran.yillar, gokyuzu: kuran.gokyuzu },
+};
+
+// 114 çubuk: üç sıralamanın yerleri yüzde olarak hesaplanır; sıralamayı değiştirmek yalnız CSS geçişidir.
+const mushaf = sureSirala(sureler, 'mushaf');
+const nuzul = sureSirala(sureler, 'nuzul');
+const xMushaf = new Map(mushaf.map((s, i) => [s.no, (i / 114) * 100]));
+const xNuzul = new Map(nuzul.map((s, i) => [s.no, (i / 114) * 100]));
+const enUzun = cubukUzunlugu(Math.max(...sureler.map((s) => s.ayet)));
+const cubuklar = mushaf.map((s) => ({
+  ...s,
+  xm: xMushaf.get(s.no)!,
+  xn: xNuzul.get(s.no)!,
+  xz: ((sureZamani(s, donemler) - y0) / span) * 100,
+  h: (cubukUzunlugu(s.ayet) / enUzun) * 100,
+  donem: donemBul(s.nuzul, donemler)!.id,
+}));
+const yilIsaretleri = [610, 615, 620, 625, 630].filter((y) => y >= y0 && y <= y1);
+---
+
+<section class="vahiy" data-vahiy data-yil0={y0} data-yil1={y1}>
+  <script type="application/json" id="vahiy-veri" set:html={JSON.stringify(veri)} />
+
+  <div class="vh-ust">
+    <div class="vh-sol">
+      <div class="vh-harita" tabindex="0" role="application" aria-label="Üç boyutlu Arabistan haritası. Fareyle sürükleyerek döndürün, tekerlekle yakınlaşın, W A S D ile gezin.">
+        <p class="vh-yukleniyor" data-vh-yukleniyor>Harita yükleniyor…</p>
+        <p class="vh-webgl" data-vh-webgl hidden>Bu tarayıcıda 3B harita açılamadı (WebGL yok). Zaman çizgisi ve sureler çalışır.</p>
+        <div class="vh-arac vh-arac-ust" role="group" aria-label="Harita ölçeği ve görünüm">
+          <button class="dugme" type="button" data-vh-olcek="bolge" aria-pressed="true">Bölge</button>
+          <button class="dugme" type="button" data-vh-olcek="hicaz" aria-pressed="false">Hicaz</button>
+          <label class="vh-abarti" title="Arazi yükseklikleri bu kat abartılır">
+            <span>Dikey abartı</span>
+            <input type="range" min="1" max="12" step="0.5" value={kuran.harita.dikeyAbarti} data-vh-abarti />
+            <output data-vh-abarti-deger>{kuran.harita.dikeyAbarti}×</output>
+          </label>
+          <button class="dugme" type="button" data-vh-tam>Tam ekran</button>
+        </div>
+        <div class="vh-yil" aria-hidden="true">
+          <span class="vh-yil-sayi" data-vh-yil>{y0}</span>
+          <span class="vh-yil-ad" data-vh-yil-ad>Vahiy öncesi</span>
+        </div>
+        <p class="vh-arazi" data-vh-arazi hidden></p>
+      </div>
+
+      <div class="vh-oynat" role="group" aria-label="Oynat">
+        <button class="dugme" type="button" data-vh-geri aria-label="Önceki olay">⏮</button>
+        <button class="dugme vh-oyna" type="button" data-vh-oyna aria-pressed="false">▶ Oynat</button>
+        <button class="dugme" type="button" data-vh-ileri aria-label="Sonraki olay">⏭</button>
+        <span class="vh-ayirac" aria-hidden="true"></span>
+        <div class="vh-hizlar" role="group" aria-label="Oynatma hızı">
+          <button class="dugme" type="button" data-vh-hiz="yavas" aria-pressed="false">Yavaş</button>
+          <button class="dugme" type="button" data-vh-hiz="normal" aria-pressed="true">Normal</button>
+          <button class="dugme" type="button" data-vh-hiz="hizli" aria-pressed="false">Hızlı</button>
+        </div>
+        <span class="vh-ipucu">Oynarken haritayı tutup gezdirirsen oynatma durur; Oynat'a basınca kaldığı olaydan sürer.</span>
+      </div>
+
+      <div class="vh-cetvel" aria-label="Zaman cetveli">
+        <div class="vh-cetvel-cizgi">
+          {
+            yilIsaretleri.map((y) => (
+              <span class="vh-cetvel-yil" style={`left:${((y - y0) / span) * 100}%`}>
+                {y}
+              </span>
+            ))
+          }
+          {
+            donemler.map((d) => (
+              <span class={`vh-cetvel-donem vh-${d.renk}`} data-donem={d.id} style={`left:${((d.yil[0] - y0) / span) * 100}%;width:${((d.yil[1] - d.yil[0]) / span) * 100}%`} title={`${d.ad} (${d.yil[0]}–${d.yil[1]}, yorum)`}>
+                <span>{d.ad}</span>
+              </span>
+            ))
+          }
+          {
+            olayGorunum.map((o) => (
+              <button class="vh-cetvel-olay" type="button" data-olay={o.id} data-kesin={o.kesinlik} style={`left:${((o.yil - y0) / span) * 100}%`} aria-label={`${o.baslik}, ${o.tarih}`} title={`${o.baslik} · ${o.tarih}`} />
+            ))
+          }
+          <span class="vh-imlec" data-vh-imlec hidden></span>
+        </div>
+      </div>
+
+      <details class="vh-notlar">
+        <summary>Haritayı nasıl okumalı</summary>
+        <ul>
+          <li>Kıyı çizgisi günümüzündür (Natural Earth, 1:10 milyon); 7. yüzyılda küçük farklar vardı.</li>
+          <li data-vh-arazi-not>Yükseklik verisi yok: arazi düz çizilir.</li>
+          <li>Kesikli çizgiler şematiktir: yerleri düz birleştirir; gerçek yollar su kuyularını ve vadileri izlerdi. Yolun üstünde yürüyen ışık yönü ve zamanı gösterir, kimseyi temsil etmez.</li>
+          <li>Harita eşdikdörtgen düzlemleştirilmiştir (standart paralel {kuran.harita.enlem0}° K); kuzeye gidildikçe doğu–batı uzaklıklar olduğundan geniş görünür.</li>
+          <li>Tarihler Jülyen takvimiyledir. "civarı" yazanlar kaynaklarda gün ya da ay olarak kesin verilmeyenlerdir; gökyüzü o durumlarda yaklaşık bir gece için çizilir.</li>
+          <li>Güneş'in yönü, seçili olayın gününde Mekke'deki Güneş'tir; bütün haritaya tek yönden ışık verilir.</li>
+        </ul>
+      </details>
+    </div>
+
+    <aside class="vh-yan" aria-label="Siyer zaman çizgisi">
+      <ol class="vh-liste" data-vh-liste>
+        {
+          olayGorunum.map((o) => (
+            <li class="vh-olay" data-olay={o.id} data-kesin={o.kesinlik}>
+              <button class="vh-olay-dugme" type="button" aria-expanded="false" aria-controls={`vh-d-${o.id}`}>
+                <span class="vh-olay-tarih">{o.tarih}</span>
+                <span class="vh-olay-baslik">{o.baslik}</span>
+              </button>
+              <div class="vh-olay-detay" id={`vh-d-${o.id}`} hidden>
+                <p class="vh-olay-yer">{o.yerAd}{o.hicri && <span> · {o.hicri}</span>}</p>
+                <p class="vh-olay-cumle">{o.cumle}</p>
+                {o.ayrilik && <p class="vh-olay-ayrilik"><b>Kaynaklarda:</b> {o.ayrilik}</p>}
+                <p class="vh-olay-kaynak"><b>Kaynak:</b> {o.kaynak.join('; ')}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="vh-gece" data-vh-gece>
+        <h3 class="etiket">O gece gökyüzü · Mekke</h3>
+        <canvas class="vh-gece-tuval" data-vh-gece-tuval width="640" height="64" aria-hidden="true"></canvas>
+        <p class="vh-gece-yazi" data-vh-gece-yazi>Bir olay seç: o günün Güneş ve Ay saatleri burada görünür.</p>
+        <p class="vh-gece-not" data-vh-gece-not></p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="vh-sureler" data-vh-sureler data-siralama="mushaf">
+    <div class="vh-sure-ust">
+      <h3 class="etiket">114 sure</h3>
+      <div class="vh-sure-secim" role="group" aria-label="Sıralama">
+        <button class="dugme" type="button" data-vh-siralama="mushaf" aria-pressed="true">Mushaf sırası</button>
+        <button class="dugme" type="button" data-vh-siralama="nuzul" aria-pressed="false">Nüzul sırası</button>
+        <button class="dugme" type="button" data-vh-siralama="zaman" aria-pressed="false">Zaman çizgisinde</button>
+      </div>
+      <p class="vh-sure-bilgi" data-vh-sure-bilgi aria-live="polite">Bir çubuğa gel ya da odakla.</p>
+    </div>
+    <div class="vh-sure-sahne">
+      <div class="vh-sure-bantlar" aria-hidden="true">
+        {
+          donemler.map((d) => (
+            <div class={`vh-sure-bant vh-${d.renk}`} data-donem={d.id} style={`left:${((d.yil[0] - y0) / span) * 100}%;width:${((d.yil[1] - d.yil[0]) / span) * 100}%`}>
+              <span>{d.ad} <i>yorum</i></span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="vh-cubuklar">
+        {
+          cubuklar.map((s) => (
+            <button
+              class="vh-cubuk"
+              type="button"
+              data-no={s.no}
+              data-tur={s.tur}
+              data-donem={s.donem}
+              style={`--xm:${s.xm.toFixed(3)};--xn:${s.xn.toFixed(3)};--xz:${s.xz.toFixed(3)};--h:${s.h.toFixed(2)}`}
+              aria-label={`${s.no}. ${s.ad}, ${s.ayet} ayet, ${s.tur === 'mekki' ? 'Mekkî' : 'Medenî'}, nüzul sırası ${s.nuzul}`}
+            />
+          ))
+        }
+      </div>
+      <div class="vh-sure-eksen vh-eksen-sira" aria-hidden="true"><span>1</span><span>114</span></div>
+      <div class="vh-sure-eksen vh-eksen-zaman" aria-hidden="true">
+        {yilIsaretleri.map((y) => <span style={`left:${((y - y0) / span) * 100}%`}>{y}</span>)}
+      </div>
+    </div>
+    <p class="vh-sure-not">
+      Çubuk boyu ayet sayısının karekökü (en uzun sure 286 ayet, en kısası 3; doğrusal ölçekte kısa sureler görünmezdi).
+      <span class="vh-renk vh-mekki">Mekkî</span> <span class="vh-renk vh-medeni">Medenî</span>.
+      Nüzul sırası 1924 Kahire mushafı basımındaki sıradır; kaynaklara göre değişir. "Zaman çizgisinde" görünümünde dönem sınırları ve surelerin dönem içindeki yerleri bu sitenin <b>yorumudur</b>:
+      kaynaklar sure sure tarih vermez, sure kendi döneminde nüzul sırasıyla eşit aralıkla dizilir.
+      Başka dönemlendirmeler (örneğin Nöldeke'ninki) farklı sınırlar çizer; o sıra bu sürümde yok.
+    </p>
+  </div>
+</section>
+
+<style is:global>
+  .vahiy {
+    position: relative;
+    left: 50%;
+    width: min(1480px, calc(100vw - 2.4rem));
+    transform: translateX(-50%);
+    margin: 1.6rem 0 2rem;
+    box-sizing: border-box;
+    --vh-mekki: var(--vurgu);
+    --vh-medeni: var(--vurgu-2);
+  }
+  .vh-ust {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1rem;
+    align-items: start;
+  }
+  .vh-harita {
+    position: relative;
+    height: clamp(460px, calc(100vh - 300px), 720px);
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--zemin);
+    outline: none;
+  }
+  .vh-harita:focus-visible {
+    border-color: var(--vurgu);
+    box-shadow: var(--parilti);
+  }
+  .vh-harita:fullscreen {
+    height: 100vh;
+    border-radius: 0;
+  }
+  .vh-tuval,
+  .vh-etiketler {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .vh-tuval {
+    display: block;
+  }
+  .vh-etiketler {
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .vh-yukleniyor,
+  .vh-webgl {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--soluk);
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    padding: 1rem;
+  }
+  .vh-arac {
+    position: absolute;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+    z-index: 3;
+  }
+  .vh-arac-ust {
+    top: 0.6rem;
+    left: 0.6rem;
+    right: 0.6rem;
+  }
+  .vh-arac .dugme,
+  .vh-abarti {
+    background: var(--panel-koyu);
+    backdrop-filter: blur(4px);
+  }
+  .vh-abarti {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--soluk);
+  }
+  .vh-abarti input {
+    width: 90px;
+    accent-color: var(--vurgu);
+  }
+  .vh-abarti output {
+    min-width: 2.6ch;
+    color: var(--metin);
+  }
+  .vh-arac-ust > .dugme:last-child {
+    margin-left: auto;
+  }
+  .vh-yil {
+    position: absolute;
+    left: 0.9rem;
+    bottom: 0.7rem;
+    z-index: 3;
+    pointer-events: none;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    text-shadow: 0 1px 8px var(--zemin);
+  }
+  .vh-yil-sayi {
+    font-family: var(--yazi-baslik);
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--vurgu);
+    font-variant-numeric: tabular-nums;
+  }
+  .vh-yil-ad {
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--metin);
+  }
+  .vh-arazi {
+    position: absolute;
+    right: 0.7rem;
+    bottom: 0.6rem;
+    z-index: 3;
+    margin: 0;
+    max-width: 22rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    background: var(--panel-koyu);
+    color: var(--soluk);
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+
+  /* etiketler (CSS2D) */
+  .vh-etiket {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: -5px;
+    font: inherit;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--metin);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-shadow: 0 0 4px var(--zemin), 0 0 8px var(--zemin);
+    white-space: nowrap;
+    transition: opacity 0.25s;
+  }
+  button.vh-etiket {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .vh-nokta {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--metin);
+    border: 1px solid var(--zemin);
+    flex: none;
+  }
+  .vh-yaklasik .vh-nokta {
+    background: transparent;
+    border: 1.5px solid var(--metin);
+  }
+  button.vh-etiket .vh-nokta {
+    background: var(--vurgu);
+    border-color: var(--zemin);
+    width: 10px;
+    height: 10px;
+  }
+  button.vh-etiket:hover .vh-ad,
+  button.vh-etiket:focus-visible .vh-ad {
+    color: var(--vurgu);
+  }
+  .vh-etiket.vh-secili .vh-ad {
+    color: var(--vurgu);
+    font-weight: 600;
+  }
+  .vh-bolge {
+    margin-left: 0;
+    color: var(--soluk);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .vh-bolge .vh-nokta {
+    display: none;
+  }
+  .vh-gizli {
+    opacity: 0;
+    pointer-events: none !important;
+  }
+
+  .vh-oynat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .vh-oyna {
+    min-width: 7.6rem;
+  }
+  .vh-hizlar {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .vh-ayirac {
+    width: 1px;
+    height: 1.4rem;
+    background: var(--cizgi);
+    margin: 0 0.3rem;
+  }
+  .vh-ipucu {
+    flex: 1 1 18rem;
+    font-size: 12px;
+    color: var(--soluk);
+  }
+
+  /* zaman cetveli */
+  .vh-cetvel {
+    margin: 1rem 0.4rem 0.4rem;
+  }
+  .vh-cetvel-cizgi {
+    position: relative;
+    height: 58px;
+    border-bottom: 1px solid var(--cizgi-parlak);
+  }
+  .vh-cetvel-donem {
+    position: absolute;
+    bottom: 0;
+    height: 28px;
+    box-sizing: border-box;
+    border-left: 1px solid var(--cizgi);
+    border-right: 1px solid var(--cizgi);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 3px;
+    font-family: var(--yazi-hud);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--soluk);
+    overflow: hidden;
+    white-space: nowrap;
+    transition: background 0.3s;
+  }
+  .vh-cetvel-donem.vh-mekki {
+    background: color-mix(in srgb, var(--vh-mekki) 8%, transparent);
+  }
+  .vh-cetvel-donem.vh-medeni {
+    background: color-mix(in srgb, var(--vh-medeni) 10%, transparent);
+  }
+  .vh-cetvel-donem[data-vurgu] {
+    background: color-mix(in srgb, var(--vurgu) 22%, transparent);
+    color: var(--metin);
+  }
+  .vh-cetvel-yil {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: var(--yazi-hud);
+    font-size: 10px;
+    color: var(--soluk);
+  }
+  .vh-cetvel-olay {
+    position: absolute;
+    top: 22px;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--vurgu);
+    border: 1.5px solid var(--zemin);
+    cursor: pointer;
+  }
+  .vh-cetvel-olay[data-kesin='yil'] {
+    background: transparent;
+    border: 2px solid var(--vurgu);
+  }
+  .vh-cetvel-olay[data-kesin='ay'] {
+    background: color-mix(in srgb, var(--vurgu) 55%, transparent);
+  }
+  .vh-cetvel-olay:hover,
+  .vh-cetvel-olay[aria-current='true'] {
+    transform: scale(1.5);
+    box-shadow: var(--parilti);
+    background: var(--vurgu);
+  }
+  .vh-imlec {
+    position: absolute;
+    top: 12px;
+    bottom: 0;
+    width: 0;
+    border-left: 1px solid var(--sicak);
+    pointer-events: none;
+  }
+
+  .vh-notlar {
+    margin-top: 0.6rem;
+    font-size: 12.5px;
+    color: var(--soluk);
+  }
+  .vh-notlar summary {
+    cursor: pointer;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .vh-notlar ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  /* sağ sütun */
+  .vh-yan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+  .vh-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0.2rem;
+    max-height: clamp(360px, calc(100vh - 470px), 560px);
+    overflow-y: auto;
+    border: 1px solid var(--cizgi);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    scrollbar-width: thin;
+  }
+  .vh-olay-dugme {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--metin);
+    font: inherit;
+    cursor: pointer;
+  }
+  .vh-olay-dugme:hover {
+    background: color-mix(in srgb, var(--vurgu) 8%, transparent);
+  }
+  .vh-olay[data-secili] .vh-olay-dugme {
+    background: color-mix(in srgb, var(--vurgu) 14%, transparent);
+  }
+  .vh-olay-tarih {
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--vurgu);
+  }
+  .vh-olay-baslik {
+    font-size: 15px;
+  }
+  .vh-olay-detay {
+    padding: 0.1rem 0.9rem 0.8rem;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .vh-olay-detay p {
+    margin: 0.35rem 0 0;
+  }
+  .vh-olay-yer {
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    color: var(--soluk);
+  }
+  .vh-olay-ayrilik,
+  .vh-olay-kaynak {
+    font-size: 12.5px;
+    color: var(--soluk);
+  }
+  .vh-olay-detay b {
+    color: var(--metin);
+    font-weight: 600;
+  }
+  .vh-gece {
+    padding: 0.7rem 0.8rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+  }
+  .vh-gece h3 {
+    margin: 0 0 0.5rem;
+  }
+  .vh-gece-tuval {
+    display: block;
+    width: 100%;
+    height: 64px;
+    border-radius: 6px;
+  }
+  .vh-gece-yazi {
+    margin: 0.5rem 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .vh-gece-not {
+    margin: 0.3rem 0 0;
+    font-size: 12px;
+    color: var(--soluk);
+  }
+  .vh-gece-not:empty {
+    display: none;
+  }
+
+  /* sure çubukları */
+  .vh-sureler {
+    margin-top: 1.6rem;
+    padding: 0.8rem 1rem 1rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+  }
+  .vh-sure-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+  }
+  .vh-sure-ust h3 {
+    margin: 0;
+  }
+  .vh-sure-secim {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .vh-sure-bilgi {
+    flex: 1 1 16rem;
+    margin: 0;
+    font-size: 13px;
+    color: var(--soluk);
+    min-height: 1.4em;
+  }
+  .vh-sure-sahne {
+    position: relative;
+    height: 230px;
+    margin: 0.9rem 0.2rem 1.6rem;
+  }
+  .vh-cubuklar {
+    position: absolute;
+    inset: 0 0 0 0;
+  }
+  .vh-cubuk {
+    position: absolute;
+    bottom: 0;
+    width: calc(100% / 114 * 0.74);
+    min-width: 3px;
+    height: calc(var(--h) * 1%);
+    left: calc(var(--xm) * 1%);
+    padding: 0;
+    border: 0;
+    border-radius: 2px 2px 0 0;
+    background: var(--vh-mekki);
+    opacity: 0.88;
+    cursor: pointer;
+    transition: left 0.7s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.2s, background 0.2s;
+  }
+  .vh-cubuk[data-tur='medeni'] {
+    background: var(--vh-medeni);
+  }
+  .vh-cubuk:hover,
+  .vh-cubuk:focus-visible,
+  .vh-cubuk[aria-current='true'] {
+    opacity: 1;
+    outline: 1px solid var(--metin);
+    outline-offset: 1px;
+    z-index: 2;
+  }
+  .vh-sureler[data-siralama='nuzul'] .vh-cubuk {
+    left: calc(var(--xn) * 1%);
+  }
+  .vh-sureler[data-siralama='zaman'] .vh-cubuk {
+    left: calc(var(--xz) * 1% - 1px);
+  }
+  .vh-sureler[data-vurgu] .vh-cubuk {
+    opacity: 0.35;
+  }
+  .vh-sureler[data-vurgu] .vh-cubuk[data-vurgulu] {
+    opacity: 1;
+  }
+  .vh-sure-bantlar {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+  .vh-sureler[data-siralama='zaman'] .vh-sure-bantlar {
+    opacity: 1;
+  }
+  .vh-sure-bant {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--cizgi-parlak);
+    font-family: var(--yazi-hud);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--soluk);
+    padding: 2px 0 0 5px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .vh-sure-bant i {
+    font-style: normal;
+    opacity: 0.7;
+    border: 1px solid var(--cizgi);
+    border-radius: 3px;
+    padding: 0 3px;
+    margin-left: 3px;
+  }
+  .vh-sure-bant[data-vurgu] {
+    background: color-mix(in srgb, var(--vurgu) 9%, transparent);
+    color: var(--metin);
+  }
+  .vh-sure-eksen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1.4rem;
+    height: 1.2rem;
+    font-family: var(--yazi-hud);
+    font-size: 10px;
+    color: var(--soluk);
+    border-top: 1px solid var(--cizgi-parlak);
+    transition: opacity 0.4s;
+  }
+  .vh-eksen-sira {
+    display: flex;
+    justify-content: space-between;
+  }
+  .vh-eksen-zaman {
+    opacity: 0;
+  }
+  .vh-eksen-zaman span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .vh-sureler[data-siralama='zaman'] .vh-eksen-zaman {
+    opacity: 1;
+  }
+  .vh-sureler[data-siralama='zaman'] .vh-eksen-sira {
+    opacity: 0;
+  }
+  .vh-sure-not {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--soluk);
+  }
+  .vh-renk {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border-radius: 3px;
+    color: var(--zemin);
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+  }
+  .vh-renk.vh-mekki {
+    background: var(--vh-mekki);
+  }
+  .vh-renk.vh-medeni {
+    background: var(--vh-medeni);
+  }
+
+  @media (max-width: 1060px) {
+    .vh-ust {
+      grid-template-columns: 1fr;
+    }
+    .vh-liste {
+      max-height: 420px;
+    }
+  }
+  @media (max-width: 960px) {
+    .vahiy {
+      left: 0;
+      width: 100%;
+      transform: none;
+    }
+    .vh-harita {
+      height: 420px;
+    }
+    .vh-yil-sayi {
+      font-size: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vh-cubuk {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { vahiyKur } from '../../scripts/kuran/vahiy';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-vahiy]');
+    if (kok) void vahiyKur(kok);
+  });
+</script>

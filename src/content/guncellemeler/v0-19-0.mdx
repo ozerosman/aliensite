@@ -1,0 +1,22 @@
+---
+surum: 0.19.0
+tarih: 2026-12-25
+baslik: Kuran · Vahyin 23 yılı
+ozet: Yeni Kuran bölümü; Mekke'nin gerçek gökyüzü, 610–632 arası olayların 3B haritası ve oynatılan zaman çizgisi, 114 surenin dönemlere göre yerleşimi.
+---
+
+**Görünen değişiklikler**
+
+- **Kuran dünyası:** gece çölü ve ziyaretçinin saatine göre Mekke'nin (21,4° K) gerçek yıldızlı göğü. Ay evresi hesaplanıyor; ses yok.
+- **Vahyin 23 yılı** (`/kuran/vahiy/vahyin-23-yili/`). **Harita:** iki ölçekli (Bölge, Hicaz) 3B harita; yerler etiketli, yollar çizgi, seçili yolda ilerleyen bir ışık, hiçbir kişi çizilmiyor. Olay seçince kamera oraya gider, Güneş o günün yönünden vurur, arkadaki gökyüzü o günün gecesine döner. **Oynat:** 610'dan 632'ye olaylar sırayla (yavaş, normal, hızlı; durdur, geri, ileri); haritayı sürüklemek ya da tuşa basmak oynatmayı durdurur. **Zaman cetveli** ve siyer listesi haritayla iki yönlü bağlı; her olayda kaynak, kaynaklar ayrışıyorsa iki görüş yan yana.
+- **O gece gökyüzü:** olay gecesinde Güneş ve Ay'ın ufkun üstündeki yolu, Ay'ın aydınlık oranı, doğuş ve batış saatleri. Saati bilinmeyen olaylarda ve gün kesinliği olmayanlarda bunu açıkça yazıyor.
+- **114 sure:** üç sıralama (mushaf, nüzul sırası (1924 Kahire), zaman çizgisinde), Mekkî ve Medenî renkli, çubuk boyu ayet sayısının kareköküyle. Dönem sınırları ve surelerin dönem içindeki yeri yorum olarak işaretli.
+- Saygı ifadeleri (s.a.v., r.a.) yazılıyor; `site.config.ts` içinden `kuran.sayginIfade` ile kapatılır.
+
+**Altyapı**
+
+- `src/scripts/kuran/astro.ts`: Meeus'a göre Jülyen gün, ΔT, Güneş ve Ay, GMST, ufuk koordinatları. Olay saatleri Mekke yerel ortalama güneş saatiyle. Yıldızlar Yale BSC5 (V ≤ 4,5, 904 yıldız).
+- `veri.ts`, `gece.ts`, `oynat.ts`, `arazi.ts` (saf); `gok.ts`, `harita.ts`, `vahiy.ts` (tarayıcı).
+- İçerik koleksiyonları: `siyer` (19 olay), `yerler`, `yollar`, `sureler`. Kıyı çizgisi Natural Earth'ten.
+- **Yükseklik hattı hazır, veri yok:** `araclar/kuran/yukseklik-isle.py` bir DEM'i Terrarium PNG döşemelerine çevirir; `public/kuran/arazi/meta.json` varsa harita kabartıyı açar, yoksa düz kara çizer.
+- Testler: `tests/kuran.test.ts` (13), `tests/kuran-arazi.test.ts` (4).
