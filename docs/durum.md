@@ -290,9 +290,10 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Commit yazarı: Claude'un commit'leri genel yazarla dala atılıyor, PR açılıyor; Osman GitHub'da "Squash and merge" ile birleştiriyor. Sürüm etiketini Osman GitHub Release ile koyuyor.
 
 ## Osman'ın yapacakları
-1. Genişletilmiş plan PR'ını (`merkez-v0.17-plan-pasif`) oku; onay sorularına cevap ver, sonra "Squash and merge" ile birleştir ve dalı sil.
-2. Yeni bir proje sohbeti aç ("v0.17 Elektronik I"), planı ve onay cevaplarını ver; kodu o sohbet yazar.
-3. Her parça PR'ı (v0.17.0 … v0.17.4) birleşince Release, ardından Merkez'e "bak".
+Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez yapıyor; GitHub bağlantısı Osman'ın hesabıyla çalıştığı için commit yazarı yine Osman.
+1. Aşama sohbetini aç, planı ve onay sorularının cevaplarını ver.
+2. Aşama sohbeti PR açınca Merkez'e "bak" de. Merkez derler, test eder, tarayıcıda bakar; sorun yoksa "Squash and merge" ve Release'i kendisi yapar, sorun varsa birleştirmeden söyler.
+3. Birleşen PR'ların dallarını ara ara GitHub'da sil: buradan dal silme ve depo ayarı değiştirme engelli ("birleşince dalı otomatik sil" ayarı da buradan açılamadı). İstersen Settings › General › Pull Requests › "Automatically delete head branches" kutusunu bir kez işaretle; sonra dallar kendiliğinden silinir.
 4. Proje eşitlemesi: "Sync now".
 
 ## Merkez kararları (12 Aralık 2026, v0.3 sonrası)
@@ -302,6 +303,7 @@ Kurallar: `docs/gorsel-dil.md`. Plan ve kararlar: `docs/planlar/v0.11-gorsel-dil
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
 ## Sıradaki adım
+Aynı anda yürüyen üç aşama (25 Aralık 2026): **v0.17 · Elektronik I** (bütün pasif komponentler; plan `docs/planlar/v0.17-elektronik-1.md`), **v0.18 · Kadim Dünya I** (Göbeklitepe; plan `docs/planlar/v0.18-kadim-1.md`), **v0.19 · Kuran I** (Vahyin 23 yılı: dönemin 3B haritası, siyer zaman çizgisi, 23 yılı oynatan animasyon, kelime katmanı, tefsirler, kök ağı; plan `docs/planlar/v0.19-kuran-1.md`). Üç planın PR'ları birleşti (#34–#37). Sürüm numarası: sonra birleşen PR `package.json` sürümünü düşürmez. Aşama PR'ları `durum.md`'de çakışırsa Merkez birleştirir.
 v0.17 · Elektronik I (Merkez planı, 25 Aralık 2026): Atölye dünyasının kendi sahnesi (PCB izleri) ve Three.js bileşen görüntüleyici (kabuk açılınca iç yapı, "Çalıştır" ile içinde olan fizik). Kapsam bütün pasif komponentler (Osman, 25 Aralık 2026: "bütün pasif komponentleri yapalım"). Parçalar: v0.17.0 Atölye + altyapı + giriş sayfası + LED, v0.17.1 direnç ailesi, v0.17.2 kondansatör ailesi, v0.17.3 bobin, trafo ve manyetik parçalar (röle, buzzer, hoparlör), v0.17.4 kristal, diyotlar, koruma ve anahtarlar. Plan: `docs/planlar/v0.17-elektronik-1.md`. Lazer II bekletiliyor (Osman, 25 Aralık 2026: "lazer dursun şimdi"); döndüğünde sonraki boş sürüm numarasını alır. Lazer I (v0.16.0–v0.16.4) bitti. Site ders çalışma aracı değil, "uygulama görme alanı" (Osman, 23 Aralık 2026). EMT ve mekanik için yön: kavram sayfaları + türetme ağı; Osman bu iki dersi seneye tekrar alacak (22 Aralık 2026). Logo heykeli (24 Aralık 2026, siteden ayrı deneme sayfası) beğenildi; Instagram videosu "çok sonra"; ana sayfaya taşıma ayrı küçük iş, Osman isterse. Osman siteyi bilgisayardan kullanıyor; telefon görünümü kontrol ölçütü değil.
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
