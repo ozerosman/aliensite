@@ -18,5 +18,6 @@ ozet: Yeni Kuran bölümü; Mekke'nin gerçek gökyüzü, 610–632 arası olayl
 - `src/scripts/kuran/astro.ts`: Meeus'a göre Jülyen gün, ΔT, Güneş ve Ay, GMST, ufuk koordinatları. Olay saatleri Mekke yerel ortalama güneş saatiyle. Yıldızlar Yale BSC5 (V ≤ 4,5, 904 yıldız).
 - `veri.ts`, `gece.ts`, `oynat.ts`, `arazi.ts` (saf); `gok.ts`, `harita.ts`, `vahiy.ts` (tarayıcı).
 - İçerik koleksiyonları: `siyer` (19 olay), `yerler`, `yollar`, `sureler`. Kıyı çizgisi Natural Earth'ten.
-- **Yükseklik hattı hazır, veri yok:** `araclar/kuran/yukseklik-isle.py` bir DEM'i Terrarium PNG döşemelerine çevirir; `public/kuran/arazi/meta.json` varsa harita kabartıyı açar, yoksa düz kara çizer.
+- **Arazi gerçek yükseklikte:** NOAA'nın ETOPO5 verisi (yaklaşık 9 km çözünürlük). Hicaz dağları, Necd platosu ve Habeşistan yüksekleri görünür; Mekke vadisi gibi küçük yerler bu çözünürlükte görünmez. Daha ince veri `araclar/kuran/yukseklik-isle.py` ile eklenir.
+- **Üst menü düzeni:** ana bölümler üstte, kalanlar "Diğer" altında; hangisinin üstte duracağı `site.config.ts` içindeki `menuUst` listesinden.
 - Testler: `tests/kuran.test.ts` (13), `tests/kuran-arazi.test.ts` (4).

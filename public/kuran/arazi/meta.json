@@ -1,0 +1,33 @@
+{
+ "kaynak": "NOAA ETOPO5 (yaklaşık 9 km çözünürlük)",
+ "kodlama": "terrarium",
+ "taban": {
+  "dosya": "taban.png",
+  "sinir": [
+   28.0,
+   6.0,
+   64.0,
+   42.0
+  ],
+  "genislik": 512,
+  "yukseklik": 512,
+  "enAlcak": -5259.10107421875,
+  "enYuksek": 4133.7783203125
+ },
+ "detay": [
+  {
+   "dosya": "hicaz.png",
+   "sinir": [
+    36.0,
+    18.0,
+    44.0,
+    28.0
+   ],
+   "genislik": 480,
+   "yukseklik": 600,
+   "enAlcak": -2103.005615234375,
+   "enYuksek": 2921.483154296875,
+   "id": "hicaz"
+  }
+ ]
+}

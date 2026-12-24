@@ -64,21 +64,23 @@ def pencere(veri, sinir, hedef_sinir, gen, yuk):
     return np.asarray(img.resize((gen, yuk), Image.BOX if kucultme else Image.BILINEAR, box=(x0, y0, x1, y1)))
 
 
-def terrarium(h: np.ndarray) -> np.ndarray:
+def terrarium(h: np.ndarray, tam_metre=False) -> np.ndarray:
     v = np.clip(h, -11000, 9000).astype('float64') + 32768.0
+    if tam_metre:
+        v = np.rint(v)
     r = np.floor(v / 256.0)
     g = np.floor(v - r * 256.0)
     b = np.floor((v - np.floor(v)) * 256.0)
     return np.stack([r, g, b], axis=-1).astype('uint8')
 
 
-def yaz(dizin: Path, ad: str, veri, sinir, hedef_sinir, gen, kaynak_nodata):
+def yaz(dizin: Path, ad: str, veri, sinir, hedef_sinir, gen, kaynak_nodata, tam_metre=False):
     yuk = round(gen * (hedef_sinir[3] - hedef_sinir[1]) / ((hedef_sinir[2] - hedef_sinir[0])))
     h = pencere(veri, sinir, hedef_sinir, gen, yuk)
     if kaynak_nodata is not None:
         h = np.where(h <= kaynak_nodata + 1, 0.0, h)
     h = np.nan_to_num(h, nan=0.0)
-    Image.fromarray(terrarium(h), 'RGB').save(dizin / f'{ad}.png')
+    Image.fromarray(terrarium(h, tam_metre), 'RGB').save(dizin / f'{ad}.png')
     return {'dosya': f'{ad}.png', 'sinir': list(hedef_sinir), 'genislik': gen, 'yukseklik': yuk,
             'enAlcak': float(h.min()), 'enYuksek': float(h.max())}
 
@@ -88,17 +90,19 @@ def main():
     ap.add_argument('--girdi', required=True, type=Path)
     ap.add_argument('--npy-sinir', nargs=4, type=float)
     ap.add_argument('--kaynak', default='', help="haritada gösterilecek kaynak adı (ör. 'GEBCO 2024')")
+    ap.add_argument('--olcek', type=float, default=1.0, help='çıktı genişliklerini bu oranla küçültür (kaba kaynakta 0.5 yeter)')
+    ap.add_argument('--tam-metre', action='store_true', help='yüksekliği tam metreye yuvarlar (dosya çok küçülür)')
     ap.add_argument('--cikti', type=Path, default=Path('public/kuran/arazi'))
     a = ap.parse_args()
 
     veri, sinir, nodata = oku(a.girdi, a.npy_sinir)
     a.cikti.mkdir(parents=True, exist_ok=True)
     meta = {'kaynak': a.kaynak, 'kodlama': 'terrarium'}
-    t = yaz(a.cikti, 'taban', veri, sinir, SINIR, TABAN_GEN, nodata)
+    t = yaz(a.cikti, 'taban', veri, sinir, SINIR, round(TABAN_GEN * a.olcek), nodata, a.tam_metre)
     meta['taban'] = t
     meta['detay'] = []
     for ad, (s, gen) in DETAYLAR.items():
-        d = yaz(a.cikti, ad, veri, sinir, s, gen, nodata)
+        d = yaz(a.cikti, ad, veri, sinir, s, round(gen * a.olcek), nodata, a.tam_metre)
         d['id'] = ad
         meta['detay'].append(d)
     (a.cikti / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1))

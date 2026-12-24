@@ -263,6 +263,12 @@ export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menud
 ];
 
 /**
+ * Üst menüde her zaman görünen bölümler, bu sırayla. Listede olmayan bölümler ve ekSayfalar "Diğer" altında açılır.
+ * Henüz olmayan bir bölüm (ör. astronomi) burada durabilir; açılınca kendiliğinden yerine gelir.
+ */
+export const menuUst: string[] = ['fizik', 'elektronik', 'astronomi', 'matematik-tezgahi', 'kadim', 'kuran'];
+
+/**
  * Günlük Düşünce (v0.15). Soru havuzu src/content/dusunce/ altındaki MDX dosyalarıdır.
  * Sıra sabit ve tarihe bağlıdır: aynı gün herkes için aynı soru. Gün İstanbul saatine göre gece yarısı değişir.
  * Hafta içi normal havuzdan, cumartesi ve pazar "Haftanın sorusu" havuzundan (ikisinde de aynı soru) çıkar.
