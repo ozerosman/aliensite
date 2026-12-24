@@ -1,0 +1,283 @@
+---
+// GÖBEKLİTEPE 3B (v0.18.1). MDX içinde:
+//   import Gobekli3B from '@/components/kadim/Gobekli3B.astro';
+//   <Gobekli3B />
+// Konum site.config.ts → dunyalar[kadim].konum'dan gelir (sahne ve gökyüzüyle aynı yer). Yapıların ölçüleri, kabartmalar ve metinler
+// src/scripts/kadim/gobekli-tanim.ts'te; hesap gobekli-geo.ts'te (testli); çizim gobekli3b.ts'te (Three.js yalnız ekrana yaklaşınca yüklenir).
+import { dunyalar, bilgiEtiketleri } from '../../site.config';
+
+const konum = dunyalar.find((d) => d.sahne === 'tapinak')?.konum ?? { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 };
+const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.ad, kisa: e.kisa, renk: e.renk })));
+---
+
+<figure class="g3" data-gobekli3b data-enlem={konum.enlem} data-boylam={konum.boylam}>
+  <div class="g3-ust">
+    <figcaption class="etiket">{konum.ad} · ana kazı alanı (3B)</figcaption>
+    <div class="g3-grup" role="group" aria-label="Bakış">
+      <button class="dugme" type="button" data-g3-kamera="genel" aria-pressed="true">Genel</button>
+      <button class="dugme" type="button" data-g3-kamera="ust" aria-pressed="false">Yukarıdan</button>
+      <button class="dugme" type="button" data-g3-kamera="d" aria-pressed="false">D yapısı</button>
+      <button class="dugme" type="button" data-g3-kamera="p18" aria-pressed="false">Dikilitaş 18</button>
+      <button class="dugme" type="button" data-g3-kamera="p43" aria-pressed="false">Dikilitaş 43</button>
+    </div>
+  </div>
+
+  <div class="g3-sahne" data-g3-sahne>
+    <p class="g3-hud" data-g3-hud aria-live="off"></p>
+    <p class="g3-ipucu">Sürükle: döndür · Ctrl + tekerlek: yakınlaştır · Dikilitaşa ya da kabartmaya tıkla</p>
+    <p class="g3-yedek">Bu tarayıcıda WebGL çalışmıyor; 3B sahne gösterilemiyor.</p>
+  </div>
+
+  <div class="g3-denetim">
+    <fieldset class="g3-kutu">
+      <legend>Güneş ve gölge</legend>
+      <label class="g3-kay">
+        <span>Gün <b data-g3-gun-yazi></b></span>
+        <input type="range" data-g3-gun min="1" max="365" step="1" value="1" aria-label="Yılın günü" />
+      </label>
+      <label class="g3-kay">
+        <span>Saat <b data-g3-saat-yazi></b> <small>(yerel, UTC+3)</small></span>
+        <input type="range" data-g3-saat min="0" max="24" step="0.05" value="12" aria-label="Günün saati" />
+      </label>
+      <div class="g3-satir">
+        <button class="dugme" type="button" data-g3-simdi>Şimdi</button>
+        <button class="dugme" type="button" data-g3-golge-egri aria-pressed="false">Gölge ucunun izi</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="g3-kutu">
+      <legend>Çatı</legend>
+      <div class="g3-satir" role="group" aria-label="Çatı hali">
+        <button class="dugme" type="button" data-g3-cati="catisiz" aria-pressed="true">Çatısız</button>
+        <button class="dugme" type="button" data-g3-cati="catili" aria-pressed="false">Çatılı</button>
+      </div>
+      <p class="g3-kucuk">Çatılı hal bir yorum; çatının biçimini ben çizdim.</p>
+    </fieldset>
+
+    <fieldset class="g3-kutu">
+      <legend>Katmanlar</legend>
+      <label class="g3-kay">
+        <span><b data-g3-katman-yazi></b></span>
+        <input type="range" data-g3-katman min="0" max="3" step="0.02" value="0" aria-label="Katman: yapılar doluyor" />
+      </label>
+    </fieldset>
+
+    <fieldset class="g3-kutu">
+      <legend>B · C · D üçgeni</legend>
+      <div class="g3-satir">
+        <button class="dugme" type="button" data-g3-ucgen aria-pressed="false">Üçgeni göster</button>
+        <button class="dugme" type="button" data-g3-olc aria-pressed="false">Kendin işaretle</button>
+        <button class="dugme" type="button" data-g3-olc-sifirla>Sıfırla</button>
+      </div>
+      <p class="g3-kucuk" data-g3-olcum></p>
+    </fieldset>
+  </div>
+
+  <div class="g3-bilgi" data-g3-bilgi aria-live="polite"></div>
+
+  <div class="g3-rastgele">
+    <button class="dugme" type="button" data-g3-rastgele>Şansla bu kadar eşkenar çıkar mı?</button>
+    <p class="g3-kucuk" data-g3-rastgele-yazi>Üç merkezi rastgele atıp kaçının makaledeki kadar eşkenar çıktığını sayıyorum.</p>
+  </div>
+
+  <p class="g3-sematik" data-g3-sematik></p>
+  <script type="application/json" data-g3-etiketler set:html={etiketler.replace(/</g, '\\u003c')} />
+</figure>
+
+<style is:global>
+  .g3 {
+    margin: 1.6rem 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin-2) 80%, transparent);
+  }
+  .g3-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .g3-grup,
+  .g3-satir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .g3-sahne {
+    position: relative;
+    height: clamp(340px, 52vw, 560px);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--cizgi);
+    background: linear-gradient(180deg, #7fa9d3, #d8d2b8);
+  }
+  .g3-tuval {
+    display: block;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .g3-hud {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    top: 8px;
+    right: 10px;
+    margin: 0;
+    padding: 0.25rem 0.55rem;
+    width: fit-content;
+    max-width: calc(100% - 20px);
+    border-radius: 6px;
+    font-family: var(--yazi-hud);
+    font-size: 11.5px;
+    color: #f7f3e6;
+    background: rgba(24, 30, 18, 0.62);
+  }
+  .g3-ipucu {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    bottom: 8px;
+    margin: 0;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #f7f3e6;
+    background: rgba(24, 30, 18, 0.55);
+  }
+  @media (max-width: 560px) {
+    .g3-ipucu {
+      display: none;
+    }
+  }
+  .g3-yedek {
+    display: none;
+    margin: 2rem;
+    color: var(--metin);
+  }
+  .g3[data-yedek] .g3-yedek {
+    display: block;
+  }
+  .g3-denetim {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.7rem;
+    margin-top: 0.8rem;
+  }
+  .g3-kutu {
+    margin: 0;
+    padding: 0.5rem 0.8rem 0.7rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: var(--zemin-2);
+    min-width: 0;
+  }
+  .g3-kutu legend {
+    padding: 0 0.4rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--soluk);
+  }
+  .g3-kay {
+    display: block;
+    margin: 0.2rem 0 0.4rem;
+    font-size: 0.88rem;
+  }
+  .g3-kay span {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .g3-kay small {
+    color: var(--soluk);
+  }
+  .g3-kay input {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .g3-kucuk {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+    line-height: 1.45;
+  }
+  .g3-bilgi {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: var(--zemin-2);
+  }
+  .g3-bilgi p {
+    margin: 0.35rem 0 0;
+  }
+  .g3-bilgi-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.7rem;
+    align-items: baseline;
+  }
+  .g3-rozet {
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--e);
+    border-radius: 999px;
+    color: var(--e);
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .g3-kaynak {
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .g3-rastgele {
+    margin-top: 0.8rem;
+  }
+  .g3-sematik {
+    margin: 0.8rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-gobekli3b]:not([data-hazir])').forEach((kok) => {
+      const sahne = kok.querySelector<HTMLElement>('[data-g3-sahne]');
+      if (!sahne) return;
+      kok.dataset.hazir = '';
+      let basladi = false;
+      const baslat = async () => {
+        if (basladi) return;
+        basladi = true;
+        try {
+          const etiketler = JSON.parse(kok.querySelector('[data-g3-etiketler]')?.textContent || '[]');
+          const modul = await import('../../scripts/kadim/gobekli3b');
+          modul.gobekliKur(kok, etiketler);
+        } catch (e) {
+          console.error('Göbeklitepe 3B açılamadı', e);
+          kok.dataset.yedek = '';
+        }
+      };
+      // Three.js (~700 KB) yalnız sahne ekrana yaklaşınca yüklenir
+      const gozlem = new IntersectionObserver(
+        (kayit) => {
+          if (kayit.some((k) => k.isIntersecting)) {
+            gozlem.disconnect();
+            void baslat();
+          }
+        },
+        { rootMargin: '300px' },
+      );
+      gozlem.observe(sahne);
+    });
+  });
+</script>
