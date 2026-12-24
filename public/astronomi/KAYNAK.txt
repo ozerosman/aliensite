@@ -1,0 +1,4 @@
+Güneş, gezegen, Ay ve Satürn halkası dokuları: Solar System Scope (https://www.solarsystemscope.com/textures/), NASA verisinden.
+Lisans: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Değişiklikler: dosyalar github.com/qt/qt3d deposundaki kopyalardan alındı, küçültülüp yeniden sıkıştırıldı; Satürn halkası dairesel
+görüntüden merkezden dışarı tek bir şeride indirildi. Bazı yerler ölçüm değil: Mars'taki veri boşlukları uydurma araziyle doldurulmuştur.

@@ -1,0 +1,174 @@
+---
+// EVREN GEZGİNİ (v0.20): Güneş Sistemi. Hesap: scripts/astronomi/yorunge.ts, sahne: gezgin.ts.
+import { dosya } from '../../lib/icerik';
+import { CISIMLER } from '../../scripts/astronomi/cisimler';
+import { GEZEGENLER, donem, ogeler } from '../../scripts/astronomi/yorunge';
+
+// Üçüncü yasa grafiği: log–log, x = a³, y = T² (AB ve yıl). Noktalar aynı doğruda çünkü T² = a³.
+const noktalar = GEZEGENLER.map((id) => {
+  const a = ogeler(id, 0).a;
+  return { id, ad: CISIMLER.find((c) => c.id === id)!.ad, renk: CISIMLER.find((c) => c.id === id)!.renk, a, T: donem(a) };
+});
+const X = (a: number) => 34 + ((Math.log10(a ** 3) + 1.6) / 6.6) * 216;
+const Y = (T: number) => 122 - ((Math.log10(T ** 2) + 1.6) / 6.6) * 108;
+const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 2 : 1 });
+---
+
+<section class="eg" data-evren-gezgini data-doku={dosya('astronomi/')} aria-label="Güneş Sistemi gezgini">
+  <div class="eg-sahne" data-eg-sahne>
+    <p class="eg-orta" data-eg-yukleniyor>Güneş Sistemi yükleniyor…</p>
+    <p class="eg-orta" data-eg-yok hidden>Bu tarayıcıda 3B sahne açılamadı (WebGL yok).</p>
+    <div class="eg-etiketler" data-eg-etiketler></div>
+
+    <div class="eg-kutu eg-bilgi">
+      <strong data-eg-ad>Güneş</strong>
+      <p data-eg-cumle></p>
+      <dl>
+        <div><dt>Güneş’e</dt><dd data-hud="gunes">—</dd></div>
+        <div><dt>Dünya’ya</dt><dd data-hud="dunya">—</dd></div>
+        <div><dt>Hızı</dt><dd data-hud="hiz">—</dd></div>
+        <div><dt>Işıkla Dünya’ya</dt><dd data-hud="isik">—</dd></div>
+        <div><dt>Çizilen boyu</dt><dd data-hud="kat">—</dd></div>
+      </dl>
+    </div>
+
+    <div class="eg-kutu eg-isik">
+      <button class="dugme" type="button" data-eg-isik>Güneş’ten ışık gönder</button>
+      <output data-eg-isik-saat></output>
+      <ol data-eg-varis></ol>
+    </div>
+
+    <p class="eg-gecmis" data-eg-gecmis></p>
+    <div class="eg-sag">
+      <button class="dugme" type="button" data-eg-yakin aria-label="Yakınlaş">+</button>
+      <button class="dugme" type="button" data-eg-uzak aria-label="Uzaklaş">−</button>
+      <button class="dugme" type="button" data-eg-tam>Tam ekran</button>
+    </div>
+  </div>
+
+  <div class="eg-git" role="group" aria-label="Cisme git">
+    <button class="dugme" type="button" data-eg-butun>Bütün sistem</button>
+    {CISIMLER.map((c) => (
+      <button class="dugme" type="button" data-eg-git={c.id} aria-pressed="false" style={`--c:${c.renk}`}><i></i>{c.ad}</button>
+    ))}
+  </div>
+
+  <div class="eg-panel">
+    <div>
+      <h3>Zaman</h3>
+      <output class="eg-tarih" data-eg-tarih></output>
+      <div class="eg-sira">
+        <button class="dugme" type="button" data-eg-oynat aria-pressed="true">⏸ Durdur</button>
+        <button class="dugme" type="button" data-eg-geri aria-pressed="false">Geriye</button>
+        <button class="dugme" type="button" data-eg-simdi>Şimdi</button>
+      </div>
+      <label>Hız <output data-eg-hiz-yazi></output><input type="range" data-eg-hiz min="0" max="1" step="0.002" value="0.66" /></label>
+      <label>Tarihe git (1800–2049)<input type="date" data-eg-tarih-sec min="1800-01-01" max="2049-12-31" /></label>
+    </div>
+    <div>
+      <h3>Ölçek</h3>
+      <label>Cisimlerin boyu <output data-eg-olcek-yazi>görünür ölçek</output><input type="range" data-eg-olcek min="0" max="1" step="0.005" value="1" /></label>
+      <p>Uzaklıklar hep gerçek; yalnız cisimlerin boyu büyütülüyor. Sola çekince her şey gerçek boyuna iner ve geriye boşluk kalır. Ay’ın uzaklığı da Dünya’nın içinde kalmasın diye bir miktar açılır, sol uçta gerçeğine döner.</p>
+    </div>
+    <div>
+      <h3>Kepler</h3>
+      <button class="dugme" type="button" data-eg-alan aria-pressed="false">Eşit sürede eşit alan</button>
+      <p data-eg-alan-yazi></p>
+      <svg viewBox="0 0 260 142" role="img" aria-label="Yılın karesi ile uzaklığın küpü: bütün gezegenler aynı doğruda">
+        <line x1="34" y1="122" x2="252" y2="122" /><line x1="34" y1="122" x2="34" y2="12" />
+        <line class="dogru" x1={X(10 ** (-1.4 / 3))} y1={Y(10 ** -0.7)} x2={X(10 ** (4.95 / 3))} y2={Y(10 ** 2.475)} />
+        {noktalar.map((n) => (
+          <g data-eg-t2={n.id} style={`--c:${n.renk}`}>
+            <circle cx={X(n.a)} cy={Y(n.T)} r="4" />
+            <text x={X(n.a) + (X(n.a) < 120 ? 10 : -8)} y={Y(n.T) + (X(n.a) < 120 ? 10 : -7)} text-anchor={X(n.a) < 120 ? 'start' : 'end'}>{n.ad} · {sayi(n.T)} yıl</text>
+          </g>
+        ))}
+        <text class="eksen" x="252" y="137" text-anchor="end">a³ (uzaklığın küpü)</text>
+        <text class="eksen" x="38" y="14">T² (yılın karesi)</text>
+      </svg>
+    </div>
+  </div>
+  <p class="eg-alt">Sürükle: döndür · Ctrl/⌘ + tekerlek: yakınlaş (tam ekranda yalnız tekerlek) · etikete tıkla: oraya uç</p>
+</section>
+
+<style is:global>
+  .eg { position: relative; left: 50%; transform: translateX(-50%); width: min(1480px, calc(100vw - 2.4rem)); margin: 1.6rem 0; --secili: var(--vurgu); }
+  .eg-sahne { position: relative; height: min(74vh, 760px); min-height: 460px; border: 1px solid var(--cizgi); border-radius: 14px; overflow: hidden; background: #03050c; }
+  .eg-sahne > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .eg-sahne > canvas:active { cursor: grabbing; }
+  .eg-orta { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--soluk); }
+  .eg-orta[hidden] { display: none; }
+  .eg-etiketler { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .eg-etiket { all: unset; position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; }
+  .eg-etiket[hidden] { display: none; }
+  .eg-etiket i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); opacity: var(--nokta, 1); }
+  .eg-etiket::before { content: ''; position: absolute; inset: -13px; width: 26px; height: 26px; border-radius: 50%; }
+  .eg-etiket span { position: absolute; left: var(--kay, 8px); top: calc(-1 * var(--kay, 8px) - 1px); font: 500 12px/18px var(--yazi-hud); color: #cfd9ee; white-space: nowrap; text-shadow: 0 0 6px #03050c, 0 0 2px #03050c; }
+  .eg-etiket:hover span, .eg-etiket:focus-visible span, .eg-etiket.secili span { color: var(--c); }
+  .eg-etiket:focus-visible::before { outline: 2px solid var(--c); }
+  .eg-etiket.dar:not(:hover):not(:focus-visible) span { display: none; }
+  .eg-kutu { position: absolute; background: rgba(5, 9, 20, 0.78); border: 1px solid var(--cizgi); border-radius: 10px; padding: 0.75rem 0.9rem; }
+  .eg-bilgi { left: 14px; top: 14px; width: 248px; }
+  .eg-bilgi strong { font-family: var(--yazi-baslik); font-size: 1.25rem; color: var(--secili); }
+  .eg-bilgi p { margin: 0.2rem 0 0.6rem; font-size: 0.86rem; line-height: 1.45; color: var(--metin); }
+  .eg-bilgi dl { margin: 0; display: grid; gap: 0.18rem; }
+  .eg-bilgi dl div { display: flex; justify-content: space-between; gap: 0.6rem; font: 12px/1.5 var(--yazi-hud); }
+  .eg-bilgi dt { color: var(--soluk); }
+  .eg-bilgi dd { margin: 0; color: var(--metin); font-variant-numeric: tabular-nums; }
+  .eg-isik { right: 14px; top: 14px; width: 200px; }
+  .eg-isik .dugme { width: 100%; }
+  .eg-isik output { display: block; font: 600 1.15rem/1.5 var(--yazi-hud); color: #ffe2a0; font-variant-numeric: tabular-nums; }
+  .eg-isik output:empty { display: none; }
+  .eg-isik ol { list-style: none; margin: 0; padding: 0; }
+  .eg-isik li { display: flex; justify-content: space-between; margin: 0; font: 12px/1.7 var(--yazi-hud); }
+  .eg-isik li b { color: var(--c); font-weight: 500; }
+  .eg-gecmis { position: absolute; left: 16px; right: 260px; bottom: 12px; margin: 0; font-size: 0.92rem; color: #cfd9ee; text-shadow: 0 0 8px #03050c; }
+  .eg-sag { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 0.35rem; }
+  .eg-sag .dugme { background: rgba(5, 9, 20, 0.78); }
+  .eg-git { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.7rem 0; }
+  .eg-git .dugme { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .eg-git i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .eg-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  .eg-panel > div { border: 1px solid var(--cizgi); border-radius: 12px; background: var(--panel-koyu); padding: 0.9rem 1rem; display: grid; gap: 0.6rem; align-content: start; }
+  .eg-panel h3 { margin: 0; font-size: 1rem; }
+  .eg-panel p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--soluk); }
+  .eg-panel label { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.6rem; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
+  .eg-panel label output { color: var(--metin); }
+  .eg-panel label input[type='range'] { grid-column: 1 / -1; width: 100%; }
+  .eg-panel input[type='date'] { background: var(--zemin-2); color: var(--metin); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.25rem 0.4rem; font: inherit; color-scheme: dark; }
+  .eg-tarih { font: 600 1.05rem/1.4 var(--yazi-hud); color: var(--metin); font-variant-numeric: tabular-nums; }
+  .eg-sira { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .eg-panel svg { width: 100%; height: auto; }
+  .eg-panel svg line { stroke: var(--cizgi-parlak); stroke-width: 1; }
+  .eg-panel svg .dogru { stroke: var(--soluk); stroke-dasharray: 3 4; }
+  .eg-panel svg circle { fill: var(--c); }
+  .eg-panel svg text { font: 9.5px var(--yazi-hud); fill: var(--c, var(--soluk)); visibility: hidden; }
+  .eg-panel svg .eksen { visibility: visible; fill: var(--soluk); }
+  .eg-panel svg g.secili text, .eg-panel svg g:hover text { visibility: visible; }
+  .eg-panel svg g.secili circle { stroke: #fff; stroke-width: 1.5; r: 6px; }
+  .eg-alt { margin: 0.6rem 0 0; font: 12px/1.6 var(--yazi-hud); color: var(--soluk); }
+  .eg:fullscreen { left: 0; transform: none; width: 100vw; margin: 0; background: #03050c; display: flex; flex-direction: column; }
+  .eg:fullscreen .eg-sahne { flex: 1; height: auto; min-height: 0; border-radius: 0; border: 0; }
+  .eg:fullscreen .eg-git { margin: 0.5rem; }
+  .eg:fullscreen .eg-panel { margin: 0 0.5rem 0.5rem; }
+  .eg:fullscreen .eg-panel > div { padding: 0.5rem 0.8rem; gap: 0.35rem; }
+  .eg:fullscreen .eg-panel p, .eg:fullscreen .eg-panel svg, .eg:fullscreen .eg-alt { display: none; }
+  .eg:fullscreen [data-eg-alan-yazi] { display: block; }
+  @media (max-width: 900px) {
+    .eg-panel { grid-template-columns: minmax(0, 1fr); }
+    .eg-bilgi { width: 200px; }
+    .eg-bilgi p { display: none; }
+    .eg-isik { width: 150px; }
+    .eg-gecmis { right: 16px; bottom: 58px; }
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-evren-gezgini]');
+    if (kok) yakindaCalistir(kok, () => void import('../../scripts/astronomi/gezgin').then((m) => kok.isConnected && m.gezginKur(kok)));
+  });
+</script>
