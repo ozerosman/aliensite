@@ -44,3 +44,21 @@
   background: var(--panel-koyu);
   color: var(--metin) !important;
 }
+
+/* Konu kartları gökyüzünün üstünde: yarı saydam panel gökle karışıp soluk görünüyordu. Kart kâğıt gibi koyu zemin ve koyu yazı alır. */
+:root[data-palet='aydinlik-yesil'] main .izgara .panel {
+  background: var(--panel-koyu);
+  border-color: var(--cizgi-parlak);
+  box-shadow: 0 2px 10px rgba(30, 38, 24, 0.12);
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel h3 {
+  color: var(--metin);
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel p {
+  color: var(--metin);
+  opacity: 0.86;
+}
+:root[data-palet='aydinlik-yesil'] main .izgara .panel .etiket.soluk,
+:root[data-palet='aydinlik-yesil'] main .izgara .panel .rozet {
+  color: var(--soluk);
+}

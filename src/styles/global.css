@@ -229,7 +229,8 @@ body[data-arac-sayfa] .hud > span {
   flex-wrap: nowrap;
   white-space: nowrap;
 }
-.menu a {
+.menu a,
+.menu-diger summary {
   font-family: var(--yazi-hud);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -240,11 +241,41 @@ body[data-arac-sayfa] .hud > span {
   border: 1px solid transparent;
 }
 .menu a:hover,
-.menu a[aria-current='page'] {
+.menu a[aria-current='page'],
+.menu-diger summary:hover,
+.menu-diger summary[data-icinde],
+.menu-diger[open] summary {
   color: var(--vurgu);
   border-color: var(--cizgi);
   text-decoration: none;
   background: rgba(95, 227, 255, 0.06);
+}
+/* "Diğer" açılır menüsü: menuUst listesinde olmayan bölümler ve tekil sayfalar */
+.menu-diger {
+  position: relative;
+}
+.menu-diger summary {
+  list-style: none;
+  cursor: pointer;
+}
+.menu-diger summary::-webkit-details-marker {
+  display: none;
+}
+.menu-diger summary::after {
+  content: '▾';
+  margin-left: 0.45em;
+}
+.menu-diger-kutu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 230px;
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.15rem;
+  background: var(--zemin-2);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
 }
 .dugme {
   font: inherit;
@@ -350,9 +381,16 @@ body[data-arac-sayfa] .hud > span {
   .menu.acik {
     display: flex;
   }
-  .menu a {
+  .menu a,
+  .menu-diger summary {
     padding: 0.8rem 0.6rem;
     font-size: 13px;
+  }
+  .menu-diger-kutu {
+    position: static;
+    border: 0;
+    background: none;
+    padding: 0 0 0 0.8rem;
   }
 }
 

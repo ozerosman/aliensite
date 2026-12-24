@@ -6,7 +6,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import { site, ekSayfalar } from '../site.config';
+import { site, ekSayfalar, menuUst } from '../site.config';
 import { agac, yol, dosya, dunyaBul, adresinBolumu } from '../lib/icerik';
 import { enYeniSurum } from '../lib/surum';
 import { HAVA_ADLARI as havaAdlari } from '../scripts/ses/adlar';
@@ -44,6 +44,8 @@ const menu = [
   ...(await agac()).filter((b) => b.menude !== false).map((b) => ({ id: b.id, baslik: b.baslik, url: b.url })),
   ...ekSayfalar.filter((s) => s.menude !== false).map((s) => ({ id: s.yol, baslik: s.baslik, url: yol(s.yol) })),
 ];
+const ustMenu = menuUst.map((id) => menu.find((m) => m.id === id)).filter((m) => m !== undefined);
+const digerMenu = menu.filter((m) => !menuUst.includes(m.id));
 const acikMi = (m: { id: string; url: string }) => (buBolum ? buBolum.id === m.id : su_an.startsWith(m.url));
 const sekmeler =
   buBolum && buBolum.ekler?.length
@@ -115,14 +117,28 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
         <button class="dugme menu-ac" aria-expanded="false" aria-label="Menüyü aç">Menü</button>
         <nav class="menu" aria-label="Ana menü">
           {
-            menu.map((m) => (
+            ustMenu.map((m) => (
               <a href={m.url} aria-current={acikMi(m) ? 'page' : undefined}>
                 {m.baslik}
               </a>
             ))
           }
+          {
+            digerMenu.length > 0 && (
+              <details class="menu-diger" data-ust-acilir>
+                <summary data-icinde={digerMenu.some(acikMi) ? '' : undefined}>Diğer</summary>
+                <div class="menu-diger-kutu">
+                  {digerMenu.map((m) => (
+                    <a href={m.url} aria-current={acikMi(m) ? 'page' : undefined}>
+                      {m.baslik}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            )
+          }
         </nav>
-        <details class="ayarlar">
+        <details class="ayarlar" data-ust-acilir>
           <summary class="dugme" aria-label="Ayarlar">Ayar</summary>
           <div class="ayar-kutu">
             <div>

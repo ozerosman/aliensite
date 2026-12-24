@@ -8,7 +8,7 @@
 //    Gökyüzü kararırken önce parlak yıldızlar çıkar.
 //  - Uzak tepeler ve ova ufka yaklaştıkça havanın rengine karışır (hava perspektifi): uzak = silik.
 //  - Bulutlar yavaşça sürüklenir ve ovaya gölge düşürür; gölge güneşin tersi yönünde kayar, güneş alçaldıkça daha fazla kayar.
-//  - Kireçtaşı bloklarının üst yüzü gökten, yan yüzü güneşten ışık alır.
+//  - Yakın sırt gerçek tepe siluetidir: yamacın eğimi güneşe dönükse aydınlık, ters yamaç gölgede; tabakalar yamacı izler.
 // Hareketli olan tek şey bulutlar ve gölgeleri; gökyüzü ve kara 20 saniyede bir yeniden çizilir (güneş o sürede ~0,08° gider).
 // Sekme gizliyken ya da animasyonlar kapalıyken çizim durur; sayfadan çıkarken döngü ve dinleyiciler temizlenir.
 import { animAcik, ayarDegisince } from '../ayarlar.js';
@@ -284,79 +284,43 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
     // Işık: üst yüzler gökten (güneşin yüksekliğiyle), yan yüzler güneşten (yönle) alıyor
     const sinH = Math.sin(Math.max(0, gunesYuk) * RAD);
     const goreli = ((gunesYon - 180 + 540) % 360) - 180; // −180…180, doğu −, batı +
-    const yanKuvvet = renk.isik * sinH * 0.5;
     const ambiyans = 0.38 + 0.4 * renk.isik;
     const ustParlak = ambiyans + 0.5 * sinH * renk.isik + 0.12;
-    const solYuz = ambiyans + yanKuvvet * sinterle(-goreli);
-    const sagYuz = ambiyans + yanKuvvet * sinterle(goreli);
 
-    // Sırt gövdesi
-    c.fillStyle = css(carp(yakinRenk, ambiyans * 0.9));
-    c.beginPath();
-    c.moveTo(0, yuk);
-    for (let x = 0; x <= gen + 8; x += 8) c.lineTo(x, ust + f(x));
-    c.lineTo(gen, yuk);
-    c.closePath();
-    c.fill();
-
-    // Kireçtaşı blokları: üst yüzü açık, yan yüzleri güneşe göre
-    const blokSayisi = Math.round(gen / 70);
-    for (let i = 0; i < blokSayisi; i++) {
-      const bx = (i / blokSayisi) * gen + (r() - 0.5) * 50;
-      const bw = 50 + r() * 90;
-      const bh = 16 + r() * 34;
-      const by = ust + f(bx) + 6 + r() * (yuk - ust) * 0.55;
-      const e = bh * 0.55;
-      // üst yüz
-      c.fillStyle = css(carp(yakinRenk, ustParlak));
+    // Sırt: alt köşelerde yükselen gerçek tepe siluetleri. Yüksekliği profilden, aydınlığı yamacın eğiminden gelir:
+    // güneşe bakan yamaç (normali güneş yönüne dönük) aydınlık, ters yamaç gölgede.
+    const gau = (x: number, mer: number, gn: number) => Math.exp(-(((x - mer) / gn) ** 2));
+    const profil = (x: number) =>
+      ust + f(x) - yuk * 0.2 * gau(x, 0, gen * 0.17) - yuk * 0.25 * gau(x, gen, gen * 0.19) - yuk * 0.06 * gau(x, gen * 0.46, gen * 0.13);
+    const gunesYani = Math.sin(goreli * RAD); // −1 güneş solda, +1 sağda
+    const adim = 2;
+    for (let x = 0; x < gen + adim; x += adim) {
+      const y0 = profil(x);
+      const egim = (profil(x + adim) - profil(x - adim)) / (2 * adim); // ekranda y aşağı: egim > 0 → sağa bakan yamaç
+      const yuz = sinirla(egim * 2.2, -1, 1) * gunesYani; // güneşe bakıyorsa +
+      const aydin = ambiyans * 0.9 + 0.5 * sinH * renk.isik * (0.5 + 0.5 * yuz) + 0.1 * sinH * renk.isik;
+      const g = c.createLinearGradient(0, y0, 0, yuk);
+      g.addColorStop(0, css(carp(yakinRenk, aydin)));
+      g.addColorStop(1, css(carp(yakinRenk, aydin * 0.62)));
+      c.fillStyle = g;
+      c.fillRect(x, y0, adim + 0.6, yuk - y0 + 1);
+    }
+    // Kireçtaşı tabakalanması: yamacı izleyen, kendi aralarında düzensiz aralıklı koyu çizgiler
+    c.lineWidth = 1;
+    let d = yuk * 0.022;
+    for (let i = 0; i < 6; i++) {
+      d += yuk * (0.014 + r() * 0.02);
+      c.strokeStyle = css(carp(yakinRenk, 0.5), 0.22 + 0.1 * r());
       c.beginPath();
-      c.moveTo(bx, by);
-      c.lineTo(bx + bw, by);
-      c.lineTo(bx + bw - e * 0.5, by - e * 0.55);
-      c.lineTo(bx + e * 0.4, by - e * 0.55);
-      c.closePath();
-      c.fill();
-      // ön yüz (güneşe dönük yan, ortalama aydınlık)
-      c.fillStyle = css(carp(yakinRenk, (solYuz + sagYuz) * 0.5 * (0.9 + r() * 0.15)));
-      c.fillRect(bx, by, bw, bh);
-      // katman çizgileri: kireçtaşının tabakalanması
-      c.strokeStyle = css(carp(yakinRenk, 0.55), 0.35);
-      c.lineWidth = 1;
-      for (let j = 1; j < 3; j++) {
-        c.beginPath();
-        c.moveTo(bx + 1, by + (bh * j) / 3 + (r() - 0.5) * 2);
-        c.lineTo(bx + bw - 1, by + (bh * j) / 3 + (r() - 0.5) * 2);
-        c.stroke();
-      }
-      // güneşe bakan yan yüz
-      const sol = goreli < 0; // güneş solda (doğuda) ise bloğun sol yanı aydınlık
-      c.fillStyle = css(carp(yakinRenk, sol ? solYuz : sagYuz));
-      c.beginPath();
-      if (sol) {
-        c.moveTo(bx, by);
-        c.lineTo(bx + e * 0.4, by - e * 0.55);
-        c.lineTo(bx + e * 0.4, by - e * 0.55 + bh);
-        c.lineTo(bx, by + bh);
-      } else {
-        c.moveTo(bx + bw, by);
-        c.lineTo(bx + bw - e * 0.5, by - e * 0.55);
-        c.lineTo(bx + bw - e * 0.5, by - e * 0.55 + bh);
-        c.lineTo(bx + bw, by + bh);
-      }
-      c.closePath();
-      c.fill();
+      for (let x = 0; x <= gen + 8; x += 8) (x === 0 ? c.moveTo : c.lineTo).call(c, x, profil(x) + d + f(x * 1.7) * 0.6);
+      c.stroke();
     }
     // Sırtın üst kenarı güneşe doğru parlıyor
     c.strokeStyle = css(karis(carp(yakinRenk, ustParlak), [255, 236, 190], renk.parilti * 0.7), 0.7);
     c.lineWidth = 1.5;
     c.beginPath();
-    for (let x = 0; x <= gen + 8; x += 8) (x === 0 ? c.moveTo : c.lineTo).call(c, x, ust + f(x));
+    for (let x = 0; x <= gen + 8; x += 8) (x === 0 ? c.moveTo : c.lineTo).call(c, x, profil(x));
     c.stroke();
-  }
-
-  /** −1…1 arası bir yönü 0…1 aydınlığa çevirir (güneşe dönük yüz 1). */
-  function sinterle(goreliDerece: number) {
-    return sinirla(0.5 + 0.5 * Math.sin(goreliDerece * RAD * 0.8), 0, 1);
   }
 
   // ---------------------------------------------------------------------------------------------

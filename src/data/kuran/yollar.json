@@ -1,0 +1,54 @@
+[
+ {
+  "id": "kervan",
+  "ad": "Yemen–Şam kervan yolu",
+  "tur": "kara",
+  "noktalar": [
+   "necran",
+   "mekke",
+   "medine",
+   "ula",
+   "tebuk",
+   "sam"
+  ],
+  "yaklasik": true,
+  "not": "Şematik: şehirleri birleştiren çizgi. Gerçek yol su kuyularını ve vadileri izlerdi."
+ },
+ {
+  "id": "habesistan",
+  "ad": "Habeşistan göçleri (deniz yolu)",
+  "tur": "karma",
+  "noktalar": [
+   "mekke",
+   "suaybe",
+   "adulis",
+   "aksum"
+  ],
+  "yaklasik": true,
+  "not": "Şematik: Şuaybe limanından Kızıldeniz'i geçip Adulis'e, oradan Aksum'a. Liman konumları yaklaşık."
+ },
+ {
+  "id": "taif",
+  "ad": "Tâif yolculuğu",
+  "tur": "kara",
+  "noktalar": [
+   "mekke",
+   "taif"
+  ],
+  "yaklasik": true,
+  "not": "Şematik: iki şehri birleştiren çizgi."
+ },
+ {
+  "id": "hicret",
+  "ad": "Hicret güzergâhı",
+  "tur": "kara",
+  "noktalar": [
+   "mekke",
+   "sevr",
+   "kuba",
+   "medine"
+  ],
+  "yaklasik": true,
+  "not": "Şematik: yalnız doğrulanan uç noktalar (Mekke, Sevr, Kuba, Medine) birleştirildi. Kıyıya inen yoldaki ara geçitler (Kudeyd, Hârrar, Lifit…) için güvenilir koordinat bulunamadığından çizilmedi."
+ }
+]

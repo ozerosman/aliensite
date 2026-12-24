@@ -105,6 +105,17 @@ export function ayarPaneliKur() {
     sesSayfaGirdi();
   }
 
+  // Üst menüdeki açılır kutular (Diğer, Ayar): dışarı tıklayınca, Esc'te ya da öbürü açılınca kapanır. Dinleyici bir kez kurulur.
+  if (!window.__ustAcilir) {
+    window.__ustAcilir = true;
+    const kapat = (haric) =>
+      document.querySelectorAll('details[data-ust-acilir][open]').forEach((d) => {
+        if (d !== haric) d.open = false;
+      });
+    document.addEventListener('click', (e) => kapat(e.target instanceof Element ? e.target.closest('details[data-ust-acilir]') : null));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && kapat(null));
+  }
+
   // Telefon menüsü
   const ac = document.querySelector('.menu-ac');
   const menu = document.querySelector('.menu');
