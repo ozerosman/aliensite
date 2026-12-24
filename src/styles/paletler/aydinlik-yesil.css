@@ -15,3 +15,32 @@
   --parilti: 0 0 0 rgba(0, 0, 0, 0);
   color-scheme: light;
 }
+
+/* Sahne bu dünyada gece de olabilir (gerçek gökyüzü): sahnenin üstünde duran başlık, kırıntı ve çerçeve yazıları
+   hangi gökte olursa olsun okunsun diye kâğıt gibi bir zemin ve açık renk yazı alır. */
+:root[data-palet='aydinlik-yesil'] main .sayfa-bas,
+:root[data-palet='aydinlik-yesil'] main .bolum-baslik {
+  background: var(--panel-koyu);
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  padding: 1rem 1.3rem;
+}
+:root[data-palet='aydinlik-yesil'] main .sayfa-bas p {
+  color: var(--metin);
+}
+:root[data-palet='aydinlik-yesil'] .hud,
+:root[data-palet='aydinlik-yesil'] footer.alt {
+  color: rgba(255, 252, 240, 0.86);
+  text-shadow: 0 1px 3px rgba(12, 16, 8, 0.7);
+}
+:root[data-palet='aydinlik-yesil'] footer.alt a {
+  color: inherit;
+}
+
+:root[data-palet='aydinlik-yesil'] main .ders-aciklama {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 8px;
+  background: var(--panel-koyu);
+  color: var(--metin) !important;
+}

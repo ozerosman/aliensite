@@ -123,7 +123,7 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
               </h2>
               <small>{d.konular.length} KAYIT</small>
             </div>
-            {d.aciklama && <p style="color:var(--soluk);margin:-0.4rem 0 1rem">{d.aciklama}</p>}
+            {d.aciklama && <p class="ders-aciklama" style="color:var(--soluk);margin:-0.4rem 0 1rem">{d.aciklama}</p>}
             <KonuListesi konular={d.konular} bosYazi="Bu derste henüz konu yok." />
           </section>
         ))}

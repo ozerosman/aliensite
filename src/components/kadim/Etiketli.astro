@@ -1,0 +1,68 @@
+---
+// ETİKETLİ BİLGİ KUTUSU (v0.18, Kadim Dünya ilkesi). MDX içinde:
+//   import Etiketli from '@/components/kadim/Etiketli.astro';
+//   <Etiketli tur="bulgu">Kazıda şu çıktı…</Etiketli>
+//   <Etiketli tur="yorum" kaynak="DAI, 2016">Araştırmacılar şöyle okuyor…</Etiketli>
+//   <Etiketli tur="spekulasyon">Akademik kabul görmeyen okuma…</Etiketli>
+// Etiketler (ad, renk, açıklama) site.config.ts → bilgiEtiketleri'nden gelir; yeni etiket oraya bir satırla eklenir.
+import { bilgiEtiketleri } from '../../site.config';
+
+interface Props {
+  tur: string;
+  /** Kutunun sonunda görünen kısa kaynak yazısı (isteğe bağlı). */
+  kaynak?: string;
+  kaynakUrl?: string;
+}
+const { tur, kaynak, kaynakUrl } = Astro.props;
+const e = bilgiEtiketleri.find((x) => x.id === tur);
+if (!e) throw new Error(`Etiketli: "${tur}" etiketi site.config.ts → bilgiEtiketleri'nde yok.`);
+---
+
+<aside class:list={['etiketli', `etiketli-${e.id}`]} style={`--e:${e.renk}`}>
+  <span class="etiketli-ad" title={e.aciklama}>{e.ad}</span>
+  <div class="etiketli-govde"><slot /></div>
+  {
+    kaynak && (
+      <p class="etiketli-kaynak">
+        Kaynak: {kaynakUrl ? <a href={kaynakUrl} rel="noopener noreferrer" target="_blank">{kaynak}</a> : kaynak}
+      </p>
+    )
+  }
+</aside>
+
+<style>
+  .etiketli {
+    margin: 1.3rem 0;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--e) 45%, transparent);
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--e) 7%, transparent);
+  }
+  /* Spekülasyon ayrı bir kutu: kesikli kenar, belirgin zemin */
+  .etiketli-spekulasyon {
+    border-style: dashed;
+    border-left-style: solid;
+    background: color-mix(in srgb, var(--e) 10%, transparent);
+  }
+  .etiketli-ad {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--e);
+  }
+  .etiketli-govde :global(p:first-child) {
+    margin-top: 0;
+  }
+  .etiketli-govde :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .etiketli-kaynak {
+    margin: 0.5rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+</style>
