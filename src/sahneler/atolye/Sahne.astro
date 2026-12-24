@@ -1,0 +1,39 @@
+---
+// ATÖLYE DÜNYASININ SAHNESİ (sahne: 'atolye'), v0.17.0.
+// Koyu tezgâh: bir kartın bakır izleri (45° dönüşlü ince hatlar), lehim pedleri ve via'lar.
+// Atımlar bir pedden öbürüne iz boyunca yürür; vardığı ped kısa süre yanar. Rastgele kıvılcım yok.
+// 2B tuval. Animasyon ayarı kapalıysa tek kare çizilir ve durur. Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+---
+
+<div class="tezgah" aria-hidden="true">
+  <canvas id="atolye-tuval"></canvas>
+</div>
+
+<style is:global>
+  .tezgah {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .tezgah canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  body[data-sakin] .tezgah {
+    opacity: 0.55;
+  }
+</style>
+
+<script>
+  import { atolyeKur } from '../../scripts/atolye';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    const t = document.getElementById('atolye-tuval') as HTMLCanvasElement | null;
+    if (t) atolyeKur(t);
+  });
+</script>

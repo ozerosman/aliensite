@@ -1,0 +1,84 @@
+---
+// PASİF KOMPONENT AİLE KARTLARI (v0.17). Veri: src/scripts/elektronik/aileler.ts.
+// Sayfası olan kart bağlantı olur, olmayan "yakında" yazar; sayfa eklendikçe kartlar kendiliğinden dolar.
+import { AILELER } from '../../scripts/elektronik/aileler.ts';
+import { tumKonular, yol } from '../../lib/icerik';
+
+const konular = await tumKonular();
+const var_ = new Map(konular.filter((k) => k.id.startsWith('elektronik/temel-komponentler/')).map((k) => [k.id.split('/').pop()!, k]));
+---
+
+<ul class="aileler">
+  {
+    AILELER.map((a) => {
+      const k = var_.get(a.id);
+      return (
+        <li class:list={['aile', { yakinda: !k }]}>
+          {k ? (
+            <a href={yol(k.id)}>
+              <b>{a.ad}</b>
+              <span>{a.cumle}</span>
+            </a>
+          ) : (
+            <div>
+              <b>{a.ad}</b>
+              <span>{a.cumle}</span>
+              <em>yakında · {a.surum}</em>
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .aileler {
+    list-style: none;
+    padding: 0;
+    margin: 1.2rem 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.7rem;
+  }
+  .aile > a,
+  .aile > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--metin);
+    background: color-mix(in srgb, var(--zemin) 85%, transparent);
+  }
+  .aile > a:hover {
+    border-color: var(--vurgu);
+  }
+  .aile b {
+    color: var(--vurgu);
+    font-weight: 600;
+  }
+  .aile span {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--soluk);
+  }
+  .aile em {
+    margin-top: auto;
+    font-family: var(--yazi-hud);
+    font-size: 12px;
+    font-style: normal;
+    color: var(--soluk);
+  }
+  .yakinda > div {
+    border-style: dashed;
+    border-color: var(--cizgi);
+  }
+  .yakinda b {
+    color: var(--metin);
+  }
+</style>

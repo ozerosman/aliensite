@@ -1,0 +1,93 @@
+---
+baslik: LED
+ozet: Akım p-n eklemde ışığa dönüşüyor. Kabuğu açıp içine bakıyorum, rengi seçince ileri gerilimin neden değiştiğine ve seri direncin neden şart olduğuna bakıyorum.
+seviye: giris
+sira: 2
+etiketler: [LED, p-n eklem, ileri gerilim, seri direnç, foton]
+onceki: elektronik/temel-komponentler/pasif-ve-aktif
+---
+
+import Goruntuleyici from '@/components/elektronik/Goruntuleyici.astro';
+import LedAraci from '@/components/elektronik/LedAraci.astro';
+import Not from '@/components/Not.astro';
+
+## Ne işe yarar?
+
+LED (ışık yayan diyot, light-emitting diode) içinden akım geçince ışık veren bir diyottur. Gösterge ışığı olarak, uzaktan kumandalarda (kızılötesi), aydınlatmada ve ekranların arka ışığında kullanılıyor. Diyot olduğu için akımı yalnız bir yönde geçirir; ters bağlayınca yanmaz.
+
+## İçine bakıyorum
+
+Aşağıdaki modelde 5 mm'lik bir LED'in kabuğunu açabiliyorum. Bir parçaya tıklayınca ne işe yaradığı yazıyor. "Çalıştır"a basınca akımın anottan tele, telden çipe gittiğini, ışığın çip üzerindeki eklemde doğduğunu ve çanağın onu öne yansıttığını görüyorum. Sayfayı kaydırmak sahneyi döndürmez; yakınlaşmak için Ctrl (⌘) tuşuyla kaydır ya da tam ekrana geç.
+
+<Goruntuleyici bilesen="led" />
+
+Uzun bacak anot (artı), kısa bacak katot (eksi). Kabuğun katot tarafındaki düz kesim de katodu gösteriyor. Çipin altındaki çanak katot bacağına bağlı; anotun ucundan çipe ince bir altın tel gidiyor.
+
+## Nasıl çalışır?
+
+Çip, iki yarı iletken katmanın birleşiminden oluşan bir p-n eklemdir. İleri yönde gerilim uygulayınca n tarafından elektronlar, p tarafından delikler ekleme gelir ve orada birleşir. Birleşme sırasında elektron daha düşük enerjili bir düzeye iner ve aradaki enerji farkı bir foton olarak çıkar. Foton enerjisi yaklaşık olarak yasak bant aralığına eşit; dalga boyu onunla belirleniyor:
+
+$$E_{\text{foton}} = \frac{hc}{\lambda} \approx \frac{1240\ \text{eV nm}}{\lambda}$$
+
+Burada $h$ Planck sabiti, $c$ ışık hızı, $\lambda$ dalga boyu. Kırmızı ışık için $\lambda \approx 630$ nm, yani $E \approx 1{,}97$ eV. Mavi için $\lambda \approx 470$ nm, $E \approx 2{,}64$ eV.
+
+İşin yönü şöyle: elektronun ekleme girebilmesi için bir enerji engelini aşması gerek ve bu engel yaklaşık $E/e$ kadar bir gerilimle aşılıyor. Bu yüzden ileri gerilim $V_f$, foton enerjisinin volt cinsinden değerinin biraz üstünde çıkıyor: $V_f \gtrsim E/e$. "Biraz" ise malzemeye ve akıma göre değişiyor.
+
+### Işık neden dar bir koni içinde çıkıyor?
+
+Çip ışığı her yöne yayıyor. Çanak yan ve arkaya giden ışığı öne yansıtıyor, epoksi kubbe ise lens görevi görüyor. Kubbe yuvarlaksa ışık dar bir koniye toplanıyor, uç düzse geniş bir alana yayılıyor. Modelde "Uç" seçeneğinden ikisini değiştirip HUD'daki görüş açısına bakıyorum. Bu değerleri ışın izleyen kendi hesabımdan alıyorum: yuvarlak uçta yaklaşık 27°, düz uçta yaklaşık 91° (tam açı, şiddetin yarıya düştüğü yerler). Gerçek parçalarda bu açı datasheet'te yazıyor ve modelimdeki değerlerle birebir aynı olmaz.
+
+<Not tur="bilgi" baslik="Modelin sınırı">
+Işın izlemem kesit düzleminde, iki boyutlu yapılıyor; üç boyutlu bir LED'de bu değer biraz farklı çıkar. Çanağın yansıtma oranını %92, kubbenin kırılma indisini 1,5 aldım. Sayılar tipik bir 5 mm LED'e göre seçilmiş değerler, belirli bir parça değil.
+</Not>
+
+## Renk ve ileri gerilim
+
+Rengi seçince LED'in çip malzemesi, foton enerjisi ve ileri gerilimi yan yana görünüyor. Grafikte her renk bir nokta; kesikli çizgi $V_f = E/e$ doğrusu. Noktalar çizginin üstünde kalıyor, çünkü $V_f \gtrsim E/e$. Aradaki fark kırmızıda küçük, yeşil-mavi çiplerde (InGaN) büyük ve LED'den LED'e değişiyor; çizgiler datasheet'lerde görülen aralığı gösteriyor.
+
+<LedAraci mod="renk" />
+
+Buradan çıkardığım sonuç: kırmızı LED'i 2 V civarında, mavi ya da beyazı 3 V civarında yakıyorum. 3,3 V'luk bir kaynakla kırmızı LED sorunsuz çalışır; beyaz LED'de ise aradaki fark çok küçük kalır ve akım gerilime çok duyarlı olur.
+
+## Neden seri direnç gerekiyor?
+
+Diyotun akım–gerilim eğrisi üsteldir: $I \propto \exp(V/(nV_T))$. İleri gerilim eşiğe yaklaştıktan sonra gerilimde birkaç on mV'luk artış akımı katlar. LED'i doğrudan bir gerilim kaynağına bağlarsam akımı kaynak değil LED'in kendisi ve sıcaklığı belirler; akım hızla artar, çip ısınır ve yanar. Bu yüzden akımı sınırlayan bir direnci LED'le seri bağlıyorum. Direncin üstünde kalan gerilimi Ohm yasası belirliyor:
+
+$$R = \frac{V_{\text{kaynak}} - V_f}{I}$$
+
+Hesabı aşağıda canlı yapıyorum. Kaynak gerilimini ve istediğim akımı ayarlıyorum; araç gereken direnci buluyor, bir sonraki standart (E12) değere yuvarlıyor ve o değerle gerçekte ne kadar akım geçeceğini yazıyor. Yuvarlamayı yukarı yapıyorum ki akım hedefin altında kalsın. Direncin harcadığı gücü de $P = I^2 R$ ile hesaplıyorum ve ¼ W'lık bir direncin sınırıyla karşılaştırıyorum.
+
+<LedAraci mod="direnc" />
+
+## Datasheet'ten okunacaklar
+
+| Parametre | Sembol | Tipik değer (5 mm kırmızı) | Ne anlama geliyor? |
+| --- | --- | --- | --- |
+| İleri gerilim | $V_f$ | 1,8–2,2 V (20 mA'de) | Akım geçerken LED'in uçlarında düşen gerilim; direnç hesabında kullanılır |
+| Sürekli ileri akım | $I_F$ | 20 mA | Sürekli çalışmada geçebilecek akım; bu değerin üstü ömrü kısaltır |
+| Ters gerilim | $V_R$ | ≈ 5 V | Ters yönde dayanabileceği en büyük gerilim; LED'i ters bağlamak bunu aşabilir |
+| Tepe dalga boyu | $\lambda_p$ | ≈ 630 nm | Işığın en şiddetli olduğu dalga boyu |
+| Görüş açısı | $2\theta_{1/2}$ | 20–60° (uca bağlı) | Şiddetin eksenin yarısına düştüğü tam açı |
+
+## Pinler
+
+| Pin | Ad | Görev |
+| --- | --- | --- |
+| Uzun bacak | Anot (+) | Akım buradan girer; kaynağın artısına (direnç üzerinden) bağlanır |
+| Kısa bacak | Katot (−) | Akım buradan çıkar; kabuktaki düz kesim bu tarafta |
+
+## Türleri
+
+- **Tek renk:** Yukarıda baktığım yapı. Renk çip malzemesinden geliyor.
+- **RGB:** Bir kılıfta kırmızı, yeşil ve mavi üç çip. Ortak anotlu ya da ortak katotlu olur; her renk kendi seri direncini ister.
+- **Adreslenebilir (WS2812 gibi):** İçinde RGB çiplerin yanında bir sürücü entegre devre bulunur; bu yüzden pasif değil, entegre sayılır. Veri hattından gelen komutla rengi ayarlanır.
+- **Kızılötesi (IR):** Yaklaşık 940 nm'de ışır, gözle görülmez. Uzaktan kumandalarda kullanılır. Telefon kamerası çoğu zaman bu ışığı mor-beyaz olarak gösterir.
+
+## Sık yapılan hatalar
+
+- **Direnç koymamak.** Yukarıda anlattığım nedenle LED kısa sürede yanar.
+- **Ters bağlamak.** Işık vermez; ters gerilim sınırı genelde düşüktür (yaklaşık 5 V), aşılırsa LED bozulur.
+- **Aynı dirençle farklı renkleri sürmek.** Renk değişince $V_f$ değişir; aynı $R$ ile akım da değişir.
+- **Paralel LED'leri tek dirençle sürmek.** $V_f$ değerleri aynı olmayınca akım eşit bölünmez. Her LED'e kendi direncini veriyorum.
+
+Kaynak notu: model ve hesaplardaki sayılar 5 mm LED için tipik değerlerdir; belirli bir parçanın datasheet'i yerine geçmez.
