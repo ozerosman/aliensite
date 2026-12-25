@@ -891,7 +891,6 @@ export function gezginKur(kok: HTMLElement): void {
     if (dis) {
       kartYaz(dis);
       kok.querySelectorAll<HTMLButtonElement>('[data-eg-git]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      q<HTMLButtonElement>('[data-eg-alan]').disabled = true;
       q('[data-eg-katmanlar]').hidden = true;
       kok.style.setProperty('--secili', dis.olcu === 'model' ? '#a8dcff' : '#7fe3ff');
       hudGuncelle();
@@ -906,7 +905,6 @@ export function gezginKur(kok: HTMLElement): void {
     q('[data-eg-uydu-not]').textContent = secili === 'jupiter' ? '' : UYDULAR.some((u) => u.gezegen === secili) ? 'Uyduların uzaklığı ve hızı gerçek; o anki yerleri değil.' : '';
     kok.style.setProperty('--secili', c.renk);
     kok.querySelectorAll<HTMLButtonElement>('[data-eg-git]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.egGit === secili)));
-    q<HTMLButtonElement>('[data-eg-alan]').disabled = secili === 'gunes' || secili === 'ay';
     kok.querySelectorAll('[data-eg-t2]').forEach((e) => e.classList.toggle('secili', (e as SVGElement).dataset.egT2 === secili));
     hudGuncelle();
   }
@@ -1140,7 +1138,11 @@ export function gezginKur(kok: HTMLElement): void {
   dinle(q('[data-eg-kati]'), 'click', () => yarisBaslat(true));
   dinle(q('[data-eg-isik]'), 'click', () => (isik ? isikBitir() : isikGonder()));
   dinle(q('[data-eg-alan]'), 'click', () => {
-    alanlar = !alanlar;
+    // Güneş, Ay ya da bir yıldız seçiliyken gösterilecek yörünge yok: en basık yörüngeli gezegene, Merkür'e gider
+    if (!(GEZEGENLER as string[]).includes(secili)) {
+      git('merkur');
+      alanlar = true;
+    } else alanlar = !alanlar;
     q('[data-eg-alan]').setAttribute('aria-pressed', String(alanlar));
     alanCiz();
     if (alanlar) hedefUzaklik = Math.max(hedefUzaklik, ogeler(secili as GezegenId, yuzyilMs(ms)).a * 3.2);

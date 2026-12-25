@@ -1,0 +1,360 @@
+{
+  "uyari": "7. yüzyıldan kalma bir Mekke sokak planı yok. En eski kaynaklar 9. yüzyıldandır (Ezrakî, Fâkihî); yer ve ölçü bilgileri sonradan yazıldı ve çoğu yerde birbirinden ayrışır.",
+  "etiketler": {
+    "kaynakta-var": "Kaynakta var: adı ve yeri bir eserde geçer; ölçüsü kesin değildir.",
+    "yorum": "Yorum: kaynak ya da modern çalışma bir yön ve uzaklık verir, biçimi ve tam yeri benim çizdiğimdir.",
+    "temsili": "Temsilî: o dönemde böyle bir şey olduğu söylenir, ama hiçbir yeri ya da biçimi belli değildir; sahne dolu görünsün diye çizilmiştir."
+  },
+  "yapilar": [
+    {
+      "id": "kabe",
+      "ad": "Kâbe (Kureyş yapısı)",
+      "tur": "kabe",
+      "etiket": "kaynakta-var",
+      "konum": [
+        0,
+        0
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "yariX": 6.2,
+        "yariY": 5.3,
+        "yukseklik": 8.6,
+        "yon": 45,
+        "not": "Köşeleri dört yönü gösterecek biçimde 45° çevrilmiş, kapı kuzeydoğu duvarında. Boyutlar kaynaklarda ayrışır; 18 arşın yaklaşık 8,6 m (arşın 0,48 m alınmıştır, yorum)."
+      },
+      "kaynak": [
+        {
+          "eser": "İbn İshâk / İbn Hişâm, es-Sîre",
+          "yer": "I, 204–205",
+          "not": "Kureyş yapımı, vahiyden yaklaşık beş yıl önce, gemi tahtasıyla çatılı."
+        },
+        {
+          "eser": "Ezrakî, Ahbâr Mekke",
+          "yer": "104–107",
+          "not": "Rum ustanın örttüğü düz dam; iç direkler (ayrıntısı bu sahnede çizilmez, içine girilmez)."
+        },
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Kâbe\"",
+          "not": "Kureyş duvarı bir sıra taştan sonra ahşap bir hatıl konarak örüldü; yükseklik 9 zira'dan 18 zira'ya çıkarıldı; yağmur oluğu (mîzâb) dam kenarından Hicr tarafına akar; Hacerülesved doğu köşe yakınında, yerden yaklaşık 1,5 m."
+        },
+        {
+          "eser": "İki kapılı Kâbe (gzt.com) ve TDV",
+          "not": "Kureyş kapıyı yerden yüksek yaptı. Kapının tam yüksekliği ve boyutu eski kaynaklarda ayrışır: 1,92 m'lik yükseklik bugünkü kapıdan alınmış yorumdur."
+        },
+        {
+          "eser": "Kisve: ensonhaber.com ve gzt.com özetleri (ikincil)",
+          "not": "Cahiliye'de Kâbe hizz, burud, hubur, enmât gibi kumaşlarla örtülürdü; Hz. Peygamber döneminde kırmızı-beyaz çizgili Yemen dokuması anılır. Kalıcı siyah örtü XIII. yüzyıl başında, Abbasi halifesi Nâsır zamanında gelir. Örtünün boyu ve çizgi genişliği yorumdur."
+        }
+      ],
+      "aciklama": "Taş sıraları arasına ahşap hatıl konmuş, düz damlı, yerden yüksek kapılı yapı; Hatîm dışarıda bırakılmıştır. Bugünkü siyah örtü o dönemde yok: üst bölümü kaynakta geçen kırmızı-beyaz çizgili Yemen kumaşıyla çizdim (örtünün boyu ve çizgilerin genişliği yorum). Kapı kuzeydoğu duvarındadır. İçine girilmez: kaynaklara göre içinde resimler vardı.",
+      "figursuz": 10
+    },
+    {
+      "id": "hatim",
+      "ad": "Hatîm (Hıcr)",
+      "tur": "hatim",
+      "etiket": "kaynakta-var",
+      "konum": [
+        -4.4,
+        4.4
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "yariX": 4.4,
+        "yukseklik": 1.5,
+        "not": "Alçak bir çevre duvarı; biçimi ve yüksekliği yorum.",
+        "yon": 45
+      },
+      "kaynak": [
+        {
+          "eser": "Rubin, The Ka'ba (JSAI 8, 1986)",
+          "not": "Hıcr'ın Kâbe'nin ön duvarına bakan bir çevre olduğu."
+        },
+        {
+          "eser": "Ezrakî, Ahbâr Mekke"
+        }
+      ],
+      "aciklama": "Kureyş'in yapıdan dışarıda bıraktığı kısım."
+    },
+    {
+      "id": "zemzem",
+      "ad": "Zemzem kuyusu",
+      "tur": "kuyu",
+      "etiket": "kaynakta-var",
+      "konum": [
+        19,
+        -9
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 1.6,
+        "not": "Kâbe'ye yakın, Makâm'ın yanında; tam uzaklık yorum."
+      },
+      "kaynak": [
+        {
+          "eser": "Ezrakî, Ahbâr Mekke"
+        },
+        {
+          "eser": "Rubin, The Ka'ba (JSAI 8, 1986)",
+          "not": "Zemzem ile Makâm'ın Kâbe'ye yakınlığı."
+        }
+      ],
+      "aciklama": "Kuyu; çevresinde taş bir halka.",
+      "figursuz": 7
+    },
+    {
+      "id": "makam",
+      "ad": "Makâm-ı İbrâhim",
+      "tur": "tas",
+      "etiket": "kaynakta-var",
+      "konum": [
+        11.5,
+        11.5
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 0.5
+      },
+      "kaynak": [
+        {
+          "eser": "Ezrakî, Ahbâr Mekke"
+        }
+      ],
+      "aciklama": "Üzerinde ayak izi olduğu söylenen taş; Kâbe'nin kapısına yakın bir yerde.",
+      "figursuz": 3
+    },
+    {
+      "id": "darunnedve",
+      "ad": "Dârünnedve",
+      "tur": "bina",
+      "etiket": "yorum",
+      "konum": [
+        -14,
+        42
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "yariX": 9,
+        "yariY": 6,
+        "yukseklik": 4.2,
+        "yon": 0,
+        "not": "Boyutu ve biçimi yorum."
+      },
+      "kaynak": [
+        {
+          "eser": "Ezrakî, Ahbâr Mekke",
+          "yer": "II, 101 ve 247"
+        },
+        {
+          "eser": "İbn Hişâm, es-Sîre",
+          "yer": "I, 125"
+        },
+        {
+          "eser": "Dindi, Dârünnedve (DergiPark)"
+        }
+      ],
+      "aciklama": "Kureyş'in danışma evi. Kaynaklara göre Kâbe'nin Şam tarafındaydı, kapısı Kâbe'ye bakardı; uzaklığı ve ölçüsü bilinmiyor.",
+      "figursuz": 28
+    },
+    {
+      "id": "safa",
+      "ad": "Safâ",
+      "tur": "tepe",
+      "etiket": "yorum",
+      "konum": [
+        75,
+        -105
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 6
+      },
+      "kaynak": [
+        {
+          "eser": "Kur'ân 2:158"
+        },
+        {
+          "eser": "Ezrakî, Ahbâr Mekke"
+        }
+      ],
+      "aciklama": "Ebû Kubeys'in eteğinde bir tepe. Kâbe'nin yaklaşık 130 m güneydoğusu diye anılır; modern ölçüdür, yeri yorumdur.",
+      "figursuz": 22
+    },
+    {
+      "id": "merve",
+      "ad": "Merve",
+      "tur": "tepe",
+      "etiket": "yorum",
+      "konum": [
+        40,
+        340
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 6
+      },
+      "kaynak": [
+        {
+          "eser": "Kur'ân 2:158"
+        },
+        {
+          "eser": "Ezrakî, Ahbâr Mekke"
+        }
+      ],
+      "aciklama": "Kuayki'ân eteğinde bir tepe. Safâ'yla arası yaklaşık 450 m diye anılır; yeri yorumdur.",
+      "figursuz": 22
+    },
+    {
+      "id": "say-yolu",
+      "ad": "Sa'y yolu",
+      "tur": "yol",
+      "etiket": "yorum",
+      "yil": [
+        600,
+        632
+      ],
+      "yol": [
+        [
+          75,
+          -105
+        ],
+        [
+          62,
+          -30
+        ],
+        [
+          48,
+          60
+        ],
+        [
+          44,
+          170
+        ],
+        [
+          42,
+          260
+        ],
+        [
+          40,
+          340
+        ]
+      ],
+      "kaynak": [
+        {
+          "eser": "Kur'ân 2:158"
+        }
+      ],
+      "aciklama": "Safâ ile Merve arasında yürünen yol; gerçek güzergâhı bilinmiyor, vadi tabanını izleyen bir çizgi çizdim."
+    },
+    {
+      "id": "hazvere",
+      "ad": "Hazvere pazarı",
+      "tur": "carsi",
+      "etiket": "yorum",
+      "konum": [
+        -40,
+        -108
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 44,
+        "yon": 20,
+        "not": "Pazarın Mekke içinde olduğu kaynakta var; yeri, düzeni ve tezgâh sayısı benim yorumum. Modern bir yer sözlüğü (Beth Mardutho) Hazvere'yi Kâbe'nin hemen güneybatısına koyar; Harem sonradan genişlediği için pazarı o noktanın biraz dışına, güneybatıya çizdim."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Pazar\" (Cengiz Kallek)",
+          "not": "Mekke'nin içinde Hazvere pazarı gibi bazı pazarlar bulunduğunu söyler; yer, düzen ya da mal listesi vermez."
+        },
+        {
+          "eser": "Beth Mardutho Gazetteer, Ḥazwara",
+          "yer": "bqgazetteer.bethmardutho.org/place/5303",
+          "not": "Mekke'de bir mahalle ve pazar; koordinat modern bir tahmin (21,42175° K, 39,826° D)."
+        },
+        {
+          "eser": "Pazar tanımı: alıcı ve satıcıların belli zamanlarda toplandığı üstü açık alan",
+          "not": "Gölgelik, sergi ve terazi bu yüzden temsilîdir: Câhiliye pazarının düzenine dair cümle bulamadım."
+        }
+      ],
+      "mallar": [
+        {
+          "id": "deri",
+          "ad": "Deri",
+          "etiket": "yorum",
+          "kaynak": "TDV, \"Ukâz\" (Elnure Azizova): Tâif'ten deri gelirdi. Mekke pazarı için doğrudan kayıt bulamadım."
+        },
+        {
+          "id": "giyecek",
+          "ad": "Giyecek, kumaş",
+          "etiket": "yorum",
+          "kaynak": "TDV, \"Ukâz\": Yemen'den giyecek gelirdi. Mekke pazarı için doğrudan kayıt bulamadım."
+        },
+        {
+          "id": "uzum",
+          "ad": "Üzüm, kuru üzüm",
+          "etiket": "yorum",
+          "kaynak": "TDV, \"Ukâz\": Suriye'den üzüm. Kurusunu Tâif için anan kaynak ikincildir (sorularlaislamiyet.com)."
+        },
+        {
+          "id": "yag",
+          "ad": "Yağ",
+          "etiket": "yorum",
+          "kaynak": "TDV, \"Ukâz\": Suriye'nin şehirlerinden yağ. Mekke pazarı için doğrudan kayıt bulamadım."
+        },
+        {
+          "id": "koku",
+          "ad": "Koku, tütsü",
+          "etiket": "yorum",
+          "kaynak": "Misk, anber ve tütsü ticareti: Hitit Üniversitesi lisansüstü tezi (earsiv.hitit.edu.tr), ikincil kaynak."
+        },
+        {
+          "id": "hurma",
+          "ad": "Hurma",
+          "etiket": "yorum",
+          "kaynak": "Mekke pazarı ya da kervan yükleri için hurma kaydı bulamadım; temsilî olarak koydum. (Yalnız Tâif'te hurma yetiştiği ikincil bir kaynakta geçiyor: sorularlaislamiyet.com.)"
+        }
+      ],
+      "aciklama": "Mekke'nin içinde bir pazar. Mal listesini Câhiliye panayırlarını anlatan maddelerden aldım; Hazvere'de tam olarak ne satıldığını söyleyen bir kaynak bulamadım. Hurmayı temsilî olarak koydum: kaynak bulamadım."
+    }
+  ],
+  "yerlesim": {
+    "etiket": "temsili",
+    "tohum": 7,
+    "yil": [
+      600,
+      632
+    ],
+    "kaynak": [
+      {
+        "eser": "Tuncer, Between Text and Terrain (Marmara Üniv.)",
+        "not": "Evlerin çoğu çadır, kıl, sazdan; bir kısmı kerpiç, taş nadir; iki katlı ev belgelenmemiş; evler Kâbe'den yüksek değil."
+      }
+    ],
+    "aciklama": "Evlerin yeri, sayısı ve biçimi bilinmiyor. Vadi tabanında ve eteklerinde, eğimin elverdiği yerlerde, Kâbe'ye yakınlığa göre sıklaştırarak dağıttım."
+  }
+}
