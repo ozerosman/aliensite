@@ -1,0 +1,45 @@
+---
+baslik: Dolu yüklü küre
+egik: küre
+ozet: Küreyi disklere dilimliyorum. Dışarıda nokta yükten ayırt edilemiyor, içeride alan merkeze doğru sıfıra iniyor.
+seviye: orta
+sira: 3
+etiketler: [elektrostatik, küre, gauss yasası, kabuk]
+onceki: fizik/elektromanyetik-teori/yuklu-disk
+gerekenAraclar: matematik-tezgahi/koordinat-sistemleri/grad-div-curl
+---
+
+import Emt from '@/components/fizik/Emt.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Yük bu kez bütün hacme düzgün dağılmış. Diskin alanını önceki sayfada buldum; küreyi ince disklere dilimleyip onları topluyorum.
+
+<Emt konu="kure" />
+
+Öbür iki cisimde nokta yük yalnız uzakta tutuyordu. Kürede grafiğin boyalı bölgesi **yüzeyde** başlıyor ve bitmiyor: dışarıdaki her yerde sonuç tam $kQ/r^2$, yaklaşık değil. **Merkeze yakın** düğmesine basınca oklar iki yönden geliyor ve birbirini götürüyor.
+
+<NedenBoyle baslik="Gauss yasasıyla tek satırda">
+
+<Anlati baslik="Dolu kürenin alanı" id="yuklu-kure">
+  <Adim baslik="Simetri" denklem="\mathbf{E}(\mathbf{r}) = E(r)\,\hat{r}">
+    Küreyi hangi eksen etrafında döndürürsem döndüreyim aynı küre. Alan yana doğru bir yön seçseydi, dönünce değişirdi. Demek ki yalnız dışarı (ya da içeri) bakabiliyor ve büyüklüğü yalnız $r$'ye bağlı.
+  </Adim>
+  <Adim baslik="Gauss yasası" denklem="\oint \mathbf{E}\cdot d\mathbf{a} = E(r)\,4\pi r^2 = \frac{Q_{\text{iç}}}{\varepsilon_0}">
+    P'den geçen, merkezi aynı bir küre yüzeyi düşünüyorum. Bu yüzeyin her yerinde $E$ aynı ve yüzeye dik; integral bu yüzden $E$ çarpı alan. Gauss yasası (Gauss's law) bunun içerideki yüke bağlı olduğunu söylüyor.
+  </Adim>
+  <Adim baslik="Dışarıda" denklem="r > R:\quad Q_{\text{iç}} = Q \;\Rightarrow\; E = \frac{kQ}{r^2}">
+    Bütün yük yüzeyimin içinde. Yarıçap $R$ formüle hiç girmiyor.
+  </Adim>
+  <Adim baslik="İçeride" denklem="r < R:\quad Q_{\text{iç}} = Q\,\frac{r^3}{R^3} \;\Rightarrow\; E = \frac{kQ\,r}{R^3}">
+    Düzgün dağılımda yük hacimle orantılı, hacim $r^3$ ile. $r^3$'ü alan $r^2$'ye bölünce geriye $r$ kalıyor: alan merkezden dışarı doğru düzgün artıyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+- **Kütleçekim aynı yasa.** Newton'ın kuvveti de $1/r^2$; o yüzden Dünya'yı ve gezegenleri merkezlerinde bir nokta kütle gibi alabiliyoruz. Yoğunluğu düzgün bir gezegenin içinde ağırlık da merkeze doğru böyle azalırdı. Dünya'nın çekirdeği daha yoğun olduğu için gerçek eğri bundan farklı.
+- **Atom çekirdeği.** Yükü yaklaşık düzgün dağılmış küre sayınca alan en büyük değerine çekirdeğin yüzeyinde ulaşıyor, merkezinde değil.
