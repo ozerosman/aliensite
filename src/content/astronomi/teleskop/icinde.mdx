@@ -1,0 +1,23 @@
+---
+baslik: Teleskobun içi
+egik: ışık yolu
+sira: 1
+ozet: Teleskobun kesitini aç; ışık düzeltme merceğinden, aynalardan ve diyagonalden geçip göz merceğine nasıl varıyor, her yüzeyde gerçekten izle.
+seviye: orta
+onceki: astronomi/gokyuzu/takimyildizlari
+etiketler: [teleskop, Maksutov-Cassegrain, Newton, refraktör, ışın izleme, NexStar 127 SLT]
+---
+
+import TeleskopIc from '@/components/astronomi/TeleskopIc.astro';
+
+Teleskop ışığı toplayan bir kovadır. Büyüklüğü açıklık belirler, görüntünün ne kadar büyük olacağını odak uzaklığı. Aşağıdaki kesitte NexStar 127 SLT açık: ışık önce ince bir camdan giriyor, tüpün dibindeki aynaya gidiyor, geri dönüp camın arkasındaki küçük aynaya çarpıyor, birincil aynadaki delikten geçiyor ve diyagonalle yukarı, göz merceğine çıkıyor.
+
+<TeleskopIc />
+
+## Ne görüyorsun?
+
+Her çizgi tek bir ışın. Her yüzeyde Snell yasasıyla kırılıyor ya da aynada yansıyor; cam için kırma indisi dalga boyuna göre değişiyor. Bu yüzden **Mercekli** aleti seçince mavi, yeşil ve kırmızı ışık farklı noktada toplanıyor. Mavinin odağı kırmızıdan daha yakın. Aynalı aletlerde (Maksutov ve Newton) ayna rengi ayırmıyor, odaktaki üç renk üst üste biniyor.
+
+**Yıldız eksenden** kaydırıcısı yıldızı bakış eksenine göre yana alıyor. Newton'da, parabol aynanın kenarında odaktaki leke bir kuyruğa uzuyor. Buna koma (coma) deniyor. Maksutov'da bu etki çok daha küçük.
+
+Odaktaki leke Airy diskinden küçükse görüntü kırınımla sınırlı: daha iyi cam yapmak bir şey değiştirmez, yalnız daha büyük açıklık değiştirir.
