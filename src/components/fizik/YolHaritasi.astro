@@ -1,0 +1,28 @@
+---
+// YOL HARİTASI (v0.25.0): "elimdeki problem hangi sayfaya benziyor?" Sorular ve sayfa kimlikleri MDX'ten, sayfa adları ve özetleri sayfaların kendisinden gelir.
+//   <YolHaritasi sorular={[{ soru: '…', cevap: '…', sayfalar: ['fizik/…'] }]} />
+import { tumKonular } from '../../lib/icerik';
+interface Props { sorular: { soru: string; cevap: string; sayfalar: string[] }[] }
+const konular = await tumKonular();
+const satirlar = Astro.props.sorular.map((s) => ({ ...s, sayfalar: s.sayfalar.map((id) => { const k = konular.find((x) => x.id === id); if (!k) throw new Error(`YolHaritasi: "${id}" sayfası yok.`); return k; }) }));
+---
+
+<ol class="yh">
+  {satirlar.map((s, i) => (
+    <li>
+      <p class="yh-soru">{s.soru}</p>
+      <p class="yh-cevap"><strong>Evet:</strong> {s.cevap}</p>
+      <ul>{s.sayfalar.map((k) => <li><a href={k.url}>{k.baslik}</a></li>)}</ul>
+      {i < satirlar.length - 1 && <p class="yh-hayir">Hayır, sonraki soru ↓</p>}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .yh { list-style: none; margin: 1.2rem 0; padding: 0; }
+  .yh > li { margin: 0 0 0.4rem; padding: 0.8rem 1rem; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--panel-koyu); }
+  .yh p { margin: 0 0 0.4rem; }
+  .yh-soru { font-weight: 600; color: var(--vurgu); }
+  .yh ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; list-style: none; margin: 0; padding: 0; }
+  .yh-hayir { margin: 0.6rem 0 0 !important; font-size: 0.82rem; color: var(--soluk); }
+</style>

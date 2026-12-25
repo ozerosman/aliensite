@@ -1,0 +1,65 @@
+---
+// İKİ KATMANLI DİELEKTRİK (v0.25.0). <Dielektrik /> kondansatörle, <Dielektrik kip="sinir" /> eğik gelen alanla açılır.
+// Hesap src/scripts/fizik/dielektrik.ts, sahne dielektrikSahne.ts. Maddeler dielektrik.ts'teki MADDELER'den.
+import '../tezgah/tz.css';
+import './emt.css';
+import Hud from '../gorsel/Hud.astro';
+import { MADDELER } from '../../scripts/fizik/dielektrik';
+interface Props { kip?: 'plaka' | 'sinir'; m1?: string; m2?: string }
+const { kip = 'plaka', m1 = 'teflon', m2 = 'cam' } = Astro.props;
+for (const m of [m1, m2]) if (!MADDELER.some((x) => x.id === m)) throw new Error(`Dielektrik: "${m}" adında madde yok.`);
+---
+
+<figure class="emt tz" data-dielektrik={kip} data-bag>
+  <div class="emt-ust">
+    <figcaption class="etiket">İKİ MADDE, BİR SINIR</figcaption>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-kip="plaka" aria-pressed={kip === 'plaka' ? 'true' : 'false'}>Kondansatör</button>
+      <button class="dugme" type="button" data-kip="sinir" aria-pressed={kip === 'sinir' ? 'true' : 'false'}>Eğik gelen alan</button>
+      <button class="dugme" type="button" data-cizgi="E" aria-pressed="true">E çizgileri</button>
+      <button class="dugme" type="button" data-cizgi="D" aria-pressed="false">D çizgileri</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="emt-formul" data-formul></div>
+  <div class="tz-govde">
+    <div class="tz-sahne" data-sahne role="img" aria-label="İki katmanlı yalıtkan, içindeki moleküller, sınırdaki bağlı yük ve alan çizgileri">
+      <div class="hud-kutular tz-hud">
+        <div data-yalniz="plaka"><Hud baslik="Plakalar arası" nokta="sonuc" satirlar={[{ ad: 'E₁', id: 'pE1', sonuc: true }, { ad: 'E₂', id: 'pE2', sonuc: true }, { ad: 'gerilim', id: 'pV' }, { ad: 'sığa', id: 'pC' }, { ad: 'sınırdaki yük', id: 'pS' }]} /></div>
+        <div data-yalniz="sinir"><Hud baslik="Sınırda" nokta="sonuc" satirlar={[{ ad: 'θ₁', id: 'sA1' }, { ad: 'θ₂', id: 'sA2', sonuc: true }, { ad: '|E₂| / |E₁|', id: 'sE' }, { ad: '|D₂| / |D₁|', id: 'sD' }, { ad: 'sınırdaki yük', id: 'sS' }]} /></div>
+      </div>
+    </div>
+    <div class="tz-panel">
+      <section class="tz-kutu">
+        {[1, 2].map((n) => (
+          <label class="tz-kaydirici di-madde"><span>ε{n === 1 ? '₁' : '₂'}</span><select data-madde={n} aria-label={`${n}. madde`}>{MADDELER.map((m) => <option value={m.id} selected={m.id === (n === 1 ? m1 : m2)}>{m.ad}</option>)}<option value="ozel">Başka</option></select><input type="range" data-g={`l${n}`} min="0" max="1.904" step="0.004" aria-label={`${n}. maddenin bağıl geçirgenliği`} /><output data-o={`l${n}`}></output></label>
+        ))}
+        <div data-yalniz="plaka">
+          <label class="tz-kaydirici"><span>pay</span><input type="range" data-g="t" min="0.04" max="0.96" step="0.01" aria-label="Birinci maddenin kalınlık payı" /><output data-o="t"></output></label>
+          <div class="tz-dugmeler"><button class="dugme" type="button" data-pil aria-pressed="true">Pil bağlı</button><button class="dugme" type="button" data-hazir="bosluk">Camda hava boşluğu</button><button class="dugme" type="button" data-hazir="ayni">Tek madde</button></div>
+        </div>
+        <div data-yalniz="sinir">
+          <label class="tz-kaydirici"><span>θ₁</span><input type="range" data-g="aci" min="0" max="85" step="1" aria-label="Alanın sınırın dikiyle açısı" /><output data-o="aci"></output></label>
+          <div class="tz-dugmeler"><button class="dugme" type="button" data-hazir="dik">Dik gelen</button><button class="dugme" type="button" data-hazir="su">Havadan suya</button><button class="dugme" type="button" data-hazir="sudan">Sudan havaya</button></div>
+        </div>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket" data-grafikad></span></header>
+        <canvas class="tz-grafik emt-duz" data-grafik aria-label="Alan bileşenleri"></canvas>
+      </section>
+      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .di-madde { grid-template-columns: auto 8.5rem minmax(0, 1fr) auto !important; }
+  .emt [hidden] { display: none; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-dielektrik]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/dielektrikSahne')).kur(kok))));
+</script>

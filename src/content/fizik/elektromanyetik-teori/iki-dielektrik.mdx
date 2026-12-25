@@ -1,0 +1,74 @@
+---
+baslik: İki katmanlı dielektrik
+egik: dielektrik
+ozet: Yalıtkanın içindeki moleküller alanda gerilip sınırda yük bırakıyor. E bu yükü görüyor, D görmüyor; alan bu yüzden sınırda kırılıyor.
+seviye: orta
+sira: 6
+etiketler: [dielektrik, kutuplanma, bağlı yük, yer değiştirme alanı, kondansatör]
+onceki: fizik/elektromanyetik-teori/poisson
+---
+
+import Dielektrik from '@/components/fizik/Dielektrik.astro';
+import YolHaritasi from '@/components/fizik/YolHaritasi.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Metalde elektronlar serbestçe dolaşıyordu. Yalıtkanda (dielectric) dolaşamıyorlar, ama alan onları yerlerinden azıcık oynatıyor: her molekülün artı ucu bir yana, eksi ucu öbür yana kayıyor. Maddenin içinde bu uçlar birbirini örtüyor. Örtülmeyen yalnız yüzeyler kalıyor, orada **bağlı yük** (bound charge) beliriyor.
+
+<Dielektrik kip="plaka" m1="teflon" m2="cam" />
+
+Kırmızı ve mavi toplar moleküllerin iki ucu; aralarındaki açıklığı görünsün diye çok büyüttüm. Sınırın rengi orada kalan yükün işareti. **E çizgileri** ile **D çizgileri** arasında gidip gel: E çizgilerinin bir kısmı sınırda başlıyor ya da bitiyor, D çizgileri hiç bozulmadan geçiyor.
+
+- **Tek madde:** sınır kayboluyor. Bağlı yük maddeler farklı olduğu için var.
+- **Camda hava boşluğu:** incecik boşlukta alan camdakinin altı katı.
+- **Pil sökük**'ken maddeyi değiştir: yük sabit kalıyor, bu kez gerilim oynuyor. Pil bağlıyken gerilim sabit, plakalara yeni yük geliyor.
+
+## Eğik gelince kırılıyor
+
+<Dielektrik kip="sinir" m1="hava" m2="cam" />
+
+Kuralın iki parçası var. Yüzey boyunca E değişmiyor, dik yönde D değişmiyor. İkisi birden tutsun diye alanın yönü değişmek zorunda. Işığın kırılmasına benziyor ama aynı şey değil: ışıkta sinüsler var, burada tanjantlar, üstelik alan daha büyük $\varepsilon$'lu maddede dikten **uzaklaşıyor**.
+
+**Sudan havaya**'ya bas: 70 derece yatık gelen alan havaya neredeyse dik çıkıyor. Suyun $\varepsilon$'u o kadar büyük ki dışarıdan bakınca metal gibi davranıyor.
+
+<NedenBoyle baslik="D nereden çıktı, kırılma kuralı nereden geliyor?">
+
+<Anlati baslik="Bağlı yükten kırılma kuralına" id="iki-dielektrik">
+  <Adim baslik="Kutuplanma" denklem="\mathbf{P} = \varepsilon_0(\varepsilon_r - 1)\,\mathbf{E}">
+    $\mathbf{P}$, birim hacimdeki dipol momenti (polarization). Alan çok büyük değilse gerilme alanla orantılı; $\varepsilon_r$ maddenin ne kadar kolay gerildiğini anlatan sayı. Boşlukta 1, yani gerilecek bir şey yok.
+  </Adim>
+  <Adim baslik="Yüzeyde kalan yük" denklem="\sigma_b = \mathbf{P}\cdot\hat{n}">
+    Bütün artı uçlar aynı yöne biraz kaydıysa yüzeyden o kaymanın dik kısmı kadar yük taşıyor. $\hat{n}$ maddeden dışarı bakıyor. İki maddenin sınırında ikisinin payı toplanıyor: $\sigma_b = P_1^{\perp} - P_2^{\perp}$ (dik yön 1'den 2'ye).
+  </Adim>
+  <Adim baslik="Bağlı yükü saklamak" denklem="\mathbf{D} = \varepsilon_0\mathbf{E} + \mathbf{P} = \varepsilon_r\varepsilon_0\,\mathbf{E}, \qquad \oint \mathbf{D}\cdot d\mathbf{a} = Q_{\text{serbest}}">
+    Bağlı yükü baştan bilmiyorum, çünkü alana bağlı. $\mathbf{D}$'yi (electric displacement) böyle tanımlayınca bağlı yük denklemin içine saklanıyor, Gauss yasasında yalnız benim koyduğum serbest yük kalıyor.
+  </Adim>
+  <Adim baslik="Dik bileşen" denklem="D_1^{\perp} = D_2^{\perp}">
+    Sınırın iki yanına taşan incecik bir kutu alıyorum. İçinde serbest yük yok, o halde üstten giren $D$ alttan çıkıyor. $E$ için aynısını yazamam: kutunun içinde bağlı yük var.
+  </Adim>
+  <Adim baslik="Yüzey boyunca bileşen" denklem="E_1^{\parallel} = E_2^{\parallel}">
+    Durgun alanda kapalı bir yolda yapılan iş sıfır. Sınırın iki yanından giden incecik bir dikdörtgen çiziyorum: üst kenardaki iş alt kenardakini götürmeli, bu da iki $E$'nin eşit olması demek.
+  </Adim>
+  <Adim baslik="Kırılma" denklem="\frac{\tan\theta_2}{\tan\theta_1} = \frac{E_2^{\parallel}/E_2^{\perp}}{E_1^{\parallel}/E_1^{\perp}} = \frac{E_1^{\perp}}{E_2^{\perp}} = \frac{\varepsilon_2}{\varepsilon_1}">
+    Açıyı dikten ölçünce tanjant, yüzey boyunca bileşenin dik bileşene oranı. Üstler eşit olduğu için sadeleşiyor; altların oranını $D$ kuralından biliyorum.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+Kondansatörün plakaları arasına yüksek $\varepsilon$'lu madde konmasının nedeni bu: aynı gerilimde daha çok yük tutuyor. Devre kartında iki bakır yüzün arasındaki FR-4 de istesen de istemesen de bir kondansatör. Yüksek gerilim yalıtımında ise dert ters taraftan geliyor: içeride kalan küçük bir hava kabarcığında alan büyüyor ve boşalma oradan başlıyor.
+
+## Altı sayfanın haritası
+
+Önüme bir elektrostatik problemi gelince sırayla bunları soruyorum:
+
+<YolHaritasi sorular={[
+  { soru: 'Yükün nerede olduğunu biliyor muyum, şekil de küre gibi tam simetrik mi?', cevap: 'Gauss yasası tek satırda bitiriyor.', sayfalar: ['fizik/elektromanyetik-teori/yuklu-kure'] },
+  { soru: 'Yükün nerede olduğunu biliyor muyum ama simetri yetmiyor mu?', cevap: 'Parçalara böl, itişleri topla. Sonucu yakın ve uzak limitlerle denetle.', sayfalar: ['fizik/elektromanyetik-teori/cizgi-yuku', 'fizik/elektromanyetik-teori/yuklu-disk'] },
+  { soru: 'Yükü bilmiyorum; metal var ve düzlem ya da küre gibi düzgün mü?', cevap: 'Metali kaldır, yüzeyi 0 volt yapacak hayalî yükü ara.', sayfalar: ['fizik/elektromanyetik-teori/goruntu-yuku'] },
+  { soru: 'Araya yalıtkan mı giriyor?', cevap: 'Önce serbest yükten D’yi bul, sonra her maddede ε’ye bölüp E’ye geç.', sayfalar: ['fizik/elektromanyetik-teori/iki-dielektrik'] },
+  { soru: 'Hiçbiri değil, şekil eğri büğrü mü?', cevap: 'Izgara kur, her noktayı komşularının ortalamasına çek.', sayfalar: ['fizik/elektromanyetik-teori/poisson'] },
+]} />
