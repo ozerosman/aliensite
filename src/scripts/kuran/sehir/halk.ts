@@ -22,6 +22,12 @@ export interface HalkGirdi {
   gunes: () => THREE.Vector3;
   /** gece mi (0 gündüz … 1 gece): ocak közü parlaması için */
   gece: () => number;
+  /** Rol başına figür sayısını değiştirir (Medine: tavaf 0, nüfus ölçeği); verilmeyen roller ROL_SAYISI'nda kalır. */
+  rolSayisi?: Partial<Record<Rol, number>>;
+  /** Kuyuların sabit yerleri (ENU m); verilmezse çevreden rastgele seçilir. */
+  kuyuNoktalari?: [number, number][];
+  /** Kervanın geliş yönü, kuzeyden doğuya derece; verilmezse Mekke'deki güneybatı. */
+  kervanYon?: number;
 }
 export interface Halk {
   grup: THREE.Group;
@@ -38,6 +44,8 @@ export interface Halk {
   /** Sahnedeki en yakın figürün uzaklığı (ses için). */
   durum(): { carsiFigur: number; kuyuFigur: number };
   at(): void;
+  /** Çarşı o yılda var mı: yoksa satıcı, müşteri, yükçü ve develciler görünmez. */
+  carsiAyarla(acik: boolean): void;
 }
 
 type Act = 'yuru' | 'dur' | 'otur' | 'sat' | 'pazar' | 'cek' | 'tasi' | 'ocak' | 'indir' | 'kos' | 'tavaf' | 'develci' | 'golge';
@@ -128,8 +136,9 @@ export function halkKur(g: HalkGirdi): Halk {
     const gy = (zemin.govde(x, y + 2) - zemin.govde(x, y - 2)) / 4;
     return Math.hypot(gx, gy) < 0.1;
   };
-  const kuyular: { x: number; y: number }[] = [];
-  for (let t = 0; kuyular.length < 9 && t < 8000; t++) {
+  const SAYI: Record<Rol, number> = { ...ROL_SAYISI, ...g.rolSayisi };
+  const kuyular: { x: number; y: number }[] = (g.kuyuNoktalari ?? []).map(([x, y]) => ({ x, y }));
+  for (let t = 0; !g.kuyuNoktalari && kuyular.length < 9 && t < 8000; t++) {
     const a = rnd() * PI * 2;
     const r = 60 + rnd() * 300;
     const x = Math.cos(a) * r;
@@ -196,7 +205,7 @@ export function halkKur(g: HalkGirdi): Halk {
   const merkez = carsi.merkez;
   let sira = 0;
   for (const rol of ROLLER) {
-    for (let i = 0; i < ROL_SAYISI[rol]; i++) {
+    for (let i = 0; i < SAYI[rol]; i++) {
       const cocuk = rol === 'cocuk';
       const kadinMi = rnd() < 0.4;
       const bas: 0 | 1 | 2 = cocuk ? 2 : kadinMi ? 1 : rnd() < 0.78 ? 0 : 2;
@@ -206,7 +215,7 @@ export function halkKur(g: HalkGirdi): Halk {
       const a: Ajan = {
         rol,
         i,
-        esik: ((sira * 0.61803398875) % 1) * 0 + (i + 0.5) / ROL_SAYISI[rol],
+        esik: ((sira * 0.61803398875) % 1) * 0 + (i + 0.5) / SAYI[rol],
         cocuk,
         s: cocuk ? 0.62 + rnd() * 0.12 : 0.93 + rnd() * 0.12,
         x: 0,
@@ -320,7 +329,7 @@ export function halkKur(g: HalkGirdi): Halk {
     return h;
   };
   // Kervan: yük taşıyan beş deve, tek sıra; yol çarşının güneybatısından gelir
-  const gelisYonu = Math.atan2(-0.32, -0.95);
+  const gelisYonu = g.kervanYon === undefined ? Math.atan2(-0.32, -0.95) : Math.atan2(Math.cos((g.kervanYon * PI) / 180), Math.sin((g.kervanYon * PI) / 180));
   const kervanBaslangic: [number, number] = [merkez[0] + Math.cos(gelisYonu) * 230, merkez[1] + Math.sin(gelisYonu) * 230];
   const kervanGiris: [number, number] = [merkez[0] + Math.cos(gelisYonu) * 52, merkez[1] + Math.sin(gelisYonu) * 52];
   for (let i = 0; i < 5; i++) hv('deve', kervanBaslangic[0] - Math.cos(gelisYonu) * i * 5, kervanBaslangic[1] - Math.sin(gelisYonu) * i * 5, 'yuru', 0, true).hiz = 1.25;
@@ -609,6 +618,8 @@ export function halkKur(g: HalkGirdi): Halk {
 
   let oncekiOgle = false;
   let ilkAta = true;
+  let carsiAcik = true;
+  const CARSI_ROLLERI: Rol[] = ['satici', 'musteri', 'yukcu', 'develci'];
   function saatAyarla(s: number) {
     saat = ((s % 24) + 24) % 24;
     const ogle = ogleMi(saat);
@@ -618,7 +629,7 @@ export function halkKur(g: HalkGirdi): Halk {
       ilkAta = false;
     }
     for (const a of ajanlar) {
-      const gor = gorunurMu(a.rol, a.esik, saat);
+      const gor = gorunurMu(a.rol, a.esik, saat) && (carsiAcik || !CARSI_ROLLERI.includes(a.rol));
       if (gor && !a.gorunur) ata(a, ogle);
       a.gorunur = gor && !(a.rol === 'suCeken' || a.rol === 'suTasiyan' ? !kuyular[a.ref] : false);
     }
@@ -685,7 +696,7 @@ export function halkKur(g: HalkGirdi): Halk {
     const sureli = (s: number) => (a.bekle -= dt) <= 0 && s >= 0;
     switch (a.act) {
       case 'tavaf': {
-        const t = tavafYeri(a.i, ROL_SAYISI.tavaf, tavafT, a.cocuk ? 0.9 : 1);
+        const t = tavafYeri(a.i, SAYI.tavaf, tavafT, a.cocuk ? 0.9 : 1);
         a.x = t.x;
         a.y = t.y;
         a.fx = t.dx;
@@ -1360,6 +1371,11 @@ export function halkKur(g: HalkGirdi): Halk {
     grup,
     guncelle,
     saatAyarla,
+    carsiAyarla(acik: boolean) {
+      if (acik === carsiAcik) return;
+      carsiAcik = acik;
+      saatAyarla(saat);
+    },
     sayilar: () => ({ figur: N, hayvan: M, gorunenFigur: ajanlar.filter((a) => a.gorunur).length, gorunenHayvan: M, yakin: yakinSay }),
     dinamik,
     kervan: () => (kervanDurum === 'gel' || kervanDurum === 'git' ? { x: kervanDeve[0].x, y: kervanDeve[0].y } : { x: kervanDeve[0].x, y: kervanDeve[0].y }),

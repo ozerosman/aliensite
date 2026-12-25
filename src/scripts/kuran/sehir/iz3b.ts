@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { MAHALLE_ADIM, MAHALLE_YARICAP } from './yerlesim.ts';
+import type { Kume } from './katman.ts';
 
 export interface IzGirdi {
   yari: number;
@@ -14,6 +15,10 @@ export interface IzGirdi {
   kervanYon: number;
   kabe: [number, number];
   aci: number;
+  /** Çok kümeli şehir (Medine): her kümenin sokak ızgarası kendi açısında çizilir; verilmezse Kâbe çevresinde tek ızgara */
+  kumeler?: Kume[];
+  /** Kâbe çevresinde matâf halkası çizilir mi (Mekke) */
+  tavaf?: boolean;
 }
 
 export function izKur(g: IzGirdi): THREE.CanvasTexture {
@@ -40,28 +45,33 @@ export function izKur(g: IzGirdi): THREE.CanvasTexture {
     }
   };
   // mahalle sokakları: dar (≈2,6 m) ve geniş (her 7. ve 6. hat) yollar
-  const ca = Math.cos(g.aci);
-  const sa = Math.sin(g.aci);
-  const R = MAHALLE_YARICAP;
-  const rot = (ux: number, uy: number): [number, number] => [ux * ca - uy * sa, ux * sa + uy * ca];
-  const n = Math.ceil(R / MAHALLE_ADIM);
-  for (let i = -n; i <= n; i++) {
-    const u = (i + 0.5) * MAHALLE_ADIM;
-    cizgi([rot(u, -R), rot(u, R)], 2.6, 'rg', 0.55);
-    cizgi([rot(-R, u), rot(R, u)], 2.6, 'rg', 0.55);
-    if (((i % 7) + 7) % 7 === 0) cizgi([rot(i * MAHALLE_ADIM, -R), rot(i * MAHALLE_ADIM, R)], 7, 'rg', 0.85);
-    if (((i % 6) + 6) % 6 === 0) cizgi([rot(-R, i * MAHALLE_ADIM), rot(R, i * MAHALLE_ADIM)], 7, 'rg', 0.85);
+  const KUME: { merkez: [number, number]; yaricap: number; rad: number }[] = g.kumeler ? g.kumeler.map((k) => ({ merkez: k.merkez, yaricap: k.yaricap, rad: (k.aci * Math.PI) / 180 })) : [{ merkez: [0, 0], yaricap: MAHALLE_YARICAP, rad: g.aci }];
+  for (const km of KUME) {
+    const ca = Math.cos(km.rad);
+    const sa = Math.sin(km.rad);
+    const R = km.yaricap;
+    const rot = (ux: number, uy: number): [number, number] => [ux * ca - uy * sa + km.merkez[0], ux * sa + uy * ca + km.merkez[1]];
+    const n = Math.ceil(R / MAHALLE_ADIM);
+    for (let i = -n; i <= n; i++) {
+      const u = (i + 0.5) * MAHALLE_ADIM;
+      cizgi([rot(u, -R), rot(u, R)], 2.6, 'rg', 0.55);
+      cizgi([rot(-R, u), rot(R, u)], 2.6, 'rg', 0.55);
+      if (((i % 7) + 7) % 7 === 0) cizgi([rot(i * MAHALLE_ADIM, -R), rot(i * MAHALLE_ADIM, R)], 7, 'rg', 0.85);
+      if (((i % 6) + 6) % 6 === 0) cizgi([rot(-R, i * MAHALLE_ADIM), rot(R, i * MAHALLE_ADIM)], 7, 'rg', 0.85);
+    }
   }
-  // matâf: Kâbe çevresinde halka
-  ctx.strokeStyle = renk('r', 0.9);
-  ctx.lineWidth = 9 * m2p;
-  ctx.beginPath();
-  ctx.arc(px(g.kabe[0]), py(g.kabe[1]), 14 * m2p, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = renk('g', 0.9);
-  ctx.beginPath();
-  ctx.arc(px(g.kabe[0]), py(g.kabe[1]), 14 * m2p, 0, Math.PI * 2);
-  ctx.stroke();
+  if (g.tavaf !== false) {
+    // matâf: Kâbe çevresinde halka
+    ctx.strokeStyle = renk('r', 0.9);
+    ctx.lineWidth = 9 * m2p;
+    ctx.beginPath();
+    ctx.arc(px(g.kabe[0]), py(g.kabe[1]), 14 * m2p, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = renk('g', 0.9);
+    ctx.beginPath();
+    ctx.arc(px(g.kabe[0]), py(g.kabe[1]), 14 * m2p, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // Kâbe'den çarşıya
   cizgi([g.kabe, g.carsi], 7, 'rg', 0.9);
   // kervan yolu: çarşıya güneybatıdan, deve izleriyle

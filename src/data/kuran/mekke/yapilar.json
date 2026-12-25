@@ -1,5 +1,25 @@
 {
   "uyari": "7. yüzyıldan kalma bir Mekke sokak planı yok. En eski kaynaklar 9. yüzyıldandır (Ezrakî, Fâkihî); yer ve ölçü bilgileri sonradan yazıldı ve çoğu yerde birbirinden ayrışır.",
+  "profil": {
+    "ad": "Mekke",
+    "merkez": {
+      "enlem": 21.4225,
+      "boylam": 39.8262
+    },
+    "havasi": "mekke",
+    "kutsal": "kabe",
+    "hudUzak": "Kâbe'ye",
+    "kutsalYakin": [
+      14,
+      38
+    ],
+    "baslangic": {
+      "x": 34,
+      "y": -46
+    },
+    "tavaf": true,
+    "kusYuk": 230
+  },
   "etiketler": {
     "kaynakta-var": "Kaynakta var: adı ve yeri bir eserde geçer; ölçüsü kesin değildir.",
     "yorum": "Yorum: kaynak ya da modern çalışma bir yön ve uzaklık verir, biçimi ve tam yeri benim çizdiğimdir.",

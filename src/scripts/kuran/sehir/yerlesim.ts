@@ -4,6 +4,7 @@
 //  - Kâbe'ye yaklaştıkça sıklaşır, uzaklaştıkça seyrelir; evler en çok vadi tabanı ve alçak etekte.
 // Çıkan her ev "temsilî"dir.
 import type { Zemin } from './zemin.ts';
+import type { Kume } from './katman.ts';
 
 export type EvTuru = 'kerpic' | 'tas' | 'saz' | 'cadir';
 export interface Ev {
@@ -60,6 +61,8 @@ export interface YerlesimGirdi {
   yasak?: [number, number, number][];
   /** boş bırakılacak yollar ve genişlikleri */
   yollar?: { yol: [number, number][]; yari: number }[];
+  /** Verilmezse Kâbe çevresinde tek çekirdek mahalle (Mekke); verilirse her küme kendi ızgarasında kurulur (Medine). */
+  kumeler?: Kume[];
 }
 
 export const MAHALLE_ADIM = 12; // m: ızgara adımı; ev + dar geçit
@@ -68,7 +71,7 @@ export const BOSLUK_KABE = 48; // Kâbe çevresi (Matâf ve açık alan) m. Kayn
 export const EN_FAZLA_EGIM = 0.13; // ≈ 7,4°
 export const EN_YUKSEK_EV = 4.2; // m: kaynaklara göre evler Kâbe'den (≈8,6 m) alçaktır
 
-export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = [] }: YerlesimGirdi): Ev[] {
+export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = [], kumeler }: YerlesimGirdi): Ev[] {
   const r = rastgele(tohum);
   const evler: Ev[] = [];
   const hucre = 8;
@@ -77,27 +80,32 @@ export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = []
   let deneme = 0;
   // ——— Çekirdek mahalle: Kâbe'nin çevresinde döndürülmüş bir ızgarada sık bloklar; hücreler arası 3–5 m'lik dar geçitler, her 6–7 hücrede bir geniş yol ———
   // Yer, sıklık ve yön kaynaklarda yoktur (temsilî); kaynaklar yalnız evlerin Kâbe'ye yakın durduğunu söyler.
-  const ACI = 23 * (Math.PI / 180);
-  const ca = Math.cos(ACI);
-  const sa = Math.sin(ACI);
   const PITCH = MAHALLE_ADIM;
+  // Mekke: Kâbe çevresinde tek küme; küme yoksa bu varsayılan kullanılır (görünüm değişmez)
+  const KUME: Kume[] = kumeler ?? [{ merkez: [0, 0], yaricap: MAHALLE_YARICAP, bosluk: BOSLUK_KABE, aci: 23, bos: 0.16 }];
+  let kTohum = tohum;
   const hx = (i: number, j: number) => {
-    let h = Math.imul(i * 73856093 ^ j * 19349663 ^ tohum, 0x2545f491) >>> 0;
+    let h = Math.imul(i * 73856093 ^ j * 19349663 ^ kTohum, 0x2545f491) >>> 0;
     h ^= h >>> 15;
     return (h >>> 0) / 4294967296;
   };
-  const R = Math.ceil(MAHALLE_YARICAP / PITCH);
+  for (const [ki, km] of KUME.entries()) {
+  kTohum = tohum + ki * 977;
+  const ACI = km.aci * (Math.PI / 180);
+  const ca = Math.cos(ACI);
+  const sa = Math.sin(ACI);
+  const R = Math.ceil(km.yaricap / PITCH);
   for (let i = -R; i <= R; i++)
     for (let j = -R; j <= R; j++) {
       if (evler.length >= adet) break;
       if (((i % 7) + 7) % 7 === 0 || ((j % 6) + 6) % 6 === 0) continue; // geniş yollar
-      if (hx(i, j) < 0.16) continue; // boş hücre: avlu, ağıl, açıklık
+      if (hx(i, j) < km.bos) continue; // boş hücre: avlu, ağıl, açıklık
       const ux = (i + (hx(i + 5, j) - 0.5) * 0.12) * PITCH;
       const uy = (j + (hx(i, j + 9) - 0.5) * 0.12) * PITCH;
-      const x = ux * ca - uy * sa;
-      const y = ux * sa + uy * ca;
-      const u = Math.hypot(x, y);
-      if (u < BOSLUK_KABE + 3 || u > MAHALLE_YARICAP) continue;
+      const x = ux * ca - uy * sa + km.merkez[0];
+      const y = ux * sa + uy * ca + km.merkez[1];
+      const u = Math.hypot(x - km.merkez[0], y - km.merkez[1]);
+      if (u < km.bosluk + 3 || u > km.yaricap) continue;
       if (!zemin.icinde(x, y)) continue;
       const gx = (zemin.govde(x + 3, y) - zemin.govde(x - 3, y)) / 6;
       const gy = (zemin.govde(x, y + 3) - zemin.govde(x, y - 3)) / 6;
@@ -139,15 +147,19 @@ export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = []
       izgara.set(anahtar(x, y), evler.length);
       evler.push({ tur, x, y, z: zmin, yon: taban, boy, en, yuk, ton: hx(i + 3, j + 3), avlu, mahalle: true });
     }
+  }
+  kTohum = tohum;
   while (evler.length < adet && deneme < 120000) {
     deneme++;
     // Kâbe'den uzaklık: yoğunluk üstel azalır
-    const u = MAHALLE_YARICAP + -Math.log(1 - r() * 0.985) * 380;
-    if (u > 1500) continue;
-    if (u < MAHALLE_YARICAP) continue; // çekirdek mahalle ızgaradan
+    // Çok kümeli şehirde (Medine) önce bir küme seçilir; tek kümede r() çağrı sırası aynı kalır (Mekke değişmez)
+    const sk = KUME.length > 1 ? KUME[Math.floor(r() * KUME.length)] : KUME[0];
+    const u = sk.yaricap + -Math.log(1 - r() * 0.985) * (sk.yayil ?? 380);
+    if (u > (kumeler ? sk.yaricap + 3 * (sk.yayil ?? 380) : 1500)) continue;
+    if (u < sk.yaricap) continue; // çekirdek mahalle ızgaradan
     const a = r() * Math.PI * 2;
-    const x = Math.sin(a) * u;
-    const y = Math.cos(a) * u;
+    const x = Math.sin(a) * u + sk.merkez[0];
+    const y = Math.cos(a) * u + sk.merkez[1];
     if (!zemin.icinde(x, y)) continue;
     // eğim: 6 m'de merkezi fark
     const gx = (zemin.govde(x + 3, y) - zemin.govde(x - 3, y)) / 6;

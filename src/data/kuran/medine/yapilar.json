@@ -1,0 +1,505 @@
+{
+  "uyari": "7. yüzyıldan kalma bir Medine (Yesrib) planı yok. En eski kaynaklar 9. yüzyıldandır (İbn Şebbe); Semhûdî'nin Vefâü'l-vefâsı 15. yüzyılda yazıldı. Yer ve ölçü bilgileri sonradan yazıldı ve çoğu yerde ayrışır. Bugünkü Medine ilk Mescid'in çevresini baştan sona değiştirdi: yükseklik verisi (SRTM) modern şehrin binalarını da ölçer.",
+  "etiketler": {
+    "kaynakta-var": "Kaynakta var: adı ve yeri bir eserde geçer; ölçüsü kesin değildir.",
+    "yorum": "Yorum: kaynak ya da modern çalışma bir yön ve uzaklık verir, biçimi ve tam yeri benim çizdiğimdir.",
+    "temsili": "Temsilî: o dönemde böyle bir şey olduğu söylenir, ama hiçbir yeri ya da biçimi belli değildir; sahne dolu görünsün diye çizilmiştir."
+  },
+  "profil": {
+    "ad": "Medine",
+    "merkez": {
+      "enlem": 24.4672,
+      "boylam": 39.6111
+    },
+    "havasi": "medine",
+    "kutsal": "mescit",
+    "hudUzak": "Mescid'e",
+    "kutsalYakin": [
+      26,
+      60
+    ],
+    "baslangic": {
+      "x": -190,
+      "y": -120
+    },
+    "tavaf": false,
+    "nufus": 0.7,
+    "evAdet": 900,
+    "kervanYon": 250,
+    "kusYuk": 420,
+    "zemin": {
+      "duz": [
+        170,
+        340
+      ],
+      "cekirdek": [
+        3600,
+        6200
+      ]
+    },
+    "kumeler": [
+      {
+        "merkez": [
+          0,
+          0
+        ],
+        "yaricap": 190,
+        "bosluk": 58,
+        "aci": 8,
+        "bos": 0.5,
+        "yayil": 120
+      },
+      {
+        "merkez": [
+          628,
+          -3102
+        ],
+        "yaricap": 170,
+        "bosluk": 55,
+        "aci": -12,
+        "bos": 0.5,
+        "yayil": 120
+      },
+      {
+        "merkez": [
+          -1050,
+          520
+        ],
+        "yaricap": 150,
+        "bosluk": 8,
+        "aci": 31,
+        "bos": 0.58,
+        "yayil": 150
+      },
+      {
+        "merkez": [
+          820,
+          980
+        ],
+        "yaricap": 150,
+        "bosluk": 8,
+        "aci": -20,
+        "bos": 0.58,
+        "yayil": 150
+      },
+      {
+        "merkez": [
+          -560,
+          -1450
+        ],
+        "yaricap": 150,
+        "bosluk": 8,
+        "aci": 17,
+        "bos": 0.58,
+        "yayil": 150
+      },
+      {
+        "merkez": [
+          1500,
+          -650
+        ],
+        "yaricap": 130,
+        "bosluk": 8,
+        "aci": -35,
+        "bos": 0.6,
+        "yayil": 150
+      },
+      {
+        "merkez": [
+          -1900,
+          -250
+        ],
+        "yaricap": 130,
+        "bosluk": 8,
+        "aci": 5,
+        "bos": 0.6,
+        "yayil": 150
+      }
+    ],
+    "kuyular": [
+      [
+        -120,
+        60
+      ],
+      [
+        260,
+        -190
+      ],
+      [
+        -640,
+        380
+      ],
+      [
+        500,
+        520
+      ],
+      [
+        -380,
+        -980
+      ],
+      [
+        636,
+        -3040
+      ]
+    ],
+    "bahce": {
+      "tohum": 17,
+      "adet": 34,
+      "hucre": 96,
+      "bolgeler": [
+        [
+          0,
+          0,
+          1900
+        ],
+        [
+          628,
+          -3102,
+          650
+        ]
+      ],
+      "boy": [
+        46,
+        84
+      ],
+      "egim": 0.075,
+      "etiket": "temsili",
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Medine\"",
+          "not": "Ovalık bölgede eskiden beri çok sayıda kuyu bulunduğunu söyler; hurmalıkların sulanması bu kuyulara dayanır."
+        },
+        {
+          "eser": "Müslim, Fezâil 139–141",
+          "not": "Medinelilerin hurma ağaçlarını tozlaştırdığı (te'bîr) bu hadislerde geçer."
+        },
+        {
+          "eser": "Semhûdî, Vefâü'l-vefâ",
+          "not": "Medine'nin bahçe ve kuyularını tek tek adıyla anar. Bu sahnedeki bahçelerin hiçbirinin adını, yerini ya da sınırını Semhûdî'den doğrulayamadım; bu yüzden hepsini adsız ve temsilî çizdim."
+        }
+      ],
+      "aciklama": "Medine'nin hurmalıkları ve kuyularla sulandığı kaynakta var; belli bir bahçenin yeri ve biçimi yok. Bahçelerin yerini eğimi az, düz yerlere ben dağıttım; duvar, patika, kuyu ve ağaç dizilişi temsilîdir.",
+      "sezonlar": [
+        {
+          "id": "tozlasma",
+          "ad": "Çiçeklenme ve tozlaştırma",
+          "aylar": [
+            2,
+            3,
+            4
+          ],
+          "etiket": "yorum",
+          "not": "Tozlaştırmanın Medine'de yapıldığı hadiste geçer (Müslim, Fezâil 139–141); ayları modern hurma tarımından aldım, 7. yüzyıl için kesin değil."
+        },
+        {
+          "id": "ham",
+          "ad": "Yeşil meyve",
+          "aylar": [
+            5,
+            6
+          ],
+          "etiket": "yorum",
+          "not": "Modern hurma tarımı takvimine göre; Medine için 7. yüzyıldan ay kaydı bulamadım."
+        },
+        {
+          "id": "olgunlasma",
+          "ad": "Sarı, kırmızı; yaş hurma",
+          "aylar": [
+            7,
+            8
+          ],
+          "etiket": "yorum",
+          "not": "Modern hurma tarımı takvimine göre; Medine için 7. yüzyıldan ay kaydı bulamadım."
+        },
+        {
+          "id": "hasat",
+          "ad": "Hasat ve kurutma",
+          "aylar": [
+            9,
+            10
+          ],
+          "etiket": "yorum",
+          "not": "Hurmanın kurutma alanında (mirbed) serilmesi kaynakta var (Mescid'in yeri bir mirbeddi); ayları modern tarım takvimine göre koydum."
+        },
+        {
+          "id": "bakim",
+          "ad": "Bakım",
+          "aylar": [
+            11,
+            12,
+            1
+          ],
+          "etiket": "yorum",
+          "not": "Kuru dalların kesilmesi, sulama kanallarının onarımı: temsilî."
+        }
+      ]
+    }
+  },
+  "yapilar": [
+    {
+      "id": "mescit-kudus",
+      "ad": "Mescid-i Nebevî (ilk biçim, kıble Kudüs yönünde)",
+      "tur": "mescit",
+      "etiket": "kaynakta-var",
+      "konum": [
+        0,
+        0
+      ],
+      "yil": [
+        600,
+        622
+      ],
+      "olcu": {
+        "yariX": 15,
+        "yariY": 17.5,
+        "yukseklik": 2.6,
+        "yon": 0,
+        "kible": "kuzey",
+        "direk": 3,
+        "not": "Boyutlar kaynaklarda ayrışır; yaklaşık 30 × 35 m alındı. Duvar yüksekliği yorumdur."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Mescid-i Nebevî\"",
+          "not": "Hicretten sonra yapılan ilk işlerdendir; yeri iki yetime ait hurma kurutma yeriydi (mirbed). Arsa düzeltilip temel atıldı."
+        },
+        {
+          "eser": "Mescid-i Nebevî'nin yapısı (ikincil derlemeler; Buhârî ve İbn Sa'd'a dayanır)",
+          "not": "Duvarlar ham kerpiçten, direkler hurma gövdesinden, örtü hurma dalından; üç kapı. Sıcaktan şikâyet edilince ortaya direkler dikilip hurma dalıyla örtüldü. Ben bu ikincil derlemeleri okudum, birincil metne bakmadım."
+        },
+        {
+          "eser": "Kıble: başlangıçta Kudüs",
+          "not": "Kıble Kâbe'ye sonradan dönüldü (623–624); gölgeli bölüm de o tarafa taşındı."
+        }
+      ],
+      "aciklama": "Bu sahnede çizilen: dört duvar, üç kapı, ortada ve kıble duvarı boyunca hurma gövdesi direkler ve üstlerinde hurma dalından bir gölgelik. Duvar ve direk sayısı, kapıların tam yeri benim yorumum. İçeride kimse çizilmedi, müzik de yok.",
+      "figursuz": 46
+    },
+    {
+      "id": "mescit-kabe",
+      "ad": "Mescid-i Nebevî (kıble Kâbe yönünde)",
+      "tur": "mescit",
+      "etiket": "kaynakta-var",
+      "konum": [
+        0,
+        0
+      ],
+      "yil": [
+        623,
+        632
+      ],
+      "olcu": {
+        "yariX": 15,
+        "yariY": 17.5,
+        "yukseklik": 2.6,
+        "yon": 0,
+        "kible": "guney",
+        "direk": 3,
+        "not": "Gölgeli bölüm kıble değişince güneye (Kâbe yönüne) taşındı; ölçü yorumdur."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Mescid-i Nebevî\"",
+          "not": "Hicretten sonra yapılan ilk işlerdendir; kerpiç duvar, hurma gövdesi direkler, hurma dalı örtü."
+        },
+        {
+          "eser": "Kıble değişimi (623–624)",
+          "not": "Mescidin kıble duvarı Kudüs yönünden Kâbe yönüne alındı. Yeni kıble boyunca gölgeliğin tam ayrıntısını kaynaklarda bulamadım: yön değişimini gösterdim, direk dizisini yorumla koydum."
+        }
+      ],
+      "aciklama": "Aynı mescit, kıble güneye dönmüş hâliyle. Gölgeli bölüm güney duvarı boyunca; kuzey tarafı açık. İçeride kimse çizilmedi, müzik de yok.",
+      "figursuz": 46
+    },
+    {
+      "id": "hucreler",
+      "ad": "Mescide bitişik odalar",
+      "tur": "hucre",
+      "etiket": "yorum",
+      "konum": [
+        19.2,
+        2
+      ],
+      "yil": [
+        622,
+        632
+      ],
+      "olcu": {
+        "yariX": 2.4,
+        "yariY": 9,
+        "yukseklik": 2.2,
+        "yon": 0,
+        "oda": 2,
+        "not": "Odaların sayısı ve boyutu yorumdur; sayıları yıllara göre arttı. Bu sahnede iki oda çizildi."
+      },
+      "kaynak": [
+        {
+          "eser": "Mescide bitişik kerpiç odalar (ikincil derlemeler)",
+          "not": "Odalar mescidin duvarına bitişik, kerpiçten, üstü hurma gövdesi ve dalıyla örtülü. Doğu tarafta oldukları ikincil kaynaklarda geçer; Semhûdî'den doğrulayamadım."
+        }
+      ],
+      "aciklama": "Peygamber ailesinin yaşadığı odalar. Bu odaların çevresinde ve içinde kimse çizilmez; ışık da yanmaz.",
+      "figursuz": 42
+    },
+    {
+      "id": "yeni-pazar",
+      "ad": "Medine pazarı (yeni pazar)",
+      "tur": "carsi",
+      "etiket": "yorum",
+      "konum": [
+        -300,
+        -120
+      ],
+      "yil": [
+        623,
+        632
+      ],
+      "olcu": {
+        "r": 50,
+        "yon": 0,
+        "not": "Pazarın Benî Sâide yöresinde, mescide yakın kurulduğu kaynakta var; tam yeri yorumdur. Vergisiz olduğu ve kalıcı yapı yapılmadığı kaynakta var; tezgâhları bu yüzden alçak ve hafif tuttum (düzenleri temsilî)."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Pazar\"",
+          "not": "Medine'de Câhiliye pazarlarını sayar; Benî Kaynukā' pazarını Buthân vadisi köprüsü civarına koyar."
+        },
+        {
+          "eser": "Dergipark: Medine Pazarı üzerine makaleler (hicret sonrası pazar)",
+          "not": "Müslümanlar için Benî Sâide yöresinde, vergisiz bir pazar kuruldu; kalıcı yapı yapılmaması istendi. Yeri 'mescide yakın' diye geçer, ölçü verilmez."
+        }
+      ],
+      "mallar": [
+        {
+          "id": "hurma",
+          "ad": "Hurma",
+          "etiket": "yorum",
+          "kaynak": "Medine hurmalıkları kaynakta var (TDV \"Medine\"; Müslim, Fezâil 139–141); pazarda satıldığına dair doğrudan kayıt bulamadım."
+        },
+        {
+          "id": "deri",
+          "ad": "Deri",
+          "etiket": "temsili",
+          "kaynak": "Medine pazarı için doğrudan kayıt bulamadım; temsilî."
+        },
+        {
+          "id": "giyecek",
+          "ad": "Giyecek, kumaş",
+          "etiket": "temsili",
+          "kaynak": "Medine pazarı için doğrudan kayıt bulamadım; temsilî."
+        },
+        {
+          "id": "yag",
+          "ad": "Yağ",
+          "etiket": "temsili",
+          "kaynak": "Medine pazarı için doğrudan kayıt bulamadım; temsilî."
+        }
+      ],
+      "aciklama": "Mescid'e yakın, vergisiz pazar. Bu sahnede tezgâhlar alçak ve hafif, kalıcı yapı yok. Mal listesini kaynaktan çıkaramadım: hurmayı yorum, kalanları temsilî koydum."
+    },
+    {
+      "id": "kaynuka-pazari",
+      "ad": "Benî Kaynukā' pazarı (cuma)",
+      "tur": "meydan",
+      "etiket": "yorum",
+      "konum": [
+        -1150,
+        -250
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 48,
+        "not": "Şehrin batısında, Buthân vadisi köprüsü civarında; tam yeri yorumdur."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Pazar\"",
+          "not": "Câhiliye döneminde Medine pazarları şehrin batısında; Benî Kaynukā' pazarı Buthân vadisi köprüsü civarında."
+        },
+        {
+          "eser": "Kur'ân Ansiklopedisi, \"Pazar\"",
+          "not": "Benî Kaynukā'nın Medine'nin geneline hitap eden pazarı cuma günü kurulurdu."
+        }
+      ],
+      "aciklama": "Hicretten önce de kurulan, cuma günleri toplanan pazar. Bu sahnede yalnızca yeri ve adı var: tezgâh çizmedim, çünkü bu pazarın düzenine dair bir şey bulamadım."
+    },
+    {
+      "id": "kuba",
+      "ad": "Kubâ Mescidi (ilk biçim)",
+      "tur": "kuba",
+      "etiket": "kaynakta-var",
+      "konum": [
+        628,
+        -3102
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "yariX": 12,
+        "yariY": 12,
+        "yukseklik": 2.4,
+        "yon": 0,
+        "kible": "guney",
+        "direk": 7,
+        "not": "İlk ölçüleri bilinmiyor (TDV, \"Mescid-i Kubâ\"); kare ve 24 m kenar yorumdur."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Mescid-i Kubâ\"",
+          "not": "İlk hâli kare bir düzlüğü çeviren dört duvardan ibaretti; kıble değişince (623) ön duvar ve ona paralel yedi sütun üstüne bir tavan yapıldı. İlk kuruluş ölçüleri bilinmiyor."
+        }
+      ],
+      "aciklama": "Kare avlu ve dört duvar. 623'ten sonra kıble duvarı boyunca yedi direkli bir tavan eklenir. Direklerin yeri ve duvar yüksekliği yorumdur. Çevrede kimse çizilmez.",
+      "figursuz": 46
+    },
+    {
+      "id": "uhud",
+      "ad": "Uhud Dağı (eteği)",
+      "tur": "nokta",
+      "etiket": "kaynakta-var",
+      "konum": [
+        900,
+        4380
+      ],
+      "yil": [
+        600,
+        632
+      ],
+      "olcu": {
+        "r": 8,
+        "not": "Konum yaklaşık: dağ yükseklik verisinde (SRTM) var; etiket yalnızca eteğinde."
+      },
+      "kaynak": [
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Uhud\"",
+          "not": "Medine'nin kuzeyinde bir dağ; Uhud Gazvesi (625) etrafında yaşandı."
+        }
+      ],
+      "aciklama": "Dağ yükseklik verisinden gelir; ben yalnız adını eteğine koydum. Uhud Gazvesi'nin anlatıldığı yer olduğu için çevresinde kimse çizilmez.",
+      "figursuz": 160
+    }
+  ],
+  "yerlesim": {
+    "etiket": "temsili",
+    "tohum": 11,
+    "yil": [
+      600,
+      632
+    ],
+    "kaynak": [
+      {
+        "eser": "Dergipark: Tahsin Koçyiğit, Hz. Peygamber'in Şehir Tasavvuru Hakkında Bazı Değerlendirmeler",
+        "not": "Yesrib, birbiriyle bağlantılı ama seyrek dokuz-on kadar yerleşim bölgesinden oluşuyordu."
+      },
+      {
+        "eser": "TDV İslâm Ansiklopedisi, \"Medine\"",
+        "not": "Harre denen lav alanları, kuyular ve hurmalıklar şehrin ana özellikleridir."
+      }
+    ],
+    "aciklama": "Evlerin yeri, sayısı ve biçimi bilinmiyor. Kaynaklar seyrek yerleşim kümelerinden söz eder; kümelerin yerini, evleri ve aralarındaki hurmalıkları ben dağıttım."
+  }
+}
