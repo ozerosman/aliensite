@@ -1,0 +1,166 @@
+{
+ "donemler": [
+  {
+   "id": "erken",
+   "ad": "Göbeklitepe’den eski olabilir",
+   "renk": "#4f7f3a"
+  },
+  {
+   "id": "cagdas",
+   "ad": "Göbeklitepe’yle aynı dönem",
+   "renk": "#b4552d"
+  },
+  {
+   "id": "gec",
+   "ad": "Son evre ya da sonrası",
+   "renk": "#3f6f9f"
+  },
+  {
+   "id": "belirsiz",
+   "ad": "Tarihini bulamadım",
+   "renk": "#7b7466"
+  }
+ ],
+ "sehir": {
+  "ad": "Şanlıurfa",
+  "enlem": 37.159,
+  "boylam": 38.797
+ },
+ "alanlar": [
+  {
+   "id": "gobeklitepe",
+   "ad": "Göbeklitepe",
+   "enlem": 37.2236,
+   "boylam": 38.9217,
+   "donem": "cagdas",
+   "bulgu": "T biçimli dikilitaşlarla çevrili büyük yuvarlak yapılar. Ortadaki çift 5,5 m’ye çıkıyor.",
+   "kaynak": "DAI, The Tepe Telegrams",
+   "kaynakUrl": "https://dainst.blog/the-tepe-telegrams/"
+  },
+  {
+   "id": "karahantepe",
+   "ad": "Karahantepe",
+   "enlem": 37.0925,
+   "boylam": 39.3036,
+   "donem": "cagdas",
+   "bulgu": "250’den fazla T biçimli dikilitaş. Bir odada kayadan yükselen 11 sütun ve duvardan uzanan bir insan başı; 2025’te üstünde insan yüzü olan ilk T dikilitaş.",
+   "kaynak": "Archaeology Magazine, 2021 ve 2025",
+   "kaynakUrl": "https://archaeology.org/news/2025/10/07/12000-year-old-carving-found-in-turkey/",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=36356"
+  },
+  {
+   "id": "sayburc",
+   "ad": "Sayburç",
+   "enlem": 37.111,
+   "boylam": 38.621,
+   "donem": "cagdas",
+   "bulgu": "Bir sekinin yüzüne işlenmiş beş figür: bir boğa ve karşısında bir insan, yanında iki leoparın arasında duran bir erkek. Kazı ekibi bunu birbirine bağlı iki sahne, yani bir anlatı olarak okuyor.",
+   "kaynak": "Özdoğan, Antiquity 2022",
+   "kaynakUrl": "https://www.cambridge.org/core/product/3A35B54B3265C7224CB225FE70EBDD02/core-reader",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56197"
+  },
+  {
+   "id": "sefertepe",
+   "ad": "Sefertepe",
+   "enlem": 37.1823,
+   "boylam": 39.496,
+   "donem": "cagdas",
+   "bulgu": "“Kafatası odası”: 2024’te 31 kafatası ve parçası, 2025’te 12 kafatası daha. Bir de iki ayrı teknikle işlenmiş iki insan yüzü.",
+   "kaynak": "GreekReporter, 18 Eylül 2025 (kazı başkanı Emre Güldoğan)",
+   "kaynakUrl": "https://greekreporter.com/2025/09/18/skulls-sefertepe-turkey-neolithic-rituals/",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56183"
+  },
+  {
+   "id": "cakmaktepe",
+   "ad": "Çakmaktepe",
+   "enlem": 37.08641,
+   "boylam": 38.63044,
+   "donem": "erken",
+   "bulgu": "Ana kayaya oyulmuş, yarı gömük yuvarlak evler ve özel yapılar. Yerleşik avcı-toplayıcıların gündelik hayatını gösteriyor.",
+   "kaynak": "Şahin ve Miyake, Çakmaktepe makalesi",
+   "kaynakUrl": "https://dergipark.org.tr/en/download/article-file/4726240",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=57803"
+  },
+  {
+   "id": "mendiktepe",
+   "ad": "Mendiktepe",
+   "enlem": 37.04027,
+   "boylam": 38.64972,
+   "donem": "erken",
+   "bulgu": "2024’te başlayan kazıda irili ufaklı yapılar çıktı. Dikilitaşlar var ama küçük ve T biçiminde değil. Kazı başkanı Douglas Baird, Göbeklitepe’de kazılanların çoğundan daha eski göründüğünü söylüyor.",
+   "kaynak": "Hürriyet Daily News, 2025",
+   "kaynakUrl": "https://www.hurriyetdailynews.com/mendik-tepe-sheds-light-on-early-neolithic-life-in-turkiye-213059",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=62696"
+  },
+  {
+   "id": "harbetsuvan",
+   "ad": "Harbetsuvan Tepesi",
+   "enlem": 37.0487,
+   "boylam": 39.2525,
+   "donem": "cagdas",
+   "bulgu": "Yalnız Çanak Çömleksiz Neolitik’te kullanılmış küçük bir yer. Bahattin Çelik burayı küçük ölçekli bir tören yeri olarak yorumluyor.",
+   "kaynak": "Çelik, Harbetsuvan Tepesi makalesi",
+   "kaynakUrl": "https://www.researchgate.net/publication/313125825_A_small-scale_cult_centre_in_Southeast_Turkey_Harbetsuvan_Tepesi",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56185"
+  },
+  {
+   "id": "ayanlar",
+   "ad": "Ayanlar Höyük",
+   "enlem": 37.1853,
+   "boylam": 38.5588,
+   "donem": "gec",
+   "bulgu": "14 hektarlık büyük bir höyük; 2013’teki yüzey araştırmasında bulundu. Müzedeki üç eserin buradan geldiği sonradan anlaşıldı.",
+   "kaynak": "tastepelerreisen.com, Ayanlar Höyük",
+   "kaynakUrl": "https://www.tastepelerreisen.com/ayanlar-hoyuk-2/"
+  },
+  {
+   "id": "gurcutepe",
+   "ad": "Gürcütepe",
+   "enlem": 37.14036,
+   "boylam": 38.8245,
+   "donem": "gec",
+   "bulgu": "Ovadaki geç evre yerleşimi (geç PPNB). İnsanların tepelerden suya ve tarlaya indiği dönemi temsil ediyor.",
+   "kaynak": "Megalithic Portal, Gürcütepe",
+   "kaynakUrl": "https://www.megalithic.co.uk/article.php?sid=14967",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=14967"
+  },
+  {
+   "id": "yenimahalle",
+   "ad": "Yeni Mahalle (Balıklıgöl)",
+   "enlem": 37.149,
+   "boylam": 38.785,
+   "donem": "gec",
+   "bulgu": "“Urfa Adamı”: 1993’te inşaat sırasında çıkan, gözleri obsidyen, insan boyunda heykel. Yerleşim karbonla yaklaşık MÖ 8600’e tarihleniyor.",
+   "kaynak": "Live Science, Urfa Man",
+   "kaynakUrl": "https://www.livescience.com/archaeology/urfa-man-an-11-500-year-old-life-size-statue-of-a-man-holding-his-penis",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56185",
+   "yaklasik": true
+  },
+  {
+   "id": "taslitepe",
+   "ad": "Taşlıtepe",
+   "enlem": 37.3556,
+   "boylam": 39.279,
+   "donem": "belirsiz",
+   "bulgu": "Yüzeyde T biçimli dikilitaşlar görülen bir yer; Başbük köyünün 1 km kuzeyinde.",
+   "kaynak": "Megalithic Portal, Taşlı Tepe",
+   "kaynakUrl": "https://www.megalithic.co.uk/article.php?sid=56186",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56186"
+  },
+  {
+   "id": "kurttepesi",
+   "ad": "Kurttepesi",
+   "enlem": 37.2347,
+   "boylam": 39.2415,
+   "donem": "belirsiz",
+   "bulgu": "Proje listesinde yer alıyor. Kaynağıyla gösterebileceğim bir kazı bulgusuna ulaşamadım.",
+   "kaynak": "Megalithic Portal, Kurt Tepesi",
+   "kaynakUrl": "https://www.megalithic.co.uk/article.php?sid=56184",
+   "konumUrl": "https://www.megalithic.co.uk/article.php?sid=56184"
+  }
+ ],
+ "konumsuz": [
+  "Yoğunburç",
+  "Söğüt Tarlası"
+ ]
+}

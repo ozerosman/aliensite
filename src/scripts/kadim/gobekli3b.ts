@@ -388,7 +388,8 @@ export function gobekliKur(kok: HTMLElement, etiketler: Etiketler[]) {
     const gunduz = sinirla(Math.sin(Math.max(0, g.yuk) * RAD) * 3.2, 0, 1);
     gunes.intensity = 2.5 * gunduz;
     gunes.color.setRGB(1, 0.86 + 0.14 * gunduz, 0.72 + 0.28 * gunduz);
-    hemi.intensity = 0.08 + 1.0 * gok.isik; // gök ışığı gölgedeki yüzleri de aydınlatır
+    // Gök ışığı gölgedeki yüzleri de aydınlatır; güneş batarken gök hâlâ aydınlıktır, ancak alacakaranlığın sonunda kararır
+    hemi.intensity = 0.14 + 0.95 * sinirla((g.yuk + 9) / 11, 0, 1);
     kap.style.background = `linear-gradient(180deg, ${rgbCss(gok.tepe)} 0%, ${rgbCss(gok.ufuk)} 100%)`;
 
     const boy = golgeBoyu(5.5, g.yuk);
