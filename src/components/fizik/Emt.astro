@@ -1,0 +1,69 @@
+---
+// ELEKTROSTATİK SAHNESİ (v0.22.0). Yüklü bir cisim parçalara bölünür; her parçanın itişi P noktasında toplanır.
+//   <Emt konu="cizgi" />   konu: cizgi | disk | kure
+// Hesap src/scripts/fizik/emt.ts, sahne src/scripts/fizik/emtSahne.ts. Düğmeler ve adlar emtSahne'deki değil buradaki KONULAR'dan gelir.
+import '../tezgah/tz.css';
+import Hud from '../gorsel/Hud.astro';
+import { KONULAR } from '../../scripts/fizik/emtKonular';
+interface Props { konu: keyof typeof KONULAR }
+const { konu } = Astro.props;
+const t = KONULAR[konu];
+if (!t) throw new Error(`Emt: "${konu}" adında konu yok.`);
+---
+
+<figure class="emt tz" data-emt={konu} data-bag>
+  <div class="emt-ust">
+    <figcaption class="etiket">{t.baslik}</figcaption>
+    <div class="tz-dugmeler" role="group" aria-label="Hazır uzaklıklar">
+      {t.yerler.map((y) => <button class="dugme" type="button" data-yer={y.r}>{y.ad}</button>)}
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="emt-formul" data-formul></div>
+  <div class="tz-govde">
+    <div class="tz-sahne" data-sahne role="img" aria-label={`${t.baslik}: yük parçaları, P noktasındaki alan ve alan çizgileri`}>
+      <div class="hud-kutular tz-hud">
+        <Hud baslik="P noktasında" nokta="sonuc" satirlar={[{ ad: 'E', id: 'E', sonuc: true }, { ad: 'parçalarla', id: 'S' }, { ad: 'fark', id: 'F' }, { ad: 'hizalanma', id: 'H' }]} />
+      </div>
+    </div>
+    <div class="tz-panel">
+      <section class="tz-kutu">
+        <label class="tz-kaydirici"><span>r</span><input type="range" data-g="r" min="-1.7" max="1.301" step="0.005" aria-label="P noktasının uzaklığı r" /><output data-o="r"></output></label>
+        {konu === 'cizgi' && <label class="tz-kaydirici"><span>x</span><input type="range" data-g="x" min="-1.6" max="1.6" step="0.01" value="0" aria-label="P noktasının x konumu" /><output data-o="x"></output></label>}
+        <label class="tz-kaydirici"><span>Q</span><input type="range" data-g="Q" min="-5" max="5" step="0.5" value="3" aria-label="Toplam yük Q" /><output data-o="Q"></output></label>
+        <label class="tz-kaydirici"><span>N</span><input type="range" data-g="N" min="2" max="60" step="1" value={t.N} aria-label="Parça sayısı N" /><output data-o="N"></output></label>
+        <div class="tz-dugmeler">
+          <button class="dugme" type="button" data-topla>Tek tek topla</button>
+          <label class="tz-kucuk"><input type="checkbox" data-cizgiler checked /> Alan çizgileri</label>
+        </div>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">|E|, UZAKLIĞA GÖRE</span></header>
+        <canvas class="tz-grafik" data-grafik aria-label="Alan büyüklüğünün uzaklığa göre grafiği, iki limitle birlikte"></canvas>
+        <p class="emt-lej" data-lej></p>
+      </section>
+      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .emt { --sahne-yukseklik: clamp(430px, calc(100vh - 300px), 640px); position: relative; left: 50%; width: min(1400px, calc(100vw - 2.4rem)); transform: translateX(-50%); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem 1rem 0.9rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
+  .emt:fullscreen { --sahne-yukseklik: calc(100vh - 150px); left: 0; transform: none; width: 100vw; margin: 0; border-radius: 0; background: var(--zemin); overflow: auto; }
+  .emt-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .emt-formul { min-height: 3.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 2rem; margin: 0.3rem 0 0.6rem; font-size: 1.05rem; }
+  .emt [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .emt .tz-sahne :global(.tz-hud) { inset: 0.6rem auto auto 0.6rem; width: 13.5rem; }
+  .emt .tz-grafik { height: 235px; cursor: ew-resize; touch-action: none; }
+  .emt .tz-kutu .tz-dugmeler { margin-top: 0.5rem; gap: 0.8rem; }
+  .emt-lej { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--soluk); }
+  .emt-lej :global(b) { font-weight: 600; }
+  .emt-cumle { margin: 0; font-size: 0.95rem; line-height: 1.55; min-height: 6.2em; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-emt]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/emtSahne')).kur(kok))));
+</script>

@@ -1,0 +1,50 @@
+---
+baslik: Sonlu çizgi yükü
+egik: çizgi
+ozet: Yüklü bir çubuğu parçalara bölüp itişlerini topluyorum. Yakından sonsuz tel, uzaktan nokta yük gibi görünmesi aynı toplamdan çıkıyor.
+seviye: orta
+sira: 1
+etiketler: [elektrostatik, coulomb yasası, çizgi yükü, limit]
+ileri: fizik/elektromanyetik-teori/yuklu-disk
+---
+
+import Emt from '@/components/fizik/Emt.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Nokta yükün alanını biliyorum: $kQ/r^2$. Yük bir çubuğa yayılınca tek bir $r$ kalmıyor. O yüzden çubuğu küçük parçalara bölüyorum; her parça bir nokta yük, P'deki itişleri uç uca ekliyorum.
+
+<Emt konu="cizgi" />
+
+**Tek tek topla**'ya bas: zincir P'den çıkıp kıvrılıyor. Kıvrılmasının nedeni her parçanın farklı yönden itmesi. Baştan sona çizilen sarı ok alanın kendisi ve zincirden hep kısa. Uzaklaştıkça zincir düzleşiyor, çünkü bütün parçalar neredeyse aynı yönden itmeye başlıyor.
+
+- **Çok yakın:** çubuğun uçlarını göremiyorsun. Alan $1/r$ ile azalıyor, tıpkı sonsuz telde olduğu gibi.
+- **Çok uzak:** çubuk bir noktaya iniyor. Alan $1/r^2$.
+- **x** kaydırıcısıyla ortadan ayrıl: yan bileşenler artık birbirini tam götürmüyor, ok eğiliyor.
+
+<NedenBoyle baslik="Toplamdan formüle">
+
+<Anlati baslik="Ortadan r uzakta çizgi yükünün alanı" id="cizgi-yuku">
+  <Adim baslik="Bir parçanın itişi" denklem="dq = \lambda\,dx, \qquad dE = \frac{k\lambda\,dx}{x^2 + r^2}">
+    Çubuk $-a$ ile $a$ arasında, toplam yükü $Q$. Birim uzunluğa düşen yük (linear charge density) $\lambda = Q/2a$. $x$'teki $dx$ parçasını nokta yük sayıyorum; P'ye uzaklığının karesi Pisagor'dan $x^2 + r^2$.
+  </Adim>
+  <Adim baslik="Yan bileşenler gidiyor" denklem="dE_z = dE\cos\theta = \frac{k\lambda\,dx}{x^2 + r^2}\cdot\frac{r}{\sqrt{x^2 + r^2}}">
+    P çubuğun ortasının üstünde. $x$'teki parçanın sola ittiği kadar $-x$'teki parça sağa itiyor. Geriye yalnız çubuktan uzaklaşan bileşen kalıyor, onun için $\cos\theta = r/\sqrt{x^2+r^2}$ ile çarpıyorum.
+  </Adim>
+  <Adim baslik="Topla" denklem="E = k\lambda r\int_{-a}^{a}\frac{dx}{(x^2 + r^2)^{3/2}} = k\lambda r\left[\frac{x}{r^2\sqrt{x^2 + r^2}}\right]_{-a}^{a}">
+    Parçaları sonsuz inceltmek toplamı integrale çeviriyor. $x = r\tan\theta$ yazınca integralin içi $\cos\theta$'ya iniyor; ilkeli $\sin\theta = x/\sqrt{x^2+r^2}$.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="E = \frac{2k\lambda a}{r\sqrt{r^2 + a^2}} = \frac{kQ}{r\sqrt{r^2 + a^2}}">
+    Sınırları koydum ve $2a\lambda = Q$ yazdım.
+  </Adim>
+  <Adim baslik="İki limit" denklem="r \ll a:\ E \to \frac{kQ}{ra} = \frac{2k\lambda}{r}, \qquad r \gg a:\ E \to \frac{kQ}{r^2}">
+    Karekökün içinde hangisi büyükse o kalıyor. Yakında $a$: toplam yük değil yalnız $\lambda$ önemli, çubuğun boyu formülden düşüyor. Uzakta $r$: çubuğun boyu yine düşüyor, bu kez yalnız toplam yük kalıyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+Bir kablonun ya da yüksek gerilim telinin yanında duruyorsan uzunluğu değil birim uzunluktaki yükü önemli; koaksiyel kablonun sığası bu $1/r$ alanından çıkıyor. Kaba bir ölçü grafikten okunuyor: iki boyalı bölgenin arasında kalan uzaklıklarda ne sonsuz tel ne nokta yük yeterli.

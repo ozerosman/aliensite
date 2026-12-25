@@ -80,6 +80,12 @@ const { baslik, acik = false } = Astro.props;
     padding: 0.2rem 1rem 0.6rem;
     border-top: 1px solid var(--cizgi);
   }
+  /* Görselsiz türetme kutunun içinde kalır; geniş açılması yalnız sahnesi olan anlatı için gerekli */
+  .nb-ic :global(figure.anlati:not([data-gorsel])) {
+    width: auto;
+    margin-left: 0;
+    transform: none;
+  }
   .nb-ic > :global(:first-child) {
     margin-top: 0.9rem;
   }

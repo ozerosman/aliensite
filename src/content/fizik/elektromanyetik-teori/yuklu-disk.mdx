@@ -1,0 +1,50 @@
+---
+baslik: Yüklü disk
+egik: disk
+ozet: Diski halkalara bölüyorum. Yüzeye yaklaşınca alan uzaklıktan bağımsız oluyor; kondansatörün içindeki düzgün alan buradan geliyor.
+seviye: orta
+sira: 2
+etiketler: [elektrostatik, disk, sonsuz düzlem, kondansatör]
+onceki: fizik/elektromanyetik-teori/cizgi-yuku
+ileri: fizik/elektromanyetik-teori/yuklu-kure
+---
+
+import Emt from '@/components/fizik/Emt.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Diski iç içe halkalara bölüyorum, çünkü bir halkanın her noktası eksendeki P'ye aynı uzaklıkta. Böylece her halka tek bir hesap.
+
+<Emt konu="disk" />
+
+Bir halkaya tıkla: karşılıklı iki noktasının P'deki itişi görünüyor. Yana bakan kısımlar birbirini götürüyor, yalnız yukarı bakan kısım kalıyor.
+
+- **Çok yakın:** grafik düzleşiyor. Yaklaşmak alanı artırmıyor. Yaklaştıkça altımdaki yük beni $1/r^2$ ile daha güçlü itiyor, ama beni dik yönde itebilen bölge de $r^2$ ile küçülüyor. İkisi birbirini dengeliyor.
+- **Çok uzak:** halkaların hepsi aynı yönden itiyor, disk nokta yüke dönüyor.
+
+<NedenBoyle baslik="Halkalardan diske">
+
+<Anlati baslik="Diskin ekseni üstündeki alan" id="yuklu-disk">
+  <Adim baslik="Bir halkanın yükü" denklem="dq = \sigma\,2\pi s\,ds, \qquad \sigma = \frac{Q}{\pi R^2}">
+    Yarıçapı $s$, kalınlığı $ds$ olan halkayı kesip açarsam boyu $2\pi s$, eni $ds$ olan bir şerit. $\sigma$ birim alana düşen yük (surface charge density).
+  </Adim>
+  <Adim baslik="Bir halkanın itişi" denklem="dE = \frac{k\,dq}{s^2 + r^2}\cdot\frac{r}{\sqrt{s^2 + r^2}}">
+    Halkanın bütün noktaları P'ye $\sqrt{s^2+r^2}$ uzakta. Yan bileşenler karşılıklı gidiyor; eksen boyunca kalan pay $\cos\theta = r/\sqrt{s^2+r^2}$.
+  </Adim>
+  <Adim baslik="Halkaları topla" denklem="E = 2\pi k\sigma r\int_0^R \frac{s\,ds}{(s^2 + r^2)^{3/2}} = 2\pi k\sigma r\left[-\frac{1}{\sqrt{s^2 + r^2}}\right]_0^R">
+    Üstteki $s$, $s^2 + r^2$'nin türevinin yarısı. Bu yüzden ilkel hemen çıkıyor.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="E = \frac{\sigma}{2\varepsilon_0}\left(1 - \frac{r}{\sqrt{r^2 + R^2}}\right)">
+    $k = 1/4\pi\varepsilon_0$ olduğu için $2\pi k = 1/2\varepsilon_0$.
+  </Adim>
+  <Adim baslik="İki limit" denklem="r \ll R:\ E \to \frac{\sigma}{2\varepsilon_0}, \qquad r \gg R:\ E \to \frac{\sigma}{2\varepsilon_0}\cdot\frac{R^2}{2r^2} = \frac{kQ}{r^2}">
+    Yakında parantezdeki ikinci terim sıfıra gidiyor. Uzakta $\frac{r}{\sqrt{r^2+R^2}} = (1 + R^2/r^2)^{-1/2} \approx 1 - \frac{R^2}{2r^2}$ açılımını kullanıyorum; 1'ler gidiyor, geriye bu küçük fark kalıyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+Zıt yüklü iki geniş plakayı karşı karşıya koy. Aralarında iki alan aynı yöne bakıyor: $\sigma/2\varepsilon_0 + \sigma/2\varepsilon_0 = \sigma/\varepsilon_0$. Dışarıda zıt yöndeler ve birbirini götürüyorlar. Paralel plakalı kondansatörün içindeki düzgün alan bu. Plakaların arası genişliklerine göre küçük kaldıkça sonsuz düzlem yaklaşımı iyi; grafikteki mor bölge bunun tek bir diskteki karşılığı.
