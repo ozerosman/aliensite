@@ -36,9 +36,12 @@ class Birikim {
     this.ox = ev.x;
     this.oy = ev.z;
     this.oz = -ev.y;
-    this.parca = `${Math.floor(ev.x / 90)}_${Math.floor(ev.y / 90)}`;
+    // yakında küçük, uzakta büyük parça: bakış dışını eleme yakında işe yarar, uzakta çizim çağrısı azalır
+    const b = Math.max(Math.abs(ev.x), Math.abs(ev.y)) < 360 ? 90 : 360;
+    this.parca = `${b}_${Math.floor(ev.x / b)}_${Math.floor(ev.y / b)}`;
   }
-  sec(malzeme: string) {
+  sec(istenen: string) {
+    const malzeme = istenen === 'karanlik' ? 'ahsap' : istenen; // ikisi de düz köşe rengi: tek çizim
     const k = `${malzeme}|${this.parca}`;
     let d = this.diziler.get(k);
     if (!d) this.diziler.set(k, (d = { p: [], c: [], i: [] }));
@@ -154,6 +157,8 @@ export interface EvSonuc {
   isikAyarla: (v: number) => void;
   /** ışıklı kapıların yer listesi (x, y, z): oyuncuya yakın birkaçına nokta ışık konur */
   isikli: { x: number; y: number; z: number }[];
+  /** Uzaktaki ince ayrıntıyı (kapı, kiriş, direk) gizler; (x, y) kameranın yeri, uzak metre */
+  ayrintiSinir: (x: number, y: number, uzak: number) => void;
   /** çizim sayıları */
   sayilar: { parca: number; uc: number };
 }
@@ -423,16 +428,24 @@ export function evleriKur(evler: Ev[], tohum: number, malz: { kerpic: THREE.Mate
   const grup = new THREE.Group();
   let parca = 0;
   let uc = 0;
+  const ince: THREE.Mesh[] = [];
   for (const { malzeme, geo } of b.bitir()) {
     const m = new THREE.Mesh(geo, mats[malzeme]);
     m.castShadow = malzeme !== 'karanlik' && malzeme !== 'isik';
     m.receiveShadow = true;
     if (malzeme === 'govde' || malzeme === 'tas') m.userData.kayitMat = true;
     grup.add(m);
+    if (malzeme === 'ahsap') ince.push(m);
     parca++;
     uc += (geo.index?.count ?? 0) / 3;
   }
-  return { grup, engeller, isikAyarla: (v) => (isikMat.emissiveIntensity = v * 2.2), isikli, sayilar: { parca, uc } };
+  const ayrintiSinir = (x: number, y: number, uzak: number) => {
+    for (const m of ince) {
+      const k = m.geometry.boundingSphere!;
+      m.visible = Math.hypot(k.center.x - x, k.center.z + y) - k.radius < uzak;
+    }
+  };
+  return { grup, engeller, ayrintiSinir, isikAyarla: (v) => (isikMat.emissiveIntensity = v * 2.2), isikli, sayilar: { parca, uc } };
 }
 
 const sx2 = (r: number) => (r < 0.5 ? -1 : 1);

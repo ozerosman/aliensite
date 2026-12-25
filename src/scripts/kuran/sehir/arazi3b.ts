@@ -137,6 +137,7 @@ export function dokuEkle(mat: THREE.Material & { onBeforeCompile: unknown }, bic
         // kaya: yamaç dikleştikçe üç düzlemli (triplanar) gürültüyle çatlak, tabaka ve parça; yer düzleminin gerilmesi önlenir
         float egimK = length(vDN.xz) / max(vDN.y, 0.05);
         float km = max(smoothstep(0.07, 0.30, egimK + 0.06*(dv(vDunya.xz*0.05)-0.5)), 0.75*smoothstep(25.0, 170.0, vDunya.y));
+        if (km > 0.01) {
         vec3 aw = pow(abs(vDN), vec3(4.0)); aw /= (aw.x + aw.y + aw.z + 1e-4);
         vec3 pp = vDunya;
         float rk1 = dv(pp.yz*0.16)*aw.x + dv(pp.xz*0.16)*aw.y + dv(pp.xy*0.16)*aw.z;
@@ -146,16 +147,7 @@ export function dokuEkle(mat: THREE.Material & { onBeforeCompile: unknown }, bic
         float tabaka = 0.5 + 0.5*sin(pp.y*2.6 + rk1*7.0);
         float kaya = 0.62 + 0.55*rk1 + 0.22*catlak*y2 + 0.16*rk3*y1 + 0.14*tabaka*y2;
         f = mix(f, kaya, km * 0.9);
-        // çakıl ve taş: yakında; ince tanecik, orta çakıl, seyrek iri taş
-        vec2 c1 = floor(vDunya.xz*9.0); vec2 u1 = fract(vDunya.xz*9.0) - 0.5;
-        float r1 = dh(c1); float d1 = length(u1 + (vec2(dh(c1+3.1), dh(c1+7.7)) - 0.5)*0.5);
-        float cakil = smoothstep(0.30 + 0.12*r1, 0.10, d1) * step(0.45, r1);
-        vec2 c2 = floor(vDunya.xz*3.4); vec2 u2 = fract(vDunya.xz*3.4) - 0.5;
-        float r2 = dh(c2+11.0); float boy2 = 0.07 + 0.17*pow(dh(c2+6.6), 2.5); // çoğu küçük, birkaçı iri
-        vec2 m2 = u2 + (vec2(dh(c2+1.3), dh(c2+9.9)) - 0.5)*0.5; float d2 = length(m2) + 0.10*(dv(vDunya.xz*13.0) - 0.5); // kenarı düzensiz
-        float tas = smoothstep(boy2 + 0.03, boy2 - 0.02, d2) * step(0.80, r2);
-        float tasKenar = 0.0;
-        vec3 tasRenk = vec3(0.50, 0.41, 0.31) * (0.75 + 0.45*dh(c2+4.4)) * (0.72 + 0.5*smoothstep(0.16, -0.16, m2.x + m2.y*0.6));
+        }
         float egimMasku = 1.0 - km;
         float izd = 0.0, gz = 0.0, dv0 = 0.0;
         if (uIzVar > 0.5) {
@@ -167,6 +159,17 @@ export function dokuEkle(mat: THREE.Material & { onBeforeCompile: unknown }, bic
         float yol = smoothstep(0.1, 0.8, izd + 0.25*dv(vDunya.xz*1.1)*izd);
         f *= 1.0 + 0.06*yol;
         f = mix(f, f*(0.9 + 0.15*dv(vDunya.xz*4.0)), yol);
+        diffuseColor.rgb *= f; f = 1.0;
+        if (y1 > 0.001) { // yakın ayrıntı yalnız yakında hesaplanır
+        // çakıl ve taş: yakında; ince tanecik, orta çakıl, seyrek iri taş
+        vec2 c1 = floor(vDunya.xz*9.0); vec2 u1 = fract(vDunya.xz*9.0) - 0.5;
+        float r1 = dh(c1); float d1 = length(u1 + (vec2(dh(c1+3.1), dh(c1+7.7)) - 0.5)*0.5);
+        float cakil = smoothstep(0.30 + 0.12*r1, 0.10, d1) * step(0.45, r1);
+        vec2 c2 = floor(vDunya.xz*3.4); vec2 u2 = fract(vDunya.xz*3.4) - 0.5;
+        float r2 = dh(c2+11.0); float boy2 = 0.07 + 0.17*pow(dh(c2+6.6), 2.5); // çoğu küçük, birkaçı iri
+        vec2 m2 = u2 + (vec2(dh(c2+1.3), dh(c2+9.9)) - 0.5)*0.5; float d2 = length(m2) + 0.10*(dv(vDunya.xz*13.0) - 0.5); // kenarı düzensiz
+        float tas = smoothstep(boy2 + 0.03, boy2 - 0.02, d2) * step(0.80, r2);
+        vec3 tasRenk = vec3(0.50, 0.41, 0.31) * (0.75 + 0.45*dh(c2+4.4)) * (0.72 + 0.5*smoothstep(0.16, -0.16, m2.x + m2.y*0.6));
         // ayak izi: yol bölgesinde, 0,62 m hücrelerde sağ-sol eş iz (oval çukur, karanlık gölge)
         vec2 ci = floor(vDunya.xz*1.6); vec2 ui = fract(vDunya.xz*1.6) - 0.5;
         float ri = dh(ci + 5.5);
@@ -177,11 +180,10 @@ export function dokuEkle(mat: THREE.Material & { onBeforeCompile: unknown }, bic
         float dpad = smoothstep(0.34, 0.2, length(ud + (vec2(dh(cd+2.0), dh(cd+6.0)) - 0.5)*0.3)) * step(0.5, dh(cd+8.0)) * smoothstep(0.2, 0.6, dv0);
         float yerKarar = egimMasku * yakin;
         f *= 1.0 - 0.30*(iz1 + 0.8*dpad) * yerKarar;
-        f *= 1.0 - 0.0;
         f = mix(f, f*(0.82 + 0.35*dh(c1+0.5)), cakil * (1.0 - yol*0.85) * y1 * egimMasku * 0.85);
         diffuseColor.rgb *= f;
         diffuseColor.rgb = mix(diffuseColor.rgb, tasRenk * (0.8 + 0.4*dh(c2+0.3)), tas * (1.0 - yol*0.9) * y1 * egimMasku * 0.9);
-        diffuseColor.rgb *= 1.0 + 0.25 * tasKenar * y1 * egimMasku;`,
+        }`,
       tas: `float sira = floor(vDunya.y/0.55); float kayma = dh(vec2(sira, 3.0))*3.0;
             float yatay = abs(fract(vDunya.y/0.55)-0.5)*2.0;
             float dikey = abs(fract((vDunya.x+vDunya.z)/1.3 + kayma)-0.5)*2.0;
