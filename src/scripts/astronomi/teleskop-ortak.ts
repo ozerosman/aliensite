@@ -24,3 +24,11 @@ export function aletYaz(id: string): void {
 
 /** Ondalıklı sayıyı Türkçe virgülle yazar. */
 export const tr = (x: number, b = 3) => (Number.isFinite(x) ? String(+x.toPrecision(b)).replace('.', ',').replace('-', '−') : '—');
+
+/** Adresteki herhangi bir anahtarı günceller (geçmişe kayıt eklemeden). */
+export function adresYaz(anahtar: string, deger: string | null): void {
+  const u = new URL(location.href);
+  if (deger == null) u.searchParams.delete(anahtar); else u.searchParams.set(anahtar, deger);
+  history.replaceState(history.state, '', u);
+}
+export const adresOku = (anahtar: string): string | null => new URLSearchParams(location.search).get(anahtar);

@@ -1,0 +1,25 @@
+---
+baslik: Göz merceği
+egik: büyütme
+sira: 2
+ozet: Göz merceğini değiştirince büyütme, görüş alanı, çıkış gözbebeği ve ayırma gücü nasıl değişiyor; Ay, gezegenler ve bir çift yıldız göz merceğinden nasıl görünüyor.
+seviye: orta
+onceki: astronomi/teleskop/icinde
+etiketler: [göz merceği, büyütme, görüş alanı, çıkış gözbebeği, Dawes, Rayleigh, Airy, seeing]
+---
+
+import TeleskopGoz from '@/components/astronomi/TeleskopGoz.astro';
+
+Teleskobun görüntüyü büyütmesi göz merceğinden geliyor: büyütme, teleskobun odak uzaklığının göz merceğinin odak uzaklığına oranı. NexStar'da 1500 mm ve 25 mm göz merceği 60 kat, 9 mm göz merceği 167 kat veriyor.
+
+<TeleskopGoz />
+
+## Büyütme neyi değiştiriyor, neyi değiştirmiyor?
+
+Büyütmeyi artırınca görüş alanı daralıyor (göz merceğinin görünür alanı sabit, onu büyütmeye bölüyoruz), çıkış gözbebeği küçülüyor (açıklığı büyütmeye bölüyoruz) ve geniş cisimlerin yüzey parlaklığı düşüyor. Ayırma gücü ise büyütmeden değil yalnız açıklıktan geliyor: 127 mm'lik bir açıklık yaklaşık 0,9″ ayırabiliyor; daha fazla büyütmek görüntüyü büyütür ama yeni ayrıntı eklemez.
+
+Dairedeki bulanıklık iki şeyin toplamı: teleskobun kırınımı ve gökyüzünün titreşimi (seeing). Seeing'i sıfıra yaklaştırınca teleskobun sınırı görünüyor; tipik bir gecede ise çoğu zaman seeing, teleskobun sınırından kötü.
+
+## Çift yıldız
+
+Hedefi **Çift yıldız** yap ve ayrıklığı kaydır. Yıldızlar bir nokta değil, Airy deseni. İki yıldız arasındaki açı Rayleigh sınırının altına inince çukur kapanıyor, Dawes sınırında ise çukur neredeyse görünmüyor. Gökyüzünün titreşimi eklenince ayırabilmek için bu sınırın biraz üstüne çıkmak gerekiyor.

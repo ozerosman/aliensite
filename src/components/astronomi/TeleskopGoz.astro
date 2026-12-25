@@ -1,0 +1,79 @@
+---
+// GÖZ MERCEĞİNDEN BAKIŞ (v0.32.0): büyütme, görüş alanı, çıkış gözbebeği, ayırma gücü; ayrı bir daire göz merceğinden görüneni gösterir.
+// Hesap teleskop-optik.ts, çizim teleskop-goz.ts. Seçili alet adreste taşınır (?alet=nexstar127&hedef=jupiter&fe=9).
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import Hud from '../gorsel/Hud.astro';
+import { ALETLER } from '../../scripts/astronomi/teleskop-optik';
+const gozler = [...new Set(ALETLER.flatMap((a) => a.gozler))];
+const hedefler = [['ay', 'Ay'], ['jupiter', 'Jüpiter'], ['saturn', 'Satürn'], ['M 42', 'M 42 · Orion Bulutsusu'], ['M 31', 'M 31 · Andromeda Gökadası'], ['M 13', 'M 13 · Herkül kümesi'], ['M 57', 'M 57 · Halka Bulutsusu'], ['cift', 'Çift yıldız']];
+const doku = `${import.meta.env.BASE_URL}astronomi/`.replace('//', '/');
+---
+
+<figure class="emt tz ot tg" data-teleskop-goz data-bag data-doku={doku} data-veri={`${doku}derin.json`}>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Göz merceğinden <em>bakış</em></p><p class="tz-kucuk" data-aletad></p></div>
+  </div>
+  <div class="tg-govde">
+    <div class="tg-sol">
+      <canvas class="tg-daire" data-goruntu aria-label="Göz merceğinden görünen"></canvas>
+      <p class="tz-kucuk tg-alt" data-goz-yazi></p>
+      <p class="tz-kucuk tg-not">Daire, göz merceğinin görünür alanı. İçine sığan gök parçası gerçek alana eşit: büyütme arttıkça daha küçük bir parça, daha büyük görünüyor. Ay ve gezegenlerin yüzeyi harita dokusundan, o anki gece değil; Satürn’ün halka eğikliği, Ay’ın evresi ve açısal boyutlar bugünkü konumlardan. Derin gökyüzü cisimleri yalnız katalogdaki boyutu ve ortalama yüzey parlaklığıyla çizilir, iç yapısı yok.</p>
+    </div>
+    <div class="tg-sag">
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">Alet</span></header>
+        <div class="ti-dug" role="group" aria-label="Alet">{ALETLER.map((a) => <button class="dugme" type="button" data-alet={a.id} aria-pressed="false">{a.kisa}</button>)}</div>
+        <div data-goz-grup>
+          <header class="tz-baslik"><span class="etiket">Göz merceği</span></header>
+          <div class="ti-dug" role="group" aria-label="Göz merceği">{gozler.map((g) => <button class="dugme" type="button" data-goz={g} aria-pressed="false">{g} mm</button>)}<button class="dugme" type="button" data-barlow aria-pressed="false">Barlow 2×</button></div>
+          <label class="tz-kaydirici"><span>Odak uzaklığı</span><input type="range" data-fe min="4" max="40" step="0.5" value="25" /><output data-fe-sayi></output></label>
+        </div>
+        <label class="tz-kaydirici tg-sec"><span>Hedef</span><select data-hedef aria-label="Hedef">{hedefler.map(([id, ad]) => <option value={id}>{ad}</option>)}</select></label>
+        <label class="tz-kaydirici" data-ayrik-satir hidden><span>Yıldız ayrıklığı</span><input type="range" data-ayrik min="0.3" max="8" step="0.05" value="1.5" /><output data-ayrik-sayi></output></label>
+        <label class="tz-kaydirici"><span>Seeing (hava)</span><input type="range" data-seeing min="0.5" max="5" step="0.1" value="2" /><output data-seeing-sayi></output></label>
+        <label class="tz-kaydirici"><span>Gökyüzü (Bortle)</span><input type="range" data-bortle min="1" max="9" step="1" value="7" /><output data-bortle-ad></output></label>
+      </section>
+      <section class="tz-kutu">
+        <Hud baslik="Bu göz merceğiyle" satirlar={[
+          { ad: 'Büyütme', id: 'buy', sonuc: true }, { ad: 'Gerçek görüş alanı', id: 'alan' }, { ad: 'Çıkış gözbebeği', id: 'gozb' }, { ad: 'Genişlemiş cisim parlaklığı', id: 'parl' },
+          { ad: 'Dawes sınırı', id: 'dawes' }, { ad: 'Rayleigh sınırı', id: 'rayl' }, { ad: 'Bulanıklık (kırınım + seeing)', id: 'fwhm' }, { ad: 'Faydalı büyütme', id: 'aralik' }, { ad: 'Işık toplama (gözbebeğine göre)', id: 'isik' }, { ad: 'Durum', id: 'uyari' },
+        ]} />
+      </section>
+      <section class="tz-kutu" data-buyutec-kutu hidden>
+        <header class="tz-baslik"><span class="etiket">Büyüteç: ayrıntıyı ne sınırlıyor?</span></header>
+        <canvas class="tg-buyutec" data-buyutec width="380" height="380" aria-label="Hedefin ortasından küçük bir pencere"></canvas>
+        <p class="tz-kucuk" data-buyutec-yazi></p>
+      </section>
+      <section class="tz-kutu" data-airy-kutu hidden>
+        <header class="tz-baslik"><span class="etiket">Aynı iki yıldız, yalnız kırınım</span></header>
+        <canvas class="tg-airy" data-airy aria-label="İki yıldızın Airy desenleri ve kesiti"></canvas>
+        <p class="tz-kucuk">Her yıldız bir nokta değil, halkalarla çevrili bir Airy deseni. Ortadaki engel enerjiyi halkalara kaydırıyor. İki desenin merkezi Rayleigh sınırına (bir desenin ilk karanlık halkası) gelince aradaki çukur kapanmaya başlıyor.</p>
+      </section>
+    </div>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .tg-govde { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .tg-sol { display: grid; gap: 0.5rem; justify-items: center; }
+  .tg-daire { width: min(100%, 640px); aspect-ratio: 1; border-radius: 50%; background: #02040a; }
+  .tg-sag { display: grid; gap: 0.7rem; min-width: 0; }
+  .tg-buyutec { width: min(100%, 380px); aspect-ratio: 1; border-radius: 6px; justify-self: center; }
+  .tg-airy { width: 100%; aspect-ratio: 1 / 0.78; border-radius: 6px; }
+  .tg-alt { text-align: center; font-family: var(--yazi-hud); }
+  .tg-not { max-width: 40rem; }
+  .tg-sec select { grid-column: 2 / 4; width: 100%; }
+  .ti-dug { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .ti-dug .dugme[aria-pressed='true'] { border-color: var(--pirinc); color: #fff; background: linear-gradient(#5b4220, #2a1f12); }
+  :global(.tg [data-hud='uyari'].uy) { color: #ffb86b; }
+  @media (max-width: 900px) { .tg-govde { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-teleskop-goz]').forEach((kok) => yakindaCalistir(kok, async () => { await (await import('../../scripts/astronomi/teleskop-goz')).kur(kok); })));
+</script>
