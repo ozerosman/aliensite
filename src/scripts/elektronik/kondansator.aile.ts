@@ -54,18 +54,19 @@ function seramikDisk(t: BilesenTanimi, a: ModelAyar): BilesenModeli {
     const cizgiGrid = (h: number): Cizgi[] => { const c: Cizgi[] = []; for (let y = -2.5; y <= 2.5; y += 0.7) for (let z = -2.5; z <= 2.5; z += 0.7) if (Math.hypot(y, z) < 2.7) c.push([P(-h, y, z), P(h, y, z)]); return c; };
     const bacak = (h: number) => {
       const xp = -(h + 0.22), xm = h + 0.22;
-      return { ust: [[P(0, -2.5, -10.4), P(0, -2.5, -6), P(xp, -1.5, -4.6), P(xp, -1.5, -2.6)], [P(xm, 1.5, -2.6), P(xm, 1.5, -4.6), P(0, 2.5, -6), P(0, 2.5, -10.4)]] as [V3[], V3[]] };
+      // Ø0,5 mm bacak, 5 mm aralık (delik aralığı), kaplamadan çıkınca 10 mm'ye kadar paralel iner
+      return { ust: [[P(0, -2.5, -15), P(0, -2.5, -5.2), P(xp, -1.5, -3.7), P(xp, -1.5, -2.2)], [P(xm, 1.5, -2.2), P(xm, 1.5, -3.7), P(0, 2.5, -5.2), P(0, 2.5, -15)]] as [V3[], V3[]] };
     };
     const h0 = kd() / 2, b0 = bacak(h0);
     const alan = new AlanYuk({ k, renkler: a.renkler, artilar: yuzNokta(-h0 - 0.02, 120), eksiler: yuzNokta(h0 + 0.02, 120), cizgiler: cizgiGrid(h0), yollar: b0.ust, nokta: 0.34, cizgiYaricap: 0.03, akimBoy: 0.35 }, { yuk: 120, cizgi: 60 });
-    const kaplamaProfil = (h: number): [number, number][] => { const H = h + 0.75; return [[-H, 0], [-H + 0.1, 1.2], [-H + 0.4, 2.6], [-H + 0.9, 3.35], [0, 3.55], [H - 0.9, 3.35], [H - 0.4, 2.6], [H - 0.1, 1.2], [H, 0]]; };
+    const kaplamaProfil = (h: number): [number, number][] => { const H = h + 1.3; return [[-H, 0], [-H + 0.1, 1.2], [-H + 0.4, 2.6], [-H + 0.9, 3.35], [0, 3.55], [H - 0.9, 3.35], [H - 0.4, 2.6], [H - 0.1, 1.2], [H, 0]]; };
     const yenile = () => {
       const h = kd() / 2, b = bacak(h);
       degistir(k.ekle('govde-on'), k.mal('govde-on'), donel(kaplamaProfil(h), 'on'));
       degistir(k.ekle('govde-arka'), k.mal('govde-arka'), donel(kaplamaProfil(h), 'arka'));
       degistir(k.ekle('seramik'), k.mal('seramik'), silX(3, -h, h, 64));
       degistir(k.ekle('elektrot'), k.mal('elektrot'), silX(2.9, -h - 0.03, -h, 64), silX(2.9, h, h + 0.03, 64));
-      degistir(k.ekle('bacak'), k.mal('bacak'), bacakG(b.ust[0].slice().reverse().concat([]), 0.2), bacakG(b.ust[1], 0.2));
+      degistir(k.ekle('bacak'), k.mal('bacak'), bacakG(b.ust[0].slice().reverse(), 0.25), bacakG(b.ust[1], 0.25));
       alan.ayarla(yuzNokta(-h - 0.03, 120), yuzNokta(h + 0.03, 120), cizgiGrid(h));
     };
     yenile();
@@ -202,7 +203,7 @@ function elektrolitik(t: BilesenTanimi, a: ModelAyar): BilesenModeli {
     const durumMetin = () => {
       if (!ters()) return 'Normal çalışıyor';
       const u = rt.v;
-      return u < 0.2 ? 'Kaçak akım artıyor' : u < 0.5 ? 'Elektrolit ısınıyor, gaz çıkıyor' : u < 0.8 ? 'Kutu şişiyor' : u < 0.9 ? 'Vana açılıyor' : 'Vana açıldı, buhar çıktı';
+      return u < 0.2 ? 'Kaçak akım artıyor' : u < 0.5 ? 'Isınıyor, gaz çıkıyor' : u < 0.8 ? 'Kutu şişiyor' : u < 0.9 ? 'Vana açılıyor' : 'Vana açıldı, buhar çıktı';
     };
     const ic = ortakIc(k, veri, alan, [k.mal('govde-on'), k.mal('govde-arka')], {
       C: () => C0, V0, qRef: () => C0 * V0(),

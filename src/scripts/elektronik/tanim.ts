@@ -53,6 +53,8 @@ export interface KaydiriciTanimi {
   adim: number;
   varsayilan: number;
   yaz: (v: number) => string;
+  /** Kadraj bu kaydırıcının aralığının bu oranında (0–1) da parçayı sığdırsın (örn. açılan folyo şeridi); daha ötesi yakınlaştırma sınırı içinde uzaklaşarak görülür. */
+  kadrajaKat?: number;
 }
 
 /** Yan paneldeki küçük grafik: eğri ve o anki nokta. */

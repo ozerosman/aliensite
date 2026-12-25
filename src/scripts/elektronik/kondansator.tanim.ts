@@ -29,10 +29,10 @@ const yari = (ad: string, cumle: string, renk: string, mesafe: number, nokta: V3
 // ---------------------------------------------------------------- Seramik disk
 const seramikDisk: BilesenTanimi = {
   id: 'seramik-disk', ad: 'Seramik disk kondansatör', olcek: { mm: 2, yazi: '2 mm' },
-  kamera: { konum: [8, -19, 4], hedef: [0, 0, -3], yakinlik: [3, 40] }, gorunum: 'tezgah', tabla: { z: -10.6, en: 40, boy: 30 },
+  kamera: { konum: [8, -19, 4], hedef: [0, 0, -3], yakinlik: [3, 40] }, gorunum: 'tezgah', tabla: { z: -15.2, en: 40, boy: 30 },
   hudHep: true, canliHud: true, isik: 0.4,
   kaynak: 'Ø6 mm, 0,5 mm kalınlıkta disk; gerilim kaydırıcısı 1–50 V. C0G için εr = 30, X7R için 3000, Y5V için 10000: sınıf başına temsili değerler. Sınıf 2 seramikte DC alan altında kapasitenin düşüşü (C/C₀ = 1/(1+(E/E₀)²)) temsili bir eğridir, parçadan parçaya değişir.',
-  neden: 'İki yüzü gümüş kaplanmış bir seramik levha var, bütün iş bu iki yüz arasındaki 0,5 mm\'de oluyor. Levha ne kadar ince ve geniş olursa C = ε₀εᵣA/d o kadar büyür; ama çok incelirse kırılır, o yüzden disk bu kalınlıkta bırakılmış. Üstteki yağlı damla kaplama nem girmesin ve bacaklar sağlam dursun diye var; bacakların ucu 5 mm aralığa açılıyor ki delik aralığına uysun.',
+  neden: 'İki yüzü gümüş kaplanmış bir seramik levha var, bütün iş bu iki yüz arasındaki 0,5 mm\'de oluyor. Levha ne kadar ince ve geniş olursa C = ε₀εᵣA/d o kadar büyür; ama çok incelirse kırılır, o yüzden disk bu kalınlıkta bırakılmış. Üstteki yağlı damla kaplama nem girmesin ve bacaklar sağlam dursun diye var; bacaklar Ø0,5 mm; kaplamadan çıkınca 5 mm aralığa açılıyor ki delik aralığına uysun.',
   parcalar: [
     ...yari('Epoksi kaplama', 'Seramiği nemden ve darbeden korur, bacakların kök noktasını sabitler.', '#d96a2b', 3.2, [1.6, 0, 1.4], [3, 0, 2.2]),
     { id: 'seramik', ad: 'Seramik dielektrik (dielectric)', cumle: 'Barium titanat gibi bir seramik; εᵣ kullanılan sınıfa göre 30 ile on binler arasında. Alan buradan geçiyor.', renk: 'gradyan', malzeme: { renk: '#e9e0cf', puruz: 0.7, opaklik: 0.8 }, acilma: { yon: [0, 0, 1], mesafe: 0, opaklikAcik: 0.35 }, etiket: { nokta: [0, 0, 2.2], ofset: [-1.2, 0, 4.6] }, bakis: { hedef: [0, 0, 0], uzaklik: 9 } },
@@ -76,10 +76,10 @@ const elektrolitik: BilesenTanimi = {
   kamera: { konum: [20, -30, 36], hedef: [-3, -6, 6.5], yakinlik: [10, 110] }, gorunum: 'tezgah', tabla: { z: -5.3, en: 60, boy: 50 },
   hudHep: true, canliHud: true, isik: 0.5,
   kaynak: 'Ø9 × 13,5 mm radyal tip, anma 25 V; folyo eni 11 mm, sarım uzunluğu Arşimet sarmalından hesap (≈174 mm, yüzey çarpanı 50 dağlama için temsili). Oksit 1,4 nm/V; ESR 0,25 Ω, Rth 50 K/W, 105 °C sınıfı, 2000 saat: temsili, tipik radyal parça. Ömür 10 °C kuralı: 10 °C düşünce iki katı. Ters bağlama süreci temsili bir zaman çizelgesidir.',
-  neden: 'Alüminyum folyoyu asitte dağlayıp yüzeyini onlarca kat artırıyorlar, sonra üzerinde bir nanometrelik oksit büyütüyorlar: dielektrik o oksit. Bu kadar büyük alan ve bu kadar ince bir dielektrik büyük kapasite veriyor; folyoyu, ıslak kâğıdı (elektrolit) ve ikinci folyoyu sarıp silindire koymak da uzun bir şeridi küçük hacme sığdırmanın yolu. Oksit yalnız anot folyoda var, o yüzden parça kutupludur: ters bağlayınca oksit korumuyor, kaçak akım artıyor, elektrolit ısınıp gaz çıkarıyor, üstteki çentikli vana bu yüzden var.',
+  neden: 'Alüminyum folyoyu asitte dağlayıp yüzeyini onlarca kat artırıyorlar, sonra üzerinde elektrokimyasal olarak alüminyum oksit büyütüyorlar: dielektrik o oksit. Kalınlığı gerilimle orantılı, volt başına yaklaşık 1,2 ile 1,5 nm; yani 25 V\'luk bu parçada yaklaşık 35 nm, yüksek gerilimli parçalarda yüzlerce nm. Bu kadar büyük alan ve bu kadar ince bir dielektrik büyük kapasite veriyor; folyoyu, ıslak kâğıdı (elektrolit) ve ikinci folyoyu sarıp silindire koymak da uzun bir şeridi küçük hacme sığdırmanın yolu. Oksit yalnız anot folyoda var, o yüzden parça kutupludur: ters bağlayınca oksit korumuyor, kaçak akım artıyor, elektrolit ısınıp gaz çıkarıyor, üstteki çentikli vana bu yüzden var.',
   parcalar: [
     ...yari('Alüminyum kutu (can)', 'Sargıyı ve elektroliti taşıyan ince alüminyum silindir; üstündeki şerit eksi bacağı gösterir.', '#8b94a3', 12, [4.5, -0.1, 7], [9, -3, 9], 1).map((p) => ({ ...p, malzeme: { ...p.malzeme, metalik: 0.85, puruz: 0.4 } })),
-    { id: 'anot', ad: 'Anot folyosu (oksitli)', cumle: 'Dağlanmış alüminyum folyo; üstündeki ince alüminyum oksit dielektrik görevi görür. Artı bacağa bağlı.', renk: 'x', malzeme: { renk: '#dfe3ea', metalik: 1, puruz: 0.45 }, etiket: { nokta: [1.9, -1, 8], ofset: [6, -3, 11] }, bakis: { hedef: [0, 0, 7.5], uzaklik: 17 } },
+    { id: 'anot', ad: 'Anot folyosu (oksitli)', cumle: 'Dağlanmış alüminyum folyo; üstündeki alüminyum oksit (volt başına ≈ 1,4 nm; bu parçada ≈ 35 nm) dielektrik görevi görür. Artı bacağa bağlı.', renk: 'x', malzeme: { renk: '#dfe3ea', metalik: 1, puruz: 0.45 }, etiket: { nokta: [1.9, -1, 8], ofset: [6, -3, 11] }, bakis: { hedef: [0, 0, 7.5], uzaklik: 17 } },
     { id: 'katot', ad: 'Katot folyosu', cumle: 'Elektrolitle temas eden ikinci folyo; eksi bacağa bağlı. Asıl eksi plaka elektrolittir, bu folyo ona akım taşır.', renk: 'z', malzeme: { renk: '#a9b2c0', metalik: 1, puruz: 0.5 }, etiket: { nokta: [3.1, -0.5, 10], ofset: [6, -3, 13] } },
     { id: 'kagit', ad: 'Elektrolit emdirilmiş kâğıt (separator)', cumle: 'Folyoların birbirine değmesini önleyen ve sıvı elektroliti taşıyan kâğıt.', renk: 'kisit', malzeme: { renk: '#d9c8a2', puruz: 0.9 }, etiket: { nokta: [-2.4, 0.3, 5], ofset: [-6.6, 0, 7] } },
     { id: 'tapa', ad: 'Kauçuk tapa (rubber seal)', cumle: 'Elektrolit sızmasın diye alt ucu kapatır; bacaklar buradan geçer.', renk: 'aki', malzeme: { renk: '#222428', puruz: 0.9 }, etiket: { nokta: [3.8, 0, 0.7], ofset: [7.5, 0, 0] } },
@@ -88,7 +88,7 @@ const elektrolitik: BilesenTanimi = {
   ],
   secenekler: [{ id: 'yon', ad: 'Bağlantı yönü', secenekler: [{ id: 'duz', ad: 'Doğru' }, { id: 'ters', ad: 'Ters bağlı' }], varsayilan: 'duz' }],
   kaydiricilar: [
-    { id: 'ac', ad: 'Sargıyı aç', min: 0, max: 1, adim: 0.01, varsayilan: 0, yaz: (v) => `${ondalik(v * 70, 0)} mm folyo` },
+    { id: 'ac', ad: 'Sargıyı aç', min: 0, max: 1, adim: 0.01, varsayilan: 0, kadrajaKat: 0.25, yaz: (v) => `${ondalik(v * 70, 0)} mm folyo` },
     kaynak(25, 10), dalga(2, 0), ortam,
   ],
   calistir: {
@@ -104,12 +104,12 @@ const tantal: BilesenTanimi = {
   kamera: { konum: [4, -11, 6.5], hedef: [0, 0, 2.0], yakinlik: [3, 24] }, gorunum: 'tezgah', tabla: { z: -1, en: 18, boy: 12 },
   hudHep: true, canliHud: true, isik: 0.45,
   kaynak: 'A kasası (3,2 × 1,6 × 1,6 mm), pelet 1,6 × 1,3 × 1,0 mm. Toz tanesi 3 µm, gözeneklilik %65, Ta₂O₅ εᵣ = 27, oksit 1,7 nm/V × 2,5 (oluşturma gerilimi anmanın 2,5 katı): temsili değerler. Üstteki tane yığını yüz bin kez büyütülmüş çizimdir.',
-  neden: 'Tantal tozunu preslenip sinterleyerek içi delik deşik bir blok yapıyorlar; her tanenin yüzeyi anotlanıp ince Ta₂O₅ ile kaplanıyor. Aynı hacimde düz bir bloğa göre yüzlerce kat yüzey çıkıyor, dielektrik de çok ince, o yüzden küçük bir parça büyük kapasite veriyor. Eksi plaka tanelerin aralarına dolmuş mangan dioksit; kutuplu olduğu için kasanın bir ucunda artı işareti var.',
+  neden: 'Tantal tozunu preslenip sinterleyerek içi delik deşik bir blok yapıyorlar; her tanenin yüzeyi anotlanıp Ta₂O₅ ile kaplanıyor (oksit kalınlığı oluşturma gerilimiyle orantılı; bu parçada yaklaşık 40 nm). Aynı hacimde düz bir bloğa göre yüzlerce kat yüzey çıkıyor, dielektrik de nanometre ölçeğinde ince, o yüzden küçük bir parça büyük kapasite veriyor. Eksi plaka tanelerin aralarına dolmuş mangan dioksit; kutuplu olduğu için kasanın bir ucunda artı işareti var.',
   parcalar: [
     ...yari('Reçine kasa (molded case)', 'Peleti koruyan kalıplanmış reçine; artı ucunu gösteren şerit burada.', '#e0a333', 1.6, [1.5, -0.8, 0.8], [2.3, -0.8, 1.5], 0.9),
     { id: 'pelet', ad: 'Sinterlenmiş tantal pelet', cumle: 'Tantal tozunun preslenip pişirilmesiyle oluşan gözenekli blok; yüzey alanı düz bir bloğunun yüzlerce katı.', renk: 'x', malzeme: { renk: '#8e939e', metalik: 0.8, puruz: 0.75 }, etiket: { nokta: [0.4, 0, 0.1], ofset: [1.2, -0.4, 1.9] }, bakis: { hedef: [0, 0, 0], uzaklik: 4 } },
     { id: 'tane', ad: 'Tane yığını (çok büyütülmüş)', cumle: 'Peletin içindeki tozun yüz binlerce kat büyütülmüş görüntüsü: birbirine kaynamış tantal taneler.', renk: 'kisit', malzeme: { renk: '#9aa0ad', metalik: 0.85, puruz: 0.5 }, etiket: { nokta: [0, 0, 3.7], ofset: [1.6, 0, 4.4] }, bakis: { hedef: [0, 0, 3.6], uzaklik: 2.6 } },
-    { id: 'oksit', ad: 'Tantal pentoksit (Ta₂O₅)', cumle: 'Her tanenin üstünde birkaç nanometre kalınlığında dielektrik; çizimde kalınlığı abartıldı.', renk: 'gradyan', malzeme: { renk: '#6aa7d8', puruz: 0.3, opaklik: 0.55 }, etiket: { nokta: [0.35, 0, 3.55], ofset: [1.7, 0, 3.2] } },
+    { id: 'oksit', ad: 'Tantal pentoksit (Ta₂O₅)', cumle: 'Her tanenin üstünde onlarca nanometre (bu parçada ≈ 40 nm) kalınlığında dielektrik; çizimde kalınlığı çok abartıldı.', renk: 'gradyan', malzeme: { renk: '#6aa7d8', puruz: 0.3, opaklik: 0.55 }, etiket: { nokta: [0.35, 0, 3.55], ofset: [1.7, 0, 3.2] } },
     { id: 'uc', ad: 'Uç çerçevesi (leadframe)', cumle: 'Bir uç anot telini, öbür uç katot kaplamasını dış pedlere taşıyor.', renk: 'aki', malzeme: { renk: '#b8bdc8', metalik: 1, puruz: 0.3 }, etiket: { nokta: [-1.7, 0, -0.5], ofset: [-1.4, -1, 0.7] } },
     { id: 'pad', ad: 'Lehim pedleri (solder pads)', cumle: 'Bakır yüzey; kasanın iki ucu buraya lehimlenir.', renk: 'aki', malzeme: BAKIR, etiket: { nokta: [3.4, 0, -1], ofset: [1.4, -0.4, 0.8] } },
   ],

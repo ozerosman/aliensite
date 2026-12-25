@@ -228,6 +228,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
       (e.cizgi.material as THREE.LineBasicMaterial).opacity = 0.7 * g;
     }
     seciliKutu?.update();
+    etiketYerles();
     acKaydirici.value = String(u);
     acDugme.textContent = u > 0.5 ? 'Kapat' : 'Aç';
     acDugme.setAttribute('aria-pressed', String(u > 0.5));
@@ -293,9 +294,14 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   for (const b of listeDugmeleri) b.addEventListener('click', () => sec(b.dataset.gParca ?? null));
 
   // ---------- Yakınlaştırma, sıfırlama, ölçek çubuğu ----------
+  // Tezgâh görünümünde kadraj parçanın sınır kutusundan hesaplanır (aşağıda); öbürlerinde tanımdaki sabit değerler.
+  let kadrajKonum: [number, number, number] = tanim.kamera.konum;
+  let kadrajHedef: [number, number, number] = tanim.kamera.hedef;
+  let yak: [number, number] = tanim.kamera.yakinlik;
+  let elleDokunuldu = false;
   function yakinlastir(carpan: number) {
     const o = s.kamera.position.clone().sub(s.kontrol.target);
-    const r = Math.min(tanim.kamera.yakinlik[1], Math.max(tanim.kamera.yakinlik[0], o.length() * carpan));
+    const r = Math.min(yak[1], Math.max(yak[0], o.length() * carpan));
     s.kamera.position.copy(s.kontrol.target).add(o.setLength(r));
     s.kontrol.update();
     s.iste();
@@ -310,7 +316,13 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   q('[data-g-yakin-eks]')?.addEventListener('click', () => yakinlastir(1.25));
   q('[data-g-sifirla]')?.addEventListener('click', () => {
     sec(null);
-    s.kameraGit(tanim.kamera.konum, tanim.kamera.hedef, 0.9);
+    elleDokunuldu = false;
+    const k = kadrajHesapla();
+    if (k) {
+      kadrajKonum = k.konum;
+      kadrajHedef = k.hedef;
+    }
+    s.kameraGit(kadrajKonum, kadrajHedef, 0.9);
   });
 
   const olcekCubuk = q('[data-g-olcek]');
@@ -466,12 +478,177 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   hudGuncelle();
   if (calistirCumle) calistirCumle.hidden = true;
 
+  // ---------- Kadraj: parçanın sınır kutusundan (kapalı ve açık hâl, bacaklar dahil) ----------
+  // Bakış yönü tanımdaki gibi kalır; uzaklık, sınır kutusunun sekiz köşesi de görüntüye sığana kadar ayarlanır.
+  function sinirKutusu(): THREE.Box3 {
+    const kutu = new THREE.Box3();
+    const gecici = new THREE.Box3();
+    const kok_ = model.kok;
+    const olc = () => {
+      kok_.updateMatrixWorld(true);
+      kok_.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.geometry || o.userData.kadrajDisi) return;
+        gecici.setFromObject(o, false);
+        if (!gecici.isEmpty()) kutu.union(gecici);
+      });
+    };
+    const uclar = (tanim.kaydiricilar ?? []).filter((k) => k.kadrajaKat);
+    for (const u of [0, 1]) {
+      uygula(u);
+      olc();
+    }
+    // Açılan parçalar (örn. folyo şeridi) kaydırıcının belirtilen oranında da kadraja girer
+    for (const k of uclar) {
+      model.secenek(k.id, String(k.min + (k.max - k.min) * (k.kadrajaKat ?? 1)));
+      uygula(1);
+      olc();
+      model.secenek(k.id, String(secenekler[k.id] ?? k.varsayilan));
+    }
+    return kutu;
+  }
+  function kadrajHesapla(): { konum: [number, number, number]; hedef: [number, number, number]; uzaklik: number } | null {
+    if (tanim.gorunum !== 'tezgah') return null;
+    const w = sahneKap.clientWidth, h = sahneKap.clientHeight;
+    if (!w || !h) return null;
+    const eskiAc = ac;
+    const kutu = sinirKutusu();
+    uygula(eskiAc);
+    if (kutu.isEmpty()) return null;
+    const merkez = kutu.getCenter(new THREE.Vector3());
+    const yon = new THREE.Vector3(...tanim.kamera.konum).sub(new THREE.Vector3(...tanim.kamera.hedef)).normalize();
+    const kose: THREE.Vector3[] = [];
+    for (const x of [kutu.min.x, kutu.max.x]) for (const y of [kutu.min.y, kutu.max.y]) for (const z of [kutu.min.z, kutu.max.z]) kose.push(new THREE.Vector3(x, y, z));
+    const kam = new THREE.PerspectiveCamera(s.kamera.fov, w / h, 0.05, 1000);
+    kam.up.copy(s.kamera.up);
+    const sigiyor = (d: number) => {
+      kam.position.copy(merkez).addScaledVector(yon, d);
+      kam.lookAt(merkez);
+      kam.updateMatrixWorld(true);
+      return kose.every((c) => {
+        const p = c.clone().project(kam);
+        return p.z < 1 && Math.abs(p.x) <= 0.9 && p.y <= 0.9 && p.y >= -0.84;
+      });
+    };
+    let a = 1, b = 800;
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (sigiyor(m)) b = m; else a = m;
+    }
+    const d = b;
+    const k = merkez.clone().addScaledVector(yon, d);
+    return { konum: [k.x, k.y, k.z], hedef: [merkez.x, merkez.y, merkez.z], uzaklik: d };
+  }
+  function kadrajUygula() {
+    const k = kadrajHesapla();
+    if (!k) return;
+    kadrajKonum = k.konum;
+    kadrajHedef = k.hedef;
+    yak = [k.uzaklik * 0.1, k.uzaklik * 2];
+    s.kontrol.minDistance = yak[0];
+    s.kontrol.maxDistance = yak[1];
+    s.kontrol.target.set(...k.hedef);
+    s.kamera.position.set(...k.konum);
+    s.kamera.lookAt(s.kontrol.target);
+    anahtarIsik.target.position.set(...k.hedef);
+    s.kontrol.update();
+    olcekGuncelle();
+    etiketYerles();
+    s.iste();
+  }
+  s.kontrol.addEventListener('start', () => (elleDokunuldu = true));
+
+  // ---------- Etiket yerleşimi (tezgâh görünümü): ekranda kalır, parçaya yakın durur, üst üste binmez ----------
+  const etiketOlcu = new Map<string, [number, number]>();
+  const YONLER: [number, number][] = [[1, -0.6], [1, 0.6], [1, 0], [-1, -0.6], [-1, 0.6], [-1, 0], [0, -1], [0, 1]];
+  function etiketYerles() {
+    if (tanim.gorunum !== 'tezgah' || !etiketler.size) return;
+    const W = sahneKap.clientWidth, H = sahneKap.clientHeight;
+    if (!W || !H) return;
+    s.kamera.updateMatrixWorld(true);
+    type Kutu = { x0: number; y0: number; x1: number; y1: number };
+    const yerlesen: Kutu[] = [];
+    const kapa: { id: string; sx: number; sy: number; z: number; bas: THREE.Vector3; e: NonNullable<ReturnType<typeof etiketler.get>>; sag: boolean }[] = [];
+    for (const p of parcalar) {
+      const e = etiketler.get(p.tanim.id);
+      if (!e || !p.tanim.etiket || Number(e.el.style.opacity || 0) < 0.02) continue;
+      const bas = new THREE.Vector3(...p.tanim.etiket.nokta);
+      const n = bas.clone().add(e.grup.position).project(s.kamera);
+      if (n.z >= 1) continue;
+      kapa.push({ id: p.tanim.id, sx: (n.x * 0.5 + 0.5) * W, sy: (-n.y * 0.5 + 0.5) * H, z: n.z, bas, e, sag: p.tanim.etiket.ofset[0] >= 0 });
+    }
+    kapa.sort((a, b) => a.sy - b.sy);
+    let olcuEksik = false;
+    const kesisir = (a: Kutu, b: Kutu, pay: number) => a.x0 < b.x1 + pay && a.x1 > b.x0 - pay && a.y0 < b.y1 + pay && a.y1 > b.y0 - pay;
+    for (const k of kapa) {
+      let ol = etiketOlcu.get(k.id);
+      if (!ol || !ol[0]) {
+        ol = [k.e.el.offsetWidth, k.e.el.offsetHeight];
+        etiketOlcu.set(k.id, ol);
+      }
+      const [bw, bh] = ol;
+      if (!bw) olcuEksik = true;
+      const sinir: Kutu = { x0: 6, y0: 6, x1: W - 6, y1: H - 34 };
+      let en: Kutu | null = null;
+      let enUygun = Infinity;
+      const yonler = k.sag ? YONLER : [...YONLER.slice(3, 6), ...YONLER.slice(0, 3), ...YONLER.slice(6)];
+      adaylar: for (const L of [26, 48, 76, 110]) {
+        for (const [dx, dy] of yonler) {
+          const ex = k.sx + dx * L, ey = k.sy + dy * L;
+          const x0 = dx > 0.3 ? ex : dx < -0.3 ? ex - bw : ex - bw / 2;
+          const y0 = Math.abs(dx) > 0.3 ? ey - bh / 2 : dy < 0 ? ey - bh : ey;
+          const kutu: Kutu = { x0, y0, x1: x0 + bw, y1: y0 + bh };
+          let ceza = 0;
+          if (kutu.x0 < sinir.x0 || kutu.y0 < sinir.y0 || kutu.x1 > sinir.x1 || kutu.y1 > sinir.y1) ceza += 1000;
+          for (const y of yerlesen) if (kesisir(kutu, y, 4)) ceza += 500;
+          for (const o of kapa) if (o !== k && o.sx > kutu.x0 - 8 && o.sx < kutu.x1 + 8 && o.sy > kutu.y0 - 8 && o.sy < kutu.y1 + 8) ceza += 300;
+          ceza += L * 0.1;
+          if (ceza < enUygun) { enUygun = ceza; en = kutu; }
+          if (ceza < 40) break adaylar;
+        }
+      }
+      const kt = en!;
+      const dx = Math.max(sinir.x0 - kt.x0, Math.min(0, sinir.x1 - kt.x1));
+      const dy = Math.max(sinir.y0 - kt.y0, Math.min(0, sinir.y1 - kt.y1));
+      kt.x0 += dx; kt.x1 += dx; kt.y0 += dy; kt.y1 += dy;
+      yerlesen.push(kt);
+      // Kılavuz çizgisi, kutunun parçaya en yakın noktasına gider
+      const px = Math.max(kt.x0, Math.min(kt.x1, k.sx)), py = Math.max(kt.y0, Math.min(kt.y1, k.sy));
+      const dunya = new THREE.Vector3((px / W) * 2 - 1, -((py / H) * 2 - 1), k.z).unproject(s.kamera).sub(k.e.grup.position);
+      const o = k.e.grup.children.find((c) => (c as any).isCSS2DObject) as CSS2DObject;
+      o.position.copy(dunya);
+      o.center.set((px - kt.x0) / bw, (py - kt.y0) / bh);
+      const pos = k.e.cizgi.geometry.getAttribute('position') as THREE.BufferAttribute;
+      pos.setXYZ(0, k.bas.x, k.bas.y, k.bas.z);
+      pos.setXYZ(1, dunya.x, dunya.y, dunya.z);
+      pos.needsUpdate = true;
+      k.e.cizgi.frustumCulled = false;
+    }
+    // Kutular henüz DOM'a girmediyse (ilk çizim, gizli sekme) ölçü sıfır gelir: kısa süre sonra yeniden yerleştir
+    if (olcuEksik && ++olcuDeneme < 30) window.setTimeout(() => { etiketOlcu.clear(); etiketYerles(); s.iste(); }, 80);
+    else if (!olcuEksik) olcuDeneme = 0;
+  }
+  let olcuDeneme = 0;
+  s.kontrol.addEventListener('change', etiketYerles);
+  const kadrajGozcu = new ResizeObserver(() => {
+    etiketOlcu.clear();
+    if (!elleDokunuldu) kadrajUygula(); else etiketYerles();
+  });
+  kadrajGozcu.observe(sahneKap);
+
   uygula(0);
+  kadrajUygula();
+  // Etiket kutuları ilk çizimde DOM'a girer; boyutları ondan sonra ölçülür (yazı tipi yüklenince de)
+  const yenidenYerles = () => { etiketOlcu.clear(); etiketYerles(); s.iste(); };
+  const yerlesZamani = window.setTimeout(yenidenYerles, 250);
+  void document.fonts?.ready.then(yenidenYerles);
 
   ayrilirkenYap(() => {
     if (kare) cancelAnimationFrame(kare);
     gozcu.disconnect();
     olcekGozcu.disconnect();
+    kadrajGozcu.disconnect();
+    clearTimeout(yerlesZamani);
     document.removeEventListener('visibilitychange', uyandir);
     document.removeEventListener('keydown', tamEsc);
     document.removeEventListener('fullscreenchange', tamGuncelle);
