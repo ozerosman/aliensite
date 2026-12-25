@@ -155,6 +155,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'elektromanyetik-teori', baslik: 'Elektromanyetik Teori' },
       { id: 'ozel-gorelilik', baslik: 'Özel Görelilik' },
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
+      { id: 'isin-optigi', baslik: 'Işın optiği', aciklama: 'Kırılma, mercek, görüntü ve teleskop; hepsi üç boyutlu bir optik masada.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
       // { id: 'genel-gorelilik', baslik: 'Genel Görelilik' },
       // { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },

@@ -1,0 +1,64 @@
+---
+baslik: Mercek ışığı nasıl topluyor?
+egik: topluyor?
+ozet: Her yüzeyde Snell yasasını tam uygulayınca odak tek nokta çıkmıyor. Küresel sapınç, renk sapıncı ve parabol ayna.
+seviye: giris
+sira: 2
+etiketler: [mercek, odak uzaklığı, küresel sapınç, renk sapıncı, parabol ayna]
+onceki: fizik/isin-optigi/kirilma
+ileri: fizik/isin-optigi/goruntu
+---
+
+import OptikTezgah from '@/components/optik/OptikTezgah.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Mercek, eğimi ortadan kenara doğru artan bir cam. Ortadan geçen ışın hiç sapmıyor, kenardan geçen en çok sapıyor. Eğim doğru artarsa hepsi aynı yerde buluşuyor.
+
+<OptikTezgah kurulum="mercek" />
+
+Tezgâh formül kullanmıyor; her ışını her yüzeyde Snell yasasıyla kırıyor. Bu yüzden grafikteki eğri dik bir çizgi değil: küre yüzey kenarda fazla kırıyor. Buna **küresel sapınç** (spherical aberration) deniyor.
+
+- Mercek çapını küçült: kenar gidiyor, odak keskinleşiyor, ışık azalıyor.
+- Biçimi **Düz yüzü sağda** yap: sapınç azalıyor. **Düz yüzü solda** yapınca birkaç katına çıkıyor. Aynı mercek, yalnız ters çevrilmiş.
+- Kaynağı **Üç boyutlu** yap, ekrana tıkla, ileri geri sürükle.
+
+<NedenBoyle baslik="İnce mercek formülü nereden geliyor, neyi atlıyor?">
+
+<Anlati baslik="Snell yasasından mercek formülüne" id="ince-mercek">
+  <Adim baslik="Küçük açı" denklem="n_1\sin\theta_1 = n_2\sin\theta_2 \;\to\; n_1\theta_1 \approx n_2\theta_2">
+    Eksene yakın ışınlarda açılar küçük, sinüsün yerine açının kendisini koyuyorum. Küresel sapınç tam burada atılıyor: bir sonraki terim $\theta^3/6$.
+  </Adim>
+  <Adim baslik="Tek küre yüzey" denklem="\frac{n_1}{s} + \frac{n_2}{s'} = \frac{n_2-n_1}{R}">
+    Eksenden $h$ yükseklikte açılar $h/s$, $h/s'$ ve $h/R$. Yerlerine koyunca $h$ sadeleşiyor. $h$ gittiği için bütün ışınlar aynı noktada buluşuyor.
+  </Adim>
+  <Adim baslik="İki yüzey, ince cam" denklem="\frac{1}{s}+\frac{1}{s'} = (n-1)\left(\frac{1}{R_1}-\frac{1}{R_2}\right)">
+    Birinci yüzeyin görüntüsü ikincinin nesnesi oluyor. Camın kalınlığını sıfır sayıyorum; ikinci atlanan şey bu.
+  </Adim>
+  <Adim baslik="Odak uzaklığı" denklem="\frac{1}{f} = (n-1)\left(\frac{1}{R_1}-\frac{1}{R_2}\right)">
+    Nesne çok uzaktayken $1/s$ sıfır, ışınlar $s'=f$'de buluşuyor. Tezgâhtaki kesikli çizgi bu $f$.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Her rengin odağı başka
+
+Camın indisi maviye daha büyük. Formülde $n$ olduğu için $f$ de renge bağlı: **renk sapıncı** (chromatic aberration).
+
+<OptikTezgah kurulum="renk" />
+
+Ekranı oynat, kenardaki rengin değiştiğine bak. Merceğin maddesini BK7 yapınca renkler birbirine yaklaşıyor.
+
+## Aynada renk sorunu yok
+
+Yansıma açısı renge bağlı değil. Küre ayna yine de küresel sapınç yapıyor, parabol yapmıyor.
+
+<OptikTezgah kurulum="newton" />
+
+Aynanın yüzeyini **Küre** yap, grafiğe bak. Sonra **Parabol**'e dön ve kaynağı 2° çevir: parabol yalnız eksene paralel gelen ışığı tek noktaya topluyor.
+
+## Nerede işe yarıyor
+
+Telefon kamerasında üst üste birçok küçük mercek olmasının nedeni bu iki sapınç: biri fazla kırarken öteki geri alıyor. Büyük teleskopların hepsi ayna, çünkü hem renk ayrılmıyor hem de aynayı arkadan bütün yüzeyiyle taşıyabiliyorlar.
