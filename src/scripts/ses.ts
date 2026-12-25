@@ -76,8 +76,18 @@ export function sesHavaSecimi(): string {
   return v && HAVALAR[v] ? v : 'karisik';
 }
 
+/**
+ * Bir sahne kendi havasını çaldırabilir (Mekke sokakları: konuma göre değişen ortam sesi). Ayar panelindeki hava
+ * seçimini değiştirmez, kaydetmez; sahne sayfadan çıkınca sesSahneHavasi(null) ile bırakılır. Açma/kapama ve düzey yine sitenin ayarıdır.
+ */
+let sahneHavasi: string | null = null;
+export function sesSahneHavasi(id: string | null) {
+  sahneHavasi = id && HAVALAR[id] ? id : null;
+  liste?.yeniListe(ogeler(), sahneHavasi ? 4 : 8, ctx?.currentTime);
+}
 /** Çalınacak liste: sabitlenmiş hava varsa tek hava, yoksa dünyanın karışık listesi. */
 function ogeler(): ListeOge[] {
+  if (sahneHavasi) return [{ id: sahneHavasi, agirlik: 1 }];
   const sec = sesHavaSecimi();
   const l = sayfaListesi();
   // Sabitlenen hava bu dünyanın listesinde yoksa (başka dünyadan kalmış) Karışık çalar; panel de öyle gösterir

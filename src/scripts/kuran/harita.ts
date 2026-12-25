@@ -50,7 +50,9 @@ export interface HaritaGirdi {
   yollar: YolV[];
   olaylar: HaritaOlay[];
   kiyi: { sinir: Sinir; halkalar: number[][][] };
-  ayar: { enlem0: number; sinir: Sinir; dikeyAbarti: number; araziMeta: string | null };
+  ayar: { enlem0: number; sinir: Sinir; dikeyAbarti: number; araziMeta: string | null; sehir?: { enlem: number; boylam: number; km: number } };
+  /** kamera şehre (ayar.sehir) bu kadar yaklaşınca true, uzaklaşınca false: "Şehre in" düğmesi için */
+  yaklasti?: (yakin: boolean) => void;
   /** işaretçiye (etiket ya da nokta) tıklanınca; yer birden çok olaya sahipse sıradaki olay seçilir */
   olayaTikla: (olayId: string) => void;
   /** kullanıcı kamerayı kendi eliyle oynattı (Oynat duraklasın) */
@@ -667,7 +669,18 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
   let gorunur = true;
   let calisiyor = false;
   let son = 0;
+  let sehreYakin = false;
+  function sehirYakinligi() {
+    const sh = ayar.sehir;
+    if (!sh || !g.yaklasti) return;
+    const yakin = kamera.position.distanceTo(new THREE.Vector3(X(sh.boylam), 0, Z(sh.enlem))) < sh.km;
+    if (yakin !== sehreYakin) {
+      sehreYakin = yakin;
+      g.yaklasti(yakin);
+    }
+  }
   function render() {
+    sehirYakinligi();
     gunesKonumla();
     etiketleriGuncelle();
     renderer.render(sahne, kamera);

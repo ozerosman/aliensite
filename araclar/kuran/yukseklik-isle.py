@@ -3,6 +3,7 @@
 
 Girdi : bir yükseklik rasteri (metre), eşdikdörtgen (EPSG:4326, enlem-boylam) ızgara.
           - GeoTIFF: `pip install rasterio numpy pillow` gerekir (SRTM, Copernicus GLO-30, GEBCO vb.)
+          - .hgt / .hgt.gz: SRTM karosu (v0.31); kapsadığı kutu dosya adından okunur (N21E039 → 39–40 D, 21–22 K)
           - .npy   : float32 dizisi (satırlar kuzeyden güneye); --npy-sinir ile kapsadığı kutu verilir
 Çıktı : public/kuran/arazi/ altında
           taban.png         bütün harita penceresi (varsayılan 28–64 D, 6–42 K), düşük çözünürlük
@@ -15,11 +16,16 @@ Kullanım:
   python3 araclar/kuran/yukseklik-isle.py --girdi veri/gebco.tif --kaynak "GEBCO 2024"
   python3 araclar/kuran/yukseklik-isle.py --girdi sentetik.npy --npy-sinir 28 6 64 42 --kaynak "deneme"
 
+Şehir penceresi ekleme (v0.31): taban ve Hicaz'a dokunmadan meta.json'a bir ayrıntı penceresi ekler ya da yeniler:
+  python3 araclar/kuran/yukseklik-isle.py --girdi N21E039.hgt.gz --ekle mekke --sinir 39.60 21.28 39.99 21.55 --genislik 1404 --tam-metre --kaynak "SRTM 1″ (Şubat 2000), Mapzen skadi"
+
 Not: Site yalnız karayı kabartır (deniz tabanı çizilmez); bu yüzden negatif değerler korunur ama çizimde 0 sayılır.
 """
 import argparse
+import gzip
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +38,24 @@ TABAN_GEN = 1024
 DETAYLAR = {'hicaz': ((36.0, 18.0, 44.0, 28.0), 960)}
 
 
+def oku_hgt(girdi: Path):
+    """SRTM .hgt (büyük bayt sıralı int16, kare) ya da .hgt.gz. Kutu dosya adından: N21E039 → [39, 21, 40, 22]."""
+    m = re.match(r'([NS])(\d{2})([EW])(\d{3})', girdi.name.split('.')[0].split('-')[-1].upper())
+    if not m:
+        sys.exit(f'Dosya adından karo konumu okunamadı: {girdi.name} (N21E039.hgt gibi olmalı)')
+    enlem = int(m.group(2)) * (1 if m.group(1) == 'N' else -1)
+    boylam = int(m.group(4)) * (1 if m.group(3) == 'E' else -1)
+    ham = gzip.open(girdi, 'rb').read() if girdi.name.endswith('.gz') else girdi.read_bytes()
+    n = round((len(ham) / 2) ** 0.5)
+    if n * n * 2 != len(ham):
+        sys.exit(f'.hgt boyutu kare değil: {len(ham)} bayt')
+    veri = np.frombuffer(ham, dtype='>i2').reshape(n, n).astype('float32')
+    return veri, (boylam, enlem, boylam + 1, enlem + 1), -32768.0
+
+
 def oku(girdi: Path, npy_sinir):
+    if girdi.name.endswith('.hgt') or girdi.name.endswith('.hgt.gz'):
+        return oku_hgt(girdi)
     if girdi.suffix == '.npy':
         if not npy_sinir:
             sys.exit('--npy-sinir (boylam0 enlem0 boylam1 enlem1) gerekli')
@@ -93,10 +116,25 @@ def main():
     ap.add_argument('--olcek', type=float, default=1.0, help='çıktı genişliklerini bu oranla küçültür (kaba kaynakta 0.5 yeter)')
     ap.add_argument('--tam-metre', action='store_true', help='yüksekliği tam metreye yuvarlar (dosya çok küçülür)')
     ap.add_argument('--cikti', type=Path, default=Path('public/kuran/arazi'))
+    ap.add_argument('--ekle', metavar='AD', help='yalnız bu adla bir ayrıntı penceresi ekler/yeniler (taban ve öteki pencerelere dokunmaz)')
+    ap.add_argument('--sinir', nargs=4, type=float, metavar=('B0', 'E0', 'B1', 'E1'), help='--ekle penceresinin kutusu (boylam0 enlem0 boylam1 enlem1)')
+    ap.add_argument('--genislik', type=int, help='--ekle penceresinin piksel genişliği')
     a = ap.parse_args()
 
     veri, sinir, nodata = oku(a.girdi, a.npy_sinir)
     a.cikti.mkdir(parents=True, exist_ok=True)
+    if a.ekle:
+        if not (a.sinir and a.genislik):
+            sys.exit('--ekle için --sinir ve --genislik gerekli')
+        yol = a.cikti / 'meta.json'
+        meta = json.loads(yol.read_text()) if yol.exists() else {'kaynak': '', 'kodlama': 'terrarium', 'detay': []}
+        d = yaz(a.cikti, a.ekle, veri, sinir, tuple(a.sinir), a.genislik, nodata, a.tam_metre)
+        d['id'] = a.ekle
+        d['kaynak'] = a.kaynak
+        meta['detay'] = [x for x in meta.get('detay', []) if x.get('id') != a.ekle] + [d]
+        yol.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+        print(f"eklendi: {a.ekle}  {d['genislik']}x{d['yukseklik']} (yükseklik {d['enAlcak']:.0f}…{d['enYuksek']:.0f} m)")
+        return
     meta = {'kaynak': a.kaynak, 'kodlama': 'terrarium'}
     t = yaz(a.cikti, 'taban', veri, sinir, SINIR, round(TABAN_GEN * a.olcek), nodata, a.tam_metre)
     meta['taban'] = t

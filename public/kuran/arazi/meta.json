@@ -28,6 +28,21 @@
    "enAlcak": -2103.005615234375,
    "enYuksek": 2921.483154296875,
    "id": "hicaz"
+  },
+  {
+   "dosya": "mekke.png",
+   "sinir": [
+    39.6,
+    21.28,
+    39.99,
+    21.55
+   ],
+   "genislik": 1404,
+   "yukseklik": 972,
+   "enAlcak": 67.0,
+   "enYuksek": 960.0,
+   "id": "mekke",
+   "kaynak": "SRTM 1 yay saniye (Şubat 2000), Mapzen skadi"
   }
  ]
 }
