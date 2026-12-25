@@ -69,6 +69,10 @@ export interface Egri {
   y?: [number, number];
   xYaz?: (v: number) => string;
   yYaz?: (v: number) => string;
+  /** Çizgi rengi (renk sözlüğünden); yoksa 'sonuc'. */
+  renk?: SozlukAdi;
+  /** İkinci çizgi, aynı x ve aynı y aralığında (örn. B/Bs ile L/L₀ birlikte); kendi noktası ve rengiyle (v0.34.1). */
+  ek?: { yAd: string; noktalar: [number, number][]; simdi: [number, number]; renk: SozlukAdi };
 }
 
 export interface BilesenTanimi {
