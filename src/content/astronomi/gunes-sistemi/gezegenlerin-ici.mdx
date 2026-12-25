@@ -1,0 +1,51 @@
+---
+baslik: Gezegenlerin içi ve ekseni
+egik: içi
+sira: 2
+ozet: Hiç kimse bir gezegenin içine inmedi. Peki çekirdeklerini nereden biliyoruz, Venüs neden ters dönüyor, Satürn'ün halkası neden katı olamaz?
+seviye: giris
+onceki: astronomi/gunes-sistemi/gezgin
+etiketler: [iç yapı, eksen eğikliği, halka, uydu, deprem dalgası]
+---
+
+import EvrenGezgini from '@/components/astronomi/EvrenGezgini.astro';
+import Eksenler from '@/components/astronomi/Eksenler.astro';
+
+<EvrenGezgini />
+
+Bir gezegen seç, sol üstteki **"İçini aç"**a bas. Kabuktan bir dilim çıkıyor; kesitteki her renk bir katman, sağdaki kutu ne olduğunu ve nereden bildiğimizi yazıyor.
+
+## İçini görmeden nasıl biliyoruz?
+
+Yarıçapı ve kütleyi bilirsen ortalama yoğunluğu bulursun. Dünya'nınki yaklaşık $5{,}5\ \mathrm{g/cm^3}$, ama yüzeydeki kayalar yaklaşık $2{,}7$. Demek ki içeride çok daha yoğun bir şey var. Gerisini şunlar söylüyor:
+
+- **Deprem dalgaları:** Dünya, Ay ve Mars'ta doğrudan ölçüldü. Dalgalar sınırlarda kırılıp yansıyor.
+- **Kütleçekim:** yakınından geçen aracın hızındaki küçücük oynamalar, kütlenin içeride nasıl dağıldığını gösteriyor. Jüpiter'in çekirdeğinin dağınık olduğunu böyle öğrendik.
+- **Titreşim:** Güneş'in yüzeyi, Satürn'ün ise halkaları gezegenin iç titreşimlerini kaydediyor.
+
+"Tahmini" yazan sınırlar ölçülmüş değil. Uranüs ve Neptün'ün yanından yalnız birer kez geçildi; içlerini gerçekten bilmiyoruz.
+
+## Eksenler yan yana
+
+Kesikli çizgi gezegenin yörünge düzlemi, ok kuzey kutbu. Dönüşler gerçek oranda: Jüpiter'in bir dönüşü burada 4 saniye.
+
+<Eksenler />
+
+Venüs'ün oku aşağıda: ters dönüyor. Uranüs yan yatmış, yörüngesinde yuvarlanır gibi gidiyor. İkisinin de sebebi kesin bilinmiyor; büyük çarpışmalar en çok konuşulan açıklama.
+
+## Halka neden katı değil?
+
+Satürn'ü seçip **"Halkada yarış"**a bas. Aynı doğruda başlayan turuncu noktalar hemen sarmala dönüyor, çünkü her biri kendi başına bir uydu ve içerideki daha hızlı:
+
+$$
+T = 2\pi\sqrt{\frac{r^3}{GM}}
+$$
+
+İç kenar yaklaşık 5,8 saatte, dış kenar 14,3 saatte dolanıyor. **"Katı olsaydı"** düğmesinde hepsi aynı açısal hızla dönüyor. O zaman iç taraf yörüngede kalmak için fazla yavaş, dış taraf fazla hızlı kalıyor; biri içeri, öbürü dışarı çekiyor. Maxwell 1859'da düzgün, katı bir halkanın yerinde duramayacağını, halkanın ayrı ayrı parçalardan oluşması gerektiğini hesapla gösterdi.
+
+## Ne kadar doğru?
+
+- Jüpiter'in dört büyük uydusu o anki gerçek yerinde, birkaç derece hatayla. Sitenin testi hesabı Hubble'ın 24 Ocak 2015 kareleriyle karşılaştırıyor: Io ve Callisto Jüpiter'in önündeyken Europa henüz girmemiş, 40 dakika sonra o da önünde.
+- Öbür uyduların uzaklığı, hızı ve boyu gerçek; o anki yerleri değil. Phobos ve Deimos yuvarlak değil, burada küre çizildi.
+- Görünür ölçekte uyduların uzaklığı da kısaltılıyor; ölçeği sola çekince gerçeğine dönüyor.
+- Satürn'ün gölgesi halkanın üstünde gerçek Güneş yönünden düşüyor; halkanın gezegene düşen gölgesi çizilmedi.
