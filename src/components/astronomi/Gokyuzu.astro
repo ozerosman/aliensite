@@ -1,0 +1,95 @@
+---
+// GÖKYÜZÜ VE 88 TAKIMYILDIZI (v0.23.0). Seçilen yer ve anda gökyüzü; seçilen takımyıldızına yandan bakış; nereden ve ne zaman göründüğü.
+//   <Gokyuzu />   <Gokyuzu takim="Ori" yandan />
+// Hesap src/scripts/astronomi/gokyuzu.ts, çizim gokyuzu-cizim.ts. Veri public/astronomi/gokyuzu.json (kaynaklar KAYNAK.txt).
+import Hud from '../gorsel/Hud.astro';
+import { TAKIMLAR, YERLER } from '../../data/astronomi/takimyildizlar';
+import { dosya } from '../../lib/icerik';
+interface Props { takim?: string; yandan?: boolean; yer?: string }
+const { takim = 'Ori', yandan = false, yer = 'ankara' } = Astro.props;
+if (!TAKIMLAR[takim]) throw new Error(`Gokyuzu: "${takim}" adında takımyıldızı yok.`);
+const liste = Object.entries(TAKIMLAR).sort((a, b) => a[1][0].localeCompare(b[1][0], 'tr'));
+---
+
+<figure class="gk" data-gokyuzu data-veri={dosya('astronomi/gokyuzu.json')} data-takim={takim} data-yer={yer} data-yandan={yandan ? '' : undefined} data-bag>
+  <div class="gk-ust">
+    <label><span class="etiket soluk">Takımyıldızı</span><select data-takimsec>{liste.map(([k, [tr, la]]) => <option value={k} selected={k === takim}>{tr} · {la}</option>)}</select></label>
+    <div class="gk-dug" role="group" aria-label="Görünüm">
+      <button class="dugme" type="button" data-mod="gok" aria-pressed="true">Yerden bak</button>
+      <button class="dugme" type="button" data-mod="yan" aria-pressed="false">Yandan bak</button>
+    </div>
+    <div class="gk-dug gk-sag"><button class="dugme" type="button" data-yakin aria-label="Yakınlaş">+</button><button class="dugme" type="button" data-uzak aria-label="Uzaklaş">−</button><button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button></div>
+  </div>
+  <div class="gk-iki">
+    <div class="gk-sol">
+      <div class="gk-kap">
+      <canvas data-tuval tabindex="0" aria-label="Gökyüzü: sürükleyerek çevir, takımyıldızına tıklayarak seç"></canvas>
+      <p class="gk-tarih" data-tarih></p>
+      <div class="gk-ipucu" data-ipucu hidden></div>
+      </div>
+      <div class="gk-yil" data-kip="gok">
+        <span class="etiket soluk">YIL BOYUNCA, YEREL SAATLE</span>
+        <canvas data-yil aria-label="Aylara ve saatlere göre takımyıldızının karanlıkta ne kadar yüksekte olduğu; tıklayınca o ana gider"></canvas>
+        <p class="gk-not">Mavi gündüz, siyah gece. Sarı: takımyıldızı ufkun üstünde, parlaklaştıkça yüksekte. Tıkla, o ana git.</p>
+      </div>
+    </div>
+    <div class="gk-yan">
+      <section data-kip="gok">
+        <label><span>Nereden</span><select data-yersec>{YERLER.map((y) => <option value={y.id} selected={y.id === yer}>{y.ad}</option>)}<option value="ozel">Başka bir enlem</option></select></label>
+        <label><span>Enlem <output data-o="enlem"></output></span><input type="range" data-g="enlem" min="-90" max="90" step="0.5" /></label>
+        <label><span>Tarih ve yerel saat</span><input type="datetime-local" data-an min="1900-01-01T00:00" max="2049-12-30T00:00" /></label>
+        <label><span>Gecenin içinde <output data-o="saat"></output></span><input type="range" data-g="saat" min="0" max="1440" step="2" /></label>
+        <div class="gk-dug"><button class="dugme" type="button" data-simdi>Şimdi</button><button class="dugme" type="button" data-oynat aria-pressed="false">Oynat</button><button class="dugme" type="button" data-eniyi>En iyi ana git</button></div>
+        <label><span>Gökyüzü <output data-o="lim"></output></span><input type="range" data-g="lim" min="1.5" max="6" step="0.1" value="5.5" aria-label="Görülebilen en sönük yıldız (kadir)" /></label>
+        <div class="gk-tik">
+          <label><input type="checkbox" data-t="cizgi" checked /> Çizgiler</label>
+          <label><input type="checkbox" data-t="ad" checked /> Adlar</label>
+          <label><input type="checkbox" data-t="ekliptik" /> Güneş’in yolu</label>
+          <label><input type="checkbox" data-t="gunessiz" /> Gündüz de göster</label>
+        </div>
+      </section>
+      <section data-kip="yan" hidden>
+        <label><span>Kenara çekil <output data-o="yan"></output></span><input type="range" data-g="yan" min="0" max="1" step="0.002" value="0" /></label>
+        <div class="gk-dug"><button class="dugme" type="button" data-kay>Güneş’ten yana geç</button></div>
+      </section>
+      <Hud baslik="Seçili takımyıldızı" nokta="secili" satirlar={[{ ad: 'Şu an', id: 'yuk', sonuc: true }, { ad: 'En parlak', id: 'parlak' }, { ad: 'En yakın yıldızı', id: 'yakin' }, { ad: 'En uzak yıldızı', id: 'uzak' }]} />
+      <p class="gk-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="gk-kaynak">Yıldızlar: <a href="https://github.com/astronexus/HYG-Database">HYG Database</a> (CC BY-SA 4.0). Çizgiler: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>, Olaf Frohn (BSD).</p>
+</figure>
+
+<style>
+  .gk { --gk-boy: clamp(420px, calc(100vh - 340px), 660px); position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: #05070f; }
+  .gk:fullscreen { --gk-boy: calc(100vh - 250px); left: 0; transform: none; width: 100vw; margin: 0; border-radius: 0; overflow: auto; }
+  .gk-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
+  .gk-ust label { display: flex; align-items: center; gap: 0.5rem; }
+  .gk-sag { margin-left: auto; }
+  .gk-iki { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0.9rem; }
+  .gk-kap { position: relative; border: 1px solid var(--cizgi); border-radius: 10px; overflow: hidden; }
+  .gk-kap canvas { display: block; width: 100%; height: var(--gk-boy); cursor: grab; touch-action: none; outline: none; }
+  .gk-kap canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); }
+  .gk-tarih { position: absolute; left: 14px; top: 10px; margin: 0; font: 500 0.95rem var(--yazi-hud); color: var(--vurgu); pointer-events: none; text-shadow: 0 0 6px #000; }
+  .gk-ipucu { position: absolute; pointer-events: none; padding: 0.3rem 0.55rem; font: 12px/1.45 var(--yazi-hud); color: var(--metin); background: #0a1020ee; border: 1px solid var(--cizgi-parlak); border-radius: 6px; white-space: nowrap; }
+  .gk-yil { margin-top: 0.6rem; }
+  .gk-yan label { display: block; font-size: 0.86rem; color: var(--soluk); margin: 0 0 0.55rem; }
+  .gk-yan output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .gk-yan input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .gk select, .gk input[type='datetime-local'] { font: inherit; font-size: 0.9rem; color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.3rem 0.45rem; color-scheme: dark; }
+  .gk-yan select, .gk-yan input[type='datetime-local'] { width: 100%; box-sizing: border-box; margin-top: 0.2rem; }
+  .gk-dug { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .gk-ust .gk-dug { margin-bottom: 0; }
+  .gk [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .gk-tik { display: grid; grid-template-columns: 1fr 1fr; gap: 0.1rem 0.5rem; }
+  .gk-cumle { font-size: 0.92rem; line-height: 1.55; margin: 0.7rem 0; min-height: 5em; }
+  .gk-yil canvas { display: block; width: 100%; height: 110px; box-sizing: border-box; margin-top: 0.35rem; cursor: crosshair; border: 1px solid var(--cizgi); border-radius: 6px; }
+  .gk-not, .gk-kaynak { font-size: 0.78rem; color: var(--soluk); margin: 0.4rem 0 0; }
+  .gk [hidden] { display: none; }
+  @media (max-width: 900px) { .gk-iki { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-gokyuzu]').forEach((k) => yakindaCalistir(k, async () => (await import('../../scripts/astronomi/gokyuzu-cizim')).gokyuzuKur(k))));
+</script>
