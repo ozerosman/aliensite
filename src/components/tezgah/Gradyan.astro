@@ -1,0 +1,93 @@
+---
+// GRADYAN ARAZİSİ (v0.21.0). z = f(x, y) arazisi; iki kesit iki kısmi türevi, ikisi birlikte zemindeki gradyan okunu verir.
+//   <Gradyan />   <Gradyan ornek="vadi" mod="inis" />    mod: kesit | inis | fizik
+// Hesap src/scripts/tezgah/gradyan.ts, sahne gradyanTezgahi.ts.
+import './tz.css';
+import Arac from './Arac.astro';
+import Yardim from '../gorsel/Yardim.astro';
+import Hud from '../gorsel/Hud.astro';
+import { GORNEKLER } from '../../scripts/tezgah/gradyan';
+interface Props { ornek?: string; mod?: 'kesit' | 'inis' | 'fizik'; baslik?: string }
+const { ornek = 'tepe', mod = 'kesit', baslik } = Astro.props;
+if (!GORNEKLER.some((x) => x.id === ornek)) throw new Error(`Gradyan: "${ornek}" adında örnek yok.`);
+const modlar = [['kesit', 'Kesitler'], ['inis', 'Gradyan inişi'], ['fizik', 'Fizik: F = −∇U']] as const;
+---
+
+<Arac id="gradyan" baslik={baslik}>
+  <label slot="ornek" class="tz-ornek">
+    <span class="etiket soluk">ÖRNEK</span>
+    <select data-ornek aria-label="Hazır örnek">
+      {GORNEKLER.map((x) => <option value={x.id} selected={x.id === ornek}>{x.ad}</option>)}
+      <option value="">Kendi fonksiyonum</option>
+    </select>
+  </label>
+  <div class="tz gd" data-gradyan data-dil="v11" data-ayar={JSON.stringify({ ornek, mod })}>
+    <div class="tz-dugmeler" role="group" aria-label="Kip">
+      {modlar.map(([id, ad]) => <button class="dugme" type="button" data-mod={id} aria-pressed={id === mod ? 'true' : 'false'}>{ad}</button>)}
+    </div>
+    <div class="tz-govde">
+      <div class="tz-sol">
+        <div class="tz-sahne" data-sahne role="img" aria-label="f(x, y) arazisi, altında eş yükselti haritası ve gradyan oku">
+          <div class="hud-kutular tz-hud"><Hud baslik="Bu noktada" nokta="gradyan" satirlar={[{ ad: 'f', id: 'f' }, { ad: '∂f/∂x', id: 'fx' }, { ad: '∂f/∂y', id: 'fy' }, { ad: '|∇f|', id: 'g', sonuc: true }]} /></div>
+        </div>
+        <div class="tz-kontrol">
+          <div class="tz-ifade"><span class="tz-fad">f(x, y) =</span><input type="text" data-kutu spellcheck="false" autocomplete="off" aria-label="f(x, y)" /></div>
+          <div class="tz-onizleme" data-onizleme></div>
+          <pre class="tz-hata" data-hata hidden></pre>
+        </div>
+        <div class="tz-parametreler" data-parametreler></div>
+      </div>
+      <div class="tz-panel">
+        <section class="tz-kutu">
+          <label class="tz-kaydirici"><span style="color: var(--r-x)">x</span><input type="range" data-g="x" step="any" /><output data-o="x"></output></label>
+          <label class="tz-kaydirici"><span style="color: var(--r-y)">y</span><input type="range" data-g="y" step="any" /><output data-o="y"></output></label>
+        </section>
+        <section class="tz-kutu" data-kip="kesit">
+          <header class="tz-baslik"><span class="etiket" style="color: var(--r-x)">x YÖNÜNDE KESİT (y sabit)</span></header>
+          <canvas class="tz-grafik" data-tuval="x" aria-label="x yönünde kesit ve teğeti"></canvas>
+          <header class="tz-baslik"><span class="etiket" style="color: var(--r-y)">y YÖNÜNDE KESİT (x sabit)</span></header>
+          <canvas class="tz-grafik" data-tuval="y" aria-label="y yönünde kesit ve teğeti"></canvas>
+        </section>
+        <section class="tz-kutu" data-kip="inis" hidden>
+          <label class="tz-kaydirici"><span>h</span><input type="range" data-g="h" min="0.01" max="1.2" step="0.005" aria-label="Adım büyüklüğü h" /><output data-o="h"></output></label>
+          <p class="gd-not" data-sinir></p>
+          <div class="tz-dugmeler"><button class="dugme" type="button" data-adim>Bir adım</button><button class="dugme" type="button" data-oynat aria-pressed="false">İndir</button><button class="dugme" type="button" data-sifirla>Başa dön</button></div>
+        </section>
+        <section class="tz-kutu" data-kip="fizik" hidden>
+          <label class="tz-kaydirici"><span>γ</span><input type="range" data-g="gama" min="0" max="1" step="0.005" value="0" aria-label="Sürtünme γ" /><output data-o="gama"></output></label>
+          <div class="tz-dugmeler"><button class="dugme" type="button" data-oynat aria-pressed="false">Bırak</button><button class="dugme" type="button" data-sifirla>Başa dön</button></div>
+          <div class="gd-enerji" data-enerji aria-hidden="true"><i data-e="U"></i><i data-e="K"></i><i data-e="Q"></i></div>
+          <p class="gd-not"><b class="u">U</b> potansiyel · <b class="k">K</b> kinetik · <b class="q">ısı</b> sürtünmeye giden</p>
+        </section>
+        <section class="tz-kutu">
+          <label class="tz-kucuk" data-kip-sis><input type="checkbox" data-sis /> Sis: yalnız çevreni gör</label>
+          <p class="gd-cumle" data-cumle aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+    <Yardim baslik="Aracı nasıl kullanırım?"><p class="tz-ipucu soluk">Araziye tıkla: nokta oraya gider. Sürükle: döndür. Tekerlek: yakınlaş. Zemindeki çizgiler eş yükselti eğrileri; turuncu ok zeminde, çünkü gradyan (x, y) düzleminde bir yöndür.</p></Yardim>
+    <noscript><p class="soluk">Bu araç JavaScript ile çalışıyor.</p></noscript>
+  </div>
+</Arac>
+
+<style>
+  .gd > .tz-dugmeler { margin-bottom: 0.7rem; }
+  .gd [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .gd .tz-sahne :global(.tz-hud) { inset: 0.6rem auto auto 0.6rem; width: 13rem; }
+  .gd [hidden] { display: none; }
+  .gd .tz-grafik { height: 118px; }
+  .gd-not { margin: 0.5rem 0; font-size: 0.86rem; color: var(--soluk); }
+  .gd-cumle { margin: 0.6rem 0 0; font-size: 0.95rem; line-height: 1.55; min-height: 4.6em; }
+  .gd-enerji { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--panel-koyu); margin-top: 0.8rem; }
+  .gd-enerji i { height: 100%; }
+  .gd-enerji [data-e='U'] { background: var(--r-z); }
+  .gd-enerji [data-e='K'] { background: var(--r-y); }
+  .gd-enerji [data-e='Q'] { background: var(--r-x); }
+  .gd .u { color: var(--r-z); } .gd .k { color: var(--r-y); } .gd .q { color: var(--r-x); }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-gradyan]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/tezgah/gradyanTezgahi')).kur(kok))));
+</script>
