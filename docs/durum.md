@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.33.0 · Samanyolu).
+Son güncelleme: 25 Aralık 2026 (v0.30.0 · Sümer, v0.33.0'dan sonra birleşti).
 
 ## Sürüm
+v0.30.0 (Sümer: Uruk ve kil tablet) PR #65, v0.33.0'dan sonra birleşti; `package.json` 0.33.0'da kaldı. Sırada v0.31 Mekke, v0.32 Teleskop (#67) ve v0.34 Kondansatör (#66), son ikisi düzeltmede.
 v0.33.0 (Yıldızlar ve Samanyolu) PR #64. Numaralar işe bağlı: v0.30 Sümer, v0.31 Mekke, v0.32 Teleskop, v0.34 Kondansatör sonradan birleşecek; `package.json` geri alınmaz. v0.29.0 (Optik II: dalgalar) `63af698`. v0.28.1 (optik tezgâhının görünüşü) `2146edb`. Paralel sohbetlerin kuralları: `docs/yeni-sohbet.md`. v0.28.0 (Optik tezgâhı I: ışınlar) `8088ca7`. Sümer, Mekke, teleskop, Samanyolu ve kondansatör ayrı sohbetlerde. v0.27.0 (Kadim ve Kuran sesi) `705c4ae`. **Plan** `docs/planlar/v0.27-ses-optik-sumer.md` 25 Aralık'ta önerilen cevaplarla onaylandı: sıra ses, optik, Sümer; Kuran'da ses varsayılan açık. v0.26.0 (Kök ağı ve Alak 1–5, planda v0.19.2) `c083d17`; v0.25.0 (EMT-3) `bea9958`; v0.24.0 (EMT-2) `d815db1`; v0.23.0 (Gökyüzü ve 88 takımyıldızı, planda v0.21) `67b02ce`; v0.22.0 (EMT-1) `d4672a9`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: elektrostatik paketi bitti. Osman 25 Aralık'ta optik, Kuran ve Kadim Dünya taraflarına da devam dedi. Yeni sahnelerin (Gradyan, EMT, Gökyüzü) arkasına ses eklenecek. Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
 Gece çalışması (25 Aralık) bitti: v0.17.1, v0.18.2, v0.19.1, v0.20.1, v0.20.2 yayında (`main` → `26e0b86`). **Release bekleyenler, sırayla:** v0.18.1 `b56f3ff`, v0.19.0 `8aa83b5`, v0.20.0 `0892ea4`, v0.20.1 `4802780`, v0.17.1 `4e0eafb`, v0.18.2 `5fc611f`, v0.19.1 `2386ae7`, v0.20.2 `26e0b86`. Onay bekleyen plan: `docs/planlar/v0.21-gradyan-ve-emt.md`.
 v0.20.2 (Dünya'dan bakınca) dal `astronomi-2-dunyadan`; `package.json` 0.20.2. v0.19.1 birleşti (PR #48, `2386ae7`).
@@ -447,3 +448,9 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - v0.15.1 (22 Aralık 2026, Merkez): CSS küçültücü `backdrop-filter` ile `-webkit-backdrop-filter` ikilisinden sonuncusunu tutuyordu; kaynakta standart yazım önce olduğu için çıktıda yalnız `-webkit-` kalıyor, Chrome'da üst menü ve paneller bulanıklaştırmıyordu. Kaynakta önekli yazım önce, standart sonra yazılmalı.
 - v0.15.1 (22 Aralık 2026, Merkez): `claude://` masaüstü bağlantısı Osman'ın bilgisayarında açılmadı; "Claude'da tartış" mesajı panoya kopyalayıp `https://claude.ai/new`'i yeni sekmede açıyor. Aurora perdeleri çeyrek çözünürlükte büyük ekranda basamaklı görünüyordu; yarı çözünürlük + 3 px CSS bulanıklığı.
 - v0.16.4 (23 Aralık 2026, Merkez): `sim/dongu.ts` ilk karede eksi dt üretebiliyordu (rAF zaman damgası < performance.now()); kararlılık sahnesinde `pts[-1]` hatası döngüyü durdurup sahneyi donduruyordu. dt artık ≥ 0 ve bir sonraki kare `adim()`'dan önce isteniyor.
+
+## v0.30.0'da yapılanlar (Sümer: Uruk ve kil tablet)
+- Sayfalar `kadim/medeniyetler/uruk` ve `kadim/medeniyetler/yazi-ve-altmis`. 3B kent `src/scripts/kadim/uruk3b.ts`, verisi `uruk-tanim.ts`.
+- İnceleme sonrası görünüş yenilendi: geniş sahne, ayrıntılı evler ve sokaklar, derin nişler, yakın koni mozaiği, alçak güneş.
+- Merkez'in düzeltmesi: nehir ve kanalın suyu kıyı çamurunun altında kalıyordu (kıyı ve tarla `polygonOffset` ile öne kayıyor, su kaymıyordu); suya daha büyük kayma verildi. Sahne panelinin arkası opak yapıldı.
+- Bilinen: gerçek GPU'da hız ölçülmedi (su yansıması ikinci bir çizim geçişi), avlulu evlere girilemiyor.

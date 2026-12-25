@@ -521,6 +521,8 @@ export function urukKur(kok: HTMLElement, etiketler: Etiket[]) {
   sahne.add(suYansima);
   isaretle(suYansima, { tamam: true, golge: false, kenar: false });
   const suMat = suYansima.material as THREE.ShaderMaterial;
+  // Kıyı ve tarla da öne kaydırılıyor (polygonOffset); su onlardan önde kalmazsa yatık bakışta çamurun altında kayboluyor
+  suMat.polygonOffset = true; suMat.polygonOffsetFactor = -6; suMat.polygonOffsetUnits = -6;
 
   // Su yolunun çizgi örnekleri (çarpışma için)
   function ornekle(e: THREE.CatmullRomCurve3, n = 120) {
