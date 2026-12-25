@@ -824,7 +824,7 @@ export async function sehirKur(g: SehirGirdi) {
       kervan: kv ? sm(1 - (kvD - 12) / 110) : 0,
       gece: 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)),
       kabe: sm(1 - (kabeD - 14) / (KABE_YAKIN - 14)),
-      ayet: 0,
+      ayet: kart.hidden ? 0 : 1,
       dinleyici: { x: cx, y: cy, z: kamera.position.y, fx: Math.sin(yaw * DER), fy: Math.cos(yaw * DER) },
       carsiKonum: hazvere.konum,
       kuyuKonum: kuyuK,
