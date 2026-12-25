@@ -15,12 +15,23 @@ import type { Dem } from '../arazi.ts';
 export const R_YER = 6371000;
 export const KABE = { enlem: 21.4225, boylam: 39.8262 };
 const M_ENLEM = R_YER * DER;
-const M_BOYLAM = M_ENLEM * Math.cos(KABE.enlem * DER);
-
+export interface Merkez {
+  enlem: number;
+  boylam: number;
+}
+/** Bir şehrin merkezli yerel dönüşümü: orijin merkezdir (Mekke'de Kâbe, Medine'de Mescid-i Nebevî'nin ilk yeri). */
+export function donusumKur(m: Merkez) {
+  const mb = M_ENLEM * Math.cos(m.enlem * DER);
+  return {
+    yerelden: (boylam: number, enlem: number) => ({ x: (boylam - m.boylam) * mb, y: (enlem - m.enlem) * M_ENLEM }),
+    cografiye: (x: number, y: number) => ({ boylam: m.boylam + x / mb, enlem: m.enlem + y / M_ENLEM }),
+  };
+}
+const MEKKE_DON = donusumKur(KABE);
 /** (boylam, enlem) → Kâbe merkezli (x doğu, y kuzey) metre. */
-export const yerelden = (boylam: number, enlem: number) => ({ x: (boylam - KABE.boylam) * M_BOYLAM, y: (enlem - KABE.enlem) * M_ENLEM });
+export const yerelden = MEKKE_DON.yerelden;
 /** Kâbe merkezli metre → (boylam, enlem). */
-export const cografiye = (x: number, y: number) => ({ boylam: KABE.boylam + x / M_BOYLAM, enlem: KABE.enlem + y / M_ENLEM });
+export const cografiye = MEKKE_DON.cografiye;
 /** Kâbe'den (uzaklık m, yön: kuzeyden doğuya derece) → yerel metre. */
 export const kutupsal = (uzaklik: number, yon: number) => ({ x: uzaklik * Math.sin(yon * DER), y: uzaklik * Math.cos(yon * DER) });
 
@@ -122,7 +133,8 @@ export interface Zemin {
   normal(x: number, y: number, adim?: number): [number, number, number];
 }
 
-export function zeminKur(dem: Dem, ayar: ZeminAyar = VARSAYILAN_ZEMIN): Zemin {
+export function zeminKur(dem: Dem, ayar: ZeminAyar = VARSAYILAN_ZEMIN, merkez: Merkez = KABE): Zemin {
+  const { yerelden, cografiye } = merkez === KABE ? MEKKE_DON : donusumKur(merkez);
   const { w, h } = dem;
   const [b0, e0, b1, e1] = dem.sinir;
   const ham = dem.yuk;

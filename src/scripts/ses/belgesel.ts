@@ -1,4 +1,4 @@
-// BELGESEL FON MÜZİĞİ (v0.31, onay bekliyor: sahneye bağlı DEĞİL).
+// BELGESEL FON MÜZİĞİ (v0.31; v0.31.1'de Mekke ve Medine sahnesine bağlandı: ses/sehir-ses.ts).
 // Ağır, geniş, sözsüz. Dönemin müziği değildir; belgesel havasında, bana ait bir kompozisyondur.
 // Katmanlar: dem (sürekli zemin tonu) · ney (ana ezgi) · yavaş yaylı ped · seyrek, derin, uzak bendir · büyük salon yankısı.
 // Ezgi hicaz dizisinden, koma aralıklarıyla (12 eşit perde değil); cümleler her seferinde yeniden kurulur, kısa döngü yok.
@@ -8,7 +8,15 @@ void mf;
 // Hicaz (Arel-Ezgi-Uzdilek koma değerleri), karar D (≈146.83 Hz). Ney iki sekizli yukarıda çalar.
 const HICAZ = [0, 5, 17, 22, 31, 39, 44, 53, 58, 70, 75];
 const KARAR_D = 146.83;
-const perdeD = (koma: number, sekizli = 0) => KARAR_D * 2 ** (koma / 53 + sekizli);
+
+/** Müziğin rengi: dizi (53 koma), karar perdesi (Hz) ve bendir aralığı (sn). Verilmezse hicaz. */
+export interface BelgeselRenk {
+  dizi: number[];
+  karar: number;
+  bendirAralik: [number, number];
+}
+// Rast (Arel-Ezgi-Uzdilek): 0, 9, 17, 22, 31, 40, 48, 53 …; hicazdan daha parlak, daha açık. Karar G (≈196 Hz).
+export const RAST_G: BelgeselRenk = { dizi: [0, 9, 17, 22, 31, 40, 48, 53, 62, 70, 75], karar: 146.83 * 2 ** (22 / 53), bendirAralik: [14, 26] };
 
 /** Sahne durumuna göre katman ağırlıkları (0…1). Sahneye bağlanırken her karede güncellenir, geçişler 3–4 sn'de yumuşar. */
 export interface BelgeselAgirlik {
@@ -35,8 +43,12 @@ export interface BelgeselKatmanlari {
   ayarla(a: Partial<BelgeselAgirlik>, t: number, sure?: number): void;
 }
 
-export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number, ilk: BelgeselAgirlik = SAHNE_AGIRLIK.inis): BelgeselKatmanlari {
+export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number, ilk: BelgeselAgirlik = SAHNE_AGIRLIK.inis, renk?: BelgeselRenk): BelgeselKatmanlari {
   const kay: AudioScheduledSourceNode[] = [];
+  const DIZI = renk?.dizi ?? HICAZ;
+  const KARAR = renk?.karar ?? KARAR_D;
+  const BENDIR_ARALIK = renk?.bendirAralik ?? [7, 13];
+  const perde = (koma: number, sekizli = 0) => KARAR * 2 ** (koma / 53 + sekizli);
   const k = kanalKur(ctx, cikis, 7.5, 1.6, 0.22, 0.9);
   const gurultu = beyaz(ctx, 4);
   const katman = (v: number) => {
@@ -65,7 +77,7 @@ export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number
       [1, 0.14, 4, 'sine'],
       [1.5, 0.045, 0, 'sine'],
     ] as const) {
-      const o = osc(ctx, tip, KARAR_D * c, d);
+      const o = osc(ctx, tip, KARAR * c, d);
       const g = katman(a);
       o.connect(g);
       g.connect(lp);
@@ -235,7 +247,7 @@ export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number
     let ti = t;
     let onceki: number | null = null;
     for (const [d, u] of notalar) {
-      const f = perdeD(HICAZ[d], 1);
+      const f = perde(DIZI[d], 1);
       // nota arasında bazen kısa soluk boşluğu (kayış yok), çoğu zaman legato
       const legato = onceki !== null && Math.random() < 0.8;
       neyNota(ti, ti + u, f, legato ? onceki : null, a * rnd(0.85, 1));
@@ -291,8 +303,8 @@ export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number
           const alt = [[0, 31], [0, 22], [5, 31], [0, 31], [17, 44]][Math.floor(Math.random() * 5)];
           yayDerece = alt;
           // üç ses: iki perde ve üstte sekizli yukarı; beşli ve dördün arasında yavaş el değiştirir
-          for (const koma of [alt[0], alt[1], alt[0] + 53]) yayNota(yayT, sure, perdeD(koma, 1) * 0.5, 0.07);
-          yayNota(yayT, sure, perdeD(alt[1], 1), 0.025);
+          for (const koma of [alt[0], alt[1], alt[0] + 53]) yayNota(yayT, sure, perde(koma, 1) * 0.5, 0.07);
+          yayNota(yayT, sure, perde(alt[1], 1), 0.025);
         }
         yayT += rnd(10, 14);
       }
@@ -306,7 +318,7 @@ export function belgeselKur(ctx: BaseAudioContext, cikis: AudioNode, bas: number
           bendir(bendirT, 0.9);
           if (Math.random() < 0.35) bendir(bendirT + rnd(0.9, 1.4), 0.5);
         }
-        bendirT += rnd(7, 13);
+        bendirT += rnd(BENDIR_ARALIK[0], BENDIR_ARALIK[1]);
       }
     },
     isaret() {},

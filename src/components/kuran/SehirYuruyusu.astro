@@ -1,36 +1,48 @@
 ---
-// KURAN · ŞEHİR YÜRÜYÜŞÜ (v0.31). 7. yüzyılın başındaki Mekke'de sokak hizasında yürüyüş.
-// Veri koda gömülü değil: yapılar src/data/kuran/mekke/yapilar.json, yıl durakları site.config.ts → kuran.sehir,
+// KURAN · ŞEHİR YÜRÜYÜŞÜ (v0.31, v0.31.1). 7. yüzyılın başındaki Mekke ve Medine'de sokak hizasında yürüyüş.
+// Veri koda gömülü değil: yapılar src/data/kuran/<şehir>/yapilar.json, yıl durakları site.config.ts → kuran.sehir[şehir],
 // o yıl durağının günü siyer olayından (src/content/siyer/*.mdx). Sahne src/scripts/kuran/sehir/sehir.ts'de.
 import { getCollection } from 'astro:content';
 import { kuran } from '../../site.config';
-import yapilar from '../../data/kuran/mekke/yapilar.json';
-import carsi from '../../data/kuran/mekke/carsi.json';
 import { ETIKETLER, ETIKET_AD } from '../../scripts/kuran/sehir/katman';
 
+interface Props {
+  /** site.config.ts → kuran.sehir içindeki şehir kimliği ("mekke", "medine") */
+  sehir: string;
+}
+const { sehir } = Astro.props;
+const cfg = (kuran.sehir as Record<string, (typeof kuran.sehir)['mekke']>)[sehir];
+if (!cfg) throw new Error(`kuran.sehir.${sehir} yok`);
+const yapiDosyalari = import.meta.glob('../../data/kuran/*/yapilar.json', { eager: true, import: 'default' }) as Record<string, any>;
+const carsiDosyalari = import.meta.glob('../../data/kuran/*/carsi.json', { eager: true, import: 'default' }) as Record<string, any>;
+const yapilar = yapiDosyalari[`../../data/kuran/${cfg.veri}/yapilar.json`];
+const carsi = carsiDosyalari[`../../data/kuran/${cfg.veri}/carsi.json`];
+if (!yapilar || !carsi) throw new Error(`src/data/kuran/${cfg.veri}/ eksik`);
+const profil = yapilar.profil;
+
 const olaylar = await getCollection('siyer');
-const yillar = kuran.sehir.yillar.map((s) => {
+const yillar = cfg.yillar.map((s) => {
   const o = olaylar.find((e) => e.id === s.olay);
   return { yil: s.yil, tarih: o?.data.tarih ?? `${String(s.yil).padStart(4, '0')}-07-01`, ad: `${s.yil}`, olay: o?.data.baslik ?? s.olay };
 });
 const veri = {
   yapi: yapilar,
   carsi,
-  ayar: { pencere: kuran.sehir.pencere, araziMeta: kuran.harita.araziMeta, varsayilanSaat: kuran.sehir.varsayilanSaat, yillar },
+  ayar: { pencere: cfg.pencere, araziMeta: kuran.harita.araziMeta, varsayilanSaat: cfg.varsayilanSaat, yillar },
 };
 ---
 
-<section class="sy" aria-label="Mekke sokak yürüyüşü">
+<section class="sy" aria-label={`${cfg.ad} sokak yürüyüşü`} data-sehir={sehir}>
   <p class="sy-uyari">
     <b>Önce dürüst olalım.</b>{' '}{yapilar.uyari} Burada gördüklerinin her biri üç etiketten birini taşır: <b class="e-kaynakta-var">Kaynakta var</b>{', '}<b class="e-yorum">Yorum</b>{', '}<b class="e-temsili">Temsilî</b>. "Kaynakları göster" düğmesi yapıları bu etikete göre boyar.
   </p>
   <p class="sy-uyari">
-    <b>Sokaktakiler adsızdır.</b>{' '}Şehir halkını ve hayvanlarını sahneyi doldurmak için çizdim; hepsi <b class="e-temsili">Temsilî</b> ve hiçbiri belli bir kişiyi anlatmaz. Hz. Peygamber'i, ailesini, sahabeyi ya da siyerde adı geçen hiç kimseyi çizmiyorum; figür, siluet, gölge ya da ses olarak da yok. Bir olayın anlatılacağı yerlerde ve olayın geçtiği evde kimse durmaz. Putların yeri ise çizilmedi. Çarşıdaki def ve hudâ ritmi için: çalgılar dönemden, ritim ve ezgi temsilîdir; o dönemden nota kalmadı.
+    <b>Sokaktakiler adsızdır.</b>{' '}Şehir halkını ve hayvanlarını sahneyi doldurmak için çizdim; hepsi <b class="e-temsili">Temsilî</b> ve hiçbiri belli bir kişiyi anlatmaz. Hz. Peygamber'i, ailesini, sahabeyi ya da siyerde adı geçen hiç kimseyi çizmiyorum; figür, siluet, gölge ya da ses olarak da yok. Bir olayın anlatılacağı yerlerde ve olayın geçtiği evde kimse durmaz. {sehir === 'mekke' ? 'Putların yeri ise çizilmedi. ' : ''}Çarşıdaki def ve hudâ ritmi için: çalgılar dönemden, ritim ve ezgi temsilîdir; o dönemden nota kalmadı.
   </p>
   <div class="sy-sahne">
     <div class="sy-tuval" data-sy="tuval"></div>
     <div class="sy-hud" aria-live="off">
-      <div><span>Kâbe'ye</span><b data-sy="hud-uzak">–</b></div>
+      <div><span>{profil?.hudUzak ?? "Kâbe'ye"}</span><b data-sy="hud-uzak">–</b></div>
       <div><span>Bakış</span><b data-sy="hud-yon">–</b></div>
       <div><span>Yükseklik</span><b data-sy="hud-yuk">–</b></div>
       <div><span>Tarih</span><b data-sy="hud-tarih">–</b></div>
@@ -49,7 +61,7 @@ const veri = {
       <div class="sy-yil">
         {yillar.map((y, i) => <button type="button" data-sy="yil-dugme" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{y.yil}</button>)}
       </div>
-      <input type="range" min="0" max="2" step="1" value="0" data-sy="yil" aria-label="Yıl" />
+      <input type="range" min="0" max={yillar.length - 1} step="1" value="0" data-sy="yil" aria-label="Yıl" />
       <output data-sy="yil-yazi">{yillar[0].ad}</output>
     </div>
     <div class="sy-grup">
@@ -62,6 +74,8 @@ const veri = {
       <button type="button" data-sy="kaynak" aria-pressed="false">Kaynakları göster</button>
       <button type="button" data-sy="oynat">Oynat / durdur</button>
       <button type="button" data-sy="ses" aria-pressed="false">Ses</button>
+      {profil?.bahce && <button type="button" data-sy="mevsim" title="Yılın gününü bir sonraki hurma mevsiminin başına kaydırır">Mevsim</button>}
+      {profil?.bahce && <output class="sy-mevsim e-yorum" data-sy="mevsim-yazi" aria-live="polite"></output>}
     </div>
     <div class="sy-grup sy-katman">
       <span class="sy-baslik">Katmanlar</span>
@@ -227,6 +241,7 @@ const veri = {
   .sy-denetim button[aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
   .sy-denetim input[type='range'] { accent-color: var(--vurgu); }
   .sy-katman label { display: inline-flex; gap: 4px; align-items: center; }
+  .sy-mevsim { font-size: 0.85rem; padding: 0 0.4rem; align-self: center; }
   .sy.duruyor .sy-ipucu::after { content: ' · çizim durdu'; }
   @media (max-width: 720px) {
     .sy-hud { max-width: 220px; font-size: 11px; }

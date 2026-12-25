@@ -350,20 +350,41 @@ export const kuran = {
     dikeyAbarti: 6,
   },
   /**
-   * Şehir yürüyüşü (v0.31). Mekke penceresi public/kuran/arazi/meta.json içindeki "mekke" detayıdır.
-   * Yıl durakları ve her yılın varsayılan günü siyer olaylarından gelir; saat, yerel güneş saatidir.
+   * Şehir yürüyüşleri (v0.31 Mekke, v0.31.1 Medine). Her şehrin yükseklik penceresi public/kuran/arazi/meta.json içindeki
+   * aynı adlı "detay"dır; yapı verisi src/data/kuran/<veri>/ altındadır. Yıl durakları ve her yılın varsayılan günü siyer
+   * olaylarından gelir; saat, yerel güneş saatidir.
    */
   sehir: {
-    pencere: 'mekke',
-    merkez: { enlem: 21.4225, boylam: 39.8262 },
-    yillar: [
-      { yil: 610, olay: 'ilk-vahiy' },
-      { yil: 622, olay: 'hicret' },
-      { yil: 632, olay: 'veda-haci' },
-    ] as { yil: number; olay: string }[],
-    /** Sabah ışığı: yerel güneş saati. */
-    varsayilanSaat: 8,
-    /** Kamera şehre bu uzaklıktan (km) yakınsa haritada "Şehre in" düğmesi görünür: Hicaz ölçeği (≈950 km) ve yakınlaşma; Bölge ölçeğinde (≈4300 km) görünmez. */
-    yaklasmaKm: 2200,
+    mekke: {
+      ad: 'Mekke',
+      veri: 'mekke',
+      sayfa: '/kuran/vahiy/mekke-sokaklari/',
+      pencere: 'mekke',
+      merkez: { enlem: 21.4225, boylam: 39.8262 },
+      yillar: [
+        { yil: 610, olay: 'ilk-vahiy' },
+        { yil: 622, olay: 'hicret' },
+        { yil: 632, olay: 'veda-haci' },
+      ] as { yil: number; olay: string }[],
+      /** Sabah ışığı: yerel güneş saati. */
+      varsayilanSaat: 8,
+      /** Kamera şehre bu uzaklıktan (km) yakınsa haritada "Şehre in" düğmesi görünür: Hicaz ölçeği (≈950 km) ve yakınlaşma; Bölge ölçeğinde (≈4300 km) görünmez. */
+      yaklasmaKm: 2200,
+    },
+    medine: {
+      ad: 'Medine',
+      veri: 'medine',
+      sayfa: '/kuran/vahiy/medine-sokaklari/',
+      pencere: 'medine',
+      /** Mescid-i Nebevî'nin bugünkü yeri; yürüyüşün yerel koordinat başlangıcı. Mescidin ilk biçiminin tam yeri yorumdur. */
+      merkez: { enlem: 24.4672, boylam: 39.6111 },
+      yillar: [
+        { yil: 622, olay: 'hicret' },
+        { yil: 625, olay: 'uhud' },
+        { yil: 627, olay: 'hendek' },
+      ] as { yil: number; olay: string }[],
+      varsayilanSaat: 8,
+      yaklasmaKm: 2200,
+    },
   },
 };
