@@ -1,0 +1,21 @@
+---
+baslik: Bu gece ne görürüm?
+egik: gece listesi
+sira: 3
+ozet: Konumu, zamanı ve aleti seç; Ay, gezegenler ve parlak derin gökyüzü cisimleri gerçek yerleriyle, kolaydan zora sıralansın.
+seviye: orta
+onceki: astronomi/teleskop/goz-mercegi
+etiketler: [bu gece, gözlem planı, Bortle, sınır kadir, yüzey parlaklığı, gezegenler, Messier]
+---
+
+import TeleskopGece from '@/components/astronomi/TeleskopGece.astro';
+
+Aynı gece, aynı alet; yalnız konumu değiştirince liste değişiyor, çünkü gökyüzü enleme göre eğilmiş duruyor: ekvatordan bakınca Orion neredeyse tepeden geçer, Türkiye'den yan yatmaya yakın bir açıyla görünür, güneyde ters döner. Aşağıdaki liste, seçtiğin yer ve saat için her cismin gerçek yüksekliğini ve yönünü hesaplıyor.
+
+<TeleskopGece />
+
+## Liste nasıl yapıldı?
+
+Gezegenlerin ve Ay'ın yeri Güneş Sistemi sayfalarındaki aynı hesaptan geliyor. Derin gökyüzü cisimleri OpenNGC kataloğundan, Messier cisimleri ve görünür parlaklığı 9,2'den parlak NGC ve IC cisimleri. Liste her cisim için üç şeye bakıyor: gökyüzünün karanlığı (Bortle sınıfı), aletin sınır kadiri (çıplak gözün sınırına açıklığın ışık toplama kazancı ekleniyor) ve cismin yüzey parlaklığı. Geniş ve sönük cisimlerde, toplam parlaklıktan çok yüzey parlaklığı belirleyici: ışık geniş bir alana yayılırsa gökyüzünün parıltısından ayırt etmek zorlaşıyor.
+
+Bu bir kural, ölçüm değil. Gerçek bir gecede gözün karanlığa alışması, aletin temizliği ve gözlemcinin tecrübesi sonucu değiştirir.

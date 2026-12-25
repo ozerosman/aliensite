@@ -1,0 +1,65 @@
+---
+// TELESKOBUN İÇİ (v0.32.0): kesiti açılan 3B gövde, içinden geçen ışık. <TeleskopIc />
+// Hesap src/scripts/astronomi/teleskop-optik.ts, çizim teleskop-ic.ts. Seçili alet adreste taşınır (?alet=nexstar127).
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import Hud from '../gorsel/Hud.astro';
+import { ALETLER } from '../../scripts/astronomi/teleskop-optik';
+const teleskoplar = ALETLER.filter((a) => a.tur !== 'durbun');
+const gozler = [...new Set(teleskoplar.flatMap((a) => a.gozler))];
+---
+
+<figure class="emt tz ot ti" data-teleskop-ic data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Teleskobun <em>içi</em></p><p class="tz-kucuk" data-aletad></p></div>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-yolla>Işığı yeniden yolla</button>
+      <button class="dugme" type="button" data-akis aria-pressed="true">Akış</button>
+      <button class="dugme" type="button" data-kesit aria-pressed="true">Kesit açık</button>
+      <button class="dugme" type="button" data-bak="egik">Eğik</button>
+      <button class="dugme" type="button" data-bak="yan">Yandan</button>
+      <button class="dugme" type="button" data-bak="ust">Üstten</button>
+      <button class="dugme" type="button" data-bak="odak">Odağa yaklaş</button>
+    </div>
+  </div>
+  <div class="tz-sahne" data-sahne tabindex="0" role="application" aria-label="Teleskobun 3B kesiti: sürükleyerek döndür, tekerlekle yaklaş"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ot-alt ti-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">Alet</span></header>
+      <div class="ti-dug" role="group" aria-label="Alet">{teleskoplar.map((a) => <button class="dugme" type="button" data-alet={a.id} aria-pressed="false">{a.kisa}</button>)}</div>
+      <header class="tz-baslik"><span class="etiket">Göz merceği</span></header>
+      <div class="ti-dug" role="group" aria-label="Göz merceği">{gozler.map((g) => <button class="dugme" type="button" data-goz={g} aria-pressed="false">{g} mm</button>)}</div>
+      <label class="tz-kaydirici"><span>Yıldız eksenden</span><input type="range" data-aci min="0" max="1.5" step="0.05" value="0" /><output data-aci-sayi>0°</output></label>
+      <label class="tz-kucuk"><input type="checkbox" data-ayri checked /> Mavi, yeşil ve kırmızıyı ayrı çiz</label>
+    </section>
+    <section class="tz-kutu">
+      <Hud baslik="Bu aletin ışığı" satirlar={[
+        { ad: 'Açıklık', id: 'acik' }, { ad: 'Odak uzaklığı', id: 'odak' }, { ad: 'f oranı', id: 'oran' },
+        { ad: 'Ortadaki engel', id: 'engel' }, { ad: 'Odağa varan ışık', id: 'gecen' }, { ad: 'Odaktaki leke (rms)', id: 'leke', sonuc: true }, { ad: 'Airy diski yarıçapı', id: 'airy' }, { ad: 'Mavi–kırmızı odak farkı', id: 'renkfark' },
+      ]} />
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">Değerler nereden</span></header>
+      <div class="tz-kucuk"><b>Kaynaklı:</b> <span data-kaynakli></span></div>
+      <div class="tz-kucuk"><b>Tahmini:</b> <span data-tahmini></span></div>
+      <p class="tz-kucuk">Odaktaki leke, her ışının her yüzeyde tam Snell ile izlenmesinden çıkıyor; Airy diskinden küçükse görüntü kırınımla sınırlı demektir.</p>
+    </section>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .emt.ot.ti { --sahne-yukseklik: clamp(520px, calc(100vh - 190px), 780px); }
+  .ti-alt { grid-template-columns: 1fr 1fr 1fr; }
+  .ti-dug { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ti-dug .dugme[aria-pressed='true'] { border-color: var(--pirinc); color: #fff; background: linear-gradient(#5b4220, #2a1f12); }
+  @media (max-width: 900px) { .ti-alt { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-teleskop-ic]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/teleskop-ic')).kur(kok))));
+</script>

@@ -1,0 +1,80 @@
+---
+// BU GECE, BURADAN, BU ALETLE NE GÖRÜRÜM? (v0.32.0). Konum, zaman ve alet seçilir; Ay, gezegenler ve parlak derin gökyüzü cisimleri
+// gerçek yerleriyle sıralanır. Hesap teleskop-gece.ts; görünürlük kuralı kabadır, ölçüm değildir.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import { ALETLER } from '../../scripts/astronomi/teleskop-optik';
+const taban = import.meta.env.BASE_URL.replace(/\/$/, '');
+const goz = `${taban}/astronomi/teleskop/goz-mercegi/`;
+const veri = `${taban}/astronomi/derin.json`;
+---
+
+<figure class="emt tz ot tb" data-teleskop-gece data-bag data-veri={veri} data-goz={goz}>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Bu gece, buradan, <em>bu aletle</em></p><p class="tz-kucuk" data-durum></p></div>
+  </div>
+  <p class="tb-uyari" data-uyari hidden><b>Güneş ufkun üstünde.</b> Teleskobu ya da dürbünü Güneş’e yöneltme: filtresiz bakmak kalıcı körlüğe yol açar. Liste, gece için hesaplanmış hâlini gösteriyor; zamanı akşama kaydır.</p>
+  <div class="tb-govde">
+    <div class="tb-sol">
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">Nerede</span></header>
+        <label class="tz-kaydirici tb-sec"><span>Şehir</span><select data-yer aria-label="Şehir"></select><output></output></label>
+        <label class="tz-kaydirici tb-sec"><span>Enlem</span><input type="number" step="0.01" min="-90" max="90" data-enlem /><output>°</output></label>
+        <label class="tz-kaydirici tb-sec"><span>Boylam</span><input type="number" step="0.01" min="-180" max="180" data-boylam /><output>°</output></label>
+        <div class="ti-dug"><button class="dugme" type="button" data-konum>Konumumu kullan</button></div>
+        <p class="tz-kucuk" data-konum-not></p>
+        <header class="tz-baslik"><span class="etiket">Ne zaman</span><span class="tz-kucuk" data-dilim></span></header>
+        <label class="tz-kaydirici tb-sec"><span>Saat</span><input type="datetime-local" data-zaman /><output></output></label>
+        <div class="ti-dug"><button class="dugme" type="button" data-simdi>Şimdi</button><button class="dugme" type="button" data-aksam>Bu akşam</button><button class="dugme" type="button" data-saat="-1">−1 saat</button><button class="dugme" type="button" data-saat="1">+1 saat</button><button class="dugme" type="button" data-saat="6">+6 saat</button></div>
+        <header class="tz-baslik"><span class="etiket">Hangi aletle</span></header>
+        <div class="ti-dug" role="group" aria-label="Alet">{ALETLER.map((a) => <button class="dugme" type="button" data-alet={a.id} aria-pressed="false">{a.kisa}</button>)}</div>
+        <label class="tz-kaydirici"><span>Gökyüzü (Bortle)</span><input type="range" data-bortle min="1" max="9" step="1" value="7" /><output data-bortle-ad></output></label>
+        <label class="tz-kaydirici"><span>Ufuk sınırı</span><input type="range" data-ufuk min="0" max="40" step="1" value="15" /><output data-ufuk-sayi></output></label>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">Gök haritası</span><span class="tz-kucuk">kuzey üstte, doğu solda</span></header>
+        <canvas class="tb-harita" data-harita aria-label="Cisimlerin gökteki yerleri"></canvas>
+        <p class="tz-kucuk">Ortası tepe noktası, dış çember ufuk. Kesikli çember ufuk sınırın. Yeşil kolay, sarı zor, gri görünmeyen.</p>
+      </section>
+    </div>
+    <section class="tz-kutu tb-sag">
+      <header class="tz-baslik"><span class="etiket">Ne görürsün</span><span class="tz-kucuk" data-sayi></span></header>
+      <div class="tb-tablo"><table>
+        <thead><tr><th>Cisim</th><th>Yükseklik, yön</th><th>Kadir</th><th>Boy</th><th>Kolaylık</th><th>Göz merceği</th><th></th></tr></thead>
+        <tbody data-satirlar></tbody>
+      </table></div>
+      <label class="tz-kucuk"><input type="checkbox" data-tumu /> Görünmeyenleri de göster</label>
+      <p class="tz-kucuk">Kolaylık kaba bir kuraldır, ölçüm değil: gökyüzünün karanlığı (Bortle), aletin sınır kadiri ve cismin yüzey parlaklığına bakar; Ay’ın ışığı, alçaklık ve Güneş’e yakınlık seviyeyi düşürür. Bortle 6–8 değerleri kaynaktan tam teyit edilmedi. Gezegenlerin parlaklığı Mallama ve Hilton (2018) formüllerinden. Derin gökyüzü kataloğu OpenNGC (CC BY-SA 4.0).</p>
+    </section>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .tb-govde { display: grid; gap: 1rem; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); align-items: start; }
+  .tb-sol { display: grid; gap: 0.7rem; min-width: 0; }
+  .tb-harita { width: 100%; aspect-ratio: 1; border-radius: 6px; cursor: pointer; }
+  .tb-sec input, .tb-sec select { width: 100%; min-width: 0; }
+  .tb-sec select, .tb-sec input[type='datetime-local'] { grid-column: 2 / 4; }
+  .tb-uyari { margin: 0 0 0.7rem; padding: 0.6rem 0.8rem; border: 1px solid #b0652a; border-radius: 8px; background: #2a160a; color: #ffd9b0; font-size: 0.9rem; }
+  .tb-tablo { overflow: auto; max-height: 640px; }
+  .tb-tablo table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .tb-tablo th { position: sticky; top: 0; background: #0b1326; text-align: left; font-family: var(--yazi-hud); font-weight: 500; color: var(--soluk); padding: 0.35rem 0.5rem; }
+  :global(.tb-tablo td) { padding: 0.4rem 0.5rem; border-top: 1px solid var(--cizgi); vertical-align: top; }
+  :global(.tb-tablo tr) { cursor: pointer; }
+  :global(.tb-tablo .dugme) { white-space: nowrap; }
+  :global(.tb-tablo tr.sec) { background: #14213d; }
+  :global(.tb-tablo small) { display: block; color: var(--soluk); font-size: 0.74rem; }
+  :global(.nk) { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.4rem; background: #4a5575; }
+  :global(.nk.k1) { background: #d9a85a; } :global(.nk.k2) { background: #8fd18f; } :global(.nk.k3) { background: #7fe0ff; }
+  .ti-dug { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .ti-dug .dugme[aria-pressed='true'] { border-color: var(--pirinc); color: #fff; background: linear-gradient(#5b4220, #2a1f12); }
+  @media (max-width: 1000px) { .tb-govde { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-teleskop-gece]').forEach((kok) => yakindaCalistir(kok, async () => { await (await import('../../scripts/astronomi/teleskop-bu-gece')).kur(kok); })));
+</script>

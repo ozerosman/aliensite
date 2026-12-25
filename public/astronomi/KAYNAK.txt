@@ -10,6 +10,13 @@ dışındaki sütunlar atıldı, sayılar yuvarlandı. Bu dosya da aynı lisansl
 Takımyıldızı çizgileri: d3-celestial, Olaf Frohn (https://github.com/ofrohn/d3-celestial), BSD 3-Clause; metni LISANS-d3-celestial.txt.
 Çizgilerin uçları HYG'deki yıldızlarla eşlendi.
 
+derin.json (v0.32.0, derin gökyüzü kataloğu)
+  Kaynak: OpenNGC (Mattia Verga), https://github.com/mattiaverga/OpenNGC, lisans CC BY-SA 4.0.
+  NGC.csv ve addendum.csv'den süzüldü: Messier cisimleri (M102 OpenNGC'de M101'in kopyası sayıldığından yok) ve
+  görünür parlaklığı (V, yoksa B) 9,2'den parlak NGC/IC/Mel cisimleri. Değişiklik: yalnız sütun seçimi ve süzme.
+  Satır: [ad, tür, RA°(J2000), Dec°(J2000), parlaklık, yüzey parlaklığı, büyük eksen′, küçük eksen′, M sayısı (0 = yok), takımyıldızı, yaygın ad].
+  Bu dosya aynı lisansla (CC BY-SA 4.0) paylaşılır.
+
 yakin.json
 Yıldızlar: HYG Database v4.1, astronexus (https://github.com/astronexus/HYG-Database), CC BY-SA 4.0. Değişiklikler: Güneş'ten 10 parsek içindeki,
 6,5 kadirden sönük 268 yıldız seçildi, yer, parlaklık, renk, uzaklık ve ad dışındaki sütunlar atıldı. Renk indeksi eksik olanlarda tayf türünden
