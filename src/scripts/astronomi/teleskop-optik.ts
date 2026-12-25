@@ -26,7 +26,7 @@ const kat = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
 // ---------- Yüzeyler ----------
 export type Geo =
   | { k: 'kure'; c: V3; R: number; a: V3; s: 1 | -1; r0?: number; r1: number } // ((q−c)·a)·s > 0 olan yarı; eksene uzaklık r0..r1
-  | { k: 'duz'; p: V3; n: V3; r0?: number; r1: number } // p merkezli disk
+  | { k: 'duz'; p: V3; n: V3; r0?: number; r1: number; u?: V3; e?: number } // p merkezli disk; u ve e verilirse u yönünde e kat uzamış elips (45° eğik diyagonalin ışına bakan kesiti daire olsun diye e = √2)
   | { k: 'parab'; v: V3; a: V3; f: number; r0?: number; r1: number } // tepe v, +a yönüne açılır, odak v + f·a
   | { k: 'ince'; p: V3; a: V3; f: number; r1: number }; // ideal ince mercek (göz merceği)
 export interface Yuzey {
@@ -65,7 +65,9 @@ function kes(g: Geo, o: V3, d: V3): Adayi[] {
       if (Math.abs(pay) < 1e-12) return r;
       const t = dot(eks(g.p, o), g.n) / pay;
       if (t < EPS) return r;
-      const rr = boy(eks(ek(o, d, t), g.p));
+      const w = eks(ek(o, d, t), g.p);
+      // elips: u doğrultusundaki bileşen e'ye bölünür (yarı eksenler r1·e ve r1)
+      const rr = g.u && g.e ? Math.hypot(dot(w, g.u) / g.e, boy(eks(w, kat(g.u, dot(w, g.u))))) : boy(w);
       if (rr > g.r1 || rr < (g.r0 ?? 0)) return r;
       r.push({ t, n: g.n });
       return r;
@@ -156,7 +158,7 @@ function makYuzeyler(D: number, fe: number | null): Yuzey[] {
     { ad: 'İkincil ayna (alüminyum nokta)', geo: { k: 'kure', c: c2, R: m.R2, a, s: 1, r1: m.engelR }, ne: 'yansit', yutan: a },
     { ad: 'Düzeltme merceği, arka yüz', geo: { k: 'kure', c: c2, R: m.R2, a, s: 1, r0: m.engelR, r1: D / 2 + 3 }, ne: 'kir', cam: 'bk7' },
     { ad: 'Birincil ayna', geo: { k: 'kure', c: cp, R: m.Rp, a, s: 1, r0: m.delik, r1: D / 2 + 3 }, ne: 'yansit' },
-    { ad: 'Diyagonal', geo: { k: 'duz', p: [xd, 0, 0], n: bir([-1, 0, 1]), r1: 14 }, ne: 'yansit' },
+    { ad: 'Diyagonal', geo: { k: 'duz', p: [xd, 0, 0], n: bir([-1, 0, 1]), r1: 14 }, ne: 'yansit', yutan: bir([-1, 0, 1]) },
   ];
   if (fe) y.push({ ad: 'Göz merceği (ideal ince mercek)', geo: { k: 'ince', p: [xd, 0, m.dY + fe], a: [0, 0, 1], f: fe, r1: 14 }, ne: 'ince' });
   return y;
@@ -171,7 +173,7 @@ function kepYuzeyler(D: number, fe: number | null): Yuzey[] {
   const k = KEP, xf = odakX('mercekli'), xd = xf - k.dY;
   const y: Yuzey[] = [
     ...kepMercek(D),
-    { ad: 'Diyagonal', geo: { k: 'duz', p: [xd, 0, 0], n: bir([-1, 0, 1]), r1: 16 }, ne: 'yansit' },
+    { ad: 'Diyagonal', geo: { k: 'duz', p: [xd, 0, 0], n: bir([-1, 0, 1]), r1: 16 }, ne: 'yansit', yutan: bir([-1, 0, 1]) },
   ];
   if (fe) y.push({ ad: 'Göz merceği (ideal ince mercek)', geo: { k: 'ince', p: [xd, 0, k.dY + fe], a: [0, 0, 1], f: fe, r1: 14 }, ne: 'ince' });
   return y;
@@ -182,7 +184,9 @@ function newYuzeyler(D: number, fe: number | null): Yuzey[] {
   const n = NEW, xd = n.L - n.f + n.zf;
   const y: Yuzey[] = [
     { ad: 'Birincil ayna (parabol)', geo: { k: 'parab', v: [n.L, 0, 0], a: [-1, 0, 0], f: n.f, r1: D / 2 }, ne: 'yansit' },
-    { ad: 'Düz ayna', geo: { k: 'duz', p: [xd, 0, 0], n: bir([1, 0, 1]), r1: n.engelR }, ne: 'yansit' },
+    // Kesiti 38 mm'lik engeli verecek elips: küçük yarı eksen engelR, büyük yarı eksen engelR·√2 (ışın doğrultusundan bakınca daire).
+    // Arka yüzü yansıtmaz: ışın arkadan gelirse ayna tutucusunda yutulur (yoksa eksendeki ışın aşağı yansıyıp tüpten çıkıyordu).
+    { ad: 'Düz ayna', geo: { k: 'duz', p: [xd, 0, 0], n: bir([1, 0, 1]), r1: n.engelR, u: bir([1, 0, -1]), e: Math.SQRT2 }, ne: 'yansit', yutan: bir([1, 0, 1]) },
   ];
   if (fe) y.push({ ad: 'Göz merceği (ideal ince mercek)', geo: { k: 'ince', p: [xd, 0, n.zf + fe], a: [0, 0, 1], f: fe, r1: 14 }, ne: 'ince' });
   return y;
