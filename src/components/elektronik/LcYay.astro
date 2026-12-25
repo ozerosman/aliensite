@@ -1,14 +1,39 @@
 ---
-// LC ↔ YAYLI KÜTLE (v0.34.1). Solda yaylı kütle, sağda LC devresi; ikisi de kendi denkleminden ayrı ayrı çözülür.
-// Eşleme: q ↔ x, i ↔ v, L ↔ m, 1/C ↔ k, R ↔ b. Hesap: bobin-fizik.ts (yayEsle, lcTurev). Çizim: lc-yay.ts.
+// LC ↔ YAYLI KÜTLE (v0.34.2). Tek 3B sahne, optik tezgâhın görünüşünde: solda raylı yatakta yaylı kütle, sağda levhalı kondansatör ve bobin.
+// Hesap v0.34.1'deki gibi: iki ayrı RK4, eşleme x = γq (bobin-fizik.ts). Sahne ve grafikler: scripts/elektronik/lc-yay.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
 import Hud from '../gorsel/Hud.astro';
 ---
 
-<figure class="ly" data-lc-yay data-bag>
-  <figcaption class="etiket">LC devresi ile yaylı kütle: aynı denklem</figcaption>
-  <div class="ly-iki">
-    <div>
-      <svg viewBox="0 0 900 470" class="ly-svg" role="img" aria-label="Solda yaylı kütle, sağda LC devresi; ikisi aynı fazda salınıyor"><g data-sahne></g></svg>
+<figure class="emt tz ot ly" data-lc-yay data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">LC devresi ile <em>yaylı kütle</em></p><p class="tz-kucuk">Aynı denklem, iki düzenek. Kütleyi tutup çek: ben çektikçe kondansatör doluyor.</p></div>
+    <div class="tz-dugmeler">
+      <span class="ot-sure"><b data-sayac></b></span>
+      <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+      <button class="dugme" type="button" data-basa>Başa al</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="tz-sahne" data-sahne role="img" aria-label="Solda yaylı kütle, sağda kondansatör ve bobin; aynı fazda salınıyorlar"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ly-grafikler">
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket" data-ad="konum">KONUM VE YÜK</span><span class="tz-kucuk">kalın: yay · kesikli: LC</span></header><canvas class="tz-grafik" data-konum aria-label="Yayın konumu ile kondansatörün yükü, son iki periyot"></canvas></section>
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket" data-ad="hiz">HIZ VE AKIM</span><span class="tz-kucuk">kalın: yay · kesikli: LC</span></header><canvas class="tz-grafik" data-hiz aria-label="Kütlenin hızı ile bobinin akımı, son iki periyot"></canvas></section>
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">FAZ DAİRESİ</span><span class="tz-kucuk">x, q · v, i</span></header><canvas class="tz-grafik" data-faz aria-label="Faz düzleminde iki düzeneğin yörüngesi"></canvas></section>
+  </div>
+  <div class="ly-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">DÜZENEK</span></header>
+      <label class="tz-kaydirici"><span>Endüktans L</span><input type="range" data-g="l" min="-3" max="-1" step="0.01" value="-2" /><output data-o="l"></output></label>
+      <label class="tz-kaydirici"><span>Sığa C</span><input type="range" data-g="c" min="-6" max="-4" step="0.01" value="-5" /><output data-o="c"></output></label>
+      <label class="tz-kaydirici"><span>Direnç R</span><input type="range" data-g="r" min="0" max="1" step="0.005" value="0.04" /><output data-o="r"></output></label>
+      <p class="tz-kucuk">Direnç kritik değerin payı olarak: %100'de salınım biter, kütle ve yük salınmadan dengeye oturur.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">EŞLEME</span></header>
       <table class="ly-tablo" data-tablo aria-label="Eşleme tablosu">
         <thead><tr><th>Yaylı kütle</th><th>LC devresi</th><th>Bu sahnede</th></tr></thead>
         <tbody>
@@ -19,42 +44,31 @@ import Hud from '../gorsel/Hud.astro';
           <tr><td>sürtünme b</td><td>direnç R</td><td data-t="b"></td></tr>
         </tbody>
       </table>
-    </div>
-    <div>
-      <div class="ly-satir">
-        <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
-        <button class="dugme" type="button" data-basa>Başa al</button>
-      </div>
-      <label>Endüktans L <output data-o="l"></output><input type="range" data-g="l" min="-3" max="-1" step="0.01" value="-2" /></label>
-      <label>Sığa C <output data-o="c"></output><input type="range" data-g="c" min="-6" max="-4" step="0.01" value="-5" /></label>
-      <label>Direnç R (kritik değerin payı) <output data-o="r"></output><input type="range" data-g="r" min="0" max="0.5" step="0.005" value="0.04" /></label>
-      <Hud baslik="Salınım" nokta="sonuc" satirlar={[{ ad: 'ω₀ = 1/√(LC)', id: 'w' }, { ad: 'Gerçek periyot', id: 'tg' }, { ad: 'Ekranda periyot', id: 'te' }, { ad: 'Yavaşlatma', id: 'yav' }, { ad: 'Başlangıç yükü q₀ = C·1 V', id: 'q0' }, { ad: 'Enerji farkı (iki taraf)', id: 'ef', sonuc: true }, { ad: 'Konum farkı (en çok)', id: 'sap', sonuc: true }]} />
-    </div>
+    </section>
+    <section class="tz-kutu">
+      <Hud baslik="Salınım" nokta="sonuc" satirlar={[{ ad: 'ω₀ = 1/√(LC)', id: 'w' }, { ad: 'Gerçek periyot', id: 'tg' }, { ad: 'Ekranda periyot', id: 'te' }, { ad: 'Yavaşlatma', id: 'yav' }, { ad: 'Başlangıç gerilimi', id: 'q0' }, { ad: 'Enerji farkı (iki taraf)', id: 'ef', sonuc: true }, { ad: 'Konum farkı (en çok)', id: 'sap', sonuc: true }]} />
+    </section>
   </div>
 </figure>
 
-<style>
-  .ly { position: relative; left: 50%; transform: translateX(-50%); width: min(1000px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
-  .ly-iki { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start; }
-  .ly-satir { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
-  .ly-iki label { display: block; font-size: 0.88rem; color: var(--soluk); margin-bottom: 0.55rem; }
-  .ly-iki output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
-  .ly-iki input[type='range'] { width: 100%; accent-color: var(--vurgu); }
-  .ly-svg { display: block; width: 100%; }
-  .ly-tablo { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.5rem; }
-  .ly-tablo th, .ly-tablo td { text-align: left; padding: 0.22rem 0.5rem; border-bottom: 1px solid var(--cizgi); }
-  .ly-tablo th { color: var(--soluk); font-weight: 500; }
-  .ly [aria-pressed='true'] { border-color: var(--vurgu); }
-  @media (max-width: 800px) { .ly-iki { grid-template-columns: 1fr; } }
-</style>
 <style is:global>
-  .ly-svg text { font: 11px var(--yazi-hud); fill: var(--soluk); }
-  .ly-svg .m { fill: var(--metin); }
-  .ly-svg path, .ly-svg line { fill: none; }
+  .ly .tz-sahne canvas { cursor: grab; }
+  .ly-grafikler { display: grid; gap: 0.7rem; grid-template-columns: 1.3fr 1.3fr 0.9fr; margin-top: 0.7rem; }
+  .ly-alt { display: grid; gap: 0.7rem; grid-template-columns: 1fr 1.25fr 0.9fr; margin-top: 0.7rem; align-items: start; }
+  .ly-grafikler > section, .ly-alt > section { background: #070c18; align-content: start; min-width: 0; }
+  .ly-grafikler .etiket { color: var(--pirinc); }
+  .ly-alt .etiket { color: var(--pirinc); }
+  .emt.ly .tz-grafik { height: 220px; }
+  .emt.ly .tz-grafik[data-faz] { height: 220px; }
+  .ly-tablo { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .ly-tablo th, .ly-tablo td { text-align: left; padding: 0.22rem 0.4rem; border-bottom: 1px solid var(--cizgi); }
+  .ly-tablo th { color: var(--soluk); font-weight: 500; }
+  .ly .ot-ad.sag { color: #ffd9a0; }
+  @media (max-width: 900px) { .ly-grafikler, .ly-alt { grid-template-columns: 1fr; } }
 </style>
 
 <script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
   import { sayfada } from '../../scripts/sayfa';
-  import { lcYayKur } from '../../scripts/elektronik/lc-yay';
-  sayfada(() => document.querySelectorAll<HTMLElement>('[data-lc-yay]').forEach(lcYayKur));
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-lc-yay]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/elektronik/lc-yay')).lcYayKur(kok))));
 </script>

@@ -233,3 +233,25 @@ test('bobin ailesi: her tanımın modeli kuruluyor, parçalar var, HUD ve eğril
     m.calistir(false); m.yokEt();
   }
 });
+
+test('sabit γ ile eşleme: k = 1/(Cγ²) C küçülünce büyür, m ∝ L, ω₀ iki yanda aynı', () => {
+  const GAM = 0.05 / 1e-5;
+  let kOnce = 0;
+  for (const C of [1e-4, 1e-5, 1e-6]) {
+    const a = { L: 0.01, C, R: 0 }, y = F.yayEsle(a, GAM);
+    assert.ok(Math.abs(y.k - 1 / (C * GAM ** 2)) < 1e-12 * y.k);
+    assert.ok(Math.abs(Math.sqrt(y.k / y.m) - F.lcOmega(a)) < 1e-9 * F.lcOmega(a));
+    assert.ok(y.k > kOnce); kOnce = y.k;
+  }
+  const m1 = F.yayEsle({ L: 0.01, C: 1e-5, R: 0 }, GAM).m, m2 = F.yayEsle({ L: 0.1, C: 1e-5, R: 0 }, GAM).m;
+  assert.ok(Math.abs(m2 / m1 - 10) < 1e-9);
+});
+
+test('kritik sönüm: R = 2√(L/C) iken yay ve LC aynı aşırı sönümsüz-sınır eğrisini verir, salınım yok', () => {
+  const GAM = 0.05 / 1e-5, a = { L: 0.01, C: 1e-5, R: 2 * Math.sqrt(0.01 / 1e-5) }, y = F.yayEsle(a, GAM);
+  assert.equal(F.lcOmegaSonumlu(a), 0);
+  let sL = [1e-5, 0], sS = [GAM * 1e-5, 0], minQ = 1;
+  const T = (2 * Math.PI) / F.lcOmega(a), h = T / 400;
+  for (let k = 0; k < 400 * 6; k++) { sL = rk4(F.lcTurev(a), 0, sL, h); sS = rk4(F.yayTurev(y), 0, sS, h); minQ = Math.min(minQ, sL[0] / 1e-5); assert.ok(Math.abs(sS[0] - GAM * sL[0]) < 1e-9 * GAM * 1e-5); }
+  assert.ok(minQ > -1e-6, 'kritik sönümde yük işaret değiştirmez');
+});
