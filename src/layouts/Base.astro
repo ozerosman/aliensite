@@ -97,7 +97,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
   </head>
   <body data-sakin={sakin ? '' : undefined} data-arac-sayfa={aracSayfa ? '' : undefined}>
     <!-- Dünyanın arka plan sahnesi (varsa). İçeriğin arkasında durur. -->
-    {Sahne && <Sahne kahraman={kahraman} />}
+    {Sahne && <Sahne kahraman={kahraman} metin={baslik} />}
     <!-- Sayfaya özel ek sahne katmanı (isteğe bağlı) -->
     <slot name="sahne" />
 
@@ -106,7 +106,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
       <i></i><i></i><i></i><i></i>
       <span class="hud-sol">
         <a class="hud-surum" href={yol('guncellemeler')} title="Güncellemeler" aria-label={`Sürüm ${surum}, güncellemeler`}>v{surum}</a>
-        <span class="hud-koord">{site.koordinat}</span>
+        {dunya.koordinat && <span class="hud-koord">{site.koordinat}</span>}
       </span>
       <span class="hud-sag">{konum}</span>
     </div>

@@ -20,6 +20,12 @@ Numara işe bağlı, birleşme sırasına değil. Dosyalara Merkez yazar; sohbet
 | v0.33.0 | Astronomi: Samanyolu | `astronomi-5-samanyolu` |
 | v0.34.0 | Elektronik: Kondansatör ailesi | `elektronik-2-kondansator` |
 | v0.34.1 | Elektronik: Bobin ve trafo | `elektronik-3-bobin` |
+| v0.35.0 | Astronomi: Galaksiler | `astronomi-6-galaksiler` |
+| v0.36.0 | Matematik: limit, türev, matris | `matematik-yeni-1` |
+| v0.37.0 | Elektronik'in kendi yüzü (Merkez) | `elektronik-yuz` |
+| v0.38.0 | Elektronik: Laboratuvar | `elektronik-5-laboratuvar` |
+| v0.39.0 | Astronomi: Güneş ve gezegenlerin içi | `astronomi-7-ic-yapi` |
+| v0.40.0 | Kuran: Sureler 1 | `kuran-7-sureler` |
 
 Eski planlardaki numaralar (ör. teleskop v0.22, kondansatör v0.17.2) geçersiz. Düzeltme gerekirse son hane artar.
 

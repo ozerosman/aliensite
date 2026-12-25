@@ -1,12 +1,13 @@
 ---
 // ATÖLYE DÜNYASININ SAHNESİ (sahne: 'atolye'), v0.17.0.
-// Koyu tezgâh: bir kartın bakır izleri (45° dönüşlü ince hatlar), lehim pedleri ve via'lar.
-// Atımlar bir pedden öbürüne iz boyunca yürür; vardığı ped kısa süre yanar. Rastgele kıvılcım yok.
+// Yeşil lehim maskeli baskı devre. Soldaki entegre sayfanın adını seri hattan yollar, sağdaki okur (scripts/atolye.ts).
 // 2B tuval. Animasyon ayarı kapalıysa tek kare çizilir ve durur. Base.astro bu dosyayı dünyanın `sahne` alanından bulur.
+interface Props { metin?: string }
+const { metin } = Astro.props;
 ---
 
 <div class="tezgah" aria-hidden="true">
-  <canvas id="atolye-tuval"></canvas>
+  <canvas id="atolye-tuval" data-metin={metin?.split(' · ')[0]}></canvas>
 </div>
 
 <style is:global>
@@ -23,10 +24,10 @@
     height: 100%;
     display: block;
     /* Yazı sütununun arkasında izler kısılır; kenarlarda tam görünür. */
-    mask-image: linear-gradient(90deg, #000 4%, #0003 12%, #0003 88%, #000 96%);
+    mask-image: linear-gradient(90deg, #000 calc(50% - 610px), #0002 calc(50% - 530px), #0002 calc(50% + 530px), #000 calc(50% + 610px));
   }
   body[data-sakin] .tezgah {
-    opacity: 0.55;
+    opacity: 0.85;
   }
 </style>
 
