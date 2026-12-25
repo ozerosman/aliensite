@@ -1,0 +1,73 @@
+---
+baslik: Gradyan
+ozet: İki değişkenli bir fonksiyon bir arazidir. İki yöndeki eğimi yan yana yazınca en dik yokuşun yönü çıkar; onun tersi hem gradyan inişi hem de kuvvet.
+seviye: giris
+sira: 3.5
+etiketler: [gradyan, kısmi türev, eş yükselti eğrisi, gradyan inişi, potansiyel enerji]
+onceki: matematik-tezgahi/fonksiyonlar/turev
+---
+
+import Gradyan from '@/components/tezgah/Gradyan.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+
+<Gradyan ornek="tepe" baslik="Arazide bir nokta" />
+
+Bir değişkenli fonksiyonda eğim tek sayı. İki değişken olunca "hangi yöne giderken?" diye sormak gerekiyor. En kolay iki yön: $y$'yi sabit tutup $x$ boyunca, sonra $x$'i sabit tutup $y$ boyunca. Bu iki eğime kısmi türev (partial derivative) deniyor:
+
+$$
+\nabla f = \left(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y}\right)
+$$
+
+Bu iki sayı birlikte bir ok, adı gradyan (gradient). Araçta ok arazinin üstünde değil **zeminde** duruyor, çünkü gradyanın bileşenleri yalnız $x$ ve $y$. Haritada hangi yöne yürürsen en hızlı yükseleceğini söylüyor; yukarıyı göstermiyor.
+
+<NedenBoyle baslik="Neden en dik yön?">
+
+Haritada $\hat{u}$ yönünde çok küçük bir $ds$ adımı at. $f$'deki değişme, iki yöndeki değişmelerin toplamı:
+
+$$
+df = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy = \nabla f \cdot \hat{u}\; ds = |\nabla f|\cos\theta\; ds
+$$
+
+İkinci eşitlikte $dx$ ile $dy$'yi tek bir vektör olarak yazdım: $(dx, dy) = \hat{u}\,ds$. Böylece toplam bir nokta çarpım oldu. Üçüncüsünde nokta çarpımın açıyla yazılışını kullandım, çünkü sorumuz yönle ilgili.
+
+- $\cos\theta$ en büyük değerini $\theta = 0$'da alıyor: en hızlı artış gradyan yönünde.
+- $\theta = 90°$ ise $df = 0$: $f$ değişmiyor. Yani eş yükselti çizgisi gradyana dik.
+- $\theta = 180°$ en hızlı azalış: $-\nabla f$.
+
+</NedenBoyle>
+
+## Aşağı inmek
+
+<Gradyan ornek="vadi" mod="inis" baslik="Uzun bir vadide gradyan inişi" />
+
+Bir fonksiyonun en küçük değerini arıyorsan $-\nabla f$ yönünde küçük adımlar atabilirsin. Yapay sinir ağları da böyle eğitiliyor, yalnız iki değil milyonlarca değişkenle. Zor olan adımın boyu. Uzun vadide bir yönde eğrilik büyük, öbüründe küçük: $h$'yi dik yöne göre küçük seçersen, yatık yönde çok yavaş ilerlersin.
+
+<NedenBoyle baslik="Sınır neden 2/λ?">
+
+Çukurun dibine yakın, tek yönde bakalım: $f \approx \tfrac{1}{2}\lambda x^2$. $\lambda$ o yöndeki ikinci türev. Eğim $\lambda x$, bir adım sonra:
+
+$$
+x_{\text{yeni}} = x - h\lambda x = (1 - h\lambda)\,x
+$$
+
+Her adımda $x$ aynı sayıyla çarpılıyor. Dibe yaklaşması için bu sayının büyüklüğü 1'den küçük olmalı: $|1 - h\lambda| < 1$, yani $h < 2/\lambda$. $h\lambda$ 1 ile 2 arasındayken çarpan eksi: her adımda karşı yamaca geçiyor ama yine de yaklaşıyor. 2'yi geçince uzaklaşıyor. İki yönde en sıkı sınırı en büyük $\lambda$ koyar.
+
+</NedenBoyle>
+
+"İki çukur" örneğinde sisi aç ve sağdan başlat. Yakındaki çukurda kalıyor; solda daha derini var ama bunu bilmesinin yolu yok.
+
+## Aynı arazi, gerçek kuvvet
+
+<Gradyan ornek="iki-cukur" mod="fizik" baslik="Potansiyel enerji olarak arazi" />
+
+Araziyi potansiyel enerji $U(x, y)$ sayarsan kuvvet
+
+$$
+\mathbf{F} = -\nabla U
+$$
+
+Şimdi nokta adım atmıyor, ivmeleniyor: $m\ddot{\mathbf{r}} = -\nabla U - \gamma\dot{\mathbf{r}}$. Sürtünme yokken karşı yamaca çıkıyor, çünkü hızını biriktiriyor; gradyan inişinin yapamadığı şey bu. $\gamma$'yı sonuna kadar çek: ivme terimi önemsizleşiyor ve geriye $\dot{\mathbf{r}} = -\nabla U/\gamma$ kalıyor. Bu, küçük adımlı gradyan inişinin ta kendisi. Balın içinde yuvarlanan bir top ile kendini eğiten bir ağ aynı denklemi çözüyor.
+
+Burada hareket $(x, y)$ düzleminde; yükseklik gerçek bir tepe değil, enerjinin değeri. Gerçek bir yamaçta yuvarlanan topun denklemi biraz farklıdır, çünkü yüzey onu yukarı aşağı da hareket ettirir.
+
+Elektrikte de aynısı var: $\mathbf{E} = -\nabla V$. Eş potansiyel çizgileri buradaki eş yükselti çizgileri, alan da onlara dik.
