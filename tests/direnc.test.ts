@@ -67,7 +67,7 @@ test('aile: her tanımın modeli kuruluyor, bütün parçaları var, kaydırıc�
     const sec: Record<string, string> = {};
     for (const s of t.secenekler ?? []) sec[s.id] = s.varsayilan;
     for (const k of t.kaydiricilar ?? []) sec[k.id] = String(k.varsayilan);
-    const m = AILE_MODELLERI[t.id](t, { secenekler: sec, aki: '#7dd3fc' });
+    const m = AILE_MODELLERI[t.id](t, { secenekler: sec, aki: '#7dd3fc', renkler: {} as never });
     for (const p of t.parcalar) assert.ok(m.parcalar.has(p.id), `${t.id}: ${p.id}`);
     m.calistir(true);
     const dene = () => { m.adim(0.05); for (const s of t.calistir.hud.satirlar) assert.ok(m.hud()[s.id] && !/NaN|undefined/.test(m.hud()[s.id]), `${t.id}.${s.id}: ${m.hud()[s.id]}`); };
