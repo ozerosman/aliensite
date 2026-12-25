@@ -53,6 +53,8 @@ export interface DunyaAyar {
 export interface BolumAyar {
   id: string;
   baslik: string;
+  /** Sitenin kendi dilindeki adı ve neyden türediği (v0.37.1). Bölüm sayfasının başlığında büyük yazılır; menüde bilinen ad kalır. */
+  ozAd?: { ad: string; kok: string };
   aciklama?: string;
   /** Bölümün ait olduğu dünya (dunyalar listesindeki id). Yazmazsan varsayılan dünya. */
   dunya?: string;
@@ -168,6 +170,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'astronomi',
     baslik: 'Astronomi',
+    ozAd: { ad: 'Rasatölye', kok: 'rasat + atölye' },
     aciklama: 'Güneş Sistemi’nden galaksilere tek bir gezgin.',
     dunya: 'uzay',
     kapi: true,
@@ -198,12 +201,14 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'sorular',
     baslik: 'Sorular ve Paradokslar',
+    ozAd: { ad: 'Sorudoks', kok: 'soru + paradoks' },
     aciklama: 'Soru, ipucu, çözüm ve varsa simülasyon.',
     dunya: 'uzay',
   },
   {
     id: 'okumalar',
     baslik: 'Okumalar',
+    ozAd: { ad: 'Kitapsar', kok: 'kitap + pulsar' },
     aciklama: 'Kitap özetleri ve okuma notları.',
     dunya: 'kutuphane',
     dersler: [{ id: 'schutz', baslik: 'Schutz · A First Course in General Relativity' }],
@@ -246,6 +251,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'kadim',
     baslik: 'Kadim Dünya',
+    ozAd: { ad: 'Kadimyum', kok: 'kadim + kadmiyum' },
     aciklama: 'Medeniyetler, metinler ve inançlar, gizemler.',
     dunya: 'kadim',
     // v0.18'de yayına açıldı. Metinler ve inançlar, Gizemler sonraki aşamalarda ders olarak eklenecek.

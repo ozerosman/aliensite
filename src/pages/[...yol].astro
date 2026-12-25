@@ -99,7 +99,8 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
     <Base baslik={bolum.baslik} aciklama={bolum.aciklama} konum={konum} dunya={bolum.dunya}>
       <div class="sarici">
         <header class="sayfa-bas">
-          <h1>{bolum.baslik}</h1>
+          {bolum.ozAd && <p class="oz-ad"><b>{bolum.baslik}</b> {bolum.ozAd.kok}</p>}
+          <h1>{bolum.ozAd?.ad ?? bolum.baslik}</h1>
           {bolum.aciklama && <p>{bolum.aciklama}</p>}
         </header>
 
