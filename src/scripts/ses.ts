@@ -1,14 +1,15 @@
 // AMBİYANS SESİ (v0.12, v0.13'te havalar ve çalma listesi eklendi). Hiç ses dosyası yok: her şey
 // Web Audio ile kodla üretilir.
 //
-// Havalar (src/scripts/ses/havalar.ts): Derin uzay, Karanlık, Darbe, Zaman organı, Sarkaç, Tezgâh.
+// Havalar (src/scripts/ses/havalar.ts): Derin uzay, Karanlık, Darbe, Zaman organı, Sarkaç, Tezgâh;
+// v0.27'de Kadim Dünya (kadim.ts: çöl rüzgârı, taş yapı, gece ateşi) ve Kuran (kuran.ts: ney, seher).
 // Her dünya site.config.ts'te `ses` alanında hangi havaların hangi ağırlıkla çalacağını söyler; liste
 // (src/scripts/ses/liste.ts) onları karışık sırayla uzunca çalar ve yumuşakça birinden ötekine akar.
 // Ayar panelinden tek bir hava sabitlenebilir. Ses motoru modül durumunda yaşar: sayfa geçişinde
 // (ClientRouter) kesilmez; yeni dünyanın listesi gelirse çalan hava listede varsa kesilmeden, yoksa
 // yumuşak geçişle yeni listeye akar.
 //
-// Varsayılan KAPALI. Açma/kapama ve düzey Ayar panelinde; seçim tarayıcıda hatırlanır. Tarayıcılar
+// Varsayılan KAPALI (Kuran dünyasında açık: site.config.ts → ses.varsayilan). Açma/kapama ve düzey Ayar panelinde; seçim tarayıcıda hatırlanır. Tarayıcılar
 // ses başlatmak için dokunuş ister: kayıtlı ayar "açık" ise ilk dokunuşta/tuşta başlar.
 // 9:16 kayıtta ses, hoparlörden bağımsız bir yoldan (MediaStream) kayda karışır; düzey ayarından etkilenmez.
 
@@ -20,7 +21,9 @@ export type { Ambiyans, Ruh };
 
 /** Bir dünyanın ses ayarı (site.config.ts → dunyalar[].ses). */
 export interface DunyaSes {
-  havalar: { id: string; agirlik?: number }[];
+  havalar: { id: string; agirlik?: number; vakit?: 'gunduz' | 'gece' }[];
+  /** 'acik': ziyaretçi hiç seçim yapmadıysa bu dünyada ses ilk dokunuşla başlar. */
+  varsayilan?: 'acik';
   /** Her havanın çalma süresi aralığı (sn). */
   havaSn?: [number, number];
   /** Havalar arası geçiş süresi aralığı (sn). */
@@ -46,8 +49,8 @@ const yaz = (a: string, d: string) => {
   }
 };
 
-/** Kayıtlı ayar: ses açık mı (varsayılan kapalı)? */
-export const sesAcik = () => oku(SES_ANAHTAR) === 'acik';
+/** Ses açık mı? Ziyaretçinin kayıtlı seçimi; seçim yoksa dünyanın varsayılanı (yalnız Kuran'da açık). */
+export const sesAcik = () => (oku(SES_ANAHTAR) ?? sayfaListesi()?.varsayilan ?? 'kapali') === 'acik';
 /** Kayıtlı düzey 0–1 (varsayılan 0.4). */
 export function sesDuzey(): number {
   const v = Number(oku(DUZEY_ANAHTAR));
@@ -79,7 +82,9 @@ function ogeler(): ListeOge[] {
   const l = sayfaListesi();
   // Sabitlenen hava bu dünyanın listesinde yoksa (başka dünyadan kalmış) Karışık çalar; panel de öyle gösterir
   if (sec !== 'karisik' && (!l || l.havalar.some((h) => h.id === sec))) return [{ id: sec, agirlik: 1 }];
-  return (l?.havalar ?? [{ id: 'uzay' }]).filter((h) => HAVALAR[h.id]).map((h) => ({ id: h.id, agirlik: h.agirlik ?? 1 }));
+  const vakit = document.documentElement.dataset.vakit; // sahnesi güneşli dünyalarda 'gunduz' ya da 'gece'
+  const uygun = (l?.havalar ?? [{ id: 'uzay' } as DunyaSes['havalar'][number]]).filter((h) => HAVALAR[h.id] && (!h.vakit || !vakit || h.vakit === vakit));
+  return uygun.map((h) => ({ id: h.id, agirlik: h.agirlik ?? 1 }));
 }
 function listeAyari(): ListeAyar {
   const l = sayfaListesi();
@@ -209,6 +214,9 @@ export function sesHavaAyarla(id: string) {
   liste?.yeniListe(ogeler(), 6, ctx?.currentTime);
 }
 
+/** Sahnede gün doğunca ya da batınca liste değişir (Kadim Dünya: gündüz rüzgâr, gece ateş). Dinleyici modülle bir kez kurulur. */
+if (typeof window !== 'undefined') window.addEventListener('uzayli:vakit', () => liste?.yeniListe(ogeler(), 12, ctx?.currentTime));
+
 /**
  * Her sayfa girişinde (ClientRouter) çağrılır. Ses motoru sayfalar arasında yaşar; burada yalnız
  * yeni dünyaya uyarız: listesi varsa çalan hava listede kalıyorsa kesilmez, kalmıyorsa yumuşakça akar;
@@ -218,7 +226,7 @@ export function sesHavaAyarla(id: string) {
 export function sesSayfaGirdi() {
   const var_ = !!sayfaRuhu();
   if (ctx) {
-    if (!var_) sustur();
+    if (!var_ || (!sesAcik() && kayitKullanimi === 0)) sustur();
     else liste?.yeniListe(ogeler(), 8, ctx.currentTime);
     return;
   }

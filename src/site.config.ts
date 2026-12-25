@@ -13,13 +13,6 @@ export interface DersAyar {
   aciklama?: string;
 }
 
-export interface MuzikAyar {
-  /** 'acik' ise müzik ilk tıklamayla kendiliğinden başlar (tarayıcılar sessiz başlatmayı engeller). */
-  varsayilan: 'acik' | 'kapali';
-  /** public/muzik/<dunya>/ altındaki parça adları. Çalar bileşeni Kuran aşamasında gelecek. */
-  parcalar: string[];
-}
-
 export interface DunyaAyar {
   /** data-dunya değeri ve adres dışı kimlik. Küçük harf, Türkçe karakter yok. */
   id: string;
@@ -38,17 +31,18 @@ export interface DunyaAyar {
    * o yerin gökyüzünde nerede ise orada çizilir. Enlem ve boylam derece (kuzey ve doğu +). Yoksa sahne varsayılan yeri kullanır.
    */
   konum?: { ad: string; enlem: number; boylam: number };
-  /** Ambiyans müziği; null ise yok. */
-  muzik: MuzikAyar | null;
   /**
    * Kodla üretilen ambiyans sesi (v0.12, v0.13'te çalma listesi oldu): bu dünyada hangi havaların çalacağı
    * (src/scripts/ses/havalar.ts → HAVALAR'daki kimlikler) ve her birinin ağırlığı. Hava sırası her ziyarette
    * karışıktır, aynı hava arka arkaya gelmez. `havaSn` bir havanın çalma süresi, `gecisSn` iki hava arası
    * yumuşak geçiş süresi (saniye aralığı). Yoksa bu dünyada ses yok ve Ayar panelinde ses anahtarı
-   * görünmez. Varsayılan hep kapalı; ziyaretçi açar. Ziyaretçi Ayar panelinden tek bir havayı sabitleyebilir.
+   * görünmez. `varsayilan: 'acik'` olan dünyada (Kuran) ziyaretçi
+   * hiç seçim yapmadıysa ses ilk dokunuşla başlar; ötekilerde kapalıdır. `vakit` yazılı hava yalnız sahnede o vakitken
+   * çalar (sahne <html data-vakit> yazar). Ziyaretçi Ayar panelinden tek bir havayı sabitleyebilir.
    */
   ses?: {
-    havalar: { id: string; agirlik?: number }[];
+    havalar: { id: string; agirlik?: number; vakit?: 'gunduz' | 'gece' }[];
+    varsayilan?: 'acik';
     havaSn?: [number, number];
     gecisSn?: [number, number];
   } | null;
@@ -97,7 +91,7 @@ export const site = {
  * Sahnesi henüz yazılmamış dünyalar düz zeminle çalışır.
  */
 export const dunyalar: DunyaAyar[] = [
-  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
   // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
@@ -107,7 +101,6 @@ export const dunyalar: DunyaAyar[] = [
     ad: 'Matematik Tezgâhı',
     sahne: null,
     palet: 'derin-uzay',
-    muzik: null,
     ses: { havalar: [{ id: 'zaman', agirlik: 2 }, { id: 'karanlik' }, { id: 'sarkac' }, { id: 'tezgah' }] },
     paletler: [
       { id: 'derin-uzay', ad: 'Derin uzay' },
@@ -116,17 +109,20 @@ export const dunyalar: DunyaAyar[] = [
     ],
   },
   // Atölye'nin sahnesi v0.17.0'da geldi (PCB izleri). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'koyu', muzik: null,
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'koyu',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
-  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', muzik: null,
-    konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 } },
-  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece', muzik: { varsayilan: 'acik', parcalar: ['ruzgar', 'gece'] } },
-  { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu', muzik: null,
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil',
+    konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 },
+    // Sahnedeki güneş ufkun üstündeyse rüzgâr, altındaysa ateş; taş yapı her vakit
+    ses: { havalar: [{ id: 'col', agirlik: 2, vakit: 'gunduz' }, { id: 'ates', agirlik: 2, vakit: 'gece' }, { id: 'tas' }] } },
+  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece',
+    ses: { havalar: [{ id: 'ney', agirlik: 2 }, { id: 'seher' }], varsayilan: 'acik' } },
+  { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Gözlem (v0.15): Günlük Düşünce'nin dünyası. Koyu gece göğü üstünde yavaş kıpırdayan kuzey ışıkları (aurora).
   // Ses listesi: Sarkaç ve Zaman organı (yeni hava yok).
-  { id: 'gozlem', ad: 'Gözlem', sahne: 'aurora', palet: 'gozlem', muzik: null,
+  { id: 'gozlem', ad: 'Gözlem', sahne: 'aurora', palet: 'gozlem',
     ses: { havalar: [{ id: 'sarkac' }, { id: 'zaman' }] } },
 ];
 

@@ -6,4 +6,9 @@ export const HAVA_ADLARI: Record<string, string> = {
   zaman: 'Zaman organı',
   sarkac: 'Sarkaç',
   tezgah: 'Tezgâh',
+  col: 'Çöl rüzgârı',
+  tas: 'Taş yapı',
+  ates: 'Gece ateşi',
+  ney: 'Ney',
+  seher: 'Seher',
 };
