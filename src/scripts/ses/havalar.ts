@@ -4,6 +4,7 @@ import { ambiyansKur } from './ruhlar.ts';
 import { beyaz, kahverengi, kanalKur, lfo, mf, osc, rnd, sonlandir, type Hava } from './ortak.ts';
 import { ates, col, tas } from './kadim.ts';
 import { ney, seher } from './kuran.ts';
+import { mekke } from './mekke.ts';
 
 export type { Ambiyans, Hava } from './ortak.ts';
 
@@ -678,4 +679,5 @@ export const HAVALAR: Record<string, Hava> = {
   ates,
   ney,
   seher,
+  mekke,
 };

@@ -45,7 +45,7 @@ const veri = {
   donemler,
   sureler: sureler.map((s) => ({ no: s.no, ad: s.ad, ayet: s.ayet, tur: s.tur, nuzul: s.nuzul })),
   // Arazi verisi dosyası yoksa tarayıcı 404 aramasın: yol null gider, harita düz arazi çizer.
-  ayar: { ...kuran.harita, aralik: span, araziMeta: araziVar ? kuran.harita.araziMeta : null, yillar: kuran.yillar, gokyuzu: kuran.gokyuzu },
+  ayar: { ...kuran.harita, aralik: span, araziMeta: araziVar ? kuran.harita.araziMeta : null, yillar: kuran.yillar, gokyuzu: kuran.gokyuzu, sehir: { ...kuran.sehir.merkez, km: kuran.sehir.yaklasmaKm } },
 };
 
 // 114 çubuk: üç sıralamanın yerleri yüzde olarak hesaplanır; sıralamayı değiştirmek yalnız CSS geçişidir.
@@ -82,6 +82,7 @@ const yilIsaretleri = [610, 615, 620, 625, 630].filter((y) => y >= y0 && y <= y1
             <output data-vh-abarti-deger>{kuran.harita.dikeyAbarti}×</output>
           </label>
           <button class="dugme" type="button" data-vh-tam>Tam ekran</button>
+          <a class="dugme vh-sehir" href="/kuran/vahiy/mekke-sokaklari/" data-vh-sehir hidden>Şehre in · Mekke</a>
         </div>
         <div class="vh-yil" aria-hidden="true">
           <span class="vh-yil-sayi" data-vh-yil>{y0}</span>
@@ -250,6 +251,8 @@ const yilIsaretleri = [610, 615, 620, 625, 630].filter((y) => y >= y0 && y <= y1
     border-color: var(--vurgu);
     box-shadow: var(--parilti);
   }
+  .vh-sehir[hidden] { display: none; }
+  .vh-sehir { text-decoration: none; border-color: var(--vurgu); color: var(--vurgu); }
   .vh-harita:fullscreen {
     height: 100vh;
     border-radius: 0;
