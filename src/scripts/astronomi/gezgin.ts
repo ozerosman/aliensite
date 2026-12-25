@@ -1,4 +1,4 @@
-// EVREN GEZGİNİ · Güneş Sistemi (v0.20). Sonraki aşamalar (yıldızlar, galaksiler) aynı kameraya yeni katman ekler.
+// EVREN GEZGİNİ · Güneş Sistemi (v0.20), yıldızlar ve Samanyolu (v0.33, katman: gezgin-yildiz.ts). Sonraki aşamalar (galaksiler) aynı kameraya yeni katman ekler.
 //
 // Titremeden her ölçekte çizmek için iki kural:
 //   1) Kayan merkez: konumlar çift duyarlıkta (AB) tutulur; çizimden önce odak cismin yeri çıkarılır.
@@ -16,6 +16,8 @@ import { AB_KM, EGIKLIK_J2000, EN_ERKEN, EN_GEC, GEZEGENLER, ayYeri, boy, dilimA
 import { IC_YAPI } from './icyapi';
 import { UYDULAR, uyduAcisi, laplaceAcisi, halkaPeriyodu, HALKA_IC, HALKA_DIS, type Uydu } from './uydular';
 import { CISIMLER, buyutme, cisimBul, type Cisim, type CisimId } from './cisimler';
+import { yildizKatmaniKur, type Secilebilir } from './gezgin-yildiz';
+import { PC_AB, GUNES_MUTLAK_KADIR, isikYili, yolaCikisYili, yilYaz, galaktikEkliptik } from './galaksi';
 
 const DER = Math.PI / 180;
 const YORUNGE_N = 720;
@@ -76,7 +78,7 @@ export function gezginKur(kok: HTMLElement): void {
   kap.prepend(renderer.domElement);
   const sahne = new THREE.Scene();
   sahne.background = new THREE.Color(0x03050c);
-  const kam = new THREE.PerspectiveCamera(42, 1, 1e-4, 1e5);
+  const kam = new THREE.PerspectiveCamera(42, 1, 1e-4, 1e8);
   const birak = new AbortController();
   const dinle = (el: EventTarget, ad: string, fn: (e: any) => void, ek: AddEventListenerOptions = {}) => el.addEventListener(ad, fn, { signal: birak.signal, ...ek });
 
@@ -97,8 +99,15 @@ export function gezginKur(kok: HTMLElement): void {
   let isik: { bas: number; oncekiHiz: number; oncekiOynuyor: boolean; varan: Set<string> } | null = null;
   let alanlar = false;
   let kirli = true;
+  // v0.33: Güneş Sistemi dışındaki odak (yıldız, küme, galaksi merkezi); null ise odak `secili` cismi
+  let dis: Secilebilir | null = null;
+  let icten = false; // "buradan bak": kamera odaktaki yıldızın içinde, bakış yönü dışarı
+  let sonYk = { gok: 1, gunes: 1, pozlama: 0 };
+  const MAKS_UZAK = 2.5e5 * PC_AB; // 250 kpc
 
   // ---------- Işık ve yıldızlar ----------
+  let gokMal: THREE.ShaderMaterial;
+  let gok: THREE.Points;
   const gunesIsigi = new THREE.PointLight(0xfff4e2, 4.2, 0, 0);
   sahne.add(gunesIsigi, new THREE.AmbientLight(0x8fa6d8, 0.11));
   {
@@ -113,18 +122,24 @@ export function gezginKur(kok: HTMLElement): void {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     g.setAttribute('color', new THREE.BufferAttribute(r, 3));
     g.setAttribute('boy', new THREE.BufferAttribute(b, 1));
-    sahne.add(new THREE.Points(g, new THREE.ShaderMaterial({
-      depthWrite: false, depthTest: false, uniforms: { dpr: { value: renderer.getPixelRatio() } },
+    gokMal = new THREE.ShaderMaterial({
+      depthWrite: false, depthTest: false, uniforms: { dpr: { value: renderer.getPixelRatio() }, guc: { value: 1 } },
       vertexShader: 'attribute float boy; attribute vec3 color; varying vec3 vR; uniform float dpr; void main(){ vR=color; gl_PointSize=boy*dpr; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vR; void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=0.8*smoothstep(1.0,0.15,d); if(a<0.02) discard; gl_FragColor=vec4(mix(vec3(0.012,0.02,0.047), vR, a), 1.0); }',
-    })));
-    sahne.children[sahne.children.length - 1].renderOrder = -10; // opak geçişte ilk çizilir; cisimler üstünü örter
+      fragmentShader: 'varying vec3 vR; uniform float guc; void main(){ float d=length(gl_PointCoord-0.5)*2.0; float a=0.8*smoothstep(1.0,0.15,d)*guc; if(a<0.02) discard; gl_FragColor=vec4(mix(vec3(0.012,0.02,0.047), vR, a), 1.0); }',
+    });
+    gok = new THREE.Points(g, gokMal);
+    gok.renderOrder = -10; // opak geçişte ilk çizilir; cisimler üstünü örter
+    sahne.add(gok);
   }
 
   // ---------- Cisimler ----------
   const yukleyici = new THREE.TextureLoader();
   const kureGeo = new THREE.SphereGeometry(1, 96, 64);
   const dokuYolu = kok.dataset.doku!;
+  const yk = yildizKatmaniKur({
+    sahne, etiketKap: katman, veriYolu: dokuYolu, dpr: renderer.getPixelRatio(), kirli: () => { kirli = true; uyandir(); },
+    secildi: (n) => gitDis(n), yilBugun: () => new Date(ms).getUTCFullYear(),
+  });
   const dokular = new Map<CisimId, THREE.Texture>();
   const dugumler = new Map<CisimId, Dugum>();
   let halkaMal: THREE.ShaderMaterial | null = null;
@@ -451,14 +466,21 @@ export function gezginKur(kok: HTMLElement): void {
     d.yol!.material.uniforms.bas.value = keplerCoz(o.M, o.e);
   }
 
-  const enYakin = () => cizimR(cisimBul(secili)) * 1.5;
+  const enYakin = () => (dis ? dis.min : cizimR(cisimBul(secili)) * 1.5);
   /** Seçilen cisme rahat bakış uzaklığı */
   const bakis = (id: CisimId) => (id === 'gunes' ? 7 : cizimR(cisimBul(id)) * (id === 'saturn' ? 9 : 5.2));
 
+  /** Uçuş süresi: yol uzadıkça uzar (1,6 s → 5 s) */
+  const ucusSuresi = (a: V3, b: V3) => Math.min(5, Math.max(1.6, 0.9 + 0.3 * Math.log10(Math.max(1, boy(fark(a, b))))));
+  let ucusSure = 1.6;
   function git(id: CisimId) {
+    ictenCik(false);
+    const eski = odakYeri();
+    if (dis) { dis = null; kokKartGoster(false); }
     if (id !== secili) { if (acik) icAc(0); if (yarisBas !== null) yarisBaslat(yarisKati); }
-    ucus = animAcik() ? { yer: odakYeri(), t: 0 } : null;
     secili = id;
+    ucusSure = ucusSuresi(eski, dugumler.get(id)!.yer);
+    ucus = animAcik() ? { yer: eski, t: 0 } : null;
     hedefUzaklik = bakis(id);
     if (id !== 'gunes') {
       // Güneş tarafından, biraz yandan bak: aydınlık yüz ve gece çizgisi birlikte görünsün
@@ -472,8 +494,98 @@ export function gezginKur(kok: HTMLElement): void {
     seciliYaz();
     kirli = true;
   }
+  /** Yıldız, küme, galaksi merkezi gibi Güneş Sistemi dışı bir odağa git */
+  function gitDis(n: Secilebilir) {
+    if (n.yonOku) { kartYaz(n); return; } // yön oku: yalnız bilgi, oraya uçulmaz
+    isikBitir();
+    if (acik) icAc(0);
+    if (yarisBas !== null) yarisBaslat(yarisKati);
+    ictenCik(false);
+    const eski = odakYeri();
+    ucusSure = ucusSuresi(eski, n.yer);
+    ucus = animAcik() ? { yer: eski, t: 0 } : null;
+    dis = n;
+    const oran = n.yaricap > 0 ? n.yaricap * 3.2 : n.id.startsWith('yildiz') || n.id === 'gunes' ? 3e3 : n.min * 3;
+    hedefUzaklik = Math.min(MAKS_UZAK, Math.max(n.min, n.pc > 1e5 ? 1e10 : oran));
+    if (!animAcik()) uzaklik = hedefUzaklik;
+    seciliYaz();
+    kirli = true;
+    uyandir();
+  }
+  /** Odağı Güneş'te bırakıp verilen uzaklığa (pc) ve bakış açısına git */
+  function ustteGit(pc: number, galaktikYukari = false) {
+    isikBitir();
+    if (dis) { dis = null; kokKartGoster(false); }
+    ictenCik(false);
+    secili = 'gunes';
+    seciliYaz();
+    ucus = null;
+    hedefUzaklik = Math.min(MAKS_UZAK, pc * PC_AB);
+    if (galaktikYukari) {
+      // Kuzey galaktik kutuptan bak: disk yüzünden görünür
+      const u = galaktikEkliptik([0, 0, 1]);
+      yukseklik = Math.asin(u[2]);
+      hedefAzimut = Math.atan2(-u[1], u[0]);
+    }
+    if (!animAcik()) uzaklik = hedefUzaklik;
+    kirli = true;
+    uyandir();
+  }
+  /** Seçili takımyıldızına Güneş'ten değil yandan bak: odak takımyıldızının merkezi, kamera Güneş'e dik yönde, Güneş'ten merkezin uzaklığının 2,2 katı kadar ötede */
+  function yandanBak() {
+    const Gm = yk.takimMerkezi();
+    const sk = yk.sekil();
+    if (!Gm || !sk) return;
+    const l = Math.hypot(...Gm);
+    const pc = l / PC_AB;
+    const n: Secilebilir = {
+      id: 'takim-merkez', ad: `${sk.ad} takımyıldızının ortası`, tur: 'takımyıldızı merkezi', olcu: 'olculen', yer: Gm, pc, dpc: null, yaricap: 0, min: 1e6,
+      bilgi: 'Takımyıldızının çizgilerindeki yıldızların ortalama yeri. Kameranın bakışı Güneş’ten bakışa dik; çizgiler yalnız Güneş’ten bakınca tanıdık şekli veriyor.',
+      kaynak: 'HYG v4.1 paralaksları (gokyuzu.json ve yakin.json)',
+    };
+    gitDis(n);
+    const u = [Gm[0] / l, Gm[1] / l, Gm[2] / l];
+    const e = [-u[1], u[0], 0];
+    const el = Math.hypot(e[0], e[1]) || 1;
+    // kameranın merkezden bakışı: Güneş yönüne dik gelen nokta (Güneş + 2,2 l · e) − merkez
+    const v = [2.2 * l * (e[0] / el) - Gm[0], 2.2 * l * (e[1] / el) - Gm[1], -Gm[2]];
+    const vl = Math.hypot(...v);
+    yukseklik = Math.asin(v[2] / vl);
+    hedefAzimut = null;
+    azimut = Math.atan2(-v[1] / vl, v[0] / vl);
+    hedefUzaklik = vl;
+    if (!animAcik()) uzaklik = hedefUzaklik;
+  }
+  function merkezeGit(pc: number, egim = 0) {
+    gitDis(yk.merkez);
+    hedefUzaklik = Math.min(MAKS_UZAK, pc * PC_AB);
+    // Güneş tarafına eğik bakış: kutuptan egim kadar Güneş'e doğru yatık (galaktik kartezyende −x yönü)
+    const u = galaktikEkliptik([-Math.sin(egim), 0, Math.cos(egim)]);
+    yukseklik = Math.asin(u[2]);
+    hedefAzimut = Math.atan2(-u[1], u[0]);
+    if (!animAcik()) { uzaklik = hedefUzaklik; azimut = hedefAzimut; hedefAzimut = null; }
+  }
+  const ictenDugme = q<HTMLButtonElement>('[data-eg-icten]');
+  function ictenGir() {
+    if (!dis?.yildiz) return;
+    icten = true;
+    kam.fov = 72;
+    kam.updateProjectionMatrix();
+    const d = yk.yonYildizaDogru(dis.yer);
+    yukseklik = d.yukseklik; azimut = d.azimut; hedefAzimut = null;
+    ictenDugme.setAttribute('aria-pressed', 'true');
+    kirli = true;
+  }
+  function ictenCik(yaz = true) {
+    if (!icten) return;
+    icten = false;
+    kam.fov = 42;
+    kam.updateProjectionMatrix();
+    ictenDugme.setAttribute('aria-pressed', 'false');
+    if (yaz) { hedefUzaklik = Math.max(hedefUzaklik, 3e3); kirli = true; }
+  }
   function odakYeri(): V3 {
-    const h = dugumler.get(secili)!.yer;
+    const h = dis ? dis.yer : dugumler.get(secili)!.yer;
     if (!ucus) return h;
     const s = ucus.t * ucus.t * (3 - 2 * ucus.t);
     return [0, 1, 2].map((i) => ucus!.yer[i] + (h[i] - ucus!.yer[i]) * s) as V3;
@@ -489,21 +601,43 @@ export function gezginKur(kok: HTMLElement): void {
     renderer.setSize(en, boyu, false);
     kam.aspect = en / boyu;
     kam.updateProjectionMatrix();
+    gorunumKaydir();
     kirli = true;
+  }
+  /** Bilgi kartı açıkken sahnenin merkezini kartın sağındaki boş alanın ortasına kaydır: galaksi kartın arkasında kalmasın */
+  function gorunumKaydir() {
+    const kartGenis = kart && !kart.hidden && !icten && en > 760 ? kart.offsetWidth + 14 : 0;
+    if (kartGenis > 0) kam.setViewOffset(en, boyu, -kartGenis / 2, 0, en, boyu);
+    else kam.clearViewOffset();
+    kam.updateProjectionMatrix();
   }
 
   function ciz() {
     yerleriHesapla();
     const F = odakYeri();
-    const k = 1 / uzaklik;
-    kam.position.set(Math.cos(yukseklik) * Math.cos(azimut), Math.sin(yukseklik), Math.cos(yukseklik) * Math.sin(azimut));
-    kam.lookAt(0, 0, 0);
+    const k = icten ? 1 / PC_AB : 1 / uzaklik;
+    const bak = new THREE.Vector3(Math.cos(yukseklik) * Math.cos(azimut), Math.sin(yukseklik), Math.cos(yukseklik) * Math.sin(azimut));
+    if (icten) { kam.position.set(0, 0, 0); kam.lookAt(bak); } else { kam.position.copy(bak); kam.lookAt(0, 0, 0); }
     kam.updateMatrixWorld();
+    const pikselBasi = boyu / 2 / Math.tan((kam.fov * DER) / 2);
+    sonYk = yk.ciz({ F, k, uzaklik, kam, icten, dis, pikselBasi, en, boyu });
+    gokMal.uniforms.guc.value = sonYk.gok;
+    gok.visible = sonYk.gok > 0.004;
+    const gs = sonYk.gunes;
+    if (gs <= 0.003) {
+      for (const d of dugumler.values()) { d.grup.visible = false; d.etiket.hidden = true; if (d.yol) d.yol.visible = false; }
+      for (const { mesh, yol, etiket } of uydular) { mesh.visible = yol.visible = false; etiket.hidden = true; }
+      kesit.visible = false; alanGrubu.visible = false; isikHalkasi.visible = false; yaris.visible = false;
+      renderer.render(sahne, kam);
+      kirli = false;
+      return;
+    }
+    kesit.visible = true; alanGrubu.visible = true; isikHalkasi.visible = isik !== null;
+    for (const d of dugumler.values()) d.grup.visible = true;
     const gunGecen = ms / 86400000 + 2440587.5 - 2451545;
     const goreli = (v: V3, hedef: THREE.Vector3) => hedef.set((v[0] - F[0]) * k, (v[2] - F[2]) * k, -(v[1] - F[1]) * k);
     goreli([0, 0, 0], gunesIsigi.position);
 
-    const pikselBasi = boyu / 2 / Math.tan((kam.fov * DER) / 2);
     const adaylar: { d: Dugum; x: number; y: number; z: number; r: number }[] = [];
     for (const d of dugumler.values()) {
       goreli(d.yer, d.grup.position);
@@ -528,6 +662,7 @@ export function gezginKur(kok: HTMLElement): void {
         // Cismin dibindeyken yörünge çizgisi (tek duyarlıklı, kırık çizgi) kaybolur; Ay'ın yolu yalnız Dünya'ya yakınken
         const yakinlik = uzaklik / boy(ay ? [cizimR(cisimBul('dunya')) * 12, 0, 0] : d.yer);
         d.yol.material.uniforms.guc.value = ay ? THREE.MathUtils.smoothstep(1.6 - yakinlik, 0, 0.6) : (d.c.id === secili ? THREE.MathUtils.smoothstep(yakinlik, 0.004, 0.05) : THREE.MathUtils.smoothstep(yakinlik, 0.002, 0.02)) * (d.c.id === 'pluton' ? 0.55 : 1);
+        d.yol.material.uniforms.guc.value *= gs;
         d.yol.visible = d.yol.material.uniforms.guc.value > 0.01;
       }
       const u = gecici.copy(d.grup.position).applyMatrix4(kam.matrixWorldInverse);
@@ -646,7 +781,66 @@ export function gezginKur(kok: HTMLElement): void {
 
   // ---------- HUD ----------
   const sayi = (v: number, b: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: b, minimumFractionDigits: b });
+  const kart = q('[data-eg-kart]');
+  const bilgiKutu = q('[data-eg-bilgi]');
+  function kokKartGoster(v: boolean) { kart.hidden = !v; bilgiKutu.hidden = v; gorunumKaydir(); kirli = true; }
+  const bicim = (v: number, b = 0) => v.toLocaleString('tr-TR', { maximumFractionDigits: b });
+  const uzakYaz = (pc: number, dpc: number | null) => {
+    const pm = dpc ? ` ± ${bicim(dpc, dpc < 10 ? 1 : 0)}` : '';
+    const iy = isikYili(pc);
+    const sade = pc < 1000 ? `${bicim(pc, pc < 10 ? 2 : 1)}${pm} pc` : `${bicim(pc / 1000, 2)}${dpc ? ` ± ${bicim(dpc / 1000, 2)}` : ''} kpc`;
+    return `${sade} · ${iy < 1e4 ? bicim(iy, iy < 100 ? 1 : 0) : bicim(iy / 1000, 1) + ' bin'} ışık yılı`;
+  };
+  const astro = (y: number) => (y < 0 ? y + 1 : y);
+  function kartYaz(n: Secilebilir) {
+    const qk = (a: string) => q(`[data-eg-k-${a}]`);
+    qk('ad').textContent = n.ad;
+    const t = qk('tur');
+    t.textContent = `${n.varsayim ? 'varsayım' : n.olcu === 'olculen' ? 'ölçülen' : 'model'} · ${n.tur}`;
+    t.className = n.olcu === 'olculen' ? 'olculen' : 'model';
+    qk('uzak').textContent = n.id === 'gunes' ? 'Güneş’in kendisi' : n.olcu === 'model' ? 'model parçası' : uzakYaz(n.pc, n.dpc);
+    const bugun = new Date(ms).getUTCFullYear();
+    const isikEl = qk('isik');
+    isikEl.replaceChildren();
+    if (n.olcu === 'olculen' && !n.yonOku && n.pc > 0.0001 && n.id !== 'gunes' && n.tur !== 'takımyıldızı merkezi') {
+      const dp = n.dpc ?? 0;
+      const yil = yolaCikisYili(n.pc, bugun), uzY = yolaCikisYili(n.pc + dp, bugun), yakY = yolaCikisYili(Math.max(0, n.pc - dp), bugun);
+      const iy = isikYili(n.pc);
+      isikEl.append(`Bu ışık yola çıktığında: ${yilYaz(yil)}${dp > 0 && iy > 50 ? ' (yaklaşık)' : ''} (${iy < 1e4 ? bicim(iy, iy < 100 ? 1 : 0) : bicim(iy / 1000, 1) + ' bin'} yıl önce). `);
+      const [a0, a1] = [astro(uzY), astro(yakY)];
+      const baglan = (ad: string, yol: string, b0: number, b1: number) => {
+        if (a1 < b0 || a0 > b1) return;
+        const l = document.createElement('a'); l.href = yol; l.textContent = ad; isikEl.append(l, ' ');
+      };
+      baglan('Göbeklitepe sayfası', '/kadim/medeniyetler/gobeklitepe/', -9744, -7794);
+      baglan('Vahyin 23 yılı', '/kuran/vahiy/vahyin-23-yili/', 610, 632);
+    }
+    let bilgi = n.bilgi;
+    if (n.yildiz) {
+      const y = n.yildiz;
+      const bol = [`Mutlak kadir ${bicim(y.M, 1)}, Dünya'dan görünür kadir ${bicim(y.m, 1)}; yüzey sıcaklığı yaklaşık ${bicim(Math.round(y.K / 100) * 100)} K (renk indeksinden).`];
+      if (y.varsayilan) bol.push('Uzaklığı bilinmiyor; 150 pc varsayıldı, bu yüzden yeri ve çizgileri kesikli işaretli.');
+      else if (n.pc > 300) bol.push('Uzaklık paralakstan; 300 pc ötesinde paralaks hatası uzaklığa göre büyür, yeri kabaca doğru.');
+      const ozet = yk.takimOzeti(n);
+      if (ozet) bol.push(ozet);
+      bilgi = [bilgi, ...bol].filter(Boolean).join(' ');
+    }
+    qk('bilgi').textContent = bilgi;
+    qk('kaynak').textContent = `Kaynak: ${n.kaynak}${n.yas && n.yas !== '—' ? ` · yaş: ${n.yas}` : ''}`;
+    q<HTMLButtonElement>('[data-eg-icten]').hidden = !n.yildiz;
+    kokKartGoster(true);
+  }
   function seciliYaz() {
+    if (dis) {
+      kartYaz(dis);
+      kok.querySelectorAll<HTMLButtonElement>('[data-eg-git]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      q<HTMLButtonElement>('[data-eg-alan]').disabled = true;
+      q('[data-eg-katmanlar]').hidden = true;
+      kok.style.setProperty('--secili', dis.olcu === 'model' ? '#a8dcff' : '#7fe3ff');
+      hudGuncelle();
+      return;
+    }
+    kokKartGoster(false);
     const c = cisimBul(secili);
     q('[data-eg-ad]').textContent = c.ad;
     q('[data-eg-cumle]').textContent = c.cumle;
@@ -659,7 +853,32 @@ export function gezginKur(kok: HTMLElement): void {
     kok.querySelectorAll('[data-eg-t2]').forEach((e) => e.classList.toggle('secili', (e as SVGElement).dataset.egT2 === secili));
     hudGuncelle();
   }
+  function ustHud() {
+    q('[data-eg-tarih]').textContent = tarihYaz.format(ms);
+    const ab = uzaklik;
+    const poz = sonYk.pozlama >= 0.5 && ab / PC_AB < 3000 ? ` · yıldız parlaklığı ${bicim(sonYk.pozlama, 0)} kadir yapay artırıldı` : '';
+    const pc = ab / PC_AB;
+    q('[data-eg-uzaklik]').textContent = icten
+      ? `${dis?.ad ?? ''} içinden bakıyorsun · Güneş buradan ${bicim(GUNES_MUTLAK_KADIR + 5 * Math.log10(Math.max(dis?.pc ?? 0, 1e-3) / 10), 1)} kadir`
+      : ab < 1e4 ? `Bakış uzaklığı: ${bicim(ab, ab < 10 ? 2 : 0)} AB`
+      : `Bakış uzaklığı: ${bicim(pc, pc < 10 ? 2 : 0)} pc · ${bicim(isikYili(pc), isikYili(pc) < 100 ? 1 : 0)} ışık yılı${poz}`;
+    // Güneş Sistemi kutuları yalnız Güneş Sistemi görünürken açık
+    const gsAcik = !dis && sonYk.gunes > 0.5;
+    kok.classList.toggle('eg-yildizda', !gsAcik);
+    const sk = yk.sekil();
+    const kutu = q('[data-eg-sekil]');
+    if (!sk || sonYk.gok > 0.97) { kutu.textContent = ''; return; }
+    if (sk.kameraAcisi < 2) { kutu.textContent = ''; return; }
+    const durum = sk.kameraAcisi < 1.15 * sk.gunesAcisi && sk.bozulma < 25 ? 'Şekil Güneş’ten göründüğüne hâlâ benziyor.' : sk.bozulma < 70 ? 'Şekil Güneş’ten göründüğünden belirgin biçimde değişti.' : 'Şekil Güneş’ten göründüğünden tanınmayacak kadar değişti.';
+    const yandan = sk.bakisAcisi >= 10 ? ` Bakış açısı ${bicim(sk.bakisAcisi, 0)}° (Güneş’ten bakınca 0°): aynı yıldızlar, başka bakış noktası.` : '';
+    kutu.textContent = `${sk.ad}: en uzun çizgisi Güneş’ten bakınca ${bicim(sk.gunesAcisi, 0)}°, buradan ${bicim(sk.kameraAcisi, sk.kameraAcisi < 10 ? 1 : 0)}° görünüyor. ${durum} Çizgiler gerçekte ${bicim(sk.enKisa, 0)}–${bicim(sk.enUzun, 0)} ışık yılı uzunluğunda; yıldızlar Güneş’ten ${bicim(sk.uzakMin, 0)}–${bicim(sk.uzakMax, 0)} ışık yılı uzakta, bu yüzden şekil yalnız Güneş’ten bakınca tanıdık.${yandan}`;
+  }
   function hudGuncelle() {
+    ustHud();
+    if (dis) {
+      q('[data-eg-gecmis]').textContent = dis.olcu === 'model' ? 'Model parçası: ölçüme uydurulmuş bir şekil, bir cisim değil.' : dis.id === 'gunes' ? 'Güneş de bir yıldız.' : '';
+      return;
+    }
     const c = cisimBul(secili);
     const yer = secili === 'ay' ? ([0, 1, 2].map((i) => dugumler.get('dunya')!.yer[i] + ayYeri(ms)[i]) as V3) : dugumler.get(secili)!.yer;
     const D = dugumler.get('dunya')!.yer;
@@ -674,7 +893,6 @@ export function gezginKur(kok: HTMLElement): void {
       isik: secili === 'dunya' ? '—' : sureYaz(isikSuresi(rD)),
       kat: kat < 1.05 ? 'gerçek boy' : `${kat < 10 ? sayi(kat, 1) : sayi(kat, 0)} kat büyük`,
     });
-    q('[data-eg-tarih]').textContent = tarihYaz.format(ms);
     if (secili === 'jupiter') q('[data-eg-uydu-not]').textContent = `Io 4 tur atarken Europa 2, Ganymede 1 tur atar. λ₁ − 3λ₂ + 2λ₃ = ${sayi(laplaceAcisi(ms), 1)}°: hep 180, bu yüzden üçü hiç aynı tarafta dizilmez.`;
     const g = q('[data-eg-gecmis]');
     if (secili === 'dunya') g.textContent = 'Buradasın. Öbür cisimlerin ışığı sana hep biraz geçmişten gelir.';
@@ -700,7 +918,7 @@ export function gezginKur(kok: HTMLElement): void {
       isikAdim();
       kirli = true;
     }
-    if (ucus) { ucus.t = Math.min(1, ucus.t + dt / 1.6); if (ucus.t >= 1) ucus = null; kirli = true; }
+    if (ucus) { ucus.t = Math.min(1, ucus.t + dt / ucusSure); if (ucus.t >= 1) ucus = null; kirli = true; }
     if (hedefAzimut !== null) {
       azimut += (hedefAzimut - azimut) * (1 - Math.exp(-dt * 3));
       if (Math.abs(hedefAzimut - azimut) < 0.002) hedefAzimut = null;
@@ -708,7 +926,12 @@ export function gezginKur(kok: HTMLElement): void {
     }
     if (icHedef !== null) { const v = acik + Math.sign(icHedef - acik) * dt * 0.9; const son = Math.abs(icHedef - v) < 0.02 || (icHedef - acik) * (icHedef - v) <= 0; icAc(son ? icHedef : v); if (son) icHedef = null; }
     const oran = Math.log(hedefUzaklik / uzaklik);
-    if (Math.abs(oran) > 1e-4) { uzaklik *= Math.exp(oran * (1 - Math.exp(-dt * 3.2))); kirli = true; }
+    if (Math.abs(oran) > 1e-4 && !icten) {
+      let h = oran * (1 - Math.exp(-dt * 3.2));
+      if (Math.abs(oran) > 2) h = Math.max(-7 * dt, Math.min(7 * dt, h)); // çok uzun yolculuk: saniyede en çok 7 e katı, kesintisiz görünsün
+      uzaklik *= Math.exp(h);
+      kirli = true;
+    }
     if (kirli) {
       ciz();
       if (++hudSayac % 6 === 0 || !oynuyor) hudGuncelle();
@@ -725,18 +948,31 @@ export function gezginKur(kok: HTMLElement): void {
   ayarDegisince(() => { if (!birak.signal.aborted && !animAcik() && oynuyor) oynat(false); });
 
   // ---------- Kumanda ----------
-  const yakinlas = (o: number) => { hedefUzaklik = Math.min(140, Math.max(enYakin(), hedefUzaklik * o)); if (!animAcik()) uzaklik = hedefUzaklik; kirli = true; };
-  let tut: { x: number; y: number; id: number } | null = null;
-  dinle(renderer.domElement, 'pointerdown', (e: PointerEvent) => { hedefAzimut = null; tut = { x: e.clientX, y: e.clientY, id: e.pointerId }; renderer.domElement.setPointerCapture(e.pointerId); });
+  const yakinlas = (o: number) => {
+    if (icten) { kam.fov = Math.min(100, Math.max(6, kam.fov * Math.sqrt(o))); kam.updateProjectionMatrix(); kirli = true; return; }
+    hedefUzaklik = Math.min(MAKS_UZAK, Math.max(enYakin(), hedefUzaklik * o));
+    if (!animAcik()) uzaklik = hedefUzaklik;
+    kirli = true;
+  };
+  let tut: { x: number; y: number; id: number; x0: number; y0: number } | null = null;
+  dinle(renderer.domElement, 'pointerdown', (e: PointerEvent) => { hedefAzimut = null; tut = { x: e.clientX, y: e.clientY, id: e.pointerId, x0: e.clientX, y0: e.clientY }; renderer.domElement.setPointerCapture(e.pointerId); });
   dinle(renderer.domElement, 'pointermove', (e: PointerEvent) => {
     if (!tut || e.pointerId !== tut.id) return;
-    azimut += (e.clientX - tut.x) * 0.006;
+    azimut += (e.clientX - tut.x) * 0.006 * (icten ? -1 : 1);
     yukseklik = Math.min(1.55, Math.max(-1.55, yukseklik + (e.clientY - tut.y) * 0.006));
     tut.x = e.clientX;
     tut.y = e.clientY;
     kirli = true;
   });
-  for (const o of ['pointerup', 'pointercancel']) dinle(renderer.domElement, o, () => (tut = null));
+  dinle(renderer.domElement, 'pointercancel', () => (tut = null));
+  dinle(renderer.domElement, 'pointerup', (e: PointerEvent) => {
+    const t = tut;
+    tut = null;
+    if (!t || Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    const n = yk.sec(e.clientX - r.left, e.clientY - r.top);
+    if (n) gitDis(n);
+  });
   dinle(kap, 'wheel', (e: WheelEvent) => {
     if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement) return;
     e.preventDefault();
@@ -748,6 +984,32 @@ export function gezginKur(kok: HTMLElement): void {
   dinle(document, 'fullscreenchange', () => { q('[data-eg-tam]').textContent = document.fullscreenElement ? 'Tam ekrandan çık' : 'Tam ekran'; });
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-git]').forEach((b) => dinle(b, 'click', () => { isikBitir(); git(b.dataset.egGit as CisimId); }));
   dinle(q('[data-eg-butun]'), 'click', () => { isikBitir(); git('gunes'); hedefUzaklik = 78; });
+  const yerler: Record<string, () => void> = {
+    komsu: () => ustteGit(8),
+    orion: () => ustteGit(1500),
+    samanyolu: () => merkezeGit(27000, 0.9),
+    disari: () => merkezeGit(2e5, 0.6),
+  };
+  kok.querySelectorAll<HTMLButtonElement>('[data-eg-yer]').forEach((b) => dinle(b, 'click', () => yerler[b.dataset.egYer!]?.()));
+  dinle(q('[data-eg-yandan]'), 'click', yandanBak);
+  dinle(q('[data-eg-on-uzak]'), 'click', () => yakinlas(10));
+  dinle(q('[data-eg-on-yakin]'), 'click', () => yakinlas(0.1));
+  const aciklik = (dugme: string, fn: (v: boolean) => void) => {
+    const d = q(dugme);
+    dinle(d, 'click', () => { const v = d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', String(v)); fn(v); hudGuncelle(); });
+  };
+  aciklik('[data-eg-cizgi]', (v) => yk.ayarla({ cizgiler: v }));
+  aciklik('[data-eg-model]', (v) => yk.ayarla({ model: v }));
+  const takimSec = q<HTMLSelectElement>('[data-eg-takim]');
+  dinle(takimSec, 'change', () => { yk.ayarla({ takim: takimSec.value }); hudGuncelle(); });
+  dinle(ictenDugme, 'click', () => { if (icten) ictenCik(); else ictenGir(); });
+  dinle(q('[data-eg-k-gunes]'), 'click', () => { isikBitir(); git('gunes'); });
+  void yk.hazir.then(() => {
+    if (birak.signal.aborted) return;
+    const c = yk.sayac();
+    q('[data-eg-sayac]').textContent = `Ölçülen: ${c.olculen.toLocaleString('tr-TR')} yıldız, ${c.nesne} küme, bulutsu ve uydu galaksi. Model: 5 kol (uzak yarıları varsayım), çubuk, disk, toz ve genç yıldız bulutsuları (140 000 temsili nokta; her biri bir yıldız değil).`;
+    kirli = true; uyandir();
+  });
   dinle(q('[data-eg-oynat]'), 'click', () => oynat(!oynuyor));
   dinle(q('[data-eg-geri]'), 'click', () => {
     isikBitir();
@@ -794,6 +1056,7 @@ export function gezginKur(kok: HTMLElement): void {
     boyGozcu.disconnect();
     cancelAnimationFrame(kare);
     gorunur = false;
+    yk.temizle();
     sahne.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();

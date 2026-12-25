@@ -1,8 +1,11 @@
 ---
-// EVREN GEZGİNİ (v0.20): Güneş Sistemi. Hesap: scripts/astronomi/yorunge.ts, sahne: gezgin.ts.
+// EVREN GEZGİNİ (v0.20 Güneş Sistemi, v0.33 yıldızlar ve Samanyolu). Hesap: scripts/astronomi/yorunge.ts ve galaksi.ts, sahne: gezgin.ts ve gezgin-yildiz.ts.
 import { dosya } from '../../lib/icerik';
 import { CISIMLER } from '../../scripts/astronomi/cisimler';
 import { GEZEGENLER, donem, ogeler } from '../../scripts/astronomi/yorunge';
+import { TAKIMLAR } from '../../data/astronomi/takimyildizlar';
+
+const takimSecenek = Object.entries(TAKIMLAR).map(([kisa, v]) => ({ kisa, ad: v[0] })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
 // Üçüncü yasa grafiği: log–log, x = a³, y = T² (AB ve yıl). Noktalar aynı doğruda çünkü T² = a³.
 const noktalar = GEZEGENLER.map((id) => {
@@ -14,13 +17,33 @@ const Y = (T: number) => 122 - ((Math.log10(T ** 2) + 1.6) / 6.6) * 108;
 const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 2 : 1 });
 ---
 
-<section class="eg" data-evren-gezgini data-doku={dosya('astronomi/')} aria-label="Güneş Sistemi gezgini">
+<section class="eg" data-evren-gezgini data-doku={dosya('astronomi/')} aria-label="Evren gezgini">
   <div class="eg-sahne" data-eg-sahne>
     <p class="eg-orta" data-eg-yukleniyor>Güneş Sistemi yükleniyor…</p>
     <p class="eg-orta" data-eg-yok hidden>Bu tarayıcıda 3B sahne açılamadı (WebGL yok).</p>
     <div class="eg-etiketler" data-eg-etiketler></div>
 
-    <div class="eg-kutu eg-bilgi">
+    <output class="eg-ust" data-eg-uzaklik aria-live="off"></output>
+
+    <div class="eg-kutu eg-kart" data-eg-kart hidden>
+      <div class="eg-kart-baslik"><strong data-eg-k-ad></strong><span class="eg-chip" data-eg-k-tur></span></div>
+      <dl>
+        <div><dt>Uzaklık</dt><dd data-eg-k-uzak>—</dd></div>
+      </dl>
+      <p class="eg-isik-yil" data-eg-k-isik></p>
+      <p data-eg-k-bilgi></p>
+      <p class="eg-not" data-eg-k-kaynak></p>
+      <div class="eg-ic">
+        <button class="dugme" type="button" data-eg-icten aria-pressed="false" hidden>Buradan bak</button>
+        <button class="dugme" type="button" data-eg-k-gunes>Güneş Sistemi’ne dön</button>
+      </div>
+    </div>
+
+    <div class="eg-kutu eg-yildiz" data-eg-yildiz-kutu>
+      <p data-eg-sekil></p>
+    </div>
+
+    <div class="eg-kutu eg-bilgi" data-eg-bilgi>
       <strong data-eg-ad>Güneş</strong>
       <p data-eg-cumle></p>
       <dl>
@@ -103,6 +126,22 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
       </svg>
     </div>
   </div>
+  <div class="eg-git eg-yerler" role="group" aria-label="Ölçeğe git ve katmanlar">
+    <button class="dugme" type="button" data-eg-yer="komsu">Komşu yıldızlar</button>
+    <button class="dugme" type="button" data-eg-yer="orion">Orion Kolu</button>
+    <button class="dugme" type="button" data-eg-yer="samanyolu">Samanyolu</button>
+    <button class="dugme" type="button" data-eg-yer="disari">Samanyolu’nun dışı</button>
+    <button class="dugme" type="button" data-eg-on-yakin aria-label="On kat yakınlaş">×0,1</button>
+    <button class="dugme" type="button" data-eg-on-uzak aria-label="On kat uzaklaş">×10</button>
+    <button class="dugme" type="button" data-eg-cizgi aria-pressed="true">Takımyıldızı çizgileri</button>
+    <select class="dugme" data-eg-takim aria-label="Çizgileri gösterilen takımyıldızı">
+      {takimSecenek.map((t) => <option value={t.kisa} selected={t.kisa === 'Ori'}>{t.ad}</option>)}
+    </select>
+    <button class="dugme" type="button" data-eg-yandan>Seçili takımyıldızına yandan bak</button>
+    <button class="dugme" type="button" data-eg-model aria-pressed="true">Galaksi modeli</button>
+  </div>
+  <p class="eg-oz"><span class="eg-oz-olculen">ölçülen</span> <span class="eg-oz-model">model</span> <span data-eg-sayac></span></p>
+
   <p class="eg-alt">Sürükle: döndür · Ctrl/⌘ + tekerlek: yakınlaş (tam ekranda yalnız tekerlek) · etikete tıkla: oraya uç</p>
 </section>
 
@@ -124,6 +163,34 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
   .eg-etiket.dar:not(:hover):not(:focus-visible) span { display: none; }
   .eg-kutu { position: absolute; background: rgba(5, 9, 20, 0.78); border: 1px solid var(--cizgi); border-radius: 10px; padding: 0.75rem 0.9rem; }
   .eg-bilgi { left: 14px; top: 14px; width: 248px; }
+  .eg-bilgi[hidden], .eg-kart[hidden] { display: none; }
+  .eg-yildizda .eg-bilgi, .eg-yildizda .eg-isik, .eg-yildizda .eg-katmanlar, .eg-yildizda .eg-gecmis { display: none; }
+  .eg-ust { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font: 600 0.92rem/1.4 var(--yazi-hud); color: #cfd9ee; text-shadow: 0 0 8px #03050c; pointer-events: none; white-space: nowrap; }
+  .eg-kart { left: 14px; top: 14px; width: 292px; max-height: calc(100% - 130px); overflow-y: auto; }
+  .eg-kart-baslik { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+  .eg-kart strong { font-family: var(--yazi-baslik); font-size: 1.2rem; color: var(--secili); }
+  .eg-kart p { margin: 0.35rem 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--metin); }
+  .eg-kart dl { margin: 0.4rem 0 0; }
+  .eg-kart dl div { display: flex; justify-content: space-between; gap: 0.6rem; font: 12px/1.5 var(--yazi-hud); }
+  .eg-kart dt { color: var(--soluk); }
+  .eg-kart dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .eg-kart .eg-not { color: var(--soluk); font-size: 0.74rem; }
+  .eg-kart .eg-isik-yil { color: #ffe2a0; }
+  .eg-kart .eg-isik-yil:empty { display: none; }
+  .eg-kart .eg-isik-yil a { color: var(--secili); }
+  .eg-chip { font: 600 10.5px/1.6 var(--yazi-hud); padding: 0 0.45rem; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+  .eg-chip.olculen { color: #7fe3ff; }
+  .eg-chip.model { color: #a8b8ff; border-style: dashed; }
+  .eg-yildiz { left: 14px; bottom: 44px; width: min(380px, calc(100% - 28px)); }
+  .eg-yildiz p { margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--metin); }
+  .eg-yildiz:has(p:empty) { display: none; }
+  .eg-etiket.model span { font-style: italic; color: #a8b8ff; }
+  .eg-etiket.model i { border-radius: 0; background: transparent; border: 1px dashed var(--c); }
+  .eg-yerler select { appearance: auto; max-width: 11rem; }
+  .eg-yerler .dugme[aria-pressed='true'] { border-color: var(--vurgu); }
+  .eg-oz { margin: 0.3rem 0 0; font: 12px/1.6 var(--yazi-hud); color: var(--soluk); }
+  .eg-oz-olculen, .eg-oz-model { display: inline-block; margin-right: 0.6rem; padding: 0 0.5rem; border-radius: 99px; border: 1px solid #7fe3ff; color: #7fe3ff; }
+  .eg-oz-model { border-style: dashed; border-color: #a8b8ff; color: #a8b8ff; }
   .eg-bilgi strong { font-family: var(--yazi-baslik); font-size: 1.25rem; color: var(--secili); }
   .eg-bilgi p { margin: 0.2rem 0 0.6rem; font-size: 0.86rem; line-height: 1.45; color: var(--metin); }
   .eg-bilgi dl { margin: 0; display: grid; gap: 0.18rem; }

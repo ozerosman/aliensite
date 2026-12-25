@@ -1,0 +1,53 @@
+---
+baslik: Çift yarık
+egik: yarık
+ozet: İki yarıktan geçen ışık ekranda çizgi çizgi çıkıyor. Fotonları tek tek yollayınca da aynı desen birikiyor.
+seviye: giris
+sira: 1
+etiketler: [çift yarık, girişim, foton, yol farkı]
+onceki: fizik/isin-optigi/renkler
+ileri: fizik/dalga-optigi/kirinim
+---
+
+import Yarik from '@/components/optik/Yarik.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Lazerden düz dalgalar geliyor. Yarıklardan çıkan iki dalga birbirinin içinden geçiyor; bir yerde tepeler üst üste, başka yerde tepe çukura denk geliyor. Ekran bunun kaydı.
+
+<Yarik kurulum="cift" />
+
+- Ortadaki grafikte beyaz noktayı sürükle. Yandaki iki ok, iki yarıktan o noktaya gelen dalga. Aynı yöne bakınca parlak, ters bakınca karanlık.
+- **Aralık**'ı büyüt: çizgiler sıklaşıyor. **Dalga boyu**'nu büyüt: açılıyorlar.
+
+Sahne mikroskobik. Perdeyle ekranın arası 14 mikrometre, yani saç telinin onda biri kadar. Dalgalar bu ölçekte kendi gerçek boylarıyla görünüyor.
+
+<NedenBoyle baslik="Parlak çizginin yeri nereden geliyor?">
+
+<Anlati baslik="Yol farkından çizgilere" id="cift-yarik">
+  <Adim baslik="Yol farkı" denklem="\Delta = d\,\sin\theta">
+    Ekran uzaktaysa iki yol neredeyse paralel. Biri ötekinden, $d$ hipotenüslü küçük dik üçgenin bir kenarı kadar uzun.
+  </Adim>
+  <Adim baslik="Yol farkından faza" denklem="\delta = 2\pi\,\frac{\Delta}{\lambda}">
+    Bir dalga boyu geri kalmak bir tam tur geri kalmak demek. Oklar arasındaki açı bu.
+  </Adim>
+  <Adim baslik="İki oku toplamak" denklem="I = I_1 + I_2 + 2\sqrt{I_1 I_2}\,\cos\delta">
+    Göz ve dedektör dalganın kendisini değil karesini görüyor. Toplamın karesini alınca ortaya bir çarpım terimi çıkıyor; saçakların tamamı o terim.
+  </Adim>
+  <Adim baslik="Parlak çizgiler" denklem="d\,\sin\theta = m\,\lambda">
+    $\cos\delta$ en büyük değerini tam turlarda alıyor. $m$ kaç dalga boyu geri kalındığını sayıyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Fotonlar tek tek gelirse
+
+<Yarik kurulum="foton" />
+
+Bu kez ekrana her seferinde tek bir foton düşüyor. Birkaç yüz tanesinden sonra aynı çizgiler ortaya çıkıyor. Yanında onunla girişecek başka foton yok; dalga, fotonun **nereye düşebileceğini** anlatıyor.
+
+Şimdi **Hangi yarıktan geçtiğine bak**'ı aç. Çizgiler kayboluyor. Yarık bilgisi bir yerde duruyorsa iki yol artık toplanmıyor, yalnız olasılıkları toplanıyor. Çarpım terimi gidiyor.
+
+Fotonların yerini bilgisayar rastgele seçiyor, olasılığı ekrandaki şiddetten alıyor. Yani bu sahne kuantum kuralını kullanıyor, kanıtlamıyor. Kanıt, aynı desenin gerçek deneylerde tek tek fotonlarla ve elektronlarla da çıkması.
