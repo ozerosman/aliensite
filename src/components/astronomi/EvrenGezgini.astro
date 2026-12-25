@@ -135,11 +135,13 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
     <button class="dugme" type="button" data-eg-on-uzak aria-label="On kat uzaklaş">×10</button>
     <button class="dugme" type="button" data-eg-cizgi aria-pressed="true">Takımyıldızı çizgileri</button>
     <select class="dugme" data-eg-takim aria-label="Çizgileri gösterilen takımyıldızı">
-      {takimSecenek.map((t) => <option value={t.kisa} selected={t.kisa === 'Ori'}>{t.ad}</option>)}
+      <option value="" selected>Takımyıldızı seçilmedi</option>
+      {takimSecenek.map((t) => <option value={t.kisa}>{t.ad}</option>)}
     </select>
     <button class="dugme" type="button" data-eg-yandan>Seçili takımyıldızına yandan bak</button>
     <button class="dugme" type="button" data-eg-model aria-pressed="true">Galaksi modeli</button>
   </div>
+  <p class="eg-vurgu-not" data-eg-vurgu-not hidden>Vurgu: seçili takımyıldızının yıldızları ve çizgileri öne çıkarıldı, öbür yıldızlar kısıldı. Yıldızlar arasındaki parlaklık sırası gerçek; ama genel parlaklık gerçek değil, yalnız izlemek için.</p>
   <p class="eg-oz"><span class="eg-oz-olculen">ölçülen</span> <span class="eg-oz-model">model</span> <span data-eg-sayac></span></p>
 
   <p class="eg-alt">Sürükle: döndür · Ctrl/⌘ + tekerlek: yakınlaş (tam ekranda yalnız tekerlek) · etikete tıkla: oraya uç</p>
@@ -153,6 +155,8 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
   .eg-orta { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--soluk); }
   .eg-orta[hidden] { display: none; }
   .eg-etiketler { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .eg-vurgu-not { margin: 0.4rem 0 0; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
+  .eg-vurgu-not[hidden] { display: none; }
   .eg-etiket { all: unset; position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; }
   .eg-etiket[hidden] { display: none; }
   .eg-etiket i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); opacity: var(--nokta, 1); }

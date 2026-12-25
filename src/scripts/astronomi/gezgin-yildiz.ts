@@ -42,18 +42,23 @@ interface Veri {
 }
 interface YakinVeri { yildiz: number[]; ad: Record<string, string> }
 interface NesneSatir { id: string; ad: string; tur: string; ra: number; dec: number; pc: number; dpc: number; yas: string; r: number; kaynak: string; bilgi: string }
-interface Etiket { varsayim?: boolean; el: HTMLButtonElement; n: () => Secilebilir; yer: () => V3; oncelik: number; model: boolean; ad: string; kosul: () => boolean; star?: number }
+interface Etiket { dinamik?: () => string; varsayim?: boolean; el: HTMLButtonElement; n: () => Secilebilir; yer: () => V3; oncelik: number; model: boolean; ad: string; kosul: () => boolean; star?: number }
 
 const ESKI_NOKTA_V = `attribute float boy; attribute vec3 color; varying vec3 vR; uniform float dpr;
   void main(){ vR = color; gl_PointSize = boy * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 // Yıldız: sert çekirdek + parlak olanlara (boy ≥ 3 piksel) yumuşak parlama. Parlama çekirdeğin dışında, nokta alanı büyür.
-const YILDIZ_V = `attribute float boy; attribute vec3 color; varying vec3 vR; varying float vH; uniform float dpr;
-  void main(){ vR = color; vH = smoothstep(3.0, 9.0, boy); gl_PointSize = boy * dpr * (1.0 + 3.2 * vH); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const YILDIZ_F = `varying vec3 vR; varying float vH; uniform float guc;
+const YILDIZ_V = `attribute float boy; attribute vec3 color; attribute float vurgu; varying vec3 vR; varying float vH; varying float vA; uniform float dpr; uniform float gD; uniform float gS; uniform float dim;
+  void main(){ vR = color; vH = smoothstep(3.0, 9.0, boy);
+    // vurgu 0: seçili takımyıldızında değil (seçim varken kısılır); 1: seçili (uzaklıkta sönmez)
+    vA = mix(gD * mix(1.0, 0.3, dim), gS, vurgu);
+    gl_PointSize = boy * dpr * (1.0 + 3.2 * vH) * mix(mix(1.0, 0.9, dim), 1.0, vurgu);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+// Yıldız: sert çekirdek + parlak olanlara (boy ≥ 3 piksel) yumuşak parlama. Parlama çekirdeğin dışında, nokta alanı büyür.
+const YILDIZ_F = `varying vec3 vR; varying float vH; varying float vA;
   void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float c = 1.0 / (1.0 + 3.2 * vH);
     float cekirdek = 0.85 * smoothstep(c, c * 0.12, d);
     float parlama = vH * 0.95 * pow(max(0.0, 1.0 - d), 2.2);
-    float a = (cekirdek + parlama) * guc; if (a < 0.02) discard; gl_FragColor = vec4(mix(vR, vec3(1.0), 0.35 * vH * (1.0 - d)), a); }`;
+    float a = (cekirdek + parlama) * vA; if (a < 0.02) discard; gl_FragColor = vec4(mix(vR, vec3(1.0), 0.35 * vH * (1.0 - d)), a); }`;
 const NESNE_F = `varying vec3 vR; uniform float guc;
   void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float ring = smoothstep(0.76, 0.86, d) * smoothstep(1.0, 0.92, d); float disc = smoothstep(1.0, 0.0, d) * 0.16; float a = (ring * 0.9 + disc) * guc; if (a < 0.01) discard; gl_FragColor = vec4(vR, a); }`;
 const MODEL_V = `attribute float boy; attribute vec3 color; varying vec3 vR; uniform float dpr;
@@ -96,6 +101,8 @@ export interface YildizKatman {
   sekil(): { ad: string; gunesAcisi: number; kameraAcisi: number; bozulma: number; enKisa: number; enUzun: number; uzakMin: number; uzakMax: number; bakisAcisi: number } | null;
   /** Seçili takımyıldızının yıldızlarının ortalama yeri (AB, ekliptik) */
   takimMerkezi(): V3 | null;
+  /** Seçili takımyıldızının kısaltması; seçim yoksa boş */
+  secili(): string;
   /** Bir yıldızın takımyıldızı çizgilerine göre ek bilgisi */
   takimOzeti(n: Secilebilir): string;
   sayac(): { olculen: number; nesne: number };
@@ -113,7 +120,10 @@ export function yildizKatmaniKur(a: {
   const dinleyiciler: (() => void)[] = [];
 
   // ---------- Durum ----------
-  let cizgilerAcik = true, modelAcik = true, seciliTakim = 'Ori';
+  let cizgilerAcik = true, modelAcik = true, seciliTakim = '';
+  // Takımyıldızı vurgusu: seçim varken öbür yıldızlar kısılır, seçili olanlar uzaklıkta da izlenir (gerçek parlaklık değil, yalnız vurgu)
+  let Vur = new Float32Array(0), VurHedef = new Uint8Array(0), secListe: number[] = [], dimDeger = 0, sonZaman = 0;
+  const azHareket = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let n = 0;
   let P = new Float64Array(0), Mut = new Float32Array(0), BV = new Float32Array(0), Gm = new Float32Array(0), Renk = new Float32Array(0), Varsayilan = new Uint8Array(0), TakimNo = new Uint8Array(0), OzelAd = new Uint8Array(0);
   const Ad: string[] = [];
@@ -160,6 +170,7 @@ export function yildizKatmaniKur(a: {
     const n1 = v.yildiz.length / 6, n2 = y.yildiz.length / 5;
     n = n1 + n2 + 1; // son yıldız: Güneş
     P = new Float64Array(n * 3); Mut = new Float32Array(n); BV = new Float32Array(n); Gm = new Float32Array(n); OzelAd = new Uint8Array(n); Renk = new Float32Array(n * 3); Varsayilan = new Uint8Array(n); TakimNo = new Uint8Array(n).fill(255);
+    Vur = new Float32Array(n); VurHedef = new Uint8Array(n);
     const ekle = (i: number, ra: number, dec: number, m: number, bv: number, pc: number, varsay: boolean) => {
       const p = yildizEkliptik(ra, dec, pc);
       P[i * 3] = p[0] * PC_AB; P[i * 3 + 1] = p[1] * PC_AB; P[i * 3 + 2] = p[2] * PC_AB;
@@ -197,7 +208,8 @@ export function yildizKatmaniKur(a: {
     yildizGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
     yildizGeo.setAttribute('color', new THREE.BufferAttribute(Renk, 3));
     yildizGeo.setAttribute('boy', new THREE.BufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage));
-    yildizPts = new THREE.Points(yildizGeo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, guc: { value: 0 } }, vertexShader: YILDIZ_V, fragmentShader: YILDIZ_F }));
+    yildizGeo.setAttribute('vurgu', new THREE.BufferAttribute(Vur, 1).setUsage(THREE.DynamicDrawUsage));
+    yildizPts = new THREE.Points(yildizGeo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, gD: { value: 0 }, gS: { value: 0 }, dim: { value: 0 } }, vertexShader: YILDIZ_V, fragmentShader: YILDIZ_F }));
     yildizPts.frustumCulled = false;
     yildizPts.renderOrder = -6;
     yildizPts.visible = false;
@@ -284,6 +296,8 @@ export function yildizKatmaniKur(a: {
       kok.add(l);
       return l;
     };
+    secListe = seciliTakim ? takimYildizlari(seciliTakim) : [];
+    VurHedef.fill(0); for (const i of secListe) VurHedef[i] = 1;
     cizgi = yap(normal, cizgiMal, cizgi); cizgiSec = yap(secili, seciliMal, cizgiSec); cizgiBel = yap(belirsiz, belirsizMal, cizgiBel);
   }
 
@@ -432,6 +446,8 @@ export function yildizKatmaniKur(a: {
       if (s.olcu === 'model') ekle({ ad: s.ad, varsayim: !!s.varsayim, renk: s.id === 'cubuk' ? '#ffcf8a' : (KOLLAR.find((k) => s.id.replace('kolx-', 'kol-') === `kol-${k.id}`)?.renk ?? '#a8dcff'), model: true, oncelik: 3, n: () => s, yer: () => s.yer, kosul: () => modelAcik && sonG !== null && sonG.uzaklik / PC_AB > 700 });
       else ekle({ ad: s.ad, renk: s.yonOku ? '#cfd9ee' : (TUR_RENK[s.tur] ?? '#cfd9ee'), model: false, oncelik: s.yonOku ? 2 : s.tur === 'kara delik' || s.tur === 'uydu galaksi' ? 0 : 1.5, n: () => s, yer: () => s.yer, kosul: () => sonYildizAlfa > 0.3 && sonG !== null && (sonG.uzaklik / PC_AB < 5000 || s.yonOku === true || s.tur === 'kara delik' || s.tur === 'uydu galaksi') });
     }
+    // Seçili takımyıldızının adı: uzaklaşınca şekil bir noktaya iner, etiket izlemeyi sürdürür
+    ekle({ ad: '', renk: '#ffd98a', model: false, oncelik: -3, n: () => takimNesnesi(), yer: () => takimMerkezi() ?? [0, 0, 0], kosul: () => seciliTakim !== '' && sonYildizAlfa > 0.3 && takimMerkezi() !== null, dinamik: () => (TAKIMLAR[seciliTakim]?.[0] ?? seciliTakim) });
     // İsimli parlak yıldızlar: Dünya'dan en parlak 40 ad + 10 pc içindeki adlı yıldızlar
     const parlak: number[] = [];
     for (let i = 0; i < 5071; i++) if (OzelAd[i]) parlak.push(i);
@@ -458,14 +474,35 @@ export function yildizKatmaniKur(a: {
     const C: V3 = g.icten ? [g.F[0], g.F[1], g.F[2]] : [g.F[0] + g.uzaklik * kp.x, g.F[1] - g.uzaklik * kp.z, g.F[2] + g.uzaklik * kp.y];
     sonC = C;
     if (!yildizPts || !yildizGeo) return { gok: 1 - gercek, gunes: gunesF, pozlama: 0 };
-    const pozlama = g.icten ? 0 : Math.min(12, 4 * Math.log10(Math.max(1, uzPc)));
+    // Pozlama yalnız yakın çevrede yıldızları görünür tutar; uzakta yapay parlaklık verilmez: tek tek yıldızlar sönüp galaksinin ışığına karışır
+    const pozlama = g.icten ? 0 : Math.min(5, 2.2 * Math.log10(Math.max(1, uzPc)));
     // Galaksi ölçeğinde yakın yıldızlar tek pikselde yığılır; yavaşça sönerler (ölçülen veri 1 kpc içinde)
-    const uzakSon = 1 - sm(uzPc, 3000, 20000);
+    const uzakSon = 1 - sm(uzPc, 1500, 12000);
     const gorun = gercek > 0.004;
     yildizPts.visible = gorun && uzakSon > 0.004;
-    (yildizPts.material as THREE.ShaderMaterial).uniforms.guc.value = gercek * uzakSon;
+    const yu = (yildizPts.material as THREE.ShaderMaterial).uniforms;
+    yu.gD.value = gercek * uzakSon; yu.gS.value = gercek;
+    // vurgu geçişi: ~0,45 sn'de yumuşak; azaltılmış harekette anında
+    const simdi = performance.now(), dt = Math.min(0.1, Math.max(0, (simdi - sonZaman) / 1000)); sonZaman = simdi;
+    const adim = azHareket ? 1 : 1 - Math.exp(-dt / 0.15);
+    const dimHedef = seciliTakim ? 1 : 0;
+    dimDeger += (dimHedef - dimDeger) * adim; if (Math.abs(dimHedef - dimDeger) < 0.003) dimDeger = dimHedef;
+    yu.dim.value = dimDeger;
+    let suruyor = dimDeger !== dimHedef;
+    for (let i = 0; i < n; i++) {
+      const h = VurHedef[i], v = Vur[i];
+      if (v !== h) { const y = v + (h - v) * adim; Vur[i] = Math.abs(h - y) < 0.003 ? h : y; suruyor = true; }
+    }
+    if (suruyor) { (yildizGeo.getAttribute('vurgu') as THREE.BufferAttribute).needsUpdate = true; a.kirli(); }
     const pos = (yildizGeo.getAttribute('position') as THREE.BufferAttribute), boyA = (yildizGeo.getAttribute('boy') as THREE.BufferAttribute);
     const secIdx = g.dis?.yildiz?.idx ?? -1;
+    // Seçili takımyıldızının en parlak yıldızı en az ~5 px görünsün diye ortak bir kadir ofseti: yıldızlar arası parlaklık FARKI korunur (Rigel > Betelgeuse > …)
+    let ofset = 0;
+    if (secListe.length) {
+      let mMin = 99;
+      for (const i of secListe) { const d = Math.hypot(P[i * 3] - C[0], P[i * 3 + 1] - C[1], P[i * 3 + 2] - C[2]) / PC_AB; mMin = Math.min(mMin, Mut[i] + 5 * Math.log10(Math.max(d, 1e-7) / 10) - pozlama); }
+      ofset = Math.min(14, Math.max(0, mMin + 0.533));
+    }
     if (gorun) {
       const pa = pos.array as Float32Array, ba = boyA.array as Float32Array;
       const [F0, F1, F2] = g.F, k = g.k;
@@ -473,7 +510,7 @@ export function yildizKatmaniKur(a: {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
         pa[i * 3] = (x - F0) * k; pa[i * 3 + 1] = (z - F2) * k; pa[i * 3 + 2] = -(y - F1) * k;
         const d = Math.hypot(x - C[0], y - C[1], z - C[2]) / PC_AB;
-        const meff = Mut[i] + 5 * Math.log10(Math.max(d, 1e-7) / 10) - pozlama;
+        const meff = Mut[i] + 5 * Math.log10(Math.max(d, 1e-7) / 10) - pozlama - ofset * Vur[i];
         const raw = 4.6 - 0.75 * meff;
         ba[i] = raw < 0.6 ? 0 : Math.min(10, Math.max(1.1, raw)) + (i === secIdx ? 5 : 0);
       }
@@ -485,8 +522,8 @@ export function yildizKatmaniKur(a: {
     const digerSon = 1 - 0.93 * sm(uzPc, 60, 400);
     for (const [l, mal, ust] of [[cizgi, cizgiMal, 0.34 * digerSon], [cizgiSec, seciliMal, 0.85], [cizgiBel, belirsizMal, 0.22 * digerSon]] as const) {
       if (!l) continue;
-      mal.opacity = cizgiAlfa * ust * gercek * uzakSon;
-      l.visible = cizgiAlfa > 0.004 && gorun && uzakSon > 0.004;
+      mal.opacity = cizgiAlfa * ust * gercek * (mal === seciliMal ? 1 : uzakSon);
+      l.visible = cizgiAlfa > 0.004 && gorun && (uzakSon > 0.004 || mal === seciliMal);
       if (!l.visible) continue;
       const seg = l.geometry.userData.seg as Int32Array;
       const pa = l.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -553,11 +590,12 @@ export function yildizKatmaniKur(a: {
     void C;
     adaylar.sort((p, q) => (p.e.n() === g.dis ? -9 : p.e.oncelik) - (q.e.n() === g.dis ? -9 : q.e.oncelik));
     for (const { e, x, y } of adaylar) {
-      const w = (e.el.textContent ?? e.ad).length * 7.4 + 16;
+      const w = (e.el.textContent || e.ad).length * 7.4 + 16;
       const [bx, by] = [x + 9, y - 12];
       const carp = kutular.some(([a1, b1, c1, d1]) => bx < c1 + 6 && bx + w > a1 - 6 && by < d1 + 4 && by + 22 > b1 - 4) || bx + w > g.en || by < 0;
       if (!carp || e.n() === g.dis) kutular.push([bx, by, bx + w, by + 22]);
       e.el.hidden = carp && e.n() !== g.dis;
+      if (e.dinamik) { const t = e.el.querySelector('span')!, ad = e.dinamik(); if (t.textContent !== ad) t.textContent = ad; }
       e.el.classList.toggle('secili', e.n() === g.dis);
       e.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       e.el.style.setProperty('--kay', '9px');
@@ -637,6 +675,12 @@ export function yildizKatmaniKur(a: {
     const bakisAcisi = aciArasi([-G[0], -G[1], -G[2]], [C[0] - G[0], C[1] - G[1], C[2] - G[2]]);
     return { bakisAcisi, ad: TAKIMLAR[seciliTakim]?.[0] ?? seciliTakim, gunesAcisi: Math.max(...thS.map((_, i) => thS[i])) , kameraAcisi: Math.max(...thC), bozulma, enKisa, enUzun, uzakMin: Math.min(...uz) * 3.26156, uzakMax: Math.max(...uz) * 3.26156 };
   }
+  function takimNesnesi(): Secilebilir {
+    const G = takimMerkezi() ?? [0, 0, 0];
+    const pc = Math.hypot(...G) / PC_AB;
+    return { id: 'takim-merkez', ad: `${TAKIMLAR[seciliTakim]?.[0] ?? seciliTakim} takımyıldızının ortası`, tur: 'takımyıldızı merkezi', olcu: 'olculen', yer: G, pc, dpc: null, yaricap: 0, min: 1e6,
+      bilgi: 'Takımyıldızının çizgilerindeki yıldızların ortalama yeri.', kaynak: 'HYG v4.1 paralaksları (gokyuzu.json ve yakin.json)' };
+  }
   function takimOzeti(s: Secilebilir): string {
     const y = s.yildiz;
     if (!y || !y.takim) return '';
@@ -656,7 +700,7 @@ export function yildizKatmaniKur(a: {
       if (o.takim !== undefined && o.takim !== seciliTakim) { seciliTakim = o.takim; segmentleriAyir(); }
       a.kirli();
     },
-    sekil, takimOzeti, takimMerkezi,
+    sekil, takimOzeti, takimMerkezi, secili: () => seciliTakim,
     sayac: () => ({ olculen: n, nesne: nesneler.filter((s) => s.olcu === 'olculen' && !s.yonOku).length }),
     yonYildizaDogru(F) {
       const l = Math.hypot(...F) || 1;

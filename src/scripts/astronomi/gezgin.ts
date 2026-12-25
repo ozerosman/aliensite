@@ -1001,7 +1001,8 @@ export function gezginKur(kok: HTMLElement): void {
   aciklik('[data-eg-cizgi]', (v) => yk.ayarla({ cizgiler: v }));
   aciklik('[data-eg-model]', (v) => yk.ayarla({ model: v }));
   const takimSec = q<HTMLSelectElement>('[data-eg-takim]');
-  dinle(takimSec, 'change', () => { yk.ayarla({ takim: takimSec.value }); hudGuncelle(); });
+  const vurguNot = q('[data-eg-vurgu-not]');
+  dinle(takimSec, 'change', () => { yk.ayarla({ takim: takimSec.value }); vurguNot.hidden = takimSec.value === ''; hudGuncelle(); });
   dinle(ictenDugme, 'click', () => { if (icten) ictenCik(); else ictenGir(); });
   dinle(q('[data-eg-k-gunes]'), 'click', () => { isikBitir(); git('gunes'); });
   void yk.hazir.then(() => {
