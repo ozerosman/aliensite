@@ -21,6 +21,7 @@ import { ayrilirkenYap } from '../sayfa';
 import { bilesenBul } from './bilesenler.ts';
 import { DIRENC_AILESI } from './direnc.tanim.ts';
 import { KONDANSATOR_AILESI } from './kondansator.tanim.ts';
+import { BOBIN_AILESI } from './bobin.tanim.ts';
 import type { BilesenModeli, BilesenTanimi, Egri, ModelAyar, ParcaTanimi } from './tanim.ts';
 import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 
@@ -29,6 +30,7 @@ const MODELLER: Record<string, () => Promise<(t: BilesenTanimi, a: ModelAyar) =>
   led: async () => (await import('./led.model.ts')).ledModelKur,
   ...Object.fromEntries(DIRENC_AILESI.map((t) => [t.id, async () => (await import('./direnc.model.ts')).AILE_MODELLERI[t.id]])),
   ...Object.fromEntries(KONDANSATOR_AILESI.map((t) => [t.id, async () => (await import('./kondansator.aile.ts')).AILE_MODELLERI[t.id]])),
+  ...Object.fromEntries(BOBIN_AILESI.map((t) => [t.id, async () => (await import('./bobin.aile.ts')).AILE_MODELLERI[t.id]])),
 };
 
 interface ParcaDurumu {
@@ -66,22 +68,34 @@ function egriCiz(t: HTMLCanvasElement, e: Egri, renk: Record<SozlukAdi, string>)
   c.lineTo(w - sag, h - alt);
   c.stroke();
   c.fillStyle = st.getPropertyValue('--soluk') || '#8e9bb8';
-  c.fillText(`${e.yAd}${e.logY ? ', logaritmik' : ''} · en çok ${yYaz(yr[1])}`, sol, 13);
+  if (e.ek) {
+    // İki çizgi: başlıkta her birinin adı kendi renginde
+    const bas = `${e.yAd} `;
+    c.fillStyle = renk[e.renk ?? 'sonuc'];
+    c.fillText(bas, sol, 13);
+    c.fillStyle = renk[e.ek.renk];
+    c.fillText(`· ${e.ek.yAd}`, sol + c.measureText(bas).width, 13);
+    c.fillStyle = st.getPropertyValue('--soluk') || '#8e9bb8';
+  } else c.fillText(`${e.yAd}${e.logY ? ', logaritmik' : ''} · en çok ${yYaz(yr[1])}`, sol, 13);
   c.fillText(xYaz(x0), sol, h - alt + 13);
   c.textAlign = 'right';
   c.fillText(xYaz(x1), w - sag, h - alt + 13);
   c.textAlign = 'center';
   c.fillText(e.xAd, w / 2, h - 5);
-  c.strokeStyle = renk.sonuc;
-  c.lineWidth = 2;
-  c.beginPath();
-  e.noktalar.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(y)) : c.moveTo(px(x), py(y))));
-  c.stroke();
-  const [sx, sy] = [Math.min(w - sag, Math.max(sol, px(e.simdi[0]))), py(e.simdi[1])];
-  c.fillStyle = renk.secili;
-  c.beginPath();
-  c.arc(sx, sy, 5, 0, 2 * Math.PI);
-  c.fill();
+  const cizgi = (nk: [number, number][], simdi: [number, number], ad: SozlukAdi) => {
+    c.strokeStyle = renk[ad];
+    c.lineWidth = 2;
+    c.beginPath();
+    nk.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(y)) : c.moveTo(px(x), py(y))));
+    c.stroke();
+    // iki çizgi varsa nokta kendi çizgisinin renginde, tek çizgide sözlükteki 'secili'
+    c.fillStyle = e.ek ? renk[ad] : renk.secili;
+    c.beginPath();
+    c.arc(Math.min(w - sag, Math.max(sol, px(simdi[0]))), py(simdi[1]), 5, 0, 2 * Math.PI);
+    c.fill();
+  };
+  cizgi(e.noktalar, e.simdi, e.renk ?? 'sonuc');
+  if (e.ek) cizgi(e.ek.noktalar, e.ek.simdi, e.ek.renk);
 }
 
 export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
@@ -102,6 +116,8 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     kamera: { konum: tanim.kamera.konum, hedef: tanim.kamera.hedef, gorusAcisi: 32 },
     yakinlik: tanim.kamera.yakinlik,
   });
+  s.kamera.far = 2000; // büyük parçalarda (trafo) kadraj 200 mm'den uzağı ister; ortak sahnenin uzak sınırı 200 mm
+  s.kamera.updateProjectionMatrix();
   for (const o of [...s.sahne.children]) if ((o as THREE.Light).isLight) s.sahne.remove(o); // ortak 3B stili ışıkları yerine kendi düzenimiz
   s.renderer.toneMapping = THREE.ACESFilmicToneMapping;
   s.renderer.toneMappingExposure = 1.05;
@@ -551,6 +567,10 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     s.kamera.position.set(...k.konum);
     s.kamera.lookAt(s.kontrol.target);
     anahtarIsik.target.position.set(...k.hedef);
+    // Büyük parçalarda (trafo, çubuk) anahtar ışık da parçayla birlikte uzaklaşsın ve gücü uzaklığın karesiyle büyüsün
+    const olc = k.uzaklik > 120 ? k.uzaklik / 120 : 1;
+    anahtarIsik.position.set(k.hedef[0] + 10 * olc, k.hedef[1] - 22 * olc, k.hedef[2] + 26 * olc);
+    anahtarIsik.intensity = 3200 * (tanim.isik ?? 1) * olc * olc;
     s.kontrol.update();
     olcekGuncelle();
     etiketYerles();
