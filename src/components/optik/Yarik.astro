@@ -1,0 +1,51 @@
+---
+// YARIKLAR (v0.29.0). <Yarik kurulum="cift" />  Hesap dalga.ts, hazır kurulumlar dalgaKurulum.ts, sahne yarikSahne.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import './ot.css';
+import { YARIK_KURULUM } from '../../scripts/optik/dalgaKurulum';
+interface Props { kurulum?: string }
+const { kurulum = 'cift' } = Astro.props;
+if (!YARIK_KURULUM.some((k) => k.id === kurulum)) throw new Error(`Yarik: "${kurulum}" adında kurulum yok.`);
+const kay = [['N', 'Yarık sayısı', 1, 8, 1], ['d', 'Aralık', 0.8, 6, 0.05], ['a', 'Genişlik', 0.2, 4, 0.05], ['nm', 'Dalga boyu', 420, 680, 1], ['hiz', 'Foton hızı', 10, 3000, 10]] as const;
+---
+
+<figure class="emt tz ot" data-yarik={kurulum} data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Yarıklar ve <em>dalgalar</em></p><p class="tz-kucuk">Parlak yerler dalganın tepesi, koyu yerler çukuru.</p></div>
+    <div class="tz-dugmeler">
+      <span class="ot-sure"><b data-sayac></b></span>
+      <button class="dugme" type="button" data-akis aria-pressed="true">Akış</button>
+      <button class="dugme" type="button" data-bak="ust">Üstten</button>
+      <button class="dugme" type="button" data-bak="egik">Eğik</button>
+      <button class="dugme" type="button" data-bak="arka">Ekrana bak</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="tz-sahne" data-sahne role="img" aria-label="Lazer, yarıklı perde, yayılan dalga ve ekrandaki desen"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ot-serit" style={`--ot-n: ${YARIK_KURULUM.length}`} role="group" aria-label="Hazır kurulumlar">{YARIK_KURULUM.map((k, i) => <button type="button" data-kur={k.id} aria-pressed={k.id === kurulum ? 'true' : 'false'}><b>{i + 1}</b><span>{k.kisa}</span></button>)}</div>
+  <div class="ot-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">DÜZENEK</span><select data-isik aria-label="Işık"><option value="tek">Tek renk</option><option value="beyaz">Beyaz</option></select></header>
+      {kay.map(([k, ad, min, max, step]) => <label class="tz-kaydirici" data-satir={k}><span>{ad}</span><input type="range" data-g={k} min={min} max={max} step={step} /><output data-o={k}></output></label>)}
+      <label class="tz-kucuk"><input type="checkbox" data-mercek /> Ekranın önüne mercek koy</label>
+      <label class="tz-kucuk"><input type="checkbox" data-foton /> Fotonları tek tek yolla</label>
+      <label class="tz-kucuk"><input type="checkbox" data-belli /> Hangi yarıktan geçtiğine bak</label>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">EKRANDAKİ ŞİDDET</span><span class="tz-kucuk">kesikli: uzak ekran formülü</span></header>
+      <canvas class="tz-grafik" data-siddet aria-label="Ekrandaki şiddet; sürükleyerek nokta seç"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">SEÇİLEN NOKTADA TOPLAM</span></header>
+      <canvas class="tz-grafik emt-duz" data-ok aria-label="Her yarıktan gelen dalganın oku ve toplamları"></canvas>
+    </section>
+  </div>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-yarik]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/optik/yarikSahne')).kur(kok))));
+</script>
