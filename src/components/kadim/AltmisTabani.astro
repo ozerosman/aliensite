@@ -1,0 +1,309 @@
+---
+// 60 TABANI ARACI (v0.30, Kadim Dünya: Sümer). Dört sekme: sayı yaz, topla, çarp, "60 neden?".
+// Hesap src/scripts/kadim/altmis.ts (tam sayı, testli), çizim civi-cizim.ts. MDX içinde: <AltmisTabani />
+// Çivi çizimi şematik: Eski Babil yazımına uyar, belirli bir tabletin kopyası değil.
+---
+
+<figure class="at" data-altmis data-dil="v11">
+  <div class="at-ust">
+    <div class="at-sekme" role="tablist" aria-label="Araç">
+      <button type="button" role="tab" data-sekme="yaz" aria-selected="true">Sayı yaz</button>
+      <button type="button" role="tab" data-sekme="topla" aria-selected="false">Topla</button>
+      <button type="button" role="tab" data-sekme="carp" aria-selected="false">Çarp</button>
+      <button type="button" role="tab" data-sekme="neden" aria-selected="false">60 neden?</button>
+    </div>
+    <div class="at-kip" role="radiogroup" aria-label="Sayıyı nasıl yazıyorsun">
+      <label><input type="radio" name="at-kip" value="ond" checked /> Ondalık <i>(3661 ya da 1.41421)</i></label>
+      <label><input type="radio" name="at-kip" value="alt" /> 60 tabanı <i>(1;24,51,10)</i></label>
+    </div>
+  </div>
+
+  <div class="at-panel" data-panel="yaz">
+    <label class="at-girdi">Sayı <input type="text" inputmode="decimal" data-g="yaz" value="3661" autocomplete="off" spellcheck="false" /></label>
+    <p class="at-hata" data-hata="yaz" role="alert"></p>
+    <div class="at-sahne" data-cikti="yaz"></div>
+    <div class="at-yazi" data-yazi="yaz"></div>
+  </div>
+
+  <div class="at-panel" data-panel="topla" hidden>
+    <div class="at-iki">
+      <label class="at-girdi">Birinci <input type="text" inputmode="decimal" data-g="ta" value="59" autocomplete="off" spellcheck="false" /></label>
+      <label class="at-girdi">İkinci <input type="text" inputmode="decimal" data-g="tb" value="1" autocomplete="off" spellcheck="false" /></label>
+    </div>
+    <p class="at-hata" data-hata="topla" role="alert"></p>
+    <div class="at-sahne" data-cikti="topla"></div>
+    <div class="at-yazi" data-yazi="topla"></div>
+  </div>
+
+  <div class="at-panel" data-panel="carp" hidden>
+    <div class="at-iki">
+      <label class="at-girdi">Birinci <input type="text" inputmode="decimal" data-g="ca" value="30" autocomplete="off" spellcheck="false" /></label>
+      <label class="at-girdi">İkinci <input type="text" inputmode="decimal" data-g="cb" value="1.4142" autocomplete="off" spellcheck="false" /></label>
+    </div>
+    <p class="at-hata" data-hata="carp" role="alert"></p>
+    <div class="at-sahne" data-cikti="carp"></div>
+    <div class="at-yazi" data-yazi="carp"></div>
+  </div>
+
+  <div class="at-panel" data-panel="neden" hidden>
+    <label class="at-girdi">n <input type="number" min="1" max="360" step="1" data-g="n" value="7" /></label>
+    <input class="at-kay" type="range" min="1" max="60" step="1" value="7" data-g="nk" aria-label="n, 1'den 60'a" />
+    <p class="at-hata" data-hata="neden" role="alert"></p>
+    <div class="at-yazi" data-yazi="neden"></div>
+    <div class="at-izgara" data-izgara aria-label="1'den 60'a kadar: hangi n için 1/n sonlu"></div>
+  </div>
+
+  <figcaption>
+    Çiviler kilde kamışın bıraktığı oyuktur; ışık soldan üstten gelir. Dik çivi 1, köşe çivisi 10. Eski Babil yazısında sıfır ve ondalık ayracı yoktur,
+    bu yüzden <b>1</b> ile <b>60</b> aynı yazılır: araç belirsizliği göstermek için kesikli çizgiyle ayracı çizer, tabletlerde o çizgi yok.
+  </figcaption>
+</figure>
+
+<style>
+  .at { position: relative; left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 2.4rem)); margin: 1.6rem 0; padding: 0.9rem 1rem 1rem; box-sizing: border-box; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, #c9b48a); }
+  .at-ust { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+  .at-sekme { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .at-sekme button { font: 600 12px var(--yazi-hud); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--cizgi-parlak); background: transparent; color: var(--metin); cursor: pointer; }
+  .at-sekme button[aria-selected='true'] { background: var(--vurgu); border-color: var(--vurgu); color: var(--zemin); }
+  .at-sekme button:focus-visible, .at input:focus-visible { outline: 2px solid var(--vurgu-2); outline-offset: 2px; }
+  .at-kip { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.88rem; }
+  .at-kip label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+  .at-kip i { color: var(--soluk); font-style: normal; font-size: 0.8rem; }
+  .at-girdi { display: flex; flex-direction: column; gap: 0.2rem; font: 600 11px var(--yazi-hud); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soluk); max-width: 20rem; flex: 1; }
+  .at-girdi input { font: 500 1.05rem var(--yazi-hud); padding: 0.5rem 0.65rem; border-radius: 8px; border: 1px solid var(--cizgi-parlak); background: var(--zemin); color: var(--metin); text-transform: none; letter-spacing: 0; }
+  .at-iki { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .at-hata { color: #a23b4a; min-height: 1.2em; margin: 0.3rem 0; font-size: 0.88rem; }
+  .at-sahne { display: grid; gap: 0.5rem; margin: 0.4rem 0; }
+  .at-sahne :global(svg) { width: 100%; height: auto; display: block; max-height: 260px; margin: 0; }
+  .at-sahne :global(.at-satir) { border-radius: 9px; background: #c4a874; padding: 0.35rem 0.5rem; box-shadow: inset 0 2px 8px rgb(60 40 10 / 0.35); }
+  .at-sahne :global(.at-ad) { font: 600 11px var(--yazi-hud); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soluk); margin: 0.5rem 0 0.15rem; }
+  .at-sahne :global(.ca) { fill: #e6d3a8; }
+  .at-sahne :global(.ck) { fill: #6e5230; }
+  .at-sahne :global(.kolon text) { font: 11px var(--yazi-hud); fill: #4a3820; text-anchor: middle; }
+  .at-sahne :global(.ayrac) { stroke: #a23b4a; stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .at-sahne :global(.ayrac-yazi) { font: 10px var(--yazi-hud); fill: #7a2433; }
+  .at-sahne :global(.bosluk) { fill: none; stroke: #4a3820; stroke-opacity: 0.45; stroke-dasharray: 2 4; }
+  .at-sahne :global(.elde) { font: 700 13px var(--yazi-hud); fill: #7a2433; text-anchor: middle; }
+  .at-sahne :global(.cizgi) { stroke: #4a3820; stroke-opacity: 0.25; }
+  .at-yazi { font-size: 0.95rem; line-height: 1.6; }
+  .at-yazi :global(code) { font-family: var(--yazi-hud); font-size: 0.9em; }
+  .at-yazi :global(table) { border-collapse: collapse; margin: 0.4rem 0; font-family: var(--yazi-hud); font-size: 0.85rem; }
+  .at-yazi :global(td), .at-yazi :global(th) { padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--cizgi-parlak); text-align: right; }
+  .at-yazi :global(th) { color: var(--soluk); font-weight: 600; }
+  .at-yazi :global(.vurgu) { color: #7a2433; font-weight: 700; }
+  .at-yazi :global(ul) { margin: 0.3rem 0 0.3rem 1.1rem; padding: 0; }
+  .at-kay { width: min(22rem, 100%); margin: 0.5rem 0; accent-color: var(--vurgu); }
+  .at-izgara { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin: 0.6rem 0 0.2rem; max-width: 34rem; }
+  .at-izgara :global(button) { font: 600 11px var(--yazi-hud); padding: 0.35rem 0; border-radius: 5px; border: 1px solid var(--cizgi-parlak); background: transparent; color: var(--soluk); cursor: pointer; position: relative; }
+  .at-izgara :global(button[data-s60='1']) { background: color-mix(in srgb, var(--vurgu) 24%, transparent); color: var(--metin); }
+  .at-izgara :global(button[data-s10='1']) { box-shadow: inset 0 -3px 0 var(--vurgu-2); }
+  .at-izgara :global(button[aria-pressed='true']) { outline: 2px solid var(--metin); }
+  figcaption { font-size: 0.82rem; color: var(--soluk); margin-top: 0.6rem; line-height: 1.5; }
+  @media (max-width: 700px) { .at-sekme button { padding: 0.45rem 0.6rem; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import {
+    ayristir, ondaliktan, yaz, toplaAdim, carpAdim, deger, buyuklukAdaylari, kesirAc, onluAcilim, sonluMu,
+    bolenSayisi, carpanlar, type Alt,
+  } from '../../scripts/kadim/altmis.ts';
+  import { basamakCiz } from '../../scripts/kadim/civi-cizim.ts';
+  import { akilli } from '../../scripts/kadim/sayi-yazi.ts';
+
+  const BOS = 16; // sütunlar arası
+  type Boyut = { g: number; y: number };
+  /** Verilen sayılardaki gerçek basamaklara göre hücre boyutu: yalnız 1'ler varsa hücre dar, çiviler büyük çıkar. */
+  function boyutOf(...sayilar: Alt[]): Boyut {
+    let g = 34, y = 40;
+    for (const a of sayilar) for (const b of a.d) { const c = basamakCiz(b, 1); g = Math.max(g, c.g + 6); y = Math.max(y, c.y); }
+    return { g, y };
+  }
+
+  /** Bir satırın SVG'si. hucreler: basamak (0–59), null = dolgu (hiç çizilmez). */
+  function satirSVG(hucreler: (number | null)[], k: number, H: Boyut, ustAd = '', elde: number[] = []): string {
+    const n = hucreler.length;
+    const SATIR_Y = H.y + 30;
+    const TOP = elde.length || k > 0 ? 22 : 8;
+    const W = n * (H.g + BOS) + BOS;
+    let g = '';
+    hucreler.forEach((b, i) => {
+      const x = BOS + i * (H.g + BOS);
+      const us = n - 1 - i - k; // bu sütunun 60 kuvveti
+      if (b !== null) {
+        if (b === 0) g += `<rect class="bosluk" x="${x + H.g / 2 - 16}" y="${TOP + H.y / 2 - 14}" width="32" height="28" rx="4"/>`;
+        else {
+          const c = basamakCiz(b, 1);
+          g += `<g transform="translate(${x + (H.g - c.g) / 2} ${TOP + (H.y - c.y) / 2})">${c.svg}</g>`;
+        }
+      }
+      g += `<g class="kolon"><text x="${x + H.g / 2}" y="${TOP + H.y + 18}">60${us === 0 ? '⁰' : us === 1 ? '¹' : us === 2 ? '²' : us === 3 ? '³' : us === -1 ? '⁻¹' : us === -2 ? '⁻²' : us === -3 ? '⁻³' : us === -4 ? '⁻⁴' : '^' + us}</text></g>`;
+      if (elde.includes(us)) g += `<text class="elde" x="${x + H.g / 2}" y="14">+1</text>`;
+    });
+    if (k > 0 && k < n) {
+      const x = BOS + (n - k) * (H.g + BOS) - BOS / 2;
+      g += `<line class="ayrac" x1="${x}" y1="${TOP - 4}" x2="${x}" y2="${TOP + H.y + 4}"/><text class="ayrac-yazi" x="${x + 4}" y="${TOP - 8}">kesir ayracı (yazıda yok)</text>`;
+    }
+    return `${ustAd ? `<div class="at-ad">${ustAd}</div>` : ''}<div class="at-satir"><svg viewBox="0 0 ${W} ${SATIR_Y + TOP}" style="width:min(100%, ${Math.round(W * 1.25)}px)" role="img" aria-label="${ustAd || 'sayı'}: ${n} basamak">${g}</svg></div>`;
+  }
+
+  const hucreler = (a: Alt, tam: number, k: number): (number | null)[] => {
+    const t = a.d.length - a.k;
+    const ok: (number | null)[] = Array(Math.max(0, tam - t)).fill(null);
+    const kes: (number | null)[] = [];
+    ok.push(...a.d.slice(0, t));
+    kes.push(...a.d.slice(t));
+    while (kes.length < k) kes.push(0);
+    return [...ok, ...kes.slice(0, Math.max(k, a.k))];
+  };
+
+  /** Dört 60 kuvvetinden fazla basamak çizmeyelim: çok büyük sayıda uyar. */
+  const SINIR = 9;
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-altmis]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      const $ = <T extends HTMLElement>(s: string) => kok.querySelector<T>(s)!;
+      const kip = () => kok.querySelector<HTMLInputElement>('input[name="at-kip"]:checked')!.value;
+      const girdi = (ad: string) => $<HTMLInputElement>(`[data-g="${ad}"]`);
+      const hata = (p: string, m: string) => ($(`[data-hata="${p}"]`).textContent = m);
+
+      interface Okundu { a: Alt; tamMi: boolean }
+      function oku(ad: string, panel: string): Okundu | null {
+        const s = girdi(ad).value;
+        if (kip() === 'alt') {
+          const a = ayristir(s);
+          if (!a) return (hata(panel, `"${s}" 60 tabanında okunamadı. Basamaklar 0–59, virgülle ayrılır, kesir noktalı virgülden sonra gelir: 1;24,51,10`), null);
+          return { a, tamMi: true };
+        }
+        const o = ondaliktan(s, 6);
+        if (!o) return (hata(panel, `"${s}" bir sayı değil. Ondalık için 3661 ya da 1.41421 yaz.`), null);
+        return { a: o.alt, tamMi: o.tam };
+      }
+      const buyuk = (a: Alt) => a.d.length > SINIR;
+
+      function yazGoster() {
+        hata('yaz', '');
+        const o = oku('yaz', 'yaz');
+        if (!o) return void ($('[data-cikti="yaz"]').innerHTML = '', ($('[data-yazi="yaz"]').innerHTML = ''));
+        if (buyuk(o.a)) return void hata('yaz', `En çok ${SINIR} basamak çiziyorum (60⁹ ≈ 1×10¹⁶). Daha küçük bir sayı dene.`);
+        $('[data-cikti="yaz"]').innerHTML = satirSVG(hucreler(o.a, o.a.d.length - o.a.k, o.a.k), o.a.k, boyutOf(o.a), yaz(o.a));
+        const adaylar = buyuklukAdaylari(o.a, -1, 2);
+        const secili = 0;
+        $('[data-yazi="yaz"]').innerHTML =
+          `<p>60 tabanında: <code>${yaz(o.a)}</code> · ondalık değeri ${akilli(deger(o.a), 8)}${o.tamMi ? '' : ' <i>(ondalık girdiyi 6 kesirli basamakta kırptım)</i>'}.</p>` +
+          `<p>Tabletten okusaydın bu <b>aynı çivi dizisi</b> şunlardan biri olabilirdi, çünkü yazıda ne sıfır ne ayraç var:</p><ul>` +
+          adaylar.map((c) => `<li class="${c.us === secili ? 'vurgu' : ''}"><code>${c.yazi}</code> = ${akilli(c.deger, 6)}${c.us === secili ? ' ← girdiğin' : ''}</li>`).join('') +
+          `</ul><p>Okuyan, hangisi olduğunu metnin gidişinden çıkarırdı.</p>`;
+      }
+
+      function toplaGoster() {
+        hata('topla', '');
+        const a = oku('ta', 'topla'), b = oku('tb', 'topla');
+        if (!a || !b) return void ($('[data-cikti="topla"]').innerHTML = '', ($('[data-yazi="topla"]').innerHTML = ''));
+        const { sutunlar, sonuc } = toplaAdim(a.a, b.a);
+        if (buyuk(sonuc) || buyuk(a.a) || buyuk(b.a)) return void hata('topla', `En çok ${SINIR} basamak çiziyorum.`);
+        const k = Math.max(a.a.k, b.a.k);
+        const tam = Math.max(a.a.d.length - a.a.k, b.a.d.length - b.a.k, sonuc.d.length - sonuc.k);
+        const B = boyutOf(a.a, b.a, sonuc);
+        const eldeli = sutunlar.filter((s) => s.giden > 0).map((s) => s.basamak + 1);
+        $('[data-cikti="topla"]').innerHTML =
+          satirSVG(hucreler(a.a, tam, k), k, B, yaz(a.a)) + satirSVG(hucreler(b.a, tam, k), k, B, `+ ${yaz(b.a)}`) +
+          satirSVG(hucreler(sonuc, tam, k), k, B, `= ${yaz(sonuc)}`, eldeli);
+        const ol = sutunlar.filter((s) => s.a || s.b || s.geleneElde || s.giden).reverse();
+        const elde = sutunlar.filter((s) => s.giden > 0);
+        $('[data-yazi="topla"]').innerHTML =
+          `<table><tr><th>Sütun</th><th>a</th><th>b</th><th>gelen elde</th><th>toplam</th><th>yazılan</th><th>giden elde</th></tr>` +
+          ol.map((s) => `<tr><td>60<sup>${s.basamak}</sup></td><td>${s.a}</td><td>${s.b}</td><td>${s.geleneElde}</td><td>${s.toplam}</td><td>${s.yazilan}</td><td class="${s.giden ? 'vurgu' : ''}">${s.giden}</td></tr>`).join('') +
+          `</table>` +
+          (elde.length
+            ? `<p>Toplam 60'a ulaşınca o sütunda 60 çivi durmaz: sütuna kalanı yazılır, bir üst sütuna <b>tek bir dik çivi</b> eklenir. Burada ${elde.length} kez oldu.</p>`
+            : `<p>Hiçbir sütun 60'a ulaşmadı, elde yok.</p>`) +
+          `<p>Kontrol, ondalık: ${akilli(deger(a.a), 8)} + ${akilli(deger(b.a), 8)} = ${akilli(deger(a.a) + deger(b.a), 8)}; bulunan ${akilli(deger(sonuc), 8)}.</p>`;
+      }
+
+      function carpGoster() {
+        hata('carp', '');
+        const a = oku('ca', 'carp'), b = oku('cb', 'carp');
+        if (!a || !b) return void ($('[data-cikti="carp"]').innerHTML = '', ($('[data-yazi="carp"]').innerHTML = ''));
+        const { kismi, sonuc } = carpAdim(a.a, b.a);
+        if (buyuk(sonuc) || buyuk(a.a) || buyuk(b.a)) return void hata('carp', `En çok ${SINIR} basamak çiziyorum.`);
+        const B = boyutOf(a.a, b.a, sonuc);
+        const sat = (x: Alt, ad: string) => satirSVG(hucreler(x, x.d.length - x.k, x.k), x.k, B, ad);
+        $('[data-cikti="carp"]').innerHTML = sat(a.a, yaz(a.a)) + sat(b.a, `× ${yaz(b.a)}`) + sat(sonuc, `= ${yaz(sonuc)}`);
+        $('[data-yazi="carp"]').innerHTML =
+          `<p>İkinci sayının her basamağı, birinciyle ayrı ayrı çarpılır; sonuç o basamağın 60 kuvvetiyle kaydırılır, hepsi toplanır. Babilliler tek basamaklı çarpımları tablodan okurdu (7 × 8 = 56 gibi).</p><table><tr><th>İkincinin basamağı</th><th>Değeri</th><th>Birinci × basamak × 60<sup>n</sup></th></tr>` +
+          kismi.map((q) => `<tr><td>${q.carpanBasamagi}</td><td>60<sup>${q.basamak}</sup></td><td>${yaz(q.sonuc)}</td></tr>`).join('') +
+          `<tr><th colspan="2">Toplam</th><td class="vurgu">${yaz(sonuc)}</td></tr></table>` +
+          `<p>Kontrol, ondalık: ${akilli(deger(a.a), 8)} × ${akilli(deger(b.a), 8)} = ${akilli(deger(a.a) * deger(b.a), 8)}; bulunan ${akilli(deger(sonuc), 8)}.</p>`;
+      }
+
+      function nedenGoster(n: number) {
+        hata('neden', '');
+        if (!Number.isInteger(n) || n < 1 || n > 360) return void hata('neden', 'n, 1 ile 360 arasında bir tam sayı olsun.');
+        const k60 = kesirAc(1n, BigInt(n), 10);
+        const o10 = onluAcilim(n, 12);
+        const s60 = sonluMu(n, 60), s10 = sonluMu(n, 10);
+        const onlu = o10.basamaklar.map((d, i) => (!o10.sonlu && i >= o10.baslangic ? `<b>${d}</b>` : String(d))).join('');
+        const altm = k60.alt.d.slice(k60.alt.d.length - k60.alt.k).map((d, i) => (!k60.sonlu && i >= k60.baslangic ? `<b>${d}</b>` : String(d))).join(',');
+        const cp = carpanlar(n);
+        $('[data-yazi="neden"]').innerHTML =
+          `<p><b>1/${n}</b>: çarpanları ${cp.length ? cp.join(' × ') : '(yok)'}.</p><ul>` +
+          `<li>10 tabanında: 0,${onlu}${o10.sonlu ? '' : '… (kalın basamaklar tekrar eder, periyot ' + o10.periyot + ')'} → <span class="${s10 ? 'vurgu' : ''}">${s10 ? 'biter' : 'bitmez'}</span></li>` +
+          `<li>60 tabanında: 0;${altm}${k60.sonlu ? '' : '… (kalın basamaklar tekrar eder, periyot ' + k60.periyot + ')'} → <span class="${s60 ? 'vurgu' : ''}">${s60 ? 'biter' : 'bitmez'}</span></li></ul>` +
+          `<p>Bir kesir, tabanın asal çarpanlarından başka çarpanı olmayan payda için biter. 10'un çarpanları 2 ve 5 (4 böleni var); 60'ın çarpanları 2, 3 ve 5 (${bolenSayisi(60)} böleni var). Bu yüzden 1/3, 1/6, 1/9, 1/12 Babil'de temiz yazılır, bizde yazılmaz. 2, 3, 5 dışında çarpanı olmayan sayılara "düzgün sayı" (regular) denir; Babil karşılık tabloları yalnız bunları içerir.</p>`;
+        kok.querySelectorAll<HTMLButtonElement>('[data-izgara] button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+        const gi = girdi('n'), gk = girdi('nk');
+        if (Number(gi.value) !== n) gi.value = String(n);
+        if (n <= 60 && Number(gk.value) !== n) gk.value = String(n);
+      }
+
+      const izgara = $('[data-izgara]');
+      for (let n = 1; n <= 60; n++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = String(n);
+        b.dataset.n = String(n);
+        b.dataset.s60 = sonluMu(n, 60) ? '1' : '0';
+        b.dataset.s10 = sonluMu(n, 10) ? '1' : '0';
+        b.title = `1/${n}: 60'ta ${sonluMu(n, 60) ? 'biter' : 'bitmez'}, 10'da ${sonluMu(n, 10) ? 'biter' : 'bitmez'}`;
+        b.addEventListener('click', () => nedenGoster(n));
+        izgara.appendChild(b);
+      }
+      const izgaraNot = document.createElement('p');
+      izgaraNot.className = 'at-yazi';
+      izgaraNot.style.cssText = 'font-size:0.8rem;color:var(--soluk);margin:0';
+      izgaraNot.innerHTML = 'Dolgulu: 1/n 60 tabanında biter. Altı çizili: 10 tabanında biter. Dolgulu olup altı çizili olmayanlar (3, 6, 9, 12 …) 60 tabanının kazandığı kesirler.';
+      izgara.after(izgaraNot);
+
+      const goster: Record<string, () => void> = { yaz: yazGoster, topla: toplaGoster, carp: carpGoster, neden: () => nedenGoster(Number(girdi('n').value)) };
+      let sekme = 'yaz';
+      function git(ad: string) {
+        sekme = ad;
+        kok.querySelectorAll<HTMLButtonElement>('[data-sekme]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sekme === ad)));
+        kok.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== ad));
+        kok.querySelector<HTMLElement>('.at-kip')!.style.visibility = ad === 'neden' ? 'hidden' : 'visible';
+        goster[ad]();
+      }
+      kok.querySelectorAll<HTMLButtonElement>('[data-sekme]').forEach((b) => b.addEventListener('click', () => git(b.dataset.sekme!)));
+      kok.querySelectorAll<HTMLInputElement>('input[type="text"]').forEach((i) => i.addEventListener('input', () => goster[sekme]()));
+      kok.querySelectorAll<HTMLInputElement>('input[name="at-kip"]').forEach((r) =>
+        r.addEventListener('change', () => {
+          // Kip değişince örnek değerleri o kipte aynı sayıyı verecek biçime çevir
+          const cevir = (ad: string) => {
+            const i = girdi(ad);
+            const hedef = r.value;
+            const a = hedef === 'alt' ? ondaliktan(i.value, 6)?.alt : ayristir(i.value);
+            if (a) i.value = hedef === 'alt' ? yaz(a) : String(parseFloat(deger(a).toFixed(8)));
+          };
+          ['yaz', 'ta', 'tb', 'ca', 'cb'].forEach(cevir);
+          goster[sekme]();
+        }),
+      );
+      girdi('n').addEventListener('input', () => nedenGoster(Number(girdi('n').value)));
+      girdi('nk').addEventListener('input', () => nedenGoster(Number(girdi('nk').value)));
+      git('yaz');
+    });
+  });
+</script>

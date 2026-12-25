@@ -1,0 +1,231 @@
+---
+// YBC 7289 (v0.30, Kadim Dünya: Sümer). Yale Babylonian Collection'daki Eski Babil tableti: kare, köşegenleri ve üç sayı.
+// Çizim benim, şematik; fotoğraf yok. Hesap src/scripts/kadim/altmis.ts (testli). MDX içinde: <Ybc7289 />
+import { sayiSatiri } from '../../scripts/kadim/civi-cizim.ts';
+import { YBC } from '../../scripts/kadim/altmis.ts';
+
+const S = 200; // karenin kenarı (çizim birimi)
+const d = (S * Math.SQRT2) / 2; // köşegenin yarısı
+const cx = 230, cy = 232;
+const sat = (a: { d: number[]; k: number }, olcek: number) => sayiSatiri(a.d, olcek, 34);
+const o = 0.62;
+const sayilar = {
+  kenar: sat(YBC.kenar, o),
+  oran: sat(YBC.oran, o),
+  kosegen: sat(YBC.kosegen, o),
+};
+---
+
+<figure class="yb" data-ybc data-dil="v11">
+  <div class="yb-iki">
+    <div class="yb-sol">
+      <svg viewBox="0 0 460 464" role="img" aria-label="YBC 7289 tabletinin şematik çizimi: yuvarlak bir kil tablet üzerinde köşegenleri çizili bir kare ve üç sayı">
+        <defs>
+          <radialGradient id="yb-kil" cx="38%" cy="32%" r="80%">
+            <stop offset="0" stop-color="#d4b883" /><stop offset="0.7" stop-color="#b99a62" /><stop offset="1" stop-color="#8c6f3f" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy="232" r="218" fill="url(#yb-kil)" stroke="#6b5230" stroke-width="2" />
+        <g class="sekil">
+          <path d={`M${cx - d} ${cy} L${cx} ${cy - d} L${cx + d} ${cy} L${cx} ${cy + d} Z`} />
+          <path class="kos" data-kos="yatay" d={`M${cx - d} ${cy} H${cx + d}`} />
+          <path class="kos" d={`M${cx} ${cy - d} V${cy + d}`} />
+        </g>
+        <g class="sayi" data-sayi="kenar" role="button" tabindex="0" aria-label="Kenar: 30" transform={`translate(${cx - d * 0.58 - sayilar.kenar.g} ${cy - d * 0.58 - sayilar.kenar.y})`}>
+          <rect class="hedef" x="-6" y="-6" width={sayilar.kenar.g + 12} height={sayilar.kenar.y + 12} rx="6" />
+          <g set:html={sayilar.kenar.svg} />
+        </g>
+        <g class="sayi" data-sayi="oran" role="button" tabindex="0" aria-label="Köşegenin kenara oranı: 1;24,51,10" transform={`translate(${cx - sayilar.oran.g / 2} ${cy - 16 - sayilar.oran.y})`}>
+          <rect class="hedef" x="-6" y="-6" width={sayilar.oran.g + 12} height={sayilar.oran.y + 12} rx="6" />
+          <g set:html={sayilar.oran.svg} />
+        </g>
+        <g class="sayi" data-sayi="kosegen" role="button" tabindex="0" aria-label="Köşegen: 42;25,35" transform={`translate(${cx - sayilar.kosegen.g / 2} ${cy + 18})`}>
+          <rect class="hedef" x="-6" y="-6" width={sayilar.kosegen.g + 12} height={sayilar.kosegen.y + 12} rx="6" />
+          <g set:html={sayilar.kosegen.svg} />
+        </g>
+      </svg>
+      <p class="yb-not">Şematik çizim: yerleşimi tabletin kopyası değil. Tablette kenar sayısı (30) karenin bir kenarının yanında, köşegenin üstünde 1;24,51,10, altında 42;25,35 yazar. Sayılardan birini seç.</p>
+    </div>
+
+    <div class="yb-sag">
+      <div class="yb-kart" data-kart>
+        <h3 data-ad></h3>
+        <p data-ac></p>
+        <p data-deger class="buyuk"></p>
+      </div>
+
+      <h4>√2 ile ne kadar yakın?</h4>
+      <div class="yb-fark" data-fark></div>
+
+      <h4>Kaç kesirli basamak yazsaydı?</h4>
+      <label class="yb-kay">
+        <input type="range" min="0" max="6" step="1" value="3" data-hane aria-label="Kesirli basamak sayısı" />
+        <span data-hane-yazi></span>
+      </label>
+      <div class="yb-hane" data-hane-sonuc></div>
+
+      <h4>Babil yöntemiyle kendin yaklaş <span class="yb-etiket">yorum</span></h4>
+      <label class="yb-kay">
+        <input type="range" min="0" max="4" step="1" value="2" data-adim aria-label="Yöntemin adımı" />
+        <span data-adim-yazi></span>
+      </label>
+      <div class="yb-hane" data-adim-sonuc></div>
+    </div>
+  </div>
+  <figcaption>
+    Tablet Eski Babil dönemine ait (Sümer'den sonra). Üstündeki sayılar <b>bulgu</b>; nasıl bulunduğu tabletin üstünde yazmıyor, yöntem bir <b>yorum</b>.
+  </figcaption>
+</figure>
+
+<style>
+  .yb { position: relative; left: 50%; transform: translateX(-50%); width: min(1100px, calc(100vw - 2.4rem)); margin: 1.6rem 0; padding: 0.9rem; box-sizing: border-box; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, #c9b48a); }
+  .yb-iki { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.2rem; align-items: start; }
+  .yb-sol svg { width: 100%; display: block; max-height: 78vh; }
+  .sekil path { fill: none; stroke: #4a3820; stroke-width: 2.2; stroke-linejoin: round; }
+  .sekil .kos { stroke-width: 1.8; stroke-opacity: 0.85; }
+  .sekil path:first-child { fill: rgb(70 48 20 / 0.08); }
+  .sayi { cursor: pointer; outline: none; }
+  .hedef { fill: transparent; stroke: transparent; stroke-width: 2; }
+  .sayi:hover .hedef, .sayi:focus-visible .hedef { stroke: #7a2433; }
+  .sayi[aria-pressed='true'] .hedef { stroke: #7a2433; fill: rgb(122 36 51 / 0.12); }
+  .sayi :global(.ca) { fill: #ead9b0; }
+  .sayi :global(.ck) { fill: #5d4426; }
+  .yb-not { font-size: 0.8rem; color: var(--soluk); margin: 0.4rem 0 0; line-height: 1.5; }
+  .yb-sag h4 { margin: 1rem 0 0.3rem; font: 600 12px var(--yazi-hud); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soluk); }
+  .yb-kart { border: 1px solid var(--cizgi-parlak); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--zemin); }
+  .yb-kart h3 { margin: 0; font-size: 1.1rem; }
+  .yb-kart p { margin: 0.35rem 0 0; font-size: 0.93rem; line-height: 1.55; }
+  .yb-kart .buyuk { font: 600 1.15rem var(--yazi-hud); color: var(--vurgu); }
+  .yb-etiket { font: 600 10px var(--yazi-hud); letter-spacing: 0.1em; padding: 0.1rem 0.4rem; border-radius: 4px; background: var(--vurgu-2); color: var(--zemin); vertical-align: middle; }
+  .yb-kay { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+  .yb-kay input { width: min(16rem, 100%); accent-color: var(--vurgu); }
+  .yb-kay span { font: 600 0.95rem var(--yazi-hud); }
+  .yb-hane { font-size: 0.92rem; line-height: 1.6; margin-top: 0.3rem; overflow-x: auto; }
+  .yb-hane :global(code) { font-family: var(--yazi-hud); font-size: 0.92em; }
+  .yb-hane :global(.es) { color: var(--vurgu); font-weight: 700; }
+  .yb-hane :global(.ay) { color: #a23b4a; font-weight: 700; }
+  .yb-hane :global(table) { border-collapse: collapse; font-family: var(--yazi-hud); font-size: 0.85rem; margin: 0.3rem 0; }
+  .yb-hane :global(td), .yb-hane :global(th) { padding: 0.18rem 0.55rem; border-bottom: 1px solid var(--cizgi-parlak); text-align: right; }
+  .yb-hane :global(th) { color: var(--soluk); font-weight: 600; }
+  .yb-fark :global(svg) { width: 100%; max-width: 30rem; display: block; }
+  .yb-fark :global(text) { font: 11px var(--yazi-hud); fill: var(--metin); }
+  figcaption { font-size: 0.82rem; color: var(--soluk); margin-top: 0.7rem; }
+  @media (max-width: 860px) { .yb-iki { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { YBC, ybcOzeti, yaz, deger, kes, karekokAlt, babilYontemi, kesirAc, carp, esitMi, type Alt } from '../../scripts/kadim/altmis.ts';
+  import { bilimsel, sabit } from '../../scripts/kadim/sayi-yazi.ts';
+
+  const ozet = ybcOzeti();
+  const ondalik = (x: number, h = 8) => sabit(x, h);
+
+  /** İki basamak dizisinin ortak önekinin uzunluğu (kesirli basamaklar). */
+  function ortak(a: Alt, b: Alt): number {
+    const ka = a.d.slice(a.d.length - a.k), kb = b.d.slice(b.d.length - b.k);
+    let i = 0;
+    while (i < ka.length && i < kb.length && ka[i] === kb[i]) i++;
+    return i;
+  }
+  const kesirYazi = (a: Alt, vur = 0) => {
+    const tam = a.d.slice(0, a.d.length - a.k).join(',');
+    const k = a.d.slice(a.d.length - a.k);
+    return `${tam};` + k.map((x, i) => (i < vur ? `<span class="es">${x}</span>` : `<span class="ay">${x}</span>`)).join(',');
+  };
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-ybc]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      const $ = <T extends Element>(s: string) => kok.querySelector<T>(s)!;
+
+      // --- Sayıyı aç ---
+      const bilgi: Record<string, { ad: string; ac: () => string; deger: string }> = {
+        kenar: {
+          ad: 'Kenar: 30',
+          ac: () => 'Karenin kenarı. Çarptığımız ölçü: kenar × 1;24,51,10 köşegeni verir.',
+          deger: '30',
+        },
+        oran: {
+          ad: 'Köşegen ÷ kenar: 1;24,51,10',
+          ac: () => {
+            const t = [1, 24 / 60, 51 / 3600, 10 / 216000];
+            return `1 + 24/60 + 51/60² + 10/60³ = ${t.map((x, i) => (i === 0 ? '1' : ondalik(x, 8))).join(' + ')}`;
+          },
+          deger: `= ${ondalik(ozet.oranDeger, 8)}   (√2 = ${ondalik(Math.SQRT2, 8)}…)`,
+        },
+        kosegen: {
+          ad: 'Köşegen: 42;25,35',
+          ac: () => `Tabletteki kenarla oranı çarpınca: 30 × 1;24,51,10 = ${yaz(carp(YBC.kenar, YBC.oran))}. ${ozet.kosegenTutarli ? 'Tabletteki sayıyla tam aynı: köşegen, oran ve kenarla tutarlı yazılmış.' : ''}`,
+          deger: `= ${ondalik(ozet.kosegenDeger, 6)}   (30√2 = ${ondalik(ozet.kosegenGercek, 6)})`,
+        },
+      };
+      function sec(id: string) {
+        kok.querySelectorAll<SVGGElement>('[data-sayi]').forEach((g) => g.setAttribute('aria-pressed', String(g.dataset.sayi === id)));
+        const b = bilgi[id];
+        $('[data-ad]').textContent = b.ad;
+        $('[data-ac]').textContent = b.ac();
+        $('[data-deger]').textContent = b.deger;
+      }
+      kok.querySelectorAll<SVGGElement>('[data-sayi]').forEach((g) => {
+        g.addEventListener('click', () => sec(g.dataset.sayi!));
+        g.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); sec(g.dataset.sayi!); } });
+      });
+      sec('oran');
+
+      // --- Fark çubukları (log ölçek) ---
+      const cubuk = (ad: string, v: number, renk: string, y: number) => {
+        const lo = -8, hi = -4;
+        const x = 150 + ((Math.log10(v) - lo) / (hi - lo)) * 220;
+        return `<text x="0" y="${y + 11}">${ad}</text><rect x="150" y="${y}" width="${Math.max(2, x - 150)}" height="14" rx="3" fill="${renk}"/><text x="${x + 6}" y="${y + 11}">${bilimsel(v, 2)}</text>`;
+      };
+      $('[data-fark]').innerHTML =
+        `<svg viewBox="0 0 440 112" role="img" aria-label="Üç büyüklüğün karşılaştırması, logaritmik ölçek">` +
+        cubuk('tablet − √2', Math.abs(ozet.mutlakFark), '#a23b4a', 6) +
+        cubuk('yarım basamak', ozet.yuvarlamaSiniri, '#7a8f5a', 34) +
+        cubuk('1 basamak (60⁻³)', 1 / 216000, '#8aa07a', 62) +
+        `<text x="0" y="104" style="fill:var(--soluk)">Ölçek logaritmik. Göreli fark ${bilimsel(Math.abs(ozet.goreliFark), 2)}.</text></svg>` +
+        `<p style="margin:0.3rem 0 0;font-size:0.92rem;line-height:1.55">Tablet, √2'den ${bilimsel(Math.abs(ozet.mutlakFark), 2)} küçük. Üç kesirli basamağa yuvarlanmış √2'nin hatası en çok yarım basamak, yani ${bilimsel(ozet.yuvarlamaSiniri, 2)}; tablet bunun <b>içinde</b>${ozet.yuvarlamayaEsit ? ' ve üç basamağa yuvarlanmış √2 ile birebir aynı sayı.' : '.'}</p>`;
+
+      // --- Kaç basamak ---
+      const hane = $<HTMLInputElement>('[data-hane]');
+      function haneGoster() {
+        const n = Number(hane.value);
+        const gercek = karekokAlt(2n, 1n, 10);
+        const { kesilmis, yuvarlanmis } = kes(gercek, n);
+        const sinir = Math.pow(60, -n) / 2;
+        const hata = Math.abs(deger(yuvarlanmis) - Math.SQRT2);
+        $('[data-hane-yazi]').textContent = `${n} kesirli basamak${n === 3 ? ' (tablet)' : ''}`;
+        $('[data-hane-sonuc]').innerHTML =
+          `<table><tr><th>yuvarlanmış √2</th><th>ondalık</th><th>hata</th><th>sınır (½·60<sup>−${n}</sup>)</th></tr>` +
+          `<tr><td>${yaz(yuvarlanmis)}</td><td>${ondalik(deger(yuvarlanmis), 9)}</td><td>${bilimsel(hata, 2)}</td><td>${bilimsel(sinir, 2)}</td></tr></table>` +
+          (n === 3 ? `<p style="margin:0.2rem 0">Tabletteki <code>1;24,51,10</code> ile ${esitMi(yuvarlanmis, YBC.oran) ? '<span class="es">aynı</span>' : '<span class="ay">farklı</span>'}.</p>` : '');
+        void kesilmis;
+      }
+      hane.addEventListener('input', haneGoster);
+      haneGoster();
+
+      // --- Babil yöntemi ---
+      const adim = $<HTMLInputElement>('[data-adim]');
+      const dizi = babilYontemi(3n, 2n, 4);
+      const kok2 = karekokAlt(2n, 1n, 6);
+      function adimGoster() {
+        const i = Number(adim.value);
+        const s = dizi[i];
+        const ac = kesirAc(s.pay, s.payda, 6).alt;
+        const tabletle = ortak(ac, YBC.oran);
+        const kokle = ortak(ac, kok2);
+        $('[data-adim-yazi]').textContent = i === 0 ? 'başlangıç 3/2' : `${i}. adım`;
+        $('[data-adim-sonuc]').innerHTML =
+          `<p style="margin:0.2rem 0"><code>x = ${s.pay}/${s.payda}</code> &nbsp; 60 tabanında <code>${kesirYazi(ac, kokle)}</code> &nbsp; hata ${bilimsel(Math.abs(s.hata), 2)}</p>` +
+          `<p style="margin:0.2rem 0;color:var(--soluk)">Kural: <code>x → (x + 2/x) / 2</code>. Yeşil basamaklar √2'nin <code>${yaz(kok2)}</code> basamaklarıyla aynı.</p>` +
+          (i >= 2
+            ? `<p style="margin:0.2rem 0">Tabletteki <code>1;24,51,10</code> ile ilk <b>${Math.min(tabletle, 3)}</b> kesirli basamak ${tabletle >= 3 ? 'aynı' : 'ortak'}; ${i === 2 ? `dördüncü basamakta bu sayı <code>${ac.d[ac.d.length - ac.k + 3]}</code>, √2'ninki <code>${kok2.d[kok2.d.length - kok2.k + 3]}</code>: tablet üçüncü basamakta durduğu için <b>ikisini ayırt edemez</b>.` : ''}</p>`
+            : '');
+      }
+      adim.addEventListener('input', adimGoster);
+      adimGoster();
+    });
+  });
+</script>

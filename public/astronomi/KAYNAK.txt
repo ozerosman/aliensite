@@ -9,3 +9,25 @@ Yıldızlar: HYG Database v4.1, astronexus (https://github.com/astronexus/HYG-Da
 dışındaki sütunlar atıldı, sayılar yuvarlandı. Bu dosya da aynı lisansla (CC BY-SA 4.0) paylaşılır.
 Takımyıldızı çizgileri: d3-celestial, Olaf Frohn (https://github.com/ofrohn/d3-celestial), BSD 3-Clause; metni LISANS-d3-celestial.txt.
 Çizgilerin uçları HYG'deki yıldızlarla eşlendi.
+
+derin.json (v0.32.0, derin gökyüzü kataloğu)
+  Kaynak: OpenNGC (Mattia Verga), https://github.com/mattiaverga/OpenNGC, lisans CC BY-SA 4.0.
+  NGC.csv ve addendum.csv'den süzüldü: Messier cisimleri (M102 OpenNGC'de M101'in kopyası sayıldığından yok) ve
+  görünür parlaklığı (V, yoksa B) 9,2'den parlak NGC/IC/Mel cisimleri. Değişiklik: yalnız sütun seçimi ve süzme.
+  Satır: [ad, tür, RA°(J2000), Dec°(J2000), parlaklık, yüzey parlaklığı, büyük eksen′, küçük eksen′, M sayısı (0 = yok), takımyıldızı, yaygın ad].
+  Bu dosya aynı lisansla (CC BY-SA 4.0) paylaşılır.
+
+yakin.json
+Yıldızlar: HYG Database v4.1, astronexus (https://github.com/astronexus/HYG-Database), CC BY-SA 4.0. Değişiklikler: Güneş'ten 10 parsek içindeki,
+6,5 kadirden sönük 268 yıldız seçildi, yer, parlaklık, renk, uzaklık ve ad dışındaki sütunlar atıldı. Renk indeksi eksik olanlarda tayf türünden
+kestirildi. Bu dosya da CC BY-SA 4.0 ile paylaşılır. Üretim: araclar/samanyolu-veri.py.
+
+nesneler.json
+Küme, bulutsu ve uydu galaksi tablosu (38 satır). Gökyüzü konumları: OpenNGC (https://github.com/mattiaverga/OpenNGC), CC BY-SA 4.0; kataloğda
+olmayan nesnelerin konumları elle girildi. Uzaklıklar ve yaşlar yayımlanmış literatürden yaklaşık (Gaia tabanlı küme ve Baumgardt ve Vasiliev 2021
+küresel küme uzaklıkları dahil); her satırın kaynağı kendi alanında yazılı. Sgr A*: GRAVITY işbirliği 2021 (8,275 kpc) ve Reid ve ark. 2019 (8,15 kpc).
+Bu dosya CC BY-SA 4.0 ile paylaşılır.
+
+Samanyolu modeli (kodda, src/scripts/astronomi/galaksi.ts)
+Sarmal kollar: Reid ve ark. 2019, ApJ 885, 131, Tablo 2 (log-spiral parametreleri). Çubuk: Wegg, Gerhard ve Portail 2015, MNRAS 450, 4050.
+Disk ölçek uzunluğu, kalınlığı ve kesim yarıçapı yaklaşık değerlerdir ve yalnız temsili nokta dağılımını belirler.

@@ -20,6 +20,8 @@ import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { bilesenBul } from './bilesenler.ts';
 import { DIRENC_AILESI } from './direnc.tanim.ts';
+import { KONDANSATOR_AILESI } from './kondansator.tanim.ts';
+import { BOBIN_AILESI } from './bobin.tanim.ts';
 import type { BilesenModeli, BilesenTanimi, Egri, ModelAyar, ParcaTanimi } from './tanim.ts';
 import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 
@@ -27,6 +29,8 @@ import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 const MODELLER: Record<string, () => Promise<(t: BilesenTanimi, a: ModelAyar) => BilesenModeli>> = {
   led: async () => (await import('./led.model.ts')).ledModelKur,
   ...Object.fromEntries(DIRENC_AILESI.map((t) => [t.id, async () => (await import('./direnc.model.ts')).AILE_MODELLERI[t.id]])),
+  ...Object.fromEntries(KONDANSATOR_AILESI.map((t) => [t.id, async () => (await import('./kondansator.aile.ts')).AILE_MODELLERI[t.id]])),
+  ...Object.fromEntries(BOBIN_AILESI.map((t) => [t.id, async () => (await import('./bobin.aile.ts')).AILE_MODELLERI[t.id]])),
 };
 
 interface ParcaDurumu {
@@ -64,22 +68,34 @@ function egriCiz(t: HTMLCanvasElement, e: Egri, renk: Record<SozlukAdi, string>)
   c.lineTo(w - sag, h - alt);
   c.stroke();
   c.fillStyle = st.getPropertyValue('--soluk') || '#8e9bb8';
-  c.fillText(`${e.yAd}${e.logY ? ', logaritmik' : ''} · en çok ${yYaz(yr[1])}`, sol, 13);
+  if (e.ek) {
+    // İki çizgi: başlıkta her birinin adı kendi renginde
+    const bas = `${e.yAd} `;
+    c.fillStyle = renk[e.renk ?? 'sonuc'];
+    c.fillText(bas, sol, 13);
+    c.fillStyle = renk[e.ek.renk];
+    c.fillText(`· ${e.ek.yAd}`, sol + c.measureText(bas).width, 13);
+    c.fillStyle = st.getPropertyValue('--soluk') || '#8e9bb8';
+  } else c.fillText(`${e.yAd}${e.logY ? ', logaritmik' : ''} · en çok ${yYaz(yr[1])}`, sol, 13);
   c.fillText(xYaz(x0), sol, h - alt + 13);
   c.textAlign = 'right';
   c.fillText(xYaz(x1), w - sag, h - alt + 13);
   c.textAlign = 'center';
   c.fillText(e.xAd, w / 2, h - 5);
-  c.strokeStyle = renk.sonuc;
-  c.lineWidth = 2;
-  c.beginPath();
-  e.noktalar.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(y)) : c.moveTo(px(x), py(y))));
-  c.stroke();
-  const [sx, sy] = [Math.min(w - sag, Math.max(sol, px(e.simdi[0]))), py(e.simdi[1])];
-  c.fillStyle = renk.secili;
-  c.beginPath();
-  c.arc(sx, sy, 5, 0, 2 * Math.PI);
-  c.fill();
+  const cizgi = (nk: [number, number][], simdi: [number, number], ad: SozlukAdi) => {
+    c.strokeStyle = renk[ad];
+    c.lineWidth = 2;
+    c.beginPath();
+    nk.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(y)) : c.moveTo(px(x), py(y))));
+    c.stroke();
+    // iki çizgi varsa nokta kendi çizgisinin renginde, tek çizgide sözlükteki 'secili'
+    c.fillStyle = e.ek ? renk[ad] : renk.secili;
+    c.beginPath();
+    c.arc(Math.min(w - sag, Math.max(sol, px(simdi[0]))), py(simdi[1]), 5, 0, 2 * Math.PI);
+    c.fill();
+  };
+  cizgi(e.noktalar, e.simdi, e.renk ?? 'sonuc');
+  if (e.ek) cizgi(e.ek.noktalar, e.ek.simdi, e.ek.renk);
 }
 
 export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
@@ -100,6 +116,8 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     kamera: { konum: tanim.kamera.konum, hedef: tanim.kamera.hedef, gorusAcisi: 32 },
     yakinlik: tanim.kamera.yakinlik,
   });
+  s.kamera.far = 2000; // büyük parçalarda (trafo) kadraj 200 mm'den uzağı ister; ortak sahnenin uzak sınırı 200 mm
+  s.kamera.updateProjectionMatrix();
   for (const o of [...s.sahne.children]) if ((o as THREE.Light).isLight) s.sahne.remove(o); // ortak 3B stili ışıkları yerine kendi düzenimiz
   s.renderer.toneMapping = THREE.ACESFilmicToneMapping;
   s.renderer.toneMappingExposure = 1.05;
@@ -116,11 +134,32 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   s.sahne.add(anahtarIsik, anahtarIsik.target, kenarIsik);
   s.kontrol.enableZoom = false; // tekerleği biz yönetiyoruz (aşağıda)
 
+  // ---------- Tezgâh görünümü (v0.34): optik tezgâhının dili ----------
+  // Koyu eloksal tabla, pirinç kenar, ortası aydınlık arka plan. Parçaların kendi ışığı yukarıdaki düzenden gelir.
+  const tezgahAtiklar: { dispose(): void }[] = [];
+  if (tanim.gorunum === 'tezgah') {
+    const og = await import('../optik/gorunum');
+    const T = tanim.tabla ?? { z: 0, en: 70, boy: 44 };
+    const arkaT = og.arka(), tablaT = og.tabla();
+    s.sahne.background = arkaT;
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(T.en, T.boy, 1), new THREE.MeshBasicMaterial({ map: tablaT }));
+    tab.position.set(0, 0, T.z - 0.5);
+    s.sahne.add(tab);
+    const kenarlar: [number, number, number, number][] = [[T.en + 0.9, 0.45, 0, -T.boy / 2], [T.en + 0.9, 0.45, 0, T.boy / 2], [0.45, T.boy, -T.en / 2, 0], [0.45, T.boy, T.en / 2, 0]];
+    const pir = og.pirinc(true);
+    for (const [w, h, x, y] of kenarlar) {
+      const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), pir);
+      k.position.set(x, y, T.z - 0.5);
+      s.sahne.add(k);
+    }
+    tezgahAtiklar.push(arkaT, tablaT, tab.geometry, tab.material as THREE.Material, pir);
+  }
+
   // ---------- Model ----------
   const secenekler: Record<string, string> = {};
   for (const sc of tanim.secenekler ?? []) secenekler[sc.id] = sc.paylasim ? paylasimAl(sc.paylasim, sc.varsayilan) : sc.varsayilan;
   for (const k of tanim.kaydiricilar ?? []) secenekler[k.id] = String(k.varsayilan);
-  const model = modelFab(tanim, { secenekler, aki: sozluk.aki });
+  const model = modelFab(tanim, { secenekler, aki: sozluk.aki, renkler: sozluk });
   s.sahne.add(model.kok);
 
   const parcalar: ParcaDurumu[] = [];
@@ -205,6 +244,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
       (e.cizgi.material as THREE.LineBasicMaterial).opacity = 0.7 * g;
     }
     seciliKutu?.update();
+    etiketYerles();
     acKaydirici.value = String(u);
     acDugme.textContent = u > 0.5 ? 'Kapat' : 'Aç';
     acDugme.setAttribute('aria-pressed', String(u > 0.5));
@@ -270,9 +310,14 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   for (const b of listeDugmeleri) b.addEventListener('click', () => sec(b.dataset.gParca ?? null));
 
   // ---------- Yakınlaştırma, sıfırlama, ölçek çubuğu ----------
+  // Tezgâh görünümünde kadraj parçanın sınır kutusundan hesaplanır (aşağıda); öbürlerinde tanımdaki sabit değerler.
+  let kadrajKonum: [number, number, number] = tanim.kamera.konum;
+  let kadrajHedef: [number, number, number] = tanim.kamera.hedef;
+  let yak: [number, number] = tanim.kamera.yakinlik;
+  let elleDokunuldu = false;
   function yakinlastir(carpan: number) {
     const o = s.kamera.position.clone().sub(s.kontrol.target);
-    const r = Math.min(tanim.kamera.yakinlik[1], Math.max(tanim.kamera.yakinlik[0], o.length() * carpan));
+    const r = Math.min(yak[1], Math.max(yak[0], o.length() * carpan));
     s.kamera.position.copy(s.kontrol.target).add(o.setLength(r));
     s.kontrol.update();
     s.iste();
@@ -287,7 +332,13 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   q('[data-g-yakin-eks]')?.addEventListener('click', () => yakinlastir(1.25));
   q('[data-g-sifirla]')?.addEventListener('click', () => {
     sec(null);
-    s.kameraGit(tanim.kamera.konum, tanim.kamera.hedef, 0.9);
+    elleDokunuldu = false;
+    const k = kadrajHesapla();
+    if (k) {
+      kadrajKonum = k.konum;
+      kadrajHedef = k.hedef;
+    }
+    s.kameraGit(kadrajKonum, kadrajHedef, 0.9);
   });
 
   const olcekCubuk = q('[data-g-olcek]');
@@ -397,6 +448,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   let gorunur = false;
   let kare = 0;
   let onceki = 0;
+  let hudSayac = 0;
 
   const calismali = () => calisiyor && gorunur && !document.hidden && animAcik();
   function dongu(simdi: number) {
@@ -404,6 +456,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     onceki = simdi;
     kare = calismali() ? requestAnimationFrame(dongu) : 0; // adim hata verse de sonraki kare istensin
     model.adim(dt);
+    if (tanim.canliHud && ++hudSayac % 4 === 0) hudGuncelle();
     s.iste();
   }
   function uyandir() {
@@ -441,12 +494,181 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   hudGuncelle();
   if (calistirCumle) calistirCumle.hidden = true;
 
+  // ---------- Kadraj: parçanın sınır kutusundan (kapalı ve açık hâl, bacaklar dahil) ----------
+  // Bakış yönü tanımdaki gibi kalır; uzaklık, sınır kutusunun sekiz köşesi de görüntüye sığana kadar ayarlanır.
+  function sinirKutusu(): THREE.Box3 {
+    const kutu = new THREE.Box3();
+    const gecici = new THREE.Box3();
+    const kok_ = model.kok;
+    const olc = () => {
+      kok_.updateMatrixWorld(true);
+      kok_.traverseVisible((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.geometry || o.userData.kadrajDisi) return;
+        gecici.setFromObject(o, false);
+        if (!gecici.isEmpty()) kutu.union(gecici);
+      });
+    };
+    const uclar = (tanim.kaydiricilar ?? []).filter((k) => k.kadrajaKat);
+    for (const u of [0, 1]) {
+      uygula(u);
+      olc();
+    }
+    // Açılan parçalar (örn. folyo şeridi) kaydırıcının belirtilen oranında da kadraja girer
+    for (const k of uclar) {
+      model.secenek(k.id, String(k.min + (k.max - k.min) * (k.kadrajaKat ?? 1)));
+      uygula(1);
+      olc();
+      model.secenek(k.id, String(secenekler[k.id] ?? k.varsayilan));
+    }
+    return kutu;
+  }
+  function kadrajHesapla(): { konum: [number, number, number]; hedef: [number, number, number]; uzaklik: number } | null {
+    if (tanim.gorunum !== 'tezgah') return null;
+    const w = sahneKap.clientWidth, h = sahneKap.clientHeight;
+    if (!w || !h) return null;
+    const eskiAc = ac;
+    const kutu = sinirKutusu();
+    uygula(eskiAc);
+    if (kutu.isEmpty()) return null;
+    const merkez = kutu.getCenter(new THREE.Vector3());
+    const yon = new THREE.Vector3(...tanim.kamera.konum).sub(new THREE.Vector3(...tanim.kamera.hedef)).normalize();
+    const kose: THREE.Vector3[] = [];
+    for (const x of [kutu.min.x, kutu.max.x]) for (const y of [kutu.min.y, kutu.max.y]) for (const z of [kutu.min.z, kutu.max.z]) kose.push(new THREE.Vector3(x, y, z));
+    const kam = new THREE.PerspectiveCamera(s.kamera.fov, w / h, 0.05, 1000);
+    kam.up.copy(s.kamera.up);
+    const sigiyor = (d: number) => {
+      kam.position.copy(merkez).addScaledVector(yon, d);
+      kam.lookAt(merkez);
+      kam.updateMatrixWorld(true);
+      return kose.every((c) => {
+        const p = c.clone().project(kam);
+        return p.z < 1 && Math.abs(p.x) <= 0.9 && p.y <= 0.9 && p.y >= -0.84;
+      });
+    };
+    let a = 1, b = 800;
+    for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2;
+      if (sigiyor(m)) b = m; else a = m;
+    }
+    const d = b;
+    const k = merkez.clone().addScaledVector(yon, d);
+    return { konum: [k.x, k.y, k.z], hedef: [merkez.x, merkez.y, merkez.z], uzaklik: d };
+  }
+  function kadrajUygula() {
+    const k = kadrajHesapla();
+    if (!k) return;
+    kadrajKonum = k.konum;
+    kadrajHedef = k.hedef;
+    yak = [k.uzaklik * 0.1, k.uzaklik * 2];
+    s.kontrol.minDistance = yak[0];
+    s.kontrol.maxDistance = yak[1];
+    s.kontrol.target.set(...k.hedef);
+    s.kamera.position.set(...k.konum);
+    s.kamera.lookAt(s.kontrol.target);
+    anahtarIsik.target.position.set(...k.hedef);
+    // Büyük parçalarda (trafo, çubuk) anahtar ışık da parçayla birlikte uzaklaşsın ve gücü uzaklığın karesiyle büyüsün
+    const olc = k.uzaklik > 120 ? k.uzaklik / 120 : 1;
+    anahtarIsik.position.set(k.hedef[0] + 10 * olc, k.hedef[1] - 22 * olc, k.hedef[2] + 26 * olc);
+    anahtarIsik.intensity = 3200 * (tanim.isik ?? 1) * olc * olc;
+    s.kontrol.update();
+    olcekGuncelle();
+    etiketYerles();
+    s.iste();
+  }
+  s.kontrol.addEventListener('start', () => (elleDokunuldu = true));
+
+  // ---------- Etiket yerleşimi (tezgâh görünümü): ekranda kalır, parçaya yakın durur, üst üste binmez ----------
+  const etiketOlcu = new Map<string, [number, number]>();
+  const YONLER: [number, number][] = [[1, -0.6], [1, 0.6], [1, 0], [-1, -0.6], [-1, 0.6], [-1, 0], [0, -1], [0, 1]];
+  function etiketYerles() {
+    if (tanim.gorunum !== 'tezgah' || !etiketler.size) return;
+    const W = sahneKap.clientWidth, H = sahneKap.clientHeight;
+    if (!W || !H) return;
+    s.kamera.updateMatrixWorld(true);
+    type Kutu = { x0: number; y0: number; x1: number; y1: number };
+    const yerlesen: Kutu[] = [];
+    const kapa: { id: string; sx: number; sy: number; z: number; bas: THREE.Vector3; e: NonNullable<ReturnType<typeof etiketler.get>>; sag: boolean }[] = [];
+    for (const p of parcalar) {
+      const e = etiketler.get(p.tanim.id);
+      if (!e || !p.tanim.etiket || Number(e.el.style.opacity || 0) < 0.02) continue;
+      const bas = new THREE.Vector3(...p.tanim.etiket.nokta);
+      const n = bas.clone().add(e.grup.position).project(s.kamera);
+      if (n.z >= 1) continue;
+      kapa.push({ id: p.tanim.id, sx: (n.x * 0.5 + 0.5) * W, sy: (-n.y * 0.5 + 0.5) * H, z: n.z, bas, e, sag: p.tanim.etiket.ofset[0] >= 0 });
+    }
+    kapa.sort((a, b) => a.sy - b.sy);
+    let olcuEksik = false;
+    const kesisir = (a: Kutu, b: Kutu, pay: number) => a.x0 < b.x1 + pay && a.x1 > b.x0 - pay && a.y0 < b.y1 + pay && a.y1 > b.y0 - pay;
+    for (const k of kapa) {
+      let ol = etiketOlcu.get(k.id);
+      if (!ol || !ol[0]) {
+        ol = [k.e.el.offsetWidth, k.e.el.offsetHeight];
+        etiketOlcu.set(k.id, ol);
+      }
+      const [bw, bh] = ol;
+      if (!bw) olcuEksik = true;
+      const sinir: Kutu = { x0: 6, y0: 6, x1: W - 6, y1: H - 34 };
+      let en: Kutu | null = null;
+      let enUygun = Infinity;
+      const yonler = k.sag ? YONLER : [...YONLER.slice(3, 6), ...YONLER.slice(0, 3), ...YONLER.slice(6)];
+      adaylar: for (const L of [26, 48, 76, 110]) {
+        for (const [dx, dy] of yonler) {
+          const ex = k.sx + dx * L, ey = k.sy + dy * L;
+          const x0 = dx > 0.3 ? ex : dx < -0.3 ? ex - bw : ex - bw / 2;
+          const y0 = Math.abs(dx) > 0.3 ? ey - bh / 2 : dy < 0 ? ey - bh : ey;
+          const kutu: Kutu = { x0, y0, x1: x0 + bw, y1: y0 + bh };
+          let ceza = 0;
+          if (kutu.x0 < sinir.x0 || kutu.y0 < sinir.y0 || kutu.x1 > sinir.x1 || kutu.y1 > sinir.y1) ceza += 1000;
+          for (const y of yerlesen) if (kesisir(kutu, y, 4)) ceza += 500;
+          for (const o of kapa) if (o !== k && o.sx > kutu.x0 - 8 && o.sx < kutu.x1 + 8 && o.sy > kutu.y0 - 8 && o.sy < kutu.y1 + 8) ceza += 300;
+          ceza += L * 0.1;
+          if (ceza < enUygun) { enUygun = ceza; en = kutu; }
+          if (ceza < 40) break adaylar;
+        }
+      }
+      const kt = en!;
+      const dx = Math.max(sinir.x0 - kt.x0, Math.min(0, sinir.x1 - kt.x1));
+      const dy = Math.max(sinir.y0 - kt.y0, Math.min(0, sinir.y1 - kt.y1));
+      kt.x0 += dx; kt.x1 += dx; kt.y0 += dy; kt.y1 += dy;
+      yerlesen.push(kt);
+      // Kılavuz çizgisi, kutunun parçaya en yakın noktasına gider
+      const px = Math.max(kt.x0, Math.min(kt.x1, k.sx)), py = Math.max(kt.y0, Math.min(kt.y1, k.sy));
+      const dunya = new THREE.Vector3((px / W) * 2 - 1, -((py / H) * 2 - 1), k.z).unproject(s.kamera).sub(k.e.grup.position);
+      const o = k.e.grup.children.find((c) => (c as any).isCSS2DObject) as CSS2DObject;
+      o.position.copy(dunya);
+      o.center.set((px - kt.x0) / bw, (py - kt.y0) / bh);
+      const pos = k.e.cizgi.geometry.getAttribute('position') as THREE.BufferAttribute;
+      pos.setXYZ(0, k.bas.x, k.bas.y, k.bas.z);
+      pos.setXYZ(1, dunya.x, dunya.y, dunya.z);
+      pos.needsUpdate = true;
+      k.e.cizgi.frustumCulled = false;
+    }
+    // Kutular henüz DOM'a girmediyse (ilk çizim, gizli sekme) ölçü sıfır gelir: kısa süre sonra yeniden yerleştir
+    if (olcuEksik && ++olcuDeneme < 30) window.setTimeout(() => { etiketOlcu.clear(); etiketYerles(); s.iste(); }, 80);
+    else if (!olcuEksik) olcuDeneme = 0;
+  }
+  let olcuDeneme = 0;
+  s.kontrol.addEventListener('change', etiketYerles);
+  const kadrajGozcu = new ResizeObserver(() => {
+    etiketOlcu.clear();
+    if (!elleDokunuldu) kadrajUygula(); else etiketYerles();
+  });
+  kadrajGozcu.observe(sahneKap);
+
   uygula(0);
+  kadrajUygula();
+  // Etiket kutuları ilk çizimde DOM'a girer; boyutları ondan sonra ölçülür (yazı tipi yüklenince de)
+  const yenidenYerles = () => { etiketOlcu.clear(); etiketYerles(); s.iste(); };
+  const yerlesZamani = window.setTimeout(yenidenYerles, 250);
+  void document.fonts?.ready.then(yenidenYerles);
 
   ayrilirkenYap(() => {
     if (kare) cancelAnimationFrame(kare);
     gozcu.disconnect();
     olcekGozcu.disconnect();
+    kadrajGozcu.disconnect();
+    clearTimeout(yerlesZamani);
     document.removeEventListener('visibilitychange', uyandir);
     document.removeEventListener('keydown', tamEsc);
     document.removeEventListener('fullscreenchange', tamGuncelle);
@@ -455,6 +677,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     for (const f of dinlemeleri) f();
     if (document.fullscreenElement === kok) void document.exitFullscreen().catch(() => {});
     ortam.dispose();
+    for (const a of tezgahAtiklar) a.dispose();
     model.yokEt();
     s.yokEt();
   });

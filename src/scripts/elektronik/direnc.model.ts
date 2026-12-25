@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import type { BilesenModeli, BilesenTanimi, Egri, ModelAyar } from './tanim.ts';
 import * as F from './direnc-fizik.ts';
 
-const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const TAU = 2 * Math.PI;
+export const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const TAU = 2 * Math.PI;
 
 /** Tohumlu rastgele: model her açılışta aynı. */
 function rastgele(t: number) {
@@ -27,7 +27,7 @@ function noktaMal(renk: string, boy: number): THREE.PointsMaterial {
 }
 
 /** Belli sayıda nokta; konumu her karede `yer(i)` verir. */
-class Noktalar {
+export class Noktalar {
   p: THREE.Points;
   n: number;
   constructor(n: number, renk: string, boy: number) {
@@ -50,7 +50,7 @@ class Noktalar {
 }
 
 /** Kırık çizgi boyunca yer: s 0..1, uzunluğa göre. */
-class Yol {
+export class Yol {
   private ks: number[] = [0];
   n: THREE.Vector3[];
   constructor(n: THREE.Vector3[]) { this.n = n; for (let i = 1; i < n.length; i++) this.ks.push(this.ks[i - 1] + n[i].distanceTo(n[i - 1])); }
@@ -64,23 +64,25 @@ class Yol {
 }
 
 /** [x, r] profilini x ekseni çevresinde döndürür. yari: 'on' (y<0), 'arka' (y>0) ya da tam. */
-function donel(profil: [number, number][], yari?: 'on' | 'arka', dilim = 48): THREE.BufferGeometry {
+export function donel(profil: [number, number][], yari?: 'on' | 'arka', dilim = 48): THREE.BufferGeometry {
   const g = new THREE.LatheGeometry(profil.map(([x, r]) => new THREE.Vector2(r, x)), dilim, yari === 'arka' ? Math.PI : 0, yari ? Math.PI : TAU);
   return g.rotateZ(-Math.PI / 2);
 }
-const silindirX = (r: number, x0: number, x1: number) => new THREE.CylinderGeometry(r, r, x1 - x0, 40).rotateZ(Math.PI / 2).translate((x0 + x1) / 2, 0, 0);
-const diskY = (r: number, y0: number, y1: number) => new THREE.CylinderGeometry(r, r, y1 - y0, 56).translate(0, (y0 + y1) / 2, 0);
-const diskZ = (r: number, z0: number, z1: number) => new THREE.CylinderGeometry(r, r, z1 - z0, 64).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2);
-const kutu = (x: number, y: number, z: number, w: number, d: number, h: number) => new THREE.BoxGeometry(w, d, h).translate(x, y, z);
-const boru = (n: THREE.Vector3[], r: number, par = n.length * 3) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(n, false, 'centripetal'), par, r, 10);
+export const silindirX = (r: number, x0: number, x1: number) => new THREE.CylinderGeometry(r, r, x1 - x0, 40).rotateZ(Math.PI / 2).translate((x0 + x1) / 2, 0, 0);
+export const diskY = (r: number, y0: number, y1: number) => new THREE.CylinderGeometry(r, r, y1 - y0, 56).translate(0, (y0 + y1) / 2, 0);
+export const diskZ = (r: number, z0: number, z1: number) => new THREE.CylinderGeometry(r, r, z1 - z0, 64).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2);
+export const kutu = (x: number, y: number, z: number, w: number, d: number, h: number) => new THREE.BoxGeometry(w, d, h).translate(x, y, z);
+export const boru = (n: THREE.Vector3[], r: number, par = n.length * 3) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(n, false, 'centripetal'), par, r, 10);
 
-interface Ic {
+export interface Ic {
   secenek(id: string, v: string): void;
   adim?(dt: number, acik: boolean): void;
+  /** Çalıştır açıldı ya da kapandı (v0.34). */
+  calistir?(acik: boolean): void;
   hud(): Record<string, string>;
   egri?(): Egri;
 }
-interface Kap {
+export interface Kap {
   t: BilesenTanimi;
   /** Tanımdaki malzemeyle parça ekler (birden çok geometri olabilir). */
   ekle(id: string, ...g: THREE.BufferGeometry[]): THREE.Group;
@@ -90,7 +92,7 @@ interface Kap {
   sayi(id: string): number;
 }
 
-function kur(t: BilesenTanimi, ayar: ModelAyar, icKur: (k: Kap) => Ic): BilesenModeli {
+export function kur(t: BilesenTanimi, ayar: ModelAyar, icKur: (k: Kap) => Ic): BilesenModeli {
   const kok = new THREE.Group();
   const parcalar = new Map<string, THREE.Object3D>();
   const maller = new Map<string, THREE.MeshStandardMaterial>();
@@ -121,7 +123,7 @@ function kur(t: BilesenTanimi, ayar: ModelAyar, icKur: (k: Kap) => Ic): BilesenM
   return {
     kok, parcalar,
     secenek(id, v) { degerler[id] = v; ic.secenek(id, v); ic.adim?.(0, acik); },
-    calistir(a) { acik = a; for (const x of noktalar) x.p.visible = a; },
+    calistir(a) { acik = a; for (const x of noktalar) x.p.visible = a; ic.calistir?.(a); },
     adim: (dt) => ic.adim?.(dt, acik),
     hud: () => ic.hud(),
     egri: ic.egri ? () => ic.egri!() : undefined,

@@ -13,9 +13,9 @@ export interface Aile {
 export const AILELER: Aile[] = [
   { id: 'led', ad: 'LED', cumle: 'Akım geçince p-n eklemde ışık doğuyor.', surum: 'v0.17.0' },
   { id: 'direnc', ad: 'Direnç', cumle: 'Akıma karşı koyar: V = IR. Karbon filmden varistöre sekiz üye.', surum: 'v0.17.1' },
-  { id: 'kondansator', ad: 'Kondansatör', cumle: 'İki levha arasında yük biriktirir.', surum: 'v0.17.2' },
-  { id: 'bobin', ad: 'Bobin ve trafo', cumle: 'Akımın değişimine manyetik alanla karşılık verir.', surum: 'v0.17.3' },
-  { id: 'role-buzzer-hoparlor', ad: 'Röle, buzzer, hoparlör', cumle: 'Elektrik enerjisini harekete ve sese çevirir.', surum: 'v0.17.3' },
+  { id: 'kondansator', ad: 'Kondansatör', cumle: 'İki levha arasında yük biriktirir.', surum: 'v0.34.0' },
+  { id: 'bobin', ad: 'Bobin ve trafo', cumle: 'Akımın değişimine manyetik alanla karşılık verir.', surum: 'v0.34.1' },
+  { id: 'role-buzzer-hoparlor', ad: 'Röle, buzzer, hoparlör', cumle: 'Elektrik enerjisini harekete ve sese çevirir.', surum: 'v0.34.1' },
   { id: 'kristal', ad: 'Kristal', cumle: 'Kuvars kristali, saat darbesinin frekansını belirler.', surum: 'v0.17.4' },
   { id: 'diyot', ad: 'Diyotlar', cumle: 'Akımı tek yönde geçirir: doğrultucu, Zener, Schottky.', surum: 'v0.17.4' },
   { id: 'sigorta-ve-anahtar', ad: 'Sigorta ve anahtarlar', cumle: 'Devreyi açar, kapatır ya da aşırı akımda keser.', surum: 'v0.17.4' },

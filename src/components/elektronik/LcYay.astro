@@ -1,0 +1,60 @@
+---
+// LC ↔ YAYLI KÜTLE (v0.34.1). Solda yaylı kütle, sağda LC devresi; ikisi de kendi denkleminden ayrı ayrı çözülür.
+// Eşleme: q ↔ x, i ↔ v, L ↔ m, 1/C ↔ k, R ↔ b. Hesap: bobin-fizik.ts (yayEsle, lcTurev). Çizim: lc-yay.ts.
+import Hud from '../gorsel/Hud.astro';
+---
+
+<figure class="ly" data-lc-yay data-bag>
+  <figcaption class="etiket">LC devresi ile yaylı kütle: aynı denklem</figcaption>
+  <div class="ly-iki">
+    <div>
+      <svg viewBox="0 0 900 470" class="ly-svg" role="img" aria-label="Solda yaylı kütle, sağda LC devresi; ikisi aynı fazda salınıyor"><g data-sahne></g></svg>
+      <table class="ly-tablo" data-tablo aria-label="Eşleme tablosu">
+        <thead><tr><th>Yaylı kütle</th><th>LC devresi</th><th>Bu sahnede</th></tr></thead>
+        <tbody>
+          <tr><td>konum x</td><td>yük q</td><td data-t="x"></td></tr>
+          <tr><td>hız v = dx/dt</td><td>akım i = dq/dt</td><td data-t="v"></td></tr>
+          <tr><td>kütle m</td><td>endüktans L</td><td data-t="m"></td></tr>
+          <tr><td>yay sabiti k</td><td>1/C</td><td data-t="k"></td></tr>
+          <tr><td>sürtünme b</td><td>direnç R</td><td data-t="b"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="ly-satir">
+        <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+        <button class="dugme" type="button" data-basa>Başa al</button>
+      </div>
+      <label>Endüktans L <output data-o="l"></output><input type="range" data-g="l" min="-3" max="-1" step="0.01" value="-2" /></label>
+      <label>Sığa C <output data-o="c"></output><input type="range" data-g="c" min="-6" max="-4" step="0.01" value="-5" /></label>
+      <label>Direnç R (kritik değerin payı) <output data-o="r"></output><input type="range" data-g="r" min="0" max="0.5" step="0.005" value="0.04" /></label>
+      <Hud baslik="Salınım" nokta="sonuc" satirlar={[{ ad: 'ω₀ = 1/√(LC)', id: 'w' }, { ad: 'Gerçek periyot', id: 'tg' }, { ad: 'Ekranda periyot', id: 'te' }, { ad: 'Yavaşlatma', id: 'yav' }, { ad: 'Başlangıç yükü q₀ = C·1 V', id: 'q0' }, { ad: 'Enerji farkı (iki taraf)', id: 'ef', sonuc: true }, { ad: 'Konum farkı (en çok)', id: 'sap', sonuc: true }]} />
+    </div>
+  </div>
+</figure>
+
+<style>
+  .ly { position: relative; left: 50%; transform: translateX(-50%); width: min(1000px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .ly-iki { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start; }
+  .ly-satir { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .ly-iki label { display: block; font-size: 0.88rem; color: var(--soluk); margin-bottom: 0.55rem; }
+  .ly-iki output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .ly-iki input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .ly-svg { display: block; width: 100%; }
+  .ly-tablo { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.5rem; }
+  .ly-tablo th, .ly-tablo td { text-align: left; padding: 0.22rem 0.5rem; border-bottom: 1px solid var(--cizgi); }
+  .ly-tablo th { color: var(--soluk); font-weight: 500; }
+  .ly [aria-pressed='true'] { border-color: var(--vurgu); }
+  @media (max-width: 800px) { .ly-iki { grid-template-columns: 1fr; } }
+</style>
+<style is:global>
+  .ly-svg text { font: 11px var(--yazi-hud); fill: var(--soluk); }
+  .ly-svg .m { fill: var(--metin); }
+  .ly-svg path, .ly-svg line { fill: none; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { lcYayKur } from '../../scripts/elektronik/lc-yay';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-lc-yay]').forEach(lcYayKur));
+</script>

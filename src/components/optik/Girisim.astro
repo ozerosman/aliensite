@@ -1,0 +1,57 @@
+---
+// GİRİŞİMÖLÇER (v0.29.0). <Girisim kurulum="esit" />  Hesap dalga.ts, hazır kurulumlar dalgaKurulum.ts, sahne girisimSahne.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import './ot.css';
+import { GIRISIM_KURULUM } from '../../scripts/optik/dalgaKurulum';
+interface Props { kurulum?: string }
+const { kurulum = 'esit' } = Astro.props;
+if (!GIRISIM_KURULUM.some((k) => k.id === kurulum)) throw new Error(`Girisim: "${kurulum}" adında kurulum yok.`);
+const kay = [['kaba', 'Kol farkı', -1, 1, 0.005], ['ince', 'Ayna, ince', -1000, 1000, 1], ['egim', 'Ayna eğimi', 0, 0.6, 0.01], ['nm', 'Dalga boyu', 420, 680, 1]] as const;
+---
+
+<figure class="emt tz ot gr" data-girisim={kurulum} data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Michelson <em>girişimölçeri</em></p><p class="tz-kucuk">Aynı ışık ikiye bölünüyor. Altın ve mavi yalnız kolları ayırmak için.</p></div>
+    <div class="tz-dugmeler">
+      <span class="ot-sure"><b data-durum></b></span>
+      <button class="dugme" type="button" data-yuru aria-pressed="false">Aynayı yürüt</button>
+      <button class="dugme" type="button" data-yeni hidden>Baştan</button>
+      <button class="dugme" type="button" data-bak="ust">Üstten</button>
+      <button class="dugme" type="button" data-bak="egik">Eğik</button>
+      <button class="dugme" type="button" data-bak="yan">Yandan</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="tz-sahne" data-sahne role="img" aria-label="Lazer, ışın bölücü, iki kol, iki ayna ve dedektör"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ot-serit" style={`--ot-n: ${GIRISIM_KURULUM.length}`} role="group" aria-label="Hazır kurulumlar">{GIRISIM_KURULUM.map((k, i) => <button type="button" data-kur={k.id} aria-pressed={k.id === kurulum ? 'true' : 'false'}><b>{i + 1}</b><span>{k.kisa}</span></button>)}</div>
+  <div class="ot-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">DÜZENEK</span><select data-isik aria-label="Işık"><option value="lazer">Lazer</option><option value="led">LED</option><option value="beyaz">Beyaz ışık</option></select></header>
+      {kay.map(([k, ad, min, max, step]) => <label class="tz-kaydirici" data-satir={k}><span>{ad}</span><input type="range" data-g={k} min={min} max={max} step={step} /><output data-o={k}></output></label>)}
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">İKİ DALGA</span></header>
+      <canvas class="tz-grafik emt-duz" data-toplam aria-label="Dedektöre dönen iki dalga ve toplamları"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">DEDEKTÖR</span></header>
+      <canvas class="tz-grafik emt-duz" data-goz aria-label="Dedektördeki desen"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket" data-kayitad></span></header>
+      <canvas class="tz-grafik emt-duz" data-kayit aria-label="Işık şiddeti eğrisi"></canvas>
+    </section>
+  </div>
+</figure>
+
+<style is:global>
+  @media (min-width: 901px) { .gr .ot-alt { grid-template-columns: 1.25fr 1fr 0.62fr 1.15fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-girisim]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/optik/girisimSahne')).kur(kok))));
+</script>

@@ -1,0 +1,89 @@
+---
+// BOBİN ARACI (v0.34.1). Üç kip: <BobinAraci mod="doyma" /> B–H eğrisi, L(i) ve sabit gerilimde akım; "kesme" akımı aniden kesince
+// gerilim sıçraması ve koruma diyotu; "trafo" iki sargının gerilimi, akımı ve ortak akı.
+// Hesap: src/scripts/elektronik/bobin-fizik.ts. Çizim ve dinleyiciler: bobin-araci.ts.
+import Hud from '../gorsel/Hud.astro';
+interface Props { mod: 'doyma' | 'kesme' | 'trafo' }
+const { mod } = Astro.props;
+const basliklar = { doyma: 'Doyma: B–H eğrisi ve endüktansın düşüşü', kesme: 'Akımı aniden kesmek', trafo: 'Trafo: iki sargı, bir akı' };
+const cekirdekler = [['hava', 'Hava (doymaz)'], ['toroid', 'Toroid'], ['smd', 'SMD güç'], ['cubuk', 'Ferrit çubuk'], ['trafo', 'EI trafo çekirdeği']];
+---
+
+<figure class="ba" data-bobin-araci data-mod={mod} data-bag>
+  <figcaption class="etiket">{basliklar[mod]}</figcaption>
+  {mod === 'doyma' && (
+    <div class="ba-iki">
+      <div>
+        <div class="ba-uc">
+          <svg viewBox="0 0 320 250" class="ba-grafik" role="img" aria-label="Çekirdeğin B–H eğrisi ve çalışma noktası"><g data-bh></g></svg>
+          <svg viewBox="0 0 320 250" class="ba-grafik" role="img" aria-label="Endüktansın akıma göre düşüşü"><g data-li></g></svg>
+        </div>
+        <svg viewBox="0 0 640 230" class="ba-grafik" role="img" aria-label="Sabit gerilimde akımın zamanla yükselişi"><g data-it></g></svg>
+        <p class="ba-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="ba-satir" role="group" aria-label="Çekirdek">
+          {cekirdekler.map(([id, ad]) => <button class="dugme" type="button" data-cekirdek={id} aria-pressed={id === 'toroid' ? 'true' : 'false'}>{ad}</button>)}
+        </div>
+        <label>Akım i <output data-o="x"></output><input type="range" data-g="x" min="0" max="4" step="0.01" value="1.5" /></label>
+        <label>Uygulanan sabit gerilim V <output data-o="v"></output><input type="range" data-g="v" min="-1" max="2" step="0.01" value="0.5" /></label>
+        <Hud baslik="Çalışma noktası" nokta="rotasyonel" satirlar={[{ ad: 'Akım i', id: 'i' }, { ad: 'H / Hs', id: 'h' }, { ad: 'B / Bs', id: 'b' }, { ad: 'L = dλ/di', id: 'l', sonuc: true }, { ad: 'L / L₀', id: 'oran', sonuc: true }, { ad: 'E = ∫ i dλ', id: 'e' }, { ad: 'Doğrusal tahmin', id: 'edog' }, { ad: 'Doyma süresi', id: 'tsat' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'kesme' && (
+    <div class="ba-iki">
+      <div>
+        <svg viewBox="0 0 640 440" class="ba-grafik" role="img" aria-label="Akım kesilince düğüm gerilimi ve akım, koruma olmadan ve koruma diyotuyla"><g data-cizim></g></svg>
+        <p class="ba-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>Bobin L <output data-o="l"></output><input type="range" data-g="l" min="-3" max="0" step="0.01" value="-1" /></label>
+        <label>Sargı direnci R (akım = 12 V / R) <output data-o="r"></output><input type="range" data-g="r" min="1" max="2.7" step="0.01" value="1.7" /></label>
+        <label>Düğümdeki parazit sığa Cp <output data-o="c"></output><input type="range" data-g="c" min="-11" max="-6" step="0.01" value="-8" /></label>
+        <Hud baslik="Anahtar açılınca" nokta="sonuc" satirlar={[{ ad: 'Kesilen akım I₀', id: 'i0' }, { ad: 'Depolu enerji ½ L I₀²', id: 'e0' }, { ad: 'Tepe, koruma yok', id: 'tepe', sonuc: true }, { ad: 'Tepe, diyotla', id: 'dtepe', sonuc: true }, { ad: 'Fark', id: 'kat' }, { ad: 'Diyotta sönüm süresi', id: 'dsure' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'trafo' && (
+    <div class="ba-iki">
+      <div>
+        <svg viewBox="0 0 640 420" class="ba-grafik" role="img" aria-label="Trafonun gerilimleri, akımları ve çekirdek akısı"><g data-cizim></g></svg>
+        <p class="ba-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>İkincil sarım sayısı N₂ <output data-o="n2"></output><input type="range" data-g="n2" min="20" max="1000" step="5" value="125" /></label>
+        <label>Yük direnci <output data-o="yuk"></output><input type="range" data-g="yuk" min="2" max="200" step="1" value="20" /></label>
+        <label>Birincil gerilim (tepe) <output data-o="v1"></output><input type="range" data-g="v1" min="5" max="130" step="1" value="24" /></label>
+        <label>Doğru akım ofseti <output data-o="dc"></output><input type="range" data-g="dc" min="0" max="80" step="1" value="0" /></label>
+        <Hud baslik="Bir periyot" nokta="rotasyonel" satirlar={[{ ad: 'N₁ : N₂', id: 'oran' }, { ad: 'V₂ tepe', id: 'v2', sonuc: true }, { ad: 'I₁ tepe', id: 'i1' }, { ad: 'I₂ tepe', id: 'i2' }, { ad: 'P₁ (ortalama)', id: 'p1' }, { ad: 'P₂ (ortalama)', id: 'p2', sonuc: true }, { ad: 'Tepe B / Bs', id: 'bm' }, { ad: 'Mıknatıslanma akımı tepe', id: 'im' }, { ad: 'Doyma gerilimi (tepe)', id: 'dsat' }]} />
+      </div>
+    </div>
+  )}
+</figure>
+
+<style>
+  .ba { position: relative; left: 50%; transform: translateX(-50%); width: min(1000px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .ba-satir { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; align-items: center; margin: 0.2rem 0 0.8rem; }
+  .ba [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .ba-iki { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start; }
+  .ba-uc { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .ba-iki label { display: block; font-size: 0.88rem; color: var(--soluk); margin-bottom: 0.55rem; }
+  .ba-iki output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .ba-iki input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .ba-grafik { display: block; width: 100%; margin: 0 auto; }
+  .ba-sonuc { margin: 0.8rem 0 0; font-size: 1.02rem; color: var(--metin); min-height: 1.5em; }
+  @media (max-width: 800px) { .ba-iki { grid-template-columns: 1fr; } .ba-uc { grid-template-columns: 1fr; } }
+</style>
+<style is:global>
+  .ba-grafik text { font: 11px var(--yazi-hud); fill: var(--soluk); }
+  .ba-grafik .ba-m { fill: var(--metin); }
+  .ba-grafik path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ba-grafik .ba-izgara { stroke: var(--cizgi); stroke-width: 1; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { bobinAraciKur } from '../../scripts/elektronik/bobin-araci';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-bobin-araci]').forEach(bobinAraciKur));
+</script>
