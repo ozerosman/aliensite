@@ -93,6 +93,11 @@ export function oneri(a: Alet, boyDk: number, nokta: boolean): { fe: number; M: 
   return { fe: s.fe, M: s.M };
 }
 
+/** Gezegen (v) Güneş'in (s) doğusunda mı: ekliptik boylamı daha büyük. Ekliptik kutbu eşlenik eksende (0, −sin ε, cos ε). */
+function dogudaMi(s: V3, v: V3): boolean {
+  const e = 23.4393 * D, c: V3 = [s[1] * v[2] - s[2] * v[1], s[2] * v[0] - s[0] * v[2], s[0] * v[1] - s[1] * v[0]];
+  return -Math.sin(e) * c[1] + Math.cos(e) * c[2] > 0;
+}
 function acisal(a: V3, b: V3) { return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / D; }
 
 export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalog: DerinSatir[], ufuk = UFUK_SINIRI): Gece {
@@ -135,7 +140,7 @@ export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalo
     if (durum === 'gunduz') { k = 0; nd.push('Güneş ufkun üstünde'); }
     else if (durum === 'alacakaranlik' && kadir > -1) { k = dahaZor(k); nd.push('gökyüzü henüz aydınlık'); }
     const [kk, neden] = hav(yuk, k, nd);
-    satirlar.push({ id, ad: c.ad, tur: 'gezegen', altTur: 'gezegen', yuk, az, yon: yonAdi(az), kadir, boyDk: boyYay / 60, boyKucukDk: boyYay / 60, kolay: kk, neden: neden || (k === 3 ? 'parlak' : ''), oneri: oneri(alet, boyYay / 60, true), ekstra: { uzaklik: d, faz: i, halka: id === 'saturn' ? beta : 0, gunAcisi } });
+    satirlar.push({ id, ad: c.ad, tur: 'gezegen', altTur: 'gezegen', yuk, az, yon: yonAdi(az), kadir, boyDk: boyYay / 60, boyKucukDk: boyYay / 60, kolay: kk, neden: neden || (k === 3 ? 'parlak' : ''), oneri: oneri(alet, boyYay / 60, true), ekstra: { uzaklik: d, faz: i, halka: id === 'saturn' ? beta : 0, gunAcisi, dogu: dogudaMi(gunesYonu(ms), v) ? 1 : 0 } });
   }
   // Derin gökyüzü
   const ayParlak = ayY > 5 && ay.aydinlik > 0.5;

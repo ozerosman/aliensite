@@ -10,8 +10,12 @@ import { adresOku, adresYaz, aletOku, aletYaz, tr } from './teleskop-ortak';
 
 const D2R = Math.PI / 180;
 const R_SAT = 58232, HALKA_IC = 74658, HALKA_DIS = 136775; // km (cisimler.ts, uydular.ts ile aynı)
-const DEMETLER = ['ay', 'jupiter', 'saturn', 'M 42', 'M 31', 'M 13', 'M 57', 'cift'] as const;
-const AD: Record<string, string> = { ay: 'Ay', jupiter: 'Jüpiter', saturn: 'Satürn', 'M 42': 'M 42 · Orion Bulutsusu', 'M 31': 'M 31 · Andromeda', 'M 13': 'M 13 · Herkül kümesi', 'M 57': 'M 57 · Halka Bulutsusu', cift: 'Çift yıldız (iki eşit yıldız)' };
+const GEZEGEN = ['ay', 'merkur', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptun'] as const;
+type Govde = (typeof GEZEGEN)[number];
+const DEMETLER = ['ay', 'merkur', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptun', 'M 42', 'M 31', 'M 13', 'M 57', 'cift'] as const;
+const YASSI: Record<string, number> = { jupiter: 0.06487, saturn: 0.09796, mars: 0.00589 };
+const govdeMi = (h: string): h is Govde => (GEZEGEN as readonly string[]).includes(h);
+const AD: Record<string, string> = { merkur: 'Merkür', venus: 'Venüs', mars: 'Mars', uranus: 'Uranüs', neptun: 'Neptün', ay: 'Ay', jupiter: 'Jüpiter', saturn: 'Satürn', 'M 42': 'M 42 · Orion Bulutsusu', 'M 31': 'M 31 · Andromeda', 'M 13': 'M 13 · Herkül kümesi', 'M 57': 'M 57 · Halka Bulutsusu', cift: 'Çift yıldız (iki eşit yıldız)' };
 
 interface Doku { w: number; h: number; v: Uint8ClampedArray }
 const yukle = (url: string): Promise<Doku> => new Promise((ok, hata) => {
@@ -29,10 +33,12 @@ export async function kur(kok: HTMLElement) {
   const tuval = $<HTMLCanvasElement>('[data-goruntu]'), cx = tuval.getContext('2d')!;
   const airyTuval = $<HTMLCanvasElement>('[data-airy]'), ax = airyTuval.getContext('2d')!;
   const dokuYolu = kok.dataset.doku!, veriYolu = kok.dataset.veri!;
-  const [dAy, dJup, dSat, dHalka, katalog] = await Promise.all([yukle(`${dokuYolu}ay.jpg`), yukle(`${dokuYolu}jupiter.jpg`), yukle(`${dokuYolu}saturn.jpg`), yukle(`${dokuYolu}saturn-halka.png`), fetch(veriYolu).then((r) => r.json() as Promise<DerinSatir[]>)]);
+  const dokular: Record<string, Doku> = {}; const hamlar = await Promise.all([...GEZEGEN.map((g) => yukle(`${dokuYolu}${g}.jpg`)), yukle(`${dokuYolu}saturn-halka.png`)]);
+  GEZEGEN.forEach((g, i) => { dokular[g] = hamlar[i]; }); const dHalka = hamlar[GEZEGEN.length];
+  const katalog = await fetch(veriYolu).then((r) => r.json() as Promise<DerinSatir[]>);
   const ankara = YERLER.find((y) => y.id === 'ankara')!;
 
-  let a: Alet = aletOku(), fe = Number(adresOku('fe')) || a.gozler[0] || 25, barlow = 1, hedef = (DEMETLER as readonly string[]).includes(adresOku('hedef') ?? '') ? adresOku('hedef')! : 'ay', seeing = 2, B = Number(adresOku('bortle')) || 7, ayrik = 1.5;
+  let a: Alet = aletOku(), fe = Number(adresOku('fe')) || a.gozler[0] || 25, barlow = 1, hedef = (DEMETLER as readonly string[]).includes(adresOku('hedef') ?? '') || katalog.some((q) => q[0] === adresOku('hedef') || derinAd(q) === adresOku('hedef')) ? adresOku('hedef')! : 'ay', seeing = 2, B = Number(adresOku('bortle')) || 7, ayrik = 1.5;
   let gece: Hedef[] = [];
   const hesaplaGece = () => { gece = geceHesapla(Date.now(), ankara, a, B, katalog).satirlar; };
 
@@ -50,14 +56,14 @@ export async function kur(kok: HTMLElement) {
   const FILTRE = typeof (bx as { filter?: unknown }).filter === 'string'; // Safari'nin eski sürümlerinde yok
   const yay_px = (alan: number) => (alan * 3600) / N; // yay saniyesi / piksel (N'in o anki değeriyle)
 
-  function kureCiz(id: 'ay' | 'jupiter' | 'saturn', capPx: number, hedefSatir: Hedef | undefined, img: ImageData) {
+  function kureCiz(id: Govde, capPx: number, hedefSatir: Hedef | undefined, img: ImageData) {
     const d = img.data, r = capPx / 2, halkaR = id === 'saturn' ? capPx / 2 : 0;
     const pr = id === 'saturn' ? halkaR * (R_SAT / HALKA_DIS) : r; // gezegenin ekvator yarıçapı (piksel)
-    const dikey = id === 'jupiter' ? 1 - 0.06487 : id === 'saturn' ? 1 - 0.09796 : 1;
+    const dikey = 1 - (YASSI[id] ?? 0);
     const beta = (hedefSatir?.ekstra?.halka ?? 10) * D2R, sb = Math.max(0.012, Math.abs(Math.sin(beta))), cb = Math.cos(beta);
-    const faz = id === 'ay' ? { al: Math.abs(hedefSatir?.ekstra?.uzama ?? 120), sag: (hedefSatir?.ekstra?.uzama ?? 120) < 180 } : null;
-    const tex = id === 'ay' ? dAy : id === 'jupiter' ? dJup : dSat;
-    const alfa = faz ? Math.abs(180 - faz.al) * D2R : 0;
+    const faz = id === 'ay' ? { al: Math.abs(180 - (hedefSatir?.ekstra?.uzama ?? 120)), sag: (hedefSatir?.ekstra?.uzama ?? 120) < 180 } : (id === 'merkur' || id === 'venus' || id === 'mars') && hedefSatir?.ekstra ? { al: hedefSatir.ekstra.faz, sag: hedefSatir.ekstra.dogu === 1 } : null;
+    const tex = dokular[id];
+    const alfa = faz ? faz.al * D2R : 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const X = (i - N / 2 + 0.5) / pr, Y = -(j - N / 2 + 0.5) / pr; // gezegen yarıçapı birimi, yukarı +
       let R = 0, G = 0, Bm = 0, A = 0;
@@ -70,8 +76,8 @@ export async function kur(kok: HTMLElement) {
         if (id === 'saturn') { yn = v * cb + z * Math.sin(beta); zp = -v * Math.sin(beta) + z * cb; }
         const lat = Math.asin(Math.max(-1, Math.min(1, yn))), lon = Math.atan2(u, zp);
         const t = ornek(tex, 0.5 + lon / (2 * Math.PI), 0.5 - lat / Math.PI);
-        let k = id === 'ay' ? 0 : 0.35 + 0.65 * z; // kenar kararması (gaz devleri); Ay'da faz gölgesi
-        if (id === 'ay') { const L = [Math.sin(alfa) * (faz!.sag ? 1 : -1), 0, Math.cos(alfa)], m0 = u * L[0] + v * L[1] + z * L[2]; k = m0 > 0 ? Math.min(1.6, m0 / (m0 + z + 1e-6) * 3.4) : 0; }
+        let k = faz ? 0 : 0.35 + 0.65 * z; // kenar kararması (gaz devleri); Ay'da faz gölgesi
+        if (faz) { const L = [Math.sin(alfa) * (faz.sag ? 1 : -1), 0, Math.cos(alfa)], m0 = u * L[0] + v * L[1] + z * L[2]; k = m0 > 0 ? Math.min(1.6, m0 / (m0 + z + 1e-6) * 3.4) : 0; }
         return [t[0] * k, t[1] * k, t[2] * k] as const;
       };
       if (halkaYeri && halkaYeri.arka && !gezOn) { [R, G, Bm] = halkaYeri.renk; A = halkaYeri.alfa * 255; }
@@ -113,6 +119,7 @@ export async function kur(kok: HTMLElement) {
   }
 
   /** n×n pikselde, alanDeg derecelik bir gök parçasını çizip bulanıklaştırır; sonuç `bulanik` tamponunda. */
+  const boyBul = (satir?: Hedef) => (satir?.boyDk ?? (hedef === 'ay' ? 31 : hedef === 'saturn' ? 0.7 : 0.3)) * 60;
   function render(n: number, alanDeg: number) {
     N = n; tampon.width = tampon.height = bulanik.width = bulanik.height = n;
     const s = sayilar(), pxA = yay_px(alanDeg), sigmaPx = s.fwhm / 2.355 / pxA;
@@ -120,13 +127,13 @@ export async function kur(kok: HTMLElement) {
     const img = tx.createImageData(N, N);
     const satir = gece.find((h) => h.id === (hedef === 'ay' ? 'ay' : hedef));
     let tur: 'yuzey' | 'cift' = 'yuzey', yazi = '';
-    if (hedef === 'ay' || hedef === 'jupiter' || hedef === 'saturn') {
-      const boyA = (satir?.boyDk ?? (hedef === 'ay' ? 31 : hedef === 'jupiter' ? 0.7 : 0.6)) * 60; // yay saniyesi
-      kureCiz(hedef, boyA / pxA, satir, img); yazi = `${AD[hedef]}: ${boyA >= 120 ? `${tr(boyA / 60, 3)}′` : `${tr(boyA, 3)}″`}${hedef === 'saturn' ? ' (halkalarla)' : ''}`;
+    if (govdeMi(hedef)) {
+      const boyA = boyBul(satir); // yay saniyesi
+      kureCiz(hedef, boyA / pxA, satir, img); yazi = `${AD[hedef]}: ${boyA >= 120 ? `${tr(boyA / 60, 3)}′` : `${tr(boyA, 3)}″`}${hedef === 'saturn' ? ' (halkalarla)' : ''}${hedef === 'mars' ? ' · doku: bazı yerler ölçüm değil, uydurma arazi' : ''}`;
     } else if (hedef === 'cift') { yildizlar(img, pxA, sigmaPx, ayrik); tur = 'cift'; yazi = `ayrıklık ${tr(ayrik, 3)}″`; }
     else {
-      const sat = katalog.find((q) => derinAd(q).replace(' ', '') === hedef.replace(' ', ''));
-      if (sat) derinCiz(sat, 0, img, pxA); yazi = `${AD[hedef]}: ${tr(sat?.[6] ?? 0, 3)}′ × ${tr(sat?.[7] ?? sat?.[6] ?? 0, 3)}′ (katalog) · kontrast ${KONTRAST}× abartılı: ekran gözün karanlığa alışmasını veremiyor`;
+      const sat = katalog.find((q) => derinAd(q) === hedef || q[0] === hedef);
+      if (sat) derinCiz(sat, 0, img, pxA); yazi = `${AD[hedef] ?? (sat ? derinAd(sat) : hedef)}: ${tr(sat?.[6] ?? 0, 3)}′ × ${tr(sat?.[7] ?? sat?.[6] ?? 0, 3)}′ (katalog) · kontrast ${KONTRAST}× abartılı: ekran gözün karanlığa alışmasını veremiyor`;
     }
     tx.putImageData(img, 0, 0);
     // bulanıklık: Gauss
@@ -135,16 +142,16 @@ export async function kur(kok: HTMLElement) {
       if (FILTRE) { bx.filter = `blur(${sigmaPx.toFixed(2)}px)`; bx.drawImage(tampon, 0, 0); bx.filter = 'none'; }
       else { const k = Math.max(2, Math.round(sigmaPx * 1.5)), kc = document.createElement('canvas'); kc.width = kc.height = Math.ceil(N / k); kc.getContext('2d')!.drawImage(tampon, 0, 0, kc.width, kc.height); bx.imageSmoothingEnabled = true; bx.drawImage(kc, 0, 0, N, N); }
     } else bx.drawImage(tampon, 0, 0);
-    return { tur, yazi, pxA, boyA: hedef === 'ay' || hedef === 'jupiter' || hedef === 'saturn' ? (satir?.boyDk ?? (hedef === 'ay' ? 31 : hedef === 'jupiter' ? 0.7 : 0.6)) * 60 : 0 };
+    return { tur, yazi, pxA, boyA: govdeMi(hedef) ? boyBul(satir) : 0 };
   }
 
   function ciz() {
-    const s = sayilar(), { tur, yazi } = render(760, s.alan);
+    const s = sayilar(), { yazi } = render(760, s.alan);
     // ekrana: daire, parlaklık, alan kenarı
     const W = tuval.width, H = tuval.height, R = Math.min(W, H) / 2 - 2;
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#02040a'; cx.fillRect(0, 0, W, H);
     cx.save(); cx.beginPath(); cx.arc(W / 2, H / 2, R, 0, 2 * Math.PI); cx.clip();
-    const aydinlik = hedef === 'ay' || hedef === 'jupiter' || hedef === 'saturn' ? Math.max(0.35, s.sbr ** 0.3) : 1;
+    const aydinlik = govdeMi(hedef) ? Math.max(0.35, s.sbr ** 0.3) : 1;
     cx.globalAlpha = aydinlik; cx.drawImage(bulanik, W / 2 - R, H / 2 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.restore();
     cx.strokeStyle = '#2b3550'; cx.lineWidth = 3; cx.beginPath(); cx.arc(W / 2, H / 2, R, 0, 2 * Math.PI); cx.stroke();
     // ölçek çubuğu: dairenin yatay kesitinden güzel bir açı
@@ -159,9 +166,9 @@ export async function kur(kok: HTMLElement) {
   // ---------- Büyüteç: aynı hedef, aynı bulanıklık, daha küçük bir alan ----------
   const bu = $<HTMLCanvasElement>('[data-buyutec]'), bux = bu.getContext('2d')!;
   function buyutec() {
-    const goster = hedef === 'ay' || hedef === 'jupiter' || hedef === 'saturn' || hedef === 'cift';
+    const goster = govdeMi(hedef) || hedef === 'cift';
     $('[data-buyutec-kutu]').hidden = !goster; if (!goster) return;
-    const s = sayilar(), satir = gece.find((h) => h.id === hedef), boyA = (satir?.boyDk ?? (hedef === 'ay' ? 31 : hedef === 'jupiter' ? 0.7 : 0.6)) * 60;
+    const s = sayilar(), boyA = boyBul(gece.find((h) => h.id === hedef));
     const alanA = hedef === 'ay' ? boyA / 3 : hedef === 'cift' ? Math.max(ayrik, s.fwhm) * 5 : boyA * 1.5;
     render(380, alanA / 3600);
     bux.clearRect(0, 0, bu.width, bu.height); bux.fillStyle = '#02040a'; bux.fillRect(0, 0, bu.width, bu.height); bux.drawImage(bulanik, 0, 0, bu.width, bu.height);
@@ -209,7 +216,7 @@ export async function kur(kok: HTMLElement) {
     kok.querySelectorAll<HTMLElement>('[data-alet]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.alet === a.id)));
     kok.querySelectorAll<HTMLElement>('[data-goz]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.goz) === fe && !a.sabitM)));
     kok.querySelectorAll<HTMLElement>('[data-barlow]').forEach((b) => b.setAttribute('aria-pressed', String(barlow === 2)));
-    $<HTMLSelectElement>('[data-hedef]').value = hedef;
+    const sel = $<HTMLSelectElement>('[data-hedef]'); if (![...sel.options].some((o) => o.value === hedef)) { const o = document.createElement('option'); o.value = hedef; const q = katalog.find((r) => r[0] === hedef || derinAd(r) === hedef); o.textContent = q ? `${derinAd(q)}${q[10] ? ' · ' + q[10] : ''}` : hedef; sel.append(o); } sel.value = hedef;
     $<HTMLElement>('[data-goz-grup]').hidden = !!a.sabitM;
     $('[data-bortle-ad]').textContent = `${B} · ${GOK_ADLARI[B - 1]}`;
   }
