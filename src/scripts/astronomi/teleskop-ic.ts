@@ -8,104 +8,20 @@ import { donguKur } from '../sim/dongu';
 import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { hudYaz } from '../gorsel/hud';
-import { ayna, arka, cam, isinMalzemesi, karisim, odaIsigi, pirinc, celik } from '../optik/gorunum';
+import { arka, isinMalzemesi, karisim, odaIsigi } from '../optik/gorunum';
+import { kadraj } from '../optik/parcalar';
 import { renk } from '../optik/optik';
-import { ALETLER, aletBul, demet, enIyiOdak, leke, odakUzakligi, yuzeyler, type Alet, type Iz } from './teleskop-optik';
+import { ALETLER, aletBul, demet, enIyiOdak, leke, odakUzakligi, type Iz } from './teleskop-optik';
 import { aletOku, aletYaz, tr } from './teleskop-ortak';
+import { govde, olcuBul, type Govde } from './teleskop-ic-govde';
 
 const OLCEK = 0.01, YOL_HIZI = 420; // ışık yolu mm/s (gösterim hızı, ışığın hızı değil)
 const DALGALAR: [number, string][] = [[486, 'mavi'], [546, 'yeşil'], [656, 'kırmızı']];
 
-const torna = (p: [number, number][], dilim = 72) => {
-  const g = new THREE.LatheGeometry(p.map(([r, x]) => new THREE.Vector2(Math.max(r, 1e-4), x)), dilim);
-  g.rotateZ(-Math.PI / 2); // lathe ekseni y → optik eksen x
-  return g;
-};
-const silindirZ = (r: number, z0: number, z1: number, x: number, m: THREE.Material, acik = true) => {
-  const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 40, 1, acik), m);
-  s.rotation.x = Math.PI / 2; s.position.set(x, 0, (z0 + z1) / 2); return s;
-};
-const silindirX = (r: number, x0: number, x1: number, m: THREE.Material, acik = true) => {
-  const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, x1 - x0, 56, 1, acik), m);
-  s.rotation.z = Math.PI / 2; s.position.set((x0 + x1) / 2, 0, 0); return s;
-};
-const kure = (R: number, c: number, r: number) => c + Math.sqrt(Math.max(0, R * R - r * r)); // eksen üstündeki kürenin x'i
-
-interface Olcu { xSon: number; zUst: number; tupR: number; xd: number; dY: number }
-function olcuBul(a: Alet, fe: number): Olcu {
-  const d = yuzeyler(a, null).find((y) => y.ad === 'Diyagonal' || y.ad === 'Düz ayna')!, xd = (d.geo as { p: [number, number, number] }).p[0];
-  const dY = a.tur === 'newton' ? a.g.zf : a.g.dY;
-  return { xd, dY, xSon: a.tur === 'newton' ? a.g.L + 15 : xd + 40, zUst: dY + fe + 45, tupR: a.g.tup };
-}
-
-/** Alet gövdesi: mm cinsinden bir grup. fe = göz merceği odağı. kes: kesit düzlemi. */
-function govde(a: Alet, fe: number, kes: THREE.Plane, kapat: THREE.Material[]) {
-  const g = new THREE.Group(), ol = olcuBul(a, fe), D = a.D, rmax = D / 2 + 3;
-  const tup = new THREE.MeshStandardMaterial({ color: '#141c2e', metalness: 0.5, roughness: 0.55, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: [kes] });
-  const ic = new THREE.MeshStandardMaterial({ color: '#0a0f1c', metalness: 0.2, roughness: 0.9, side: THREE.DoubleSide, clippingPlanes: [kes] });
-  const metal = pirinc(), cel = celik(), gl = cam('#9fd0ff', 0.2), al = ayna();
-  kapat.push(tup, ic, metal, cel, gl, al);
-  const ekle = (o: THREE.Object3D) => { g.add(o); return o; };
-
-  if (a.tur === 'mak') {
-    const m = { L: a.g.L, t: 10, R1: 316, R2: 340, Rp: 848.3, engelR: 19, delik: 14 };
-    // tüp: önde düzeltme merceğinin hizasından arkadaki göz merceği taşıyıcısına kadar
-    ekle(silindirX(ol.tupR, -2, ol.xd + 30, tup));
-    // düzeltme merceği (meniskus): ön yüz r=0..rmax, kenar, arka yüz
-    const on: [number, number][] = [], ar: [number, number][] = [];
-    for (let i = 0; i <= 24; i++) { const r = (rmax * i) / 24; on.push([r, kure(m.R1, -m.R1, r) - m.R1 + m.R1]); ar.push([r, kure(m.R2, m.t - m.R2, r)]); }
-    ekle(new THREE.Mesh(torna([...on, ...ar.reverse()]), gl));
-    // ikincil ayna: arka yüzde, r < engelR olan alüminyum nokta
-    const nk: [number, number][] = []; for (let i = 0; i <= 8; i++) { const r = (m.engelR * i) / 8; nk.push([r, kure(m.R2, m.t - m.R2, r) + 0.15]); }
-    ekle(new THREE.Mesh(torna(nk), al));
-    // birincil ayna: delikli, arkası 14 mm kalın
-    const p1: [number, number][] = [], p2: [number, number][] = [];
-    for (let i = 0; i <= 24; i++) { const r = m.delik + ((rmax - m.delik) * i) / 24, x = kure(m.Rp, m.L - m.Rp, r); p1.push([r, x]); p2.push([r, x + 14]); }
-    ekle(new THREE.Mesh(torna([...p1, ...p2.reverse()]), al));
-    // merkez baffle (ışığı doğrudan göze kaçırmayan boru) ve odaklayıcı
-    ekle(silindirX(m.delik + 3, m.L - 4, ol.xd + 20, metal));
-  } else if (a.tur === 'mercekli') {
-    const t = a.g.t, R = 931, yz: [number, number][] = [], yz2: [number, number][] = [];
-    for (let i = 0; i <= 24; i++) { const r = ((D / 2 + 2) * i) / 24; yz.push([r, R - Math.sqrt(R * R - r * r)]); yz2.push([r, t - R + Math.sqrt(R * R - r * r)]); }
-    ekle(new THREE.Mesh(torna([...yz, ...yz2.reverse()]), gl));
-    ekle(silindirX(ol.tupR, 0, ol.xd + 30, tup));
-  } else {
-    // Newton: parabol birincil
-    const f = 750, L = a.g.L, pa: [number, number][] = [], pb: [number, number][] = [];
-    for (let i = 0; i <= 28; i++) { const r = ((D / 2) * i) / 28, x = L - (r * r) / (4 * f); pa.push([r, x]); pb.push([r, x + 18]); }
-    ekle(new THREE.Mesh(torna([...pa, ...pb.reverse()]), al));
-    ekle(silindirX(ol.tupR, 0, L + 18, tup));
-  }
-  // diyagonal (ya da Newton'un düz aynası): ışığı +z'ye çıkarır
-  const dr = a.tur === 'newton' ? 19 : a.tur === 'mak' ? 14 : 16;
-  const dgn = new THREE.Mesh(new THREE.CircleGeometry(dr, 40), al);
-  dgn.scale.set(Math.SQRT2, 1, 1); // 45° eğik düzlemin eksenden bakışı elips; disk eğik duruyor, kendisi çemberdir
-  dgn.scale.set(1, 1, 1);
-  dgn.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(a.tur === 'newton' ? 1 : -1, 0, 1).normalize());
-  dgn.position.set(ol.xd, 0, 0); ekle(dgn);
-  // odaklayıcı boru ve göz merceği
-  ekle(silindirZ(17, 0, ol.dY - 20, ol.xd, metal));
-  ekle(silindirZ(14.5, ol.dY - 20, ol.dY + fe + 30, ol.xd, cel));
-  ekle(silindirZ(19, ol.dY + fe + 20, ol.dY + fe + 32, ol.xd, new THREE.MeshStandardMaterial({ color: '#10131c', roughness: 0.9 })));
-  const gm = new THREE.Mesh(new THREE.CircleGeometry(13, 36), gl); gm.position.set(ol.xd, 0, ol.dY + fe); ekle(gm);
-  // odak düzlemi: görüntünün oluştuğu yer, küçük bir halka
-  const hl = new THREE.Mesh(new THREE.RingGeometry(5.8, 6, 48), new THREE.MeshBasicMaterial({ color: '#7fb8ff', side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
-  hl.position.set(ol.xd, 0, ol.dY); ekle(hl);
-  void ic;
-  return { grup: g, ol };
-}
-
-function etiketler(a: Alet, ol: Olcu, fe: number): { ad: string; x: number; z: number }[] {
-  const alt = -ol.tupR - 16;
-  if (a.tur === 'mak') return [{ ad: 'düzeltme merceği + ikincil nokta', x: 5, z: alt }, { ad: 'birincil ayna', x: a.g.L + 6, z: alt }, { ad: 'diyagonal', x: ol.xd + 10, z: alt + 60 }, { ad: `göz merceği ${tr(fe)} mm`, x: ol.xd, z: ol.dY + fe + 55 }];
-  if (a.tur === 'mercekli') return [{ ad: 'objektif (tek mercek)', x: 4, z: alt }, { ad: 'diyagonal', x: ol.xd, z: alt + 60 }, { ad: `göz merceği ${tr(fe)} mm`, x: ol.xd, z: ol.dY + fe + 55 }];
-  return [{ ad: 'parabol birincil ayna', x: a.g.L, z: alt }, { ad: 'düz ayna', x: ol.xd, z: alt + 40 }, { ad: `göz merceği ${tr(fe)} mm`, x: ol.xd, z: ol.dY + fe + 55 }];
-}
-
 export function kur(kok: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => kok.querySelector<T>(s)!;
   const sahneEl = $('[data-sahne]');
-  const S3 = sahneKur(sahneEl, { kamera: { konum: [2, -9, 3], hedef: [1.5, 0, 0.5], gorusAcisi: 38 }, yakinlik: [0.05, 30] });
+  const S3 = sahneKur(sahneEl, { kamera: { konum: [2, -9, 3], hedef: [2, 0, 0], gorusAcisi: 38 }, yakinlik: [0.05, 30] });
   S3.renderer.localClippingEnabled = true;
   const oda = odaIsigi(S3.renderer, S3.sahne), arkaT = arka(); S3.sahne.background = arkaT;
   const kes = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); // y < 0 (kameraya bakan yarı) kesilir; ışınlar y = 0'a dizili
@@ -115,15 +31,20 @@ export function kur(kok: HTMLElement) {
 
   let a = aletOku(), fe = a.gozler[0] ?? 25, aci = 0, ayri = true, kesik = true, akis = true, uT = animAcik() ? 0 : 1e5, enUzun = 1500;
   if (a.tur === 'durbun') a = ALETLER[0];
-  let gov: { grup: THREE.Group; ol: Olcu } | null = null, malz: THREE.Material[] = [], etk: THREE.Object3D[] = [];
+  let gov: Govde | null = null, etkBilgi: { ad: string; nesne: THREE.Object3D[] }[] = [], malz: THREE.Material[] = [], sabitM: THREE.Material[] = [], etk: THREE.Object3D[] = [];
   const yok = (o: THREE.Object3D) => o.traverse((n) => { const q = n as THREE.Mesh; q.geometry?.dispose(); });
+  const yokMalz = () => { malz.forEach((m) => m.dispose()); sabitM.forEach((m) => m.dispose()); malz = []; sabitM = []; };
 
   function govdeKur() {
-    if (gov) { kokG.remove(gov.grup); yok(gov.grup); malz.forEach((m) => m.dispose()); malz = []; }
-    etk.forEach((e) => { kokG.remove(e); (e as unknown as { element: HTMLElement }).element.remove(); }); etk = [];
-    gov = govde(a, fe, kes, malz); kokG.add(gov.grup);
-    for (const e of etiketler(a, gov.ol, fe)) { const o = etiket(e.ad, [e.x, 0, e.z], { duz: true, renk: '#ffe3a6', boyut: 0.78 }); kokG.add(o); etk.push(o); }
-    for (const m of malz) if ('clippingPlanes' in m) (m as THREE.Material).clippingPlanes = kesik ? [kes] : [];
+    if (gov) { kokG.remove(gov.grup); yok(gov.grup); yokMalz(); }
+    etk.forEach((e) => { kokG.remove(e); yok(e); (e as unknown as { element?: HTMLElement }).element?.remove(); (e as THREE.LineSegments).material && ((e as THREE.LineSegments).material as THREE.Material).dispose(); }); etk = []; etkBilgi = [];
+    gov = govde(a, fe, malz, sabitM); kokG.add(gov.grup);
+    for (const e of gov.etiketler) { // kısa parça adı ve parçaya inen ince çizgi
+      const o = etiket(e.ad, [e.x, 0, e.z], { duz: true, renk: '#ffe3a6', boyut: 0.7 }); kokG.add(o); etk.push(o);
+      const ln = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(e.x, 0, e.z + (e.z > e.hz ? -4 : 4)), new THREE.Vector3(e.hx, 0, e.hz)]), new THREE.LineBasicMaterial({ color: '#ffe3a6', transparent: true, opacity: 0.45 })); kokG.add(ln); etk.push(ln); etkBilgi.push({ ad: e.ad, nesne: [o, ln] });
+    }
+    for (const m of malz) m.clippingPlanes = kesik ? [kes] : [];
+    gov.kesit.visible = kesik;
   }
 
   function isinKur() {
@@ -156,13 +77,21 @@ export function kur(kok: HTMLElement) {
     });
   }
 
+  /** Odak görünümünde yalnız odak düzlemi ve göz merceği etiketleri kalır; ışık oraya varmış başlar */
+  function etiketGoster(odak: boolean) { for (const e of etkBilgi) for (const o of e.nesne) o.visible = !odak || e.ad.startsWith('alan durdurucu') || e.ad.startsWith('göz merceği'); }
   function kameraKur(bak: 'yan' | 'ust' | 'egik' | 'odak', hizli = false) {
-    const ol = olcuBul(a, fe);
-    if (bak === 'odak') { const h: [number, number, number] = [ol.xd * OLCEK, 0, ol.dY * OLCEK]; S3.kameraGit([h[0] + 0.05, -(a.tur === 'mercekli' ? 0.2 : 0.14), h[2] + 0.03], h, hizli ? 0.01 : 1.1); return; }
-    const xm = (-140 + ol.xSon) / 2, w = ol.xSon + 140, zm = (ol.zUst - ol.tupR) / 2, d = Math.max(w * 0.72, (ol.zUst + ol.tupR + 90) / 0.69) * OLCEK;
-    const hedef: [number, number, number] = [xm * OLCEK, 0, zm * OLCEK];
-    const konum: [number, number, number] = bak === 'yan' ? [hedef[0], -d, hedef[2]] : bak === 'ust' ? [hedef[0], -0.001, d * 0.9] : [hedef[0] + d * 0.16, -d * 0.95, hedef[2] + d * 0.26];
-    S3.kameraGit(konum, hedef, hizli ? 0.01 : 1.1);
+    const ol = olcuBul(a, fe), sure = hizli ? 0.01 : 1.1, O = OLCEK;
+    etiketGoster(bak === 'odak'); lm.linewidth = bak === 'odak' ? 7 : 4.5;
+    if (bak === 'odak') { // diyagonalden odak düzlemine ve göz merceğine: ışığın toplanışı ve merceğe girişi
+      const yar = Math.max(40, (fe + 66) / 2), zc = ol.dY + fe / 2 - 8;
+      kadraj(S3, [0.03, -1, 0.02], [ol.xd * O, 0, zc * O], yar * 0.6 * O, yar * O, sure);
+      if (akis && animAcik()) { uT = Math.max(0, enUzun - 520); zamanYaz(); } // ışık odak bölgesine yakın bir yerden akmaya başlasın
+      return;
+    }
+    const xa = -135, xb = ol.xSon + 78, xm = (xa + xb) / 2, zm = (ol.zUst + ol.zAlt) / 2;
+    if (bak === 'ust') { kadraj(S3, [0, -0.001, 1], [xm * O, 0, 0], ((xb - xa) / 2) * 1.06 * O, ol.yayilim * 1.06 * O, sure); return; }
+    const yon: [number, number, number] = bak === 'yan' ? [0, -1, 0] : [0.08, -1, 0.3];
+    kadraj(S3, yon, [xm * O, 0, zm * O], ((xb - xa) / 2) * (bak === 'yan' ? 1.05 : 1.14) * O, ((ol.zUst - ol.zAlt) / 2) * 1.1 * O, sure);
   }
 
   function hepsiniKur(hizli = false) {
@@ -185,11 +114,11 @@ export function kur(kok: HTMLElement) {
   kok.querySelectorAll<HTMLElement>('[data-bak]').forEach((b) => b.addEventListener('click', () => kameraKur(b.dataset.bak as 'yan' | 'ust' | 'egik' | 'odak')));
   $('[data-yolla]').addEventListener('click', () => { akis = true; akisD.setAttribute('aria-pressed', 'true'); yenidenYolla(); });
   akisD.addEventListener('click', () => { akis = !akis; akisD.setAttribute('aria-pressed', String(akis)); });
-  const kesitD = $<HTMLButtonElement>('[data-kesit]'); kesitD.addEventListener('click', () => { kesik = !kesik; kesitD.setAttribute('aria-pressed', String(kesik)); for (const m of malz) m.clippingPlanes = kesik ? [kes] : []; S3.iste(); });
+  const kesitD = $<HTMLButtonElement>('[data-kesit]'); kesitD.addEventListener('click', () => { kesik = !kesik; kesitD.setAttribute('aria-pressed', String(kesik)); for (const m of malz) m.clippingPlanes = kesik ? [kes] : []; if (gov) gov.kesit.visible = kesik; S3.iste(); });
   const ayriD = $<HTMLInputElement>('[data-ayri]'); ayriD.addEventListener('change', () => { ayri = ayriD.checked; isinKur(); yenidenYolla(); });
   const aciD = $<HTMLInputElement>('[data-aci]'), aciO = $('[data-aci-sayi]');
   aciD.addEventListener('input', () => { aci = Number(aciD.value); aciO.textContent = `${tr(aci, 2)}°`; isinKur(); hesapYaz(); });
 
   hepsiniKur(true);
-  ayrilirkenYap(() => { dongu.durdur(); if (gov) yok(gov.grup); malz.forEach((m) => m.dispose()); lg.dispose(); lm.dispose(); oda(); arkaT.dispose(); S3.yokEt(); });
+  ayrilirkenYap(() => { dongu.durdur(); if (gov) yok(gov.grup); yokMalz(); etk.forEach((e) => yok(e)); lg.dispose(); lm.dispose(); oda(); arkaT.dispose(); S3.yokEt(); });
 }

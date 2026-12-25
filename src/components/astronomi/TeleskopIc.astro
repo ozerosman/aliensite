@@ -10,7 +10,7 @@ const teleskoplar = ALETLER.filter((a) => a.tur !== 'durbun');
 const gozler = [...new Set(teleskoplar.flatMap((a) => a.gozler))];
 ---
 
-<figure class="emt tz ot" data-teleskop-ic data-bag>
+<figure class="emt tz ot ti" data-teleskop-ic data-bag>
   <div class="emt-ust ot-ust">
     <div><p class="ot-baslik">Teleskobun <em>içi</em></p><p class="tz-kucuk" data-aletad></p></div>
     <div class="tz-dugmeler">
@@ -51,6 +51,7 @@ const gozler = [...new Set(teleskoplar.flatMap((a) => a.gozler))];
 </figure>
 
 <style>
+  .emt.ot.ti { --sahne-yukseklik: clamp(520px, calc(100vh - 190px), 780px); }
   .ti-alt { grid-template-columns: 1fr 1fr 1fr; }
   .ti-dug { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .ti-dug .dugme[aria-pressed='true'] { border-color: var(--pirinc); color: #fff; background: linear-gradient(#5b4220, #2a1f12); }
