@@ -19,12 +19,14 @@ import { hudYaz } from '../gorsel/hud';
 import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { bilesenBul } from './bilesenler.ts';
-import type { BilesenModeli, BilesenTanimi, ModelAyar, ParcaTanimi } from './tanim.ts';
+import { DIRENC_AILESI } from './direnc.tanim.ts';
+import type { BilesenModeli, BilesenTanimi, Egri, ModelAyar, ParcaTanimi } from './tanim.ts';
 import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 
 /** Model yükleyicileri. Yeni bileşen: tanımı bilesenler.ts'e, yükleyicisini buraya ekle. */
 const MODELLER: Record<string, () => Promise<(t: BilesenTanimi, a: ModelAyar) => BilesenModeli>> = {
   led: async () => (await import('./led.model.ts')).ledModelKur,
+  ...Object.fromEntries(DIRENC_AILESI.map((t) => [t.id, async () => (await import('./direnc.model.ts')).AILE_MODELLERI[t.id]])),
 };
 
 interface ParcaDurumu {
@@ -32,6 +34,52 @@ interface ParcaDurumu {
   nesne: THREE.Object3D;
   taban: THREE.Vector3;
   malzemeler: { m: THREE.Material & { opacity: number }; tam: number }[];
+}
+
+/** Yan paneldeki küçük grafik: eğri, eksen uçları ve o anki nokta. */
+function egriCiz(t: HTMLCanvasElement, e: Egri, renk: Record<SozlukAdi, string>): void {
+  const w = t.clientWidth, h = t.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  t.width = Math.round(w * dpr);
+  t.height = Math.round(h * dpr);
+  const c = t.getContext('2d')!;
+  c.scale(dpr, dpr);
+  const st = getComputedStyle(t);
+  const f = (v: number) => (e.logY ? Math.log10(Math.max(v, 1e-30)) : v);
+  const ys = e.noktalar.map((p) => p[1]);
+  const [x0, x1] = e.x ?? [e.noktalar[0][0], e.noktalar[e.noktalar.length - 1][0]];
+  const yr = e.y ?? [Math.min(...ys), Math.max(...ys)];
+  const [y0, y1] = [f(yr[0]), f(yr[1])];
+  const sol = 10, sag = 10, ust = 22, alt = 32;
+  const px = (x: number) => sol + ((x - x0) / (x1 - x0)) * (w - sol - sag);
+  const py = (y: number) => h - alt - Math.min(1, Math.max(0, (f(y) - y0) / (y1 - y0 || 1))) * (h - ust - alt);
+  const xYaz = e.xYaz ?? ((v: number) => String(Math.round(v)));
+  const yYaz = e.yYaz ?? ((v: number) => String(+v.toPrecision(2)).replace('.', ','));
+  c.font = '11px "JetBrains Mono Variable", ui-monospace, monospace';
+  c.strokeStyle = st.getPropertyValue('--cizgi-parlak') || '#456';
+  c.beginPath();
+  c.moveTo(sol, ust);
+  c.lineTo(sol, h - alt);
+  c.lineTo(w - sag, h - alt);
+  c.stroke();
+  c.fillStyle = st.getPropertyValue('--soluk') || '#8e9bb8';
+  c.fillText(`${e.yAd}${e.logY ? ', logaritmik' : ''} · en çok ${yYaz(yr[1])}`, sol, 13);
+  c.fillText(xYaz(x0), sol, h - alt + 13);
+  c.textAlign = 'right';
+  c.fillText(xYaz(x1), w - sag, h - alt + 13);
+  c.textAlign = 'center';
+  c.fillText(e.xAd, w / 2, h - 5);
+  c.strokeStyle = renk.sonuc;
+  c.lineWidth = 2;
+  c.beginPath();
+  e.noktalar.forEach(([x, y], i) => (i ? c.lineTo(px(x), py(y)) : c.moveTo(px(x), py(y))));
+  c.stroke();
+  const [sx, sy] = [Math.min(w - sag, Math.max(sol, px(e.simdi[0]))), py(e.simdi[1])];
+  c.fillStyle = renk.secili;
+  c.beginPath();
+  c.arc(sx, sy, 5, 0, 2 * Math.PI);
+  c.fill();
 }
 
 export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
@@ -60,7 +108,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   s.sahne.environment = ortam.texture;
   s.sahne.environmentIntensity = 0.7;
   pmrem.dispose();
-  const anahtarIsik = new THREE.SpotLight(0xffffff, 3200, 0, 0.6, 0.8, 2);
+  const anahtarIsik = new THREE.SpotLight(0xffffff, 3200 * (tanim.isik ?? 1), 0, 0.6, 0.8, 2);
   anahtarIsik.position.set(10, -22, 26);
   anahtarIsik.target.position.set(...tanim.kamera.hedef);
   const kenarIsik = new THREE.DirectionalLight(0x9fb8ff, 1.2);
@@ -71,6 +119,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   // ---------- Model ----------
   const secenekler: Record<string, string> = {};
   for (const sc of tanim.secenekler ?? []) secenekler[sc.id] = sc.paylasim ? paylasimAl(sc.paylasim, sc.varsayilan) : sc.varsayilan;
+  for (const k of tanim.kaydiricilar ?? []) secenekler[k.id] = String(k.varsayilan);
   const model = modelFab(tanim, { secenekler, aki: sozluk.aki });
   s.sahne.add(model.kok);
 
@@ -288,7 +337,11 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
 
   // ---------- Seçenekler (renk, uç biçimi, bağlantı yönü) ----------
   const hudKok = q('[data-g-hud]');
-  const hudGuncelle = () => hudYaz(kok, model.hud());
+  const egriTuval = q<HTMLCanvasElement>('[data-g-egri]');
+  const hudGuncelle = () => {
+    hudYaz(kok, model.hud());
+    if (egriTuval && model.egri) egriCiz(egriTuval, model.egri(), sozluk);
+  };
   function secenekDegisti(id: string, deger: string, paylas = true) {
     secenekler[id] = deger;
     model.secenek(id, deger);
@@ -314,6 +367,24 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     else el.querySelectorAll<HTMLButtonElement>('[data-deger]').forEach((b) => b.addEventListener('click', () => secenekDegisti(sc.id, b.dataset.deger!)));
     if (sc.paylasim) dinlemeleri.push(paylasimDinle(sc.paylasim, (v) => v !== secenekler[sc.id] && secenekDegisti(sc.id, v, false)));
     secenekDegisti(sc.id, secenekler[sc.id], false); // arayüzü başlangıç değerine getir
+  }
+
+  for (const kt of tanim.kaydiricilar ?? []) {
+    const el = q<HTMLInputElement>(`[data-g-kaydirici="${kt.id}"]`);
+    if (!el) continue;
+    const yaz = () => {
+      q(`[data-g-kay-deger="${kt.id}"]`)!.textContent = kt.yaz(Number(el.value));
+      el.setAttribute('aria-valuetext', kt.yaz(Number(el.value)));
+    };
+    el.value = String(kt.varsayilan); // tarayıcı eski değeri hatırlarsa model ile ayrışmasın
+    yaz();
+    el.addEventListener('input', () => {
+      yaz();
+      secenekler[kt.id] = el.value;
+      model.secenek(kt.id, el.value);
+      hudGuncelle();
+      s.iste();
+    });
   }
 
   // ---------- Çalıştır ve çizim döngüsü ----------
@@ -357,7 +428,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     calistirDugme.textContent = calisiyor ? tanim.calistir.kapat : tanim.calistir.ac;
     calistirDugme.setAttribute('aria-pressed', String(calisiyor));
     model.calistir(calisiyor);
-    if (hudKok) hudKok.hidden = !calisiyor;
+    if (hudKok) hudKok.hidden = !calisiyor && !tanim.hudHep;
     if (calistirCumle) calistirCumle.hidden = !calisiyor;
     cumleGuncelle();
     hudGuncelle();
@@ -366,7 +437,8 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     uyandir();
     s.iste();
   });
-  if (hudKok) hudKok.hidden = true;
+  if (hudKok) hudKok.hidden = !tanim.hudHep;
+  hudGuncelle();
   if (calistirCumle) calistirCumle.hidden = true;
 
   uygula(0);

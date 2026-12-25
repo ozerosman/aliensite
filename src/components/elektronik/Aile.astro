@@ -1,0 +1,45 @@
+---
+// BİR AİLENİN ÜYELERİ TEK YERDE (v0.17.1): sekmeyle seçilen görüntüleyiciler.
+//   <Aile uyeler={['karbon-film', 'metal-film']} />
+// Gizli sekmenin 3B sahnesi kurulmaz (yakinda.ts görünmeyen öğeyi çalıştırmaz); açılınca kurulur, gizlenince çizimi durur.
+import Goruntuleyici from './Goruntuleyici.astro';
+import { bilesenBul } from '../../scripts/elektronik/bilesenler.ts';
+interface Props { uyeler: string[]; ad: string }
+const { uyeler, ad } = Astro.props;
+---
+
+<div class="aile-g" data-aile>
+  <div class="aile-sekme" role="tablist" aria-label={ad}>
+    {uyeler.map((u, i) => <button class="dugme" type="button" role="tab" data-uye={u} aria-selected={i === 0 ? 'true' : 'false'}>{bilesenBul(u).ad}</button>)}
+  </div>
+  {uyeler.map((u, i) => <div role="tabpanel" aria-label={bilesenBul(u).ad} data-uye-panel={u} hidden={i > 0}><Goruntuleyici bilesen={u} /></div>)}
+</div>
+
+<style>
+  .aile-sekme { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 1.6rem; }
+  .aile-sekme [aria-selected='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .aile-g :global(figure.g) { margin-top: 0.8rem; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-aile]').forEach((kok) => {
+      const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('[data-uye]')];
+      const sec = (id: string) => {
+        for (const d of dugmeler) d.setAttribute('aria-selected', String(d.dataset.uye === id));
+        kok.querySelectorAll<HTMLElement>('[data-uye-panel]').forEach((p) => (p.hidden = p.dataset.uyePanel !== id));
+      };
+      dugmeler.forEach((d, i) => {
+        d.addEventListener('click', () => sec(d.dataset.uye!));
+        d.addEventListener('keydown', (e) => {
+          const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!y) return;
+          const h = dugmeler[(i + y + dugmeler.length) % dugmeler.length];
+          h.focus();
+          sec(h.dataset.uye!);
+        });
+      });
+    });
+  });
+</script>

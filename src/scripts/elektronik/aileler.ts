@@ -12,7 +12,7 @@ export interface Aile {
 
 export const AILELER: Aile[] = [
   { id: 'led', ad: 'LED', cumle: 'Akım geçince p-n eklemde ışık doğuyor.', surum: 'v0.17.0' },
-  { id: 'direnc', ad: 'Direnç', cumle: 'Akıma sabit oranda karşı koyar: V = IR.', surum: 'v0.17.1' },
+  { id: 'direnc', ad: 'Direnç', cumle: 'Akıma karşı koyar: V = IR. Karbon filmden varistöre sekiz üye.', surum: 'v0.17.1' },
   { id: 'kondansator', ad: 'Kondansatör', cumle: 'İki levha arasında yük biriktirir.', surum: 'v0.17.2' },
   { id: 'bobin', ad: 'Bobin ve trafo', cumle: 'Akımın değişimine manyetik alanla karşılık verir.', surum: 'v0.17.3' },
   { id: 'role-buzzer-hoparlor', ad: 'Röle, buzzer, hoparlör', cumle: 'Elektrik enerjisini harekete ve sese çevirir.', surum: 'v0.17.3' },
