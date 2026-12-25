@@ -1,0 +1,77 @@
+---
+baslik: Direnç
+ozet: Karbon filmden varistöre sekiz direnç. Kabuğunu aç, akımın geçtiği yolu gör; renk kodunu iki yönlü oku, ne zaman yanacağına bak.
+seviye: giris
+sira: 3
+etiketler: [direnç, renk kodu, SMD, potansiyometre, termistör, LDR, varistör, gerilim bölücü]
+onceki: elektronik/temel-komponentler/led
+---
+
+import Aile from '@/components/elektronik/Aile.astro';
+import DirencAraci from '@/components/elektronik/DirencAraci.astro';
+import Not from '@/components/Not.astro';
+
+Direnç, akıma karşı koyan parça. Uçlarına $V$ uygularsan içinden $I = V/R$ akar ve harcadığı güç ısıya döner. Devrede akımı sınırlar, gerilimi böler, bazıları da ısıyı ya da ışığı ölçmeye yarar.
+
+<Aile ad="Direnç ailesi" uyeler={['karbon-film', 'metal-film', 'telli', 'smd', 'potansiyometre', 'termistor', 'ldr', 'varistor']} />
+
+## Aynı malzemeden 100 Ω da 1 MΩ da nasıl çıkıyor?
+
+Bir iletkenin direnci boyuyla artar, kesitiyle azalır:
+
+$$R = \rho\,\frac{L}{A}$$
+
+$\rho$ malzemenin özdirenci (resistivity), $L$ akımın gittiği yol, $A$ akımın geçtiği kesit. Karbon filmde çubuk hep aynı boyda. Fabrikada filme sarmal bir oluk açılıyor: akım artık çubuk boyunca dümdüz gidemiyor, dar bir şeridin üstünde dolana dolana ilerliyor. $L$ uzuyor, $A$ küçülüyor. Yukarıda "Sarmal kesik"i çektikçe değer ve bantlar bu hesapla birlikte değişiyor.
+
+SMD dirençte aynı ayarı lazerle açılan kısa bir oluk yapıyor.
+
+## Renk kodu
+
+Bir banda tıkla, rengini seç. Ya da değeri yaz, bantlar boyansın.
+
+<DirencAraci mod="kod" />
+
+Dört bantta ilk ikisi basamak, üçüncüsü çarpan ($10^n$), dördüncüsü tolerans. Beş bantta basamak sayısı üç. SMD kodunda da aynı mantık var: 472, yani $47 \times 10^2 = 4700\ \Omega$. Küçük değerlerde R ondalık virgülün yerini tutuyor: 4R7 = 4,7 Ω.
+
+## Ne zaman yanar?
+
+$$P = VI = I^2R = \frac{V^2}{R}$$
+
+Üçü de aynı şey; Ohm yasasını yerine koyunca birbirine dönüşüyorlar. Gövde bu gücü havaya veremezse ısınır. Aynı 5 V, 10 kΩ'da fark edilmez, 47 Ω'da ¼ W'lık direnci zorlar.
+
+<DirencAraci mod="guc" />
+
+<Not tur="bilgi" baslik="Sıcaklık nereden geliyor?">
+¼ W karbon filmi 70 °C ortamda anma gücünde 155 °C'ye çıkıyor kabul ettim; buradan watt başına 340 °C çıkıyor. Gerçekte bacakların uzunluğu ve karttaki bakır bunu değiştirir. Bir cisim yaklaşık 525 °C'den önce gözle görülür kızarmaz, o yüzden gövde önce kararıyor.
+</Not>
+
+## İki direnç yan yana
+
+<DirencAraci mod="devre" />
+
+Telin kalınlığı akımı, rengi gerilimi gösteriyor. Seri bağlıda tek yol var, akım ortak:
+
+$$R_{\text{seri}} = R_1 + R_2 \qquad \frac{1}{R_{\text{paralel}}} = \frac{1}{R_1} + \frac{1}{R_2} \qquad V_{\text{çıkış}} = V\,\frac{R_2}{R_1+R_2}$$
+
+Paralelde gerilim ortak, akımlar toplanıyor; $I = V/R$ olduğu için tersleri toplamak akımları toplamak demek. Bölücü ise seri devrenin ortasından okumak. LDR ya da NTC'yi iki dirençten biri yaparsan ışığı ya da sıcaklığı gerilim olarak okursun.
+
+## Hangisi nerede?
+
+| Tür | Güçlü yanı | Dikkat |
+| --- | --- | --- |
+| Karbon film | Ucuz, her yerde | ±%5; sıcaklıkla kayar |
+| Metal film | ±%1, az gürültü | Ölçüm ve ses devreleri için |
+| Telli | Büyük güç | Bobin gibi davranır; yüksek frekansta kullanılmaz |
+| SMD | Küçük, makineyle dizilir | Güç sınırı boyuna bağlı |
+| Potansiyometre | Elle ayar | Silecek aşınır, cızırdar |
+| NTC | Sıcaklık ölçümü, ilk akımı sınırlama | Eğrisi doğru değil, tablo ya da formül ister |
+| PTC | Kendini sıfırlayan sigorta | Soğuyana kadar akımı kesik tutar |
+| LDR | Basit ışık algılama | Yavaş; kadmiyum içerir |
+| Varistör | Ani yüksek gerilimi yutma | Her darbede yıpranır; sigortayla birlikte kullanılır |
+
+## Sık yapılan hatalar
+
+- **Gücü unutmak.** Değeri doğru, boyu küçük direnç yanar.
+- **Bölücüyü güç kaynağı sanmak.** Yük bağlayınca çıkış düşer; yukarıda dene.
+- **Direnci devredeyken ölçmek.** Ölçü aleti ona paralel kalan her şeyi de ölçer.
+- **Bantları ters okumak.** Tolerans bandı (altın, gümüş ya da ayrık duran) sağda kalmalı.

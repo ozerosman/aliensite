@@ -2,9 +2,11 @@
 // modelinin yükleyicisini goruntuleyici.ts'teki MODELLER'e yaz. Sunucu tarafında (Astro) okunur; Three.js içermez.
 import type { BilesenTanimi } from './tanim.ts';
 import { ledTanim } from './led.tanim.ts';
+import { DIRENC_AILESI } from './direnc.tanim.ts';
 
 export const BILESENLER: Record<string, BilesenTanimi> = {
   [ledTanim.id]: ledTanim,
+  ...Object.fromEntries(DIRENC_AILESI.map((t) => [t.id, t])),
 };
 
 export function bilesenBul(id: string): BilesenTanimi {

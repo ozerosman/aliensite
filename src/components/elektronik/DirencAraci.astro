@@ -1,0 +1,111 @@
+---
+// DİRENÇ ARACI (v0.17.1). Üç kip: <DirencAraci mod="kod" /> renk ve SMD kodu iki yönlü, "guc" ısınma, "devre" seri/paralel/bölücü.
+// Hesap: src/scripts/elektronik/direnc-fizik.ts
+import Hud from '../gorsel/Hud.astro';
+import { BANTLAR } from '../../scripts/elektronik/direnc-fizik.ts';
+interface Props { mod: 'kod' | 'guc' | 'devre' }
+const { mod } = Astro.props;
+const basliklar = { kod: 'Renk kodu ve SMD kodu', guc: 'Güç ve ısınma', devre: 'Seri, paralel, bölücü' };
+---
+
+<figure class="da" data-direnc-araci data-mod={mod} data-bag>
+  <figcaption class="etiket">{basliklar[mod]}</figcaption>
+  {mod === 'kod' && (
+    <div>
+      <div class="da-satir" role="group" aria-label="Bant sayısı">
+        <button class="dugme" type="button" data-bant="4" aria-pressed="true">4 bant</button>
+        <button class="dugme" type="button" data-bant="5" aria-pressed="false">5 bant</button>
+        <label class="da-yaz">Değer yaz <input type="text" data-deger value="4,7k" inputmode="text" autocomplete="off" spellcheck="false" /></label>
+        <label class="da-yaz">SMD kodu yaz <input type="text" data-smd value="472" maxlength="4" autocomplete="off" spellcheck="false" /></label>
+      </div>
+      <svg viewBox="0 0 640 170" class="da-direnc" role="group" aria-label="Direnç gövdesi; bir banda tıkla, rengini seç">
+        <line x1="0" y1="85" x2="640" y2="85" class="tel" />
+        <path class="govde" d="M150 35 q-32 0 -32 50 t32 50 q24 0 44 -12 h252 q20 12 44 12 q32 0 32 -50 t-32 -50 q-24 0 -44 12 h-252 q-20 -12 -44 -12z" />
+        <g data-bantlar></g>
+      </svg>
+      <div class="da-renkler" role="group" aria-label="Seçili bandın rengi">
+        {BANTLAR.map((b) => <button type="button" data-renk={b.id} style={`--b:${b.renk}`}><i /><span>{b.ad}</span></button>)}
+      </div>
+      <p class="da-sonuc" data-sonuc aria-live="polite"></p>
+      <p class="da-not" data-not></p>
+    </div>
+  )}
+  {mod === 'guc' && (
+    <div class="da-iki">
+      <div>
+        <svg viewBox="0 0 560 200" class="da-direnc" role="img" aria-label="¼ W direnç, akım arttıkça ısınan gövde">
+          <line x1="0" y1="80" x2="560" y2="80" class="tel" />
+          <path class="govde" data-govde d="M150 40 q-26 0 -26 40 t26 40 q20 0 36 -10 h188 q16 10 36 10 q26 0 26 -40 t-26 -40 q-20 0 -36 10 h-188 q-16 -10 -36 -10z" />
+          <g class="da-olcek"><rect x="60" y="152" width="440" height="10" rx="5" /><rect data-dolu x="60" y="152" width="0" height="10" rx="5" />
+            <line data-sinir y1="144" y2="170" /><text data-sinir-yazi y="188" text-anchor="middle">155 °C sınır</text></g>
+        </svg>
+        <p class="da-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>Direnç <output data-o="r"></output><input type="range" data-g="r" min="0" max="5" step="0.01" value="2" /></label>
+        <label>Uçlarındaki gerilim <output data-o="v"></output><input type="range" data-g="v" min="0" max="24" step="0.1" value="5" /></label>
+        <Hud baslik="Isınma" nokta="sonuc" satirlar={[{ ad: 'Akım I = V/R', id: 'i' }, { ad: 'Güç P = I²R', id: 'p', sonuc: true }, { ad: 'Gövde ≈', id: 't' }, { ad: '¼ W için en büyük V', id: 'vmax' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'devre' && (
+    <div class="da-iki">
+      <div>
+        <div class="da-satir" role="group" aria-label="Devre">
+          <button class="dugme" type="button" data-devre="seri" aria-pressed="false">Seri</button>
+          <button class="dugme" type="button" data-devre="paralel" aria-pressed="false">Paralel</button>
+          <button class="dugme" type="button" data-devre="bolucu" aria-pressed="true">Gerilim bölücü</button>
+        </div>
+        <svg viewBox="0 0 520 260" class="da-devre" role="img" aria-label="Seçili devre; çizgi kalınlığı akımı, renk gerilimi gösterir"><g data-cizim></g></svg>
+        <p class="da-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>Kaynak <output data-o="v"></output><input type="range" data-g="v" min="1" max="12" step="0.1" value="5" /></label>
+        <label>R₁ <output data-o="r1"></output><input type="range" data-g="r1" min="2" max="5" step="0.01" value="4" /></label>
+        <label>R₂ <output data-o="r2"></output><input type="range" data-g="r2" min="2" max="5" step="0.01" value="4" /></label>
+        <label data-yuk>Yük direnci <output data-o="ry"></output><input type="range" data-g="ry" min="2" max="6.02" step="0.02" value="6.02" /></label>
+        <Hud baslik="Devre" nokta="aki" satirlar={[{ ad: 'Eşdeğer direnç', id: 'es', sonuc: true }, { ad: 'Kaynaktan akım', id: 'i' }, { ad: 'R₁ üstünde', id: 'v1' }, { ad: 'R₂ üstünde', id: 'v2' }]} />
+      </div>
+    </div>
+  )}
+</figure>
+
+<style>
+  .da { position: relative; left: 50%; transform: translateX(-50%); width: min(1000px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .da-satir { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; margin: 0.6rem 0; }
+  .da [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .da-yaz { display: flex; gap: 0.4rem; align-items: center; font-size: 0.88rem; color: var(--soluk); }
+  .da input[type='text'] { width: 6rem; font: 500 14px var(--yazi-hud); color: var(--metin); background: var(--zemin); border: 1px solid var(--cizgi-parlak); border-radius: 6px; padding: 0.3rem 0.5rem; }
+  .da-direnc { display: block; width: 100%; max-width: 640px; margin: 0 auto; }
+  .tel { stroke: #b9c0cd; stroke-width: 7; }
+  .govde { fill: #d9b98a; }
+  .da-renkler { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.35rem; }
+  .da-renkler button { display: flex; gap: 0.5rem; align-items: center; font: inherit; font-size: 13px; color: var(--metin); background: none; border: 1px solid var(--cizgi); border-radius: 7px; padding: 0.3rem 0.5rem; cursor: pointer; }
+  .da-renkler button:disabled { opacity: 0.25; cursor: default; }
+  .da-renkler i { width: 18px; height: 18px; border-radius: 4px; background: var(--b); border: 1px solid #ffffff44; }
+  .da-sonuc { margin: 0.8rem 0 0; font-size: 1.02rem; color: var(--metin); min-height: 1.5em; }
+  .da-not { margin: 0.3rem 0 0; font-size: 0.86rem; color: var(--soluk); min-height: 1.4em; }
+  .da-iki { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.2rem; align-items: start; }
+  .da-iki label { display: block; font-size: 0.88rem; color: var(--soluk); margin-bottom: 0.55rem; }
+  .da-iki output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .da-iki input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .da-olcek rect { fill: #1c2333; }
+  .da-olcek [data-dolu] { fill: var(--sicak); }
+  .da-olcek line { stroke: var(--metin); stroke-width: 2; }
+  .da-olcek text { fill: var(--soluk); font: 12px var(--yazi-hud); }
+  .da-devre { width: 100%; }
+  @media (max-width: 800px) { .da-iki { grid-template-columns: 1fr; } }
+</style>
+<style is:global>
+  .da-bant { cursor: pointer; stroke: #0006; stroke-width: 1; }
+  .da-bant.secili, .da-bant:focus-visible { stroke: #fff; stroke-width: 3; outline: none; }
+  .da-devre text { font: 13px var(--yazi-hud); fill: var(--metin); }
+  .da-devre .soluk { fill: var(--soluk); }
+  .da-devre path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { direncAraciKur } from '../../scripts/elektronik/direnc-araci';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-direnc-araci]').forEach(direncAraciKur));
+</script>

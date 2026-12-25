@@ -44,6 +44,31 @@ export interface SecenekTanimi {
   paylasim?: string;
 }
 
+/** Sürekli ayar (sıcaklık, ışık, mil…). Değer modele secenek(id, metin) ile gider. */
+export interface KaydiriciTanimi {
+  id: string;
+  ad: string;
+  min: number;
+  max: number;
+  adim: number;
+  varsayilan: number;
+  yaz: (v: number) => string;
+}
+
+/** Yan paneldeki küçük grafik: eğri ve o anki nokta. */
+export interface Egri {
+  xAd: string;
+  yAd: string;
+  noktalar: [number, number][];
+  simdi: [number, number];
+  logY?: boolean;
+  /** Eksen aralığı; yoksa noktalardan. */
+  x?: [number, number];
+  y?: [number, number];
+  xYaz?: (v: number) => string;
+  yYaz?: (v: number) => string;
+}
+
 export interface BilesenTanimi {
   id: string;
   ad: string;
@@ -52,6 +77,11 @@ export interface BilesenTanimi {
   kamera: { konum: V3; hedef: V3; yakinlik: [number, number] };
   parcalar: ParcaTanimi[];
   secenekler?: SecenekTanimi[];
+  kaydiricilar?: KaydiriciTanimi[];
+  /** Sayı kutusu Çalıştır'a basılmadan da görünsün. */
+  hudHep?: boolean;
+  /** Anahtar ışığın çarpanı (açık renkli gövdeler yanmasın diye); varsayılan 1. */
+  isik?: number;
   calistir: {
     /** Düğme yazıları */
     ac: string;
@@ -61,7 +91,7 @@ export interface BilesenTanimi {
     /** Seçenek `yon` = 'ters' iken gösterilecek cümle (yoksa `cumle`). */
     cumleTers?: string;
     /** HUD kutusu: başlık ve satırlar (id → model.hud() değeri) */
-    hud: { baslik: string; satirlar: { ad: string; id: string }[] };
+    hud: { baslik: string; satirlar: { ad: string; id: string; sonuc?: boolean }[] };
   };
   /** Sayı kaynağı satırı: hangi tip parça, hangi değerler. */
   kaynak: string;
@@ -89,5 +119,6 @@ export interface BilesenModeli {
   adim(dt: number): void;
   /** HUD için canlı değerler (data-hud adı → metin). */
   hud(): Record<string, string>;
+  egri?(): Egri;
   yokEt(): void;
 }
