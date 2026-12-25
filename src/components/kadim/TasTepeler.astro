@@ -1,0 +1,126 @@
+---
+// TAŞ TEPELER HARİTASI (v0.18.2). Veri: src/data/kadim/tas-tepeler.json. Yalnız SVG; arazi çizilmez (elimdeki yükseklik verisi bu ölçekte fazla kaba).
+// Halkalar seçili yerden yürüme mesafesi: 1 saat, 1 gün (8 saat).
+import veri from '../../data/kadim/tas-tepeler.json';
+const G = 900, Y = 500, orta = { enlem: 37.165, boylam: 38.99 };
+const olc = 8.4; // px / km
+const kx = 111.32 * Math.cos((orta.enlem * Math.PI) / 180), ky = 111.2;
+const px = (p: { enlem: number; boylam: number }) => [G / 2 + (p.boylam - orta.boylam) * kx * olc, Y / 2 - (p.enlem - orta.enlem) * ky * olc] as const;
+const renk = Object.fromEntries(veri.donemler.map((d) => [d.id, d.renk]));
+// Birbirine yakın noktaların yazısı çakışmasın
+const solda = new Set(['ayanlar', 'yenimahalle', 'harbetsuvan', 'mendiktepe', 'sefertepe']);
+const ilk = veri.alanlar[0];
+const [sx, sy] = px(veri.sehir);
+---
+
+<figure class="tt" data-tas-tepeler data-olc={olc}>
+  <div class="tt-iki">
+    <svg viewBox={`0 0 ${G} ${Y}`} role="group" aria-label="Şanlıurfa çevresindeki Taş Tepeler alanları; birini seç">
+      <defs><clipPath id="tt-k"><rect width={G} height={Y} rx="10" /></clipPath></defs>
+      <rect class="zemin" width={G} height={Y} rx="10" />
+      <g clip-path="url(#tt-k)">
+        <g data-halkalar class="halka"><circle r={4.5 * olc} /><circle r={36 * olc} /><text dy={-4.5 * olc - 5}>1 saat</text><text dy={36 * olc - 8}>1 gün yürüyüş</text></g>
+        <g data-cizgiler class="cizgi"></g>
+        <text class="ova" x={px({ enlem: 36.96, boylam: 38.98 })[0]} y={px({ enlem: 36.96, boylam: 38.98 })[1]}>Harran Ovası</text>
+        <rect class="sehir" x={sx - 5} y={sy - 5} width="10" height="10" /><text class="sehir-ad" x={sx + 4} y={sy - 12}>{veri.sehir.ad}</text>
+        {veri.alanlar.map((a) => {
+          const [x, y] = px(a);
+          const s = solda.has(a.id);
+          return (
+            <g class="yer" data-yer={a.id} data-x={x} data-y={y} role="button" tabindex="0" aria-label={a.ad} aria-pressed={a === ilk ? 'true' : 'false'} style={`--d:${renk[a.donem]}`}>
+              <circle class="hedef" cx={x} cy={y} r="17" />
+              <circle class="nokta" cx={x} cy={y} r="7" stroke-dasharray={a.yaklasik ? '3 2' : undefined} />
+              <text x={x + (s ? -13 : 13)} y={y + 5} text-anchor={s ? 'end' : 'start'}>{a.ad}</text>
+            </g>
+          );
+        })}
+      </g>
+      <g class="olcek"><path d={`M20 ${Y - 20} h${20 * olc}`} /><text x="20" y={Y - 28}>20 km</text></g>
+      <g class="kuzey"><path d={`M${G - 30} 52 v-28 m-6 8 l6 -9 l6 9`} /><text x={G - 30} y="68">K</text></g>
+    </svg>
+    <div class="tt-bilgi" aria-live="polite">
+      <h3 data-tt="ad"></h3>
+      <p class="donem"><i data-tt-donem></i><span data-tt="donem"></span></p>
+      <p data-tt="bulgu"></p>
+      <p class="kaynak">Kaynak: <a data-tt-kaynak rel="noopener noreferrer" target="_blank"></a><span data-tt="konum"></span></p>
+      <h4>En yakın üçü</h4>
+      <ul data-tt-yakin></ul>
+    </div>
+  </div>
+  <ul class="tt-lejant">{veri.donemler.map((d) => <li><i style={`background:${d.renk}`} />{d.ad}</li>)}</ul>
+  <figcaption>Süreler kuş uçuşu uzaklık ve saatte 4,5 km ile; gerçek yol daha uzun. Konumlar Megalithic Portal ve Wikipedia'dan. {veri.konumsuz.join(' ve ')} da projede, ama güvenilir koordinatını bulamadığım için haritada yok.</figcaption>
+  <script type="application/json" data-tt-veri set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+</figure>
+
+<style>
+  .tt { position: relative; left: 50%; transform: translateX(-50%); width: min(1220px, calc(100vw - 2.4rem)); margin: 1.6rem 0; padding: 0.9rem; box-sizing: border-box; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: var(--zemin); }
+  .tt-iki { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem; align-items: stretch; }
+  svg { width: 100%; display: block; }
+  .zemin { fill: color-mix(in srgb, var(--zemin) 82%, #c9b48a); stroke: var(--cizgi-parlak); }
+  .halka circle { fill: none; stroke: var(--metin); stroke-opacity: 0.35; stroke-dasharray: 3 5; }
+  .halka text { text-anchor: middle; font: 12px var(--yazi-hud); fill: var(--soluk); }
+  .ova { font: italic 17px var(--yazi-metin, serif); fill: var(--soluk); letter-spacing: 0.16em; text-anchor: middle; opacity: 0.8; }
+  .sehir { fill: var(--metin); }
+  .sehir-ad { font: 600 13px var(--yazi-hud); fill: var(--metin); }
+  .yer { cursor: pointer; outline: none; }
+  .hedef { fill: transparent; }
+  .nokta { fill: var(--d); stroke: var(--zemin); stroke-width: 2; }
+  .yer text { font: 14px var(--yazi-metin, sans-serif); fill: var(--metin); paint-order: stroke; stroke: color-mix(in srgb, var(--zemin) 82%, #c9b48a); stroke-width: 4; }
+  .yer:hover .hedef, .yer:focus-visible .hedef { stroke: var(--d); stroke-width: 2; }
+  .yer[aria-pressed='true'] .hedef { stroke: var(--d); stroke-width: 3; }
+  .yer[aria-pressed='true'] text { font-weight: 700; }
+  .olcek path, .kuzey path { stroke: var(--metin); stroke-width: 2; fill: none; }
+  .olcek text, .kuzey text { font: 12px var(--yazi-hud); fill: var(--metin); }
+  .kuzey text { text-anchor: middle; }
+  .tt-bilgi { border: 1px solid var(--cizgi-parlak); border-radius: 10px; padding: 1rem 1.1rem; background: var(--zemin); }
+  .tt-bilgi h3 { margin: 0; font-size: 1.25rem; }
+  .tt-bilgi h4 { margin: 0.9rem 0 0.2rem; font-size: 0.85rem; }
+  .tt-bilgi p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.55; }
+  .tt-bilgi .kaynak { font-size: 0.8rem; color: var(--soluk); }
+  .donem { display: flex; gap: 0.45rem; align-items: center; font-size: 0.85rem !important; color: var(--soluk); }
+  .donem i, .tt-lejant i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+  .tt-bilgi ul { margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
+  .tt-lejant { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; list-style: none; padding: 0; margin: 0.7rem 0 0; font-size: 0.85rem; }
+  .tt-lejant li { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+  figcaption { font-size: 0.82rem; color: var(--soluk); margin-top: 0.4rem; }
+  @media (max-width: 900px) { .tt-iki { grid-template-columns: 1fr; } }
+</style>
+<style is:global>
+  .tt .cizgi line { stroke: var(--metin); stroke-opacity: 0.55; stroke-width: 1.5; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { uzaklik, yurume } from '../../scripts/kadim/uzaklik.ts';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-tas-tepeler]').forEach((kok) => {
+      const veri = JSON.parse(kok.querySelector('[data-tt-veri]')!.textContent!);
+      const yerler = [...kok.querySelectorAll<SVGGElement>('[data-yer]')];
+      const el = (id: string) => yerler.find((y) => y.dataset.yer === id)!;
+      const yaz = (ad: string, s: string) => (kok.querySelector(`[data-tt="${ad}"]`)!.textContent = s);
+      function sec(id: string) {
+        const a = veri.alanlar.find((x: any) => x.id === id);
+        const d = veri.donemler.find((x: any) => x.id === a.donem);
+        const e = el(id);
+        for (const y of yerler) y.setAttribute('aria-pressed', String(y === e));
+        yaz('ad', a.ad); yaz('donem', d.ad); yaz('bulgu', a.bulgu); yaz('konum', a.yaklasik ? '. Haritadaki yeri yaklaşık.' : '');
+        kok.querySelector<HTMLElement>('[data-tt-donem]')!.style.background = d.renk;
+        const k = kok.querySelector<HTMLAnchorElement>('[data-tt-kaynak]')!;
+        k.textContent = a.kaynak; k.href = a.kaynakUrl;
+        kok.querySelector('[data-halkalar]')!.setAttribute('transform', `translate(${e.dataset.x} ${e.dataset.y})`);
+        const yakin = veri.alanlar.filter((x: any) => x !== a).map((x: any) => ({ x, km: uzaklik(a, x) })).sort((p: any, q: any) => p.km - q.km).slice(0, 3);
+        kok.querySelector('[data-tt-yakin]')!.replaceChildren(...yakin.map(({ x, km }: any) => { const li = document.createElement('li'); li.textContent = `${x.ad}: ${km.toFixed(1).replace('.', ',')} km, yaklaşık ${yurume(km)}`; return li; }));
+        kok.querySelector('[data-cizgiler]')!.replaceChildren(...yakin.map(({ x }: any) => {
+          const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'), h = el(x.id);
+          for (const [ad, v] of [['x1', e.dataset.x], ['y1', e.dataset.y], ['x2', h.dataset.x], ['y2', h.dataset.y]] as const) l.setAttribute(ad, v!);
+          return l;
+        }));
+      }
+      for (const y of yerler) {
+        y.addEventListener('click', () => sec(y.dataset.yer!));
+        y.addEventListener('keydown', (o) => { if (o.key === 'Enter' || o.key === ' ') { o.preventDefault(); sec(y.dataset.yer!); } });
+      }
+      sec(veri.alanlar[0].id);
+    });
+  });
+</script>

@@ -1,0 +1,63 @@
+---
+baslik: Taş Tepeler
+ozet: Göbeklitepe'nin çevresindeki tepeler, "tapınak mı, yerleşim mi" sorusu ve kuyruklu yıldız iddiası. Her biri kaynağıyla ve kendi etiketiyle.
+seviye: giris
+sira: 2
+etiketler: [Taş Tepeler, Karahantepe, Sayburç, Neolitik, harita]
+onceki: kadim/medeniyetler/gobeklitepe
+---
+
+import TasTepeler from '@/components/kadim/TasTepeler.astro';
+import GorusSeridi from '@/components/kadim/GorusSeridi.astro';
+import Etiketli from '@/components/kadim/Etiketli.astro';
+
+Göbeklitepe tek başına durmuyor. Şanlıurfa'nın çevresinde aynı çağdan, birbirine yürüyerek gidilebilen bir düzine tepe daha var. Taş Tepeler, bunları birlikte kazan projenin adı.
+
+## Haritada
+
+Bir tepeye tıkla. Halkalar oradan bir saatte ve bir günde yürünebilecek uzaklığı gösteriyor.
+
+<TasTepeler />
+
+Karahantepe ile Harbetsuvan arası bir buçuk saat. Sayburç ile Çakmaktepe arası bir saatten az. Birbirlerinden habersiz yaşamış olmaları zor: aynı T biçimi, aynı hayvanlar, benzer yüzler tepeden tepeye tekrar ediyor.
+
+<Etiketli tur="yorum">
+Renkler kesin tarih değil. Çakmaktepe ile Mendiktepe'yi kazanlar, buraların Göbeklitepe'de şimdiye kadar kazılanların çoğundan eski göründüğünü söylüyor. Çakmaktepe'de kayaya oyulmuş yuvarlak evler var; Mendiktepe'nin dikilitaşları küçük ve T biçiminde değil. Doğruysa yerleşik hayat büyük anıtlardan önce başlamış.
+</Etiketli>
+
+## Tapınak mı, yerleşim mi?
+
+Klaus Schmidt Göbeklitepe'yi "tepedeki bir katedral" gibi görüyordu: göçebe grupların toplandığı, kimsenin oturmadığı bir yer. Otuz yılda bu resim değişti.
+
+<GorusSeridi olaylar={[
+  { yil: 1995, ad: 'Kazı başlıyor', yazi: 'Schmidt ocak ve ev izi bulamıyor. En yakın su kaynağı yaklaşık 5 km uzakta. Sonucu: burası bir kutsal alan, oturulan bir yer değil.' },
+  { yil: 2011, ad: '“Bunlar ev de olabilir”', yazi: 'Edward Banning, o dünyada kutsal ile gündelik hayatın ayrılmadığını, yapıların sembollerle dolu büyük evler olabileceğini öne sürüyor.' },
+  { yil: 2019, ad: 'Yedi bin öğütme taşı', yazi: 'Laura Dietrich ve arkadaşları 7.268 öğütme aletini inceliyor. Burada çok miktarda yabani tahıl işlenmiş; gündelik ihtiyaçtan bile fazla.' },
+  { yil: 2020, ad: 'Ocaklı küçük yapılar ve sarnıç', yazi: 'Kazı ekibi en eski evrede ocaklı küçük yapılar ve kayaya oyulmuş, yaklaşık 140 metreküplük bir çukur bildiriyor. Yağmur suyu toplamış olabilir.' },
+  { yil: 2026, ad: 'Kuzeyde dörtgen yapılar', yazi: 'Ağustosta, ana alanın kuzeyinde 1500 metrekarelik yeni bir alanda dörtgen planlı yapılar çıkıyor. Necmi Karul ilk izlenimin konut olduğunu söylüyor; kesinleşmesi için daha çok kanıt gerekiyor.' },
+]} />
+
+<Etiketli tur="yorum" kaynak="Banning 2023, Open Archaeology" kaynakUrl="https://www.degruyterbrill.com/document/doi/10.1515/opar-2022-0317/html">
+Göbeklitepe'de gündelik hayatın da geçtiği artık pek tartışılmıyor. Açık kalan, büyük yuvarlak yapıların ne için kullanıldığı. "Tapınak ya da ev" belki de bizim ayrımımız.
+</Etiketli>
+
+## Kuyruklu yıldız iddiası
+
+<Etiketli tur="spekulasyon" kaynak="Sweatman ve Tsikritsis 2017" kaynakUrl="https://core.ac.uk/download/131067069.pdf">
+Martin Sweatman ve Dimitrios Tsikritsis, D yapısındaki 43 numaralı dikilitaşın hayvanlarını takımyıldızlarıyla eşleştirdi. Taşın MÖ 10.950 dolayını, yani Genç Dryas soğumasını başlattığı düşünülen bir kuyruklu yıldız çarpmasını kaydettiğini savundular.
+</Etiketli>
+
+Alanı kazan ekip aynı dergide cevap verdi. Başlıca itirazları:
+
+- **Tarih tutmuyor.** Göbeklitepe'nin eldeki tarihleri Genç Dryas'ın başına değil, sonuna denk geliyor.
+- **Takımyıldızları evrensel değil.** Bugünkü şekillerin on iki bin yıl önce, başka bir kültürde de aynı görüldüğü varsayımı ikna edici değil.
+- **Taşın bir kısmı atlanmış.** 43'ün dar yüzlerinde de kabartmalar var; eşleştirme onlara değinmiyor.
+- **Çarpmanın kendisi tartışmalı.** Genç Dryas'ı bir kuyruklu yıldızın başlattığı bilim dünyasında kabul edilmiş değil.
+
+<Etiketli tur="bulgu" kaynak="Notroff ve ark. 2017, More than a vulture" kaynakUrl="https://www.dainst.blog/the-tepe-telegrams/2017/07/03/more-than-a-vulture-a-response-to-sweatman-and-tsikritsis/">
+Kesin olan şu: 43 numaralı taşta bir akbaba, bir akrep, başka kuşlar ve başsız bir insan var. Ne anlattıklarını bilmiyoruz.
+</Etiketli>
+
+<Etiketli tur="spekulasyon">
+Graham Hancock gibi yazarlar Göbeklitepe'yi buzul çağında yok olmuş ileri bir medeniyetin mirası sayıyor. Kazılarda böyle bir medeniyetten kalan alet, yerleşim ya da yazı çıkmadı. Çakmaktepe ve Mendiktepe gibi daha eski ve daha sade yerler de tersini düşündürüyor: bu ustalık başka yerden gelmedi, burada adım adım büyüdü.
+</Etiketli>

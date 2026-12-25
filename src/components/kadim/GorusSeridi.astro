@@ -1,0 +1,24 @@
+---
+// GÖRÜŞ NASIL DEĞİŞTİ (v0.18.2): yıl sırasıyla olaylar. Aralardaki boşluk gerçek yıl farkıyla orantılı.
+//   <GorusSeridi olaylar={[{ yil: 1995, ad: '…', yazi: '…' }]} />
+interface Props { olaylar: { yil: number; ad: string; yazi: string }[] }
+const { olaylar } = Astro.props;
+---
+
+<ol class="gs">
+  {olaylar.map((o, i) => (
+    <li style={`--ara:${i ? Math.min(40, (o.yil - olaylar[i - 1].yil) * 1.6) : 0}px`}>
+      <time>{o.yil}</time>
+      <div><b>{o.ad}</b><p>{o.yazi}</p></div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .gs { list-style: none; padding: 0; margin: 1.4rem 0; }
+  .gs li { display: grid; grid-template-columns: 4rem 1fr; gap: 1.6rem; margin: 0; padding-top: calc(0.5rem + var(--ara)); position: relative; }
+  .gs li::before { content: ''; position: absolute; left: 4.75rem; top: 0; bottom: 0; width: 2px; background: var(--cizgi-parlak); }
+  .gs li::after { content: ''; position: absolute; left: calc(4.75rem - 4px); top: calc(1.05rem + var(--ara)); width: 10px; height: 10px; border-radius: 50%; background: var(--vurgu); }
+  .gs time { font: 600 1rem/1.7 var(--yazi-hud); text-align: right; color: var(--vurgu); }
+  .gs p { margin: 0.15rem 0 0.5rem; }
+</style>
