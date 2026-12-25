@@ -7,6 +7,22 @@ Aynı anda birkaç sohbet kod yazıyor. Her sohbet işe başlamadan bunu okur. P
 2. Kısa plan yaz (en çok bir sayfa): ne görünecek, neyle etkileşilecek, hangi veri nereden. Soruları önerinle birlikte tek seferde sor. Onaydan sonra kodla.
 3. **Önce görüntüye bak.** Osman video eklediyse karelerini çıkar (`ffmpeg`), büyük aç, neyi alacağını yaz. v0.28.0 bu yapılmadığı için geri döndü: hesap doğruydu, sahne düz ve basitti.
 
+## Sürüm numaraları
+Numara işe bağlı, birleşme sırasına değil. Dosyalara Merkez yazar; sohbet numarayı PR başlığında kullanır.
+
+| Sürüm | İş | Dal |
+|---|---|---|
+| v0.29.0 | Optik II: dalgalar (Merkez) | `optik-3-dalgalar` |
+| v0.30.0 | Kadim Dünya: Sümer | `kadim-4-sumer` |
+| v0.31.0 | Kuran: Mekke | `kuran-4-sehirler` |
+| v0.31.1 | Kuran: Medine | `kuran-5-medine` |
+| v0.32.0 | Astronomi: Teleskop | `astronomi-4-teleskop` |
+| v0.33.0 | Astronomi: Samanyolu | `astronomi-5-samanyolu` |
+| v0.34.0 | Elektronik: Kondansatör ailesi | `elektronik-2-kondansator` |
+| v0.34.1 | Elektronik: Bobin ve trafo | `elektronik-3-bobin` |
+
+Eski planlardaki numaralar (ör. teleskop v0.22, kondansatör v0.17.2) geçersiz. Düzeltme gerekirse son hane artar.
+
 ## Görünüş çıtası
 - Ölçü `src/scripts/optik/` ve `src/components/optik/`: gerçek malzeme, ışık, akan hareket, sahne sayfanın enine, altta göstergeler. Düz çizgi ve gri kutu yetmez.
 - Her hareketin ve görselin fiziksel ya da tarihsel bir karşılığı var; süs yok.
