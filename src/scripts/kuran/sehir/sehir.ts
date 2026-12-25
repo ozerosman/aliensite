@@ -94,8 +94,9 @@ export async function sehirKur(g: SehirGirdi) {
     yaz('Bu tarayıcıda WebGL açılamadı; şehir yürüyüşü çizilemiyor.');
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // kare() içinde aralıklı yenilenir
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -282,39 +283,58 @@ export async function sehirKur(g: SehirGirdi) {
       const hacer = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 0.34), sadeMat(0x16110e, 0.55));
       hacer.position.set(X + 0.03, 1.5, -Y + 0.55);
       grup.add(hacer);
-      // Kisve: Cahiliye'de Kâbe değişik renk ve desenli örtülerle (hizz, burud, hubur, enmât) örtülürdü; tek siyah örtü sonradan.
-      // Burada üst kısım şeritli örtülmüş çizilir; renkler ve örtünün boyu yorumdur ("kaynakta yok" katmanına girer).
-      const kisveRenk = [0x7a3a30, 0xb89654, 0x2f3a5a, 0xb8ae92, 0x4a2e26];
+      // Kisve: o dönemde tek siyah örtü yok; kaynakta kırmızı-beyaz çizgili Yemen dokuması geçer (gzt.com, ikincil).
+      // Çizginin genişliği, kıvrımlar ve örtünün nereye kadar indiği yorumdur; alt yarı açık bırakıldı ki taş-ahşap sıraları görünsün.
       const kisveAlt = 3.7;
-      const kisveH = tepe - kisveAlt + 0.1;
-      const sx0 = (i: number) => kisveRenk[(i * 3 + Math.floor(rk() * 2)) % kisveRenk.length];
-      const yuzler: [number, number, number, number, number][] = [
-        [0, -Y - 0.045, X * 2, 0, 0],
-        [0, Y + 0.045, X * 2, 0, 0],
-        [-X - 0.045, 0, Y * 2, Math.PI / 2, 0],
-        [X + 0.045, 0, Y * 2, Math.PI / 2, 0],
-      ];
-      yuzler.forEach(([px, pz, uz, rot], fi) => {
-        const seritN = Math.max(3, Math.round(uz / 1.6));
-        const sw = uz / seritN;
-        for (let s = 0; s < seritN; s++) {
-          const u = -uz / 2 + sw * (s + 0.5);
-          // kapı kanadının üstü: kuzeydoğu yüzünde kapı hizası boş bırakılır (örtü kapının üstüne toplanmış)
-          const kapiHizasi = fi === 0 && Math.abs(u - 3.4) < 1.1;
-          const h = kapiHizasi ? kisveH - (kapiY0 + kapiH + 0.5 - kisveAlt) : kisveH;
-          if (h < 0.2) continue;
-          const sm = sadeMat(sx0(s + fi), 1);
-          const sr = new THREE.Mesh(new THREE.BoxGeometry(rot ? 0.05 : sw * 0.96, h, rot ? sw * 0.96 : 0.05), sm);
-          sr.position.set(rot ? px : px + u, tepe + 0.1 - h / 2, rot ? pz + u : pz);
-          grup.add(sr);
+      const kisveBoy = tepe - kisveAlt + 0.1;
+      const kumasTuval = document.createElement('canvas');
+      kumasTuval.width = 512;
+      kumasTuval.height = 64;
+      {
+        const c = kumasTuval.getContext('2d')!;
+        const N = 16; // 2 m'lik dokumada 16 çizgi
+        for (let i = 0; i < N; i++) {
+          c.fillStyle = i % 2 ? '#c9bb9c' : '#7d2f28';
+          c.fillRect((i * 512) / N, 0, 512 / N, 64);
+          c.fillStyle = 'rgba(40,18,14,0.55)';
+          c.fillRect((i * 512) / N, 0, 2, 64);
         }
-      });
-      // örtünün alt kenarında koyu kuşak (kenar şeridi)
-      for (const [px, pz, sx, sz] of [[0, -Y - 0.07, X * 2, 0.04], [0, Y + 0.07, X * 2, 0.04], [-X - 0.07, 0, 0.04, Y * 2], [X + 0.07, 0, 0.04, Y * 2]] as const) {
-        const k = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.16, sz), sadeMat(0x2a1a14, 0.9));
-        k.position.set(px, kisveAlt + 0.08, pz);
-        grup.add(k);
+        for (let y = 0; y < 64; y += 2) {
+          c.fillStyle = `rgba(30,20,12,${0.05 + rk() * 0.08})`; // atkı ipliği
+          c.fillRect(0, y, 512, 1);
+        }
+        for (let x = 0; x < 512; x++) {
+          c.fillStyle = `rgba(0,0,0,${0.16 + 0.16 * Math.sin((x / 512) * Math.PI * 6)})`; // dökümlü kumaşın kıvrım gölgesi
+          c.fillRect(x, 0, 1, 64);
+        }
       }
+      const kumasDoku = new THREE.CanvasTexture(kumasTuval);
+      kumasDoku.colorSpace = THREE.SRGBColorSpace;
+      kumasDoku.wrapS = kumasDoku.wrapT = THREE.RepeatWrapping;
+      kumasDoku.anisotropy = 8;
+      const kumasMat = new THREE.MeshStandardMaterial({ map: kumasDoku, roughness: 0.95, side: THREE.DoubleSide });
+      /** Bir yüzdeki kumaş parçası: u0–u1 yüz boyunca (m), y0–y1 yerden (m) */
+      const kumasParca = (px: number, pz: number, don: number, u0: number, u1: number, y0k: number, y1k: number) => {
+        const g = new THREE.PlaneGeometry(u1 - u0, y1k - y0k);
+        const uv = g.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (u0 + uv.getX(i) * (u1 - u0)) / 2, uv.getY(i) * (y1k - y0k));
+        const m = new THREE.Mesh(g, kumasMat);
+        const um = (u0 + u1) / 2;
+        m.rotation.y = don;
+        m.position.set(px + Math.cos(don) * um, (y0k + y1k) / 2, pz - Math.sin(don) * um);
+        grup.add(m);
+      };
+      const ustY = kisveAlt + kisveBoy;
+      // kapının üstünde örtü toplanmış: kuzeydoğu yüzü üç parça
+      const kapiUst = kapiY0 + kapiH + 0.5;
+      const yon = Math.PI; // -z yüzü dışarı bakar; u ekseni ters döner
+      const [ku0, ku1] = [-(3.4 + 1.1), -(3.4 - 1.1)];
+      kumasParca(0, -Y - 0.05, yon, -X, ku0, kisveAlt, ustY);
+      kumasParca(0, -Y - 0.05, yon, ku0, ku1, Math.max(kisveAlt, kapiUst), ustY);
+      kumasParca(0, -Y - 0.05, yon, ku1, X, kisveAlt, ustY);
+      kumasParca(0, Y + 0.05, 0, -X, X, kisveAlt, ustY);
+      kumasParca(X + 0.05, 0, Math.PI / 2, -Y, Y, kisveAlt, ustY);
+      kumasParca(-X - 0.05, 0, -Math.PI / 2, -Y, Y, kisveAlt, ustY);
       grup.traverse((m) => {
         if ((m as THREE.Mesh).isMesh) {
           m.castShadow = true;
@@ -967,6 +987,35 @@ export async function sehirKur(g: SehirGirdi) {
     isikAday.sort((a, b) => a.d - b.d);
     for (let i = 0; i < NOKTA_ISIK; i++) isikSecim[i] = isikAday[i] ? L[isikAday[i].i] : undefined;
   }
+  let golgeSay = 0;
+  // ——— Kendini ayarlayan çözünürlük: kare uzarsa piksel oranı iner, rahatlayınca çıkar ———
+  const ORAN_EN_COK = Math.min(window.devicePixelRatio || 1, 2);
+  const ORAN_EN_AZ = Math.min(0.75, ORAN_EN_COK);
+  let oran = Math.min(ORAN_EN_COK, 1.5);
+  let hizOnceki = 0;
+  let hizTop = 0;
+  let hizN = 0;
+  let hizBekle = 0;
+  let oranTavan = ORAN_EN_COK;
+  function hizOlc() {
+    const s = performance.now();
+    const d = s - hizOnceki;
+    hizOnceki = s;
+    if (d > 400) return; // sekme dönüşü ya da ilk kare
+    hizTop += d;
+    if (++hizN < 45) return;
+    const ort = hizTop / hizN;
+    hizTop = hizN = 0;
+    let yeni = oran;
+    if (ort > 21) {
+      yeni = Math.max(ORAN_EN_AZ, oran * (ort > 34 ? 0.7 : 0.85));
+      oranTavan = oran * 0.95; // bu oranda zorlandı: bir daha oraya çıkıp gidip gelmesin
+      hizBekle = 6;
+    } else if (ort < 17.6 && --hizBekle <= 0) yeni = Math.min(ORAN_EN_COK, oranTavan, oran * 1.12);
+    if (Math.abs(yeni - oran) < 0.03) return;
+    oran = yeni;
+    renderer.setPixelRatio(oran);
+  }
   function kare(dt: number) {
     // iniş
     if (inisT >= 0) {
@@ -1035,14 +1084,19 @@ export async function sehirKur(g: SehirGirdi) {
     if (isikSay > 0.4 || dt === 0) {
       isikSay = 0;
       isikSec(cx, cy);
+      evSonuc.ayrintiSinir(cx, cy, k > 0.3 ? 900 : 320);
     }
     {
       const a = isikDurum.aksam;
       const tt = performance.now() / 1000;
       noktaIsiklar.forEach((l, i) => {
         const sec = isikSecim[i];
-        l.visible = a > 0.02 && !!sec;
-        if (!sec) return;
+        // Görünür ışık sayısı değişince three bütün malzemeleri yeniden derler (yürürken takılma): hepsi birlikte açılır
+        l.visible = a > 0.02;
+        if (!sec) {
+          l.intensity = 0;
+          return;
+        }
         l.position.set(sec.x, sec.z + 1.1, -sec.y);
         l.intensity = a * 22 * (0.88 + 0.12 * Math.sin(tt * 7.3 + i * 2.1) * Math.sin(tt * 3.1 + i));
       });
@@ -1091,6 +1145,13 @@ export async function sehirKur(g: SehirGirdi) {
         } else e.style.opacity = '0';
       }
     }
+    // Gölge haritası sahneyi ikinci kez çizdirir: saniyede 12 kez yenilenmesi yeter
+    golgeSay += dt;
+    if (dt === 0 || golgeSay > 1 / 12) {
+      golgeSay = 0;
+      renderer.shadowMap.needsUpdate = gunIsik.visible;
+    }
+    if (dt > 0) hizOlc();
     renderer.render(sahne, kamera);
     etiketIsleyici.render(sahne, kamera);
     hudSay += dt;
@@ -1237,6 +1298,7 @@ export async function sehirKur(g: SehirGirdi) {
       yil: yilAyarla,
       kaynak: kaynakAyarla,
       kare,
+      sahne: () => ({ sahne, renderer, kamera }),
       sayilar: () => ({ ev: evler.length, engel: engeller.length, kayit: kayitlar.length, halk: halk?.sayilar() ?? null }),
       halk: () => halk,
       evler: () => evler.slice(0, 400),
