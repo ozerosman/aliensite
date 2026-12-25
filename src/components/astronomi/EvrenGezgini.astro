@@ -30,12 +30,27 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
         <div><dt>Işıkla Dünya’ya</dt><dd data-hud="isik">—</dd></div>
         <div><dt>Çizilen boyu</dt><dd data-hud="kat">—</dd></div>
       </dl>
+      <div class="eg-ic">
+        <button class="dugme" type="button" data-eg-ic-dugme>İçini aç / kapat</button>
+        <input type="range" data-eg-ic min="0" max="1" step="0.01" value="0" aria-label="İçini açma miktarı" />
+      </div>
+      <p class="eg-not" data-eg-uydu-not></p>
+      <div class="eg-ic" data-eg-saturn hidden>
+        <button class="dugme" type="button" data-eg-yaris aria-pressed="false">Halkada yarış</button>
+        <button class="dugme" type="button" data-eg-kati aria-pressed="false">Katı olsaydı</button>
+      </div>
     </div>
 
     <div class="eg-kutu eg-isik">
       <button class="dugme" type="button" data-eg-isik>Güneş’ten ışık gönder</button>
       <output data-eg-isik-saat></output>
       <ol data-eg-varis></ol>
+    </div>
+
+    <div class="eg-kutu eg-katmanlar" data-eg-katmanlar hidden>
+      <ol></ol>
+      <p data-eg-nasil></p>
+      <p data-eg-kaynak></p>
     </div>
 
     <p class="eg-gecmis" data-eg-gecmis></p>
@@ -115,6 +130,23 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
   .eg-bilgi dl div { display: flex; justify-content: space-between; gap: 0.6rem; font: 12px/1.5 var(--yazi-hud); }
   .eg-bilgi dt { color: var(--soluk); }
   .eg-bilgi dd { margin: 0; color: var(--metin); font-variant-numeric: tabular-nums; }
+  .eg-ic { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+  .eg-ic[hidden] { display: none; }
+  .eg-ic input { width: 100%; }
+  .eg-bilgi .eg-not { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--soluk); }
+  .eg-bilgi .eg-not:empty { display: none; }
+  .eg-uydu { position: absolute; left: 0; top: 0; font: 500 11px/16px var(--yazi-hud); color: var(--c); text-shadow: 0 0 6px #03050c, 0 0 2px #03050c; white-space: nowrap; }
+  .eg-uydu[hidden] { display: none; }
+  .eg-uydu { margin: 5px 0 0 8px; }
+  .eg-katmanlar { right: 14px; bottom: 66px; width: 290px; max-height: calc(100% - 170px); overflow-y: auto; }
+  .eg-katmanlar[hidden] { display: none; }
+  .eg-katmanlar ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .eg-katmanlar li { margin: 0; padding-left: 1.1rem; position: relative; font-size: 0.82rem; line-height: 1.4; }
+  .eg-katmanlar li::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--c); }
+  .eg-katmanlar b { display: block; font-weight: 600; color: var(--metin); }
+  .eg-katmanlar small { display: block; font: 11px/1.4 var(--yazi-hud); color: var(--soluk); }
+  .eg-katmanlar li span { color: #cfd9ee; }
+  .eg-katmanlar p { margin: 0.6rem 0 0; font-size: 0.78rem; line-height: 1.45; color: var(--soluk); }
   .eg-isik { right: 14px; top: 14px; width: 200px; }
   .eg-isik .dugme { width: 100%; }
   .eg-isik output { display: block; font: 600 1.15rem/1.5 var(--yazi-hud); color: #ffe2a0; font-variant-numeric: tabular-nums; }

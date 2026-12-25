@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.19.0 · Kuran I: Vahyin 23 yılı).
+Son güncelleme: 25 Aralık 2026 (v0.20.1 · Gezegenlerin içi, uydular, halka).
 
 ## Sürüm
+v0.20.1 (gezegenlerin içi, uydular, halka) Merkez kodladı, dal `astronomi-1-gezegenler`; `package.json` 0.20.1. v0.20.0 birleşti (PR #44, `0892ea4`). Release bekleyenler: v0.18.1 (`b56f3ff`), v0.19.0 (`8aa83b5`), v0.20.0 (`0892ea4`), v0.20.1.
 v0.20.0 (Astronomi I · Güneş Sistemi gezgini) Merkez kodladı, dal `astronomi-0-gunes-sistemi`; `package.json` 0.20.0. v0.19.0 (Kuran I · Vahyin 23 yılı) birleşti (PR #43); `package.json` 0.19.0. v0.18.1 (Göbeklitepe 3B) birleşti (PR #41, `b56f3ff`). v0.17.0 (Elektronik I · Atölye, görüntüleyici, LED) birleşti (PR #39, `24dcc04`) ve v0.18.0 (Kadim Dünya I · Göbeklitepe) birleşti (PR #40); `package.json` 0.18.0. Release ve etiketler Osman'da (bu oturumdan açılamıyor). Önceki yayın: v0.16.4 (etiket `v0.16.4` → `7e95c55`, PR #33). Sıradaki aşama v0.17 · Elektronik I (plan: `docs/planlar/v0.17-elektronik-1.md`); Lazer II bekletiliyor. v0.16.3 (Lazer I · Araç 4) birleşti (PR #32, `f9bfbdf`). v0.16.2 (Araç 3 + sıska-uzun HUD düzeltmesi) birleşti ve Release yapıldı (PR #31, `04e0b78`). v0.16.1 (Araç 2) birleşti ve Release yapıldı (PR #30, `6874637`); v0.16.0 (Araç 1) PR #29, `83e7f1a`. Lazer I'in dört aracı bitti. v0.15.1 yayında (etiket `v0.15.1` → `7301700`, PR #27). v0.15.0 (etiket `v0.15.0` → `aeae03c`, PR #26). `v0.14.0` → `a1bb92e` (PR #24). `v0.13.0` → `630c133` (#21 taslak ve #22 ses PR'ı). `v0.12.0` → `bb2a888`, `v0.11.0` → `762deb0`. Git etiketleri: `v0.2.0` → `dd0f3ff`, `v0.3.0` → `d0e99f3`, `v0.4.0` → `22f3166`, `v0.4.1` → `7e8e6df`, `v0.5.0` → `ca30548`, `v0.6.0` → `079ec64`, `v0.7.0` → `e40a3cc`, `v0.8.0` → `661b8ff`, `v0.10.0` ve `v0.10.1` → `52db583`. Dal adları sürüm etiketleriyle aynı olmasın (ör. `v0.6-integral`), yoksa Release sırasında etiket yanlış commit'e gidebilir. `v0.1.0` için etiket konmadı, bilerek atlandı.
 
 ## Şu an yayında olan
@@ -348,6 +349,12 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
+## v0.20.1'de yapılanlar (Gezegenlerin içi, uydular, halka)
+- Veri `src/scripts/astronomi/icyapi.ts` (katman yarıçapları, "tahmini" işareti, kaynak adı) ve `uydular.ts` (12 uydu; Galilei uydularında ortalama boylam + en büyük rezonans terimi, `laplaceAcisi`, `halkaPeriyodu`). Test: Hubble'ın 24 Ocak 2015 kareleri.
+- `gezgin.ts`: kesit (`kesitKur`, küreden dilim + iki yarım daire yüz), uydular, halka gölgesi (ShaderMaterial), halka yarışı. Cisim değişince kesit ve yarış kapanır.
+- Sayfa `gunes-sistemi/gezegenlerin-ici.mdx`, `Eksenler.astro` (yalnız SVG + CSS).
+- Yapılmadı: Güneş'in farklı dalga boylarındaki görüntüleri (bu ortamdan gerçek görüntüye ulaşılamadı). Halkanın gezegene düşen gölgesi yok.
+
 ## v0.20.0'da yapılanlar (Astronomi I)
 - `src/scripts/astronomi/yorunge.ts` (saf hesap, JPL yaklaşık öğeler 1800–2050, Ay Meeus), `cisimler.ts` (yarıçap, eksen, dönme), `gezgin.ts` (sahne), `components/astronomi/EvrenGezgini.astro`; testler `tests/astronomi.test.ts` (Venüs ve Merkür geçişleri, 2020 kavuşumu, 2003 Mars yakınlaşması, 24 Aralık 2026 dolunayı).
 - Gezginin iki kuralı: odak cismin yeri çift duyarlıkta çıkarılır; her şey kameranın odağa uzaklığına bölünür. Yeni ölçek katmanı da bu iki kurala uyar.
@@ -355,7 +362,7 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Plandan farklar: yazıyla arama yerine cisim düğmeleri; "Bu ışık yola çıktığında" satırı süre olarak yazıyor, tarih sayfalarına bağlantı v0.23'te anlam kazanacak. Gerçek ekran kartında akıcılık ölçülmedi.
 
 ## Sıradaki adım
-v0.20.1 · Güneş ve gezegenler tek tek (içini açma, uydular, halkalar), sonra v0.20.2 · Dünya'dan bakınca. Ayrıca onaylı ama plansız: Gradyan arazisi (tek sürümlük araç) ve EMT ilk paketi (vizyonda not var).
+v0.17.1 direnç ailesi, v0.18.2 Taş Tepeler, v0.19.1 Fâtiha, sonra v0.20.2 · Dünya'dan bakınca. Ayrıca onaylı ama plansız: Gradyan arazisi (tek sürümlük araç) ve EMT ilk paketi (vizyonda not var).
 **v0.20 · Astronomi I** planı yazıldı (25 Aralık 2026; `docs/planlar/v0.20-astronomi-1.md`), Osman'ın "en optimal nasıl ilerleyebiliyorsak öyle yap" sözüyle (25 Aralık) önerilen cevaplarla onaylandı. Yol haritası: Güneş Sistemi (v0.20) → 88 takımyıldızı (v0.21) → teleskop (v0.22) → Samanyolu (v0.23) → galaksiler (v0.24); hepsi tek gezgin.
 Üst menü (25 Aralık 2026, Merkez): ana bölümler `site.config.ts` › `menuUst` listesinde, kalanlar "Diğer" altında. Yeni bölüm üstte dursun isteniyorsa listeye eklenir.
 Aynı anda yürüyen üç aşama (25 Aralık 2026): **v0.17 · Elektronik I** (bütün pasif komponentler; plan `docs/planlar/v0.17-elektronik-1.md`), **v0.18 · Kadim Dünya I** (Göbeklitepe; plan `docs/planlar/v0.18-kadim-1.md`), **v0.19 · Kuran I** (Vahyin 23 yılı: dönemin 3B haritası, siyer zaman çizgisi, 23 yılı oynatan animasyon, kelime katmanı, tefsirler, kök ağı; plan `docs/planlar/v0.19-kuran-1.md`). Üç planın PR'ları birleşti (#34–#37). Sürüm numarası: sonra birleşen PR `package.json` sürümünü düşürmez. Aşama PR'ları `durum.md`'de çakışırsa Merkez birleştirir.

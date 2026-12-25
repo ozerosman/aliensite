@@ -70,3 +70,46 @@ test('cisim tablosu: gerçek ölçekte kat 1; görünür ölçekte Güneş Merk�
   const yolu: [string, number][] = GEZEGENLER.slice(0, 8).map((id) => [id, ogeler(id, 0).a]);
   for (let i = 1; i < yolu.length; i++) assert.ok(R(yolu[i][0]) + R(yolu[i - 1][0]) < yolu[i][1] - yolu[i - 1][1], yolu[i][0]);
 });
+
+// ---- v0.20.1
+import { IC_YAPI } from '../src/scripts/astronomi/icyapi.ts';
+import { UYDULAR, uyduAcisi, laplaceAcisi, halkaPeriyodu, HALKA_IC, HALKA_DIS } from '../src/scripts/astronomi/uydular.ts';
+
+test('iç yapı: her cismin katmanları içten dışa artıyor ve yüzeyde bitiyor', () => {
+  for (const c of CISIMLER) {
+    const k = IC_YAPI[c.id].katmanlar;
+    k.forEach((x, i) => assert.ok(x.r > (i ? k[i - 1].r : 0) && x.r <= 1, `${c.id} ${x.ad}`));
+    assert.equal(k[k.length - 1].r, 1);
+    assert.ok(IC_YAPI[c.id].kaynak.length > 5);
+  }
+});
+
+test('uydular: Kepler’in üçüncü yasası her gezegenin kendi uyduları arasında tutuyor (a³/P² sabit)', () => {
+  for (const g of new Set(UYDULAR.map((u) => u.gezegen))) {
+    const q = UYDULAR.filter((u) => u.gezegen === g).map((u) => u.a ** 3 / u.P ** 2);
+    for (const x of q) yakin(x / q[0], 1, 0.006, g);
+  }
+});
+
+test('Laplace rezonansı: λ1 − 3λ2 + 2λ3 = 180° her zaman', () => {
+  for (const y of [1900, 2000, 2026, 2049]) yakin(laplaceAcisi(Date.UTC(y, 5, 1)), 180, 0.05, String(y));
+});
+
+test('24 Ocak 2015 (Hubble kareleri): 06:28’de Io ve Callisto Jüpiter’in önünde, Europa henüz değil; 07:10’da Europa da önünde', () => {
+  const x = (id: string, dk: number) => {
+    const g = Date.UTC(2015, 0, 24, 6, dk);
+    const v = fark(konum('dunya', g), konum('jupiter', g));
+    const u = UYDULAR.find((k) => k.id === id)!;
+    const f = uyduAcisi(u, g - isikSuresi(boy(v)) * 1000) - Math.atan2(v[1], v[0]) / DER;
+    assert.ok(Math.cos(f * DER) > 0, `${id} arkada`);
+    return (Math.sin(f * DER) * u.a) / 71492; // Jüpiter yarıçapı cinsinden, diskin ortasından
+  };
+  assert.ok(Math.abs(x('io', 28)) < 1 && Math.abs(x('callisto', 28)) < 1);
+  assert.ok(x('europa', 28) < -1.05);
+  assert.ok(Math.abs(x('europa', 70)) < 1);
+});
+
+test('halka: iç kenar dış kenardan hızlı; Satürn’ün günü (10,6 sa) ikisinin arasında', () => {
+  yakin(halkaPeriyodu(HALKA_IC), 5.78, 0.05);
+  yakin(halkaPeriyodu(HALKA_DIS), 14.33, 0.05);
+});
