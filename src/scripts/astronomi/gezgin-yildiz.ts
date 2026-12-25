@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { sicaklikRengi } from '../kuran/astro';
 import { TAKIMLAR } from '../../data/astronomi/takimyildizlar';
 import type { V3 } from './yorunge';
-import { PC_AB, KOLLAR, CUBUK, GUNES_MUTLAK_KADIR, MERKEZ, yildizEkliptik, galaktikEkliptik, kolNoktalari, kolYaricapi, azimutKartezyen, modelNoktalari, mutlakKadir, gorunurKadir, sicaklikBV } from './galaksi';
+import { PC_AB, KOLLAR, CUBUK, GUNES_MUTLAK_KADIR, MERKEZ, yildizEkliptik, galaktikEkliptik, kolNoktalari, kolYaricapi, kolTam, olculenKolMu, galaktosentrik, DISK, azimutKartezyen, modelNoktalari, mutlakKadir, gorunurKadir, sicaklikBV } from './galaksi';
 
 const DER = Math.PI / 180;
 const sm = (x: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -30,6 +30,8 @@ export interface Secilebilir {
   bilgi: string; kaynak: string; yas?: string;
   yildiz?: { idx: number; M: number; m: number; K: number; takim: string; takimAd: string; varsayilan: boolean };
   yonOku?: boolean;
+  /** ölçümün ötesine uzatılmış model parçası: kanıtı yok, çizimin süreklilik varsayımı */
+  varsayim?: boolean;
 }
 export interface CizGirdi {
   F: V3; k: number; uzaklik: number; kam: THREE.PerspectiveCamera;
@@ -40,18 +42,40 @@ interface Veri {
 }
 interface YakinVeri { yildiz: number[]; ad: Record<string, string> }
 interface NesneSatir { id: string; ad: string; tur: string; ra: number; dec: number; pc: number; dpc: number; yas: string; r: number; kaynak: string; bilgi: string }
-interface Etiket { el: HTMLButtonElement; n: () => Secilebilir; yer: () => V3; oncelik: number; model: boolean; ad: string; kosul: () => boolean; star?: number }
+interface Etiket { varsayim?: boolean; el: HTMLButtonElement; n: () => Secilebilir; yer: () => V3; oncelik: number; model: boolean; ad: string; kosul: () => boolean; star?: number }
 
 const ESKI_NOKTA_V = `attribute float boy; attribute vec3 color; varying vec3 vR; uniform float dpr;
   void main(){ vR = color; gl_PointSize = boy * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const YILDIZ_F = `varying vec3 vR; uniform float guc;
-  void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = 0.85 * smoothstep(1.0, 0.12, d) * guc; if (a < 0.02) discard; gl_FragColor = vec4(vR, a); }`;
+// Yıldız: sert çekirdek + parlak olanlara (boy ≥ 3 piksel) yumuşak parlama. Parlama çekirdeğin dışında, nokta alanı büyür.
+const YILDIZ_V = `attribute float boy; attribute vec3 color; varying vec3 vR; varying float vH; uniform float dpr;
+  void main(){ vR = color; vH = smoothstep(3.0, 9.0, boy); gl_PointSize = boy * dpr * (1.0 + 3.2 * vH); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const YILDIZ_F = `varying vec3 vR; varying float vH; uniform float guc;
+  void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float c = 1.0 / (1.0 + 3.2 * vH);
+    float cekirdek = 0.85 * smoothstep(c, c * 0.12, d);
+    float parlama = vH * 0.95 * pow(max(0.0, 1.0 - d), 2.2);
+    float a = (cekirdek + parlama) * guc; if (a < 0.02) discard; gl_FragColor = vec4(mix(vR, vec3(1.0), 0.35 * vH * (1.0 - d)), a); }`;
 const NESNE_F = `varying vec3 vR; uniform float guc;
   void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float ring = smoothstep(0.76, 0.86, d) * smoothstep(1.0, 0.92, d); float disc = smoothstep(1.0, 0.0, d) * 0.16; float a = (ring * 0.9 + disc) * guc; if (a < 0.01) discard; gl_FragColor = vec4(vR, a); }`;
-const MODEL_V = `attribute vec3 color; varying vec3 vR; uniform float dpr; uniform float boy;
+const MODEL_V = `attribute float boy; attribute vec3 color; varying vec3 vR; uniform float dpr;
   void main(){ vR = color; gl_PointSize = boy * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const MODEL_F = `varying vec3 vR; uniform float guc;
   void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = 0.2 * smoothstep(1.0, 0.0, d) * guc; if (a < 0.004) discard; gl_FragColor = vec4(vR, a); }`;
+// Toz: normal karışım, ışığı koyultur
+const TOZ_F = `varying vec3 vR; uniform float guc;
+  void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = 0.085 * smoothstep(1.0, 0.0, d) * guc; if (a < 0.004) discard; gl_FragColor = vec4(vR, a); }`;
+// Yaygın ışık: diskin düzlemindeki dörtgen, merkezde sıcak, dışa doğru mavi (parlama; bir yıldız dağılımı değil)
+const ISIK_V = `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const ISIK_F = `varying vec2 vU; uniform float guc;
+  void main(){ float r = length(vU - 0.5) * 2.0; float R = r * ${DISK.kenar}.0;
+    vec3 sicak = vec3(1.0, 0.74, 0.42), mavi = vec3(0.42, 0.58, 1.0);
+    float k = smoothstep(1500.0, 7500.0, R);
+    vec3 col = mix(sicak, mavi, k);
+    float I = (0.34 * exp(-R / 1800.0) + 0.14 * exp(-R / 4600.0)) * smoothstep(1.0, 0.82, r);
+    gl_FragColor = vec4(col, I * guc); }`;
+// Çıkıntı (bulge) parlaması: kameraya dönük dörtgen
+const CIKINTI_F = `varying vec2 vU; uniform float guc;
+  void main(){ float r = length(vU - 0.5) * 2.0; float I = 0.42 * exp(-r * r * 9.0) + 0.16 * exp(-r * 4.5);
+    gl_FragColor = vec4(vec3(1.0, 0.8, 0.5), I * smoothstep(1.0, 0.7, r) * guc); }`;
 
 const TUR_RENK: Record<string, string> = {
   'açık küme': '#7fe3ff', 'küresel küme': '#ffd37f', bulutsu: '#ff86b4', 'süpernova kalıntısı': '#b79bff', 'gezegenimsi bulutsu': '#86ffd0',
@@ -108,7 +132,9 @@ export function yildizKatmaniKur(a: {
   let gunes!: Secilebilir, merkez!: Secilebilir;
   const modeller: Secilebilir[] = [];
   const etiketler: Etiket[] = [];
-  let galaksi: THREE.Group | null = null, galaksiMal: THREE.ShaderMaterial | null = null;
+  let galaksi: THREE.Group | null = null;
+  const galaksiMalz: THREE.ShaderMaterial[] = [];
+  let cikintiMesh: THREE.Mesh | null = null;
   const galaksiCizgi: THREE.Line[] = [];
   let sonG: CizGirdi | null = null;
   let sonC: V3 = [0, 0, 0];
@@ -171,7 +197,7 @@ export function yildizKatmaniKur(a: {
     yildizGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
     yildizGeo.setAttribute('color', new THREE.BufferAttribute(Renk, 3));
     yildizGeo.setAttribute('boy', new THREE.BufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage));
-    yildizPts = new THREE.Points(yildizGeo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, guc: { value: 0 } }, vertexShader: ESKI_NOKTA_V, fragmentShader: YILDIZ_F }));
+    yildizPts = new THREE.Points(yildizGeo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, guc: { value: 0 } }, vertexShader: YILDIZ_V, fragmentShader: YILDIZ_F }));
     yildizPts.frustumCulled = false;
     yildizPts.renderOrder = -6;
     yildizPts.visible = false;
@@ -262,6 +288,7 @@ export function yildizKatmaniKur(a: {
   }
 
   // ---------- Galaksi modeli (tembel: ilk gerektiğinde) ----------
+  const tohumUret = (t: number) => () => { t = (t + 0x6d2b79f5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
   const sahnePc = (v: V3): [number, number, number] => { const e = galaktikEkliptik(v); return [e[0], e[2], -e[1]]; };
   function modelKur() {
     // Modelin seçilebilir parçaları: kollar, çubuk. Konumları etiket yeri.
@@ -272,78 +299,138 @@ export function yildizKatmaniKur(a: {
         bilgi: `Kolun şekli, yüksek kütleli genç yıldız bölgelerinin maser paralakslarına uydurulmuş bir sarmal (sarmal yükselme açısı ${k.psiIc}° ve ${k.psiDis}°, genişlik ~${k.genislik} pc). Ölçülen yalnız bu bölgelerin kendisi; aralarındaki ve ötesindeki kol çizgisi bir uyum, gözlem değil.${k.id === 'yerel' ? ' Güneş bu kolun içinde, iç kenarına yakın. "Orion Kolu" ya da "Orion mahmuzu" da denir.' : ''}`,
         kaynak: 'Reid ve ark. 2019, ApJ 885, 131, Tablo 2' });
     }
+    for (const k of KOLLAR) {
+      const [t0, t1] = kolTam(k);
+      const b = t1 > k.ciz[1] + 20 ? (k.ciz[1] + t1) / 2 : (t0 + k.ciz[0]) / 2;
+      const yer = galaktikEkliptik(azimutKartezyen(kolYaricapi(k, b), b)).map((x) => x * PC_AB) as V3;
+      modeller.push({ id: `kolx-${k.id}`, ad: `${k.ad}, uzak yarı`, tur: 'sarmal kol uzantısı', olcu: 'model', varsayim: true, yer, pc: Math.hypot(...yer) / PC_AB, dpc: null, yaricap: 0, min: 5e8,
+        bilgi: `Bu parça ölçülmedi. Kolun ölçülen kısmı Güneş'e yakın; öbür tarafı, aynı sarmal açısıyla (${k.psiIc}° ve ${k.psiDis}°) uzatılarak çizildi ve sönük tutuldu. Gerçek galakside kol orada başka bir açıyla gidiyor, bölünüyor ya da bitiyor olabilir; bunu bilmiyoruz.`,
+        kaynak: 'Reid ve ark. 2019 (ölçülen kısım); uzantı bu sitenin süreklilik varsayımı' });
+    }
     const uc = galaktikEkliptik([MERKEZ[0] - CUBUK.yariUzunluk * Math.cos(CUBUK.aci * DER), CUBUK.yariUzunluk * Math.sin(CUBUK.aci * DER), MERKEZ[2]]).map((x) => x * PC_AB) as V3;
     modeller.push({ id: 'cubuk', ad: 'Çubuk', tur: 'galaktik çubuk', olcu: 'model', yer: uc, pc: Math.hypot(...uc) / PC_AB, dpc: null, yaricap: 0, min: 5e8,
       bilgi: 'Galaksinin merkezinde, yıldızlardan oluşan uzun bir çubuk. Yarı uzunluğu yaklaşık 5 kpc, Güneş–merkez doğrusuyla 28–33° yapıyor; çizilen 30°. Ölçüm kızılötesi kırmızı küme devlerinin sayımına dayanıyor; ama bu, çubuğun parlak kenarını gösteren bir model, her yıldızın yeri değil.',
       kaynak: 'Wegg, Gerhard ve Portail 2015, MNRAS 450, 4050' });
     nesneler.push(...modeller);
   }
+  const BASLIK_RENK: Record<number, [number, number, number]> = {
+    1: [0.62, 0.78, 1.0], 4: [0.34, 0.43, 0.6], 2: [1.0, 0.78, 0.45], 3: [1.0, 0.72, 0.38], 5: [1.0, 0.42, 0.68],
+  };
+  const BASLIK_BOY: Record<number, number> = { 0: 1.8, 1: 2.4, 4: 2.2, 2: 2.4, 3: 3.0, 5: 5.5 };
   function galaksiKur() {
     if (galaksi) return;
-    const N = 60000;
+    const N = 140000;
     const { yer, tur } = modelNoktalari(N);
-    const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    const rastgele = tohumUret(91);
+    const pos: number[] = [], col: number[] = [], boy: number[] = [], tozPos: number[] = [];
     for (let i = 0; i < N; i++) {
-      const s = sahnePc([yer[i * 3], yer[i * 3 + 1], yer[i * 3 + 2]]);
-      pos[i * 3] = s[0]; pos[i * 3 + 1] = s[1]; pos[i * 3 + 2] = s[2];
-      const c = MODEL_RENK[tur[i]];
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      const v: V3 = [yer[i * 3], yer[i * 3 + 1], yer[i * 3 + 2]];
+      const s2 = sahnePc(v);
+      const t = tur[i];
+      if (t === 6) { tozPos.push(s2[0], s2[1], s2[2]); continue; }
+      let c = BASLIK_RENK[t];
+      if (t === 0) {
+        // disk: merkezde sıcak, dışarıda mavimsi
+        const { R } = galaktosentrik(v);
+        const m = Math.min(1, Math.max(0, (R - 1500) / 6500));
+        c = [1.0 - 0.38 * m, 0.8 + 0.0 * m, 0.52 + 0.48 * m].map((x) => x * 0.55) as [number, number, number];
+      }
+      const j = 0.7 + 0.6 * rastgele();
+      pos.push(s2[0], s2[1], s2[2]);
+      col.push(c![0] * j * (t === 5 ? 1.5 : 1), c![1] * j * (t === 5 ? 1.5 : 1), c![2] * j * (t === 5 ? 1.5 : 1));
+      boy.push(BASLIK_BOY[t] * (0.75 + 0.5 * rastgele()));
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    galaksiMal = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, guc: { value: 0 }, boy: { value: 2.6 } }, vertexShader: MODEL_V, fragmentShader: MODEL_F });
     galaksi = new THREE.Group();
-    const nokta = new THREE.Points(g, galaksiMal);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('boy', new THREE.Float32BufferAttribute(boy, 1));
+    const yap = (vs: string, fs: string, karisim: THREE.Blending, ekstra: Record<string, { value: number }> = {}) => {
+      const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: karisim, uniforms: { dpr: { value: a.dpr }, guc: { value: 0 }, ...ekstra }, vertexShader: vs, fragmentShader: fs });
+      galaksiMalz.push(m);
+      return m;
+    };
+    const nokta = new THREE.Points(g, yap(MODEL_V, MODEL_F, THREE.AdditiveBlending));
     nokta.frustumCulled = false;
-    galaksi.add(nokta);
-    const cizgiYap = (pts: V3[], renk: string, dash = 300, gap = 220) => {
+    nokta.renderOrder = -7;
+    // toz şeritleri
+    const gt = new THREE.BufferGeometry();
+    gt.setAttribute('position', new THREE.Float32BufferAttribute(tozPos, 3));
+    gt.setAttribute('color', new THREE.Float32BufferAttribute(tozPos.map(() => 0.08), 3));
+    gt.setAttribute('boy', new THREE.Float32BufferAttribute(Array.from({ length: tozPos.length / 3 }, () => 7), 1));
+    const toz = new THREE.Points(gt, yap(MODEL_V, TOZ_F, THREE.NormalBlending));
+    toz.frustumCulled = false;
+    toz.renderOrder = -6;
+    // yaygın ışık: diskin düzleminde dörtgen (köşeleri sahnePc ile galaktik düzleme oturtulur)
+    const K = DISK.kenar;
+    const kose = ([[-K, -K], [K, -K], [K, K], [-K, K]] as [number, number][]).map(([x, y]) => sahnePc([MERKEZ[0] + x, MERKEZ[1] + y, MERKEZ[2]]));
+    const gi = new THREE.BufferGeometry();
+    gi.setAttribute('position', new THREE.Float32BufferAttribute(kose.flat(), 3));
+    gi.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    gi.setIndex([0, 1, 2, 0, 2, 3]);
+    const isik = new THREE.Mesh(gi, yap(ISIK_V, ISIK_F, THREE.AdditiveBlending));
+    isik.frustumCulled = false;
+    isik.renderOrder = -8;
+    // çıkıntı parlaması: kameraya dönük dörtgen, yarıçapı ~3 kpc
+    const gc = new THREE.PlaneGeometry(6000, 6000);
+    cikintiMesh = new THREE.Mesh(gc, yap(ISIK_V, CIKINTI_F, THREE.AdditiveBlending));
+    cikintiMesh.position.set(...sahnePc(MERKEZ));
+    cikintiMesh.frustumCulled = false;
+    cikintiMesh.renderOrder = -7;
+    galaksi.add(isik, nokta, toz, cikintiMesh);
+    const cizgiYap = (pts: V3[], renk: string, taban: number, dash = 300, gap = 220) => {
       const arr = new Float32Array(pts.length * 3);
-      pts.forEach((p, i) => { const s = sahnePc(p); arr.set(s, i * 3); });
+      pts.forEach((p, i) => { const s3 = sahnePc(p); arr.set(s3, i * 3); });
       const gg = new THREE.BufferGeometry();
       gg.setAttribute('position', new THREE.BufferAttribute(arr, 3));
       const l = new THREE.Line(gg, new THREE.LineDashedMaterial({ color: renk, dashSize: dash, gapSize: gap, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
       l.computeLineDistances();
       l.frustumCulled = false;
+      l.userData.taban = taban;
       galaksi!.add(l);
       galaksiCizgi.push(l);
     };
-    for (const k of KOLLAR) cizgiYap(kolNoktalari(k, 240), k.renk);
+    for (const k of KOLLAR) {
+      const [t0, t1] = kolTam(k);
+      cizgiYap(kolNoktalari(k, 240, k.ciz), k.renk, 0.7);
+      // uzantılar (varsayım): daha sönük ve daha seyrek kesikli
+      if (t0 < k.ciz[0]) cizgiYap(kolNoktalari(k, 40, [t0, k.ciz[0]]), k.renk, 0.3, 160, 380);
+      if (t1 > k.ciz[1]) cizgiYap(kolNoktalari(k, 240, [k.ciz[1], t1]), k.renk, 0.3, 160, 380);
+    }
     // çubuğun ana ekseni ve çevresi: yarı uzunluk 5 kpc, yarı en 1,1 kpc
     const cb = CUBUK.aci * DER, elips: V3[] = [];
     for (let i = 0; i <= 96; i++) {
       const t = (i / 96) * 2 * Math.PI, x = CUBUK.yariUzunluk * Math.cos(t), y = CUBUK.yariEn * Math.sin(t);
       elips.push([MERKEZ[0] - (x * Math.cos(cb) - y * Math.sin(cb)), x * Math.sin(cb) + y * Math.cos(cb), MERKEZ[2]]);
     }
-    cizgiYap(elips, '#ffcf8a', 220, 160);
-    galaksi.renderOrder = -7;
+    cizgiYap(elips, '#ffcf8a', 0.7, 220, 160);
     galaksi.visible = false;
     kok.add(galaksi);
   }
 
   // ---------- Etiketler ----------
-  function etiketYap(ad: string, renk: string, model: boolean): HTMLButtonElement {
+  function etiketYap(ad: string, renk: string, model: boolean, varsayim = false): HTMLButtonElement {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'eg-etiket' + (model ? ' model' : '');
     el.style.setProperty('--c', renk);
     el.innerHTML = '<i></i><span></span>';
-    el.querySelector('span')!.textContent = model ? `${ad} · model` : ad;
+    el.querySelector('span')!.textContent = varsayim ? `${ad} · varsayım` : model ? `${ad} · model` : ad;
     el.hidden = true;
     etiketKap.append(el);
     return el;
   }
   function etiketleriKur() {
     const ekle = (e: Omit<Etiket, 'el'> & { renk: string }) => {
-      const el = etiketYap(e.ad, e.renk, e.model);
+      const el = etiketYap(e.ad, e.renk, e.model, e.varsayim);
       const t = { ...e, el } as Etiket;
       el.addEventListener('click', () => a.secildi(e.n()));
       etiketler.push(t);
     };
     ekle({ ad: 'Güneş', renk: '#ffd9a0', model: false, oncelik: -2, n: () => gunes, yer: () => [0, 0, 0], kosul: () => sonYildizAlfa > 0.3 });
     for (const s of nesneler) {
-      if (s.olcu === 'model') ekle({ ad: s.ad, renk: s.id === 'cubuk' ? '#ffcf8a' : (KOLLAR.find((k) => `kol-${k.id}` === s.id)?.renk ?? '#a8dcff'), model: true, oncelik: 3, n: () => s, yer: () => s.yer, kosul: () => modelAcik && sonG !== null && sonG.uzaklik / PC_AB > 700 });
-      else ekle({ ad: s.ad, renk: s.yonOku ? '#cfd9ee' : (TUR_RENK[s.tur] ?? '#cfd9ee'), model: false, oncelik: s.yonOku ? 2 : 0, n: () => s, yer: () => s.yer, kosul: () => sonYildizAlfa > 0.3 });
+      if (s.olcu === 'model') ekle({ ad: s.ad, varsayim: !!s.varsayim, renk: s.id === 'cubuk' ? '#ffcf8a' : (KOLLAR.find((k) => s.id.replace('kolx-', 'kol-') === `kol-${k.id}`)?.renk ?? '#a8dcff'), model: true, oncelik: 3, n: () => s, yer: () => s.yer, kosul: () => modelAcik && sonG !== null && sonG.uzaklik / PC_AB > 700 });
+      else ekle({ ad: s.ad, renk: s.yonOku ? '#cfd9ee' : (TUR_RENK[s.tur] ?? '#cfd9ee'), model: false, oncelik: s.yonOku ? 2 : s.tur === 'kara delik' || s.tur === 'uydu galaksi' ? 0 : 1.5, n: () => s, yer: () => s.yer, kosul: () => sonYildizAlfa > 0.3 && sonG !== null && (sonG.uzaklik / PC_AB < 5000 || s.yonOku === true || s.tur === 'kara delik' || s.tur === 'uydu galaksi') });
     }
     // İsimli parlak yıldızlar: Dünya'dan en parlak 40 ad + 10 pc içindeki adlı yıldızlar
     const parlak: number[] = [];
@@ -353,7 +440,7 @@ export function yildizKatmaniKur(a: {
     const yakinAd: number[] = [];
     for (let i = 5071; i < n - 1; i++) if (OzelAd[i]) yakinAd.push(i);
     for (const i of [...parlak, ...yakinAd]) {
-      ekle({ ad: Ad[i], renk: '#cfd9ee', model: false, oncelik: 1, star: i, n: () => yildizSec(i)!, yer: () => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], kosul: () => sonYildizAlfa > 0.3 && yildizBoyu(i) >= 4.2 });
+      ekle({ ad: Ad[i], renk: '#cfd9ee', model: false, oncelik: 1, star: i, n: () => yildizSec(i)!, yer: () => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], kosul: () => sonYildizAlfa > 0.3 && yildizBoyu(i) >= 4.2 && sonG !== null && sonG.uzaklik / PC_AB < 3000 });
     }
   }
   const yildizBoyu = (i: number) => (yildizGeo ? (yildizGeo.getAttribute('boy') as THREE.BufferAttribute).getX(i) : 0);
@@ -433,13 +520,14 @@ export function yildizKatmaniKur(a: {
     // galaksi modeli
     const modelF = modelAcik && !g.icten ? sm(uzPc, 150, 2500) : 0;
     if (modelF > 0.004) galaksiKur();
-    if (galaksi && galaksiMal) {
+    if (galaksi) {
       galaksi.visible = modelF > 0.004;
       if (galaksi.visible) {
         galaksi.scale.setScalar(PC_AB * g.k);
         galaksi.position.set(-g.F[0] * g.k, -g.F[2] * g.k, g.F[1] * g.k);
-        galaksiMal.uniforms.guc.value = modelF;
-        for (const l of galaksiCizgi) (l.material as THREE.LineDashedMaterial).opacity = 0.7 * modelF;
+        for (const m of galaksiMalz) m.uniforms.guc.value = modelF;
+        for (const l of galaksiCizgi) (l.material as THREE.LineDashedMaterial).opacity = (l.userData.taban as number) * modelF;
+        cikintiMesh?.quaternion.copy(g.kam.quaternion);
       }
     }
     // etiketler (kendi yerleşimi: yalnız aday olanlar)
@@ -465,10 +553,10 @@ export function yildizKatmaniKur(a: {
     void C;
     adaylar.sort((p, q) => (p.e.n() === g.dis ? -9 : p.e.oncelik) - (q.e.n() === g.dis ? -9 : q.e.oncelik));
     for (const { e, x, y } of adaylar) {
-      const w = e.ad.length * 7.4 + 12 + (e.model ? 40 : 0);
-      const [bx, by] = [x + 9, y - 10];
-      const carp = kutular.some(([a1, b1, c1, d1]) => bx < c1 && bx + w > a1 && by < d1 && by + 18 > b1) || bx + w > g.en || by < 0;
-      if (!carp || e.n() === g.dis) kutular.push([bx, by, bx + w, by + 18]);
+      const w = (e.el.textContent ?? e.ad).length * 7.4 + 16;
+      const [bx, by] = [x + 9, y - 12];
+      const carp = kutular.some(([a1, b1, c1, d1]) => bx < c1 + 6 && bx + w > a1 - 6 && by < d1 + 4 && by + 22 > b1 - 4) || bx + w > g.en || by < 0;
+      if (!carp || e.n() === g.dis) kutular.push([bx, by, bx + w, by + 22]);
       e.el.hidden = carp && e.n() !== g.dis;
       e.el.classList.toggle('secili', e.n() === g.dis);
       e.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

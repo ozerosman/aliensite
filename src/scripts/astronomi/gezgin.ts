@@ -601,7 +601,15 @@ export function gezginKur(kok: HTMLElement): void {
     renderer.setSize(en, boyu, false);
     kam.aspect = en / boyu;
     kam.updateProjectionMatrix();
+    gorunumKaydir();
     kirli = true;
+  }
+  /** Bilgi kartı açıkken sahnenin merkezini kartın sağındaki boş alanın ortasına kaydır: galaksi kartın arkasında kalmasın */
+  function gorunumKaydir() {
+    const kartGenis = kart && !kart.hidden && !icten && en > 760 ? kart.offsetWidth + 14 : 0;
+    if (kartGenis > 0) kam.setViewOffset(en, boyu, -kartGenis / 2, 0, en, boyu);
+    else kam.clearViewOffset();
+    kam.updateProjectionMatrix();
   }
 
   function ciz() {
@@ -775,7 +783,7 @@ export function gezginKur(kok: HTMLElement): void {
   const sayi = (v: number, b: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: b, minimumFractionDigits: b });
   const kart = q('[data-eg-kart]');
   const bilgiKutu = q('[data-eg-bilgi]');
-  function kokKartGoster(v: boolean) { kart.hidden = !v; bilgiKutu.hidden = v; }
+  function kokKartGoster(v: boolean) { kart.hidden = !v; bilgiKutu.hidden = v; gorunumKaydir(); kirli = true; }
   const bicim = (v: number, b = 0) => v.toLocaleString('tr-TR', { maximumFractionDigits: b });
   const uzakYaz = (pc: number, dpc: number | null) => {
     const pm = dpc ? ` ± ${bicim(dpc, dpc < 10 ? 1 : 0)}` : '';
@@ -788,7 +796,7 @@ export function gezginKur(kok: HTMLElement): void {
     const qk = (a: string) => q(`[data-eg-k-${a}]`);
     qk('ad').textContent = n.ad;
     const t = qk('tur');
-    t.textContent = `${n.olcu === 'olculen' ? 'ölçülen' : 'model'} · ${n.tur}`;
+    t.textContent = `${n.varsayim ? 'varsayım' : n.olcu === 'olculen' ? 'ölçülen' : 'model'} · ${n.tur}`;
     t.className = n.olcu === 'olculen' ? 'olculen' : 'model';
     qk('uzak').textContent = n.id === 'gunes' ? 'Güneş’in kendisi' : n.olcu === 'model' ? 'model parçası' : uzakYaz(n.pc, n.dpc);
     const bugun = new Date(ms).getUTCFullYear();
@@ -861,8 +869,9 @@ export function gezginKur(kok: HTMLElement): void {
     const kutu = q('[data-eg-sekil]');
     if (!sk || sonYk.gok > 0.97) { kutu.textContent = ''; return; }
     if (sk.kameraAcisi < 2) { kutu.textContent = ''; return; }
+    const durum = sk.kameraAcisi < 1.15 * sk.gunesAcisi && sk.bozulma < 25 ? 'Şekil Güneş’ten göründüğüne hâlâ benziyor.' : sk.bozulma < 70 ? 'Şekil Güneş’ten göründüğünden belirgin biçimde değişti.' : 'Şekil Güneş’ten göründüğünden tanınmayacak kadar değişti.';
     const yandan = sk.bakisAcisi >= 10 ? ` Bakış açısı ${bicim(sk.bakisAcisi, 0)}° (Güneş’ten bakınca 0°): aynı yıldızlar, başka bakış noktası.` : '';
-    kutu.textContent = `${sk.ad}: en uzun çizgisi Güneş’ten bakınca ${bicim(sk.gunesAcisi, 0)}°, buradan ${bicim(sk.kameraAcisi, sk.kameraAcisi < 10 ? 1 : 0)}° görünüyor. Çizgilerin birbirine oranı Güneş’ten bakınca olduğundan ortalama %${bicim(sk.bozulma, 0)} farklı. Çizgilerin gerçek uzunluğu ${bicim(sk.enKisa, 0)}–${bicim(sk.enUzun, 0)} ışık yılı; yıldızlar Güneş’ten ${bicim(sk.uzakMin, 0)}–${bicim(sk.uzakMax, 0)} ışık yılı uzakta.${yandan}`;
+    kutu.textContent = `${sk.ad}: en uzun çizgisi Güneş’ten bakınca ${bicim(sk.gunesAcisi, 0)}°, buradan ${bicim(sk.kameraAcisi, sk.kameraAcisi < 10 ? 1 : 0)}° görünüyor. ${durum} Çizgiler gerçekte ${bicim(sk.enKisa, 0)}–${bicim(sk.enUzun, 0)} ışık yılı uzunluğunda; yıldızlar Güneş’ten ${bicim(sk.uzakMin, 0)}–${bicim(sk.uzakMax, 0)} ışık yılı uzakta, bu yüzden şekil yalnız Güneş’ten bakınca tanıdık.${yandan}`;
   }
   function hudGuncelle() {
     ustHud();
@@ -978,7 +987,7 @@ export function gezginKur(kok: HTMLElement): void {
   const yerler: Record<string, () => void> = {
     komsu: () => ustteGit(8),
     orion: () => ustteGit(1500),
-    samanyolu: () => merkezeGit(32000, 0.9),
+    samanyolu: () => merkezeGit(27000, 0.9),
     disari: () => merkezeGit(2e5, 0.6),
   };
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-yer]').forEach((b) => dinle(b, 'click', () => yerler[b.dataset.egYer!]?.()));
@@ -998,7 +1007,7 @@ export function gezginKur(kok: HTMLElement): void {
   void yk.hazir.then(() => {
     if (birak.signal.aborted) return;
     const c = yk.sayac();
-    q('[data-eg-sayac]').textContent = `Ölçülen: ${c.olculen.toLocaleString('tr-TR')} yıldız, ${c.nesne} küme, bulutsu ve uydu galaksi. Model: 5 kol, çubuk, disk (60 000 temsili nokta; her biri bir yıldız değil).`;
+    q('[data-eg-sayac]').textContent = `Ölçülen: ${c.olculen.toLocaleString('tr-TR')} yıldız, ${c.nesne} küme, bulutsu ve uydu galaksi. Model: 5 kol (uzak yarıları varsayım), çubuk, disk, toz ve genç yıldız bulutsuları (140 000 temsili nokta; her biri bir yıldız değil).`;
     kirli = true; uyandir();
   });
   dinle(q('[data-eg-oynat]'), 'click', () => oynat(!oynuyor));

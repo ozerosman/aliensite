@@ -1,7 +1,7 @@
 // Yıldızlar ve Samanyolu (v0.33): koordinat dönüşümleri, birimler, parlaklık, kol modeli. Çalıştırmak için: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PC_AB, PC_IY, R0, MERKEZ, KOLLAR, CUBUK, ekvVektor, ekvdenEkliptik, galaktikKartezyen, galaktikEkvatoral, galaktikYon, yildizEkliptik, mutlakKadir, gorunurKadir, GUNES_MUTLAK_KADIR, paralakstanPc, isikYili, yolaCikisYili, yilYaz, kolYaricapi, kolNoktalari, galaktosentrik, azimutKartezyen, modelNoktalari, aralik, sicaklikBV } from '../src/scripts/astronomi/galaksi.ts';
+import { PC_AB, PC_IY, R0, MERKEZ, KOLLAR, CUBUK, ekvVektor, ekvdenEkliptik, galaktikKartezyen, galaktikEkvatoral, galaktikYon, yildizEkliptik, mutlakKadir, gorunurKadir, GUNES_MUTLAK_KADIR, paralakstanPc, isikYili, yolaCikisYili, yilYaz, kolYaricapi, kolNoktalari, kolTam, galaktosentrik, azimutKartezyen, modelNoktalari, aralik, sicaklikBV } from '../src/scripts/astronomi/galaksi.ts';
 
 const DER = Math.PI / 180;
 const yakin = (a: number, b: number, h: number, ad = '') => assert.ok(Math.abs(a - b) <= h, `${ad} ${a} ≠ ${b} ± ${h}`);
@@ -77,10 +77,26 @@ test('çubuk: yakın ucu pozitif boylamda, ~5 kpc yarı uzunlukta', () => {
   assert.ok(l > 25 && l < 40, `yakın uç l = ${l}`);
 });
 test('model noktaları: tekrarlanabilir, diske ve çubuğa dağılmış, 20 kpc dışına taşmıyor', () => {
-  const a = modelNoktalari(4000, 7), b = modelNoktalari(4000, 7);
+  const a = modelNoktalari(8000, 7), b = modelNoktalari(8000, 7);
   assert.deepEqual(Array.from(a.yer.slice(0, 30)), Array.from(b.yer.slice(0, 30)));
-  let en = 0; const sayim = [0, 0, 0, 0];
-  for (let i = 0; i < 4000; i++) { sayim[a.tur[i]]++; en = Math.max(en, aralik([a.yer[i * 3], a.yer[i * 3 + 1], a.yer[i * 3 + 2]], MERKEZ)); }
+  let en = 0; const sayim = [0, 0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 8000; i++) { sayim[a.tur[i]]++; en = Math.max(en, aralik([a.yer[i * 3], a.yer[i * 3 + 1], a.yer[i * 3 + 2]], MERKEZ)); }
   assert.ok(en < 20000, `en uzak ${en}`);
-  assert.ok(sayim.every((s) => s > 100), `bileşen sayıları ${sayim}`);
+  assert.ok(sayim.every((s) => s > 20), `bileşen sayıları ${sayim}`);
+});
+
+test('kollar öbür yarıya, ölçülen aralığın ötesine aynı sarmal açısıyla uzanır', () => {
+  for (const k of KOLLAR) {
+    const [b0, b1] = kolTam(k);
+    assert.ok(b0 < k.ciz[0] && b1 >= k.ciz[1], k.id);
+    // uzantıda yarıçap kolYaricapi ile aynı formülden gelir: süreklilik
+    const r1 = kolYaricapi(k, k.ciz[1]), r2 = kolYaricapi(k, k.ciz[1] + 1);
+    assert.ok(Math.abs(r2 / r1 - 1) < 0.05);
+  }
+  // en az bir kol galaksi merkezinin ötesine (Güneş'ten bakınca uzak yarıya) geçer: Güneş'e uzaklık > R0
+  const uzak = KOLLAR.some((k) => kolNoktalari(k, 80, kolTam(k)).some((p) => Math.hypot(p[0], p[1]) > R0 + 2000));
+  assert.ok(uzak);
+  const { tur } = modelNoktalari(20000, 5);
+  const say = (t: number) => tur.filter((x) => x === t).length;
+  assert.ok(say(4) > 1000 && say(5) > 100 && say(6) > 500, 'uzantı, pembe bulutsu ve toz noktaları var');
 });

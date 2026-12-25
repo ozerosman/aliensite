@@ -112,9 +112,9 @@ export function galaktosentrik(v: V3): { R: number; beta: number } {
   const [x, y] = [R0 - v[0], v[1]];
   return { R: Math.hypot(x, y), beta: Math.atan2(y, x) / DER };
 }
-export function kolNoktalari(k: Kol, n: number): V3[] {
+export function kolNoktalari(k: Kol, n: number, aralik: [number, number] = k.ciz): V3[] {
   return Array.from({ length: n + 1 }, (_, i) => {
-    const b = k.ciz[0] + ((k.ciz[1] - k.ciz[0]) * i) / n;
+    const b = aralik[0] + ((aralik[1] - aralik[0]) * i) / n;
     return azimutKartezyen(kolYaricapi(k, b), b);
   });
 }
@@ -137,44 +137,74 @@ export function tohum(t: number): () => number {
 const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 const laplace = (r: () => number, s: number) => -s * Math.log(1 - r()) * (r() < 0.5 ? -1 : 1);
 
-export type Bilesen = 'disk' | 'kol' | 'cubuk' | 'cikinti';
+/** Kolun tam çizim aralığı: ölçüm aralığının iki yanı sarmal açısıyla uzatılır. İçe doğru (β artar) çubuğun ucuna ~2,8 kpc'e ya da 300°'ye
+ *  kadar, dışa doğru (β azalır) 70° kadar. Ölçülen aralığın (`ciz`) dışı VARSAYIM: Güneş'in öbür yanını kimse bu açıyla ölçmedi. */
+export function kolTam(k: Kol): [number, number] {
+  let b1 = k.ciz[1];
+  while (b1 < 300 && kolYaricapi(k, b1 + 2) > 2800) b1 += 2;
+  return [k.ciz[0] - 70, b1];
+}
+/** Kolun bir β'sı ölçülen aralıkta mı, yoksa uzatma (varsayım) mı */
+export const olculenKolMu = (k: Kol, beta: number) => beta >= k.ciz[0] && beta <= k.ciz[1];
+
+export type Bilesen = 'disk' | 'kol' | 'cubuk' | 'cikinti' | 'uzakKol' | 'hii' | 'toz';
+/** `tur` kodları: 0 disk, 1 kol (ölçüm aralığı), 2 çubuk, 3 çıkıntı, 4 kol uzantısı (varsayım), 5 genç yıldız bulutsusu (pembe), 6 toz şeridi */
 /** Modelden n temsili nokta. Her nokta bir yıldız DEĞİL; yoğunluğu temsil eder. Konum: Güneş merkezli galaktik Kartezyen (pc). */
 export function modelNoktalari(n: number, tohumu = 33): { yer: Float32Array; tur: Uint8Array } {
   const r = tohum(tohumu);
   const yer = new Float32Array(n * 3);
   const tur = new Uint8Array(n);
-  const Pay = { disk: 0.5, kol: 0.3, cubuk: 0.12, cikinti: 0.08 };
-  const uzunluk = KOLLAR.map((k) => k.ciz[1] - k.ciz[0]);
+  // kümülatif paylar: disk, ölçülen kol, kol uzantısı, çubuk, çıkıntı, pembe bulutsu, toz
+  const E = [0.36, 0.58, 0.70, 0.80, 0.87, 0.89, 1.0];
+  const aralikK = KOLLAR.map(kolTam);
+  const uzunluk = aralikK.map(([x, y]) => y - x);
   const toplam = uzunluk.reduce((a, b) => a + b, 0);
   const cb = CUBUK.aci * DER;
+  const koldanB = () => {
+    let s = r() * toplam, a = 0;
+    while (a < KOLLAR.length - 1 && s > uzunluk[a]) s -= uzunluk[a++];
+    return { k: KOLLAR[a], b: aralikK[a][0] + s };
+  };
   for (let i = 0; i < n; i++) {
     const u = r();
     let v: V3;
-    if (u < Pay.disk) {
+    if (u < E[0]) {
       // 2B üstel dağılım: yoğunluk ∝ exp(−R/h), R pdf ∝ R exp(−R/h) = Gamma(2, h)
       let R = 0;
       do R = -DISK.olcek * (Math.log(1 - r()) + Math.log(1 - r())); while (R > DISK.kenar);
       v = azimutKartezyen(R, r() * 360);
       v[2] += laplace(r, DISK.yukseklik);
       tur[i] = 0;
-    } else if (u < Pay.disk + Pay.kol) {
-      let s = r() * toplam, a = 0;
-      while (a < KOLLAR.length - 1 && s > uzunluk[a]) s -= uzunluk[a++];
-      const k = KOLLAR[a];
-      const b = k.ciz[0] + s;
+    } else if (u < E[2]) {
+      // ölçülen aralıktaki kol noktaları ile uzantı noktaları ayrı payla örneklenir
+      const olculenIste = u < E[1];
+      let k: Kol, b: number, tries = 0;
+      do { ({ k, b } = koldanB()); tries++; } while (olculenKolMu(k, b) !== olculenIste && tries < 40);
       const Rk = kolYaricapi(k, b) + gauss(r) * (k.genislik / 2);
       v = azimutKartezyen(Math.max(500, Rk), b);
       v[2] += laplace(r, 150);
-      tur[i] = 1;
-    } else if (u < Pay.disk + Pay.kol + Pay.cubuk) {
+      tur[i] = olculenKolMu(k, b) ? 1 : 4;
+    } else if (u < E[3]) {
       // çubuk: ana eksen boyunca ~düzgün, enine ince; yakın uç pozitif boylamda (azimut +açı yönünde Y artar)
       const x = (r() * 2 - 1) * CUBUK.yariUzunluk, y = gauss(r) * CUBUK.yariEn * 0.5;
       const gx = -(x * Math.cos(cb) - y * Math.sin(cb)), gy = x * Math.sin(cb) + y * Math.cos(cb);
       v = [MERKEZ[0] + gx, gy, MERKEZ[2] + laplace(r, CUBUK.yukseklik)];
       tur[i] = 2;
-    } else {
+    } else if (u < E[4]) {
       v = [MERKEZ[0] + gauss(r) * 450, gauss(r) * 450, MERKEZ[2] + gauss(r) * 320];
       tur[i] = 3;
+    } else if (u < E[5]) {
+      // genç yıldız bölgeleri: kolun ekseni boyunca, dar
+      const { k, b } = koldanB();
+      v = azimutKartezyen(Math.max(500, kolYaricapi(k, b) + gauss(r) * (k.genislik / 5)), b);
+      v[2] += gauss(r) * 60;
+      tur[i] = 5;
+    } else {
+      // toz şeridi: kolun iç (merkeze bakan) kenarında, ışığı emer
+      const { k, b } = koldanB();
+      v = azimutKartezyen(Math.max(500, kolYaricapi(k, b) - k.genislik * 0.32 + gauss(r) * (k.genislik / 10)), b);
+      v[2] += gauss(r) * 40;
+      tur[i] = 6;
     }
     yer[i * 3] = v[0]; yer[i * 3 + 1] = v[1]; yer[i * 3 + 2] = v[2];
   }
