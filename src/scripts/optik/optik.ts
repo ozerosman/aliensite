@@ -122,20 +122,21 @@ export function isinlar(e: Eleman, hepsi: Eleman[]): Isin[] {
 }
 
 // ---------- İzleme ----------
-export interface Parca { a: V3; b: V3; nm: number; w: number }
+/** s0, s1: parçanın başına ve sonuna kadar optik yol (cm; n·uzunluk toplamı). Eşit s = aynı dalga cephesi. */
+export interface Parca { a: V3; b: V3; nm: number; w: number; s0: number; s1: number }
 export interface Iz { isin: Isin; parcalar: Parca[]; /** dallar: her birinin son noktası, yönü, ağırlığı */ sonlar: { o: V3; d: V3; w: number; bitti: 'cikti' | 'yutuldu' | 'ekran' }[]; vuruslar: { id: number; yer: V3; y: number; z: number; w: number; tam: boolean }[] }
 export const MASA = 75;
 export function izle(isin: Isin, el: Eleman[], enCok = 60): Iz {
-  const iz: Iz = { isin, parcalar: [], sonlar: [], vuruslar: [] }, yigin: { o: V3; d: V3; w: number; adim: number; icYansima: number }[] = [{ o: isin.o, d: isin.d, w: 1, adim: 0, icYansima: 0 }];
+  const iz: Iz = { isin, parcalar: [], sonlar: [], vuruslar: [] }, yigin: { o: V3; d: V3; w: number; adim: number; icYansima: number; s: number; n: number }[] = [{ o: isin.o, d: isin.d, w: 1, adim: 0, icYansima: 0, s: 0, n: 1 }];
   const kats = el.filter((e) => !['paralel', 'nokta', 'nesne'].includes(e.tip)).map((e) => ({ e, c: Math.cos(e.a * D), s: Math.sin(e.a * D) }));
   while (yigin.length) {
     const r = yigin.pop()!; let en: { v: Vurus; k: (typeof kats)[0] } | null = null;
     for (const k of kats) { const v = vur(k.e, dondur([r.o[0] - k.e.x, r.o[1] - k.e.y, r.o[2]], k.c, -k.s), dondur(r.d, k.c, -k.s)); if (v && (!en || v.t < en.v.t)) en = { v, k }; }
-    if (!en || en.v.t > 2 * MASA) { const b = ekle(r.o, r.d, MASA); iz.parcalar.push({ a: r.o, b, nm: isin.nm, w: r.w }); iz.sonlar.push({ o: r.o, d: r.d, w: r.w, bitti: 'cikti' }); continue; }
-    const { v, k } = en, q = ekle(r.o, r.d, v.t); iz.parcalar.push({ a: r.o, b: q, nm: isin.nm, w: r.w });
+    if (!en || en.v.t > 2 * MASA) { const b = ekle(r.o, r.d, MASA); iz.parcalar.push({ a: r.o, b, nm: isin.nm, w: r.w, s0: r.s, s1: r.s + MASA * r.n }); iz.sonlar.push({ o: r.o, d: r.d, w: r.w, bitti: 'cikti' }); continue; }
+    const { v, k } = en, q = ekle(r.o, r.d, v.t); const s1 = r.s + en.v.t * r.n; iz.parcalar.push({ a: r.o, b: q, nm: isin.nm, w: r.w, s0: r.s, s1 });
     let n = dondur(v.n, k.c, k.s); const giriyor = nok(n, r.d) < 0; if (!giriyor) n = [-n[0], -n[1], -n[2]];
     const yq = dondur([q[0] - k.e.x, q[1] - k.e.y, q[2]], k.c, -k.s), kayit = { id: k.e.id, yer: q, y: yq[1], z: yq[2], w: r.w, tam: false }; iz.vuruslar.push(kayit);
-    const git = (d: V3, w = r.w, ic = r.icYansima) => { if (r.adim < enCok && w > 0.01) yigin.push({ o: q, d, w, adim: r.adim + 1, icYansima: ic }); else iz.sonlar.push({ o: q, d, w, bitti: 'yutuldu' }); };
+    const git = (d: V3, w = r.w, ic = r.icYansima, ort = r.n) => { if (r.adim < enCok && w > 0.01) yigin.push({ o: q, d, w, adim: r.adim + 1, icYansima: ic, s: s1, n: ort }); else iz.sonlar.push({ o: q, d, w, bitti: 'yutuldu' }); };
     if (v.ne === 'yut') iz.sonlar.push({ o: q, d: r.d, w: r.w, bitti: 'yutuldu' });
     else if (v.ne === 'ekran') iz.sonlar.push({ o: q, d: r.d, w: r.w, bitti: 'ekran' });
     else if (v.ne === 'yansit') git(yansit(r.d, n));
@@ -143,7 +144,7 @@ export function izle(isin: Isin, el: Eleman[], enCok = 60): Iz {
     else {
       const nc = kirici(k.e.tip === 'damla' ? 'su' : String(k.e.p.cam), isin.nm);
       if (v.ne === 'ic' && !giriyor && r.icYansima < Number(k.e.p.ic)) { git(yansit(r.d, n), r.w, r.icYansima + 1); continue; } // damla: içeriden çarpan ışığın yansıyan payı izleniyor
-      const d2 = giriyor ? kir(r.d, n, 1, nc) : kir(r.d, n, nc, 1); if (d2) git(d2, r.w, 0); else { kayit.tam = true; git(yansit(r.d, n)); }
+      const d2 = giriyor ? kir(r.d, n, 1, nc) : kir(r.d, n, nc, 1); if (d2) git(d2, r.w, 0, giriyor ? nc : 1); else { kayit.tam = true; git(yansit(r.d, n)); }
     }
   }
   return iz;

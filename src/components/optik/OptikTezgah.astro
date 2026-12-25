@@ -4,6 +4,7 @@
 // Hesap src/scripts/optik/optik.ts, katalog ve hazır kurulumlar kurulum.ts, sahne tezgah.ts.
 import '../tezgah/tz.css';
 import '../fizik/emt.css';
+import './ot.css';
 import { KURULUMLAR, TIPLER } from '../../scripts/optik/kurulum';
 interface Props { kurulum?: string; adres?: boolean }
 const { kurulum = 'mercek', adres = false } = Astro.props;
@@ -11,49 +12,38 @@ if (!KURULUMLAR.some((k) => k.id === kurulum)) throw new Error(`OptikTezgah: "${
 ---
 
 <figure class="emt tz ot" data-optik={kurulum} data-adres={adres ? '' : undefined} data-bag>
-  <div class="emt-ust">
-    <label class="tz-ornek"><span class="tz-kucuk">Kurulum</span><select data-kurulum>{KURULUMLAR.map((k) => <option value={k.id} selected={k.id === kurulum}>{k.ad}</option>)}</select></label>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Optik <em>tezgâhı</em></p><p class="tz-kucuk">2 milyar kat yavaş çekim. Beyaz çizgiler dalga cepheleri.</p></div>
     <div class="tz-dugmeler">
-      <select data-ekle aria-label="Eleman ekle"><option value="">+ Eleman ekle</option>{Object.entries(TIPLER).map(([id, t]) => <option value={id}>{t.ad}</option>)}</select>
+      <span class="ot-sure">t = <b data-sure>0 ns</b></span>
+      <button class="dugme" type="button" data-yolla>Işığı yeniden yolla</button>
+      <button class="dugme" type="button" data-akis aria-pressed="true">Akış</button>
       <button class="dugme" type="button" data-bak="ust">Üstten</button>
-      <button class="dugme" type="button" data-bak="egik">Eğik</button>
-      <button class="dugme" type="button" data-bak="masa">Masa hizası</button>
+      <button class="dugme" type="button" data-bak="yuksek">Eğik</button>
+      <button class="dugme" type="button" data-bak="egik">Yandan</button>
       <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
     </div>
   </div>
-  <div class="tz-govde">
-    <div class="tz-sahne" data-sahne tabindex="0" role="application" aria-label="Optik masa: elemana tıkla, sürükle; ok tuşlarıyla kaydır, Q ve E ile döndür, Delete ile sil"></div>
-    <div class="tz-panel">
-      <section class="tz-kutu">
-        <header class="tz-baslik ot-bas"><span class="etiket" data-secad></span><button class="dugme" type="button" data-sil>Sil</button></header>
-        <div data-ayarlar></div>
-      </section>
-      <section class="tz-kutu" data-grafikkutu>
-        <header class="tz-baslik"><span class="etiket" data-grafikad></span></header>
-        <canvas class="tz-grafik emt-duz" data-grafik aria-label="Seçili elemanın grafiği"></canvas>
-      </section>
-      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+  <div class="tz-sahne" data-sahne tabindex="0" role="application" aria-label="Optik masa: elemana tıkla, sürükle; ok tuşlarıyla kaydır, Q ve E ile döndür, Delete ile sil"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ot-serit" role="group" aria-label="Hazır kurulumlar">{KURULUMLAR.map((k, i) => <button type="button" data-kur={k.id} title={k.ad} aria-pressed={k.id === kurulum ? 'true' : 'false'}><b>{i + 1}</b><span>{k.kisa}</span></button>)}</div>
+  <div class="ot-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket" data-secad></span><span class="ot-iki"><select data-ekle aria-label="Eleman ekle"><option value="">+ Ekle</option>{Object.entries(TIPLER).map(([id, t]) => <option value={id}>{t.ad}</option>)}</select><button class="dugme" type="button" data-sil>Sil</button></span></header>
+      <div data-ayarlar></div>
       <label class="tz-kucuk"><input type="checkbox" data-goruntu checked /> Işınların buluştuğu yeri işaretle</label>
-    </div>
+    </section>
+    <section class="tz-kutu" data-grafikkutu>
+      <header class="tz-baslik"><span class="etiket" data-grafikad></span></header>
+      <canvas class="tz-grafik emt-duz" data-grafik aria-label="Seçili elemanın grafiği"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket" data-pusulaad></span><span class="tz-kucuk" data-pusulasoz></span></header>
+      <canvas class="tz-grafik emt-duz" data-pusula aria-label="Düzenekten çıkan ışınların yönü ya da ekrandaki leke"></canvas>
+    </section>
   </div>
   <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
 </figure>
-
-<style is:global>
-  .emt.ot { --sahne-yukseklik: clamp(460px, calc(100vh - 190px), 720px); }
-  .ot .emt-ust { margin-bottom: 0.7rem; }
-  .ot .tz-sahne { outline: none; }
-  .ot .tz-sahne:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); }
-  .ot-bas { display: flex; justify-content: space-between; align-items: center; }
-  .ot-sec { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.85rem; }
-  .ot-sec > span { min-width: 7.6rem; color: var(--soluk); font-family: var(--yazi-hud); }
-  .ot-sec select { flex: 1; }
-  .ot .tz-kaydirici { grid-template-columns: 7.6rem minmax(0, 1fr) auto; }
-  .ot .tz-kaydirici > span { color: var(--soluk); white-space: nowrap; }
-  .ot .tz-kaydirici output { min-width: 4.2rem; text-align: right; }
-  .ot .tz-grafik { height: 200px; }
-  .ot .emt-cumle { min-height: 4.6em; }
-</style>
 
 <script>
   import { yakindaCalistir } from '../../scripts/yakinda';

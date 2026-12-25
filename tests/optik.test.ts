@@ -30,6 +30,11 @@ test('görüntü: 1/s + 1/s′ = 1/f ve ters; büyüteçte arkada ve düz', () =
   const u = son([n, m], 'u'); y(u.yer[0], s2, 0.1); y(u.yer[1] / 0.4, -s2 / 18, 0.02); assert.ok(u.gercek);
   const b = son([{ ...n, x: -5 }, m], 'u'); y(b.yer[0], 1 / (1 / f - 1 / 5), 0.3); assert.ok(!b.gercek && b.yer[1] > 0.9);
 });
+test('dalga cephesi: parabol aynada odağa bütün ışınlar eşit optik yolla varır; camda yol n ile çarpılır', () => {
+  const p = yeniEleman('cukur', 0, 0, 0, { f: 15, cap: 12, yuzey: 'parabol' });
+  for (const h of [0.5, 3, 5.9]) { const iz = O.izle({ o: [-30, h, 0], d: [1, 0, 0], nm: ND, grup: '', duzlemde: true }, [p]), r = iz.parcalar[1]; y(r.s0 + Math.hypot(r.a[0] + 15, r.a[1]), 45, 1e-9); }
+  const b = yeniEleman('blok', 0, 0, 0, { boy: 4, en: 10 }), iz = O.izle({ o: [-6, 0, 0], d: [1, 0, 0], nm: ND, grup: '', duzlemde: true }, [b]); y(iz.parcalar[1].s1 - iz.parcalar[1].s0, 4 * O.kirici('bk7', ND), 1e-12);
+});
 test('parabol ayna bütün yükseklikleri tek noktada toplar, küre toplamaz', () => {
   const p = yeniEleman('cukur', 0, 0, 0, { f: 15, cap: 12, yuzey: 'parabol' }), k = { ...p, p: { ...p.p, yuzey: 'kure' } };
   for (const h of [0.5, 3, 5.9]) y(O.eksenKesimi(p, h, ND)!, 15, 1e-9); y(O.eksenKesimi(k, 0.01, ND)!, 15, 1e-4);
