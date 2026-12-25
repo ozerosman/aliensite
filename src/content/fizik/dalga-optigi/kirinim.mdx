@@ -1,0 +1,53 @@
+---
+baslik: Kırınım ve kırınım ağı
+egik: kırınım ağı
+ozet: Dar bir aralıktan geçen ışık yayılıyor. Aralıkları çoğaltınca ışık birkaç ince çizgiye toplanıyor ve renkler ayrılıyor.
+seviye: giris
+sira: 2
+etiketler: [kırınım, tek yarık, kırınım ağı, tayf, ayırma gücü]
+onceki: fizik/dalga-optigi/cift-yarik
+ileri: fizik/dalga-optigi/girisimolcer
+---
+
+import Yarik from '@/components/optik/Yarik.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+<Yarik kurulum="tek" />
+
+Yarığı daralt: ışık incelmiyor, tersine açılıyor. Buna **kırınım** (diffraction) deniyor. Yarığı dalga boyunun altına indirince ışık her yöne yayılıyor.
+
+<NedenBoyle baslik="Tek yarıkta neden karanlık yerler var?">
+
+<Anlati baslik="Yarığı parçalara bölmek" id="tek-yarik">
+  <Adim baslik="Eşleştirmek" denklem="\frac{a}{2}\,\sin\theta = \frac{\lambda}{2}">
+    Yarığın üst yarısındaki her noktayı, alt yarıda kendinden $a/2$ aşağıdakiyle eşleştiriyorum. Yol farkı yarım dalga boyuysa her çift birbirini söndürüyor.
+  </Adim>
+  <Adim baslik="İlk karanlık" denklem="a\,\sin\theta = \lambda">
+    $a$ küçülünce $\sin\theta$ büyüyor: dar yarık geniş desen. $a < \lambda$ olunca sinüs 1'i geçerdi, yani karanlık yön kalmıyor.
+  </Adim>
+  <Adim baslik="Bütün oklar" denklem="I(\theta) = I_0\left(\frac{\sin\beta}{\beta}\right)^2, \qquad \beta = \frac{\pi a\sin\theta}{\lambda}">
+    Yarığı çok sayıda küçük oka bölünce oklar bir yay çiziyor. $\sin\beta/\beta$, yayın kirişinin boyuna oranı. Karanlıkta yay kapanıp çember oluyor; sahnede noktayı karanlığa sürükleyip gör.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Yarıkları çoğaltmak
+
+<Yarik kurulum="ag" />
+
+Sekiz yarık var, ama ekranda yalnız üç parlak yer kalıyor. Beyaz noktayı parlak çizginin azıcık yanına sürükle: sekiz ok dönüp kendi üstüne kapanıyor. Yarık ne kadar çoksa kapanmak için o kadar küçük bir kayma yetiyor, çizgi bu yüzden inceliyor.
+
+Ekran bu kadar yakınken yönler daha ayrılmamış oluyor. Mercek aynı yöne giden dalgaları tek yerde topluyor. Merceği kaldır, çizgilerin nasıl karıştığına bak.
+
+## Beyaz ışık
+
+<Yarik kurulum="beyaz" />
+
+$d\sin\theta = m\lambda$'da dalga boyu olduğu için her renk başka yere düşüyor. Ortadaki çizgi beyaz, çünkü $m = 0$'da renk fark etmiyor. Kırmızı daha dışta; prizmada ise en çok mavi sapıyordu.
+
+## Nerede işe yarıyor
+
+Tayfölçerlerin (spectrometer) çoğunda prizma değil kırınım ağı var. Yıldızın ışığını böyle açıp içindeki elementleri okuyorlar. CD'nin arkasındaki renkler de aynı şey: izler 1,6 mikrometre aralıkla diziliyor. Teleskop aynasının çapı da bir yarık gibi davranıyor; ne kadar büyükse yıldızın görüntüsü o kadar küçük.

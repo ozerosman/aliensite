@@ -12,7 +12,7 @@
 .ot-ad { font-family: var(--yazi-hud); letter-spacing: 0.06em; text-align: center; line-height: 1.35; white-space: nowrap; }
 .ot-ad small { display: block; color: #9aa6c0; letter-spacing: 0; font-size: 1em; }
 .emt .ot-cumle { min-height: 3.1em; max-width: 62rem; margin: 0.6rem auto; text-align: center; }
-.ot-serit { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.7rem; }
+.ot-serit { display: grid; grid-template-columns: repeat(var(--ot-n, 10), minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.7rem; }
 .ot-serit button { display: grid; justify-items: center; align-content: center; gap: 0.1rem; min-height: 3.3rem; padding: 0.35rem 0.2rem; border: 1px solid var(--cizgi); border-radius: 7px; background: #0b1326; color: var(--soluk); font: inherit; font-size: 0.74rem; line-height: 1.2; cursor: pointer; }
 .ot-serit b { color: var(--pirinc); font-family: var(--yazi-hud); font-size: 0.95rem; }
 .ot-serit button:hover { border-color: var(--pirinc); color: var(--metin); }

@@ -1,0 +1,61 @@
+---
+baslik: Girişimölçer
+ozet: Işığı ikiye bölüp geri buluşturunca bir aynanın nanometre kadar oynadığı görünüyor. LIGO da LISA da bu fikir.
+seviye: orta
+sira: 3
+etiketler: [Michelson, girişim, eş fazlılık, LIGO, LISA, kütleçekim dalgası]
+onceki: fizik/dalga-optigi/kirinim
+---
+
+import Girisim from '@/components/optik/Girisim.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Işın bölücü lazeri iki kola ayırıyor. İki ışık aynalardan dönüp yeniden buluşuyor. Dedektörün parlaklığı, iki yolun birbirinden ne kadar farklı olduğunu söylüyor.
+
+<Girisim kurulum="esit" />
+
+**Aynayı yürüt**'e bas. Dedektör sönüp yanıyor. Aynanın yalnız 158 nanometre oynaması karanlıktan en parlağa götürüyor; saç teli bunun birkaç yüz katı kalınlıkta.
+
+- **Halkalar:** kollar arasında 2 milimetre fark var. Eğik giden ışığın yol farkı biraz daha az, bu yüzden halka çıkıyor.
+- **Eğik ayna:** aynanın bir kenarı ötekinden yakın, yol farkı soldan sağa değişiyor.
+
+<NedenBoyle baslik="Kollar eşitken neden karanlık?">
+
+<Anlati baslik="Bölücüde işaret değişimi" id="michelson">
+  <Adim baslik="Yol farkı" denklem="\Delta = 2\,(L_1 - L_2)">
+    Işık kolu gidip geliyor, ayna $x$ kadar oynayınca yol $2x$ değişiyor.
+  </Adim>
+  <Adim baslik="Bir yansımanın işareti ters" denklem="E = \frac{E_0}{2}\left(e^{i\delta} - 1\right), \qquad \delta = \frac{2\pi\Delta}{\lambda}">
+    Bölücünün tek yüzü kaplı. Kollardan birinin ışığı kaplamaya camın içinden, öteki dışından çarpıyor. İçeriden ve dışarıdan yansıma arasında bir eksi işareti var.
+  </Adim>
+  <Adim baslik="Dedektördeki ışık" denklem="I = \frac{I_0}{2}\,(1 - \cos\delta)">
+    Eşit kolda $\delta = 0$ ve ışık sıfır. Kaybolmuyor: aynı anda lazere dönen yönde artı işareti var, ışığın tamamı oraya gidiyor.
+  </Adim>
+  <Adim baslik="Işığın uyumu" denklem="I = \frac{I_0}{2}\,\bigl(1 - \gamma(\Delta)\cos\delta\bigr)">
+    Gerçek ışık tek renk değil. Yol farkı büyüdükçe renklerin saçakları birbirinden kayıyor, $\gamma$ 1'den 0'a iniyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Lazer neden gerekli
+
+<Girisim kurulum="led" />
+
+**Kol farkı**'nı yavaşça artır. Birkaç mikrometre sonra saçaklar siliniyor. LED'in ışığında yan yana birçok dalga boyu var; her biri kendi saçağını çiziyor ve uzaklaştıkça üst üste binip düz bir ışık oluyorlar. Saçakların yaşadığı bu mesafe **eş fazlılık boyu** (coherence length). Buradaki LED'de 9 mikrometre kadar, dar çizgili bir lazerde santimetrelerden metrelere, hatta kilometrelere çıkıyor.
+
+Beyaz ışıkta iki üç saçaktan fazlası görünmüyor. Bu bazen işe yarıyor: yol farkının tam sıfır olduğu yeri yalnız beyaz ışık gösterebiliyor.
+
+## Uzayın kendisi uzayınca
+
+<Girisim kurulum="dalga" />
+
+Kütleçekim dalgası (gravitational wave) geçerken bir kol uzuyor, öteki kısalıyor. LIGO'nun kolları 4 kilometre. 14 Eylül 2015'te gelen dalga bu kolları yaklaşık $4\cdot10^{-18}$ metre oynattı. Sahnede bunu çok büyüttüm, zamanı da 45 kat yavaşlattım.
+
+Kayıttaki titreşim giderek sıklaşıyor, çünkü birbirinin çevresinde dönen iki kara delik yaklaştıkça hızlanıyor. Eğriyi basit bir formülle çizdim; gerçek sinyalin son anı bundan daha karmaşık.
+
+Bu kadar küçük bir hareket yukarıdaki düzenekle görünmez. LIGO ışığı kollarda yüzlerce kez gidip getiriyor, aynaları sarkaçlara asıyor ve dedektörü karanlığa yakın tutuyor: karanlıkta gelen azıcık ışığı fark etmek daha kolay.
+
+**LISA** aynı fikri uzaya taşıyacak. Üç uydunun arası 2,5 milyon kilometre olacak. Kol uzadıkça daha yavaş titreşen dalgalar duyuluyor; yerdeki dedektörlerin yer sarsıntısı yüzünden hiç duyamadığı, büyük kara deliklerin dalgaları bunlar.
