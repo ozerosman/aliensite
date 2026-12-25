@@ -83,8 +83,8 @@ test('bu gece sıralaması: Ay en üstte, parlak gezegenler Uranüs’ten önce,
   const iSat = sira.indexOf('saturn'), iUra = sira.indexOf('uranus');
   if (iSat >= 0 && iUra >= 0) assert.ok(iSat < iUra, 'Satürn Uranüs’ten önce');
   const m45 = g.satirlar.find((s) => s.id === 'Mel022')!;
-  // Ay dolunaya yakınken Ülker bir kademe zorlaşır (gökyüzü aydınlık): orta kalabilir ama zor olmaz
-  assert.ok(m45.yuk < 25 || m45.kolay >= 2, 'Ülker en az orta');
+  // Ay dolunaya yakınken bile Ülker çıplak gözle seçilen bir küme: kolay
+  assert.ok(m45.yuk < 25 || m45.kolay === 3, 'Ülker kolay');
   // Ayın olmadığı bir akşamda (10 Aralık 2026, yeni ay) Ülker çıplak gözle kolay
   const ayyok = geceHesapla(an(2026, 12, 10, 22), ankara, nex, 7, katalog);
   const m45b = ayyok.satirlar.find((s) => s.id === 'Mel022')!;

@@ -78,7 +78,7 @@ export function kur(kok: HTMLElement) {
   }
 
   /** Odak görünümünde yalnız odak düzlemi ve göz merceği etiketleri kalır; ışık oraya varmış başlar */
-  function etiketGoster(odak: boolean) { for (const e of etkBilgi) for (const o of e.nesne) o.visible = !odak || e.ad.startsWith('alan durdurucu') || e.ad.startsWith('göz merceği'); }
+  function etiketGoster(odak: boolean) { for (const e of etkBilgi) for (const o of e.nesne) o.visible = !odak; }
   function kameraKur(bak: 'yan' | 'ust' | 'egik' | 'odak', hizli = false) {
     const ol = olcuBul(a, fe), sure = hizli ? 0.01 : 1.1, O = OLCEK;
     etiketGoster(bak === 'odak'); lm.linewidth = bak === 'odak' ? 7 : 4.5;
@@ -89,7 +89,7 @@ export function kur(kok: HTMLElement) {
       return;
     }
     const xa = -135, xb = ol.xSon + 78, xm = (xa + xb) / 2, zm = (ol.zUst + ol.zAlt) / 2;
-    if (bak === 'ust') { kadraj(S3, [0, -0.001, 1], [xm * O, 0, 0], ((xb - xa) / 2) * 1.06 * O, ol.yayilim * 1.06 * O, sure); return; }
+    if (bak === 'ust') { kadraj(S3, [0, -0.001, 1], [xm * O, 0, 0], ((xb - xa) / 2) * 1.04 * O, ((xb - xa) / 2) * 1.04 / 1.9 * O, sure); return; }
     const yon: [number, number, number] = bak === 'yan' ? [0, -1, 0] : [0.08, -1, 0.3];
     kadraj(S3, yon, [xm * O, 0, zm * O], ((xb - xa) / 2) * (bak === 'yan' ? 1.05 : 1.14) * O, ((ol.zUst - ol.zAlt) / 2) * 1.1 * O, sure);
   }

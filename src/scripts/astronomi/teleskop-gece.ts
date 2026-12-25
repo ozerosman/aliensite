@@ -170,10 +170,11 @@ export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalo
       } else k = fark_ >= 4 ? 3 : fark_ >= 2.5 ? 2 : fark_ >= 1 ? 1 : 0; // kümeler, gezegenimsi bulutsular: noktamsı kural
     }
     const kume = tur === 'OCl' || tur === '*Ass' || tur === '**' || tur === '*';
-    if (kume && mag != null && mag <= nelm - 1) { k = 3; nd.push('çıplak gözle görünür'); }
+    const gozle = kume && mag != null && mag <= nelm - 1; // yıldız kümesi çıplak gözle yıldızlar gibi seçilir; Ay ışığı onları bir kademe düşürmez
+    if (gozle) { k = 3; nd.push('çıplak gözle görünür'); }
     puan.set(s[0], (mag ?? 99) + sonum(yuk));
     if (durum !== 'gece') { k = durum === 'gunduz' ? 0 : dahaZor(dahaZor(k)); nd.push(durum === 'gunduz' ? 'Güneş ufkun üstünde' : 'gökyüzü henüz tam karanlık değil'); }
-    if (ayParlak && k > 0) { k = dahaZor(k); nd.push('parlak Ay gökyüzünü aydınlatıyor'); }
+    if (ayParlak && k > 0 && !gozle) { k = dahaZor(k); nd.push('parlak Ay gökyüzünü aydınlatıyor'); }
     const [kk, neden] = hav(yuk, k, nd);
     satirlar.push({ id: s[0], ad: derinAd(s), tur: 'derin', altTur: TUR_AD[tur] ?? tur, yuk, az, yon: yonAdi(az), kadir: mag, boyDk: a, boyKucukDk: b, kolay: kk, neden, oneri: oneri(alet, Math.max(a, b), nokta), ra, dec, ekstra: sb != null ? { sb } : undefined });
   }
