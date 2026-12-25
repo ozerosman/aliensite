@@ -1,0 +1,74 @@
+---
+// DÜNYA'DAN BAKINCA (v0.20.2). Üstte uzaydan, altta yerden görünen: <Bakis mod="geri" /> · "ay" · "mevsim".
+// Hesap: src/scripts/astronomi/bakis.ts; çizim: bakis-cizim.ts (2B tuval).
+import Hud from '../gorsel/Hud.astro';
+interface Props { mod: 'geri' | 'ay' | 'mevsim' }
+const { mod } = Astro.props;
+const ad = { geri: 'Gezegen neden geri gidiyor?', ay: 'Ay evreleri ve tutulmalar', mevsim: 'Eksen eğikliği ve mevsimler' }[mod];
+const hud = {
+  geri: [{ ad: 'Uzaklık', id: 'uzak' }, { ad: 'Yıldızlara göre', id: 'kay', sonuc: true }, { ad: 'Geri hareket', id: 'aralik' }],
+  ay: [{ ad: 'Evre', id: 'evre' }, { ad: 'Aydınlık yüz', id: 'isik' }, { ad: 'Ay’ın enlemi', id: 'enlem' }, { ad: 'Bir yılda tutulma', id: 'sayi', sonuc: true }],
+  mevsim: [{ ad: 'Gün uzunluğu', id: 'gun', sonuc: true }, { ad: 'Öğlen Güneş', id: 'ogle' }, { ad: 'En uzun gün', id: 'uzun' }, { ad: 'En kısa gün', id: 'kisa' }],
+}[mod];
+---
+
+<figure class="bk" data-bakis data-mod={mod} data-bag>
+  <div class="bk-iki">
+    <div class="bk-tuvaller">
+      <div class="bk-kap"><span class="etiket">Uzaydan</span><canvas data-ust aria-label={`${ad}: uzaydan görünüş`}></canvas></div>
+      <div class="bk-kap"><span class="etiket" data-alt-ad>Yerden</span><canvas data-alt aria-label={`${ad}: yerden görünüş`}></canvas></div>
+    </div>
+    <div class="bk-yan">
+      <figcaption>{ad}</figcaption>
+      <p class="bk-tarih" data-tarih></p>
+      <label><span>Zaman</span><input type="range" data-g="zaman" min="0" max="1" step="0.0005" value="0" /></label>
+      <button class="dugme" type="button" data-oynat aria-pressed="false">Oynat</button>
+      {mod === 'geri' && (
+        <>
+          <div class="bk-dug" role="group" aria-label="Gezegen">{[['mars', 'Mars'], ['jupiter', 'Jüpiter'], ['saturn', 'Satürn'], ['venus', 'Venüs']].map(([id, a]) => <button class="dugme" type="button" data-gez={id} aria-pressed={id === 'mars' ? 'true' : 'false'}>{a}</button>)}</div>
+          <div class="bk-dug"><button class="dugme" type="button" data-onceki>← Önceki</button><button class="dugme" type="button" data-sonraki>Sonraki →</button></div>
+          <button class="dugme" type="button" data-ters aria-pressed="false">Oradan Dünya’ya bak</button>
+        </>
+      )}
+      {mod === 'ay' && (
+        <>
+          <label><span>Ay yörüngesinin eğikliği <output data-o="egim"></output></span><input type="range" data-g="egim" min="0" max="10" step="0.005" value="5.145" /></label>
+          <button class="dugme" type="button" data-gercek>Gerçek değer: 5,1°</button>
+        </>
+      )}
+      {mod === 'mevsim' && (
+        <>
+          <label><span>Eksen eğikliği <output data-o="eksen"></output></span><input type="range" data-g="eksen" min="0" max="90" step="0.1" value="23.4" /></label>
+          <label><span>Enlem <output data-o="enlem"></output></span><input type="range" data-g="enlem" min="-90" max="90" step="0.5" value="39.5" /></label>
+        </>
+      )}
+      <Hud baslik="Şu an" nokta="sonuc" satirlar={hud} />
+      <p class="bk-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .bk { position: relative; left: 50%; transform: translateX(-50%); width: min(1240px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: #05070f; }
+  .bk-iki { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1rem; }
+  .bk-tuvaller { display: grid; gap: 0.6rem; grid-template-rows: 1fr 1fr; }
+  .bk-kap { position: relative; border: 1px solid var(--cizgi); border-radius: 10px; overflow: hidden; background: #03050c; }
+  .bk-kap .etiket { position: absolute; left: 12px; top: 8px; z-index: 1; }
+  canvas { display: block; width: 100%; height: clamp(230px, 36vh, 340px); }
+  figcaption { font-weight: 600; font-size: 1.1rem; }
+  .bk-tarih { font: 500 1rem var(--yazi-hud); margin: 0.2rem 0 0.5rem; color: var(--vurgu); }
+  .bk-yan label { display: block; font-size: 0.86rem; color: var(--soluk); margin: 0.5rem 0; }
+  .bk-yan output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .bk-yan input { width: 100%; accent-color: var(--vurgu); }
+  .bk-yan > .dugme, .bk-dug { margin: 0 0 0.5rem; }
+  .bk-dug { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .bk-yan [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .bk-cumle { font-size: 0.92rem; line-height: 1.55; margin: 0.8rem 0 0; min-height: 5.5em; }
+  @media (max-width: 860px) { .bk-iki { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-bakis]').forEach((k) => yakindaCalistir(k, async () => (await import('../../scripts/astronomi/bakis-cizim')).bakisKur(k))));
+</script>

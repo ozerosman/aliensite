@@ -1,0 +1,46 @@
+---
+baslik: Dünya'dan bakınca
+egik: bakınca
+sira: 3
+ozet: Mars neden bazen geri gidiyor, neden her ay tutulma olmuyor, mevsimler nereden geliyor? Üstte uzaydan, altta yerden görünen, ikisi aynı anda.
+seviye: giris
+onceki: astronomi/gunes-sistemi/gezegenlerin-ici
+etiketler: [geri hareket, Ay evreleri, tutulma, mevsim, eksen eğikliği]
+---
+
+import Bakis from '@/components/astronomi/Bakis.astro';
+
+Gökyüzünde gördüğün hareketlerin çoğu, hareket eden bir yerden bakmanın sonucu.
+
+## Mars geri mi gidiyor?
+
+Mars çoğu gece yıldızların önünde biraz doğuya kayar. Yaklaşık iki yılda bir durur, haftalarca geriye gider, sonra yine ileri döner. Eskiler bunu açıklamak için çember üstüne çember çizdi.
+
+<Bakis mod="geri" />
+
+Oynat'a bas ve üstteki çizgiye bak. Dünya iç kulvarda ve daha hızlı. Mars'ı geçerken aradaki görüş çizgisi ters yöne dönüyor; alttaki ilmek bu. Otobanda solladığın arabanın bir an geriye gidiyor gibi görünmesiyle aynı şey.
+
+**"Oradan Dünya'ya bak"**ı dene: Mars'taki biri de aynı günlerde Dünya'yı geri giderken görür. İlmek ikisinin de değil, aradaki çizginin.
+
+## Neden her ay tutulma olmuyor?
+
+Yeniayda Ay Güneş ile aramızda, dolunayda biz ikisinin arasındayız. Öyleyse ayda iki tutulma olmalı.
+
+<Bakis mod="ay" />
+
+Eğikliği sıfıra çek: oluyor. Gerçek 5,1°'de Ay çoğu zaman gölgenin üstünden ya da altından geçiyor. Dolunayda gölge Ay'ın uzaklığında yalnız 1,4° genişliğinde, Ay ise 5° yukarı ya da aşağı çıkabiliyor. Bütün evreler ise tek bir şeyden: Güneş Ay'ın hep yarısını aydınlatıyor, biz o yarıyı farklı yandan görüyoruz.
+
+## Yazın neden sıcak?
+
+Dünya Güneş'e en yakın olduğunda aylardan ocak. Demek ki sebep uzaklık değil.
+
+<Bakis mod="mevsim" />
+
+Eğik eksen yazın iki şeyi birden yapıyor: gün uzuyor, Güneş yükseliyor. Yüksekten gelen ışık aynı enerjiyi daha küçük bir alana bırakıyor; $a$ yüksekliğindeki Güneş'in yere düşürdüğü güç $\sin a$ ile orantılı. Eğikliği sıfırla, mevsim kaybolur. 90'a çek, Uranüs'ün mevsimlerini görürsün.
+
+## Ne kadar doğru?
+
+- Geri hareket tarihleri JPL'in yaklaşık yörünge öğelerinden, bir iki gün içinde. Alttaki yıldızlar gerçek yerlerinde.
+- Tutulmaların günü ve türü 2026 ve 2027'nin bilinen tutulmalarıyla karşılaştırılıyor, hepsi tutuyor. Yarı gölge tutulmaları sayılmıyor. "Tam" yeryüzünün bir yerinden tam demek, senin bulunduğun yerden değil.
+- Eğiklik değişince Ay'ın yalnız enlemi ölçekleniyor; gerçekte yörüngenin geri kalanı da değişirdi.
+- Gün uzunluğunda atmosferin ışığı bükmesi var, dağlar yok. Uzaydan görünen şekillerde boylar ve uzaklıklar ölçekli değil.
