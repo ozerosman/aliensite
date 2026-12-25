@@ -341,4 +341,21 @@ export const kuran = {
     /** Dikey abartı varsayılanı (arazi 3000 km'de sığ görünmesin diye); kaydırıcıda 1–12. */
     dikeyAbarti: 6,
   },
+  /**
+   * Şehir yürüyüşü (v0.31). Mekke penceresi public/kuran/arazi/meta.json içindeki "mekke" detayıdır.
+   * Yıl durakları ve her yılın varsayılan günü siyer olaylarından gelir; saat, yerel güneş saatidir.
+   */
+  sehir: {
+    pencere: 'mekke',
+    merkez: { enlem: 21.4225, boylam: 39.8262 },
+    yillar: [
+      { yil: 610, olay: 'ilk-vahiy' },
+      { yil: 622, olay: 'hicret' },
+      { yil: 632, olay: 'veda-haci' },
+    ] as { yil: number; olay: string }[],
+    /** Sabah ışığı: yerel güneş saati. */
+    varsayilanSaat: 8,
+    /** Kamera şehre bu uzaklıktan (km) yakınsa haritada "Şehre in" düğmesi görünür: Hicaz ölçeği (≈950 km) ve yakınlaşma; Bölge ölçeğinde (≈4300 km) görünmez. */
+    yaklasmaKm: 2200,
+  },
 };
