@@ -3,6 +3,7 @@
 Son güncelleme: 25 Aralık 2026 (v0.20.1 · Gezegenlerin içi, uydular, halka).
 
 ## Sürüm
+v0.20.2 (Dünya'dan bakınca) dal `astronomi-2-dunyadan`; `package.json` 0.20.2. v0.19.1 birleşti (PR #48, `2386ae7`).
 v0.19.1 (Fâtiha) dal `kuran-2-fatiha`. v0.18.2 birleşti (PR #47, `5fc611f`).
 v0.18.2 (Taş Tepeler) dal `kadim-3-tas-tepeler`. v0.17.1 birleşti (PR #46, `4e0eafb`).
 v0.17.1 (Direnç ailesi) v0.20.1'den sonra birleşti; `package.json` 0.20.1'de kaldı (sürüm geri alınmaz), Güncellemeler'de kendi kaydı var. v0.20.1 birleşti (PR #45, `4802780`).
@@ -351,6 +352,10 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
+
+## v0.20.2'de yapılanlar (Dünya'dan bakınca)
+- Sayfa `gunes-sistemi/dunyadan-bakinca.mdx`, bileşen `Bakis.astro` (mod: geri, ay, mevsim), hesap `bakis.ts` (testler: Mars 2024–25 ve 2027 geri hareketi, 2026–27 tutulmaları, gün uzunluğu), çizim `bakis-cizim.ts` (iki 2B tuval).
+- Plandaki "gökyuzu.ts ortak yere taşınsın" yapılmadı: Kuran bölümünün `astro.ts`'i daha doğru, doğrudan o kullanıldı.
 
 ## v0.19.1'de yapılanlar (Fâtiha)
 - Sayfa `kuran/sureler/fatiha.mdx`, bileşen `AyetSayfasi.astro` (sure numarasıyla çalışır). Veri `src/data/kuran/sure/001*.json`: metin ve bölütler `araclar/kuran/ayet-isle.py` ile Tanzil 1.1 (sha256 denetimli) ve QAC 0.4'ten; okunuş, kelime karşılığı ve kök anlamı `-sozluk`; tefsir görüşleri `-tefsir` (her biri kaynak ve yer bilgisiyle).
