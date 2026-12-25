@@ -1,0 +1,77 @@
+---
+// KÖK AĞI (v0.26.0). Ortada kök, çevresinde kelime biçimleri, dış çemberde 114 sure iniş sırasıyla.  <KokAgi kok="qrA" />
+// Hesap src/scripts/kuran/kok-veri.ts, çizim kok-agi.ts. Veri public/kuran/kokler.json ve değiştirilmemiş Tanzil metni (yalnız bir ayet açılınca iner).
+// Kök anlamları sure sözlüklerinden (src/data/kuran/sure/*-sozluk.json) toplanır; orada olmayan kökte anlam yazılmaz.
+import '@fontsource/amiri-quran/400.css';
+import Hud from '../gorsel/Hud.astro';
+import sureler from '../../data/kuran/sureler.json';
+import { dosya, yol } from '../../lib/icerik';
+import { kuran } from '../../site.config';
+interface Props { kok?: string }
+const { kok = 'qrA' } = Astro.props;
+const sozluk = import.meta.glob<{ default: any }>('../../data/kuran/sure/*-sozluk.json', { eager: true });
+const anlam: Record<string, string> = Object.assign({}, ...Object.values(sozluk).map((s) => s.default.kokler));
+const sayfalar = Object.fromEntries(Object.keys(import.meta.glob('../../data/kuran/sure/???.json')).map((p) => Number(p.match(/(\d{3})\.json$/)![1])).map((n) => [n, true]));
+const adresler: Record<number, string> = { 1: yol('kuran/sureler/fatiha'), 96: yol('kuran/sureler/alak') };
+const veri = { sureler, anlam, adresler: Object.fromEntries(Object.entries(adresler).filter(([n]) => sayfalar[Number(n)])), donemler: kuran.donemler };
+---
+
+<figure class="ka" data-kok-agi={kok} data-kokler={dosya('kuran/kokler.json')} data-metin={dosya('kuran/tanzil-uthmani-1.1.txt')} data-bag>
+  <div class="ka-ust">
+    <label class="ka-ara"><span class="etiket soluk">Kök ara</span><input type="text" data-ara placeholder="kalem, klm, okumak ya da قلم" autocomplete="off" /></label>
+    <div class="ka-sonuc" data-sonuc role="group" aria-label="Kökler"></div>
+    <button class="dugme" type="button" data-oran aria-pressed="false">1000 kelimede</button>
+    <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+  </div>
+  <div class="ka-iki">
+    <div class="ka-kap"><canvas data-tuval tabindex="0" aria-label="Kök ağı: bir kelime biçimine ya da sureye tıkla"></canvas><div class="ka-ipucu" data-ipucu hidden></div></div>
+    <div class="ka-yan">
+      <p class="ka-bas"><span class="ka-ar" lang="ar" dir="rtl" data-kokar></span><span data-kokanlam></span></p>
+      <Hud baslik="Bütün Kuran’da" nokta="sonuc" satirlar={[{ ad: 'geçiş', id: 'n', sonuc: true }, { ad: 'kelime biçimi', id: 'b' }, { ad: 'sure', id: 's' }, { ad: 'Mekke’de inenlerde', id: 'm' }]} />
+      <p class="ka-cumle" data-cumle aria-live="polite"></p>
+      <p class="etiket soluk" data-listebas></p>
+      <div class="ka-liste" data-liste></div>
+      <div class="ka-ayet" data-ayet aria-live="polite" hidden></div>
+    </div>
+  </div>
+  <p class="ka-kaynak">Kökler, biçimler ve sayılar: <a href="http://corpus.quran.com">Quranic Arabic Corpus</a> 0.4, Kais Dukes (GNU GPL). Metin: <a href="https://tanzil.net">Tanzil Project</a>, Uthmani 1.1 (CC BY 3.0), değiştirilmeden. İniş sırası: 1924 Kahire mushafı.</p>
+  <script type="application/json" data-veri set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+</figure>
+
+<style>
+  .ka { --ka-boy: clamp(520px, calc(100vh - 190px), 780px); position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .ka:fullscreen { --ka-boy: calc(100vh - 130px); left: 0; transform: none; width: 100vw; margin: 0; border-radius: 0; background: var(--zemin); overflow: auto; }
+  .ka-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin-bottom: 0.7rem; }
+  .ka-ara { display: flex; align-items: center; gap: 0.5rem; }
+  .ka-ara input { font: inherit; font-size: 0.95rem; width: 15rem; color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.35rem 0.6rem; }
+  .ka-sonuc { flex: 1; display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 2.2rem; align-items: center; }
+  .ka [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .ka-iki { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 1rem; }
+  .ka-kap { position: relative; }
+  .ka-kap canvas { display: block; width: 100%; height: var(--ka-boy); outline: none; border: 1px solid var(--cizgi); border-radius: 10px; }
+  .ka-kap canvas:focus-visible { border-color: var(--vurgu); }
+  .ka-ipucu { position: absolute; pointer-events: none; padding: 0.3rem 0.55rem; font: 12px/1.45 var(--yazi-hud); color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi-parlak); border-radius: 6px; white-space: nowrap; }
+  .ka-yan { max-height: var(--ka-boy); overflow: auto; }
+  .ka-bas { display: flex; align-items: baseline; gap: 0.8rem; margin: 0 0 0.6rem; }
+  .ka-ar { font: 2.1rem/1.6 'Amiri Quran', serif; color: var(--vurgu); }
+  .ka-cumle { font-size: 0.95rem; line-height: 1.6; margin: 0.8rem 0; }
+  .ka-liste { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .ka-kaynak { font-size: 0.78rem; color: var(--soluk); margin: 0.7rem 0 0; }
+  .ka [hidden] { display: none; }
+  @media (max-width: 900px) { .ka-iki { grid-template-columns: 1fr; } .ka-yan { max-height: none; } }
+</style>
+<style is:global>
+  .ka-sonuc button, .ka-liste button { font: 0.8rem/1.4 var(--yazi-hud); color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.2rem 0.5rem; cursor: pointer; }
+  .ka-sonuc button:hover, .ka-liste button:hover { border-color: var(--vurgu); }
+  .ka-sonuc button span, .ka-liste button span { font: 1.05rem/1.5 'Amiri Quran', serif; margin-right: 0.35rem; }
+  .ka-ayet { border-top: 1px solid var(--cizgi); padding-top: 0.6rem; }
+  .ka-ayet .ar { font: 1.75rem/2.1 'Amiri Quran', serif; margin: 0.2rem 0; color: var(--metin); }
+  .ka-ayet mark { background: none; color: var(--vurgu); }
+  .ka-ayet p { margin: 0.3rem 0; font-size: 0.9rem; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-kok-agi]').forEach((k) => yakindaCalistir(k, async () => (await import('../../scripts/kuran/kok-agi')).kur(k))));
+</script>

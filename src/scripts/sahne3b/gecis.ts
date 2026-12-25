@@ -24,7 +24,7 @@ export function gecisYap(sure: number, adim: (u: number) => void, egri = yumusak
   return {
     ilerle(simdi) {
       if (bitti) return false;
-      const u = s <= 0 ? 1 : Math.min(1, (simdi - bas) / s);
+      const u = s <= 0 ? 1 : Math.min(1, Math.max(0, (simdi - bas) / s));
       adim(egri(u));
       if (u >= 1) bitti = true;
       return !bitti;

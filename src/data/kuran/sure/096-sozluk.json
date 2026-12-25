@@ -1,0 +1,113 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "İkra’ bi’smi rabbike’llezî halak",
+  "Halaka’l-insâne min alak",
+  "İkra’ ve rabbüke’l-ekrem",
+  "Ellezî alleme bi’l-kalem",
+  "Alleme’l-insâne mâ lem ya‘lem"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ikra’",
+    "anlam": "oku"
+   },
+   {
+    "ok": "bi’smi",
+    "anlam": "adıyla"
+   },
+   {
+    "ok": "rabbike",
+    "anlam": "Rabbinin"
+   },
+   {
+    "ok": "ellezî",
+    "anlam": "o ki"
+   },
+   {
+    "ok": "halaka",
+    "anlam": "yarattı"
+   }
+  ],
+  [
+   {
+    "ok": "halaka",
+    "anlam": "yarattı"
+   },
+   {
+    "ok": "el-insâne",
+    "anlam": "insanı"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "alakin",
+    "anlam": "alak (tutunan, asılan şey; kan pıhtısı)"
+   }
+  ],
+  [
+   {
+    "ok": "ikra’",
+    "anlam": "oku"
+   },
+   {
+    "ok": "ve rabbüke",
+    "anlam": "ve Rabbin"
+   },
+   {
+    "ok": "el-ekremü",
+    "anlam": "en cömert olan"
+   }
+  ],
+  [
+   {
+    "ok": "ellezî",
+    "anlam": "o ki"
+   },
+   {
+    "ok": "alleme",
+    "anlam": "öğretti"
+   },
+   {
+    "ok": "bi’l-kalemi",
+    "anlam": "kalemle"
+   }
+  ],
+  [
+   {
+    "ok": "alleme",
+    "anlam": "öğretti"
+   },
+   {
+    "ok": "el-insâne",
+    "anlam": "insana"
+   },
+   {
+    "ok": "mâ",
+    "anlam": "şeyi"
+   },
+   {
+    "ok": "lem",
+    "anlam": "olumsuzluk: -medi"
+   },
+   {
+    "ok": "ya‘lem",
+    "anlam": "bilir"
+   }
+  ]
+ ],
+ "kokler": {
+  "qrA": "okumak; bir araya getirmek",
+  "smw": "ad; bir görüşe göre yükseklik",
+  "rbb": "sahip olmak, besleyip yetiştirmek",
+  "xlq": "yaratmak, ölçüp biçmek",
+  "Ans": "insan; yakınlık, alışmak",
+  "Elq": "asılmak, tutunmak",
+  "krm": "cömertlik, değerli olmak",
+  "Elm": "bilmek; bilinen işaret, âlem",
+  "qlm": "kalem; yontmak, kesmek"
+ }
+}
