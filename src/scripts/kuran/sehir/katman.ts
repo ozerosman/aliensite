@@ -15,13 +15,19 @@ export interface YapiOlcu {
   yon?: number;
   r?: number;
   not?: string;
+  /** Mescit: gölgeli (direkli, dal örtülü) bölüm hangi duvar tarafında: kıble yönü */
+  kible?: 'kuzey' | 'guney';
+  /** Mescit: direk sırası sayısı (kıble duvarına paralel) */
+  direk?: number;
+  /** Hücre (oda) sayısı */
+  oda?: number;
 }
 export interface Yapi {
   id: string;
   ad: string;
-  tur: 'kabe' | 'hatim' | 'kuyu' | 'tas' | 'bina' | 'tepe' | 'yol' | 'carsi';
+  tur: 'kabe' | 'hatim' | 'kuyu' | 'tas' | 'bina' | 'tepe' | 'yol' | 'carsi' | 'meydan' | 'mescit' | 'hucre' | 'kuba' | 'nokta';
   etiket: Etiket;
-  /** Kâbe merkezli [doğu, kuzey] metre; yol için `yol` kullanılır. */
+  /** Şehir merkezli [doğu, kuzey] metre (Mekke'de Kâbe, Medine'de Mescid-i Nebevî'nin ilk yeri); yol için `yol` kullanılır. */
   konum?: [number, number];
   yol?: [number, number][];
   yil: [number, number];
@@ -40,8 +46,74 @@ export interface Yerlesim {
   kaynak: Kaynak[];
   aciklama: string;
 }
+/** Bir hurma bahçesi mevsimi: aylar (1–12), etiket ve kaynak/yorum notu. */
+export interface Sezon {
+  id: string;
+  ad: string;
+  aylar: number[];
+  etiket: Etiket;
+  not: string;
+}
+export interface BahceProfil {
+  tohum: number;
+  /** üst sınır */
+  adet: number;
+  /** aday hücre aralığı (m) */
+  hucre: number;
+  /** bahçelerin yer alabileceği daireler: [x, y, r] */
+  bolgeler: [number, number, number][];
+  /** bahçe kenar uzunluğu aralığı (m) */
+  boy: [number, number];
+  /** en çok eğim (yükseklik/yatay) */
+  egim: number;
+  sezonlar: Sezon[];
+  etiket: Etiket;
+  kaynak: Kaynak[];
+  aciklama: string;
+}
+export interface Kume {
+  merkez: [number, number];
+  yaricap: number;
+  /** merkezde boş bırakılan yarıçap (m) */
+  bosluk: number;
+  /** ızgara açısı (derece) */
+  aci: number;
+  /** hücrenin boş kalma olasılığı */
+  bos: number;
+  /** evlerin bu kümeden dışarı seyrelme ölçeği (m) */
+  yayil?: number;
+}
+export interface SehirProfil {
+  ad: string;
+  merkez: { enlem: number; boylam: number };
+  /** ses havasının kimliği (ses/havalar.ts) */
+  havasi: string;
+  /** kutsal yapı: HUD uzaklığı, kuşbakışı merkezi ve müziğin sustuğu yer ("kabe", "mescit") */
+  kutsal: string;
+  hudUzak: string;
+  /** kutsal yapıya bu yarıçapta müzik ve def tamamen susar; ikincisinde başlar */
+  kutsalYakin: [number, number];
+  baslangic: { x: number; y: number };
+  /** tavaf yapılıyor mu (yalnız Kâbe) */
+  tavaf: boolean;
+  zemin?: { duz?: [number, number]; cekirdek?: [number, number] };
+  /** verilmezse tek çekirdek mahalle (Mekke); verilirse her küme ayrı kurulur */
+  kumeler?: Kume[];
+  /** halkın kuyuları: verilmezse çevreden rastgele seçilir */
+  kuyular?: [number, number][];
+  /** evler için üst sınır */
+  evAdet?: number;
+  /** karavan gelişi yönü (derece, kuzeyden doğuya) */
+  kervanYon?: number;
+  /** nüfus ölçeği: halk rolü sayıları bununla çarpılır (1 = Mekke) */
+  nufus?: number;
+  bahce?: BahceProfil;
+  /** kuşbakışı başlangıç yüksekliği (m) */
+  kusYuk?: number;
+}
 export interface YapiVerisi {
   uyari: string;
+  profil?: SehirProfil;
   etiketler: Record<Etiket, string>;
   yapilar: Yapi[];
   yerlesim: Yerlesim;

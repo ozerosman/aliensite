@@ -5,6 +5,7 @@ import { beyaz, kahverengi, kanalKur, lfo, mf, osc, rnd, sonlandir, type Hava } 
 import { ates, col, tas } from './kadim.ts';
 import { ney, seher } from './kuran.ts';
 import { mekke } from './mekke.ts';
+import { medine } from './medine.ts';
 
 export type { Ambiyans, Hava } from './ortak.ts';
 
@@ -680,4 +681,5 @@ export const HAVALAR: Record<string, Hava> = {
   ney,
   seher,
   mekke,
+  medine,
 };

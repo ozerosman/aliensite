@@ -277,9 +277,9 @@ export async function vahiyKur(kok: HTMLElement) {
       ayar: veri.ayar,
       olayaTikla: (id) => elleSec(id),
       serbest: () => duraklat(),
-      sehreGit: () => q<HTMLAnchorElement>('[data-vh-sehir]').click(),
-      yaklasti: (yakin) => {
-        const dugme = q('[data-vh-sehir]');
+      sehreGit: (id) => q<HTMLAnchorElement>(`[data-vh-sehir="${id}"]`).click(),
+      yaklasti: (id, yakin) => {
+        const dugme = q(`[data-vh-sehir="${id}"]`);
         dugme.hidden = !yakin;
       },
       araziDurumu: (d, kaynak) => {

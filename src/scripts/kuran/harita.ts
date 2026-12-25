@@ -50,11 +50,11 @@ export interface HaritaGirdi {
   yollar: YolV[];
   olaylar: HaritaOlay[];
   kiyi: { sinir: Sinir; halkalar: number[][][] };
-  ayar: { enlem0: number; sinir: Sinir; dikeyAbarti: number; araziMeta: string | null; sehir?: { enlem: number; boylam: number; km: number } };
+  ayar: { enlem0: number; sinir: Sinir; dikeyAbarti: number; araziMeta: string | null; sehirler?: { id: string; ad: string; enlem: number; boylam: number; km: number }[] };
   /** Şehir etiketine Hicaz ölçeğinde tıklanınca şehre inilir */
-  sehreGit?: () => void;
-  /** kamera şehre (ayar.sehir) bu kadar yaklaşınca true, uzaklaşınca false: "Şehre in" düğmesi için */
-  yaklasti?: (yakin: boolean) => void;
+  sehreGit?: (id: string) => void;
+  /** kamera şehre (ayar.sehirler) bu kadar yaklaşınca true, uzaklaşınca false: "Şehre in" düğmesi için */
+  yaklasti?: (id: string, yakin: boolean) => void;
   /** işaretçiye (etiket ya da nokta) tıklanınca; yer birden çok olaya sahipse sıradaki olay seçilir */
   olayaTikla: (olayId: string) => void;
   /** kullanıcı kamerayı kendi eliyle oynattı (Oynat duraklasın) */
@@ -332,8 +332,9 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
       el.title = `${y.ad}: ${yerOlaylari.get(y.id)!.length} olay${y.yaklasik ? ' · konum yaklaşık' : ''}`;
       el.addEventListener('click', () => {
         // Şehir etiketi: Hicaz ölçeğinde ya da yakında tıklamak şehre iner (olaylar zaman çizgisinden seçilir)
-        if (ayar.sehir && y.tur === 'sehir' && sehreYakin && g.sehreGit && Math.abs(y.enlem - ayar.sehir.enlem) < 0.05 && Math.abs(y.boylam - ayar.sehir.boylam) < 0.05) {
-          g.sehreGit();
+        const sh = y.tur === 'sehir' ? ayar.sehirler?.find((c) => Math.abs(y.enlem - c.enlem) < 0.05 && Math.abs(y.boylam - c.boylam) < 0.05) : undefined;
+        if (sh && sehreYakin.get(sh.id) && g.sehreGit) {
+          g.sehreGit(sh.id);
           return;
         }
         const ids = yerOlaylari.get(y.id)!;
@@ -676,14 +677,20 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
   let gorunur = true;
   let calisiyor = false;
   let son = 0;
-  let sehreYakin = false;
+  const sehreYakin = new Map<string, boolean>();
   function sehirYakinligi() {
-    const sh = ayar.sehir;
-    if (!sh || !g.yaklasti) return;
-    const yakin = kamera.position.distanceTo(new THREE.Vector3(X(sh.boylam), 0, Z(sh.enlem))) < sh.km;
-    if (yakin !== sehreYakin) {
-      sehreYakin = yakin;
-      g.yaklasti(yakin);
+    if (!ayar.sehirler || !g.yaklasti) return;
+    // Birden çok şehir menzildeyse yalnız kameraya en yakın olanın düğmesi görünür
+    const uz = ayar.sehirler.map((sh) => kamera.position.distanceTo(new THREE.Vector3(X(sh.boylam), 0, Z(sh.enlem))));
+    // "En yakın" şehri kameranın baktığı yer belirler (kamera hedefin gerisinde durduğu için kameranın kendisi yanıltır)
+    const hedefUz = ayar.sehirler.map((sh) => Math.hypot(kontrol.target.x - X(sh.boylam), kontrol.target.z - Z(sh.enlem)));
+    const enYakin = hedefUz.indexOf(Math.min(...hedefUz));
+    for (const [i, sh] of ayar.sehirler.entries()) {
+      const yakin = i === enYakin && uz[i] < sh.km;
+      if (yakin !== (sehreYakin.get(sh.id) ?? false)) {
+        sehreYakin.set(sh.id, yakin);
+        g.yaklasti(sh.id, yakin);
+      }
     }
   }
   function render() {

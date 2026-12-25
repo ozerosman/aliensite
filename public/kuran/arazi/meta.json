@@ -43,6 +43,21 @@
    "enYuksek": 960.0,
    "id": "mekke",
    "kaynak": "SRTM 1 yay saniye (Şubat 2000), Mapzen skadi"
+  },
+  {
+   "dosya": "medine.png",
+   "sinir": [
+    39.45,
+    24.3,
+    39.78,
+    24.64
+   ],
+   "genislik": 1200,
+   "yukseklik": 1236,
+   "enAlcak": 524.897216796875,
+   "enYuksek": 1084.2332763671875,
+   "id": "medine",
+   "kaynak": "SRTM 1 yay saniye (Şubat 2000), Mapzen skadi"
   }
  ]
 }

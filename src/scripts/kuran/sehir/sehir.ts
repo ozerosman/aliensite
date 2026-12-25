@@ -8,22 +8,24 @@ import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer
 import { animAcik } from '../../ayarlar.js';
 import { ayrilirkenYap } from '../../sayfa';
 import { donguKur } from '../../sim/dongu';
-import { DER, gundenTarih } from '../astro.ts';
+import { DER, gundenTarih, MEKKE } from '../astro.ts';
 import { demKur, type Dem, type Sinir } from '../arazi.ts';
 import { olayJD } from '../veri.ts';
-import { mekkeSesDurumu } from '../../ses/mekke.ts';
+import { sehirSesDurumu } from '../../ses/sehir-ses.ts';
 import { sesAcik, sesAyarla, sesSahneHavasi } from '../../ses.ts';
 import { dokuEkle, halkaKur, HALKALAR, type ZeminGirdi } from './arazi3b.ts';
 import { izKur } from './iz3b.ts';
 import { carsiKur } from './carsi.ts';
 import { halkKur, type Halk } from './halk.ts';
-import { carsiDuzeni } from './halk-plan.ts';
+import { carsiDuzeni, ROLLER, ROL_SAYISI } from './halk-plan.ts';
 import { gokKur } from './gok3b.ts';
-import { ETIKETLER, ETIKET_AD, ETIKET_BICIM, gorunenler, type CarsiVerisi, type Etiket, type Yapi, type YapiVerisi } from './katman.ts';
+import { ETIKETLER, ETIKET_AD, ETIKET_BICIM, gorunenler, type CarsiVerisi, type Etiket, type SehirProfil, type Yapi, type YapiVerisi } from './katman.ts';
 import { evEngeli, evleriDagit, rastgele, type Ev } from './yerlesim.ts';
 import { evleriKur } from './ev3b.ts';
+import { bahceKur, type Bahce } from './bahce3b.ts';
+import { hucreKur, mescitKur } from './yapi3b.ts';
 import { adimla, GOZ_YUKSEKLIGI, type Engel, type YurumeDurumu } from './yurume.ts';
-import { zeminKur, type Zemin } from './zemin.ts';
+import { KABE, VARSAYILAN_ZEMIN, zeminKur, type Zemin } from './zemin.ts';
 
 export interface SehirAyar {
   pencere: string;
@@ -69,11 +71,16 @@ async function demYukle(ayar: SehirAyar): Promise<Dem> {
 
 export async function sehirKur(g: SehirGirdi) {
   const { kok, veri, ayar, carsi: carsiVeri } = g;
+  // Şehir profili veriden gelir (yapilar.json → profil); yoksa Mekke varsayılanı. Aynı motor iki şehri de kurar.
+  const profil: SehirProfil = veri.profil ?? { ad: 'Mekke', merkez: MEKKE, havasi: 'mekke', kutsal: 'kabe', hudUzak: "Kâbe'ye", kutsalYakin: [14, 38], baslangic: { x: 34, y: -46 }, tavaf: true, kusYuk: 230 };
+  const merkez = Math.abs(profil.merkez.enlem - KABE.enlem) < 1e-9 && Math.abs(profil.merkez.boylam - KABE.boylam) < 1e-9 ? KABE : profil.merkez;
+  const kutsalY = veri.yapilar.find((y) => y.tur === profil.kutsal);
+  const kutsalKonum: [number, number] = kutsalY?.konum ?? [0, 0];
   const q = <T extends HTMLElement = HTMLElement>(ad: string) => kok.querySelector<T>(`[data-sy="${ad}"]`)!;
   const qa = (ad: string) => [...kok.querySelectorAll<HTMLElement>(`[data-sy="${ad}"]`)];
   const durumYazi = q('durum');
   const yaz = (m: string) => (durumYazi.textContent = m);
-  yaz('Mekke arazisi yükleniyor…');
+  yaz(`${profil.ad} arazisi yükleniyor…`);
 
   let dem: Dem;
   try {
@@ -82,7 +89,7 @@ export async function sehirKur(g: SehirGirdi) {
     yaz(`Yükseklik verisi yüklenemedi: ${(e as Error).message}`);
     return;
   }
-  const zemin = zeminKur(dem);
+  const zemin = zeminKur(dem, profil.zemin ? { ...VARSAYILAN_ZEMIN, ...profil.zemin } : VARSAYILAN_ZEMIN, merkez);
   const yapilar = veri.yapilar;
 
   // ——— Işleyici, sahne, kamera ———
@@ -102,7 +109,7 @@ export async function sehirKur(g: SehirGirdi) {
   renderer.toneMappingExposure = 0.95;
   host.appendChild(renderer.domElement);
   renderer.domElement.tabIndex = 0;
-  renderer.domElement.setAttribute('aria-label', 'Mekke sokak yürüyüşü sahnesi');
+  renderer.domElement.setAttribute('aria-label', `${profil.ad} sokak yürüyüşü sahnesi`);
   const etiketIsleyici = new CSS2DRenderer();
   etiketIsleyici.domElement.className = 'sy-etiketler';
   host.appendChild(etiketIsleyici.domElement);
@@ -112,7 +119,7 @@ export async function sehirKur(g: SehirGirdi) {
   const kamera = new THREE.PerspectiveCamera(72, 1, 0.1, 40000);
   kamera.rotation.order = 'YXZ';
 
-  const gok = gokKur(sahne);
+  const gok = gokKur(sahne, profil.merkez);
   const gunIsik = new THREE.DirectionalLight(0xffffff, 3);
   gunIsik.castShadow = true;
   gunIsik.shadow.mapSize.set(2048, 2048);
@@ -430,8 +437,8 @@ export async function sehirKur(g: SehirGirdi) {
       if (r.etiketNesne) {
         r.etiketNesne.position.copy(ep.position);
       }
-    } else if (y.tur === 'carsi') {
-      // Hazvere: yer yorum; toprağı tepilmiş meydan (zemine oturan yassı disk). Tezgâhlar ayrı ve temsilî.
+    } else if (y.tur === 'carsi' || y.tur === 'meydan') {
+      // Hazvere, Medine pazarı: yer yorum; toprağı tepilmiş meydan (zemine oturan yassı disk). Tezgâhlar ayrı ve temsilî.
       const R = y.olcu?.r ?? 44;
       const pos: number[] = [];
       const idx: number[] = [];
@@ -474,6 +481,28 @@ export async function sehirKur(g: SehirGirdi) {
       o.position.set(x0, yer(x0, y0) + 3.2, -y0);
       m.add(o);
       r.etiketNesne = o;
+    } else if (y.tur === 'mescit' || y.tur === 'kuba') {
+      // Mescit ve Kubâ: kerpiç duvar, hurma gövdesi direk, hurma dalı örtü. İçeride kimse çizilmez (figursuz), ışık yanmaz.
+      const sn = mescitKur(y, { kerpic: kerpicMat, sade: sadeMat }, y.tur === 'kuba');
+      sn.grup.position.copy(kps(x0, y0, h0));
+      for (const e of sn.engeller) engeller.push(e);
+      const r = kayit({ id: y.id, etiket: y.etiket, yil: y.yil, nesne: sn.grup, yapi: y, x: x0, y: y0, yaricap: Math.max(y.olcu?.yariX ?? 12, y.olcu?.yariY ?? 12) + 14 });
+      etiketle(r, sn.etiketY);
+    } else if (y.tur === 'hucre') {
+      const sn = hucreKur(y, { kerpic: kerpicMat, sade: sadeMat });
+      sn.grup.position.copy(kps(x0, y0, h0));
+      for (const e of sn.engeller) engeller.push(e);
+      const r = kayit({ id: y.id, etiket: y.etiket, yil: y.yil, nesne: sn.grup, yapi: y, x: x0, y: y0, yaricap: 24 });
+      etiketle(r, sn.etiketY);
+    } else if (y.tur === 'nokta') {
+      // Yalnız yer işareti (Uhud gibi): yapı çizilmez, arazi zaten dağı gösterir; etiket zeminin biraz üstünde
+      const grup = new THREE.Group();
+      const r = kayit({ id: y.id, etiket: y.etiket, yil: y.yil, nesne: grup, yapi: y, x: x0, y: y0, yaricap: y.figursuz ?? 120 });
+      const ep = new THREE.Object3D();
+      ep.position.copy(kps(x0, y0, yer(x0, y0) + (y.olcu?.yukseklik ?? 40)));
+      grup.add(ep);
+      etiketle(r, 0);
+      if (r.etiketNesne) r.etiketNesne.position.copy(ep.position);
     } else if (y.tur === 'yol' && y.yol) {
       const nokta: THREE.Vector3[] = y.yol.map(([a, b]) => new THREE.Vector3(a, 0, -b));
       const egri = new THREE.CatmullRomCurve3(nokta);
@@ -503,9 +532,20 @@ export async function sehirKur(g: SehirGirdi) {
   }
 
   // ——— Temsilî yerleşim: dolu, gerçekçi evler (etiket: temsilî; "Kaynakları göster"de tel çizilir) ———
-  const yasak: [number, number, number][] = yapilar.filter((y) => y.tur !== 'yol' && y.konum).map((y) => [y.konum![0], y.konum![1], y.tur === 'carsi' ? (y.olcu?.r ?? 44) + 4 : y.tur === 'bina' ? 22 : y.tur === 'tepe' ? 20 : 18]);
+  const yasakYaricap = (y: Yapi) =>
+    y.tur === 'carsi' || y.tur === 'meydan' ? (y.olcu?.r ?? 44) + 4 : y.tur === 'bina' ? 22 : y.tur === 'tepe' ? 20 : y.tur === 'mescit' ? Math.hypot(y.olcu?.yariX ?? 12, y.olcu?.yariY ?? 12) + 10 : y.tur === 'kuba' ? 24 : y.tur === 'hucre' ? 14 : 18;
+  const yasak: [number, number, number][] = yapilar.filter((y) => y.tur !== 'yol' && y.tur !== 'nokta' && y.konum).map((y) => [y.konum![0], y.konum![1], yasakYaricap(y)]);
   const sayYolu = yapilar.find((y) => y.tur === 'yol');
-  const evler: Ev[] = evleriDagit({ zemin, tohum: veri.yerlesim.tohum, adet: 2000, yasak, yollar: sayYolu?.yol ? [{ yol: sayYolu.yol, yari: 7 }] : [] });
+  // Hurma bahçeleri (yalnız profilinde bahçe olan şehir): evlerden önce yer alır, evler çevrelerinden kaçınır
+  const bahce: Bahce | null = profil.bahce
+    ? bahceKur({ sahne, zemin, profil: profil.bahce, yasak, tohum: veri.yerlesim.tohum, duvarMat: kerpicMat(0xb3a07a), azaltilmisHareket: () => !animAcik() })
+    : null;
+  if (bahce) {
+    for (const e of bahce.engeller) engeller.push(e);
+    yasak.push(...bahce.daireler);
+    kayit({ id: 'bahce', etiket: profil.bahce!.etiket, yil: [0, 9999], nesne: bahce.grup, x: 0, y: 0, yaricap: 0 });
+  }
+  const evler: Ev[] = evleriDagit({ zemin, tohum: veri.yerlesim.tohum, adet: profil.evAdet ?? 2000, yasak, yollar: sayYolu?.yol ? [{ yol: sayYolu.yol, yari: 7 }] : [], kumeler: profil.kumeler });
   for (const e of evler) engeller.push(evEngeli(e));
 
   {
@@ -514,9 +554,11 @@ export async function sehirKur(g: SehirGirdi) {
       yari: HALKALAR[0].yarim,
       yollar: sayYolu?.yol ? [{ pts: sayYolu.yol, w: 6, kanal: 'rg' }] : [],
       carsi: hz?.konum ?? [-40, -108],
-      kervanYon: Math.atan2(-0.32, -0.95),
-      kabe: [0, 0],
+      kervanYon: profil.kervanYon === undefined ? Math.atan2(-0.32, -0.95) : Math.atan2(Math.cos((profil.kervanYon * Math.PI) / 180), Math.sin((profil.kervanYon * Math.PI) / 180)),
+      kabe: kutsalKonum,
       aci: (23 * Math.PI) / 180,
+      kumeler: profil.kumeler,
+      tavaf: profil.tavaf,
     });
   }
   const evSonuc = evleriKur(evler, veri.yerlesim.tohum, { kerpic: kerpicMat(0xffffff), tas: tasMat(0xffffff) });
@@ -604,7 +646,7 @@ export async function sehirKur(g: SehirGirdi) {
     const rc = rastgele(veri.yerlesim.tohum + 7);
     const cs = carsiKur(zemin, tezgahlar, rc);
     for (const e of cs.engeller) engeller.push(e);
-    kayit({ id: 'carsi-tezgahlar', etiket: 'temsili', yil: [600, 632], nesne: cs.grup, x: hazvere.konum[0], y: hazvere.konum[1], yaricap: 0 });
+    kayit({ id: 'carsi-tezgahlar', etiket: 'temsili', yil: hazvere.yil, nesne: cs.grup, x: hazvere.konum[0], y: hazvere.konum[1], yaricap: 0 });
     halk = halkKur({
       sahne,
       zemin,
@@ -613,6 +655,9 @@ export async function sehirKur(g: SehirGirdi) {
       yasak: figursuz,
       carsi: { merkez: hazvere.konum, yon: hazvere.olcu?.yon ?? 0, tezgahlar },
       tohum: veri.yerlesim.tohum,
+      rolSayisi: profil.tavaf && !profil.nufus ? undefined : Object.fromEntries(ROLLER.map((r) => [r, r === 'tavaf' ? (profil.tavaf ? ROL_SAYISI.tavaf : 0) : Math.round(ROL_SAYISI[r] * (profil.nufus ?? 1))])),
+      kuyuNoktalari: profil.kuyular,
+      kervanYon: profil.kervanYon,
       gunes: () => gok.isik.gunes,
       gece: () => 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)),
     });
@@ -632,6 +677,8 @@ export async function sehirKur(g: SehirGirdi) {
     kaynakGoster: false,
     gorunur: { 'kaynakta-var': true, yorum: true, temsili: true } as Record<Etiket, boolean>,
     kus: false,
+    /** Mevsim düğmesinin kaydırdığı gün sayısı (yalnız bahçeli şehirde) */
+    gunKay: 0,
   };
 
   function katmanlariUygula() {
@@ -653,15 +700,28 @@ export async function sehirKur(g: SehirGirdi) {
       }
       if (k.etiketNesne) k.etiketNesne.element.style.display = goster ? '' : 'none';
     }
+    if (hazvere) halk?.carsiAyarla(hazvere.yil[0] <= yil && yil <= hazvere.yil[1]);
     kok.classList.toggle('kaynak-modu', durum.kaynakGoster);
   }
 
   // ——— Zaman: yıl ve saat → Jülyen gün → gök ———
   let jd = 0;
+  let mevsimYazi: HTMLElement | null = null;
+  let sonMevsim = '';
+  function mevsimYaz(sz: { id: string; ad: string; etiket: Etiket; not: string } | null) {
+    const m = sz ? `${sz.ad} · ${ETIKET_AD[sz.etiket]}` : 'Bu ay için bahçe işi çizilmedi';
+    if (m === sonMevsim) return;
+    sonMevsim = m;
+    mevsimYazi ??= kok.querySelector<HTMLElement>('[data-sy="mevsim-yazi"]');
+    if (mevsimYazi) {
+      mevsimYazi.textContent = m;
+      mevsimYazi.title = sz?.not ?? '';
+    }
+  }
   const isikDurum = { aksam: 0 };
   function zamaniUygula() {
     const y = ayar.yillar[durum.yilIndex];
-    jd = olayJD({ yil: y.yil, tarih: y.tarih, saat: durum.saat }, durum.saat);
+    jd = olayJD({ yil: y.yil, tarih: y.tarih, saat: durum.saat }, durum.saat) + durum.gunKay;
     const is = gok.guncelle(jd);
     gunIsik.color.copy(is.gunRengi);
     gunIsik.intensity = is.gunSiddeti;
@@ -675,6 +735,7 @@ export async function sehirKur(g: SehirGirdi) {
     ayIsik.position.copy(is.ay);
     gunIsik.position.copy(is.gunes);
     halk?.saatAyarla(durum.saat);
+    if (bahce) mevsimYaz(bahce.ayAyarla(gundenTarih(jd).ay));
     // akşam ve gece: ev kapılarının ve çadır ağızlarının ocak ışığı (güneş alçalınca açılır)
     const aksam = THREE.MathUtils.clamp((8 - is.gunYukseklik) / 14, 0, 1);
     evSonuc.isikAyarla(aksam);
@@ -682,11 +743,12 @@ export async function sehirKur(g: SehirGirdi) {
   }
 
   // ——— Girdi ———
-  const D: YurumeDurumu = { x: 34, y: -46, yaw: 0, pitch: -4, goz: GOZ_YUKSEKLIGI };
-  D.yaw = (Math.atan2(-D.x, -D.y) / DER + 360) % 360;
+  const D: YurumeDurumu = { x: profil.baslangic.x, y: profil.baslangic.y, yaw: 0, pitch: -4, goz: GOZ_YUKSEKLIGI };
+  D.yaw = (Math.atan2(kutsalKonum[0] - D.x, kutsalKonum[1] - D.y) / DER + 360) % 360;
   let kusYaw = D.yaw;
   let kusPitch = -50;
-  let kusYuk = 230;
+  const KUS_YUK0 = profil.kusYuk ?? 230;
+  let kusYuk = KUS_YUK0;
   let kusK = 0; // 0 yürüyüş, 1 kuşbakışı
   let kusHedef = 0;
   const tus = new Set<string>();
@@ -800,10 +862,10 @@ export async function sehirKur(g: SehirGirdi) {
   function kusDegistir(v?: boolean) {
     kusHedef = (v ?? kusHedef < 0.5) ? 1 : 0;
     if (kusHedef === 1) {
-      // kuşbakışı Kâbe ortada başlar
-      kusX = 0;
-      kusY = 0;
-      kusYuk = 230;
+      // kuşbakışı kutsal yapı ortada başlar
+      kusX = kutsalKonum[0];
+      kusY = kutsalKonum[1];
+      kusYuk = KUS_YUK0;
       kusPitch = -50;
       kusYaw = D.yaw;
       if (document.pointerLockElement) document.exitPointerLock();
@@ -919,7 +981,7 @@ export async function sehirKur(g: SehirGirdi) {
     const x = kusK > 0.5 ? kusX : D.x;
     const y = kusK > 0.5 ? kusY : D.y;
     const h = zemin.yukseklik(D.x, D.y);
-    hud.uzak.textContent = `${Math.round(Math.hypot(x, y))} m`;
+    hud.uzak.textContent = `${Math.round(Math.hypot(x - kutsalKonum[0], y - kutsalKonum[1]))} m`;
     const yaw = kusK > 0.5 ? kusYaw : D.yaw;
     hud.yon.textContent = `${yonAdi(yaw)} ${Math.round(((yaw % 360) + 360) % 360)}°`;
     hud.yuk.textContent = `${h >= 0 ? '+' : '−'}${Math.abs(h).toFixed(1)} m (SRTM ${Math.round(h + zemin.ref)} m)`;
@@ -938,8 +1000,9 @@ export async function sehirKur(g: SehirGirdi) {
   let kusY = 0;
   const v3 = new THREE.Vector3();
   let hudSay = 0;
+  let zamanT = 0;
   let sesSay = 0;
-  const KABE_YAKIN = 38;
+  const [KUTSAL_ICERI, KUTSAL_DIS] = profil.kutsalYakin;
   const sm = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
   /** Konuma göre ses ağırlıkları: çarşı, kuyu, kervan, gece, Kâbe yakınlığı. Ses kapalıysa bile ucuzdur. */
   function sesBildir(cx: number, cy: number) {
@@ -957,14 +1020,20 @@ export async function sehirKur(g: SehirGirdi) {
     }
     const kv = halk.kervan();
     const kvD = kv ? dl(kv.x, kv.y) : Infinity;
-    const kabeD = dl(0, 0);
+    const kabeD = dl(kutsalKonum[0], kutsalKonum[1]);
+    const bs = bahce?.ses(cx, cy);
     const yaw = kusK > 0.5 ? kusYaw : D.yaw;
-    mekkeSesDurumu({
+    sehirSesDurumu(profil.havasi, {
       carsi: sm(1 - (carsiD - 30) / 140),
       kuyu: sm(1 - (kuyuD - 6) / 50),
       kervan: kv ? sm(1 - (kvD - 12) / 110) : 0,
       gece: 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)),
-      kabe: sm(1 - (kabeD - 14) / (KABE_YAKIN - 14)),
+      kabe: sm(1 - (kabeD - KUTSAL_ICERI) / (KUTSAL_DIS - KUTSAL_ICERI)),
+      bahce: bs?.bahce,
+      su: bs?.su,
+      ruzgar: bs ? 0.5 : undefined,
+      suKonum: bs?.suKonum,
+      bahceKonum: bs?.bahceKonum,
       ayet: kart.hidden ? 0 : 1,
       dinleyici: { x: cx, y: cy, z: kamera.position.y, fx: Math.sin(yaw * DER), fy: Math.cos(yaw * DER) },
       carsiKonum: hazvere.konum,
@@ -1078,6 +1147,10 @@ export async function sehirKur(g: SehirGirdi) {
         sesSay = 0;
         sesBildir(cx, cy);
       }
+    }
+    if (bahce) {
+      zamanT += dt;
+      bahce.guncelle(animAcik() ? dt : 0, animAcik() ? zamanT : 0, cx, cy, durum.saat, true);
     }
     // kapı ışıkları: ~3 sn'de bir en yakın ışıklı kapılar seçilir; her biri hafifçe titrer (ocak alevi)
     isikSay += dt;
@@ -1224,6 +1297,32 @@ export async function sehirKur(g: SehirGirdi) {
     katmanlariUygula();
     kare(0);
   });
+  // Mevsim: bahçeli şehirde yılın gününü bir sonraki bahçe mevsiminin başına kaydırır (güneş de ona göre değişir)
+  const mevsimDugme = kok.querySelector<HTMLElement>('[data-sy="mevsim"]');
+  if (mevsimDugme) {
+    mevsimDugme.hidden = !bahce;
+    mevsimDugme.addEventListener('click', () => {
+      if (!bahce || !profil.bahce) return;
+      const jd0 = jd - durum.gunKay;
+      const simdi = bahce.sezon()?.id;
+      const liste = profil.bahce.sezonlar;
+      const sira = Math.max(0, liste.findIndex((x) => x.id === simdi));
+      const hedef = liste[(sira + 1) % liste.length].id;
+      for (let g = durum.gunKay + 1; g < durum.gunKay + 400; g++) {
+        const ay = gundenTarih(jd0 + g).ay;
+        if (liste.find((x) => x.id === hedef)?.aylar.includes(ay)) {
+          // Aynı takvim yılında kal: yılın sonuna geçince başa sar (olay yılı değişmesin)
+          let gg = g;
+          const yil = ayar.yillar[durum.yilIndex].yil;
+          while (gundenTarih(jd0 + gg).yil > Math.max(yil, gundenTarih(jd0).yil)) gg -= 365;
+          durum.gunKay = gg;
+          break;
+        }
+      }
+      zamaniUygula();
+      kare(0);
+    });
+  }
   const sesDugme = q('ses');
   const sesYaz = () => {
     sesDugme.setAttribute('aria-pressed', String(sesAcik()));
@@ -1236,14 +1335,14 @@ export async function sehirKur(g: SehirGirdi) {
     await sesAyarla(!sesAcik());
     sesYaz();
   });
-  if (halk) sesSahneHavasi('mekke');
+  if (halk) sesSahneHavasi(profil.havasi);
   qa('kus').forEach((b) => b.addEventListener('click', () => kusDegistir()));
   q('inis').addEventListener('click', () => {
     if (animAcik()) {
       inisT = 0;
     } else {
-      D.x = 34;
-      D.y = -46;
+      D.x = profil.baslangic.x;
+      D.y = profil.baslangic.y;
     }
     kusK = 1;
     kusHedef = 0;
@@ -1296,10 +1395,13 @@ export async function sehirKur(g: SehirGirdi) {
       },
       saat: saatAyarla,
       yil: yilAyarla,
+      mevsim: () => mevsimDugme?.click(),
+      bahce: () => bahce,
+      zemin: () => zemin,
       kaynak: kaynakAyarla,
       kare,
       sahne: () => ({ sahne, renderer, kamera }),
-      sayilar: () => ({ ev: evler.length, engel: engeller.length, kayit: kayitlar.length, halk: halk?.sayilar() ?? null }),
+      sayilar: () => ({ ev: evler.length, engel: engeller.length, kayit: kayitlar.length, halk: halk?.sayilar() ?? null, bahce: bahce?.sayilar() ?? null }),
       halk: () => halk,
       evler: () => evler.slice(0, 400),
       durum: () => ({ ...D, kusK, inisT }),
@@ -1315,6 +1417,7 @@ export async function sehirKur(g: SehirGirdi) {
     window.removeEventListener('uzayli:ses-durum', sesOlay);
     sesSahneHavasi(null);
     halk?.at();
+    bahce?.at();
     if (document.pointerLockElement === el) document.exitPointerLock();
     gok.at();
     sahne.traverse((o) => {
