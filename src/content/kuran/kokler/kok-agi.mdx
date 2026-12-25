@@ -1,0 +1,25 @@
+---
+baslik: Kök ağı
+egik: kök
+ozet: Bir kök seç; Kuran'ın neresinde, hangi kelimelerle, hangi dönemde geçtiği tek bir resimde açılsın.
+sira: 1
+onceki: kuran/sureler/alak
+etiketler: [kök, kelime, nüzul sırası, Mekke, Medine]
+---
+
+import KokAgi from '@/components/kuran/KokAgi.astro';
+
+Arapçada kelimelerin çoğu üç ünsüzlük bir kökten türüyor. Kitap, kâtip ve mektup Türkçede de aynı k-t-b'den. Bu yüzden bir kökü izlemek, bir fikrin metin boyunca nerelerde dolaştığını izlemek gibi.
+
+<KokAgi kok="qrA" />
+
+**Nasıl okunur?** Ortada kök, çevresinde ondan türeyen kelimeler var. Dıştaki çember 114 sure; tepeden başlayıp saat yönünde **iniş sırasına** göre diziliyorlar. Dışa uzayan çubuk o suredeki geçiş sayısı. Bir kelimeye ya da sureye tıklayınca ayetler sağda sıralanıyor, bir ayete tıklayınca metni açılıyor.
+
+Uzun surelerde her kök daha çok geçer. **1000 kelimede** düğmesi bunu düzeltiyor: çubuk artık sayıyı değil sıklığı gösteriyor. (40 kelimeden kısa sureleri 40 kelime sayıyorum, yoksa tek bir geçiş bütün resmi eziyor.)
+
+## Neye dikkat etmek gerek?
+
+- İniş sırası sure sure. Oysa bir surenin ayetleri farklı zamanlarda inmiş olabilir: Alak'ın ilk beş ayeti ile devamı böyle. Ayrıca bu 1924 Kahire mushafının sırası; başka sıralamalar da var.
+- Kökler ve biçimler Quranic Arabic Corpus'un çözümlemesi. Bazı kelimelerin kökü dilciler arasında tartışmalı.
+- Bir kökün çok geçmesi tek başına bir yorum değil. Neden orada geçtiğini ayetin kendisi ve bağlamı söyler.
+- Kök anlamlarını yalnız kelime kelime çalıştığım surelerdeki kökler için yazdım. Ötekilerde boş bıraktım.

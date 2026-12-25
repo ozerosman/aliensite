@@ -240,7 +240,8 @@ export const bolumler: BolumAyar[] = [
     dunya: 'kuran',
     kapi: true,
     dersler: [{ id: 'vahiy', baslik: 'Vahyin 23 yılı', aciklama: 'Dönemin haritası, siyer zaman çizgisi ve surelerin dönemlere yerleşmesi' },
-      { id: 'sureler', baslik: 'Sureler', aciklama: 'Ayet ayet: kelimeler, kökler ve müfessirlerin cevapları' }],
+      { id: 'sureler', baslik: 'Sureler', aciklama: 'Ayet ayet: kelimeler, kökler ve müfessirlerin cevapları' },
+      { id: 'kokler', baslik: 'Kökler', aciklama: 'Bir kökün bütün Kuran’daki yolculuğu: hangi kelimelerde, hangi surelerde, hangi dönemde' }],
   },
   {
     id: 'kadim',

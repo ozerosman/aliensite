@@ -1,0 +1,165 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "“Rabbinin adıyla oku” ne demek?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Rabbini anarak oku.",
+     "yer": "XXIV/527, makalede s. 491",
+     "kaynak": "Gündoğdu 2023, İslam’ın Klasik Çağında Oku Emrinin Eğitimsel Yorumları",
+     "url": "https://dergipark.org.tr/tr/download/article-file/3118960"
+    },
+    {
+     "kim": "zemahseri",
+     "gorus": "“Rabbinin adıyla” cümlede okuma anındaki hali anlatıyor: önce besmele çek, sonra oku.",
+     "yer": "VI/403, makalede s. 493",
+     "kaynak": "Gündoğdu 2023, İslam’ın Klasik Çağında Oku Emrinin Eğitimsel Yorumları",
+     "url": "https://dergipark.org.tr/tr/download/article-file/3118960"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Okunacak şey Kuran, çünkü “kıraat” kelimesi onun için kullanılır. “Rabbinin adıyla” için kendi yorumu: bu işi yalnız Allah için yap.",
+     "yer": "XXXII/13, 16, makalede s. 489, 494",
+     "kaynak": "Gündoğdu 2023, İslam’ın Klasik Çağında Oku Emrinin Eğitimsel Yorumları",
+     "url": "https://dergipark.org.tr/tr/download/article-file/3118960"
+    },
+    {
+     "kim": "elmalili",
+     "gorus": "İlk iki “oku” henüz Kuran okumak değil, okumaya hazırlayan bir ön emir.",
+     "yer": "IX/323, makalede s. 496",
+     "kaynak": "Mütefekkir 2020, İlk Nâzil Olan Beş Âyetin Münâsebeti",
+     "url": "https://mutefekkir.aksaray.edu.tr/mutefekkir/article/view/436/183"
+    }
+   ],
+   "yorum": {
+    "yazi": "İlk inen bölümün hangisi olduğunda görüşler ayrılıyor. Emin Işık daha çok tercih edilen görüşün Alak’ın ilk beş ayeti olduğunu yazıyor; Müddessir ya da Fâtiha diyenler de var. Işık’a göre bütün olarak inen ilk sure Fâtiha.",
+    "kaynak": "Emin Işık, Alak Sûresi, TDV İslâm Ansiklopedisi, 1989",
+    "url": "https://islamansiklopedisi.org.tr/alak-suresi"
+   }
+  },
+  "2": {
+   "soru": "İnsan neden “alak”la anlatılıyor?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "İnsanın yaratılışının ne kadar şaşırtıcı olduğuna dikkat çekmek için olabilir.",
+     "yer": "XXXII/217, makalede s. 500–501",
+     "kaynak": "Mütefekkir 2020, İlk Nâzil Olan Beş Âyetin Münâsebeti",
+     "url": "https://mutefekkir.aksaray.edu.tr/mutefekkir/article/view/436/183"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Ayet insanın yaratılışının başlangıcını, asılı duran bir pıhtıyı haber veriyor.",
+     "yer": "Alak 1–5",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/tr/alak/3/tafsirs"
+    }
+   ],
+   "yorum": {
+    "yazi": "“Alak” çoğunlukla “kan pıhtısı” diye çevriliyor. Kökün anlamı asılmak, tutunmak. Emin Işık, kelimenin döllenmiş hücrenin rahme tutunduğu evreyi anlattığının söylenebileceğini yazıyor.",
+    "kaynak": "Emin Işık, Alak Sûresi, TDV İslâm Ansiklopedisi, 1989",
+    "url": "https://islamansiklopedisi.org.tr/alak-suresi"
+   }
+  },
+  "3": {
+   "soru": "“Oku” neden iki kez söyleniyor?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "İki emir de aynı kişiye, {muhammed} için.",
+     "yer": "XXIV/527, makalede s. 486–487",
+     "kaynak": "Gündoğdu 2023, İslam’ın Klasik Çağında Oku Emrinin Eğitimsel Yorumları",
+     "url": "https://dergipark.org.tr/tr/download/article-file/3118960"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Birincisi “kendin için oku”, ikincisi “başkalarına ulaştırmak için oku” olabilir.",
+     "yer": "XXXII/217, makalede s. 496, 502",
+     "kaynak": "Mütefekkir 2020, İlk Nâzil Olan Beş Âyetin Münâsebeti",
+     "url": "https://mutefekkir.aksaray.edu.tr/mutefekkir/article/view/436/183"
+    }
+   ],
+   "yorum": {
+    "yazi": "Emin Işık’ın aktardığı bir görüşe göre birinci emir yaratanı, kalemle birlikte gelen ikinci emir yaratılanları tanımaya işaret ediyor.",
+    "kaynak": "Emin Işık, Alak Sûresi, TDV İslâm Ansiklopedisi, 1989",
+    "url": "https://islamansiklopedisi.org.tr/alak-suresi"
+   }
+  },
+  "4": {
+   "soru": "Öğretmek neden kalemle anılıyor?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Bilgi bazen zihinde, bazen dilde, bazen yazıda durur. Yazıdaki bilgi öbür ikisini de gerektirir, tersi doğru değil.",
+     "yer": "Alak 1–5",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/tr/alak/3/tafsirs"
+    },
+    {
+     "kim": "elmalili",
+     "gorus": "Kalemle öğretmek Allah’ın büyük bir ikramı; ayet okuyup yazmaya teşvik ediyor.",
+     "yer": "IX/325, makalede s. 504",
+     "kaynak": "Mütefekkir 2020, İlk Nâzil Olan Beş Âyetin Münâsebeti",
+     "url": "https://mutefekkir.aksaray.edu.tr/mutefekkir/article/view/436/183"
+    }
+   ]
+  },
+  "5": {
+   "soru": "“Bilmediğini öğretti” bir öncekinin tekrarı mı?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "İki ihtimal veriyor: bu cümle “kalemle öğretti”yi açıklıyor olabilir, ya da insanın kalem olmadan öğrendiği şeyleri anlatıyor olabilir.",
+     "yer": "XXXII/217, makalede s. 504–505",
+     "kaynak": "Mütefekkir 2020, İlk Nâzil Olan Beş Âyetin Münâsebeti",
+     "url": "https://mutefekkir.aksaray.edu.tr/mutefekkir/article/view/436/183"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "İnsana bilmediğini öğretmek Allah’ın cömertliğinden. İnsan bilgiyle yüceltildi; Âdem’i meleklerden ayıran da buydu.",
+     "yer": "Alak 1–5",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/tr/alak/3/tafsirs"
+    }
+   ]
+  }
+ }
+}

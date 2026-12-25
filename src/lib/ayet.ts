@@ -1,6 +1,6 @@
 // Quranic Arabic Corpus etiketlerini Türkçe tek cümleye çevirir (v0.19.1). Saf işlev, testli.
 export interface Bolut { ar: string; tur: string; oz: string[] }
-const TUR: Record<string, string> = { P: 'edat', DET: 'belirlilik takısı', N: 'isim', PN: 'özel isim', ADJ: 'sıfat', V: 'fiil', PRON: 'zamir', CONJ: 'bağlaç', REL: 'ilgi zamiri', NEG: 'olumsuzluk edatı' };
+const TUR: Record<string, string> = { P: 'edat', DET: 'belirlilik takısı', N: 'isim', PN: 'özel isim', ADJ: 'sıfat', V: 'fiil', PRON: 'zamir', CONJ: 'bağlaç', REM: 'bağlaç (yeni cümle)', REL: 'ilgi zamiri', NEG: 'olumsuzluk edatı' };
 const ZAMAN: Record<string, string> = { IMPF: 'geniş zaman', PERF: 'geçmiş zaman', IMPV: 'emir, dilek' };
 const HAL: Record<string, string> = { NOM: 'yalın', GEN: 'tamlama hali', ACC: 'nesne hali' };
 const KISI: Record<string, string> = { '1P': 'biz', '2MS': 'sen', '3MP': 'onlar' };
