@@ -151,10 +151,11 @@ export function dokuEkle(mat: THREE.Material & { onBeforeCompile: unknown }, bic
         float r1 = dh(c1); float d1 = length(u1 + (vec2(dh(c1+3.1), dh(c1+7.7)) - 0.5)*0.5);
         float cakil = smoothstep(0.30 + 0.12*r1, 0.10, d1) * step(0.45, r1);
         vec2 c2 = floor(vDunya.xz*3.4); vec2 u2 = fract(vDunya.xz*3.4) - 0.5;
-        float r2 = dh(c2+11.0); float d2 = length(u2 + (vec2(dh(c2+1.3), dh(c2+9.9)) - 0.5)*0.4);
-        float tas = smoothstep(0.30 + 0.1*r2, 0.20, d2) * step(0.80, r2);
+        float r2 = dh(c2+11.0); float boy2 = 0.07 + 0.17*pow(dh(c2+6.6), 2.5); // çoğu küçük, birkaçı iri
+        vec2 m2 = u2 + (vec2(dh(c2+1.3), dh(c2+9.9)) - 0.5)*0.5; float d2 = length(m2) + 0.10*(dv(vDunya.xz*13.0) - 0.5); // kenarı düzensiz
+        float tas = smoothstep(boy2 + 0.03, boy2 - 0.02, d2) * step(0.80, r2);
         float tasKenar = 0.0;
-        vec3 tasRenk = vec3(0.40, 0.31, 0.24) * (0.7 + 0.5*dh(c2+4.4)) * (0.85 + 0.3*smoothstep(0.1, -0.2, u2.x + u2.y*0.6));
+        vec3 tasRenk = vec3(0.50, 0.41, 0.31) * (0.75 + 0.45*dh(c2+4.4)) * (0.72 + 0.5*smoothstep(0.16, -0.16, m2.x + m2.y*0.6));
         float egimMasku = 1.0 - km;
         float izd = 0.0, gz = 0.0, dv0 = 0.0;
         if (uIzVar > 0.5) {

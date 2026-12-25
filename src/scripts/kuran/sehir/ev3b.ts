@@ -84,7 +84,8 @@ class Birikim {
     f.forEach((q, ix) => {
       if (altYok && ix === 3) return;
       const sh = ix === 2 ? 1.0 : ix === 3 ? 0.7 : 0.9 + 0.1 * (ix % 2);
-      this.dortgen(k[q[0]], k[q[1]], k[q[2]], k[q[3]], hex, ton * sh);
+      // yüz listesi içe bakan sırada: dışarıdan görünmesi için tersten ver (yoksa ekran kartı dış duvarı çizmez)
+      this.dortgen(k[q[0]], k[q[3]], k[q[2]], k[q[1]], hex, ton * sh);
     });
   }
   kutu(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, hex: number, ton = 1, altYok = true) {
@@ -405,7 +406,11 @@ export function evleriKur(evler: Ev[], tohum: number, malz: { kerpic: THREE.Mate
     govde: malz.kerpic,
     tas: malz.tas,
     ahsap: sade({ roughness: 0.9 }),
-    hasir: sade(),
+    hasir: (() => {
+      const m = sade();
+      dokuEkle(m, 'kil'); // yatay saz demetleri
+      return m;
+    })(),
     kumas: (() => {
       const m = sade({ side: THREE.DoubleSide });
       dokuEkle(m, 'kil');

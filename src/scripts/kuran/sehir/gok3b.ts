@@ -80,11 +80,14 @@ const AY_FS = /* glsl */ `
 varying vec3 vN;
 uniform vec3 uGunes;
 uniform float uGorunur;
+uniform float uGun;
 void main() {
   float l = max(dot(normalize(vN), normalize(uGunes)), 0.0);
   float k = smoothstep(0.0, 0.08, l);
   vec3 renk = vec3(0.86, 0.85, 0.80) * (0.04 + 0.96 * l) ;
-  gl_FragColor = vec4(renk * k + vec3(0.025, 0.027, 0.035) * (1.0 - k), uGorunur);
+  // gündüz aradaki hava parlak: Ay'ın karanlık yanı seçilmez, aydınlık yanı soluk beyaz kalır
+  vec3 geceRenk = renk * k + vec3(0.025, 0.027, 0.035) * (1.0 - k);
+  gl_FragColor = vec4(mix(geceRenk, vec3(0.93, 0.94, 0.95), uGun), uGorunur * mix(1.0, 0.55 * smoothstep(0.0, 0.5, l), uGun));
 }`;
 const AY_VS = /* glsl */ `
 varying vec3 vN;
@@ -129,11 +132,11 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
   const boyut = new Float32Array(n);
   YILDIZLAR.forEach((y, i) => {
     const c = sicaklikRengi(y[3]);
-    const parlak = Math.max(0.34, Math.min(1, Math.pow(10, -0.4 * (y[2] - 1.5)) * 0.8 + 0.2));
+    const parlak = Math.max(0.45, Math.min(1, Math.pow(10, -0.4 * (y[2] - 1.5)) * 0.8 + 0.3));
     renk[i * 3] = (c[0] / 255) * parlak;
     renk[i * 3 + 1] = (c[1] / 255) * parlak;
     renk[i * 3 + 2] = (c[2] / 255) * parlak;
-    boyut[i] = Math.max(1.9, Math.min(4.8, 4.1 - 0.5 * y[2]));
+    boyut[i] = Math.max(2.4, Math.min(7, 5.8 - 0.7 * y[2]));
   });
   const yg = new THREE.BufferGeometry();
   yg.setAttribute('position', new THREE.BufferAttribute(poz, 3));
@@ -149,7 +152,7 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
       void main(){ vC = color; vY = normalize(position).y; gl_PointSize = size * uOran; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: /* glsl */ `
       varying vec3 vC; varying float vY; uniform float uGorunur;
-      void main(){ vec2 p = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(p)); gl_FragColor = vec4(vC, a * uGorunur * smoothstep(-0.02, 0.12, vY)); }`,
+      void main(){ vec2 p = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.08, length(p)); gl_FragColor = vec4(vC, a * uGorunur * smoothstep(-0.02, 0.12, vY)); }`,
     vertexColors: true,
   });
   const yildizNok = new THREE.Points(yg, yildizMat);
@@ -164,7 +167,7 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
     fragmentShader: AY_FS,
     transparent: true,
     depthWrite: false,
-    uniforms: { uGunes: { value: new THREE.Vector3(1, 0, 0) }, uGorunur: { value: 1 } },
+    uniforms: { uGunes: { value: new THREE.Vector3(1, 0, 0) }, uGorunur: { value: 1 }, uGun: { value: 0 } },
   });
   const ay = new THREE.Mesh(new THREE.SphereGeometry(ayR, 32, 16), ayMat);
   ay.renderOrder = -8;
@@ -200,6 +203,7 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
     ay.position.copy(isik.ay).multiplyScalar(KUBBE_R * 0.9);
     ayMat.uniforms.uGunes.value.copy(isik.gunes);
     ayMat.uniforms.uGorunur.value = smooth(-2, 1, d.ay.yukseklik);
+    ayMat.uniforms.uGun.value = isik.gun;
     const p = yg.getAttribute('position') as THREE.BufferAttribute;
     YILDIZLAR.forEach((y, i) => {
       const u = yildizUfuk(y[0], y[1], d.t, d.yildizZamani, yer.enlem);

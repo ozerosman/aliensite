@@ -7,7 +7,7 @@ export type Rol = 'tavaf' | 'satici' | 'musteri' | 'suCeken' | 'suTasiyan' | 'oc
 export const ROLLER: Rol[] = ['tavaf', 'satici', 'musteri', 'suCeken', 'suTasiyan', 'ocak', 'yukcu', 'develci', 'cocuk', 'gezgin'];
 
 /** Rol başına figür sayısı (kuşbakışında en kalabalık an). */
-export const ROL_SAYISI: Record<Rol, number> = { tavaf: 36, satici: 14, musteri: 20, suCeken: 10, suTasiyan: 16, ocak: 40, yukcu: 6, develci: 6, cocuk: 30, gezgin: 50 };
+export const ROL_SAYISI: Record<Rol, number> = { tavaf: 36, satici: 14, musteri: 20, suCeken: 10, suTasiyan: 16, ocak: 40, yukcu: 6, develci: 6, cocuk: 44, gezgin: 96 };
 
 /** Saat düğümleri (yerel güneş saati) ve her rol için o saatte ortaya çıkan figür oranı. */
 const DUGUM = [0, 4, 6, 8, 11, 13, 15.5, 18, 20, 22, 24];

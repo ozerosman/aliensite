@@ -26,7 +26,7 @@ export interface HalkGirdi {
 export interface Halk {
   grup: THREE.Group;
   /** dt = 0: yalnız poz tazele (hareket yok). */
-  guncelle(dt: number, kam: THREE.Vector3, oyuncu: { x: number; y: number }): void;
+  guncelle(dt: number, kam: THREE.Vector3, oyuncu: { x: number; y: number; yaw?: number }): void;
   saatAyarla(saat: number): void;
   sayilar(): { figur: number; hayvan: number; gorunenFigur: number; gorunenHayvan: number; yakin: number };
   /** Oyuncunun çevresindeki hareketli figür ve hayvanların daire engelleri. */
@@ -1202,26 +1202,36 @@ export function halkKur(g: HalkGirdi): Halk {
   const kok0 = new THREE.Vector3();
   /** Oyuncudan uzakta kalan mahalle halkını ve hayvanlarını oyuncunun çevresindeki evlerin önüne taşır: her yönde birkaç kişi görünsün. */
   let tasiSay = 0;
-  const yakinaNokta = (ox: number, oy: number): { x: number; y: number } | null => {
+  /** Bakış konisinin içinde mi? Kimse gözün önünde belirip kaybolmasın. yaw: kuzeyden doğuya derece. */
+  const gozOnu = (o: { x: number; y: number; yaw?: number }, x: number, y: number) => {
+    if (o.yaw === undefined) return false;
+    const d = Math.hypot(x - o.x, y - o.y) || 1;
+    return ((x - o.x) * Math.sin((o.yaw * PI) / 180) + (y - o.y) * Math.cos((o.yaw * PI) / 180)) / d > 0.6;
+  };
+  const yakinaNokta = (oyuncu: { x: number; y: number; yaw?: number }, enUzak: number): { x: number; y: number } | null => {
+    const ox = oyuncu.x;
+    const oy = oyuncu.y;
     for (let t = 0; t < 50; t++) {
       const e = evler[Math.floor(rnd() * evler.length)];
       if (!e) return null;
       const d = Math.hypot(e.x - ox, e.y - oy);
-      if (d < 22 || d > 105) continue;
+      if (d < 14 || d > enUzak) continue;
       const a = (e.yon * PI) / 180;
       const r = e.en / 2 + 2.5 + rnd() * 3;
       const x = e.x + Math.sin(a) * r + (rnd() - 0.5) * 3;
       const y = e.y + Math.cos(a) * r + (rnd() - 0.5) * 3;
+      if (gozOnu(oyuncu, x, y) && Math.hypot(x - ox, y - oy) < 48) continue;
       if (bos(x, y, 1.2)) return { x, y };
     }
     return null;
   };
-  const yenidenKonumla = (oyuncu: { x: number; y: number }) => {
+  const yenidenKonumla = (oyuncu: { x: number; y: number; yaw?: number }) => {
     let n = 0;
     for (const a of ajanlar) {
       if ((a.rol !== 'gezgin' && a.rol !== 'cocuk') || !a.gorunur || (a.rol === 'gezgin' && a.i < 5)) continue;
-      if (Math.hypot(a.x - oyuncu.x, a.y - oyuncu.y) < 130) continue;
-      const p = yakinaNokta(oyuncu.x, oyuncu.y);
+      const uz = Math.hypot(a.x - oyuncu.x, a.y - oyuncu.y);
+      if (uz < 72 || (uz < 115 && gozOnu(oyuncu, a.x, a.y))) continue;
+      const p = yakinaNokta(oyuncu, 66);
       if (!p) continue;
       a.hx = p.x;
       a.hy = p.y;
@@ -1230,14 +1240,14 @@ export function halkKur(g: HalkGirdi): Halk {
       a.wy = p.y;
       a.act = a.rol === 'cocuk' ? 'kos' : 'yuru';
       a.bekle = 0.1;
-      if (++n >= 5) break;
+      if (++n >= 14) break;
     }
     // sürüler: aynı gruptaki hayvanları birlikte taşı
     const taşınan = new Set<number>();
     for (const h of hayvanlar) {
       if (h.grup < 10 || h.grup >= 30 || taşınan.has(h.grup)) continue;
       if (Math.hypot(h.hx - oyuncu.x, h.hy - oyuncu.y) < 140) continue;
-      const p = yakinaNokta(oyuncu.x, oyuncu.y);
+      const p = yakinaNokta(oyuncu, 90);
       if (!p) continue;
       taşınan.add(h.grup);
       for (const k of hayvanlar) {
@@ -1252,10 +1262,10 @@ export function halkKur(g: HalkGirdi): Halk {
       if (taşınan.size >= 2) break;
     }
   };
-  function guncelle(dt: number, kam: THREE.Vector3, oyuncu: { x: number; y: number }) {
+  function guncelle(dt: number, kam: THREE.Vector3, oyuncu: { x: number; y: number; yaw?: number }) {
     if (dt > 0) {
       tasiSay += dt;
-      if (tasiSay > 1.5) {
+      if (tasiSay > 0.8) {
         tasiSay = 0;
         yenidenKonumla(oyuncu);
       }

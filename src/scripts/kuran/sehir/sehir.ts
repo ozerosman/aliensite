@@ -120,8 +120,9 @@ export async function sehirKur(g: SehirGirdi) {
   sc.right = sc.top = 110;
   sc.near = 1;
   sc.far = 1200;
-  gunIsik.shadow.bias = -0.0004;
-  gunIsik.shadow.normalBias = 0.35;
+  // Pay, ışık kamerasının derinliğiyle (≈1200 m) çarpılır: −0,0004 yaklaşık 0,5 m eder ve gölgeyi yapıdan koparır
+  gunIsik.shadow.bias = -0.00004;
+  gunIsik.shadow.normalBias = 0.12;
   sahne.add(gunIsik, gunIsik.target);
   const ayIsik = new THREE.DirectionalLight(0xb8ccff, 0);
   ayIsik.castShadow = false;
@@ -522,16 +523,34 @@ export async function sehirKur(g: SehirGirdi) {
       else if (taslar.length < 900 && u > 30) taslar.push({ x, y, r: 0.12 + rnd() * rnd() * 0.85 * (1 + egim * 2.5) });
     }
     const dummy = new THREE.Object3D();
-    const calGeo = new THREE.IcosahedronGeometry(1, 1);
-    const cal = new THREE.InstancedMesh(calGeo, sadeMat(0xffffff, 1), calilar.length);
+    // çöl çalısı: dipten çıkıp dışa açılan ince dallar (tek geometri, her çalı aynı ağın dönmüş ve ölçeklenmiş hali)
+    const calGeo = new THREE.BufferGeometry();
+    {
+      const p: number[] = [];
+      const nn: number[] = [];
+      for (let k = 0; k < 90; k++) {
+        const a = rnd() * Math.PI * 2;
+        const yat = 0.15 + rnd() * 1.15; // düşeyden açı
+        const L = 0.65 + rnd() * 0.5;
+        const [dx, dy, dz] = [Math.sin(yat) * Math.cos(a), Math.cos(yat), Math.sin(yat) * Math.sin(a)];
+        const w = 0.035 + rnd() * 0.035;
+        const [tx, tz] = [-Math.sin(a) * w, Math.cos(a) * w];
+        const kok = 0.12 * rnd();
+        p.push(dx * kok - tx, -0.45, dz * kok - tz, dx * kok + tx, -0.45, dz * kok + tz, dx * L, dy * L * 1.2 - 0.35, dz * L);
+        for (let q = 0; q < 3; q++) nn.push(dx * 0.5, 0.85, dz * 0.5);
+      }
+      calGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      calGeo.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
+    }
+    const cal = new THREE.InstancedMesh(calGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide }), calilar.length);
     const col = new THREE.Color();
     calilar.forEach((c, i) => {
-      dummy.position.copy(kps(c.x, c.y, yer(c.x, c.y) + c.r * 0.35));
+      dummy.position.copy(kps(c.x, c.y, yer(c.x, c.y) + c.r * 0.3));
       dummy.rotation.set(0, rnd() * 6, 0);
-      dummy.scale.set(c.r * 1.3, c.r * 0.8, c.r * 1.3);
+      dummy.scale.set(c.r * 0.85, c.r * 0.75, c.r * 0.85);
       dummy.updateMatrix();
       cal.setMatrixAt(i, dummy.matrix);
-      col.setHSL(0.17 + rnd() * 0.05, 0.28, 0.3 + rnd() * 0.1);
+      col.setHSL(0.17 + rnd() * 0.05, 0.26, 0.42 + rnd() * 0.12);
       cal.setColorAt(i, col);
     });
     const tasGeo = new THREE.DodecahedronGeometry(1, 0);
