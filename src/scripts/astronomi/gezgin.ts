@@ -807,7 +807,7 @@ export function gezginKur(kok: HTMLElement): void {
     const Y = gyr * 1e9, bugun = new Date(ms).getUTCFullYear();
     if (Y < 1e5) return `${yilYaz(yolaCikisYili(Y / 3.2615638, bugun))} yılı`;
     const T: [number, string][] = [
-      [3e5, 'modern insan (Homo sapiens) henüz ortaya çıkmamıştı'], [6.6e7, 'dinozorlar çoktan yok olmuş, memeliler çeşitleniyordu'], [2.52e8, 'dinozorlar çağıydı'],
+      [3e5, 'modern insan (Homo sapiens) henüz ortaya çıkmamıştı'], [2.3e6, 'insanın ataları taş aletler kullanıyordu'], [3.3e6, 'insanın ataları ilk taş aletleri yapıyordu'], [6.6e7, 'dinozorlar çoktan yok olmuş, memeliler çeşitleniyordu'], [2.52e8, 'dinozorlar çağıydı'],
       [5.4e8, 'ilk karmaşık hayvanlar ve karasal bitkiler ortaya çıkıyordu'], [2.4e9, 'Dünya\'da yalnız mikroplar ve basit çok hücreliler vardı'], [4.54e9, 'Dünya\'da yaşam çok erkendi, atmosferde oksijen yoktu'],
     ];
     for (const [e, t] of T) if (Y < e) return t;
@@ -852,6 +852,7 @@ export function gezginKur(kok: HTMLElement): void {
     q<HTMLButtonElement>('[data-eg-icten]').hidden = true;
     kokKartGoster(true);
   }
+  let sonSek = 'gs';
   function kartYaz(n: Secilebilir) {
     if (n.galaksi) { galaksiKartiYaz(n); return; }
     q('[data-eg-kart]').classList.remove('kisa', 'acik'); devamD.hidden = true;
@@ -927,6 +928,9 @@ export function gezginKur(kok: HTMLElement): void {
     // Güneş Sistemi kutuları yalnız Güneş Sistemi görünürken açık
     const gsAcik = !dis && sonYk.gunes > 0.5;
     kok.classList.toggle('eg-yildizda', !gsAcik);
+    // Sekme bakılan ölçeği izler; ölçek değişmedikçe elle seçilen sekme kalır
+    const olcekSek = gsAcik ? 'gs' : uzaklik / PC_AB < 4e5 && !dis?.galaksi ? 'sy' : 'ev';
+    if (olcekSek !== sonSek) { sonSek = olcekSek; sekGoster(olcekSek); }
     const sk = yk.sekil();
     const kutu = q('[data-eg-sekil]');
     if (!sk || sonYk.gok > 0.97) { kutu.textContent = ''; return; }
@@ -1096,12 +1100,11 @@ export function gezginKur(kok: HTMLElement): void {
     else if (ad === 'ufuk') ustteGit(4.2e10);
   };
   // sekmeler: yalnız ilgili düğmeler görünür
-  const sekDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-eg-sek]')];
-  const sekGoster = (id: string) => {
-    sekDugmeleri.forEach((d) => d.setAttribute('aria-selected', String(d.dataset.egSek === id)));
+  function sekGoster(id: string) {
+    kok.querySelectorAll<HTMLElement>('[data-eg-sek]').forEach((d) => d.setAttribute('aria-selected', String(d.dataset.egSek === id)));
     kok.querySelectorAll<HTMLElement>('[data-eg-sekpanel]').forEach((p) => { p.hidden = p.dataset.egSekpanel !== id; });
-  };
-  sekDugmeleri.forEach((d) => dinle(d, 'click', () => sekGoster(d.dataset.egSek!)));
+  }
+  kok.querySelectorAll<HTMLButtonElement>('[data-eg-sek]').forEach((d) => dinle(d, 'click', () => sekGoster(d.dataset.egSek!)));
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-ev-yer]').forEach((b) => dinle(b, 'click', () => void evYer(b.dataset.egEvYer!)));
   const aciklik2 = (dugme: string, fn: (v: boolean) => void) => { const d = q(dugme); dinle(d, 'click', () => { const v = d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', String(v)); fn(v); evrenHudYaz(); }); };
   aciklik2('[data-eg-ev-ag]', (v) => ev.ayarla({ ag: v }));

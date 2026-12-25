@@ -307,10 +307,9 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
   .eg:fullscreen.secim-acik > :not(.eg-sahne):not([hidden]) { display: flex; flex-wrap: wrap; width: 318px; margin: 0.9rem 16px 0.9rem auto; }
   .eg:fullscreen.secim-acik { display: flex; flex-direction: column; }
   .eg:fullscreen.secim-acik > :not(.eg-sahne) { flex: none; }
-  /* Yıldız ve galaksi ölçeğinde gezegenlerin saati ve Kepler işe yaramaz: yerler başa gelir, panel kalkar */
-  .eg:fullscreen.secim-acik.eg-yildizda > .eg-yerler { order: -1; }
-  .eg:fullscreen.secim-acik.eg-yildizda > .eg-panel { display: none; }
-  .eg:fullscreen.secim-acik > .eg-panel { flex-direction: column; flex-wrap: nowrap; }
+  .eg:fullscreen.secim-acik .eg-panel { display: flex; flex-direction: column; }
+  .eg:fullscreen.secim-acik > [data-eg-sekpanel]:not([hidden]) { display: block; }
+  .eg:fullscreen .eg-evren-zaman label { display: grid; flex: 1 1 100%; gap: 0.35rem; }
   .eg:fullscreen .eg-panel > div { padding: 0.7rem 0.85rem; gap: 0.45rem; }
   @media (max-width: 900px) {
     .eg-panel { grid-template-columns: minmax(0, 1fr); }
