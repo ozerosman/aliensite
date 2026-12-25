@@ -3,7 +3,7 @@
 Son güncelleme: 25 Aralık 2026 (v0.20.2 · Dünya'dan bakınca).
 
 ## Sürüm
-**Onay bekleyen plan:** `docs/planlar/v0.27-ses-optik-sumer.md`. v0.26.0 (Kök ağı ve Alak 1–5, planda v0.19.2) `c083d17`; v0.25.0 (EMT-3) `bea9958`; v0.24.0 (EMT-2) `d815db1`; v0.23.0 (Gökyüzü ve 88 takımyıldızı, planda v0.21) `67b02ce`; v0.22.0 (EMT-1) `d4672a9`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: elektrostatik paketi bitti. Osman 25 Aralık'ta optik, Kuran ve Kadim Dünya taraflarına da devam dedi. Yeni sahnelerin (Gradyan, EMT, Gökyüzü) arkasına ses eklenecek. Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
+v0.27.0 (Kadim ve Kuran sesi) dal `v27-ses-kadim-kuran`. **Plan** `docs/planlar/v0.27-ses-optik-sumer.md` 25 Aralık'ta önerilen cevaplarla onaylandı: sıra ses, optik, Sümer; Kuran'da ses varsayılan açık. v0.26.0 (Kök ağı ve Alak 1–5, planda v0.19.2) `c083d17`; v0.25.0 (EMT-3) `bea9958`; v0.24.0 (EMT-2) `d815db1`; v0.23.0 (Gökyüzü ve 88 takımyıldızı, planda v0.21) `67b02ce`; v0.22.0 (EMT-1) `d4672a9`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: elektrostatik paketi bitti. Osman 25 Aralık'ta optik, Kuran ve Kadim Dünya taraflarına da devam dedi. Yeni sahnelerin (Gradyan, EMT, Gökyüzü) arkasına ses eklenecek. Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
 Gece çalışması (25 Aralık) bitti: v0.17.1, v0.18.2, v0.19.1, v0.20.1, v0.20.2 yayında (`main` → `26e0b86`). **Release bekleyenler, sırayla:** v0.18.1 `b56f3ff`, v0.19.0 `8aa83b5`, v0.20.0 `0892ea4`, v0.20.1 `4802780`, v0.17.1 `4e0eafb`, v0.18.2 `5fc611f`, v0.19.1 `2386ae7`, v0.20.2 `26e0b86`. Onay bekleyen plan: `docs/planlar/v0.21-gradyan-ve-emt.md`.
 v0.20.2 (Dünya'dan bakınca) dal `astronomi-2-dunyadan`; `package.json` 0.20.2. v0.19.1 birleşti (PR #48, `2386ae7`).
 v0.19.1 (Fâtiha) dal `kuran-2-fatiha`. v0.18.2 birleşti (PR #47, `5fc611f`).
@@ -354,6 +354,11 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
+
+## v0.27.0'da yapılanlar (Kadim ve Kuran sesi)
+- Havalar: `src/scripts/ses/kadim.ts` (col, tas, ates), `src/scripts/ses/kuran.ts` (ney, seher); ortak yapı taşları `ses/ortak.ts`. Gürlükler çevrimdışı ölçümle eşitlendi (algıya yakın ölçekte yaklaşık −32 dB).
+- `site.config.ts`: `ses.varsayilan: 'acik'` (yalnız Kuran) ve hava başına `vakit`. Kullanılmayan `muzik` alanı kaldırıldı. Tapınak sahnesi `<html data-vakit>` yazar.
+- Osman'ın kulağıyla onaylanmadı; ney beğenilmezse açık lisanslı gerçek kayıt aranacak.
 
 ## v0.26.0'da yapılanlar (Kök ağı ve Alak 1–5)
 - Kök ağı: `src/scripts/kuran/kok-veri.ts` (testler `tests/kok-agi.test.ts`), `kok-agi.ts`, `KokAgi.astro`, sayfa `kuran/kokler/kok-agi.mdx`. Veri `public/kuran/kokler.json` (`araclar/kuran/kok-isle.py`) ve değiştirilmemiş Tanzil dosyası.

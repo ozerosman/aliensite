@@ -97,3 +97,17 @@ test('liste: tek havalı listede geçiş olmaz; yeni listede çalan hava varsa k
 test('liste: boş liste hata verir', () => {
   assert.throws(() => listeKur(sahteBaglam(), {} as AudioNode, sahteHavalar([]), [{ id: 'yok', agirlik: 1 }]));
 });
+
+test('makamlar: Uşşak ve Hicaz sekizlisi 53 koma, artan; cümle karara ya da güçlüye iner, adımlar küçük', async () => {
+  const { MAKAMLAR, cumleKur, perde } = await import('../src/scripts/ses/kuran.ts');
+  for (const m of ['ussak', 'hicaz']) assert.equal(MAKAMLAR[m].koma.at(-1), 53);
+  for (const [ad, m] of Object.entries(MAKAMLAR)) {
+    assert.ok(m.koma.every((k, i) => i === 0 || k > m.koma[i - 1]), ad);
+    for (let i = 0; i < 300; i++) { const kar = i % 2 === 0, c = cumleKur(ad, kar); assert.equal(c.at(-1), kar ? 0 : m.guclu); assert.ok(c.length >= 2 && c.length < 20); assert.ok(c.every((x, j) => x >= 0 && x < m.koma.length && (j === 0 || (x !== c[j - 1] && Math.abs(x - c[j - 1]) <= 2))), c.join()); }
+  }
+  assert.equal(perde(53), 2 * perde(0));
+});
+test('ses varsayılanı yalnız Kuran dünyasında açık; vakitli havalar her iki vakitte de çalacak bir şey bırakıyor', () => {
+  assert.deepEqual(dunyalar.filter((d) => d.ses?.varsayilan === 'acik').map((d) => d.id), ['kuran']);
+  for (const d of dunyalar.filter((x) => x.ses)) for (const v of ['gunduz', 'gece']) assert.ok(d.ses!.havalar.some((h) => !h.vakit || h.vakit === v), d.id);
+});

@@ -445,6 +445,8 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
     gunesYuk = k.yuk;
     gunesYon = k.yon;
     renk = gokRengi(gunesYuk);
+    const vakit = gunesYuk > -4 ? 'gunduz' : 'gece'; // ses havası buna göre seçilir (ses.ts)
+    if (document.documentElement.dataset.vakit !== vakit) { document.documentElement.dataset.vakit = vakit; window.dispatchEvent(new Event('uzayli:vakit')); }
     etiketleVeYazi();
     gokCiz(gokK.getContext('2d')!, ms);
     uzakCiz(uzakK.getContext('2d')!);
