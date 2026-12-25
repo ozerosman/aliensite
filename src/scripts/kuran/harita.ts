@@ -51,6 +51,8 @@ export interface HaritaGirdi {
   olaylar: HaritaOlay[];
   kiyi: { sinir: Sinir; halkalar: number[][][] };
   ayar: { enlem0: number; sinir: Sinir; dikeyAbarti: number; araziMeta: string | null; sehir?: { enlem: number; boylam: number; km: number } };
+  /** Şehir etiketine Hicaz ölçeğinde tıklanınca şehre inilir */
+  sehreGit?: () => void;
   /** kamera şehre (ayar.sehir) bu kadar yaklaşınca true, uzaklaşınca false: "Şehre in" düğmesi için */
   yaklasti?: (yakin: boolean) => void;
   /** işaretçiye (etiket ya da nokta) tıklanınca; yer birden çok olaya sahipse sıradaki olay seçilir */
@@ -329,6 +331,11 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
     if (yerOlaylari.has(y.id)) {
       el.title = `${y.ad}: ${yerOlaylari.get(y.id)!.length} olay${y.yaklasik ? ' · konum yaklaşık' : ''}`;
       el.addEventListener('click', () => {
+        // Şehir etiketi: Hicaz ölçeğinde ya da yakında tıklamak şehre iner (olaylar zaman çizgisinden seçilir)
+        if (ayar.sehir && y.tur === 'sehir' && sehreYakin && g.sehreGit && Math.abs(y.enlem - ayar.sehir.enlem) < 0.05 && Math.abs(y.boylam - ayar.sehir.boylam) < 0.05) {
+          g.sehreGit();
+          return;
+        }
         const ids = yerOlaylari.get(y.id)!;
         const simdi = secili ? ids.indexOf(secili) : -1;
         g.olayaTikla(ids[(simdi + 1) % ids.length]);

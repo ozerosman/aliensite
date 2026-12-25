@@ -129,19 +129,19 @@ export function halkKur(g: HalkGirdi): Halk {
     return Math.hypot(gx, gy) < 0.1;
   };
   const kuyular: { x: number; y: number }[] = [];
-  for (let t = 0; kuyular.length < 4 && t < 4000; t++) {
+  for (let t = 0; kuyular.length < 9 && t < 8000; t++) {
     const a = rnd() * PI * 2;
-    const r = 70 + rnd() * 230;
+    const r = 60 + rnd() * 300;
     const x = Math.cos(a) * r;
     const y = Math.sin(a) * r;
     if (!bos(x, y, 9)) continue;
-    if (kuyular.some((k) => Math.hypot(k.x - x, k.y - y) < 90)) continue;
+    if (kuyular.some((k) => Math.hypot(k.x - x, k.y - y) < 55)) continue;
     if (Math.hypot(x - carsi.merkez[0], y - carsi.merkez[1]) < 60) continue;
     kuyular.push({ x, y });
   }
   const ocaklar: { x: number; y: number; fx: number; fy: number }[] = [];
-  for (let t = 0; ocaklar.length < 8 && t < 4000; t++) {
-    const e = evler[Math.floor(rnd() * Math.min(evler.length, 500))];
+  for (let t = 0; ocaklar.length < 40 && t < 8000; t++) {
+    const e = evler[Math.floor(rnd() * evler.length)];
     if (!e) break;
     const a = (e.yon * PI) / 180;
     const fx = Math.sin(a);
@@ -149,10 +149,10 @@ export function halkKur(g: HalkGirdi): Halk {
     const x = e.x + fx * (e.en / 2 + 3.2);
     const y = e.y + fy * (e.en / 2 + 3.2);
     if (!bos(x, y, 2.5)) continue;
-    if (ocaklar.some((o) => Math.hypot(o.x - x, o.y - y) < 14)) continue;
+    if (ocaklar.some((o) => Math.hypot(o.x - x, o.y - y) < 10)) continue;
     ocaklar.push({ x, y, fx: -fx, fy: -fy });
   }
-  const golgeAdaylari = evler.slice(0, 160).map((e) => ({ x: e.x, y: e.y, h: Math.max(e.boy, e.en) / 2 + 1.3 }));
+  const golgeAdaylari = evler.filter((_, i) => i % 4 === 0).slice(0, 400).map((e) => ({ x: e.x, y: e.y, h: Math.max(e.boy, e.en) / 2 + 1.3 }));
 
   // ——— Geometri: insan ———
   const lathe = (pts: [number, number][], seg = 10, ba = 0, uz = PI * 2) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, ba, uz);
@@ -183,7 +183,7 @@ export function halkKur(g: HalkGirdi): Halk {
   const evNokta = () => {
     // yerleşimin kalabalık yerinden bir boş nokta
     for (let t = 0; t < 40; t++) {
-      const e = evler[Math.floor(rnd() * Math.min(evler.length, 600))];
+      const e = evler[Math.floor(rnd() * evler.length)];
       if (!e) break;
       const a = rnd() * PI * 2;
       const x = e.x + Math.cos(a) * (e.boy / 2 + 3);
@@ -352,12 +352,46 @@ export function halkKur(g: HalkGirdi): Halk {
   surum('keci', 6, 4, -230, 70);
   surum('koyun', 7, 5, 150, -240);
   surum('koyun', 5, 6, -120, 230);
+  // Mahalle hayvanları: evlerin önünde küçük sürüler, bağlı eşekler, yol başlarında çöken develer (oyuncuya yakın yeniden konumlanır)
+  const mahalleEvi = (): { x: number; y: number } | null => {
+    for (let t = 0; t < 60; t++) {
+      const e = evler[Math.floor(rnd() * evler.length)];
+      if (!e) return null;
+      const a = (e.yon * PI) / 180;
+      const x = e.x + Math.sin(a) * (e.en / 2 + 4.5);
+      const y = e.y + Math.cos(a) * (e.en / 2 + 4.5);
+      if (bos(x, y, 2.5)) return { x, y };
+    }
+    return null;
+  };
+  const mahalleHayvan0 = hayvanlar.length;
+  for (let f = 0; f < 9; f++) {
+    const m = mahalleEvi();
+    if (!m) continue;
+    const tur = f % 3 === 0 ? 'koyun' : 'keci';
+    for (let i = 0; i < 4; i++) {
+      const h = hv(tur, m.x + (rnd() - 0.5) * 6, m.y + (rnd() - 0.5) * 6, 'otla', 10 + f);
+      h.hx = m.x;
+      h.hy = m.y;
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const m = mahalleEvi();
+    if (m) hv('esek', m.x, m.y, 'dur', 30 + i, i % 2 === 0);
+  }
+  for (let i = 0; i < 4; i++) {
+    const m = mahalleEvi();
+    if (m) hv('deve', m.x, m.y, 'coker', 40 + i, i % 2 === 0).yaw = rnd() * PI * 2;
+  }
+  const mahalleHayvan1 = hayvanlar.length;
   // Eşekler: ikisi yükle çarşı yolunda gidip gelir, ikisi bağlı bekler
   for (let i = 0; i < 2; i++) {
     const h = hv('esek', merkez[0] + 18 + i * 3, merkez[1] + 20, 'yuru', 7, true);
     h.hiz = 1.0;
   }
   for (let i = 0; i < 2; i++) hv('esek', merkez[0] - 26 + i * 3, merkez[1] - 16, 'dur', 8);
+  void mahalleHayvan0;
+  void mahalleHayvan1;
   const M = hayvanlar.length;
 
   const Q = {
@@ -1166,7 +1200,66 @@ export function halkKur(g: HalkGirdi): Halk {
   let t = 0;
   let yakinSay = 0;
   const kok0 = new THREE.Vector3();
+  /** Oyuncudan uzakta kalan mahalle halkını ve hayvanlarını oyuncunun çevresindeki evlerin önüne taşır: her yönde birkaç kişi görünsün. */
+  let tasiSay = 0;
+  const yakinaNokta = (ox: number, oy: number): { x: number; y: number } | null => {
+    for (let t = 0; t < 50; t++) {
+      const e = evler[Math.floor(rnd() * evler.length)];
+      if (!e) return null;
+      const d = Math.hypot(e.x - ox, e.y - oy);
+      if (d < 22 || d > 105) continue;
+      const a = (e.yon * PI) / 180;
+      const r = e.en / 2 + 2.5 + rnd() * 3;
+      const x = e.x + Math.sin(a) * r + (rnd() - 0.5) * 3;
+      const y = e.y + Math.cos(a) * r + (rnd() - 0.5) * 3;
+      if (bos(x, y, 1.2)) return { x, y };
+    }
+    return null;
+  };
+  const yenidenKonumla = (oyuncu: { x: number; y: number }) => {
+    let n = 0;
+    for (const a of ajanlar) {
+      if ((a.rol !== 'gezgin' && a.rol !== 'cocuk') || !a.gorunur || (a.rol === 'gezgin' && a.i < 5)) continue;
+      if (Math.hypot(a.x - oyuncu.x, a.y - oyuncu.y) < 130) continue;
+      const p = yakinaNokta(oyuncu.x, oyuncu.y);
+      if (!p) continue;
+      a.hx = p.x;
+      a.hy = p.y;
+      yerlestir(a, p.x, p.y, rnd() - 0.5, rnd() - 0.5);
+      a.wx = p.x;
+      a.wy = p.y;
+      a.act = a.rol === 'cocuk' ? 'kos' : 'yuru';
+      a.bekle = 0.1;
+      if (++n >= 5) break;
+    }
+    // sürüler: aynı gruptaki hayvanları birlikte taşı
+    const taşınan = new Set<number>();
+    for (const h of hayvanlar) {
+      if (h.grup < 10 || h.grup >= 30 || taşınan.has(h.grup)) continue;
+      if (Math.hypot(h.hx - oyuncu.x, h.hy - oyuncu.y) < 140) continue;
+      const p = yakinaNokta(oyuncu.x, oyuncu.y);
+      if (!p) continue;
+      taşınan.add(h.grup);
+      for (const k of hayvanlar) {
+        if (k.grup !== h.grup) continue;
+        k.hx = p.x;
+        k.hy = p.y;
+        k.x = p.x + (rnd() - 0.5) * 6;
+        k.y = p.y + (rnd() - 0.5) * 6;
+        k.wx = k.x;
+        k.wy = k.y;
+      }
+      if (taşınan.size >= 2) break;
+    }
+  };
   function guncelle(dt: number, kam: THREE.Vector3, oyuncu: { x: number; y: number }) {
+    if (dt > 0) {
+      tasiSay += dt;
+      if (tasiSay > 1.5) {
+        tasiSay = 0;
+        yenidenKonumla(oyuncu);
+      }
+    }
     if (dt > 0) {
       t += dt;
       tavafT += dt;

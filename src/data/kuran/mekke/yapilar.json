@@ -34,10 +34,23 @@
         },
         {
           "eser": "Ezrakî, Ahbâr Mekke",
-          "yer": "104–107"
+          "yer": "104–107",
+          "not": "Rum ustanın örttüğü düz dam; iç direkler (ayrıntısı bu sahnede çizilmez, içine girilmez)."
+        },
+        {
+          "eser": "TDV İslâm Ansiklopedisi, \"Kâbe\"",
+          "not": "Kureyş duvarı bir sıra taştan sonra ahşap bir hatıl konarak örüldü; yükseklik 9 zira'dan 18 zira'ya çıkarıldı; yağmur oluğu (mîzâb) dam kenarından Hicr tarafına akar; Hacerülesved doğu köşe yakınında, yerden yaklaşık 1,5 m."
+        },
+        {
+          "eser": "İki kapılı Kâbe (gzt.com) ve TDV",
+          "not": "Kureyş kapıyı yerden yüksek yaptı. Kapının tam yüksekliği ve boyutu eski kaynaklarda ayrışır: 1,92 m'lik yükseklik bugünkü kapıdan alınmış yorumdur."
+        },
+        {
+          "eser": "Kisve: ensonhaber.com ve gzt.com özetleri (ikincil)",
+          "not": "Cahiliye'de Kâbe hizz, burud, hubur, enmât gibi değişik renk ve desenli örtülerle örtülürdü; tek siyah örtü sonradan (XIII. yüzyıl) gelir. Örtünün boyu ve şerit renkleri yorumdur."
         }
       ],
-      "aciklama": "Dört duvarlı, çatılı taş yapı; Hatîm dışarıda bırakılmıştır. İçine girilmez: kaynaklara göre içinde resimler vardı.",
+      "aciklama": "Taş sıraları arasına ahşap hatıl konmuş, düz damlı, yerden yüksek kapılı yapı; Hatîm dışarıda bırakılmıştır. Duvarın üst bölümü değişik renkli örtülerle çizildi (renk ve boy yorumdur). Kapı kuzeydoğu duvarındadır. İçine girilmez: kaynaklara göre içinde resimler vardı.",
       "figursuz": 10
     },
     {
@@ -318,9 +331,15 @@
           "ad": "Koku, tütsü",
           "etiket": "yorum",
           "kaynak": "Misk, anber ve tütsü ticareti: Hitit Üniversitesi lisansüstü tezi (earsiv.hitit.edu.tr), ikincil kaynak."
+        },
+        {
+          "id": "hurma",
+          "ad": "Hurma",
+          "etiket": "yorum",
+          "kaynak": "Mekke pazarı ya da kervan yükleri için hurma kaydı bulamadım; temsilî olarak koydum. (Yalnız Tâif'te hurma yetiştiği ikincil bir kaynakta geçiyor: sorularlaislamiyet.com.)"
         }
       ],
-      "aciklama": "Mekke'nin içinde bir pazar. Mal listesi, Câhiliye panayırlarını anlatan maddelerden alındı; Hazvere'de tam olarak ne satıldığını söyleyen bir kaynak bulamadım. Hurma ve çanak çömlek için kaynak bulamadığımdan koymadım."
+      "aciklama": "Mekke'nin içinde bir pazar. Mal listesini Câhiliye panayırlarını anlatan maddelerden aldım; Hazvere'de tam olarak ne satıldığını söyleyen bir kaynak bulamadım. Hurmayı temsilî olarak koydum: kaynak bulamadım."
     }
   ],
   "yerlesim": {

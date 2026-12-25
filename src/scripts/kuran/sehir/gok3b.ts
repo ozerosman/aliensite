@@ -6,7 +6,25 @@ import { DER, gokDurumu, gunIsigi, sicaklikRengi, yildizUfuk, MEKKE, type Yer } 
 import yildizlarVeri from '../../../data/kuran/yildizlar.json';
 
 type Yildiz = [number, number, number, number, string];
-const YILDIZLAR = (yildizlarVeri as unknown as Yildiz[]).filter((y) => y[2] <= 5.2);
+const KATALOG = (yildizlarVeri as unknown as Yildiz[]).filter((y) => y[2] <= 5.2);
+/** Katalogda olmayan sönük yıldızlar (4,6–6,3 kadir): yerleri rastgele, yalnız çıplak gözle görülen yıldız sayısını (≈ 3 000 / yarım küre) göstermek için; gerçek konumları değildir. */
+function sonukYildizlar(n: number): Yildiz[] {
+  let a = 90210;
+  const r = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const cikti: Yildiz[] = [];
+  for (let i = 0; i < n; i++) {
+    const dec = Math.asin(2 * r() - 1) / DER;
+    cikti.push([r() * 360, dec, 4.6 + Math.pow(r(), 0.55) * 1.7, 4200 + r() * 9000, '']);
+  }
+  return cikti;
+}
+const YILDIZLAR: Yildiz[] = [...KATALOG, ...sonukYildizlar(4800)];
 const AY_BUYUTME = 3;
 const KUBBE_R = 15000;
 
@@ -111,11 +129,11 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
   const boyut = new Float32Array(n);
   YILDIZLAR.forEach((y, i) => {
     const c = sicaklikRengi(y[3]);
-    const parlak = Math.max(0.25, Math.min(1, Math.pow(10, -0.4 * (y[2] - 1.5)) * 0.9 + 0.2));
+    const parlak = Math.max(0.34, Math.min(1, Math.pow(10, -0.4 * (y[2] - 1.5)) * 0.8 + 0.2));
     renk[i * 3] = (c[0] / 255) * parlak;
     renk[i * 3 + 1] = (c[1] / 255) * parlak;
     renk[i * 3 + 2] = (c[2] / 255) * parlak;
-    boyut[i] = Math.max(1.8, Math.min(5.2, 4.2 - 0.6 * y[2]));
+    boyut[i] = Math.max(1.9, Math.min(4.8, 4.1 - 0.5 * y[2]));
   });
   const yg = new THREE.BufferGeometry();
   yg.setAttribute('position', new THREE.BufferAttribute(poz, 3));
@@ -195,11 +213,11 @@ export function gokKur(sahne: THREE.Scene, yer: Yer = MEKKE) {
     isik.gunSiddeti = 2.7 * smooth(-1.5, 12, sa);
     const alcak = 1 - smooth(4, 28, sa);
     isik.gunRengi.setRGB(1, 0.93 - 0.30 * alcak, 0.84 - 0.55 * alcak);
-    isik.aySiddeti = 1.3 * d.aydinlik * smooth(-1, 8, d.ay.yukseklik) * (1 - smooth(-10, 0, sa));
-    const gece = new THREE.Color(0.16, 0.22, 0.42);
+    isik.aySiddeti = 3.1 * (0.35 + 0.65 * d.aydinlik) * smooth(-1, 8, d.ay.yukseklik) * (1 - smooth(-10, 0, sa));
+    const gece = new THREE.Color(0.24, 0.31, 0.52);
     const gund = new THREE.Color(0.62, 0.72, 0.88);
     isik.ortam.copy(gece).lerp(gund, isik.gun);
-    isik.ortamSiddeti = 0.42 + 0.78 * isik.gun + 0.25 * d.aydinlik * (1 - isik.gun);
+    isik.ortamSiddeti = 0.62 + 0.58 * isik.gun + 0.45 * d.aydinlik * (1 - isik.gun);
     const sisGece = new THREE.Color(0.02, 0.03, 0.06);
     const sisGun = new THREE.Color(0.76, 0.72, 0.64);
     const sisAlaca = new THREE.Color(0.80, 0.52, 0.34);

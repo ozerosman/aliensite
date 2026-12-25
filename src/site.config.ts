@@ -355,7 +355,7 @@ export const kuran = {
     ] as { yil: number; olay: string }[],
     /** Sabah ışığı: yerel güneş saati. */
     varsayilanSaat: 8,
-    /** Bu yarıçaptan (km) yaklaşınca haritada "Şehre in" düğmesi çıkar. */
-    yaklasmaKm: 60,
+    /** Kamera şehre bu uzaklıktan (km) yakınsa haritada "Şehre in" düğmesi görünür: Hicaz ölçeği (≈950 km) ve yakınlaşma; Bölge ölçeğinde (≈4300 km) görünmez. */
+    yaklasmaKm: 2200,
   },
 };

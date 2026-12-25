@@ -14,6 +14,7 @@ const MAL_RENK: Record<string, number[]> = {
   uzum: [0x3a1f33, 0x5a3a2a, 0x7a5a3a],
   koku: [0xb8a178, 0x6b3a2a, 0x8a6a3a],
   yag: [0xc59a4a, 0xa88a5c, 0xb89d70],
+  hurma: [0x3a2214, 0x4a2c1a, 0x5a3a22],
 };
 
 export interface CarsiSonuc {
@@ -92,11 +93,11 @@ export function carsiKur(zemin: Zemin, tezgahlar: Tezgah[], tohum: () => number)
       const z = h + 0.78;
       if (t.mal === 'deri') koy('yigin', px, py, z, 0.5, 0.06 + (i % 3) * 0.04, 0.55, yaw + i * 0.4, r);
       else if (t.mal === 'giyecek') koy('yigin', px, py, z, 0.5, 0.1 + (i % 3) * 0.06, 0.4, yaw + (i % 2) * 0.1, r);
-      else if (t.mal === 'uzum') koy('sepet', px, py, z, 1, 1, 1, 0, 0x8a6f4a);
+      else if (t.mal === 'uzum' || t.mal === 'hurma') koy('sepet', px, py, z, 1, 1, 1, 0, 0x8a6f4a);
       else if (t.mal === 'koku') koy('testi', px, py, z, 0.5, 0.5, 0.5, 0, r);
       else koy('testi', px, py, z, 0.9, 0.9, 0.9, 0, r);
     }
-    if (t.mal === 'uzum') {
+    if (t.mal === 'uzum' || t.mal === 'hurma') {
       for (let i = 0; i < 6; i++) {
         const [px, py] = P((i - 2.5) * 0.55, 0.55);
         koy('yigin', px, py, h + 1.0, 0.36, 0.1, 0.36, 0, renkler[(i + k) % renkler.length]);
@@ -109,7 +110,7 @@ export function carsiKur(zemin: Zemin, tezgahlar: Tezgah[], tohum: () => number)
       const [px, py] = P(-0.4 + (k % 3) * 0.4 + (i - 1) * 0.5, D + 1.5);
       if (t.mal === 'deri') koy('yigin', px, py, h + 0.03, 0.45, 0.1, 0.5, yaw + i, renkler[i % renkler.length]);
       else if (t.mal === 'yag' || t.mal === 'koku') koy('testi', px, py, h + 0.03, 1, 1, 1, 0, renkler[i % renkler.length]);
-      else if (t.mal === 'uzum') koy('sepet', px, py, h + 0.03, 1.1, 1.1, 1.1, 0, 0x8a6f4a);
+      else if (t.mal === 'uzum' || t.mal === 'hurma') koy('sepet', px, py, h + 0.03, 1.1, 1.1, 1.1, 0, 0x8a6f4a);
       else koy('yigin', px, py, h + 0.03, 0.45, 0.12, 0.4, yaw, renkler[(i + 1) % renkler.length]);
     }
     // askıda deri ve kumaş: arka direkler arasında
