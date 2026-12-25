@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.31.3 · Mekke hızı ve Kepler düğmesi).
+Son güncelleme: 25 Aralık 2026 (v0.33.1 · Gezginde tam ekran).
 
 ## Sürüm
+v0.33.1 (gezginde tam ekran çekmecesi) birleşti; `package.json` 0.34.2'de. `.eg` içindeki, sahne dışındaki her satır tam ekranda kendiliğinden çekmeceye girer; yeni satır eklerken ayrı kural gerekmez. Süren: v0.31.1 Medine, v0.35.0 Galaksiler, v0.36.0 matematik, v0.38.0 elektronik laboratuvarı; Merkez'de v0.37.0 (Elektronik'in kendi yüzü).
 v0.31.3 birleşti; `package.json` 0.34.2'de. v0.35.0 Galaksiler PR #74 açık, görünüş düzeltmesinde. Sırada v0.31.1 Medine, v0.36.0 matematik araçlarının yeni hali; v0.37.0 bölümlere kendi yüzü (Osman'la konuşuluyor).
 v0.31.0 (Mekke sokakları) PR #70 birleşti; `package.json` 0.34.2'de kaldı. Fon müziği onay bekliyor, bağlı değil. Süren: v0.35.0 Galaksiler. Sonra v0.31.1 Medine, v0.31.2 Zülmecâz, v0.35.1 kara delik.
 v0.34.2 (LC ile yaylı kütle, 3B) PR #73 birleşti; `package.json` 0.34.2. v0.31.0 Mekke PR #70 düzeltmede.

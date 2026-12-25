@@ -978,8 +978,11 @@ export function gezginKur(kok: HTMLElement): void {
   }, { passive: false });
   dinle(q('[data-eg-yakin]'), 'click', () => yakinlas(0.6));
   dinle(q('[data-eg-uzak]'), 'click', () => yakinlas(1 / 0.6));
-  dinle(q('[data-eg-tam]'), 'click', () => (document.fullscreenElement ? document.exitFullscreen() : kok.requestFullscreen?.().catch(() => {})));
-  dinle(document, 'fullscreenchange', () => { q('[data-eg-tam]').textContent = document.fullscreenElement ? 'Tam ekrandan çık' : 'Tam ekran'; });
+  dinle(q('[data-eg-tam]'), 'click', () => { if (document.fullscreenElement) void document.exitFullscreen(); else { sayfaYeri = window.scrollY; void kok.requestFullscreen?.().catch(() => {}); } });
+  let sayfaYeri = 0; // tam ekrandan çıkınca sayfa kaldığı yerde dursun
+  const secimAc = (acik: boolean) => { kok.classList.toggle('secim-acik', acik); q('[data-eg-secim]').setAttribute('aria-pressed', String(acik)); q('[data-eg-secim]').textContent = acik ? 'Seçimleri kapat' : 'Seçimler'; };
+  dinle(q('[data-eg-secim]'), 'click', () => secimAc(!kok.classList.contains('secim-acik')));
+  dinle(document, 'fullscreenchange', () => { q('[data-eg-tam]').textContent = document.fullscreenElement ? 'Tam ekrandan çık' : 'Tam ekran'; if (!document.fullscreenElement) requestAnimationFrame(() => window.scrollTo({ top: sayfaYeri, behavior: 'instant' })); });
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-git]').forEach((b) => dinle(b, 'click', () => { isikBitir(); git(b.dataset.egGit as CisimId); }));
   dinle(q('[data-eg-butun]'), 'click', () => { isikBitir(); git('gunes'); hedefUzaklik = 78; });
   const yerler: Record<string, () => void> = {
