@@ -23,7 +23,7 @@ interface Gorunum {
 const GORUNUM: Record<string, Gorunum> = {
   tozlasma: { meyve: 0xe6dcae, olcek: 0.45, yatak: 0x5f7f37, etkinlik: ['tirman', 'tirman', 'bak', 'dinlen'] },
   ham: { meyve: 0x72993d, olcek: 0.75, yatak: 0x77903a, etkinlik: ['bak', 'bak', 'dinlen', 'dinlen'] },
-  olgunlasma: { meyve: 0xd8a521, meyve2: 0xa93a1c, olcek: 1, yatak: 0x9a9a45, etkinlik: ['bak', 'tirman', 'dinlen', 'bak'] },
+  olgunlasma: { meyve: 0xd8a521, meyve2: 0xa93a1c, olcek: 1, yatak: 0x7d8a50, etkinlik: ['bak', 'tirman', 'dinlen', 'bak'] },
   hasat: { meyve: 0x5a3416, olcek: 0.9, yatak: 0xa28d4a, etkinlik: ['tirman', 'tirman', 'tasi', 'serme'] },
   bakim: { meyve: 0x5a3416, olcek: 0, yatak: 0x6c7a3a, etkinlik: ['tirman', 'bak', 'dinlen', 'bak'] },
 };
@@ -72,7 +72,7 @@ function agacGeometrisi(yakin: boolean): THREE.BufferGeometry {
   const gv = new THREE.Color(0x6b5238);
   const gvK = new THREE.Color(0x624b33);
   const tabanK = new THREE.Color(0x5f4b33);
-  const yesil = [new THREE.Color(0x4f7a30), new THREE.Color(0x5e8b36), new THREE.Color(0x486f2c)];
+  const yesil = [new THREE.Color(0x66794a), new THREE.Color(0x74875a), new THREE.Color(0x5a6c42)];
   const seg = yakin ? 6 : 4;
   const kat = yakin ? 5 : 2;
   // gövde: hafif konik, halkalı (kesik dal izleri) — her katın yarıçapı biraz oynar
@@ -140,53 +140,67 @@ function agacGeometrisi(yakin: boolean): THREE.BufferGeometry {
   return ag.geo();
 }
 
+/** Basit katı parçaları tek geometride birleştirir (konum, normal, renk). */
+function parcaBirlestir(parcalar: [THREE.BufferGeometry, number][]): THREE.BufferGeometry {
+  const pos: number[] = [], nrm: number[] = [], col: number[] = [];
+  for (const [g0, renk] of parcalar) {
+    const g = g0.index ? g0.toNonIndexed() : g0;
+    const r = new THREE.Color(renk);
+    pos.push(...(g.getAttribute('position').array as Float32Array));
+    nrm.push(...(g.getAttribute('normal').array as Float32Array));
+    for (let i = 0; i < g.getAttribute('position').count; i++) col.push(r.r, r.g, r.b);
+    if (g !== g0) g.dispose();
+    g0.dispose();
+  }
+  const o = new THREE.BufferGeometry();
+  o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  o.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  o.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return o;
+}
+const kure = (x: number, y: number, z: number, ex: number, ey: number, ez: number) => new THREE.SphereGeometry(1, 8, 5).scale(ex, ey, ez).translate(x, y, z);
+/** a noktasından b noktasına uzanan, uçları farklı kalınlıkta çubuk */
+function cubuk(a: [number, number, number], b: [number, number, number], ra: number, rb: number, n = 6): THREE.BufferGeometry {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), yon = B.clone().sub(A);
+  const g = new THREE.CylinderGeometry(rb, ra, yon.length(), n);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), yon.clone().normalize()));
+  return g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+}
+
 function kamerGeometrisi(): THREE.BufferGeometry {
-  // deve: ağır gövde, boyun, baş, hörgüç ve dört bacak (tek duruş; yürüyüşte yalnız konum değişir)
-  const ag = new Ag();
-  const k = new THREE.Color(0xb59463);
-  const kutu = (cx: number, cy: number, cz: number, ex: number, ey: number, ez: number) => {
-    const [a, b, c, d, e, f, g, h] = [V(cx - ex, cy - ey, cz - ez), V(cx + ex, cy - ey, cz - ez), V(cx + ex, cy + ey, cz - ez), V(cx - ex, cy + ey, cz - ez), V(cx - ex, cy - ey, cz + ez), V(cx + ex, cy - ey, cz + ez), V(cx + ex, cy + ey, cz + ez), V(cx - ex, cy + ey, cz + ez)];
-    ag.quad(a, d, c, b, k, 0);
-    ag.quad(e, f, g, h, k, 0);
-    ag.quad(a, e, h, d, k, 0);
-    ag.quad(b, c, g, f, k, 0);
-    ag.quad(d, h, g, c, k, 0);
-    ag.quad(a, b, f, e, k, 0);
-  };
-  kutu(0, 1.75, 0, 0.45, 0.5, 1.1);
-  kutu(0, 2.6, -0.25, 0.3, 0.3, 0.25); // hörgüç
-  kutu(0, 2.45, 1.35, 0.14, 0.55, 0.14); // boyun
-  kutu(0, 3.05, 1.65, 0.14, 0.14, 0.3); // baş
-  for (const sx of [-0.28, 0.28]) for (const sz of [-0.7, 0.8]) kutu(sx, 0.6, sz, 0.07, 0.6, 0.09);
-  return ag.geo();
+  // tek hörgüçlü deve, tek duruş (yürüyüşte yalnız konum değişir); burun +z yönünde, omuz yüksekliği ~1,9 m
+  const T = 0xb08d5c, K = 0x8d6c42;
+  const p: [THREE.BufferGeometry, number][] = [
+    [kure(0, 1.55, 0, 0.42, 0.44, 0.92), T],
+    [kure(0, 2.02, -0.08, 0.27, 0.4, 0.44), K],
+    [kure(0, 1.6, 0.72, 0.31, 0.38, 0.36), T],
+    [cubuk([0, 1.5, 0.92], [0, 1.68, 1.42], 0.21, 0.15), T],
+    [cubuk([0, 1.64, 1.4], [0, 2.42, 1.6], 0.155, 0.11), T],
+    [kure(0, 2.47, 1.72, 0.12, 0.13, 0.25), T],
+    [kure(0, 2.4, 1.94, 0.085, 0.085, 0.13), K],
+    [cubuk([0, 1.7, -0.88], [0, 1.05, -1.02], 0.035, 0.05, 5), K],
+  ];
+  for (const x of [-0.08, 0.08]) p.push([kure(x, 2.61, 1.6, 0.03, 0.065, 0.03), K]);
+  for (const x of [-0.24, 0.24]) for (const [z, o] of [[0.66, 0.1], [-0.6, -0.12]]) {
+    p.push([cubuk([x, 1.4, z], [x, 0.78, z + o], 0.16, 0.085), T], [cubuk([x, 0.8, z + o], [x, 0.08, z], 0.08, 0.055), T], [kure(x, 0.05, z + 0.04, 0.1, 0.06, 0.13), K]);
+  }
+  return parcaBirlestir(p);
 }
 
 function insanGeometrisi(): THREE.BufferGeometry {
-  // adsız figür: gövde (elbise) ve baş (sarık); kimlik belirten hiçbir ayrıntı yoktur
-  const g1 = new THREE.CylinderGeometry(0.2, 0.26, 1.15, 7);
-  g1.translate(0, 0.58, 0);
-  const g2 = new THREE.SphereGeometry(0.14, 7, 6);
-  g2.translate(0, 1.32, 0);
-  const pos: number[] = [];
-  const nrm: number[] = [];
-  const col: number[] = [];
-  const ekle = (g: THREE.BufferGeometry, r: THREE.Color) => {
-    const ng = g.index ? g.toNonIndexed() : g;
-    const p = ng.getAttribute('position');
-    const n = ng.getAttribute('normal');
-    for (let i = 0; i < p.count; i++) {
-      pos.push(p.getX(i), p.getY(i), p.getZ(i));
-      nrm.push(n.getX(i), n.getY(i), n.getZ(i));
-      col.push(r.r, r.g, r.b);
-    }
-  };
-  ekle(g1, new THREE.Color(0xffffff));
-  ekle(g2, new THREE.Color(0xd9c9a8));
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return g;
+  // adsız işçi: bol gömlek, kuşak, kollar ve sarık; yüz ayrıntısı yoktur. Beyaz yüzeyler örnek rengiyle boyanır.
+  const E = 0xffffff, T = 0xb98a62, S = 0xf0e6cf;
+  const etek = new THREE.LatheGeometry([[0.25, 0.22], [0.235, 0.5], [0.185, 0.92], [0.2, 1.12], [0.215, 1.28], [0.13, 1.4], [0.055, 1.44]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
+  return parcaBirlestir([
+    [etek.scale(1, 1, 0.78), E],
+    [new THREE.CylinderGeometry(0.196, 0.196, 0.07, 12).scale(1, 1, 0.8).translate(0, 0.94, 0), 0x6b5136],
+    [cubuk([-0.2, 1.33, 0], [-0.27, 1.05, 0.05], 0.075, 0.065), E], [cubuk([-0.27, 1.06, 0.05], [-0.2, 0.86, 0.21], 0.05, 0.035), T],
+    [cubuk([0.2, 1.33, 0], [0.27, 1.05, 0.05], 0.075, 0.065), E], [cubuk([0.27, 1.06, 0.05], [0.2, 0.86, 0.21], 0.05, 0.035), T],
+    [cubuk([-0.09, 0.3, 0], [-0.09, 0.04, 0], 0.05, 0.04), T], [cubuk([0.09, 0.3, 0], [0.09, 0.04, 0], 0.05, 0.04), T],
+    [kure(-0.09, 0.035, 0.05, 0.05, 0.035, 0.12), 0x5a4128], [kure(0.09, 0.035, 0.05, 0.05, 0.035, 0.12), 0x5a4128],
+    [cubuk([0, 1.4, 0], [0, 1.5, 0], 0.05, 0.05), T], [kure(0, 1.58, 0, 0.092, 0.115, 0.1), T],
+    [kure(0, 1.655, -0.01, 0.13, 0.075, 0.135), S],
+  ]);
 }
 
 export interface BahceGirdi {
@@ -353,41 +367,41 @@ export function bahceKur(g: BahceGirdi): Bahce {
   }
 
   // ——— Zemin yatakları: arpa ve sebze (temsilî), patika, kurutma alanı, havuz, kanal ———
-  const yassi = (renk: number, adet: number, ofset = -2) => {
-    const m = new THREE.MeshStandardMaterial({ color: renk, roughness: 1, polygonOffset: true, polygonOffsetFactor: ofset });
-    const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, Math.max(1, adet));
-    im.frustumCulled = false;
-    im.receiveShadow = true;
-    return im;
-  };
-  const yerlestirYassi = (im: THREE.InstancedMesh, i: number, b: BahceYeri, u: number, v: number, eu: number, ev: number, dy = 0.07) => {
-    const [x, y] = yerelDunya(b, u, v);
-    const d = new THREE.Object3D();
-    d.position.copy(kps(x, y, yer(x, y) + dy));
-    // düzlem zemine yatar; yerel v ekseni = dünya (sin aci, cos aci)
-    d.rotation.set(-Math.PI / 2, 0, 0);
-    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -b.aci);
-    d.quaternion.premultiply(q);
-    d.scale.set(eu, ev, 1);
-    d.updateMatrix();
-    im.setMatrixAt(i, d.matrix);
-  };
-  const yatakMesh = yassi(GORUNUM_OZ.yatak, bahceler.length * 3);
-  const patikaMesh = yassi(0xb69a6c, bahceler.length, -3);
-  const sermeMesh = yassi(0xb9a27a, bahceler.length, -3);
-  bahceler.forEach((b, i) => {
-    // üç yatak şeridi (arpa, sebze): ağaç sıralarının arasında
-    yerlestirYassi(yatakMesh, i * 3, b, -b.a * 0.55, b.b * 0.15, 5, b.b * 0.9);
-    yerlestirYassi(yatakMesh, i * 3 + 1, b, b.a * 0.55 * (b.kuyu[0] > 0 ? -1 : 1), b.b * 0.35, 5, b.b * 0.8);
-    yerlestirYassi(yatakMesh, i * 3 + 2, b, 0, b.b * 0.7, b.a * 1.2, 4);
-    yerlestirYassi(patikaMesh, i, b, 0, (b.kuyu[1] - b.b) / 2 - 0.2, 1.6, b.b + b.kuyu[1] + 0.4, 0.09);
-    yerlestirYassi(sermeMesh, i, b, b.serme[0], b.serme[1], 10, 8, 0.09);
-  });
-  for (const m of [yatakMesh, patikaMesh, sermeMesh]) {
+  // Şeritler 2 m'lik karelerle zemine oturur: tek düzlem, engebeli yerde toprağın altında kalıyordu.
+  type SeritTanim = [b: BahceYeri, u: number, v: number, eu: number, ev: number];
+  const seritMesh = (renk: number, liste: SeritTanim[], dy: number, ofset: number, sira = false) => {
+    const pos: number[] = [], col: number[] = [], ind: number[] = [];
+    for (const [b, u, v, eu, ev] of liste) {
+      const nu = Math.max(2, Math.ceil(eu / (sira ? 0.8 : 2))), nv = Math.max(1, Math.ceil(ev / 2.4)), bas = pos.length / 3;
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+        const [x, y] = yerelDunya(b, u - eu / 2 + (eu * i) / nu, v - ev / 2 + (ev * j) / nv);
+        const p = kps(x, y, yer(x, y) + dy + (sira && i % 2 ? 0.16 : 0)); // ekili sıralar karıktan biraz yüksek
+        pos.push(p.x, p.y, p.z);
+        const t = sira ? (i % 2 ? 1.12 : 0.62) : 1;
+        col.push(t, t, t * (sira && i % 2 ? 0.85 : 1));
+        if (i < nu && j < nv) { const q = bas + j * (nu + 1) + i; ind.push(q, q + 1, q + nu + 1, q + 1, q + nu + 2, q + nu + 1); }
+      }
+    }
+    const g2 = new THREE.BufferGeometry();
+    g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g2.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g2.setIndex(ind);
+    g2.computeVertexNormals();
+    const m = new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ color: renk, roughness: 1, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: ofset }));
+    m.frustumCulled = false;
+    m.receiveShadow = true;
     m.userData.golgeYok = true;
-    m.instanceMatrix.needsUpdate = true;
     grup.add(m);
-  }
+    return m;
+  };
+  // arpa ve sebze yatakları: ağaç sıralarının arasında, kanalın iki yanında
+  const yatakMesh = seritMesh(GORUNUM_OZ.yatak, bahceler.flatMap((b): SeritTanim[] => [
+    [b, -b.a * 0.55, b.b * 0.15, 5.6, b.b * 0.9],
+    [b, b.a * 0.55 * (b.kuyu[0] > 0 ? -1 : 1), b.b * 0.35, 5.6, b.b * 0.8],
+    [b, 0, b.b * 0.7, b.a * 1.2, 4],
+  ]), 0.1, -2, true);
+  seritMesh(0xb69a6c, bahceler.map((b): SeritTanim => [b, 0, (b.kuyu[1] - b.b) / 2 - 0.2, 1.6, b.b + b.kuyu[1] + 0.4]), 0.06, -3);
+  seritMesh(0xb9a27a, bahceler.map((b): SeritTanim => [b, b.serme[0], b.serme[1], 10, 8]), 0.06, -3);
   // havuz (su yüzeyi), taş çerçeveli kuyu halkası
   const havuzMat = new THREE.MeshStandardMaterial({ color: 0x1d3a3f, roughness: 0.1, metalness: 0.2 });
   const havuzMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 18), havuzMat, Math.max(1, bahceler.length));
@@ -458,6 +472,18 @@ export function bahceKur(g: BahceGirdi): Bahce {
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat dalga = 0.5 + 0.5 * sin((vUv2.y * 40.0 - vAkis.y) * 3.14159);\ndiffuseColor.rgb = mix(vec3(0.17, 0.24, 0.20), diffuseColor.rgb * (0.7 + 0.5 * dalga), clamp(vAkis.x * 3.0, 0.0, 1.0));');
   };
   const kanalMesh = new THREE.InstancedMesh(kanalGeo, kanalMat, Math.max(1, bahceler.length));
+  const yerlestirYassi = (im: THREE.InstancedMesh, i: number, b: BahceYeri, u: number, v: number, eu: number, ev: number, dy: number) => {
+    // düzlem, iki ucunun yüksekliğine göre eğilir: kanal toprağın altında kalmasın
+    const [x, y] = yerelDunya(b, u, v), [x0, y0] = yerelDunya(b, u, v - ev / 2), [x1, y1] = yerelDunya(b, u, v + ev / 2);
+    const h0 = yer(x0, y0), h1 = yer(x1, y1);
+    const d = new THREE.Object3D();
+    d.position.copy(kps(x, y, Math.max((h0 + h1) / 2, yer(x, y)) + dy));
+    d.rotation.set(-Math.PI / 2 + Math.atan2(h1 - h0, ev), 0, 0);
+    d.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -b.aci));
+    d.scale.set(eu, ev, 1);
+    d.updateMatrix();
+    im.setMatrixAt(i, d.matrix);
+  };
   bahceler.forEach((b, i) => yerlestirYassi(kanalMesh, i, b, b.kuyu[0], b.kuyu[1] + b.kanalBoy / 2, 0.45, b.kanalBoy, 0.1));
   kanalMesh.instanceMatrix.needsUpdate = true;
   kanalMesh.userData.golgeYok = true;
@@ -531,7 +557,7 @@ export function bahceKur(g: BahceGirdi): Bahce {
     bahceMix: 0,
   };
   const YAKIN_AGAC = 130;
-  const UZAK_AGAC = 1500;
+  const UZAK_AGAC = 2300; // bahçe duvarı görünürken ağaçları da görünsün
   const BAHCE_CANLI = 280; // deve, ip, işçi ve su yalnız bu yarıçaptaki bahçelerde güncellenir
   const gecici = new THREE.Object3D();
   const col = new THREE.Color();
