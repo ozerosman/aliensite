@@ -1,0 +1,124 @@
+---
+// Bir dalın çizimi: 5 V rayı → anahtar → 220 Ω → parça → GND. Parçalar gerçek kılıflarıyla, önden.
+interface Props { simge: string; kod?: string }
+const { simge, kod } = Astro.props;
+const eksenli = simge === 'direnc';
+const a = eksenli ? 66 : 92; // sol ve sağ ped
+const b = eksenli ? 162 : 136;
+const bantlar = ['#e2761b', '#e2761b', '#6b3f1d', '#d4af37']; // 330 Ω ±%5
+const id = `p-${simge}`;
+---
+
+<svg class="dk-svg" viewBox="0 0 220 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-dk-svg>
+  <defs>
+    <linearGradient id={`${id}-g`} x1="0" x2="1">
+      <stop offset="0" stop-color="#0d0f10" /><stop offset=".3" stop-color="#3a4043" /><stop offset=".55" stop-color="#1b1e20" /><stop offset="1" stop-color="#07080a" />
+    </linearGradient>
+    <linearGradient id={`${id}-r`} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f1dcb0" /><stop offset=".45" stop-color="#d9b981" /><stop offset="1" stop-color="#8d6c3c" />
+    </linearGradient>
+    <linearGradient id={`${id}-c`} x1="0" x2="1">
+      <stop offset="0" stop-color="#0a1c33" /><stop offset=".28" stop-color="#3c6ea5" /><stop offset=".5" stop-color="#1c4373" /><stop offset="1" stop-color="#071426" />
+    </linearGradient>
+    <radialGradient id={`${id}-l`} cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#ff9d8e" /><stop offset=".5" stop-color="#c22a22" /><stop offset="1" stop-color="#5a0d0b" />
+    </radialGradient>
+    <radialGradient id={`${id}-i`}><stop offset="0" stop-color="#ff6a55" stop-opacity=".85" /><stop offset="1" stop-color="#ff3b2a" stop-opacity="0" /></radialGradient>
+  </defs>
+
+  <text x="56" y="29">5V</text>
+  <text x={eksenli ? 210 : 186} y="228" text-anchor="end">GND</text>
+
+  <!-- izler -->
+  {['iz-ara', 'iz'].map((s) => (
+    <g>
+      <path class={s} d="M44 12V40" />
+      <path class={s} d={`M44 62V${188 - (a - 44)} L${a} 188`} />
+      <path class={s} d={`M${b} 188 L${Math.min(b + 18, 176)} ${188 + Math.min(18, 176 - b)} V238`} />
+    </g>
+  ))}
+  <!-- raylar: taşsın ki yan yana dallar tek ray olsun -->
+  <rect class="ray" x="-400" y="6" width="1020" height="9" />
+  <rect class="ray" x="-400" y="234" width="1020" height="9" />
+  <!-- anahtar: üst uç 5 V, sol uç toprak -->
+  <circle class="ped" cx="44" cy="40" r="5" /><circle class="delik" cx="44" cy="40" r="2" />
+  <circle class="ped" cx="18" cy="62" r="5" style="transform:translate(9px,-13px)" /><circle class="delik" cx="27" cy="49" r="2" />
+  <path class="iz" d="M27 54V70" /><path d="M18 70H36M21.5 75H32.500M25 80H29" stroke="#c9ced2" stroke-width="1.8" />
+  <circle class="ped" cx="44" cy="62" r="5" />
+  <line class="kol" x1="44" y1="62" x2="44" y2="41" />
+  <!-- seri direnç, SMD -->
+  <rect x="36" y="86" width="16" height="30" fill="#d5d9da" rx="1" /><rect x="36" y="91" width="16" height="20" fill="#141617" />
+  <text x="44" y="101" transform="rotate(-90 44 101)" text-anchor="middle" style="font-size:7px" dy="2.5">221</text>
+
+  <!-- pedler -->
+  {[a, b].map((x) => (<><circle class="ped" cx={x} cy="188" r="7" /><circle class="delik" cx={x} cy="188" r="3" /></>))}
+
+  <!-- parçalar -->
+  {simge === 'direnc' && (
+    <g>
+      <path class="tel" d="M66 188V150Q66 146 70 146H86M142 146H158Q162 146 162 150V188" />
+      <path d="M86 146q0-12 10-12q6 0 9 3h18q3-3 9-3q10 0 10 12t-10 12q-6 0-9-3h-18q-3 3-9 3q-10 0-10-12z" fill={`url(#${id}-r)`} />
+      {bantlar.map((r, i) => <rect x={[94, 105, 115, 129][i]} y={i === 0 || i === 3 ? 134.5 : 137} width="5" height={i === 0 || i === 3 ? 23 : 18} fill={r} />)}
+    </g>
+  )}
+  {simge === 'led' && (
+    <g>
+      <circle data-dk-isik cx="114" cy="128" r="62" fill={`url(#${id}-i)`} opacity="0" />
+      <path class="tel" d="M104 162V178L92 188M124 162V178L136 188" />
+      <path d="M92 160V126a22 22 0 0 1 44 0V160z" fill={`url(#${id}-l)`} opacity=".93" />
+      <path d="M103 158V136h6v22M116 158V130h10v28" fill="#e9c2b8" opacity=".35" />
+      <path d="M100 124a15 15 0 0 1 12-12" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round" />
+      <rect x="88" y="156" width="50" height="8" rx="2" fill="#8d1a15" />
+    </g>
+  )}
+  {simge === 'kondansator' && (
+    <g>
+      <path class="tel" d="M102 162V178L92 188M126 162V178L136 188" />
+      <rect x="86" y="86" width="56" height="78" rx="4" fill={`url(#${id}-c)`} />
+      <path d="M125 87h13v76h-13z" fill="#c8d4e2" opacity=".8" />
+      <path d="M129 104h5M129 124h5M129 144h5" stroke="#10243d" stroke-width="2.5" />
+      <ellipse cx="114" cy="87" rx="28" ry="8" fill="#b9c0c6" /><path d="M96 87h36M114 80.500v13" stroke="#747c83" stroke-width="1.5" />
+      <text x="105" y="120" text-anchor="middle" style="font-size:8px">4,7</text><text x="105" y="131" text-anchor="middle" style="font-size:8px">µF</text>
+    </g>
+  )}
+  {simge === 'bobin' && (
+    <g>
+      <path class="tel" d="M100 158L92 188M128 158L136 188" style="stroke:#c4763a" />
+      <circle cx="114" cy="126" r="26" fill="none" stroke="#23282a" stroke-width="19" /><circle cx="114" cy="126" r="26" fill="none" stroke="#4a5356" stroke-width="3" opacity=".6" />
+      {Array.from({ length: 17 }, (_, i) => {
+        const t = ((118 + i * (304 / 16)) * Math.PI) / 180;
+        const x = (r: number, k = 0) => (114 + r * Math.cos(t + k)).toFixed(1);
+        const y = (r: number, k = 0) => (126 + r * Math.sin(t + k)).toFixed(1);
+        return <><path d={`M${x(15)} ${y(15)}L${x(38, 0.1)} ${y(38, 0.1)}`} stroke="#8a4a1c" stroke-width="6" stroke-linecap="round" /><path d={`M${x(15.5)} ${y(15.5)}L${x(37.5, 0.1)} ${y(37.5, 0.1)}`} stroke="#e39a58" stroke-width="2.6" stroke-linecap="round" /></>;
+      })}
+    </g>
+  )}
+  {simge === 'transistor' && (
+    <g>
+      <path class="iz-ara" d="M44 70L28 86V190L44 206H114" /><path class="iz" d="M44 70L28 86V190L44 206H114" style="stroke-width:3.4" />
+      <rect x="21" y="126" width="14" height="26" fill="#d5d9da" rx="1" /><rect x="21" y="131" width="14" height="16" fill="#141617" />
+      <text x="28" y="139" transform="rotate(-90 28 139)" text-anchor="middle" style="font-size:6.5px" dy="2.3">103</text>
+      <path class="tel" d="M102 160V178L92 188M126 160V178L136 188M114 160V204" />
+      <circle class="ped" cx="114" cy="206" r="6" /><circle class="delik" cx="114" cy="206" r="2.6" />
+      <path d="M86 162V118q0-14 14-14h28q14 0 14 14v44z" fill={`url(#${id}-g)`} /><path d="M86 162V124l6-6h44l6 6v38z" fill="#1d2022" />
+      <text x="114" y="138" text-anchor="middle" style="font-size:9px">BC547</text>
+      <text class="sonuk" x="96" y="156" text-anchor="middle" style="font-size:8px">C</text><text class="sonuk" x="114" y="156" text-anchor="middle" style="font-size:8px">B</text><text class="sonuk" x="132" y="156" text-anchor="middle" style="font-size:8px">E</text>
+    </g>
+  )}
+  {!['direnc', 'led', 'kondansator', 'bobin', 'transistor'].includes(simge) && (
+    <g>
+      <path class="tel" d="M92 166V188M136 166V188" />
+      <rect x="66" y="84" width="96" height="82" rx="3" fill="#8f5a2b" /><rect x="66" y="84" width="96" height="82" rx="3" fill="none" stroke="#d99a5b" />
+      <path d="M76 100h26l14 14h34M76 116h18l22 22h20v18M92 166v-16l-14-14M150 96v26" fill="none" stroke="#1b1e20" stroke-width="4" stroke-linejoin="round" />
+      {[[76, 100], [150, 114], [76, 116], [150, 96], [78, 136]].map(([x, y]) => <><circle cx={x} cy={y} r="5" fill="#1b1e20" /><circle cx={x} cy={y} r="1.8" fill="#d99a5b" /></>)}
+    </g>
+  )}
+  {kod && <text x="150" y={simge === 'direnc' ? 126 : 98}>{kod}</text>}
+
+  <!-- akım: yalnız dal bağlıyken ve i(t) kadar -->
+  <path class="akim" data-dk-ust d="M44 12V40" />
+  <path class="akim" data-dk-ana d={`M44 62V${188 - (a - 44)} L${a} 188`} />
+  <path class="akim" data-dk-ana d={`M${b} 188 L${Math.min(b + 18, 176)} ${188 + Math.min(18, 176 - b)} V238`} />
+  {simge === 'transistor' && <path class="akim" data-dk-baz d="M44 70L28 86V190L44 206H114" />}
+  <text class="olcum" x="212" y="46" text-anchor="end" data-dk-i></text>
+</svg>

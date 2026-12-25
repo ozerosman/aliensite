@@ -3,6 +3,8 @@ baslik: LED
 ozet: Akım p-n eklemde ışığa dönüşüyor. Kabuğu açıp içine bakıyorum, rengi seçince ileri gerilimin neden değiştiğine ve seri direncin neden şart olduğuna bakıyorum.
 seviye: giris
 sira: 2
+simge: led
+kod: D1
 etiketler: [LED, p-n eklem, ileri gerilim, seri direnç, foton]
 onceki: elektronik/temel-komponentler/pasif-ve-aktif
 ---
@@ -11,15 +13,13 @@ import Goruntuleyici from '@/components/elektronik/Goruntuleyici.astro';
 import LedAraci from '@/components/elektronik/LedAraci.astro';
 import Not from '@/components/Not.astro';
 
-## Ne işe yarar?
-
 LED (ışık yayan diyot, light-emitting diode) içinden akım geçince ışık veren bir diyottur. Gösterge ışığı olarak, uzaktan kumandalarda (kızılötesi), aydınlatmada ve ekranların arka ışığında kullanılıyor. Diyot olduğu için akımı yalnız bir yönde geçirir; ters bağlayınca yanmaz.
+
+<Goruntuleyici bilesen="led" />
 
 ## İçine bakıyorum
 
-Aşağıdaki modelde 5 mm'lik bir LED'in kabuğunu açabiliyorum. Bir parçaya tıklayınca ne işe yaradığı yazıyor. "Çalıştır"a basınca akımın anottan tele, telden çipe gittiğini, ışığın çip üzerindeki eklemde doğduğunu ve çanağın onu öne yansıttığını görüyorum. Sayfayı kaydırmak sahneyi döndürmez; yakınlaşmak için Ctrl (⌘) tuşuyla kaydır ya da tam ekrana geç.
-
-<Goruntuleyici bilesen="led" />
+Yukarıdaki modelde 5 mm'lik bir LED'in kabuğunu açabiliyorum. Bir parçaya tıklayınca ne işe yaradığı yazıyor. "Çalıştır"a basınca akımın anottan tele, telden çipe gittiğini, ışığın çip üzerindeki eklemde doğduğunu ve çanağın onu öne yansıttığını görüyorum. Sayfayı kaydırmak sahneyi döndürmez; yakınlaşmak için Ctrl (⌘) tuşuyla kaydır ya da tam ekrana geç.
 
 Uzun bacak anot (artı), kısa bacak katot (eksi). Kabuğun katot tarafındaki düz kesim de katodu gösteriyor. Çipin altındaki çanak katot bacağına bağlı; anotun ucundan çipe ince bir altın tel gidiyor.
 

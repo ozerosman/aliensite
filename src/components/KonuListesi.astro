@@ -25,14 +25,11 @@ const seviyeler = [...new Set(konular.map((k) => k.seviye).filter(Boolean))] as 
         </div>
       )}
       <div class="izgara">
-        {konular.map((k, i) => (
+        {konular.map((k) => (
           <a class="panel" href={k.url} data-seviye={k.seviye ?? ''}>
-            <span class="etiket soluk">KAYIT {String(i + 1).padStart(2, '0')}</span>
             <h3>{k.baslik}</h3>
             {k.ozet && <p>{k.ozet}</p>}
-            {k.seviye && <span class="rozet seviye">{seviyeAdi(k.seviye)}</span>}
             {k.taslak && <span class="rozet taslak">Taslak</span>}
-            {k.etiketler.map((e) => <span class="rozet">{e}</span>)}
           </a>
         ))}
       </div>

@@ -17,8 +17,10 @@ export interface DunyaAyar {
   /** data-dunya değeri ve adres dışı kimlik. Küçük harf, Türkçe karakter yok. */
   id: string;
   ad: string;
-  /** Arka plan sahnesi: src/sahneler/<sahne>/Sahne.astro. Dosya yoksa ya da null ise düz zemin. */
+  /** Arka plan sahnesi: src/sahneler/<sahne>/Sahne.astro. Dosya yoksa ya da null ise düz zemin. Yanında Liste.astro varsa bölüm ve ders sayfaları kart yerine onu kullanır. */
   sahne: string | null;
+  /** true ise köşede Sagittarius A* koordinatı durur (uzay dünyaları). */
+  koordinat?: boolean;
   /** Renk paleti (varsayılan): src/styles/paletler/<palet>.css */
   palet: string;
   /**
@@ -91,7 +93,7 @@ export const site = {
  * Sahnesi henüz yazılmamış dünyalar düz zeminle çalışır.
  */
 export const dunyalar: DunyaAyar[] = [
-  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu',
+  { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', koordinat: true,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
   // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
@@ -108,8 +110,8 @@ export const dunyalar: DunyaAyar[] = [
       { id: 'bordo-gece', ad: 'Bordo gece' },
     ],
   },
-  // Atölye'nin sahnesi v0.17.0'da geldi (PCB izleri). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'koyu',
+  // Atölye v0.37'de kendi yüzünü aldı: baskı devre (sahne, palet ve src/sahneler/atolye/Liste.astro). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil',

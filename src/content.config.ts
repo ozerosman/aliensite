@@ -31,6 +31,10 @@ const icerik = defineCollection({
     seviye: z.string().optional(),
     /** Ders içindeki sıra. Küçük olan önce gelir. */
     sira: z.number().default(999),
+    /** Atölye listesinde (v0.37) çizilecek parça: direnc, led, kondansator, bobin, transistor. Yazılmazsa bakır kart. */
+    simge: z.string().optional(),
+    /** Parçanın serigrafi kodu: R1, D1… */
+    kod: z.string().optional(),
     etiketler: z.array(z.string()).default([]),
     /** "Bundan önce şunu oku" bağlantıları. Değer: sayfanın adresi, ör. fizik/klasik-mekanik/basit-sarkac */
     onceki: birYaDaCok,

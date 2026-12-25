@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.33.1 · Gezginde tam ekran).
+Son güncelleme: 25 Aralık 2026 (v0.37.0 · Elektronik'in kendi yüzü).
 
 ## Sürüm
+v0.37.0 (Elektronik ve Projeler'in kendi yüzü) birleşti; `package.json` 0.37.0. Süren sohbetler: v0.31.1 Medine, v0.35.0 Galaksiler (#74), v0.36.0 matematik, v0.38.0 elektronik laboratuvarı, v0.39.0 Güneş ve gezegenlerin içi, v0.40.0 sureler. Sıradaki bölüm yüzleri: Fizik (gece laboratuvarı), Astronomi (o gecenin göğü), Kuran (Hira'dan bakış). Site adı Osman'da: Semavolt ya da Felektron.
 v0.33.1 (gezginde tam ekran çekmecesi) birleşti; `package.json` 0.34.2'de. `.eg` içindeki, sahne dışındaki her satır tam ekranda kendiliğinden çekmeceye girer; yeni satır eklerken ayrı kural gerekmez. Süren: v0.31.1 Medine, v0.35.0 Galaksiler, v0.36.0 matematik, v0.38.0 elektronik laboratuvarı; Merkez'de v0.37.0 (Elektronik'in kendi yüzü).
 v0.31.3 birleşti; `package.json` 0.34.2'de. v0.35.0 Galaksiler PR #74 açık, görünüş düzeltmesinde. Sırada v0.31.1 Medine, v0.36.0 matematik araçlarının yeni hali; v0.37.0 bölümlere kendi yüzü (Osman'la konuşuluyor).
 v0.31.0 (Mekke sokakları) PR #70 birleşti; `package.json` 0.34.2'de kaldı. Fon müziği onay bekliyor, bağlı değil. Süren: v0.35.0 Galaksiler. Sonra v0.31.1 Medine, v0.31.2 Zülmecâz, v0.35.1 kara delik.
@@ -26,6 +27,12 @@ v0.20.0 (Astronomi I · Güneş Sistemi gezgini) Merkez kodladı, dal `astronomi
 - İçerik: ana sayfada WebGL kara delik ve yıldız alanı, yörüngede üç istasyon (Fizik, Elektronik, Matematik Tezgâhı); Fizik ve Elektronik liste sayfaları; basit sarkaç; ütüyle PCB proje yazısı; Matematik Tezgâhı › Fonksiyonlar, limit ve türev (3 sayfa), Karmaşık sayılar ve seriler (3 sayfa), Koordinat Sistemleri (5 sayfa) ve İntegraller (4 sayfa), hepsi yeni kalıpta; Araçlar (`/tezgah/`: Fonksiyon çizici, Karmaşık düzlem, Seriler, Alan tezgâhı, Koordinat aracı, İntegral tezgâhı, Alan integrali tezgâhı); İntegraller kütüphanesi (`/integraller/`, 8 kayıt); Hakkımda; Güncellemeler (v0.1.0–v0.15.0); Günlük Düşünce (`/dusunce/`, 60 soru); 5 MDX şablonu.
 - Site tek temalı, koyu. Köşede (HUD sol alt) sürüm etiketi; tıklayınca Güncellemeler.
 - Yalnız yerelde (`npm run dev`) görünen: kara delik deneme sayfası (`/deneme/kara-delik`). Kadim Dünya v0.18.0 ile yayına açıldı; aydınlık palet deneme sayfası kaldırıldı.
+
+## v0.37.0'da yapılanlar (Elektronik'in kendi yüzü)
+- **Dünya listesi:** `src/sahneler/<sahne>/Liste.astro` varsa bölüm ve ders sayfaları kart yerine onu kullanır (`[...yol].astro`). Öteki bölümlerin yüzü de bu yolla gelir.
+- **Atölye:** palet `devre.css`; sahne `scripts/atolye.ts` (kart ara tuvale bir kez çizilir, TX hattında sayfa adı UART 8N1); liste `Liste.astro` + `Parca.astro`, akım `atolye-dal.ts`, hesap `atolye-hesap.ts` (7 test).
+- MDX'te `simge` (direnc, led, kondansator, bobin, transistor, yoksa bakır kart) ve `kod` (R1…).
+- Kartlardaki etiketler ve KAYIT/SEKTÖR yazıları kalktı; etiketler yazının sonunda. Sgr A* koordinatı yalnız `koordinat: true` dünyalarda.
 
 ## v0.18.1'de yapılanlar (Kadim Dünya I · Göbeklitepe 3B)
 Plan: `docs/planlar/v0.18-kadim-1.md` bölüm 3 ve "Kendi fikrim". Tek PR, dal `kadim-2-uc-boyut`. Onay cevapları (Osman, 25 Aralık 2026): çatılı/çatısız anahtarı girsin, üçgen geometrisi girsin.

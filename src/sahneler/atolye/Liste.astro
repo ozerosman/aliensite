@@ -1,0 +1,113 @@
+---
+// ATÖLYE DÜNYASININ LİSTESİ (v0.37): bölüm ve ders sayfasındaki kartların yerine devre.
+// Her konu 5 V ile GND arasında bir dal. Üstüne gelince anahtar 5 V'a geçer, akım parçanın kendi yasasıyla akar (atolye-hesap.ts).
+// Henüz yazılmamış ders, parçası lehimlenmemiş ayak izi olarak durur. Parça ve kod MDX'teki `simge` ve `kod` alanlarından gelir.
+import type { Ders, Konu } from '../../lib/icerik';
+import Parca from './Parca.astro';
+
+interface Props { dersler: Ders[]; serbest?: Konu[]; tekDers?: boolean }
+const { dersler, serbest = [], tekDers = false } = Astro.props;
+const dolu = dersler.filter((d) => d.konular.length > 0).map((d) => ({ baslik: d.baslik, aciklama: d.aciklama, url: d.url, konular: d.konular }));
+if (serbest.length) dolu.push({ baslik: '', aciklama: undefined, url: '', konular: serbest });
+const bos = dersler.filter((d) => d.konular.length === 0);
+---
+
+{
+  dolu.map((d) => (
+    <section class="dk">
+      {!tekDers && d.baslik && (
+        <h2><a href={d.url}>{d.baslik}</a></h2>
+      )}
+      {!tekDers && d.aciklama && <p class="dk-acik">{d.aciklama}</p>}
+      <ul class="dk-dallar">
+        {d.konular.map((k) => (
+          <li>
+            <a href={k.url} data-dk={k.entry.data.simge ?? 'kart'}>
+              <Parca simge={k.entry.data.simge ?? 'kart'} kod={k.entry.data.kod} />
+              <span class="dk-yazi">
+                <b>{k.baslik}</b>
+                <span>{k.ozet}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+{
+  bos.length > 0 && (
+    <section class="dk dk-yok">
+      {!tekDers && <h2>Yeri hazır, parçası daha takılmadı</h2>}
+      <ul>
+        {bos.map((d, i) => (
+          <li>
+            <svg viewBox="0 0 92 60" aria-hidden="true">
+              <rect class="serigrafi" x="16" y="17" width="60" height="26" />
+              <path class="serigrafi" d="M16 25 a5 5 0 0 1 0 10" />
+              {[0, 1, 2, 3].map((n) => (
+                <>
+                  <rect class="ped" x={21 + n * 14} y="3" width="8" height="12" rx="1" />
+                  <rect class="ped" x={21 + n * 14} y="45" width="8" height="12" rx="1" />
+                </>
+              ))}
+              <text x="46" y="34">U{i + 3}</text>
+            </svg>
+            <div>
+              <b>{d.baslik}</b>
+              <span>{d.aciklama ?? 'Yakında'}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style is:global>
+  .dk { margin: 0 0 2.6rem; }
+  .dk h2 { font-size: 1.35rem; margin: 0 0 0.3rem; }
+  .dk h2 a { color: var(--metin); }
+  .dk-acik { margin: 0 0 1rem; color: var(--soluk); }
+  .dk-dallar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); background: color-mix(in srgb, var(--kart-maske) 94%, transparent); border: 1px solid var(--cizgi); border-radius: 6px; overflow: hidden; }
+  .dk-dallar > li { margin: 0; max-width: 330px; }
+  .dk-dallar a { position: relative; display: flex; flex-direction: column; height: 100%; color: var(--metin); }
+  .dk-dallar a:hover { text-decoration: none; }
+  .dk-dallar a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: -4px; }
+  .dk-dallar li:last-child:not(:first-child) { max-width: none; }
+  .dk-dallar:has(> li:only-child) { width: 330px; max-width: 100%; }
+  .dk-svg { display: block; width: 100%; height: 250px; overflow: visible; }
+  .dk-yazi { display: block; padding: 0.9rem 1.1rem 1.3rem; }
+  .dk-yazi b { display: block; font: 600 1.1rem/1.3 var(--yazi-baslik); }
+  .dk-yazi span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-top: 0.35rem; font-size: 0.88rem; line-height: 1.5; color: var(--soluk); }
+  .dk-dallar a:hover b { color: var(--vurgu); }
+  .dk-svg .ray { fill: var(--kart-altin); }
+  .dk-svg .iz { fill: none; stroke: #2c7a55; stroke-width: 5; stroke-linejoin: round; }
+  .dk-svg .iz-ara { fill: none; stroke: var(--kart-bosluk); stroke-width: 11; stroke-linejoin: round; }
+  .dk-svg .ped { fill: var(--kart-altin); }
+  .dk-svg .delik { fill: #02100b; }
+  .dk-svg .tel { fill: none; stroke: #c9ced2; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .dk-svg .akim { fill: none; stroke: #fff0c4; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 11; opacity: 0; }
+  .dk-svg .kol { stroke: #e6ebe7; stroke-width: 3.4; stroke-linecap: round; transform-origin: 44px 62px; transform: rotate(-52deg); transition: transform 0.12s; }
+  .dk-svg .bagli .kol, .dk-svg.bagli .kol { transform: none; }
+  .dk-svg text { font: 600 10px var(--yazi-hud); fill: var(--metin); }
+  .dk-svg .sonuk { fill: var(--soluk); font-weight: 400; }
+  .dk-svg .olcum { fill: var(--vurgu); font-size: 11.5px; }
+  .dk-svg .serigrafi, .dk-yok .serigrafi { fill: none; stroke: color-mix(in srgb, var(--metin) 55%, transparent); stroke-width: 1.2; }
+  .dk-yok ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.4rem 1.6rem; }
+  .dk-yok li { display: flex; align-items: center; gap: 1rem; margin: 0; padding: 0.4rem 0; }
+  .dk-yok svg { flex: none; width: 92px; }
+  .dk-yok .ped { fill: var(--kart-altin); }
+  .dk-yok text { font: 600 10px var(--yazi-hud); fill: var(--soluk); text-anchor: middle; }
+  .dk-yok b { display: block; font: 600 1rem/1.4 var(--yazi-baslik); }
+  .dk-yok span { color: var(--soluk); font-size: 0.86rem; line-height: 1.45; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const d = document.querySelectorAll<HTMLElement>('[data-dk]');
+    if (d.length) void import('../../scripts/atolye-dal').then((m) => m.dallariKur([...d].filter((x) => x.isConnected)));
+  });
+</script>

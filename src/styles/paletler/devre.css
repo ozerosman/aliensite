@@ -1,0 +1,21 @@
+/* Atölye (Elektronik, Projeler), v0.37: gerçek bir baskı devrenin renkleri. Yeşil lehim maskesi, altın kaplı ped, beyaz serigrafi. */
+:root[data-palet='devre'] {
+  --zemin: #03120d;
+  --zemin-2: #082219;
+  --panel: rgba(6, 33, 24, 0.72);
+  --panel-koyu: rgba(3, 20, 14, 0.985);
+  --cizgi: rgba(196, 226, 205, 0.18);
+  --cizgi-parlak: rgba(236, 196, 112, 0.6);
+  --metin: #eaf2ea; /* serigrafi */
+  --soluk: #93b3a2;
+  --vurgu: #f0c36a; /* altın ped (ENIG) */
+  --vurgu-2: #7fe0b4; /* maskenin açık yeşili */
+  --sicak: #ff9a5c;
+  --parilti: 0 0 18px rgba(240, 195, 106, 0.22);
+  /* kartın kendisi */
+  --kart-maske: #06271b;
+  --kart-bakir: #0c3a28; /* maskenin altındaki bakır */
+  --kart-bosluk: #042016; /* bakırsız ara */
+  --kart-altin: #d9a94f;
+  color-scheme: dark;
+}

@@ -9,7 +9,7 @@ import 'katex/dist/katex.min.css';
 import { baslikHtml } from '../lib/baslik';
 import Base from '../layouts/Base.astro';
 import KonuListesi from '../components/KonuListesi.astro';
-import { agac, tumKonular, sektorNo, seviyeAdi, yol, type Bolum, type Ders, type Konu } from '../lib/icerik';
+import { dunyaBul, agac, tumKonular, sektorNo, seviyeAdi, yol, type Bolum, type Ders, type Konu } from '../lib/icerik';
 
 export async function getStaticPaths() {
   const bolumler = await agac();
@@ -83,6 +83,10 @@ const {
   araclar = [],
 } = Astro.props;
 
+// Dünyanın kendi listesi (v0.37): src/sahneler/<sahne>/Liste.astro varsa kartların yerine geçer
+const listeler = import.meta.glob<{ default: (p: Record<string, unknown>) => unknown }>('../sahneler/*/Liste.astro', { eager: true });
+const Liste = listeler[`../sahneler/${dunyaBul(bolum.dunya).sahne}/Liste.astro`]?.default as any;
+
 const Icerik = konu ? (await render(konu.entry)).Content : null;
 const konum = `SEKTÖR ${sektorNo(bolum.sektor)}${ders ? '.' + sektorNo(ders.sektor) : ''} · ${bolum.baslik}`;
 // v0.11: araç ilk ekranda mı (bölümün ayarı, sayfa frontmatter'ı ile ezilebilir)
@@ -95,7 +99,6 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
     <Base baslik={bolum.baslik} aciklama={bolum.aciklama} konum={konum} dunya={bolum.dunya}>
       <div class="sarici">
         <header class="sayfa-bas">
-          <span class="etiket">SEKTÖR {sektorNo(bolum.sektor)}</span>
           <h1>{bolum.baslik}</h1>
           {bolum.aciklama && <p>{bolum.aciklama}</p>}
         </header>
@@ -112,23 +115,21 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
           </div>
         )}
 
-        {bolum.dersler.map((d) => (
+        {Liste && <Liste dersler={bolum.dersler} serbest={bolum.serbest} />}
+        {!Liste && bolum.dersler.map((d) => (
           <section>
             <div class="bolum-baslik">
-              <span class="etiket">
-                {sektorNo(bolum.sektor)}.{sektorNo(d.sektor)}
-              </span>
               <h2>
                 <a href={d.url}>{d.baslik}</a>
               </h2>
-              <small>{d.konular.length} KAYIT</small>
+              <small>{d.konular.length || 'yakında'}</small>
             </div>
             {d.aciklama && <p class="ders-aciklama" style="color:var(--soluk);margin:-0.4rem 0 1rem">{d.aciklama}</p>}
             <KonuListesi konular={d.konular} bosYazi="Bu derste henüz konu yok." />
           </section>
         ))}
 
-        {(bolum.serbest.length > 0 || bolum.dersler.length === 0) && (
+        {!Liste && (bolum.serbest.length > 0 || bolum.dersler.length === 0) && (
           <section>
             {bolum.dersler.length > 0 && (
               <div class="bolum-baslik">
@@ -152,13 +153,10 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
           <nav class="iz">
             <a href={bolum.url}>{bolum.baslik}</a> /
           </nav>
-          <span class="etiket">
-            SEKTÖR {sektorNo(bolum.sektor)}.{sektorNo(ders.sektor)}
-          </span>
           <h1>{ders.baslik}</h1>
           {ders.aciklama && <p>{ders.aciklama}</p>}
         </header>
-        <KonuListesi konular={ders.konular} bosYazi="Bu derste henüz konu yok." />
+        {Liste ? <Liste dersler={[ders]} tekDers /> : <KonuListesi konular={ders.konular} bosYazi="Bu derste henüz konu yok." />}
       </div>
     </Base>
   )
@@ -180,15 +178,7 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
           </nav>
           <h1 set:html={baslikHtml(konu.baslik, konu.entry.data.egik)} />
           {konu.ozet && <p>{konu.ozet}</p>}
-          {!aracUstte && (
-            <div class="rozetler">
-            {konu.seviye && <span class="rozet seviye">{seviyeAdi(konu.seviye)}</span>}
-            {konu.taslak && <span class="rozet taslak">Taslak · yayında görünmez</span>}
-            {konu.etiketler.map((e) => (
-              <span class="rozet">{e}</span>
-            ))}
-          </div>
-          )}
+          {konu.taslak && <div class="rozetler"><span class="rozet taslak">Taslak · yayında görünmez</span></div>}
         </header>
 
         {onKosullar.length > 0 && (
@@ -206,12 +196,11 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
         <article class="yazi" data-arac-ustte={aracUstte ? '' : undefined}>
           <Icerik />
         </article>
-        {/* Araç öndeyken etiketler başlıkta yer kaplamasın: yazının sonuna iner. */}
-        {aracUstte && (
+        {/* Etiketler başlıkta yer kaplamasın: yazının sonunda (v0.37'den beri bütün sayfalarda). */}
+        {(konu.seviye || konu.etiketler.length > 0) && (
           <footer class="sayfa-bas rozet-alt">
           <div class="rozetler">
             {konu.seviye && <span class="rozet seviye">{seviyeAdi(konu.seviye)}</span>}
-            {konu.taslak && <span class="rozet taslak">Taslak · yayında görünmez</span>}
             {konu.etiketler.map((e) => (
               <span class="rozet">{e}</span>
             ))}
