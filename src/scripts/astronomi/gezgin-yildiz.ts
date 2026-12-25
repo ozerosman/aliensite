@@ -32,10 +32,28 @@ export interface Secilebilir {
   yonOku?: boolean;
   /** ölçümün ötesine uzatılmış model parçası: kanıtı yok, çizimin süreklilik varsayımı */
   varsayim?: boolean;
+  /** v0.35: galaksi, galaksi grubu ya da cüce galaksi kartı */
+  galaksi?: GalaksiKart;
+}
+export interface GalaksiKart {
+  tur: string; turOlcu: 'olculen' | 'model';
+  /** bugünkü eş-hareketli uzaklık, Mpc */
+  uzakMpc: number; uzakKaynak: string;
+  yaricapKpc: number | null; boyKaynak: string;
+  z: number | null; zNot: string;
+  /** ışık yola çıkalı geçen süre, milyar yıl */
+  geriBakisGyr: number;
+  bugunMpc: number;
+  /** ışık yola çıktığında galaksinin bize uzaklığı, Mpc */
+  yayilmaMpc?: number;
+  ozel: [string, string][];
+  nexstar: { kolay: 0 | 1 | 2 | 3 | null; V: number | null; kaynak: 'OpenNGC' | 'tahmin'; baglanti: string | null; not: string };
 }
 export interface CizGirdi {
   F: V3; k: number; uzaklik: number; kam: THREE.PerspectiveCamera;
   icten: boolean; dis: Secilebilir | null; pikselBasi: number; en: number; boyu: number;
+  /** 0..1: Samanyolu modelinin çarpanı; uzaklaşınca galaksi çizimi (gezgin-evren.ts) devralır */
+  mwK?: number;
 }
 interface Veri {
   takim: string[]; yildiz: number[]; ad: Record<string, [string, string]>; cizgi: Record<string, number[][]>;
@@ -230,10 +248,7 @@ export function yildizKatmaniKur(a: {
       const yer = r.id === 'sgra' ? (galaktikEkliptik(MERKEZ).map((x) => x * PC_AB) as V3) : (yildizEkliptik(r.ra, r.dec, r.pc).map((x) => x * PC_AB) as V3);
       nesneler.push({ id: r.id, ad: r.ad, tur: r.tur, olcu: 'olculen', yer, pc: r.pc, dpc: r.dpc, yaricap: r.r * PC_AB, min: Math.max(r.r * PC_AB * 0.9, r.id === 'sgra' ? 5e8 : 5e3), bilgi: r.bilgi, kaynak: r.kaynak, yas: r.yas });
     });
-    // Andromeda: yalnız yön oku. Uzaklığı bu ölçekte çizilemez (~770 kpc); işaret 70 kpc'te, kartı gerçeği söyler.
-    const andr = yildizEkliptik(10.685, 41.269, 70000).map((x) => x * PC_AB) as V3;
-    nesneler.push({ id: 'andromeda-yon', ad: 'Andromeda yönü →', tur: 'yön oku', olcu: 'olculen', yer: andr, pc: 765000, dpc: 25000, yaricap: 0, min: 1e10, yonOku: true,
-      bilgi: 'Andromeda Galaksisi bu yönde ama yaklaşık 770 kpc uzakta; bu ekranın en uzak sınırından beş kat daha ötede. Burada yalnız yönünü gösteren bir işaret var, yeri ölçekli değil. Galaksiler bir sonraki aşamada.', kaynak: 'McConnachie 2012; Li ve ark. 2021, yaklaşık' });
+    // Andromeda artık gerçek bir galaksi: gezgin-evren.ts (v0.35).
     const m = nesneler.length;
     nesneGeo = new THREE.BufferGeometry();
     nesneGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -555,7 +570,7 @@ export function yildizKatmaniKur(a: {
       }
     }
     // galaksi modeli
-    const modelF = modelAcik && !g.icten ? sm(uzPc, 150, 2500) : 0;
+    const modelF = modelAcik && !g.icten ? sm(uzPc, 150, 2500) * (g.mwK ?? 1) : 0;
     if (modelF > 0.004) galaksiKur();
     if (galaksi) {
       galaksi.visible = modelF > 0.004;
