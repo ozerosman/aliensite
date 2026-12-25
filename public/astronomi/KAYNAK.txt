@@ -2,3 +2,10 @@ Güneş, gezegen, Ay ve Satürn halkası dokuları: Solar System Scope (https://
 Lisans: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Değişiklikler: dosyalar github.com/qt/qt3d deposundaki kopyalardan alındı, küçültülüp yeniden sıkıştırıldı; Satürn halkası dairesel
 görüntüden merkezden dışarı tek bir şeride indirildi. Bazı yerler ölçüm değil: Mars'taki veri boşlukları uydurma araziyle doldurulmuştur.
+
+gokyuzu.json
+Yıldızlar: HYG Database v4.1, astronexus (https://github.com/astronexus/HYG-Database), Creative Commons Attribution-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Değişiklikler: 6. kadirden parlak 5071 yıldız seçildi, yer, parlaklık, renk, uzaklık ve ad
+dışındaki sütunlar atıldı, sayılar yuvarlandı. Bu dosya da aynı lisansla (CC BY-SA 4.0) paylaşılır.
+Takımyıldızı çizgileri: d3-celestial, Olaf Frohn (https://github.com/ofrohn/d3-celestial), BSD 3-Clause; metni LISANS-d3-celestial.txt.
+Çizgilerin uçları HYG'deki yıldızlarla eşlendi.

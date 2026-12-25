@@ -3,7 +3,7 @@
 Son güncelleme: 25 Aralık 2026 (v0.20.2 · Dünya'dan bakınca).
 
 ## Sürüm
-v0.22.0 (EMT-1) dal `fizik-emt-1`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: sırada v0.23.0 88 takımyıldızı (planlarda v0.21 diye geçiyor). Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
+v0.23.0 (Gökyüzü ve 88 takımyıldızı, planda v0.21) dal `astronomi-gokyuzu`; v0.22.0 (EMT-1) `d4672a9`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: sırada EMT-2 ve Teleskop. Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
 Gece çalışması (25 Aralık) bitti: v0.17.1, v0.18.2, v0.19.1, v0.20.1, v0.20.2 yayında (`main` → `26e0b86`). **Release bekleyenler, sırayla:** v0.18.1 `b56f3ff`, v0.19.0 `8aa83b5`, v0.20.0 `0892ea4`, v0.20.1 `4802780`, v0.17.1 `4e0eafb`, v0.18.2 `5fc611f`, v0.19.1 `2386ae7`, v0.20.2 `26e0b86`. Onay bekleyen plan: `docs/planlar/v0.21-gradyan-ve-emt.md`.
 v0.20.2 (Dünya'dan bakınca) dal `astronomi-2-dunyadan`; `package.json` 0.20.2. v0.19.1 birleşti (PR #48, `2386ae7`).
 v0.19.1 (Fâtiha) dal `kuran-2-fatiha`. v0.18.2 birleşti (PR #47, `5fc611f`).
@@ -354,6 +354,10 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Kara delik (12 Aralık 2026, v0.4 sonrası): koyu zemindeki görünümü ve halesi yenilenecek. Katman 2'den öne alındı, v0.5 oldu; integraller ve sonrası bir numara kaydı.
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
+
+## v0.23.0'da yapılanlar (Gökyüzü ve 88 takımyıldızı)
+- Hesap `src/scripts/astronomi/gokyuzu.ts` (testler `tests/gokyuzu-takim.test.ts`; `tests/gokyuzu.test.ts` Kadim Dünya'nındır), çizim `gokyuzu-cizim.ts`, bileşen `Gokyuzu.astro`, adlar ve yerler `src/data/astronomi/takimyildizlar.ts`, sayfa `astronomi/gokyuzu/takimyildizlari.mdx`.
+- Veri `public/astronomi/gokyuzu.json` (HYG v4.1 + d3-celestial). Yıldız başına altı sayı: ra·1000, dec·1000, kadir·100, B−V·100, parsek·10 (0 = bilinmiyor), takımyıldızı sırası. Lisanslar `public/astronomi/KAYNAK.txt`.
 
 ## v0.22.0'da yapılanlar (EMT-1)
 - Hesap `src/scripts/fizik/emt.ts` (testler `tests/emt.test.ts`), sahne `emtSahne.ts`, adlar ve formüller `emtKonular.ts`, bileşen `src/components/fizik/Emt.astro`, üç sayfa `src/content/fizik/elektromanyetik-teori/`.
