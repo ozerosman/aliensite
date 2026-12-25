@@ -48,3 +48,4 @@ Eski planlardaki numaralar (ör. teleskop v0.22, kondansatör v0.17.2) geçersiz
 - Kabuk yalnız GitHub, npm ve pip'e ulaşıyor. Başka yerden veri gerekiyorsa Osman'a tam bağlantıyı ve dosya adını ver, o indirip sohbete eklesin.
 - `gh pr create` çalışmıyor: `gh api repos/ozerosman/aliensite/pulls -f title=… -f head=… -f base=main -F body=@dosya.md`.
 - Ekran kartı yok: Chrome'u `--use-angle=swiftshader --enable-unsafe-swiftshader --no-sandbox` ile aç.
+- Kuran ham dosyaları: Tanzil metni depoda, `public/kuran/tanzil-uthmani-1.1.txt` (sha256 betiktekiyle aynı). QAC 0.4: `git clone --depth 1 https://github.com/cltk/arabic_morphology_quranic-corpus`, içindeki `quranic-corpus-morphology-0.4.txt`; depoya eklenmez.

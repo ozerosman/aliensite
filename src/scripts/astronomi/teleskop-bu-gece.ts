@@ -29,7 +29,7 @@ export async function kur(kok: HTMLElement) {
   const tuval = $<HTMLCanvasElement>('[data-harita]'), cx = tuval.getContext('2d')!;
   const tarayiciDilimi = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
-  let a: Alet = aletOku(), yerId = adresOku('yer') ?? 'ankara', enlem = 39.93, boylam = 32.86, dilim = 'Europe/Istanbul', B = Number(adresOku('bortle')) || 7, ufuk = Number(adresOku('ufuk')) || 15, ms = Date.now(), tumu = false, secili = '';
+  let a: Alet = aletOku(), yerId = adresOku('yer') ?? 'ankara', enlem = 39.93, boylam = 32.86, dilim = 'Europe/Istanbul', B = Number(adresOku('bortle')) || 7, ufuk = Number(adresOku('ufuk')) || 15, ms = Date.now(), tumu = false, secili = adresOku('hedef') ?? '';
   const kayitli = YERLER.find((y) => y.id === yerId); if (kayitli) { enlem = kayitli.enlem; boylam = kayitli.boylam; dilim = kayitli.dilim; } else yerId = 'ankara';
   let gece: Gece | null = null, satirlar: Hedef[] = [];
 

@@ -213,4 +213,43 @@ export function modelNoktalari(n: number, tohumu = 33): { yer: Float32Array; tur
 
 // ---------- Takımyıldızı çizgisi uzunluğu ----------
 /** İki yıldız arasındaki gerçek uzaklık (pc) */
+/**
+ * Diskin üstten haritası (v0.35): R kol, G toz (kolun iç kenarı), B çubuk; 0–255. x = Güneş'ten merkeze, y = galaktik dönme yönü,
+ * merkez ortada, kenar DISK.kenar. Kollar KOLLAR'daki eğrilerin aynısı: etiketler ve Güneş'in yeri diskle tutar.
+ * Genişlik Reid ve ark. 2019: 336 + 36·(R − 8,15) pc; görünen ışık için iki katı. Ölçülmemiş uzantı biraz sönük.
+ */
+export function diskHaritasi(n = 512): Uint8Array {
+  const ham = [new Float32Array(n * n), new Float32Array(n * n), new Float32Array(n * n)];
+  const hucre = (2 * DISK.kenar) / n;
+  const damga = (kat: Float32Array, x: number, y: number, s: number, g: number) => {
+    const cx = (x + DISK.kenar) / hucre, cy = (y + DISK.kenar) / hucre, w = Math.ceil((3 * s) / hucre);
+    for (let j = Math.max(0, Math.floor(cy - w)); j <= Math.min(n - 1, cy + w); j++) for (let i = Math.max(0, Math.floor(cx - w)); i <= Math.min(n - 1, cx + w); i++) {
+      const v = g * Math.exp(-(((i + 0.5 - cx) ** 2 + (j + 0.5 - cy) ** 2) * hucre * hucre) / (2 * s * s));
+      if (v > kat[j * n + i]) kat[j * n + i] = v;
+    }
+  };
+  for (const k of KOLLAR) {
+    const ar = kolTam(k), nok = kolNoktalari(k, 420, ar);
+    nok.forEach((p, i) => {
+      const b = ar[0] + ((ar[1] - ar[0]) * i) / (nok.length - 1);
+      const x = p[0] - R0, y = p[1], R = Math.hypot(x, y);
+      if (R > DISK.kenar) return;
+      const s = Math.max(180, 336 + 0.036 * (R - R0)), uc = Math.min(1, i / 40, (nok.length - 1 - i) / 40);
+      const g = (olculenKolMu(k, b) ? 1 : 0.72) * (0.15 + 0.85 * uc);
+      damga(ham[0], x, y, 2 * s, g);
+      const ic = (R - 1.5 * s) / R;
+      damga(ham[1], x * ic, y * ic, 0.55 * s, g);
+    });
+  }
+  const a = (CUBUK.aci * Math.PI) / 180;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) * hucre - DISK.kenar, y = (j + 0.5) * hucre - DISK.kenar;
+    const u = -x * Math.cos(a) + y * Math.sin(a), v = x * Math.sin(a) + y * Math.cos(a);
+    ham[2][j * n + i] = Math.exp(-(((u / (0.62 * CUBUK.yariUzunluk)) ** 2) ** 1.4) - (v / CUBUK.yariEn) ** 2);
+  }
+  const d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) { for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.round(255 * Math.min(1, ham[k][i])); d[i * 4 + 3] = 255; }
+  return d;
+}
+
 export const aralik = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

@@ -31,3 +31,12 @@ Bu dosya CC BY-SA 4.0 ile paylaşılır.
 Samanyolu modeli (kodda, src/scripts/astronomi/galaksi.ts)
 Sarmal kollar: Reid ve ark. 2019, ApJ 885, 131, Tablo 2 (log-spiral parametreleri). Çubuk: Wegg, Gerhard ve Portail 2015, MNRAS 450, 4050.
 Disk ölçek uzunluğu, kalınlığı ve kesim yarıçapı yaklaşık değerlerdir ve yalnız temsili nokta dağılımını belirler.
+
+--- v0.35 · Galaksiler ve evrenin sınırı ---
+galaksiler.bin, evren.json (araclar/galaksi-veri.py ile üretildi; ham dosyalar depoda YOK)
+  2MRS (Huchra ve ark. 2012, ApJS 199, 26; Macri ve ark. 2019, ApJS 245, 6), sürüm 2.5. Orijinal adres: http://tdc-www.harvard.edu/2mrs/
+  README yeniden dağıtımı istemediği için yalnız konum (0,01°), kırmızıya kayma, K kadiri, eksen oranı ve grup numarası türetilip saklandı.
+  Lambert ve ark. 2020, MNRAS 497, 1906 (2MRS grup kataloğu, Tablo 1 ve 3).
+  M31 785 kpc, M33 809 kpc: McConnachie ve ark. 2005 (TRGB).
+yerel-grup.json: Local Volume Database, Pace 2025 (OJAp 8, E142), CC0, github.com/apace7/local_volume_database
+kozmik-ag.bin/.json: MODEL. Zel'dovich yaklaşımı ile üretilmiş istatistiksel benzer; bizim evrenimiz değil.
