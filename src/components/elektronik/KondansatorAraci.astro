@@ -1,0 +1,115 @@
+---
+// KONDANSATÖR ARACI (v0.34.0). Dört kip: <KondansatorAraci mod="kod" /> gövdedeki kodu oku/yaz, "rc" dolma-boşalma zamanı,
+// "suzme" doğrultucu sonrası dalgalanma, "ayirma" (decoupling) empedans ve hat gerilim düşümü.
+// Hesap: src/scripts/elektronik/kondansator-fizik.ts. Çizim ve dinleyiciler: kondansator-araci.ts.
+import Hud from '../gorsel/Hud.astro';
+interface Props { mod: 'kod' | 'rc' | 'suzme' | 'ayirma' }
+const { mod } = Astro.props;
+const basliklar = { kod: 'Gövdedeki kodu oku', rc: 'RC zamanı', suzme: 'Süzme: dalgalanma', ayirma: 'Ayırma: ne kadar yakın, hangi değer' };
+---
+
+<figure class="ka" data-kondansator-araci data-mod={mod} data-bag>
+  <figcaption class="etiket">{basliklar[mod]}</figcaption>
+  {mod === 'kod' && (
+    <div class="ka-iki">
+      <div>
+        <svg viewBox="0 0 320 190" class="ka-disk" role="img" aria-label="Üstünde kod yazan seramik disk">
+          <path class="ka-bacak" d="M130 140 v34 M190 140 v34" />
+          <ellipse cx="160" cy="80" rx="82" ry="68" class="ka-govde" />
+          <text x="160" y="76" text-anchor="middle" class="ka-kod" data-kod-yazi>104</text>
+          <text x="160" y="104" text-anchor="middle" class="ka-kod ka-alt" data-kod-alt>2A  J</text>
+        </svg>
+        <p class="ka-sonuc" data-sonuc aria-live="polite"></p>
+        <p class="ka-not" data-not></p>
+      </div>
+      <div>
+        <label class="ka-yaz">Gövdedeki kod <input type="text" data-kod value="104" maxlength="8" autocomplete="off" spellcheck="false" /></label>
+        <label class="ka-yaz">Değerden kod <input type="text" data-deger value="100n" maxlength="10" autocomplete="off" spellcheck="false" /></label>
+        <div class="ka-satir" role="group" aria-label="Örnekler">
+          {['104', '473', '4n7', '2A104J', '220', 'R47'].map((k) => <button class="dugme" type="button" data-ornek={k}>{k}</button>)}
+        </div>
+        <Hud baslik="Okunan" nokta="sonuc" satirlar={[{ ad: 'Kapasite', id: 'c', sonuc: true }, { ad: 'Gerilim', id: 'v' }, { ad: 'Tolerans', id: 't' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'rc' && (
+    <div class="ka-iki">
+      <div>
+        <svg viewBox="0 0 640 296" class="ka-grafik" role="img" aria-label="Kondansatör geriliminin zamanla dolma ve boşalma eğrisi"><g data-cizim></g></svg>
+        <p class="ka-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>Direnç R <output data-o="r"></output><input type="range" data-g="r" min="1" max="6" step="0.01" value="4" /></label>
+        <label>Kapasite C <output data-o="c"></output><input type="range" data-g="c" min="-11" max="-3" step="0.01" value="-6" /></label>
+        <label>Kaynak <output data-o="v"></output><input type="range" data-g="v" min="1" max="24" step="0.1" value="5" /></label>
+        <Hud baslik="Zaman" nokta="gradyan" satirlar={[{ ad: 'τ = RC', id: 'tau', sonuc: true }, { ad: '%63\'e', id: 't63' }, { ad: '%95\'e (3τ)', id: 't95' }, { ad: '%99\'a (5τ)', id: 't99' }, { ad: 'İlk akım V/R', id: 'i0' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'suzme' && (
+    <div class="ka-iki">
+      <div>
+        <svg viewBox="0 0 640 260" class="ka-grafik" role="img" aria-label="Doğrultucu çıkışında dalgalanan gerilim"><g data-cizim></g></svg>
+        <p class="ka-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="ka-satir" role="group" aria-label="Doğrultma türü">
+          <button class="dugme" type="button" data-tur="tam" aria-pressed="true">Tam dalga</button>
+          <button class="dugme" type="button" data-tur="yarim" aria-pressed="false">Yarım dalga</button>
+        </div>
+        <label>Yük akımı I <output data-o="i"></output><input type="range" data-g="i" min="-3" max="0.5" step="0.01" value="-1" /></label>
+        <label>Süzme kondansatörü C <output data-o="c"></output><input type="range" data-g="c" min="-5" max="-2" step="0.01" value="-3.3" /></label>
+        <label>Şebeke frekansı <output data-o="f"></output><input type="range" data-g="f" min="50" max="60" step="10" value="50" /></label>
+        <Hud baslik="Dalgalanma" nokta="gradyan" satirlar={[{ ad: 'ΔV = I / (f_dalga C)', id: 'dv', sonuc: true }, { ad: 'Dalga frekansı', id: 'fd' }, { ad: 'Tepe gerilimin yüzdesi', id: 'yuzde' }]} />
+      </div>
+    </div>
+  )}
+  {mod === 'ayirma' && (
+    <div class="ka-iki">
+      <div>
+        <svg viewBox="0 0 640 300" class="ka-grafik" role="img" aria-label="Kondansatörün empedansının frekansla değişimi"><g data-cizim></g></svg>
+        <p class="ka-sonuc" data-sonuc aria-live="polite"></p>
+      </div>
+      <div>
+        <label>Kapasite C <output data-o="c"></output><input type="range" data-g="c" min="-10" max="-5" step="0.01" value="-7" /></label>
+        <label>Bacak ve iz uzunluğu <output data-o="uz"></output><input type="range" data-g="uz" min="0.5" max="12" step="0.1" value="2" /></label>
+        <label>ESR <output data-o="esr"></output><input type="range" data-g="esr" min="-2.5" max="0" step="0.01" value="-1.5" /></label>
+        <label>Çip akımının sıçraması ΔI <output data-o="di"></output><input type="range" data-g="di" min="0.05" max="2" step="0.05" value="0.5" /></label>
+        <label>Sıçrama süresi <output data-o="dt"></output><input type="range" data-g="dt" min="1" max="20" step="0.5" value="2" /></label>
+        <Hud baslik="Bu yerleşim" nokta="sonuc" satirlar={[{ ad: 'Toplam endüktans (ESL)', id: 'esl' }, { ad: 'Öz rezonans', id: 'oz', sonuc: true }, { ad: 'Rezonansta |Z|', id: 'zmin' }, { ad: 'ΔV = L ΔI/Δt', id: 'dv' }]} />
+      </div>
+    </div>
+  )}
+</figure>
+
+<style>
+  .ka { position: relative; left: 50%; transform: translateX(-50%); width: min(1000px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .ka-satir { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; align-items: center; margin: 0.5rem 0 0.8rem; }
+  .ka [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .ka-iki { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.2rem; align-items: start; }
+  .ka-iki label { display: block; font-size: 0.88rem; color: var(--soluk); margin-bottom: 0.55rem; }
+  .ka-iki output { float: right; color: var(--metin); font-family: var(--yazi-hud); }
+  .ka-iki input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .ka-yaz { display: flex !important; gap: 0.6rem; align-items: center; justify-content: space-between; }
+  .ka input[type='text'] { width: 8rem; font: 500 14px var(--yazi-hud); color: var(--metin); background: var(--zemin); border: 1px solid var(--cizgi-parlak); border-radius: 6px; padding: 0.3rem 0.5rem; }
+  .ka-disk, .ka-grafik { display: block; width: 100%; max-width: 640px; margin: 0 auto; }
+  .ka-govde { fill: #d96a2b; }
+  .ka-bacak { stroke: #cfd6e6; stroke-width: 6; stroke-linecap: round; fill: none; }
+  .ka-kod { font: 700 40px var(--yazi-hud); fill: #2a1206; }
+  .ka-alt { font-size: 22px; }
+  .ka-sonuc { margin: 0.8rem 0 0; font-size: 1.02rem; color: var(--metin); min-height: 1.5em; }
+  .ka-not { margin: 0.3rem 0 0; font-size: 0.86rem; color: var(--soluk); min-height: 1.4em; }
+  @media (max-width: 800px) { .ka-iki { grid-template-columns: 1fr; } }
+</style>
+<style is:global>
+  .ka-grafik text { font: 12px var(--yazi-hud); fill: var(--soluk); }
+  .ka-grafik .ka-m { fill: var(--metin); }
+  .ka-grafik path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ka-grafik .ka-izgara { stroke: var(--cizgi); stroke-width: 1; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { kondansatorAraciKur } from '../../scripts/elektronik/kondansator-araci';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-kondansator-araci]').forEach(kondansatorAraciKur));
+</script>

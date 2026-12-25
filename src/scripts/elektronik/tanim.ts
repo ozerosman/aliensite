@@ -80,6 +80,8 @@ export interface BilesenTanimi {
   kaydiricilar?: KaydiriciTanimi[];
   /** Sayı kutusu Çalıştır'a basılmadan da görünsün. */
   hudHep?: boolean;
+  /** Çalışırken sayı kutusu ve eğri her birkaç karede yenilensin (dolup boşalan değerler için). */
+  canliHud?: boolean;
   /** Anahtar ışığın çarpanı (açık renkli gövdeler yanmasın diye); varsayılan 1. */
   isik?: number;
   calistir: {
@@ -95,6 +97,12 @@ export interface BilesenTanimi {
   };
   /** Sayı kaynağı satırı: hangi tip parça, hangi değerler. */
   kaynak: string;
+  /** "Neden bu biçimde?" (v0.34): parçanın şeklini belirleyen fizik, birkaç cümle. Yoksa kutu çıkmaz. */
+  neden?: string;
+  /** 'tezgah': optik tezgâhının dili (koyu eloksal tabla, pirinç kenar, oda ışığı). Yoksa eski düz zemin. */
+  gorunum?: 'tezgah';
+  /** Tezgâh tablasının boyutu (mm) ve yüzeyinin z'si. */
+  tabla?: { z: number; en: number; boy: number };
 }
 
 /** Model fabrikasına verilen başlangıç ayarı. */
@@ -103,6 +111,8 @@ export interface ModelAyar {
   secenekler: Record<string, string>;
   /** Sözlükten 'aki' rengi (akım noktaları için). */
   aki: string;
+  /** Bütün sözlük renkleri (v0.34): alan çizgisi, artı ve eksi yük renkleri için. */
+  renkler: Record<SozlukAdi, string>;
 }
 
 /** Bir modelin görüntüleyiciye verdiği arayüz. Gelecekteki .glb yükleyici de bunu üretir. */

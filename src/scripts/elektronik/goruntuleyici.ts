@@ -20,6 +20,7 @@ import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { bilesenBul } from './bilesenler.ts';
 import { DIRENC_AILESI } from './direnc.tanim.ts';
+import { KONDANSATOR_AILESI } from './kondansator.tanim.ts';
 import type { BilesenModeli, BilesenTanimi, Egri, ModelAyar, ParcaTanimi } from './tanim.ts';
 import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 
@@ -27,6 +28,7 @@ import { paylasimAl, paylasimKoy, paylasimDinle } from './paylasim.ts';
 const MODELLER: Record<string, () => Promise<(t: BilesenTanimi, a: ModelAyar) => BilesenModeli>> = {
   led: async () => (await import('./led.model.ts')).ledModelKur,
   ...Object.fromEntries(DIRENC_AILESI.map((t) => [t.id, async () => (await import('./direnc.model.ts')).AILE_MODELLERI[t.id]])),
+  ...Object.fromEntries(KONDANSATOR_AILESI.map((t) => [t.id, async () => (await import('./kondansator.aile.ts')).AILE_MODELLERI[t.id]])),
 };
 
 interface ParcaDurumu {
@@ -116,11 +118,32 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   s.sahne.add(anahtarIsik, anahtarIsik.target, kenarIsik);
   s.kontrol.enableZoom = false; // tekerleği biz yönetiyoruz (aşağıda)
 
+  // ---------- Tezgâh görünümü (v0.34): optik tezgâhının dili ----------
+  // Koyu eloksal tabla, pirinç kenar, ortası aydınlık arka plan. Parçaların kendi ışığı yukarıdaki düzenden gelir.
+  const tezgahAtiklar: { dispose(): void }[] = [];
+  if (tanim.gorunum === 'tezgah') {
+    const og = await import('../optik/gorunum');
+    const T = tanim.tabla ?? { z: 0, en: 70, boy: 44 };
+    const arkaT = og.arka(), tablaT = og.tabla();
+    s.sahne.background = arkaT;
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(T.en, T.boy, 1), new THREE.MeshBasicMaterial({ map: tablaT }));
+    tab.position.set(0, 0, T.z - 0.5);
+    s.sahne.add(tab);
+    const kenarlar: [number, number, number, number][] = [[T.en + 0.9, 0.45, 0, -T.boy / 2], [T.en + 0.9, 0.45, 0, T.boy / 2], [0.45, T.boy, -T.en / 2, 0], [0.45, T.boy, T.en / 2, 0]];
+    const pir = og.pirinc(true);
+    for (const [w, h, x, y] of kenarlar) {
+      const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), pir);
+      k.position.set(x, y, T.z - 0.5);
+      s.sahne.add(k);
+    }
+    tezgahAtiklar.push(arkaT, tablaT, tab.geometry, tab.material as THREE.Material, pir);
+  }
+
   // ---------- Model ----------
   const secenekler: Record<string, string> = {};
   for (const sc of tanim.secenekler ?? []) secenekler[sc.id] = sc.paylasim ? paylasimAl(sc.paylasim, sc.varsayilan) : sc.varsayilan;
   for (const k of tanim.kaydiricilar ?? []) secenekler[k.id] = String(k.varsayilan);
-  const model = modelFab(tanim, { secenekler, aki: sozluk.aki });
+  const model = modelFab(tanim, { secenekler, aki: sozluk.aki, renkler: sozluk });
   s.sahne.add(model.kok);
 
   const parcalar: ParcaDurumu[] = [];
@@ -397,6 +420,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
   let gorunur = false;
   let kare = 0;
   let onceki = 0;
+  let hudSayac = 0;
 
   const calismali = () => calisiyor && gorunur && !document.hidden && animAcik();
   function dongu(simdi: number) {
@@ -404,6 +428,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     onceki = simdi;
     kare = calismali() ? requestAnimationFrame(dongu) : 0; // adim hata verse de sonraki kare istensin
     model.adim(dt);
+    if (tanim.canliHud && ++hudSayac % 4 === 0) hudGuncelle();
     s.iste();
   }
   function uyandir() {
@@ -455,6 +480,7 @@ export async function goruntuleyiciKur(kok: HTMLElement): Promise<void> {
     for (const f of dinlemeleri) f();
     if (document.fullscreenElement === kok) void document.exitFullscreen().catch(() => {});
     ortam.dispose();
+    for (const a of tezgahAtiklar) a.dispose();
     model.yokEt();
     s.yokEt();
   });

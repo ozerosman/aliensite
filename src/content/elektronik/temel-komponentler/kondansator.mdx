@@ -1,0 +1,111 @@
+---
+baslik: Kondansatör
+ozet: Seramikten süper kondansatöre yedi parça. Kabuğunu aç, içindeki alanı ve yükü izle; üstündeki kodu oku, süzme ve ayırmada ne yaptığına bak.
+seviye: giris
+sira: 4
+etiketler: [kondansatör, seramik, MLCC, elektrolitik, tantal, film, süper kondansatör, ESR, RC, DC bias, decoupling]
+onceki: elektronik/temel-komponentler/direnc
+---
+
+import Aile from '@/components/elektronik/Aile.astro';
+import KondansatorAraci from '@/components/elektronik/KondansatorAraci.astro';
+import Not from '@/components/Not.astro';
+
+Kondansatör, iki iletken levhanın arasında elektrik alanı olarak enerji tutan parça. Uçlarına $V$ uygularsan levhalarda $+Q$ ve $-Q$ yük birikiyor, kapasite bu ikisinin oranı:
+
+$$C = \frac{Q}{V} \qquad E_{\text{depo}} = \tfrac{1}{2}\,C\,V^2$$
+
+Aşağıda yedi tür var. Her birinde kabuğu aç, "Dol ve boşal"a bas: kırmızı noktalar artı yükü, mavi noktalar eksi yükü, sarı çizgiler aradaki alanı, camgöbeği noktalar bacaklardaki akımı gösteriyor.
+
+<Aile ad="Kondansatör ailesi" uyeler={['seramik-disk', 'mlcc', 'elektrolitik', 'tantal', 'film', 'super', 'ayarli']} />
+
+## Yedisi de aynı formülün peşinde
+
+Düz levhalı bir kondansatörün kapasitesi:
+
+$$C = \varepsilon_0\,\varepsilon_r\,\frac{A}{d}$$
+
+$\varepsilon_0$ boşluğun sabiti, $\varepsilon_r$ aradaki malzemenin bağıl geçirgenliği (relative permittivity), $A$ levha alanı, $d$ aralık. Büyük kapasite için üç yol var: $\varepsilon_r$'yi büyütmek, $A$'yı büyütmek, $d$'yi küçültmek. Türlerin farkı bu üçünden hangisini seçtiklerinden geliyor.
+
+| Tür | Hangi kolu çekiyor | Dikkat |
+|---|---|---|
+| Seramik disk | Ucuz, kalın $d$; sınıfa göre $\varepsilon_r$ | Sınıf 2'de kapasite sıcaklık ve gerilimle değişir |
+| MLCC | Yüzlerce katman: $A$ bir (n−1) katı | DC bias ile kapasite düşer, çatlayabilir |
+| Elektrolitik | Dağlanmış folyo $A$, nanometrelik oksit $d$ | Kutuplu, ESR ve sıcaklık ömrü belirler |
+| Tantal | Sinterlenmiş toz: çok büyük $A$ | Kutuplu; ters ya da aşırı gerilim kısa devre yapabilir |
+| Film | Düşük kayıplı dielektrik | Aynı kapasiteye göre büyük |
+| Süper kondansatör | $A$ gramda bin m², $d$ yarım nanometre | Gerilimi 2,7 V civarında sınırlı |
+| Ayarlı | $A$ döndürülerek değişir | Küçük kapasite, hacimli |
+
+## Dolup boşalma: RC zamanı
+
+Kondansatörü bir dirençten doldurunca gerilim anında yerine oturmuyor. Direnç akımı sınırladığı için yük yavaş birikiyor, aralarındaki gerilim farkı küçüldükçe akım da azalıyor:
+
+$$v(t) = V\left(1 - e^{-t/\tau}\right) \qquad \tau = RC$$
+
+$\tau$ (tau, zaman sabiti) gerilimin kaynağın %63'üne ulaşması için geçen süre; $5\tau$ sonunda %99'a gelmiş oluyor. Boşalırken aynı eğri tersine gidiyor: $v(t) = V e^{-t/\tau}$.
+
+<KondansatorAraci mod="rc" />
+
+## Gövdedeki kod
+
+Küçük seramik ve film kondansatörlerde değer, direnç SMD kodu gibi üç haneyle yazılıyor ama birim pikofarad (pF): ilk iki rakam basamak, üçüncüsü $10^n$. 104 yani $10 \times 10^4\ \text{pF} = 100\ \text{nF}$. Sonuna eklenen harf toleransı, başına eklenen iki karakter gerilimi gösterebiliyor (2A104J: 100 V, ±%5).
+
+<KondansatorAraci mod="kod" />
+
+## ESR: gerçek kondansatörün direnci
+
+İdeal kondansatör ısınmaz. Gerçeğinin bacakları, folyoları ve elektroliti bir de seri direnç ekliyor: eşdeğer seri direnç (equivalent series resistance, ESR). Üstünden $I_{\text{rms}}$ akan bir kondansatörde ısı
+
+$$P = I_{\text{rms}}^2\,\mathrm{ESR} \qquad \Delta T = P\,R_{\text{th}}$$
+
+oluyor; $R_{\text{th}}$ gövdenin ısıl direnci. Elektrolitikte bu ısı doğrudan ömre gidiyor: çekirdek sıcaklığı 10 °C arttıkça beklenen ömür yarıya iniyor. Elektrolitik sekmesinde dalgalanma akımını ve ortam sıcaklığını çekip sağ üstteki eğriyi izle.
+
+<Not tur="dikkat" baslik="Elektrolitiği ters bağlama">
+Elektrolitik sekmesinde "Ters bağlı"yı seç ve çalıştır. Oksit yalnız anot folyonun üstünde var; ters gerilimde yalıtmıyor, kaçak akım artıyor, elektrolit ısınıp gaz çıkarıyor, kutu şişiyor ve üstteki çentikli vana açılıyor. Süreç çizim için hızlandırılmış ve temsili; gerçekte ne kadar sürdüğü parçaya ve gerilime bağlı.
+</Not>
+
+## DC bias: gerilim uygulayınca kapasite düşüyor
+
+Sınıf 2 seramiklerin (X7R, Y5V) yüksek $\varepsilon_r$ değeri, malzemedeki kutuplanmış küçük bölgelerden (domain) geliyor. Uyguladığın alan bu bölgeleri aynı yöne çeviriyor; hepsi hizalanınca daha fazla kutuplanacak bölge kalmıyor ve etkin $\varepsilon_r$ düşüyor. Çizdiğim model basit bir biçim kullanıyor:
+
+$$\frac{C}{C_0} = \frac{1}{1 + (E/E_0)^2}, \qquad E = \frac{V}{d}$$
+
+$E_0$ kapasitenin yarıya indiği alan; X7R için 4 V/µm, Y5V için 2 V/µm aldım. Bunlar temsili değerler, gerçek eğri parçadan parçaya değişiyor. C0G'de bölge yok, kapasite gerilimle değişmiyor.
+
+MLCC sekmesinde katman kalınlığını incelt, kaynak gerilimini artır: alan $E = V/d$ büyüyor, üstteki dipoller hizalanıyor, sağdaki eğride nokta aşağı kayıyor. Kalın disk ise (0,5 mm) aynı gerilimde alanı küçük tuttuğu için neredeyse etkilenmiyor.
+
+## Devrede: süzme
+
+Şebekeden gelen alternatif gerilim doğrultulunca tepeler arasında sıfıra iniyor. Çıkışa bir kondansatör koyunca tepede dolup aradaki boşlukta yükü besliyor. İki tepe arasındaki sürede yük $I$ akımı çektiği için kondansatör $\Delta Q = I\,\Delta t$ kadar boşalıyor ve gerilim
+
+$$\Delta V \approx \frac{I}{f_{\text{dalga}}\,C}$$
+
+kadar düşüyor. Tam dalga doğrultmada $f_{\text{dalga}}$ şebekenin iki katı, yarım dalgada eşit.
+
+<KondansatorAraci mod="suzme" />
+
+## Devrede: ayırma (decoupling)
+
+Bir entegre durup dururken aniden akım çekince besleme hattının endüktansı gerilimi düşürüyor: $\Delta V = L\,\Delta I/\Delta t$. Kondansatörü entegrenin yanına koymak, ihtiyaç duyulan yükü hattan beklemeden yerinden vermesini sağlıyor. Ama gerçek kondansatörün bacağı ve izi de endüktans (ESL) ekliyor; kabaca 1 nH/mm aldım. Frekans arttıkça kondansatör davranışından bobin davranışına geçiyor:
+
+$$|Z| = \sqrt{\mathrm{ESR}^2 + \left(\omega L - \frac{1}{\omega C}\right)^2} \qquad f_0 = \frac{1}{2\pi\sqrt{L\,C}}$$
+
+Öz rezonansın (self-resonant frequency) üstünde büyük değerli kondansatör işe yaramıyor. Bu yüzden yüksek hızlı devrelerde 100 nF gibi küçük değerli kondansatör, parçaya mümkün olduğunca yakın ve kısa izle bağlanıyor.
+
+<KondansatorAraci mod="ayirma" />
+
+<Not tur="bilgi" baslik="Sayılar nereden geliyor?">
+Her sekmenin altındaki kaynak satırı hangi parça tipinin hangi değerleri kullandığını yazıyor. Katman kalınlığı, gözeneklilik, çift katman aralığı ve DC bias eğrisi gibi değerler tipik parça aralıklarından aldığım temsili sayılar; belirli bir üreticinin veri sayfasından değil.
+</Not>
+
+## Seçerken
+
+| İş | Genelde |
+|---|---|
+| Entegrenin besleme ayağı, yüksek frekans | MLCC (X7R, DC bias'a dikkat) |
+| Zamanlama, filtre, kapasitenin sabit kalması gereken yer | C0G seramik ya da film |
+| Güç kaynağı çıkışı, büyük kapasite | Elektrolitik, ESR ve sıcaklığa göre |
+| Küçük hacimde orta kapasite, kararlı | Tantal (gerilim payı bırak) |
+| Saniyeler süren yedekleme | Süper kondansatör |
+| Radyo ayarı | Ayarlı kondansatör |

@@ -110,6 +110,7 @@ Bileşen modelleri (`src/components/elektronik/Goruntuleyici.astro`) aynı sözl
 - **Işık = `sonuc`** (sıcak): fotonlar ve ışınlar çipten çıkar, çanakta yansır, mercekten çıkar. Işınların yönü ışın izleme hesabından gelir (`led-optik.ts`), süs değildir.
 - **Kısıt / gradyan**: bağlantı telleri ve bacaklar `aki`, çanak ve çip `gradyan`/`sonuc`; parça listesindeki nokta rengi modeldeki rengin aynısıdır.
 - Sayfa kaydırması sahneyi döndürmez: tekerlek yakınlaştırması yalnız Ctrl (⌘) ile ya da tam ekranda. Etiketler kabuk açılınca (>%25) belirir.
+- **Kondansatör ailesi (v0.34)**: artı yük = `x` (kırmızı), eksi yük = `z` (mavi), akım noktaları = `aki`, alan çizgileri ve alan atımları = `gradyan` ($E = -\nabla V$, artıdan eksiye). MLCC'deki dipol okları `sonuc`. Alan çizgisi yoğunluğu o anki $v/V_0$ ile orantılı; yük noktası sayısı $q/q_{\text{ref}}$ ile. Bu aile `gorunum: 'tezgah'` ile optik tezgâhının tablasını, pirinç kenarını ve odak ışığını kullanır; LED ve direnç eski düz zeminde kalır. Büyütülmüş çizimler (tane yığını, çift katman, dipol, kendini onarma) ölçekli değildir ve parça adında "çok büyütülmüş" yazar.
 - Yeni bileşen eklemek: `<bilesen>.tanim.ts` (parçalar, etiketler, seçenekler, HUD), `<bilesen>.model.ts` (geometri) ve `bilesenler.ts` / `goruntuleyici.ts` içindeki iki kayıt satırı.
 
 ## 9 · 2B anlatılar ve 9:16 (v0.14)
