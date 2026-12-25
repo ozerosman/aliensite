@@ -10,19 +10,7 @@ const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.a
 ---
 
 <figure class="ur" data-uruk3b data-enlem={URUK.enlem} data-boylam={URUK.boylam}>
-  <div class="ur-ust">
-    <figcaption class="etiket">Uruk (Warka) · Geç Uruk kenti (3B, şematik)</figcaption>
-    <div class="ur-grup" role="group" aria-label="Bakış">
-      <button class="dugme" type="button" data-ur-kamera="genel" aria-pressed="true">Genel</button>
-      <button class="dugme" type="button" data-ur-kamera="anu" aria-pressed="false">Anu terası</button>
-      <button class="dugme" type="button" data-ur-kamera="eanna" aria-pressed="false">Eanna</button>
-      <button class="dugme" type="button" data-ur-kamera="kanal" aria-pressed="false">Kanal</button>
-    </div>
-    <div class="ur-grup" role="group" aria-label="Yürü">
-      <button class="dugme" type="button" data-ur-yuru="eanna" aria-pressed="false">Yürü: Eanna avlusu</button>
-      <button class="dugme" type="button" data-ur-yuru="anu" aria-pressed="false">Yürü: Anu rampası</button>
-    </div>
-  </div>
+  <figcaption class="etiket ur-baslik">Uruk (Warka) · Geç Uruk kenti (3B, şematik)</figcaption>
 
   <div class="ur-sahne" data-ur-sahne>
     <p class="ur-hud" data-ur-hud aria-live="off"></p>
@@ -30,6 +18,20 @@ const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.a
     <p class="ur-ipucu ur-yurume-ipucu" data-ur-yurume-ipucu hidden>W A S D ya da oklar: yürü · Shift: koş · Sürükle: etrafa bak · Esc: havaya dön</p>
     <div class="ur-joy" data-ur-joy hidden aria-hidden="true"><div class="ur-joy-tut" data-ur-joy-tut></div></div>
     <p class="ur-yedek">Bu tarayıcıda WebGL çalışmıyor; 3B sahne gösterilemiyor.</p>
+  </div>
+
+  <div class="ur-ust ur-alt">
+    <div class="ur-grup" role="group" aria-label="Bakış">
+      <button class="dugme" type="button" data-ur-kamera="anu" aria-pressed="true">Anu terası</button>
+      <button class="dugme" type="button" data-ur-kamera="genel" aria-pressed="false">Bütün kent</button>
+      <button class="dugme" type="button" data-ur-kamera="eanna" aria-pressed="false">Eanna</button>
+      <button class="dugme" type="button" data-ur-kamera="koni" aria-pressed="false">Koni mozaiği (yakın)</button>
+      <button class="dugme" type="button" data-ur-kamera="kanal" aria-pressed="false">Kanal</button>
+    </div>
+    <div class="ur-grup" role="group" aria-label="Yürü">
+      <button class="dugme" type="button" data-ur-yuru="eanna" aria-pressed="false">Yürü: Eanna avlusu</button>
+      <button class="dugme" type="button" data-ur-yuru="anu" aria-pressed="false">Yürü: Anu rampası</button>
+    </div>
   </div>
 
   <div class="ur-denetim">
@@ -95,11 +97,22 @@ const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.a
 
 <style is:global>
   .ur {
+    position: relative;
+    left: 50%;
+    width: min(1400px, calc(100vw - 2.4rem));
+    transform: translateX(-50%);
+    box-sizing: border-box;
     margin: 1.6rem 0;
     padding: 1rem 1.1rem 1.1rem;
     border: 1px solid var(--cizgi-parlak);
     border-radius: 12px;
     background: color-mix(in srgb, var(--zemin-2) 80%, transparent);
+  }
+  .ur-baslik {
+    margin: 0 0 0.6rem;
+  }
+  .ur-alt {
+    margin: 0.7rem 0 0;
   }
   .ur-ust {
     display: flex;
@@ -117,7 +130,7 @@ const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.a
   }
   .ur-sahne {
     position: relative;
-    height: clamp(340px, 52vw, 560px);
+    height: clamp(440px, 74vh, 800px);
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid var(--cizgi);
@@ -173,7 +186,7 @@ const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.a
   }
   .ur-denetim {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 0.7rem;
     margin-top: 0.8rem;
   }

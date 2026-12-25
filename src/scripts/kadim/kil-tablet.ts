@@ -27,6 +27,10 @@ export interface CiviOlcusu {
 
 const RAD = Math.PI / 180;
 
+/** Köşe çivisi (10): iki çivinin kuyrukları sivri uçta birleşir; kol uzunluğu kuyruk boyunun bu kadarı, kollar arası yarı açı bu kadar derece. */
+export const KOSE_KOL = 0.8;
+export const KOSE_ACI = 26;
+
 export function civiOlcusu(p: CiviParam): CiviOlcusu {
   return { W: 2 * p.D * Math.tan(p.beta * RAD), L: p.D / Math.tan(p.alfa * RAD) };
 }
@@ -138,6 +142,7 @@ export class Kil {
  * Düz yüzeyin parlaklığı sin(yuk): tepeden bakınca yüzey de oyuk da hemen hemen aynı görünür, ışık yattıkça yamaçlar belirir.
  * out: RGBA. rgb: kilin taban rengi.
  */
+const DOLAYLI = 0.36;
 export function golgele(
   kil: Kil,
   yuk: number,
@@ -162,7 +167,9 @@ export function golgele(
       const n = Math.hypot(dzx, dzy, 1);
       const nl = (-dzx * lx - dzy * ly + lz) / n;
       // Aydınlatılmamış (gölge) yüzler 0'a kırpılır; düz yüzeyin parlaklığına bölünür ki ışık yüksekliği genel parlaklığı değiştirmesin.
-      const k = Math.max(0, nl) / Math.max(0.2, duz);
+      // Gölgede kalan yüz tam siyaha inmez: gökyüzünden ve komşu kilden dolaylı ışık gelir (taban 0,36). Düz yüzey yine tam 1.
+      const dogrudan = Math.max(0, nl) / Math.max(0.2, duz);
+      const k = DOLAYLI + (1 - DOLAYLI) * dogrudan;
       const o = (j * g + i) * 4;
       out[o] = Math.min(255, rgb[0] * k);
       out[o + 1] = Math.min(255, rgb[1] * k);
@@ -203,8 +210,8 @@ export interface Konum {
 export function basamakKonumlari(b: number, ox: number, oy: number, L: number, W: number, bosluk = 8): { konumlar: Konum[]; g: number; y: number } {
   const { on, satirlar } = isaretDuzeni(b);
   const konumlar: Konum[] = [];
-  const aci = 28 * RAD;
-  const kol = L * 0.92;
+  const aci = KOSE_ACI * RAD;
+  const kol = L * KOSE_KOL;
   const onSat = satirDuzeni(on);
   const hOn = 2 * kol * Math.sin(aci) + W * 0.5 + bosluk;
   const wOn = kol * Math.cos(aci) + W * 0.5 + bosluk;

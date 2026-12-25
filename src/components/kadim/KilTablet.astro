@@ -6,8 +6,8 @@
 
 <figure class="kt" data-kil data-dil="v11">
   <div class="kt-tuval">
-    <canvas data-yuzey width="840" height="440" aria-label="Kil tablet: kamışla çivi basabileceğin yüzey"></canvas>
-    <canvas data-hayalet width="840" height="440" aria-hidden="true"></canvas>
+    <canvas data-yuzey width="1260" height="440" aria-label="Kil tablet: kamışla çivi basabileceğin yüzey"></canvas>
+    <canvas data-hayalet width="1260" height="440" aria-hidden="true"></canvas>
   </div>
 
   <div class="kt-kontrol">
@@ -18,8 +18,8 @@
         <label><input type="radio" name="kt-tur" value="yatay" /> Yatık çivi</label>
         <label><input type="radio" name="kt-tur" value="kose" /> Köşe çivisi (10)</label>
       </div>
-      <label class="kt-kay">Basma derinliği D <input type="range" data-d min="0.4" max="2.4" step="0.05" value="1.2" /><span data-d-yazi></span></label>
-      <label class="kt-kay">Kamışın eğimi α <input type="range" data-alfa min="5" max="40" step="1" value="10" /><span data-alfa-yazi></span></label>
+      <label class="kt-kay">Basma derinliği D <input type="range" data-d min="0.4" max="2.4" step="0.05" value="1.1" /><span data-d-yazi></span></label>
+      <label class="kt-kay">Kamışın eğimi α <input type="range" data-alfa min="5" max="40" step="1" value="12" /><span data-alfa-yazi></span></label>
       <label class="kt-kay">Kamış ucunun yarı açısı β <input type="range" data-beta min="15" max="70" step="1" value="30" /><span data-beta-yazi></span></label>
       <p class="kt-sonuc" data-olcu></p>
     </fieldset>
@@ -51,12 +51,12 @@
 </figure>
 
 <style>
-  .kt { margin: 1.6rem 0; }
-  .kt-tuval { position: relative; width: 100%; max-width: 52rem; aspect-ratio: 840 / 440; border-radius: 0.6rem; overflow: hidden; border: 1px solid var(--cizgi-parlak); background: #c8ac78; }
+  .kt { position: relative; left: 50%; width: min(1400px, calc(100vw - 2.4rem)); transform: translateX(-50%); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem 1rem 0.9rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
+  .kt-tuval { position: relative; width: 100%; aspect-ratio: 1260 / 440; border-radius: 0.6rem; overflow: hidden; border: 1px solid var(--cizgi-parlak); background: #c8ac78; }
   .kt-tuval canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .kt-tuval canvas[data-yuzey] { touch-action: pan-y; cursor: crosshair; }
   .kt-tuval canvas[data-hayalet] { pointer-events: none; }
-  .kt-kontrol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-top: 0.9rem; max-width: 52rem; }
+  .kt-kontrol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-top: 0.9rem; }
   .kt-grup { border: 1px solid var(--cizgi-parlak); border-radius: 0.5rem; padding: 0.6rem 0.8rem 0.8rem; margin: 0; }
   .kt-grup legend { font: 600 0.8rem var(--yazi-hud); color: var(--soluk); padding: 0 0.3rem; }
   .kt-secim { display: grid; gap: 0.2rem; margin-bottom: 0.5rem; font-size: 0.9rem; }
@@ -76,9 +76,9 @@
 
 <script>
   import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
-  import { Kil, golgele, civiOlcusu, basamakKonumlari, ÖLCEK_MM, type CiviParam, type Vurus } from '../../scripts/kadim/kil-tablet.ts';
+  import { Kil, golgele, civiOlcusu, basamakKonumlari, ÖLCEK_MM, KOSE_KOL, KOSE_ACI, type CiviParam, type Vurus } from '../../scripts/kadim/kil-tablet.ts';
 
-  const G = 840, Y = 440;
+  const G = 1260, Y = 440;
   const RAD = Math.PI / 180;
 
   sayfada(() => {
@@ -159,7 +159,7 @@
         if (tur === 'dik') liste.push({ x, y, yon: Math.PI / 2, p });
         else if (tur === 'yatay') liste.push({ x, y, yon: 0, p });
         else {
-          const kol = Lp * 0.92, aci = 28 * RAD;
+          const kol = Lp * KOSE_KOL, aci = KOSE_ACI * RAD;
           for (const yo of [-1, 1]) {
             // (x, y) iki kolun birleştiği sivri uç
             const hx = x + kol * Math.cos(aci), hy = y + yo * kol * Math.sin(aci);
@@ -219,7 +219,7 @@
         if (tur === 'dik') kama(x, y, Math.PI / 2);
         else if (tur === 'yatay') kama(x, y, 0);
         else {
-          const kol = Lp * 0.92, aci = 28 * RAD;
+          const kol = Lp * KOSE_KOL, aci = KOSE_ACI * RAD;
           for (const yo of [-1, 1]) {
             const hx = x + kol * Math.cos(aci), hy = y + yo * kol * Math.sin(aci);
             kama(hx, hy, Math.atan2(y - hy, x - hx));
@@ -238,12 +238,11 @@
         // bir "çivi" iki vuruş olabilir (köşe çivisi): son vuruşu geri al
         if (kil.geriAl()) { iste(); durum.textContent = `${kil.vuruslar.length} çivi kaldı.`; }
       });
-      $('[data-temizle]').addEventListener('click', () => { kil.temizle(); iste(); penX = 40; penY = 40; durum.textContent = 'Kil düzlendi.'; });
+      $('[data-temizle]').addEventListener('click', () => { kil.temizle(); iste(); penX = 60; penY = 56; durum.textContent = 'Kil düzlendi.'; });
 
       // --- sayı yaz ---
-      let penX = 40, penY = 40;
-      $('[data-yaz]').addEventListener('click', () => {
-        const metin = $<HTMLInputElement>('[data-sayi]').value;
+      let penX = 60, penY = 56;
+      function sayiYaz(metin: string, sessiz = false) {
         const bas = metin.split(/[,;\s]+/).filter(Boolean).map(Number);
         if (!bas.length || bas.some((b) => !Number.isInteger(b) || b < 0 || b > 59)) {
           durum.textContent = 'Basamaklar 0 ile 59 arasında tam sayı olmalı; virgülle ayır.';
@@ -252,22 +251,26 @@
         const p = param();
         const { L, W } = civiOlcusu(p);
         const Lp = L / ÖLCEK_MM, Wp = W / ÖLCEK_MM;
-        const gec = Wp * 1.6; // basamaklar arası boşluk
+        const gec = Wp * 2.6; // basamaklar arası boşluk
+        const bos = Wp * 0.7; // aynı basamaktaki çiviler arası boşluk
         let n = 0;
         for (const b of bas) {
-          if (b === 0) { penX += Wp * 1.4; continue; }
-          const blok = basamakKonumlari(b, penX, penY, Lp, Wp, Wp * 0.25);
-          if (penX + blok.g > G - 20) { penX = 40; penY += Lp * 2.4; }
-          const yer = basamakKonumlari(b, penX, penY, Lp, Wp, Wp * 0.25);
-          if (penY + yer.y > Y - 10) { durum.textContent = 'Tablet doldu; kili düzle ya da geri al.'; iste(); return; }
+          if (b === 0) { penX += Wp * 2; continue; }
+          const blok = basamakKonumlari(b, penX, penY, Lp, Wp, bos);
+          if (penX + blok.g > G - 40) { penX = 60; penY += Lp * 2.6; }
+          const yer = basamakKonumlari(b, penX, penY, Lp, Wp, bos);
+          if (penY + yer.y > Y - 30) { durum.textContent = 'Tablet doldu; kili düzle ya da geri al.'; iste(); return; }
           for (const k of yer.konumlar) { iste(kil.bas({ x: k.x, y: k.y, yon: k.yon, p })); n++; }
           penX += yer.g + gec;
         }
-        durum.textContent = `${n} çivi basıldı (${bas.join(', ')}). Kamışın ayarını değiştirip yeniden yazarak farkı gör.`;
-      });
+        if (!sessiz) durum.textContent = `${n} çivi basıldı (${bas.join(', ')}). Kamışın ayarını değiştirip yeniden yazarak farkı gör.`;
+        else durum.textContent = `Tablet 1;24,51,10 (YBC 7289'daki √2) basılı geliyor. Kili düzleyip kendin basabilirsin.`;
+      }
+      $('[data-yaz]').addEventListener('click', () => sayiYaz($<HTMLInputElement>('[data-sayi]').value));
 
       yazilariGuncelle();
       iste();
+      sayiYaz($<HTMLInputElement>('[data-sayi]').value, true);
       ayrilirkenYap(() => { kok.dataset.hazir = ''; });
     });
   });
