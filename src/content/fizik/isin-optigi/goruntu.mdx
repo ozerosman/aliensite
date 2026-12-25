@@ -1,0 +1,54 @@
+---
+baslik: Görüntü ve teleskop
+egik: teleskop
+ozet: Bir noktadan çıkan ışınlar yeniden buluşursa orada görüntü var. Büyüteçten teleskoba aynı fikirle gidiyorum.
+seviye: giris
+sira: 3
+etiketler: [görüntü, büyüteç, sanal görüntü, teleskop, açısal büyütme]
+onceki: fizik/isin-optigi/mercek
+ileri: fizik/isin-optigi/renkler
+---
+
+import OptikTezgah from '@/components/optik/OptikTezgah.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Okun her noktası her yöne ışık yolluyor. Mercek bir noktadan çıkanları başka bir noktada yeniden buluşturursa, oradan bakınca ışık sanki o noktadan geliyor. **Görüntü** (image) bu.
+
+<OptikTezgah kurulum="goruntu" />
+
+Oku merceğe yaklaştır: görüntü uzaklaşıp büyüyor. Odağa gelince ışınlar paralel çıkıyor, görüntü sonsuza kaçıyor. Biraz daha yaklaştır, büyüteç oluyor.
+
+## Büyüteç
+
+<OptikTezgah kurulum="buyutec" />
+
+Işınlar merceğin arkasında hiç buluşmuyor. Geriye uzatınca (kesikli çizgiler) nesnenin arkasında buluşuyorlar: **sanal görüntü** (virtual image). Oraya ekran koysan bir şey göremezsin, ama gözün oradan ışık geliyor sanıyor.
+
+## Mercekli teleskop
+
+<OptikTezgah kurulum="kepler" />
+
+Yıldızdan gelen ışınlar paralel. Büyük mercek onları odağında topluyor, göz merceği yeniden paralel yapıyor. Değişen iki şey var: demet inceliyor ve yıldızlar arasındaki açı büyüyor. Göz merceğine tıkla, odak uzaklığını küçült, sonra ışınlar yeniden paralel çıkana kadar yaklaştır: açı daha da büyüyor.
+
+<NedenBoyle baslik="Teleskop kaç kat büyütüyor?">
+
+<Anlati baslik="Açının büyümesi" id="teleskop-acisi">
+  <Adim baslik="Büyük mercek açıyı uzunluğa çeviriyor" denklem="y = f_1\,\alpha">
+    Eksenle $\alpha$ açısı yapan yıldızın ışınları odakta, eksenden $y$ kadar uzakta toplanıyor. Merceğin tam ortasından geçen ışın sapmadığı için bu, $f_1$ tabanlı ince bir üçgen.
+  </Adim>
+  <Adim baslik="Göz merceği uzunluğu açıya çeviriyor" denklem="\beta = \frac{y}{f_2}">
+    Aynı üçgen ters yönde. $f_2$ küçük olduğu için aynı $y$ daha büyük açı veriyor.
+  </Adim>
+  <Adim baslik="Oran" denklem="\frac{\beta}{\alpha} = \frac{f_1}{f_2} = \frac{30}{5} = 6">
+    Görüntü ters olduğu için açı öbür yana. Demetin eni de aynı oranda daralıyor.
+  </Adim>
+  <Adim baslik="Büyütme neden yetmiyor" denklem="\theta_{\min} \approx 1.22\,\frac{\lambda}{D}">
+    Işık dalga olduğu için $D$ çaplı açıklıktan geçerken biraz yayılıyor. Bundan küçük ayrıntı hiçbir göz merceğiyle görünmüyor. Bu tezgâh yalnız ışınları izliyor, bu yayılmayı göstermiyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+Büyük teleskobun asıl kazancı çok büyütmek değil, çapı: daha çok ışık topluyor ve daha ince ayrıntı ayırıyor.

@@ -1,0 +1,50 @@
+---
+// FERMAT (v0.28.0): ışığın geçtiği noktayı elle oynat, süreyi grafikte izle. Hesap src/scripts/optik/optik.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import Hud from '../gorsel/Hud.astro';
+---
+
+<figure class="emt tz fm" data-fermat data-bag>
+  <div class="emt-ust">
+    <figcaption class="etiket">IŞIK NEDEN BU YOLU SEÇTİ?</figcaption>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-kip="kir" aria-pressed="true">Kırılma</button>
+      <button class="dugme" type="button" data-kip="yan" aria-pressed="false">Yansıma</button>
+      <button class="dugme" type="button" data-git>Işığın yoluna git</button>
+    </div>
+  </div>
+  <div class="tz-govde">
+    <div class="tz-sahne">
+      <canvas data-sahne aria-label="A noktasından yüzeydeki bir noktaya, oradan B noktasına giden yol"></canvas>
+      <div class="hud-kutular tz-hud"><Hud baslik="Bu yol" nokta="sonuc" satirlar={[{ ad: 'süre', id: 'sure', sonuc: true }, { ad: 'en kısadan farkı', id: 'fark' }, { ad: 'n₁ sin θ₁', id: 's1' }, { ad: 'n₂ sin θ₂', id: 's2' }]} /></div>
+    </div>
+    <div class="tz-panel">
+      <section class="tz-kutu">
+        <label class="tz-kaydirici"><span>nokta</span><input type="range" data-g="x" min="-6" max="6" step="0.01" aria-label="Yüzeyde geçilen nokta" /><output data-o="x"></output></label>
+        <label class="tz-kaydirici"><span>n₁</span><input type="range" data-g="n1" min="1" max="2.4" step="0.01" aria-label="Üstteki maddenin kırma indisi" /><output data-o="n1"></output></label>
+        <label class="tz-kaydirici" data-n2><span>n₂</span><input type="range" data-g="n2" min="1" max="2.4" step="0.01" aria-label="Alttaki maddenin kırma indisi" /><output data-o="n2"></output></label>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">SÜRE, NOKTANIN YERİNE GÖRE</span></header>
+        <canvas class="tz-grafik emt-duz" data-grafik aria-label="Yolun süresi"></canvas>
+      </section>
+      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+</figure>
+
+<style is:global>
+  .emt.fm { --sahne-yukseklik: 460px; }
+  .fm .tz-sahne canvas { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }
+  .fm .tz-kaydirici { grid-template-columns: 3.2rem minmax(0, 1fr) 3.6rem; }
+  .fm.emt .tz-sahne .tz-hud { inset: auto auto 0.6rem 0.6rem; }
+  .fm .tz-grafik { height: 190px; }
+  .fm .emt-cumle { min-height: 4.6em; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-fermat]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/optik/fermat')).kur(kok))));
+</script>

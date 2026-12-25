@@ -1,0 +1,49 @@
+---
+baslik: Prizma ve gökkuşağı
+egik: gökkuşağı
+ozet: Camın ve suyun indisi renge bağlı. Prizmada tayf, su damlasında 42 derecelik yay çıkıyor.
+seviye: giris
+sira: 4
+etiketler: [prizma, tayf, ayrılma, gökkuşağı, en küçük sapma]
+onceki: fizik/isin-optigi/goruntu
+---
+
+import OptikTezgah from '@/components/optik/OptikTezgah.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Beyaz ışık, renklerin toplamı. Prizma onları ayırıyor, çünkü camda mavi kırmızıdan biraz daha yavaş gidiyor: **ayrılma** (dispersion).
+
+<OptikTezgah kurulum="prizma" />
+
+Prizmayı yavaşça çevir. Sapma azalıyor, bir yerde duruyor, sonra yeniden artıyor. Camın indisini ölçmenin eski ve iyi bir yolu bu duraklama noktası, çünkü orada prizmayı biraz yanlış koymak sonucu bozmuyor.
+
+## Gökkuşağı
+
+<OptikTezgah kurulum="damla" />
+
+Yağmur damlası küre. Güneş ışığı giriyor, arkadan yansıyor, çıkıyor. Kaynağı yukarı aşağı sürükle: çıkış açısı önce hızla değişiyor, sonra duraklıyor. Duraklayan yönde çok sayıda ışın birikiyor, gökyüzünde parlak görünen orası.
+
+<NedenBoyle baslik="42 derece nereden geliyor?">
+
+<Anlati baslik="Damladaki dönüşleri toplamak" id="gokkusagi">
+  <Adim baslik="Toplam sapma" denklem="D = 2(i - r) + (\pi - 2r), \qquad \sin i = n\sin r">
+    Girerken $i-r$, çıkarken yine $i-r$ kadar dönüyor. İçerideki yansıma $\pi-2r$ ekliyor. Küre olduğu için içerideki açıların hepsi aynı $r$.
+  </Adim>
+  <Adim baslik="Yığılmanın yeri" denklem="\frac{dD}{di} = 2 - 4\,\frac{dr}{di} = 0">
+    Sapma $i$ ile değişmeyince komşu ışınlar aynı yöne çıkıyor. Prizmadaki duraklamayla ve Fermat'nın eğrisinin dibiyle aynı düşünce.
+  </Adim>
+  <Adim baslik="Snell yasasını koymak" denklem="\cos i = \sqrt{\frac{n^2-1}{3}}">
+    $\frac{dr}{di} = \frac{\cos i}{n\cos r}$ yazıp karesini alıyorum, $r$ gidiyor. Suda $i$ yaklaşık 59 derece.
+  </Adim>
+  <Adim baslik="Gökyüzündeki açı" denklem="180^\circ - D_{\min} \approx 42^\circ">
+    Kırmızıda 42 dereceden biraz fazla, morda 41'e yakın. Kırmızı bu yüzden yayın dışında. Güneş 42 dereceden yüksekteyken düz yerde gökkuşağı görünmüyor: yay ufkun altında kalıyor.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+Damlanın **İç yansıma** sayısını 2 yap: ikinci gökkuşağı. Renk sırası ters dönüyor.
+
+Gerçekte her yüzeyde ışığın bir kısmı kırılıyor, bir kısmı yansıyor. Ben burada damladan yalnız seçtiğim sayıda iç yansıma yapıp çıkan payı çiziyorum.

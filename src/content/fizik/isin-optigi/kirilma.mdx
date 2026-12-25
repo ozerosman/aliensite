@@ -1,0 +1,53 @@
+---
+baslik: Işık neden kırılıyor?
+egik: kırılıyor?
+ozet: Işığın geçtiği noktayı elle oynatıyorum, süreyi izliyorum. En kısa süre Snell yasasını, sınır açısı da fiberi veriyor.
+seviye: giris
+sira: 1
+etiketler: [kırılma, Snell yasası, Fermat ilkesi, tam yansıma, fiber]
+onceki: fizik/isin-optigi/optik-tezgahi
+ileri: fizik/isin-optigi/mercek
+---
+
+import Fermat from '@/components/optik/Fermat.astro';
+import OptikTezgah from '@/components/optik/OptikTezgah.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Işık camda havadakinden yavaş gidiyor. Kaç kat yavaş olduğunu **kırma indisi** (refractive index) $n$ söylüyor. A'dan B'ye giderken camdaki yolu kısaltmak kazandırıyor, ama fazla kısaltınca havadaki yol uzuyor. Mavi noktayı sürükle, en kısa süreyi bul.
+
+<Fermat />
+
+Dipteki yol, ışığın gerçekten gittiği yol. Orada $n_1\sin\theta_1$ ile $n_2\sin\theta_2$ eşit çıkıyor: **Snell yasası**. **Yansıma**'ya geç, aynı kural bu kez iki açıyı eşitliyor.
+
+<NedenBoyle baslik="En kısa süreden Snell yasasına">
+
+<Anlati baslik="Süreden açıya" id="fermat-snell">
+  <Adim baslik="Süreyi yazmak" denklem="T(x) = \frac{n_1}{c}\sqrt{(x-x_A)^2+h_1^2} + \frac{n_2}{c}\sqrt{(x_B-x)^2+h_2^2}">
+    Süre, yol bölü hız. Hız $c/n$ olduğu için $n$ paya geçiyor. $x$ yüzeyde geçilen nokta, $h_1$ ve $h_2$ iki noktanın yüzeye uzaklığı.
+  </Adim>
+  <Adim baslik="Dibi aramak" denklem="\frac{dT}{dx} = \frac{n_1}{c}\,\frac{x-x_A}{\sqrt{(x-x_A)^2+h_1^2}} - \frac{n_2}{c}\,\frac{x_B-x}{\sqrt{(x_B-x)^2+h_2^2}} = 0">
+    Eğrinin dibinde teğet yatay, yani türev sıfır. Grafikteki mavi çizgi bu teğet.
+  </Adim>
+  <Adim baslik="Kesirler birer sinüs" denklem="n_1\sin\theta_1 = n_2\sin\theta_2">
+    Yatay kenar bölü hipotenüs, yüzeyin dikinden ölçülen açının sinüsü. $c$ sadeleşiyor.
+  </Adim>
+  <Adim baslik="Işık en kısa yolu nereden biliyor?" denklem="\Delta T \approx \tfrac{1}{2}\,T''\,(\Delta x)^2">
+    Bilmiyor. Işık bir dalga, bütün yollardan gidiyor. Dibin yanındaki yollar neredeyse aynı sürede geldiği için dalgalar B'de aynı fazda buluşup birbirini güçlendiriyor. Başka yerde komşu yolların süreleri hızla değişiyor, dalgalar birbirini söndürüyor. Asıl koşul bu yüzden "en kısa" değil, "komşularıyla aynı".
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Çıkamayan ışık
+
+Yoğun maddeden havaya çıkarken açı büyüyor. Öyle bir açı var ki dışarıdaki ışın yüzeye yatıyor: $\sin\theta_s = 1/n$. Onu geçince çıkacak yön kalmıyor, ışığın tamamı içeri dönüyor: **tam yansıma** (total internal reflection).
+
+<OptikTezgah kurulum="fiber" />
+
+Çubuğun maddesi su. Kaynağın açısını büyüt, yan yüzden kaçtığı yeri bul. Sonra çubuğa tıklayıp maddesini BK7 yap: uçtan hangi açıyla girersen gir ışık yandan kaçamıyor, çünkü camın indisi $\sqrt{2}$'den büyük.
+
+## Nerede işe yarıyor
+
+Gerçek fiberde çekirdeğin çevresinde hava değil, indisi birazcık düşük ikinci bir cam var. Işığın girebileceği açı daralıyor ama dış yüzey kirlense de ışık kaçmıyor. İnternet kabloları, endoskoplar ve fiber lazerler ışığı böyle taşıyor.

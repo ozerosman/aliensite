@@ -1,0 +1,17 @@
+---
+baslik: Optik tezgâhı
+egik: tezgâhı
+ozet: Üç boyutlu bir optik masa. Mercek, ayna, prizma, su damlası koy; sürükle, döndür, ışığın nereye gittiğini gör.
+seviye: giris
+sira: 0
+etiketler: [ışın izleme, mercek, ayna, prizma, teleskop, fiber, gökkuşağı]
+ileri: fizik/isin-optigi/kirilma
+---
+
+import OptikTezgah from '@/components/optik/OptikTezgah.astro';
+
+Elemana tıkla, masada sürükle. Mavi kulpu tutup döndür. Boş yere basıp çekince masanın etrafında dönersin.
+
+<OptikTezgah kurulum="mercek" adres />
+
+Kurduğun düzenek adres çubuğuna yazılıyor; bağlantıyı kopyalarsan aynı masa açılır.
