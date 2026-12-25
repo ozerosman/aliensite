@@ -1,0 +1,274 @@
+---
+// KİL TABLET (v0.30, Kadim Dünya: Sümer). Kil yüzeyine kamış basılır; oyuk yatık ışıkta okunur.
+// Hesap: src/scripts/kadim/kil-tablet.ts (testli). MDX içinde: <KilTablet />
+// Model sınırı: kil yalnız oyuk + ince bir dudak olarak ele alınır; gerçek kilin akışı, kuruması, çatlaması yok.
+---
+
+<figure class="kt" data-kil data-dil="v11">
+  <div class="kt-tuval">
+    <canvas data-yuzey width="840" height="440" aria-label="Kil tablet: kamışla çivi basabileceğin yüzey"></canvas>
+    <canvas data-hayalet width="840" height="440" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="kt-kontrol">
+    <fieldset class="kt-grup">
+      <legend>Çivi</legend>
+      <div class="kt-secim" role="radiogroup" aria-label="Çivi türü">
+        <label><input type="radio" name="kt-tur" value="dik" checked /> Dik çivi (1)</label>
+        <label><input type="radio" name="kt-tur" value="yatay" /> Yatık çivi</label>
+        <label><input type="radio" name="kt-tur" value="kose" /> Köşe çivisi (10)</label>
+      </div>
+      <label class="kt-kay">Basma derinliği D <input type="range" data-d min="0.4" max="2.4" step="0.05" value="1.2" /><span data-d-yazi></span></label>
+      <label class="kt-kay">Kamışın eğimi α <input type="range" data-alfa min="5" max="40" step="1" value="10" /><span data-alfa-yazi></span></label>
+      <label class="kt-kay">Kamış ucunun yarı açısı β <input type="range" data-beta min="15" max="70" step="1" value="30" /><span data-beta-yazi></span></label>
+      <p class="kt-sonuc" data-olcu></p>
+    </fieldset>
+
+    <fieldset class="kt-grup">
+      <legend>Işık</legend>
+      <label class="kt-kay">Yükseklik <input type="range" data-yuk min="5" max="90" step="1" value="22" /><span data-yuk-yazi></span></label>
+      <label class="kt-kay">Yön <input type="range" data-yon min="0" max="359" step="1" value="135" /><span data-yon-yazi></span></label>
+      <p class="kt-not">Işığı tepeye (90°) getir: oyuklar neredeyse kaybolur. Yatırdıkça yamaçlar belirir; kil tabletler bu yüzden yatık ışıkta okunur.</p>
+    </fieldset>
+
+    <fieldset class="kt-grup">
+      <legend>Sayı yaz</legend>
+      <label class="kt-kay">60 tabanında basamaklar <input type="text" data-sayi value="1,24,51,10" inputmode="numeric" autocomplete="off" aria-describedby="kt-sayi-ip" /></label>
+      <p class="kt-not" id="kt-sayi-ip">Basamakları virgülle ayır (her biri 1–59; 0 boşluk bırakır). Çivileri senin ayarladığın kamışla basarım.</p>
+      <div class="kt-dugmeler">
+        <button type="button" data-yaz>Yaz</button>
+        <button type="button" data-geri>Geri al</button>
+        <button type="button" data-temizle>Kili düzle</button>
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="kt-durum" data-durum aria-live="polite"></p>
+  <figcaption>
+    Basış: çivinin boyu <code>L = D / tan α</code> (yatık basarsan kuyruk uzar), baş genişliği <code>W = 2 D tan β</code> (derin basarsan baş genişler).
+    Tabletin ölçeği: 1 piksel = 0,1 mm. Kilin akışı modellenmedi; yalnızca oyuk ve kenarında ince bir dudak var.
+  </figcaption>
+</figure>
+
+<style>
+  .kt { margin: 1.6rem 0; }
+  .kt-tuval { position: relative; width: 100%; max-width: 52rem; aspect-ratio: 840 / 440; border-radius: 0.6rem; overflow: hidden; border: 1px solid var(--cizgi-parlak); background: #c8ac78; }
+  .kt-tuval canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .kt-tuval canvas[data-yuzey] { touch-action: pan-y; cursor: crosshair; }
+  .kt-tuval canvas[data-hayalet] { pointer-events: none; }
+  .kt-kontrol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-top: 0.9rem; max-width: 52rem; }
+  .kt-grup { border: 1px solid var(--cizgi-parlak); border-radius: 0.5rem; padding: 0.6rem 0.8rem 0.8rem; margin: 0; }
+  .kt-grup legend { font: 600 0.8rem var(--yazi-hud); color: var(--soluk); padding: 0 0.3rem; }
+  .kt-secim { display: grid; gap: 0.2rem; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  .kt-kay { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; align-items: center; font-size: 0.88rem; margin: 0.35rem 0; }
+  .kt-kay input[type='range'] { grid-column: 1 / -1; width: 100%; accent-color: var(--vurgu); }
+  .kt-kay input[type='text'] { grid-column: 1 / -1; width: 100%; font: 0.95rem var(--yazi-hud); padding: 0.35rem 0.5rem; }
+  .kt-kay span { font: 600 0.85rem var(--yazi-hud); }
+  .kt-sonuc { font: 0.85rem var(--yazi-hud); margin: 0.4rem 0 0; }
+  .kt-not { font-size: 0.82rem; color: var(--soluk); margin: 0.4rem 0 0; line-height: 1.5; }
+  .kt-dugmeler { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .kt-dugmeler button { font: 600 0.88rem var(--yazi-hud); padding: 0.4rem 0.8rem; border-radius: 0.4rem; border: 1px solid var(--cizgi-parlak); background: transparent; color: var(--metin); cursor: pointer; }
+  .kt-dugmeler button:hover, .kt-dugmeler button:focus-visible { border-color: var(--vurgu); }
+  .kt-durum { font-size: 0.88rem; min-height: 1.3em; margin: 0.6rem 0 0; }
+  figcaption { font-size: 0.82rem; color: var(--soluk); margin-top: 0.5rem; max-width: 52rem; }
+  figcaption :global(code) { font-family: var(--yazi-hud); }
+</style>
+
+<script>
+  import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
+  import { Kil, golgele, civiOlcusu, basamakKonumlari, ÖLCEK_MM, type CiviParam, type Vurus } from '../../scripts/kadim/kil-tablet.ts';
+
+  const G = 840, Y = 440;
+  const RAD = Math.PI / 180;
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-kil]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      const $ = <T extends Element>(s: string) => kok.querySelector<T>(s)!;
+      const yuzey = $<HTMLCanvasElement>('[data-yuzey]');
+      const hayalet = $<HTMLCanvasElement>('[data-hayalet]');
+      const c = yuzey.getContext('2d')!;
+      const hc = hayalet.getContext('2d')!;
+      const kil = new Kil(G, Y);
+      const resim = c.createImageData(G, Y);
+      const piksel = resim.data;
+      let tur: 'dik' | 'yatay' | 'kose' = 'dik';
+      const ay = { yuk: 22, yon: 135 };
+      const durum = $<HTMLElement>('[data-durum]');
+      let bekliyor = false;
+      let tamGerek = true;
+      let kirli: { x0: number; y0: number; x1: number; y1: number } | null = null;
+
+      const param = (): CiviParam => ({
+        D: +$<HTMLInputElement>('[data-d]').value,
+        alfa: +$<HTMLInputElement>('[data-alfa]').value,
+        beta: +$<HTMLInputElement>('[data-beta]').value,
+      });
+
+      function yazilariGuncelle() {
+        const p = param();
+        const o = civiOlcusu(p);
+        $('[data-d-yazi]').textContent = `${p.D.toFixed(2).replace('.', ',')} mm`;
+        $('[data-alfa-yazi]').textContent = `${p.alfa}°`;
+        $('[data-beta-yazi]').textContent = `${p.beta}°`;
+        $('[data-yuk-yazi]').textContent = `${ay.yuk}°`;
+        $('[data-yon-yazi]').textContent = `${ay.yon}°`;
+        $('[data-olcu]').textContent = `Baş genişliği W = ${o.W.toFixed(1).replace('.', ',')} mm, boy L = ${o.L.toFixed(1).replace('.', ',')} mm`;
+      }
+
+      // Çizim isteği: kirli kutu varsa yalnız orayı ışıklandır, yoksa tüm yüzeyi
+      function iste(kutu?: { x0: number; y0: number; x1: number; y1: number }) {
+        if (kutu) {
+          kirli = kirli
+            ? { x0: Math.min(kirli.x0, kutu.x0), y0: Math.min(kirli.y0, kutu.y0), x1: Math.max(kirli.x1, kutu.x1), y1: Math.max(kirli.y1, kutu.y1) }
+            : kutu;
+        } else tamGerek = true;
+        if (bekliyor) return;
+        bekliyor = true;
+        requestAnimationFrame(ciz);
+      }
+      function ciz() {
+        bekliyor = false;
+        if (tamGerek) {
+          golgele(kil, ay.yuk, ay.yon, piksel);
+          // kenar pikselleri (1 piksellik çerçeve) komşusuz kaldığı için doldur
+          for (let i = 0; i < G; i++) for (const j of [0, Y - 1]) kenarKopyala(i, j);
+          for (let j = 0; j < Y; j++) for (const i of [0, G - 1]) kenarKopyala(i, j);
+          c.putImageData(resim, 0, 0);
+        } else if (kirli) {
+          const k = { x0: Math.max(0, kirli.x0 - 1), y0: Math.max(0, kirli.y0 - 1), x1: Math.min(G - 1, kirli.x1 + 1), y1: Math.min(Y - 1, kirli.y1 + 1) };
+          golgele(kil, ay.yuk, ay.yon, piksel, undefined, k);
+          c.putImageData(resim, 0, 0, k.x0, k.y0, k.x1 - k.x0 + 1, k.y1 - k.y0 + 1);
+        }
+        tamGerek = false;
+        kirli = null;
+      }
+      function kenarKopyala(i: number, j: number) {
+        const ii = Math.min(G - 2, Math.max(1, i)), jj = Math.min(Y - 2, Math.max(1, j));
+        const a = (jj * G + ii) * 4, b = (j * G + i) * 4;
+        piksel[b] = piksel[a]; piksel[b + 1] = piksel[a + 1]; piksel[b + 2] = piksel[a + 2]; piksel[b + 3] = 255;
+      }
+
+      // Bir çivi türünün vuruşları: (x,y) sivri uç ya da baş konumu
+      function vurusEkle(x: number, y: number) {
+        const p = param();
+        const { L, W } = civiOlcusu(p);
+        const Lp = L / ÖLCEK_MM, Wp = W / ÖLCEK_MM;
+        const liste: Vurus[] = [];
+        if (tur === 'dik') liste.push({ x, y, yon: Math.PI / 2, p });
+        else if (tur === 'yatay') liste.push({ x, y, yon: 0, p });
+        else {
+          const kol = Lp * 0.92, aci = 28 * RAD;
+          for (const yo of [-1, 1]) {
+            // (x, y) iki kolun birleştiği sivri uç
+            const hx = x + kol * Math.cos(aci), hy = y + yo * kol * Math.sin(aci);
+            liste.push({ x: hx, y: hy, yon: Math.atan2(y - hy, x - hx), p });
+          }
+        }
+        void Wp;
+        for (const v of liste) iste(kil.bas(v));
+      }
+
+      // --- işaretçi ---
+      let basX = 0, basY = 0, basildi = false;
+      const konum = (e: PointerEvent) => {
+        const r = yuzey.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * G, y: ((e.clientY - r.top) / r.height) * Y };
+      };
+      yuzey.addEventListener('pointerdown', (e) => {
+        const k = konum(e);
+        basX = k.x; basY = k.y; basildi = true;
+      });
+      yuzey.addEventListener('pointerup', (e) => {
+        if (!basildi) return;
+        basildi = false;
+        const k = konum(e);
+        if (Math.hypot(k.x - basX, k.y - basY) > 12) return; // kaydırma, basış değil
+        vurusEkle(k.x, k.y);
+        durum.textContent = `${kil.vuruslar.length} çivi basıldı.`;
+      });
+      yuzey.addEventListener('pointercancel', () => (basildi = false));
+      yuzey.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const k = konum(e);
+        hayaletCiz(k.x, k.y);
+      });
+      yuzey.addEventListener('pointerleave', () => hc.clearRect(0, 0, G, Y));
+
+      // İz önizlemesi: baş genişliği W, boy L olan kama konturu (basmadan önce nereye ne büyüklükte oyuk açılacağını gösterir)
+      function hayaletCiz(x: number, y: number) {
+        hc.clearRect(0, 0, G, Y);
+        const { L, W } = civiOlcusu(param());
+        const Lp = L / ÖLCEK_MM, Wp = W / ÖLCEK_MM;
+        hc.strokeStyle = 'rgba(40,30,15,0.7)';
+        hc.setLineDash([4, 3]);
+        hc.lineWidth = 1.2;
+        const kama = (hx: number, hy: number, yon: number) => {
+          hc.save();
+          hc.translate(hx, hy);
+          hc.rotate(yon);
+          hc.beginPath();
+          hc.moveTo(0, -Wp / 2);
+          hc.lineTo(0, Wp / 2);
+          hc.lineTo(Lp, 0);
+          hc.closePath();
+          hc.stroke();
+          hc.restore();
+        };
+        if (tur === 'dik') kama(x, y, Math.PI / 2);
+        else if (tur === 'yatay') kama(x, y, 0);
+        else {
+          const kol = Lp * 0.92, aci = 28 * RAD;
+          for (const yo of [-1, 1]) {
+            const hx = x + kol * Math.cos(aci), hy = y + yo * kol * Math.sin(aci);
+            kama(hx, hy, Math.atan2(y - hy, x - hx));
+          }
+        }
+      }
+
+      // --- kontroller ---
+      kok.querySelectorAll<HTMLInputElement>('input[name="kt-tur"]').forEach((r) =>
+        r.addEventListener('change', () => { if (r.checked) tur = r.value as typeof tur; }),
+      );
+      for (const s of ['[data-d]', '[data-alfa]', '[data-beta]']) $(s).addEventListener('input', yazilariGuncelle);
+      $('[data-yuk]').addEventListener('input', (e) => { ay.yuk = +(e.target as HTMLInputElement).value; yazilariGuncelle(); iste(); });
+      $('[data-yon]').addEventListener('input', (e) => { ay.yon = +(e.target as HTMLInputElement).value; yazilariGuncelle(); iste(); });
+      $('[data-geri]').addEventListener('click', () => {
+        // bir "çivi" iki vuruş olabilir (köşe çivisi): son vuruşu geri al
+        if (kil.geriAl()) { iste(); durum.textContent = `${kil.vuruslar.length} çivi kaldı.`; }
+      });
+      $('[data-temizle]').addEventListener('click', () => { kil.temizle(); iste(); penX = 40; penY = 40; durum.textContent = 'Kil düzlendi.'; });
+
+      // --- sayı yaz ---
+      let penX = 40, penY = 40;
+      $('[data-yaz]').addEventListener('click', () => {
+        const metin = $<HTMLInputElement>('[data-sayi]').value;
+        const bas = metin.split(/[,;\s]+/).filter(Boolean).map(Number);
+        if (!bas.length || bas.some((b) => !Number.isInteger(b) || b < 0 || b > 59)) {
+          durum.textContent = 'Basamaklar 0 ile 59 arasında tam sayı olmalı; virgülle ayır.';
+          return;
+        }
+        const p = param();
+        const { L, W } = civiOlcusu(p);
+        const Lp = L / ÖLCEK_MM, Wp = W / ÖLCEK_MM;
+        const gec = Wp * 1.6; // basamaklar arası boşluk
+        let n = 0;
+        for (const b of bas) {
+          if (b === 0) { penX += Wp * 1.4; continue; }
+          const blok = basamakKonumlari(b, penX, penY, Lp, Wp, Wp * 0.25);
+          if (penX + blok.g > G - 20) { penX = 40; penY += Lp * 2.4; }
+          const yer = basamakKonumlari(b, penX, penY, Lp, Wp, Wp * 0.25);
+          if (penY + yer.y > Y - 10) { durum.textContent = 'Tablet doldu; kili düzle ya da geri al.'; iste(); return; }
+          for (const k of yer.konumlar) { iste(kil.bas({ x: k.x, y: k.y, yon: k.yon, p })); n++; }
+          penX += yer.g + gec;
+        }
+        durum.textContent = `${n} çivi basıldı (${bas.join(', ')}). Kamışın ayarını değiştirip yeniden yazarak farkı gör.`;
+      });
+
+      yazilariGuncelle();
+      iste();
+      ayrilirkenYap(() => { kok.dataset.hazir = ''; });
+    });
+  });
+</script>

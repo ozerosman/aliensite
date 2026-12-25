@@ -1,0 +1,306 @@
+---
+// URUK 3B (v0.30). MDX içinde:
+//   import Uruk3B from '@/components/kadim/Uruk3B.astro';
+//   <Uruk3B />
+// Konum: Uruk (Warka), uruk-geo.ts. Yapılar ve kaynaklar uruk-tanim.ts'te; çizim uruk3b.ts'te (Three.js yalnız ekrana yaklaşınca yüklenir).
+import { bilgiEtiketleri } from '../../site.config';
+import { URUK } from '../../scripts/kadim/uruk-geo';
+
+const etiketler = JSON.stringify(bilgiEtiketleri.map((e) => ({ id: e.id, ad: e.ad, kisa: e.kisa, renk: e.renk })));
+---
+
+<figure class="ur" data-uruk3b data-enlem={URUK.enlem} data-boylam={URUK.boylam}>
+  <div class="ur-ust">
+    <figcaption class="etiket">Uruk (Warka) · Geç Uruk kenti (3B, şematik)</figcaption>
+    <div class="ur-grup" role="group" aria-label="Bakış">
+      <button class="dugme" type="button" data-ur-kamera="genel" aria-pressed="true">Genel</button>
+      <button class="dugme" type="button" data-ur-kamera="anu" aria-pressed="false">Anu terası</button>
+      <button class="dugme" type="button" data-ur-kamera="eanna" aria-pressed="false">Eanna</button>
+      <button class="dugme" type="button" data-ur-kamera="kanal" aria-pressed="false">Kanal</button>
+    </div>
+    <div class="ur-grup" role="group" aria-label="Yürü">
+      <button class="dugme" type="button" data-ur-yuru="eanna" aria-pressed="false">Yürü: Eanna avlusu</button>
+      <button class="dugme" type="button" data-ur-yuru="anu" aria-pressed="false">Yürü: Anu rampası</button>
+    </div>
+  </div>
+
+  <div class="ur-sahne" data-ur-sahne>
+    <p class="ur-hud" data-ur-hud aria-live="off"></p>
+    <p class="ur-ipucu" data-ur-ipucu>Sürükle: döndür · Ctrl + tekerlek: yakınlaştır · Bir yapıya, suya ya da koni mozaikli avluya tıkla</p>
+    <p class="ur-ipucu ur-yurume-ipucu" data-ur-yurume-ipucu hidden>W A S D ya da oklar: yürü · Shift: koş · Sürükle: etrafa bak · Esc: havaya dön</p>
+    <div class="ur-joy" data-ur-joy hidden aria-hidden="true"><div class="ur-joy-tut" data-ur-joy-tut></div></div>
+    <p class="ur-yedek">Bu tarayıcıda WebGL çalışmıyor; 3B sahne gösterilemiyor.</p>
+  </div>
+
+  <div class="ur-denetim">
+    <fieldset class="ur-kutu">
+      <legend>Güneş ve gölge (MÖ 3300 gökyüzü)</legend>
+      <label class="ur-kay">
+        <span>Gün <b data-ur-gun-yazi></b></span>
+        <input type="range" data-ur-gun min="0" max="365" step="1" value="0" aria-label="İlkbahar ekinoksundan beri geçen gün" />
+      </label>
+      <label class="ur-kay">
+        <span>Saat <b data-ur-saat-yazi></b> <small>(yerel güneş saati)</small></span>
+        <input type="range" data-ur-saat min="0" max="24" step="0.05" value="16.6" aria-label="Günün saati" />
+      </label>
+      <div class="ur-satir">
+        <button class="dugme" type="button" data-ur-don="ilkbahar">İlkbahar ekinoksu</button>
+        <button class="dugme" type="button" data-ur-don="yaz">Yaz gündönümü</button>
+        <button class="dugme" type="button" data-ur-don="sonbahar">Sonbahar ekinoksu</button>
+        <button class="dugme" type="button" data-ur-don="kis">Kış gündönümü</button>
+      </div>
+      <p class="ur-kucuk" data-ur-egiklik></p>
+      <p class="ur-kucuk">Ekliptiğin eğikliği MÖ 3300'de yaklaşık 24,05° (bugün 23,44°), yörüngenin günberisi başka mevsimde. Mevsim günü birkaç gün oynayabilir.</p>
+    </fieldset>
+
+    <fieldset class="ur-kutu">
+      <legend>Katman</legend>
+      <label class="ur-kontrol">
+        <input type="checkbox" data-ur-katman />
+        <span>Sonraki katman: <b data-ur-katman-yazi></b></span>
+      </label>
+      <p class="ur-kucuk">Anahtarı açınca Uruk III'ün Beyaz Tapınağı terasın üstünde belirir ve Erken Hanedan suru kenti sarar. Bunlar MÖ 3300'de yoktu.</p>
+    </fieldset>
+
+    <fieldset class="ur-kutu">
+      <legend>Ne biliyoruz, ne tamamladım?</legend>
+      <div class="ur-sec" role="radiogroup" aria-label="Görünüm">
+        <label><input type="radio" name="ur-mod" value="gercek" checked /> Bütün sahne</label>
+        <label><input type="radio" name="ur-mod" value="isaret" /> Tamamlamaları işaretle</label>
+        <label><input type="radio" name="ur-mod" value="kazi" /> Yalnız kazıyla bilinen</label>
+      </div>
+      <p class="ur-kucuk">"İşaretle": benim tamamladığım her şey soluk ve kesikli çizgili olur. "Yalnız kazıyla bilinen": yapıların yalnız planı ve teras kalır.</p>
+    </fieldset>
+
+    <fieldset class="ur-kutu ur-yon">
+      <legend>Bina neye bakıyor?</legend>
+      <label class="ur-kontrol">
+        <input type="checkbox" data-ur-yonler />
+        <span>Beyaz Tapınak'tan güneşin dönüm noktası yönlerini çiz</span>
+      </label>
+      <label class="ur-kay">
+        <span>Tapınağı döndür <b data-ur-eksen-yazi>0°</b></span>
+        <input type="range" data-ur-eksen min="-45" max="45" step="1" value="0" aria-label="Beyaz Tapınak ekseninin yayınlanan yönden sapması" />
+      </label>
+      <div class="ur-satir"><button class="dugme" type="button" data-ur-eksen-sifirla>Yayınlanan yöne dön</button></div>
+      <div class="ur-cikti" data-ur-yon-cikti aria-live="polite"></div>
+      <p class="ur-kucuk">Kaynaklar yalnızca köşelerin ana yönlere baktığını söylüyor (duvarlar 45° dönük); uzun eksenin hangi çapraza baktığını ben KB–GD seçtim. Karşılaştırma duvar doğrultularına göre, bu seçimden bağımsız.</p>
+    </fieldset>
+  </div>
+
+  <div class="ur-bilgi" data-ur-bilgi aria-live="polite"></div>
+  <p class="ur-sematik" data-ur-sematik></p>
+  <script type="application/json" data-ur-etiketler set:html={etiketler.replace(/</g, '\\u003c')} />
+</figure>
+
+<style is:global>
+  .ur {
+    margin: 1.6rem 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--cizgi-parlak);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin-2) 80%, transparent);
+  }
+  .ur-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .ur-grup,
+  .ur-satir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .ur-sahne {
+    position: relative;
+    height: clamp(340px, 52vw, 560px);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--cizgi);
+    background: linear-gradient(180deg, #7fa9d3, #d8d2b8);
+  }
+  .ur-tuval {
+    display: block;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .ur-hud {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    top: 8px;
+    right: 10px;
+    margin: 0;
+    padding: 0.25rem 0.55rem;
+    width: fit-content;
+    max-width: calc(100% - 20px);
+    border-radius: 6px;
+    font-family: var(--yazi-hud);
+    font-size: 11.5px;
+    color: #f7f3e6;
+    background: rgba(24, 30, 18, 0.62);
+  }
+  .ur-ipucu {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    bottom: 8px;
+    margin: 0;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-family: var(--yazi-hud);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #f7f3e6;
+    background: rgba(24, 30, 18, 0.55);
+  }
+  @media (max-width: 560px) {
+    .ur-ipucu {
+      display: none;
+    }
+  }
+  .ur-yedek {
+    display: none;
+    margin: 2rem;
+    color: var(--metin);
+  }
+  .ur[data-yedek] .ur-yedek {
+    display: block;
+  }
+  .ur-denetim {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.7rem;
+    margin-top: 0.8rem;
+  }
+  .ur-kutu {
+    margin: 0;
+    padding: 0.5rem 0.8rem 0.7rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: var(--zemin-2);
+    min-width: 0;
+  }
+  .ur-kutu legend {
+    padding: 0 0.4rem;
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--soluk);
+  }
+  .ur-kay {
+    display: block;
+    margin: 0.2rem 0 0.4rem;
+    font-size: 0.88rem;
+  }
+  .ur-kay span {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .ur-kay small {
+    color: var(--soluk);
+  }
+  .ur-kay input {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .ur-kucuk {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+    line-height: 1.45;
+  }
+  .ur-bilgi {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: var(--zemin-2);
+  }
+  .ur-bilgi p {
+    margin: 0.35rem 0 0;
+  }
+  .ur-bilgi-ust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.7rem;
+    align-items: baseline;
+  }
+  .ur-rozet {
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--e);
+    border-radius: 999px;
+    color: var(--e);
+    font-family: var(--yazi-hud);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ur-kaynak {
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .ur-rastgele {
+    margin-top: 0.8rem;
+  }
+  .ur-sematik {
+    margin: 0.8rem 0 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+</style>
+<style is:global>
+  .ur-kontrol { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; margin: 0.2rem 0 0.4rem; }
+  .ur-kontrol input { margin-top: 0.25rem; accent-color: var(--vurgu); }
+  .ur-sec { display: grid; gap: 0.3rem; font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .ur-yon { grid-column: 1 / -1; }
+  .ur-cikti { font-size: 0.85rem; margin-top: 0.5rem; overflow-x: auto; }
+  .ur-cikti p { margin: 0 0 0.4rem; }
+  .ur-cikti table { border-collapse: collapse; font-family: var(--yazi-hud); font-size: 0.8rem; }
+  .ur-cikti th, .ur-cikti td { padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--cizgi-parlak); text-align: left; white-space: nowrap; }
+  .ur-cikti th { color: var(--soluk); font-weight: 600; }
+  .ur-joy { position: absolute; left: 1rem; bottom: 1rem; width: 112px; height: 112px; border-radius: 50%; background: color-mix(in srgb, var(--zemin) 40%, transparent); border: 1px solid var(--cizgi-parlak); touch-action: none; display: none; }
+  @media (pointer: coarse) { .ur-joy:not([hidden]) { display: block; } }
+  .ur-joy-tut { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: color-mix(in srgb, var(--vurgu) 60%, transparent); }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-uruk3b]:not([data-hazir])').forEach((kok) => {
+      const sahne = kok.querySelector<HTMLElement>('[data-ur-sahne]');
+      if (!sahne) return;
+      kok.dataset.hazir = '';
+      let basladi = false;
+      const baslat = async () => {
+        if (basladi) return;
+        basladi = true;
+        try {
+          const etiketler = JSON.parse(kok.querySelector('[data-ur-etiketler]')?.textContent || '[]');
+          const modul = await import('../../scripts/kadim/uruk3b');
+          modul.urukKur(kok, etiketler);
+        } catch (e) {
+          console.error('Uruk 3B açılamadı', e);
+          kok.dataset.yedek = '';
+        }
+      };
+      // Three.js yalnız sahne ekrana yaklaşınca yüklenir
+      const gozlem = new IntersectionObserver(
+        (kayit) => {
+          if (kayit.some((k) => k.isIntersecting)) {
+            gozlem.disconnect();
+            void baslat();
+          }
+        },
+        { rootMargin: '300px' },
+      );
+      gozlem.observe(sahne);
+    });
+  });
+</script>

@@ -1,0 +1,140 @@
+---
+baslik: Uruk
+ozet: Geç Uruk kentinde Anu terası, Eanna ve su yolları. Kazıyla bilinen, benim tamamladığım ve güneşin MÖ 3300'deki gökyüzü ayrı ayrı işaretli.
+seviye: giris
+sira: 2
+etiketler: [Uruk, Eanna, Anu, Beyaz Tapınak, Sümer]
+---
+
+import Uruk3B from '@/components/kadim/Uruk3B.astro';
+import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
+import Etiketli from '@/components/kadim/Etiketli.astro';
+
+export const noktalar = [
+  {
+    id: 'uruk-iv',
+    kisa: 'Uruk IV',
+    ad: 'Eanna\'nın IV. katmanı (sahnenin dönemi)',
+    bas: 3350,
+    bit: 3200,
+    etiket: 'bulgu',
+    cumle: 'CDLI, Uruk IV dönemini yaklaşık MÖ 3350–3200 olarak veriyor. Sahnenin MÖ 3300\'ü bu aralığın ortasına düşüyor.',
+    kaynak: 'CDLI, Uruk IV (ca. 3350–3200 BC)',
+    kaynakUrl: 'https://cdli.mpiwg-berlin.mpg.de/periods/3',
+  },
+  {
+    id: 'uruk-iii',
+    kisa: 'Uruk III',
+    ad: 'Uruk III ve Beyaz Tapınak',
+    bas: 3200,
+    bit: 2900,
+    etiket: 'tamamlama',
+    cumle: 'Beyaz Tapınak Uruk III katmanına ait. Bu katmanın kesin tarihi kaynaklara göre değişiyor; ben Uruk IV\'ün hemen sonrasını, MÖ 3200–2900 arasını geniş bir aralık olarak çizdim. Bu aralık benim yaklaşımım, bir kaynağın rakamı değil.',
+    kaynak: 'Wikipedia, Uruk (katman sırası)',
+    kaynakUrl: 'https://en.wikipedia.org/wiki/Uruk',
+  },
+  {
+    id: 'sur',
+    kisa: 'Kent suru',
+    ad: 'Erken Hanedan dönemi',
+    bas: 2900,
+    bit: 2350,
+    etiket: 'bulgu',
+    cumle: 'Met Müzesi, Erken Hanedan dönemini MÖ 2900–2350 olarak veriyor ve bu dönemde Uruk\'un kocaman bir surla çevrili olduğunu yazıyor. Geleneğe göre sur Gilgameş\'e atfediliyor.',
+    kaynak: 'Metropolitan Museum of Art, "Uruk: The First City"',
+    kaynakUrl: 'https://www.metmuseum.org/toah/hd/uruk/hd_uruk.htm',
+  },
+  {
+    id: 'bugun',
+    kisa: 'Bugün',
+    ad: 'Bugün',
+    bas: -2026,
+    etiket: 'bulgu',
+    cumle: '',
+    sabit: true,
+  },
+];
+
+Uruk, bugünkü Irak'ta Warka höyüğü. Koordinatları yaklaşık 31,32° K, 45,64° D. Kent Geç Uruk döneminde, Anu ve Eanna adlı iki ayrı kutsal bölgeden büyüdü. Aşağıda bu iki bölgeyi, aralarındaki evleri ve su yollarını kurdum; üstüne MÖ 3300'ün gerçek güneşini koydum.
+
+<Etiketli tur="bulgu" kaynak="Wikipedia, Uruk" kaynakUrl="https://en.wikipedia.org/wiki/Uruk">
+Geç Uruk döneminde (yaklaşık MÖ 3400–3100) Eanna bölgesinde ilk anıtsal tapınaklar yapılıyor.
+</Etiketli>
+
+<Etiketli tur="bulgu" kaynak="Esri StoryMaps, Uruk'un iki bölgesi (ikincil kaynak)" kaynakUrl="https://storymaps.arcgis.com/stories/467ccf7ee1ee4ba4ba5b494dfb0e46ef">
+Eanna, eski nehrin doğu yakasında; Anu bölgesi batıda ve bugüne kadar kazılmış en eski yapıyı barındırıyor gibi görünüyor. Eanna'yı çevreleyen duvarın içinde yaklaşık 9 hektarlık bir alan var ve yalnız üçte biri kazılmış.
+</Etiketli>
+
+## Şehirde dolaş
+
+Sahnede üç şey var: havadan bakış, yürüme ve güneş. "Genel", "Anu terası", "Eanna" ve "Kanal" düğmeleri kamerayı götürüyor. "Yürü" düğmelerinden birine basınca gözün 1,7 m yüksekte oluyor; W A S D ile yürüyor, sürükleyerek etrafına bakıyorsun. Telefonda sol altta bir kumanda çıkıyor. Anu rampasından terasın tepesine kadar çıkabilirsin; suya ve binalara giremezsin.
+
+<Uruk3B />
+
+Bir yapıya tıkladığında adı, ölçüsü, etiketi ve kaynağı açılıyor. Etiket dörde ayrılıyor: kazının bulduğu, araştırmacıların yorumu, spekülasyon ve bir de bu sayfada ilk kez kullandığım **"Eksiği ben tamamladım"**. Çünkü Uruk gibi kazılmış ama binlerce yıllık bir yerde, bir yapının planını bilmek, yüksekliğini bilmek demek değil.
+
+<Etiketli tur="tamamlama">
+Sahnede kazıyla bilinen yalnız yapıların planları, ölçüleri ve Anu terasının biçimi. Yüksekliklerin çoğunu, çatıları, evleri, su yollarının yerini, hurmaları ve kentin sınırını ben koydum. "Tamamlamaları işaretle" seçeneği bunların hepsini soluk ve kesikli çizgili yapıyor, "Yalnız kazıyla bilinen" ise onları tamamen kaldırıp yalnız plan izlerini bırakıyor. Eanna'nın planını elimde tutmadığım için yapıların birbirine göre yerini şematik seçtim.
+</Etiketli>
+
+## Neden sur "sonraki katman" anahtarının arkasında?
+
+İlk bakışta suru koymak çok doğal geliyor: Uruk denince Gilgameş'in surunu hatırlıyoruz. Ama sur Erken Hanedan dönemine ait (yaklaşık MÖ 2900–2350); sahnemin MÖ 3300'ünden yüzlerce yıl sonra. Beyaz Tapınak da öyle: Uruk III'te yapılmış, yani yazının ilk tabletlerinden sonraki dönemde. Bu yüzden varsayılan sahnede terasın üstünde yalnız "Uruk IV'ün yapısı" duruyor, onun biçimini bilmediğim için şematik bir kutu koydum. "Sonraki katman" anahtarını açınca kutu gidiyor, yerine Beyaz Tapınak geliyor ve kenti sur sarıyor.
+
+## Koni mozaikleri
+
+Eanna'nın avlusundaki sütunlar ve duvar, küçük kil konilerden yapılmış mozaikle kaplı. Koniler 8–11 cm boyunda, ucu 1,5–3 cm çapında; kırmızı, siyah ve beyaza boyanıp kalın bir çamur sıvaya yan yana çakılmış. Zikzak ve baklava desenleri oluşturuyorlar. Sahnede bir yapıya tıklayınca bilgi paneli açılıyor; avluya yakından bakmak için "Yürü: Eanna avlusu" ile yanlarına git. Dokuyu ben çizdim: bir metrekarede 32 × 32 koni var ve her koninin ucu ayrı bir yükseklik olarak işlendiği için yatık güneşte çıkıntı gölgesi veriyor.
+
+<Etiketli tur="bulgu" kaynak="Carlos Müzesi, mozaik konisi" kaynakUrl="https://collections.carlos.emory.edu/objects/972/cone-for-mosaic-wall-decoration">
+Duvar mozaiği için yapılmış kil koniler; 8–11 cm uzunluğunda, 1,5–3 cm çapında, kırmızı, siyah ve beyaz renkte.
+</Etiketli>
+
+Desenlerin tam hangi duvarda hangi sırayla durduğunu bilmiyorum; baklava ve zikzağın yerlerini ben seçtim.
+
+## Güneş: MÖ 3300'ün gökyüzü
+
+Göbeklitepe sahnesindeki güneş bugünün formülleriyle hesaplanıyor. MÖ 3300 için bu doğru olmaz, çünkü güneşin gökteki yolunu belirleyen üç sayı o zamandan beri değişti.
+
+- **Ekliptiğin eğikliği ε.** Dünya'nın dönme ekseninin yörünge düzlemine eğikliği, bugün 23,44°; MÖ 3300'de yaklaşık 24,05° (Laskar ve ark. 1986 polinomuyla hesapladım). Güneşin yazın ulaştığı en büyük sapma tam ε kadar olduğu için gündönümlerinde güneşin doğuş yeri değişiyor.
+- **Yörüngenin dış merkezliği e.** Bugün 0,0167; o zaman yaklaşık 0,0186.
+- **Günberinin yeri.** Bugün Dünya'nın Güneş'e en yakın olduğu an ocak başında. Presesyon yüzünden o zaman, ekinoksa göre yaklaşık 90° geride, yani sonbahar başında yakındı. Bu yüzden mevsimlerin uzunlukları bugünkünden farklı: ilkbahar ekinoksundan yaz gündönümüne 93,9 gün geçiyor (bugün 92,8).
+
+Doğuş yönünü şöyle buluyorum. Güneş ufuktayken yüksekliği $h = 0$. Gök kürede zenit, kuzey kutbu ve güneşin oluşturduğu küresel üçgene kosinüs kuralını uygularsam
+
+$$\sin \delta = \sin \varphi \, \sin h + \cos \varphi \, \cos h \, \cos A$$
+
+çıkıyor. Burada $\delta$ güneşin sapması, $\varphi$ gözlem yerinin enlemi, $A$ kuzeyden saat yönünde ölçtüğüm yön (azimut). Ufukta $h = 0$ olduğu için $\sin h = 0$ ve $\cos h = 1$; formül sadeleşiyor:
+
+$$\cos A = \frac{\sin \delta}{\cos \varphi}$$
+
+Yaz gündönümünde $\delta = \varepsilon$. Uruk'ta $\varphi = 31{,}32^\circ$ olduğundan $\cos \varphi = 0{,}8542$, ve $\varepsilon = 24{,}05^\circ$ için $\sin \varepsilon = 0{,}4075$. Buradan $\cos A = 0{,}4075 / 0{,}8542 = 0{,}4771$, yani $A = 61{,}5^\circ$. Bugünün eğikliği ($23{,}44^\circ$) ile aynı hesap $62{,}3^\circ$ veriyor; fark 0,7°. Güneş, MÖ 3300'de yaz gündönümünde bugünkünden biraz daha kuzeyden doğuyordu. Kış gündönümü doğuşu $118{,}5^\circ$, ekinoksta ise tam $90^\circ$ (doğu).
+
+<Etiketli tur="yorum">
+Gün kaydırıcısı "ilkbahar ekinoksundan beri geçen gün" cinsinden çalışıyor; tarih değil. Günberi ve dış merkezlik için doğrusal bir yaklaşım kullandım. Bugünün günberisini kullanırsam aynı günde güneşin ekliptik boylamı en çok yaklaşık 4,7° (yaklaşık beş gün) oynuyor. Yani mevsim gününü beş gün kadar yanlış okuyabilirim. Gündönümlerinde doğuş yönü ise yalnız ε'a bağlı olduğundan bu belirsizlikten etkilenmiyor. Atmosferin ışığı kırması da hesapta yok: ufka yakın güneş gerçekte yaklaşık yarım derece yüksekte görünür.
+</Etiketli>
+
+## Bina neye bakıyor?
+
+Beyaz Tapınak'ın köşeleri ana yönlere bakıyor; yani duvarları 45° dönük. Bu, bir hizalamanın işareti olabilir mi, diye merak ettim. Sahnede "Bina neye bakıyor?" kutusunu açınca Beyaz Tapınak'tan altı çizgi çıkıyor: yaz gündönümü, ekinoks ve kış gündönümü için doğuş ve batış yönleri. Binayı kaydırıcıyla döndürebilir, her yönün en yakın duvar doğrultusundan kaç derece uzakta olduğunu tabloda okuyabilirsin.
+
+Hesabım şu: yapının köşeleri ana yönlere bakıyorsa duvarlar 45°, 135°, 225° ve 315° doğrultusunda. Yaz gündönümü doğuşu (61,5°) ile en yakın duvar doğrultusu (45°) arasında 16,5° var. Ekinoks doğuşu (90°) ile fark 45°. Kış gündönümü doğuşu (118,5°) ile 135° arasında yine 16,5°. Yani bu yön, gündönümü ya da ekinoksa ayarlı görünmüyor.
+
+<Etiketli tur="tamamlama">
+Bulabildiğim kaynaklar yalnızca "köşeler ana yönlere bakıyor" diyor; gerçek sapmayı sayıyla veren bir kaynak bulamadım. 16,5°'lik farkı birkaç derecelik bir ölçüm hatası kapatmaz, ama bu bir ölçü değil, benim varsayımımdan çıkan bir hesap. Yapının uzun ekseninin hangi çapraza baktığını da kaynaklarda bulamadım: sahnede onu KB–GD seçtim ve bunu tamamlama olarak işaretledim. Karşılaştırma duvar doğrultularına göre olduğu için bu seçimden bağımsız.
+</Etiketli>
+
+## Zaman çizgisi
+
+<ZamanCizgisi noktalar={noktalar} araliklar={[{ ad: 'Uruk IV → Uruk III', a: 'uruk-iv', b: 'uruk-iii' }]} enFazla={5500} baslik="Zaman çizgisi · bugünden geriye (Uruk)" />
+
+## Kaynaklar
+
+- Wikipedia, [Uruk](https://en.wikipedia.org/wiki/Uruk) (konum, dönemler, Eanna yapıları) ve [Anu ziggurat](https://en.wikipedia.org/wiki/Anu_ziggurat) (terasın yüksekliği, Uruk III).
+- CDLI Wiki, [Uruk (Warka)](https://cdli.ox.ac.uk/wiki/doku.php?id=uruk_mod._warka) (D Tapınağı 80 × 50 m, Eanna IV katmanları) ve [Uruk IV dönemi](https://cdli.mpiwg-berlin.mpg.de/periods/3).
+- Smarthistory, "White Temple and ziggurat, Uruk" (17,5 × 22,3 m, köşeler ana yönlerde; LibreTexts üzerinden okudum).
+- artefacts-berlin (DAI görselleştirme projesi), [Beyaz Tapınak](https://www.artefacts-berlin.de/portfolio-item/uruk-visualisation-project-the-white-temple/) (terasın üst yüzü yaklaşık 45 × 50 m, yaklaşık 12 m).
+- Norton, [Uruk dönemi](https://nerd.wwnorton.com/ebooks/epub/histartglobal/EPUB/content/1.3.0.2-chapter03.xhtml) (Kireçtaşı Tapınağı yaklaşık 76 × 30 m).
+- ICOM (koni ölçüleri) ve Carlos Müzesi, [mozaik konisi](https://collections.carlos.emory.edu/objects/972/cone-for-mosaic-wall-decoration) (boy, çap, renkler).
+- Metropolitan Museum of Art, ["Uruk: The First City"](https://www.metmuseum.org/toah/hd/uruk/hd_uruk.htm) (Erken Hanedan dönemi ve sur).
+- Esri StoryMaps, [Uruk'un iki bölgesi](https://storymaps.arcgis.com/stories/467ccf7ee1ee4ba4ba5b494dfb0e46ef) (Geç Uruk'ta kentin yaklaşık 2,5 km² olması; Nissen 2019 ve Cruseman 2019'a dayanıyor, ikincil kaynak).
+- Güneşin hesabı: Laskar ve ark. (1986), ekliptiğin eğikliği polinomu; Meeus, *Astronomical Algorithms*, yörünge öğeleri (doğrusal yaklaşım).
