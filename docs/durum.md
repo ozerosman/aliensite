@@ -3,6 +3,7 @@
 Son güncelleme: 25 Aralık 2026 (v0.20.1 · Gezegenlerin içi, uydular, halka).
 
 ## Sürüm
+v0.19.1 (Fâtiha) dal `kuran-2-fatiha`. v0.18.2 birleşti (PR #47, `5fc611f`).
 v0.18.2 (Taş Tepeler) dal `kadim-3-tas-tepeler`. v0.17.1 birleşti (PR #46, `4e0eafb`).
 v0.17.1 (Direnç ailesi) v0.20.1'den sonra birleşti; `package.json` 0.20.1'de kaldı (sürüm geri alınmaz), Güncellemeler'de kendi kaydı var. v0.20.1 birleşti (PR #45, `4802780`).
 v0.20.1 (gezegenlerin içi, uydular, halka) Merkez kodladı, dal `astronomi-1-gezegenler`; `package.json` 0.20.1. v0.20.0 birleşti (PR #44, `0892ea4`). Release bekleyenler: v0.18.1 (`b56f3ff`), v0.19.0 (`8aa83b5`), v0.20.0 (`0892ea4`), v0.20.1.
@@ -351,6 +352,11 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Açık mod: kaldırılma sebebi, yapılmış açık modun iyi olmamasıydı; açık mod fikrinin kendisi reddedilmedi. Şimdilik site tek temalı, koyu.
 - Sıra (v0.6 sonrası güncel): v0.7 alan integralleri (çizgi ve yüzey integralleri, Stokes ve diverjans teoreminin görsel hali), v0.8 fonksiyon çizici, v0.9 karmaşık düzlem ve seriler, v0.10 Fourier, matris ve Lagrange, v0.11 Günlük Düşünce, v1.0.0 Kepler + EMT.
 
+## v0.19.1'de yapılanlar (Fâtiha)
+- Sayfa `kuran/sureler/fatiha.mdx`, bileşen `AyetSayfasi.astro` (sure numarasıyla çalışır). Veri `src/data/kuran/sure/001*.json`: metin ve bölütler `araclar/kuran/ayet-isle.py` ile Tanzil 1.1 (sha256 denetimli) ve QAC 0.4'ten; okunuş, kelime karşılığı ve kök anlamı `-sozluk`; tefsir görüşleri `-tefsir` (her biri kaynak ve yer bilgisiyle).
+- Meal yok: Elmalılı'nın özgün metninin doğrulanabilir kopyası bulunamadı. Osman'ın elinde basılı özgün baskı varsa oradan eklenebilir.
+- Tefsir görüşleri çoğunlukla ikincil makalelerden; birincil eserlerden denetlenmedi.
+
 ## v0.18.2'de yapılanlar (Taş Tepeler)
 - Sayfa `medeniyetler/tas-tepeler.mdx`; harita `TasTepeler.astro` (SVG), veri `src/data/kadim/tas-tepeler.json` (12 yer, her biri kaynaklı), uzaklık `uzaklik.ts` (testli). `GorusSeridi.astro` yıl sırası.
 - Yoğunburç ve Söğüt Tarlası'nın güvenilir koordinatı bulunamadı; haritada yok, altında yazıyor.
@@ -376,7 +382,7 @@ Yeni akış (25 Aralık 2026, Osman: "yap"): PR birleştirme ve Release'i Merkez
 - Plandan farklar: yazıyla arama yerine cisim düğmeleri; "Bu ışık yola çıktığında" satırı süre olarak yazıyor, tarih sayfalarına bağlantı v0.23'te anlam kazanacak. Gerçek ekran kartında akıcılık ölçülmedi.
 
 ## Sıradaki adım
-v0.19.1 Fâtiha, sonra v0.20.2 · Dünya'dan bakınca. Ayrıca onaylı ama plansız: Gradyan arazisi (tek sürümlük araç) ve EMT ilk paketi (vizyonda not var).
+v0.20.2 · Dünya'dan bakınca. Ayrıca onaylı ama plansız: Gradyan arazisi (tek sürümlük araç) ve EMT ilk paketi (vizyonda not var).
 **v0.20 · Astronomi I** planı yazıldı (25 Aralık 2026; `docs/planlar/v0.20-astronomi-1.md`), Osman'ın "en optimal nasıl ilerleyebiliyorsak öyle yap" sözüyle (25 Aralık) önerilen cevaplarla onaylandı. Yol haritası: Güneş Sistemi (v0.20) → 88 takımyıldızı (v0.21) → teleskop (v0.22) → Samanyolu (v0.23) → galaksiler (v0.24); hepsi tek gezgin.
 Üst menü (25 Aralık 2026, Merkez): ana bölümler `site.config.ts` › `menuUst` listesinde, kalanlar "Diğer" altında. Yeni bölüm üstte dursun isteniyorsa listeye eklenir.
 Aynı anda yürüyen üç aşama (25 Aralık 2026): **v0.17 · Elektronik I** (bütün pasif komponentler; plan `docs/planlar/v0.17-elektronik-1.md`), **v0.18 · Kadim Dünya I** (Göbeklitepe; plan `docs/planlar/v0.18-kadim-1.md`), **v0.19 · Kuran I** (Vahyin 23 yılı: dönemin 3B haritası, siyer zaman çizgisi, 23 yılı oynatan animasyon, kelime katmanı, tefsirler, kök ağı; plan `docs/planlar/v0.19-kuran-1.md`). Üç planın PR'ları birleşti (#34–#37). Sürüm numarası: sonra birleşen PR `package.json` sürümünü düşürmez. Aşama PR'ları `durum.md`'de çakışırsa Merkez birleştirir.

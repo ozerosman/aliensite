@@ -239,7 +239,8 @@ export const bolumler: BolumAyar[] = [
     aciklama: 'Kuran, indiği yer ve dönemle birlikte: harita, siyer ve sureler; sonra ayet ayet kelime katmanı ve tefsirler.',
     dunya: 'kuran',
     kapi: true,
-    dersler: [{ id: 'vahiy', baslik: 'Vahyin 23 yılı', aciklama: 'Dönemin haritası, siyer zaman çizgisi ve surelerin dönemlere yerleşmesi' }],
+    dersler: [{ id: 'vahiy', baslik: 'Vahyin 23 yılı', aciklama: 'Dönemin haritası, siyer zaman çizgisi ve surelerin dönemlere yerleşmesi' },
+      { id: 'sureler', baslik: 'Sureler', aciklama: 'Ayet ayet: kelimeler, kökler ve müfessirlerin cevapları' }],
   },
   {
     id: 'kadim',

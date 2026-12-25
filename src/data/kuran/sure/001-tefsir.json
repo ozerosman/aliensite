@@ -1,0 +1,229 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "Besmele surenin ayeti mi?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "“Allah’ın adıyla okuyorum” demek: bir işe Allah’a sığınarak başlamak.",
+     "yer": "I/73, makalede s. 12",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    },
+    {
+     "kim": "zemahseri",
+     "gorus": "Mekke ve Kûfe kıraat imamlarına göre besmelenin surenin başında bir ayet olduğunu aktarıyor. Delil: sahabe besmeleyi mushafa yazdı, “âmin”i yazmadı.",
+     "yer": "makalede s. 11",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Fâtiha’nın başındaki besmeleyi Fâtiha’dan bir ayet sayıyor.",
+     "yer": "I/281, makalede s. 11–12",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    }
+   ]
+  },
+  "2": {
+   "soru": "Hamd, şükürden farklı mı?",
+   "gorusler": [
+    {
+     "kim": "zemahseri",
+     "gorus": "Hamd, isteyerek yapılmış bir güzelliğe karşı dille yapılan övgüdür.",
+     "yer": "makalede s. 84–85",
+     "kaynak": "Mustafa ve Tezcan 2024, BALAGH 4/2",
+     "url": "https://dergipark.org.tr/en/download/article-file/4009049"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Hamd Allah’ın hakkı ve mülküdür; önce kalpte olan bir şeydir.",
+     "yer": "I/308, makalede s. 16",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Hangisinin daha geniş olduğunda bilginler ayrılıyor. Hamd bir iyilik görmeden de olur; şükür iyiliğe karşılıktır ama dille, gönülle ve davranışla yapılır.",
+     "yer": "Fâtiha 2",
+     "kaynak": "İbn Kesîr tefsirinin Türkçe çevirisi, Fâtiha",
+     "url": "http://fatihatefsiri.blogspot.com/2007/11/ibn-kesir-tefsiri-nde-fatiha.html"
+    },
+    {
+     "kim": "elmalili",
+     "gorus": "Her hamd övgüdür, ama her övgü hamd değildir. Övgü cansıza da yapılır; hamd, dileyerek iyilik yapana.",
+     "yer": "Fâtiha 2",
+     "kaynak": "Hak Dini Kur’an Dili, Fâtiha",
+     "url": "https://archive.org/download/elmalili-muhammed-hamdi-yazir-original-hak-dini-kuran-dili/1.surelerin%20ini%C5%9F%20sebepleri%20-%20Fatiha.pdf"
+    }
+   ]
+  },
+  "3": {
+   "soru": "Rahmân ile Rahîm arasındaki fark ne?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "Rahmân yalnız Allah için kullanılır: kulun benzerini yapamayacağı nimetleri verir. Rahîm başkası için de söylenebilir.",
+     "yer": "I/325, 328, makalede s. 17",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "İkisi de aynı kökten pekiştirme kalıbı; Rahmân daha kapsamlı. Rahîm’in müminlere özgü olduğunu söyleyenleri de, tersini savunanları da aktarıyor.",
+     "yer": "Fâtiha 1 ve 3",
+     "kaynak": "İbn Kesîr tefsirinin Türkçe çevirisi, Fâtiha",
+     "url": "http://fatihatefsiri.blogspot.com/2007/11/ibn-kesir-tefsiri-nde-fatiha.html"
+    }
+   ]
+  },
+  "4": {
+   "soru": "Mâlik mi, melik mi?",
+   "giris": "Bu kelime iki türlü okunuyor. Mâlik: sahip. Melik: hükümdar.",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Melik okuyuşunu tercih ediyor: o gün bütün hükümranlık Allah’ındır.",
+     "yer": "I/150, makalede s. 504–505",
+     "kaynak": "Öztürk 2025, SBAD 20/2",
+     "url": "https://dergipark.org.tr/tr/download/article-file/5117435"
+    },
+    {
+     "kim": "zemahseri",
+     "gorus": "Melik daha güzel: sahip olmak herkes için söylenebilir, hükümranlık özeldir.",
+     "yer": "I/11, makalede s. 504–505",
+     "kaynak": "Öztürk 2025, SBAD 20/2",
+     "url": "https://dergipark.org.tr/tr/download/article-file/5117435"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Mâlik kulların sahibi, melik halkın hükümdarı. Gerçek melik Allah’tır, çünkü mülkü vermekle eksilmez.",
+     "yer": "I/332, 336, makalede s. 17–19",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    }
+   ]
+  },
+  "5": {
+   "soru": "Söz neden birden “sana” diye dönüyor?",
+   "gorusler": [
+    {
+     "kim": "zemahseri",
+     "gorus": "Üçüncü kişiden ikinci kişiye geçiş (iltifat) söze tat ve canlılık katar.",
+     "yer": "makalede s. 88",
+     "kaynak": "Mustafa ve Tezcan 2024, BALAGH 4/2",
+     "url": "https://dergipark.org.tr/en/download/article-file/4009049"
+    },
+    {
+     "kim": "razi",
+     "gorus": "“Sana” kelimesinin öne alınması sınırlama bildirir: senden başkasına kulluk etmem. Bu katıksız tevhittir.",
+     "yer": "I/338, 340, makalede s. 19",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    }
+   ]
+  },
+  "6": {
+   "soru": "Zaten inanan biri neden hidayet ister?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "“Bize yol göster, bizi doğru yolda sabit kıl” demek. “Hidayetimizi artır” yorumunu kabul etmiyor.",
+     "yer": "I/165 vd., 174; makalelerde s. 76 ve s. 21",
+     "kaynak": "Ethem 2015, PAÜ İlahiyat Dergisi 4",
+     "url": "https://dergipark.org.tr/en/download/article-file/160601"
+    },
+    {
+     "kim": "zemahseri",
+     "gorus": "İstenen, var olan hidayetin artırılması.",
+     "yer": "makalede s. 89",
+     "kaynak": "Mustafa ve Tezcan 2024, BALAGH 4/2",
+     "url": "https://dergipark.org.tr/en/download/article-file/4009049"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Doğru yol, Allah’tan başka her şeyden yüz çevirip bütün kalple O’na yönelmek; peygamberler gibi sabredip sebat etmek.",
+     "yer": "I/355, makalede s. 23",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    }
+   ]
+  },
+  "7": {
+   "soru": "Öfkeye uğrayanlar ve yolunu yitirenler kim?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Rivayetlere dayanarak ilkini Yahudiler, ikincisini Hristiyanlar diye açıklıyor.",
+     "yer": "I/185 vd., makalede s. 76–77",
+     "kaynak": "Ethem 2015, PAÜ İlahiyat Dergisi 4",
+     "url": "https://dergipark.org.tr/en/download/article-file/160601"
+    },
+    {
+     "kim": "zemahseri",
+     "gorus": "Dil çözümlemesi yapıyor, rivayet vermiyor. Yahudi–Hristiyan yorumunu zayıf bir görüş olarak anıyor.",
+     "yer": "I/122–123, makalede s. 78–79",
+     "kaynak": "Ethem 2015, PAÜ İlahiyat Dergisi 4",
+     "url": "https://dergipark.org.tr/en/download/article-file/160601"
+    },
+    {
+     "kim": "razi",
+     "gorus": "Meşhur görüşü aktardıktan sonra kendi ayrımını kuruyor: itaat edenler, bilerek günah işleyenler, bilmediği için yoldan çıkanlar.",
+     "yer": "I/363, 365, makalede s. 24–25",
+     "kaynak": "Gündoğar 2017, Mâtürîdî ve Râzî’de Fâtiha",
+     "url": "https://dergipark.org.tr/en/download/article-file/1733953"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Rivayetlere dayanan yorumu benimsiyor.",
+     "yer": "I/225–226, makalede s. 77",
+     "kaynak": "Ethem 2015, PAÜ İlahiyat Dergisi 4",
+     "url": "https://dergipark.org.tr/en/download/article-file/160601"
+    }
+   ],
+   "yorum": {
+    "yazi": "Bu kelimelerin belirli topluluklara bağlanması tartışmalı. Kurtubî müfessirlerin ayrıldığını yazıyor; Halil Aldemir, ilgili hadislerin Fâtiha’yla bağının açık olmadığını söylüyor. Ayetin kendisi bir topluluk adı vermiyor.",
+    "kaynak": "Ethem 2015, PAÜ İlahiyat Dergisi 4, s. 76–78",
+    "url": "https://dergipark.org.tr/en/download/article-file/160601"
+   }
+  }
+ }
+}
