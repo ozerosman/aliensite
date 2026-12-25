@@ -53,7 +53,7 @@ export async function kur(kok: HTMLElement) {
       const ac = s.oneri ? (s.oneri.fe ? `${s.oneri.fe} mm → ${tr(s.oneri.M, 3)}×` : `${tr(s.oneri.M, 3)}× (sabit)`) : '—';
       const hedefId = s.tur === 'ay' ? 'ay' : s.tur === 'gezegen' ? s.id : s.id;
       const q = new URLSearchParams({ alet: a.id, hedef: hedefId, bortle: String(B) }); if (s.oneri?.fe) q.set('fe', String(s.oneri.fe));
-      tr_.innerHTML = `<td><i class="nk k${s.kolay}"></i>${esc(s.ad)}<small>${esc(s.altTur)}</small></td><td>${tr(s.yuk, 3)}° ${esc(s.yon)}</td><td>${s.kadir == null ? '—' : tr(s.kadir, 3)}</td><td>${s.boyDk >= 1 ? tr(s.boyDk, 3) + '′' : tr(s.boyDk * 60, 3) + '″'}</td><td>${KOLAYLIK_AD[s.kolay]}${s.neden ? `<small>${esc(s.neden)}</small>` : ''}</td><td>${s.oneri?.fe || a.sabitM ? ac : '—'}</td><td>${a.sabitM ? '' : `<a class="dugme" href="${goz}?${q}" data-satir="${esc(s.id)}">Bak →</a>`}</td>`;
+      tr_.innerHTML = `<td><i class="nk k${s.kolay}"></i>${esc(s.ad)}<small>${esc(s.altTur)}</small></td><td>${tr(s.yuk, 3)}° ${esc(s.yon)}</td><td>${s.kadir == null ? '—' : tr(s.kadir, 3)}</td><td>${s.boyDk >= 1 ? tr(s.boyDk, 3) + '′' : tr(s.boyDk * 60, 3) + '″'}</td><td>${KOLAYLIK_AD[s.kolay]}${s.neden ? `<small>${esc(s.neden)}</small>` : ''}</td><td>${s.oneri?.fe || a.sabitM ? ac : '—'}</td><td><a class="dugme" href="${goz}?${q}" data-satir="${esc(s.id)}">Bak →</a></td>`;
       tr_.addEventListener('click', () => { secili = s.id; harita(); govde.querySelectorAll('tr').forEach((r) => r.classList.toggle('sec', r === tr_)); });
       govde.append(tr_);
     }
