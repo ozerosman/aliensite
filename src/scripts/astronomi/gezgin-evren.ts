@@ -35,16 +35,16 @@ interface AgJson { L: number; n: number; yontem: string }
 /** Elle girilen büyük galaksiler. Konum ve uzaklık kaynaklı; yönelim ve boy RC3'ten ve makalelerden HATIRLANARAK girildi, yaklaşık. */
 interface BuyukSpec {
   id: string; ad: string; tur: string; ra: number; dec: number; kpc: number; dkpc: number; kaynakD: string; R: number; incl: number; pa: number; yakin: 1 | -1;
-  narm: number; pitch: number; bulge: number; disk: number; yass: number; renk: [number, number, number][]; n: number; bilgi: string;
+  narm: number; pitch: number; bulge: number; disk: number; yass: number; bar?: number; seed?: number; renk: [number, number, number][]; n: number; bilgi: string;
 }
 const BUYUK: BuyukSpec[] = [
-  { id: 'g-m31', ad: 'Andromeda (M31)', tur: 'sarmal galaksi', ra: 10.6847, dec: 41.2690, kpc: 785, dkpc: 25, kaynakD: 'McConnachie ve ark. 2005 (kırmızı dev kolu ucu)', R: 21.7, incl: 77, pa: 38, yakin: 1, narm: 2, pitch: 9 * DER, bulge: 1.3, disk: 0.8, yass: 1,
+  { id: 'g-m31', ad: 'Andromeda (M31)', tur: 'sarmal galaksi', ra: 10.6847, dec: 41.2690, kpc: 785, dkpc: 25, kaynakD: 'McConnachie ve ark. 2005 (kırmızı dev kolu ucu)', R: 21.7, incl: 77, pa: 38, yakin: 1, narm: 2, pitch: 9 * DER, bulge: 1.3, disk: 0.8, yass: 1, bar: 0.25, seed: 1.3,
     renk: [[1, 0.8, 0.5], [0.62, 0.78, 1], [0.95, 0.88, 0.7]], n: 36000, bilgi: 'Yerel Grup\'un en büyük galaksisi. Samanyolu\'na saniyede yüzlerce kilometreyle yaklaşıyor; yaklaşık 4–5 milyar yıl sonra ikisi birleşmeye başlayacak.' },
-  { id: 'g-m33', ad: 'Üçgen Galaksisi (M33)', tur: 'sarmal galaksi', ra: 23.4621, dec: 30.6602, kpc: 809, dkpc: 24, kaynakD: 'McConnachie ve ark. 2005 (kırmızı dev kolu ucu)', R: 8.3, incl: 56, pa: 23, yakin: 1, narm: 2, pitch: 22 * DER, bulge: 0.15, disk: 0.9, yass: 1,
+  { id: 'g-m33', ad: 'Üçgen Galaksisi (M33)', tur: 'sarmal galaksi', ra: 23.4621, dec: 30.6602, kpc: 809, dkpc: 24, kaynakD: 'McConnachie ve ark. 2005 (kırmızı dev kolu ucu)', R: 8.3, incl: 56, pa: 23, yakin: 1, narm: 2, pitch: 22 * DER, bulge: 0.15, disk: 0.9, yass: 1, bar: 0, seed: 4.1,
     renk: [[1, 0.85, 0.6], [0.55, 0.78, 1], [0.8, 0.88, 1]], n: 14000, bilgi: 'Yerel Grup\'un üçüncü büyük galaksisi; çubuğu ve çıkıntısı yok, genç mavi yıldız bölgeleri dolu.' },
-  { id: 'g-lmc', ad: 'Büyük Macellan Bulutu', tur: 'cüce düzensiz galaksi (çubuklu)', ra: 78.76, dec: -69.19, kpc: 49.59, dkpc: 0.5, kaynakD: 'Local Volume Database (Pace 2025)', R: 4.7, incl: 34, pa: 139, yakin: 1, narm: 1, pitch: 25 * DER, bulge: 0.1, disk: 0.8, yass: 1,
+  { id: 'g-lmc', ad: 'Büyük Macellan Bulutu', tur: 'cüce düzensiz galaksi (çubuklu)', ra: 78.76, dec: -69.19, kpc: 49.59, dkpc: 0.5, kaynakD: 'Local Volume Database (Pace 2025)', R: 4.7, incl: 34, pa: 139, yakin: 1, narm: 1, pitch: 25 * DER, bulge: 0.1, disk: 0.8, yass: 1, bar: 0.7, seed: 2.2,
     renk: [[1, 0.85, 0.6], [0.6, 0.8, 1], [0.85, 0.9, 1]], n: 9000, bilgi: 'Samanyolu\'nun en büyük uydusu. Samanyolu\'nun çekimiyle biçimi bozulmuş; tek belirgin kolu var.' },
-  { id: 'g-smc', ad: 'Küçük Macellan Bulutu', tur: 'cüce düzensiz galaksi', ra: 16.25, dec: -72.42, kpc: 62.09, dkpc: 0.6, kaynakD: 'Local Volume Database (Pace 2025)', R: 2.9, incl: 0, pa: 45, yakin: 1, narm: 0, pitch: 0.3, bulge: 0.1, disk: 0.9, yass: 0.55,
+  { id: 'g-smc', ad: 'Küçük Macellan Bulutu', tur: 'cüce düzensiz galaksi', ra: 16.25, dec: -72.42, kpc: 62.09, dkpc: 0.6, kaynakD: 'Local Volume Database (Pace 2025)', R: 2.9, incl: 0, pa: 45, yakin: 1, narm: 0, pitch: 0.3, bulge: 0.1, disk: 0.9, yass: 0.55, bar: 0.2, seed: 6.4,
     renk: [[1, 0.9, 0.7], [0.7, 0.85, 1], [0.9, 0.93, 1]], n: 5000, bilgi: 'Büyük Macellan Bulutu ile birlikte Samanyolu\'nun çevresinde dolanıyor; ikisinin arasında hidrojenden bir köprü uzanıyor.' },
 ];
 const R_MW = DISK.kenar / 1000; // kpc
@@ -69,23 +69,36 @@ const ekliptikSahne = (v: THREE.Vector3) => new THREE.Vector3(v.x, v.z, -v.y);
 
 // ---------- Galaksi çizimi: ölçeklenebilir düzlem + yıldız bulutu ----------
 const GAL_V = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const GAL_F = `varying vec2 vP; uniform float guc, pitch, narm, bulge, disk, yass; uniform vec3 cCek, cKol, cDisk;
+const GAL_F = `varying vec2 vP; uniform float guc, pitch, narm, bulge, disk, yass, bar, seed, ton, kucuk, poz; uniform vec3 cCek, cKol, cDisk;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + vec2(17.1, 9.7); a *= 0.5; } return s; }
   void main(){
     vec2 p = vec2(vP.x, vP.y / max(yass, 0.05)); float r = length(p); if (r > 1.0) discard;
     float th = atan(p.y, p.x);
-    float kenar = 1.0 - smoothstep(0.78, 1.0, r);
-    float b = bulge * exp(-pow(r / 0.10, 1.3));
-    float d = disk * exp(-r / 0.27);
-    float ph = narm * (th - log(max(r, 0.03) / 0.12) / tan(pitch));
-    float kol = narm > 0.5 ? pow(0.5 + 0.5 * cos(ph), 2.3) : 0.5;
-    float toz = narm > 0.5 ? pow(0.5 + 0.5 * cos(ph + 0.95), 5.0) * smoothstep(0.08, 0.28, r) * exp(-r / 0.55) : 0.0;
-    vec3 c = cCek * b + cDisk * d * 0.55 + cKol * d * kol * 0.9;
-    c *= (1.0 - 0.7 * toz);
-    c += vec3(0.5, 0.65, 1.0) * 0.012 * exp(-r / 0.8);
-    gl_FragColor = vec4(c * kenar * guc, 1.0);
+    float n1 = fbm(p * 5.0 + seed), n2 = fbm(p * 13.0 + seed * 1.7);
+    float kenar = 1.0 - smoothstep(0.72, 1.0, r);
+    float b = bulge * 0.55 * exp(-pow(r / 0.085, 0.85));
+    float bx = p.x * cos(seed) + p.y * sin(seed), by = -p.x * sin(seed) + p.y * cos(seed);
+    float cub = bar * exp(-(pow(bx / 0.20, 2.0) + pow(by / 0.055, 2.0)));
+    float d = disk * exp(-r / 0.30);
+    float ph = narm * (th - log(max(r, 0.04) / 0.10) / tan(pitch)) + 1.7 * (n1 - 0.5);
+    float kol = narm > 0.5 ? pow(0.5 + 0.5 * cos(ph), 1.4) * (0.55 + 0.45 * n2) * smoothstep(0.05, 0.2, r) : 0.35 + 0.5 * n1;
+    float toz = narm > 0.5 ? pow(0.5 + 0.5 * cos(ph + 0.85), 4.0) * smoothstep(0.07, 0.22, r) * exp(-r / 0.6) * (0.5 + 0.8 * n2) : 0.25 * smoothstep(0.35, 0.8, n2);
+    float hii = narm > 0.5 ? pow(smoothstep(0.58, 0.88, vn(p * 34.0 + seed * 3.0)), 2.0) * kol * d * smoothstep(0.12, 0.3, r) : 0.0;
+    vec3 c = cCek * (b + 0.8 * cub) + cDisk * d * 0.42 * (0.8 + 0.4 * n1) + cKol * d * (0.28 + 1.05 * kol) * 0.9;
+    c *= 1.0 - 0.65 * clamp(toz, 0.0, 1.0);
+    c += vec3(1.0, 0.38, 0.62) * hii * ton * 5.0;
+    c += vec3(0.45, 0.6, 1.0) * 0.02 * exp(-r / 0.7);
+    c *= kenar;
+    vec3 ort = cCek * 0.5 + cDisk * 0.35 + cKol * 0.25;
+    vec3 leke = ort * exp(-r * r * 7.0) * (bulge * 0.6 + disk * 0.5) * 1.4;
+    c = mix(c, leke, kucuk);
+    c = vec3(1.0) - exp(-c * poz);
+    gl_FragColor = vec4(c * guc, 1.0);
   }`;
 const NOKTA_V = `attribute vec3 renk; varying vec3 vR; uniform float dpr, boy; void main(){ vR = renk; gl_PointSize = boy * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const NOKTA_F = `varying vec3 vR; uniform float guc; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.1, d) * 0.55 * guc; if (a < 0.01) discard; gl_FragColor = vec4(vR, a); }`;
+const NOKTA_F = `varying vec3 vR; uniform float guc; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, d) * 0.9 * guc; if (a < 0.01) discard; gl_FragColor = vec4(vR, a); }`;
 
 interface Buyuk {
   spec: BuyukSpec; merkez: V3; // AB, ekliptik
@@ -97,9 +110,9 @@ function gokNoktalari(s: BuyukSpec, ek: ReturnType<typeof eksenler>): THREE.Poin
   let tohum = 0x9e3779b9 ^ s.id.length * 7919; // tekrarlanabilir
   const rnd = () => { tohum = (tohum + 0x6d2b79f5) | 0; let t = Math.imul(tohum ^ (tohum >>> 15), 1 | tohum); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
-  const N = s.n, P = new Float32Array(N * 3), C = new Float32Array(N * 3);
+  const N = Math.round(s.n / 7), P = new Float32Array(N * 3), C = new Float32Array(N * 3);
   const topB = s.bulge * 0.1 * 0.1 * 6, topD = s.disk * 0.27 * 0.27;
-  const pBulge = topB / (topB + topD);
+  const pBulge = 0.35 * topB / (topB + topD);
   for (let i = 0; i < N; i++) {
     let x: number, y: number, z: number, c: number[];
     if (rnd() < pBulge) { x = gauss() * 0.075; y = gauss() * 0.075 * s.yass; z = gauss() * 0.045; c = s.renk[0]; }
@@ -116,7 +129,7 @@ function gokNoktalari(s: BuyukSpec, ek: ReturnType<typeof eksenler>): THREE.Poin
       x = R * Math.cos(th); y = R * Math.sin(th) * s.yass; z = gauss() * 0.012;
       c = arm ? s.renk[1] : s.renk[2];
     }
-    const g = 0.55 + 0.45 * rnd();
+    const g = 0.6 + 0.4 * Math.pow(rnd(), 3);
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
     C[i * 3] = c[0] * g; C[i * 3 + 1] = c[1] * g; C[i * 3 + 2] = c[2] * g;
   }
@@ -124,19 +137,39 @@ function gokNoktalari(s: BuyukSpec, ek: ReturnType<typeof eksenler>): THREE.Poin
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   geo.setAttribute('renk', new THREE.BufferAttribute(C, 3));
-  const mal = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: 1 }, boy: { value: 1.7 }, guc: { value: 0 } }, vertexShader: NOKTA_V, fragmentShader: NOKTA_F });
+  const mal = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: 1 }, boy: { value: 2.4 }, guc: { value: 0 } }, vertexShader: NOKTA_V, fragmentShader: NOKTA_F });
   const pts = new THREE.Points(geo, mal);
   pts.frustumCulled = false;
   return pts;
 }
 
 // ---------- 2MRS / Yerel Grup / ağ noktaları ----------
-const GAL_PTS_V = `attribute float par; attribute float cap; varying float vA; uniform float dpr, pb, olcek, guc, fiz;
+const GAL_PTS_V = `attribute float par; attribute float cap; attribute float tip; attribute float ba; attribute float ang; varying float vA; varying float vT; varying float vBa; varying float vAng; varying float vPx;
+  uniform float dpr, pb, olcek, guc, fiz, minpx, maxpx, harita;
   void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float z = max(-mv.z, 1e-12);
-    // fiz=1: par = log10(L/L*); görünür parlaklık ∝ L/d², z sahne birimidir (k ile ölçekli): gerçek uzaklık d = z / olcek (Mpc). fiz=0: par doğrudan saydamlık (sembolik)
-    float b = fiz > 0.5 ? clamp(0.8 + 0.4 * (par - 2.0 * log(z / olcek) / 2.302585), 0.05, 1.0) : par;
-    float px = cap * olcek / z * pb; gl_PointSize = clamp(px, 3.2, 22.0) * dpr; vA = guc * b * (px < 5.0 ? 1.0 : clamp(5.0 / px, 0.45, 1.0)); gl_Position = projectionMatrix * mv; }`;
-const GAL_PTS_F = `varying float vA; uniform vec3 renk; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.3, d) * vA; if (a < 0.01) discard; gl_FragColor = vec4(renk, a); }`;
+    // fiz=1: par = log10(L/L*); görünür parlaklık ∝ L/d², z sahne birimidir (k ile ölçekli): gerçek uzaklık d = z / olcek (Mpc). Harita bakışında hepsi okunur olsun diye sabit parlaklığa geçilir (yalnız görünürlük için).
+    float fizik = clamp(0.8 + 0.4 * (par - 2.0 * log(z / olcek) / 2.302585), 0.5, 1.0);
+    float harit = clamp(0.78 + 0.22 * par, 0.55, 1.0);
+    float b = fiz > 0.5 ? mix(fizik, harit, harita) : par;
+    float px = cap * olcek / z * pb; vPx = px; vT = tip; vBa = ba; vAng = ang;
+    gl_PointSize = clamp(px, minpx, maxpx) * dpr; vA = guc * b; gl_Position = projectionMatrix * mv; }`;
+const GAL_PTS_F = `varying float vA; varying float vT; varying float vBa; varying float vAng; varying float vPx;
+  void main(){
+    vec2 c = (gl_PointCoord - 0.5) * 2.0; c.y = -c.y;
+    float ca = cos(vAng), sa = sin(vAng); vec2 q = vec2(ca * c.x + sa * c.y, -sa * c.x + ca * c.y); q.y /= max(vBa, 0.35);
+    float r = length(q); if (r > 1.0) discard;
+    vec3 col;
+    if (vT < 0.5) { float a = exp(-pow(r, 0.5) * 2.5); col = vec3(1.0, 0.80, 0.50) * a * 1.5; }
+    else if (vT < 1.5) {
+      float core = exp(-r * r * 38.0), disk = exp(-r * 3.0);
+      float th = atan(q.y, q.x); float arm = 0.5 + 0.5 * cos(2.0 * (th - 3.2 * log(max(r, 0.04))));
+      disk *= mix(1.0, 0.4 + 0.9 * arm, smoothstep(10.0, 30.0, vPx));
+      col = (vec3(1.0, 0.82, 0.55) * core * 1.1 + vec3(0.48, 0.70, 1.0) * disk * 0.95) * 1.5;
+    } else { float a = exp(-r * r * 4.0) * 0.8; col = vec3(0.72, 0.82, 1.0) * a; }
+    col *= 1.0 - smoothstep(0.82, 1.0, r);
+    if (max(col.r, max(col.g, col.b)) * vA < 0.012) discard;
+    gl_FragColor = vec4(col, vA);
+  }`;
 const AG_V = `varying float vA; uniform float dpr, guc, r0, r1, r2, r3; void main(){ float r = length(position); vA = guc * smoothstep(r0, r1, r) * (1.0 - smoothstep(r2, r3, r)); gl_PointSize = 1.9 * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const AG_F = `varying float vA; uniform vec3 renk; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.1, d) * vA; if (a < 0.01) discard; gl_FragColor = vec4(renk, a); }`;
 const KABUK_V = `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
@@ -253,15 +286,16 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
       const p = yildizEkliptik(ra, dec, kpc * 1000);
       cuceler.push({ ad, key, yer: [p[0] * PC_AB, p[1] * PC_AB, p[2] * PC_AB], kpc, MV, rh });
     }
-    const n = cuceler.length, P = new Float32Array(n * 3), par = new Float32Array(n), cap = new Float32Array(n);
+    const n = cuceler.length, P = new Float32Array(n * 3), par = new Float32Array(n), cap = new Float32Array(n), tip2 = new Float32Array(n).fill(2), ba2 = new Float32Array(n).fill(1), ang2 = new Float32Array(n);
     cuceler.forEach((c, i) => {
       const e = sahneYerel(c.yer); P[i * 3] = e[0]; P[i * 3 + 1] = e[1]; P[i * 3 + 2] = e[2];
-      par[i] = 0.55 + 0.4 * Math.max(0, Math.min(1, c.MV === null ? 0.3 : (-c.MV - 6) / 12));
+      par[i] = 0.35 + 0.4 * Math.max(0, Math.min(1, c.MV === null ? 0.3 : (-c.MV - 6) / 12));
       cap[i] = (c.rh !== null ? Math.max(0.05, (2 * c.kpc * Math.tan((c.rh / 60) * DER) * 1000) / 1000) : 0.2) / 1000; // Mpc: yarı ışık çapı (kpc → Mpc)
     });
     const geo = kayit(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('par', new THREE.BufferAttribute(par, 1)); geo.setAttribute('cap', new THREE.BufferAttribute(cap, 1));
-    cuceNok = new THREE.Points(geo, kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, pb: { value: 1 }, olcek: { value: 1 }, guc: { value: 0 }, fiz: { value: 0 }, renk: { value: new THREE.Color('#bfe0ff') } }, vertexShader: GAL_PTS_V, fragmentShader: GAL_PTS_F })));
+    geo.setAttribute('tip', new THREE.BufferAttribute(tip2, 1)); geo.setAttribute('ba', new THREE.BufferAttribute(ba2, 1)); geo.setAttribute('ang', new THREE.BufferAttribute(ang2, 1));
+    cuceNok = new THREE.Points(geo, kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, pb: { value: 1 }, olcek: { value: 1 }, guc: { value: 0 }, fiz: { value: 0 }, minpx: { value: 7 }, maxpx: { value: 40 }, harita: { value: 0 } }, vertexShader: GAL_PTS_V, fragmentShader: GAL_PTS_F })));
     cuceNok.frustumCulled = false; cuceNok.renderOrder = -4; kok.add(cuceNok);
     cuceler.forEach((c, i) => {
       if (c.kpc > 450 || (c.MV !== null && c.MV > -12) ) return; // etiketli: yalnız parlak olanlar
@@ -277,7 +311,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
       const ek = eksenler(s.ra, s.dec, s.pa, s.incl, s.yakin);
       const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ekliptikSahne(ek.m), ekliptikSahne(ek.w), ekliptikSahne(ek.n)));
       const mal = kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-        uniforms: { guc: { value: 0 }, pitch: { value: s.pitch }, narm: { value: s.narm }, bulge: { value: s.bulge }, disk: { value: s.disk }, yass: { value: s.yass }, cCek: { value: new THREE.Color(...s.renk[0]) }, cKol: { value: new THREE.Color(...s.renk[1]) }, cDisk: { value: new THREE.Color(...s.renk[2]) } },
+        uniforms: { bar: { value: s.bar ?? 0 }, seed: { value: s.seed ?? 1 }, ton: { value: 0.5 }, kucuk: { value: 0 }, poz: { value: 1.25 }, guc: { value: 0 }, pitch: { value: s.pitch }, narm: { value: s.narm }, bulge: { value: s.bulge }, disk: { value: s.disk }, yass: { value: s.yass }, cCek: { value: new THREE.Color(...s.renk[0]) }, cKol: { value: new THREE.Color(...s.renk[1]) }, cDisk: { value: new THREE.Color(...s.renk[2]) } },
         vertexShader: GAL_V, fragmentShader: GAL_F }));
       const mesh = new THREE.Mesh(kayit(new THREE.PlaneGeometry(2, 2)), mal);
       mesh.frustumCulled = false; mesh.renderOrder = -4; mesh.visible = false; kok.add(mesh);
@@ -330,10 +364,18 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
   }
 
   // ---------- Bulutlar: 2MRS, kozmik ağ ----------
+  const hash01 = (n: number) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+  /** MODEL: 2MRS bu galaksilerin biçim türünü içermiyor. Tür, morfoloji–yoğunluk ilişkisinden tahmin edilir: zengin gruplarda eliptik oranı yüksek, alanda sarmal baskın. 0 = eliptik, 1 = sarmal. */
+  function tipTahmin(i: number): number {
+    const gi = grA[i] ? grupBul.get(grA[i]) : undefined; const nm = gi !== undefined ? ev!.gruplar[gi][4] : 1;
+    const pE = 0.18 + 0.5 * Math.min(1, Math.max(0, (nm - 6) / 54));
+    return hash01(i * 7 + 3) < pE ? 0 : 1;
+  }
   function bulutlariKur() {
     const geo = kayit(new THREE.BufferGeometry());
-    const par = new Float32Array(N), cap = new Float32Array(N);
+    const par = new Float32Array(N), cap = new Float32Array(N), tipA = new Float32Array(N), baF = new Float32Array(N), angF = new Float32Array(N);
     for (let i = 0; i < N; i++) {
+      tipA[i] = tipTahmin(i); baF[i] = Math.max(0.35, baA[i] / 100 || 0.8); angF[i] = hash01(i * 3 + 1) * Math.PI;
       const K = Kk[i] / 100, D = Math.max(Dm[i], 1e-3);
       const MK = K - 5 * Math.log10((D * 1e6) / 10);
       par[i] = -0.4 * (MK + 23.4); // log10(L_K / L*), L* için M_K ≈ −23,4 (yaklaşık)
@@ -341,8 +383,9 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     }
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('par', new THREE.BufferAttribute(par, 1)); geo.setAttribute('cap', new THREE.BufferAttribute(cap, 1));
+    geo.setAttribute('tip', new THREE.BufferAttribute(tipA, 1)); geo.setAttribute('ba', new THREE.BufferAttribute(baF, 1)); geo.setAttribute('ang', new THREE.BufferAttribute(angF, 1));
     galGeo = geo;
-    galPts = new THREE.Points(geo, kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, pb: { value: 1 }, olcek: { value: 1 }, guc: { value: 0 }, fiz: { value: 1 }, renk: { value: new THREE.Color('#ffd9a8') } }, vertexShader: GAL_PTS_V, fragmentShader: GAL_PTS_F })));
+    galPts = new THREE.Points(geo, kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: a.dpr }, pb: { value: 1 }, olcek: { value: 1 }, guc: { value: 0 }, fiz: { value: 1 }, minpx: { value: 3.6 }, maxpx: { value: 96 }, harita: { value: 0 } }, vertexShader: GAL_PTS_V, fragmentShader: GAL_PTS_F })));
     galPts.frustumCulled = false; galPts.renderOrder = -4; kok.add(galPts);
     // kozmik ağ: 800 Mpc'lik periyodik kutu, 3×3×3 döşeme
     const n1 = ag!.n, T = 27, P = new Float32Array(n1 * T * 3);
@@ -417,6 +460,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     const olcK = ev!.olculen[String(i)];
     const zKos = D > 30 ? zUzaklıktan(D) : null;
     const ozel: [string, string][] = [];
+    ozel.push(['Biçim türü', 'MODEL: 2MRS galaksinin türünü vermiyor. Çizimdeki tür, zengin gruplarda eliptiklerin, alanda sarmalların çoğunlukta olduğu istatistikten tahmin edildi; bu galaksi için ölçülmedi.']);
     ozel.push(['Parlaklık', `K kadiri ${tr(K, 3)} (kızılötesi, ölçülen); eksen oranı b/a = ${tr(baA[i] / 100, 2)}`]);
     ozel.push(['Hız (CMB çatısında)', `${tr(cz[i], 4)} km/s (ölçülen, Güneş'in CMB'ye göre hareketi ilk dereceden çıkarıldı)`]);
     if (grup) ozel.push(['Grup', `${grup[7] || 'Lambert 2020 grubu #' + grup[0]} · ${grup[4]} üye · hız dağılımı ${grup[5]} km/s${parmak ? ' · ŞU AN: uzaklık kırmızıya kaymadan, bu yüzden küme boyuna uzuyor (Tanrı\'nın parmakları)' : ' · uzaklık grubun ortak değerinden'}`]);
@@ -424,7 +468,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     const z = zKos ?? zHizdan(cz[i]);
     const yayil = D > 30 ? yayilmaUzakligi(z) : D;
     const kart: GalaksiKart = {
-      tur: `galaksi (2MRS; biçim türü bu katalogdan alınmadı)`, turOlcu: 'olculen', uzakMpc: D,
+      tur: `galaksi · biçim türü TAHMİN: ${tipTahmin(i) === 0 ? 'eliptik (sarımsı çizildi)' : 'sarmal (mavi çizildi)'}`, turOlcu: 'olculen', uzakMpc: D,
       uzakKaynak: d === 1 ? `ölçülen · ${ev!.olculen_kod[String(olcK[1])]}` : d === 2 ? 'grup uzaklığı (grubun hızından, Hubble akışı varsayımı)' : 'YALNIZ kırmızıya kaymadan (Hubble akışı varsayımı, Planck 2018)',
       yaricapKpc: Rkpc, boyKaynak: 'K = 20 mag/arcsec² eş-parlaklık yarıçapı (2MRS r_iso); görünür kenardan büyüktür',
       z, zNot: D > 30 ? 'kozmolojik kırmızıya kayma, uzaklıktan hesaplandı' : 'küçük z: galaksinin kendi hareketi kırmızıya kaymayı bozar',
@@ -465,6 +509,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     if (id.startsWith('gal-')) { const i = Number(id.slice(4)); return durumD[i] ? galaksiNesnesi(i) : null; }
     if (id.startsWith('grp-')) { const gi = grupBul.get(Number(id.slice(4))); return gi === undefined ? null : grupNesnesi(gi); }
     if (id.startsWith('cuce-')) { const c = cuceler.find((x) => `cuce-${x.key}` === id); return c ? cuceNesnesi(c) : null; }
+    if (id === 'yerel-grup') return yerelGrupNesnesi();
     return buyukler.find((b) => b.spec.id === id)?.obj ?? null;
   }
 
@@ -478,17 +523,23 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
       const el = etiketYap(ad, renk, model); if (tik) el.addEventListener('click', () => a.secildi(n())); else el.style.cursor = 'default'; etiketler.push({ el, yer, kosul, n, oncelik });
     };
     const guzel = (t: string) => t.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase('tr')).replace(/ cluster$/i, ' Kümesi').replace(/ group$/i, ' Grubu');
-    for (const b of buyukler) ekle(b.spec.ad, '#cfe3ff', false, () => b.obj, () => b.merkez, () => galGuc() > 0.05 && sonG !== null && sonG.uzaklik / PC_AB < 2e7, 0);
+    for (const b of buyukler) ekle(b.spec.ad, '#cfe3ff', false, () => b.obj, () => b.merkez, () => galGuc() > 0.05 && sonG !== null && sonG.uzaklik / PC_AB < (b.spec.id === 'g-m31' || b.spec.id === 'g-m33' ? 1.2e7 : 6e5), 0);
     const sil = (R: () => number, c: () => V3): V3 => { const m = sonG!.kam.matrixWorld.elements; const sx = m[0], sy = m[1], sz = m[2]; const r = R() * MPC_AB, cc = c(); return [cc[0] * MPC_AB + r * sx, cc[1] * MPC_AB - r * sz, cc[2] * MPC_AB + r * sy]; };
     const merkezMpc = (): V3 => ayaktaYeriMpc(sonG!);
     ekle('Gözlenebilir evrenin ufku · model', '#8fd0ff', true, () => buyukler[0].obj, () => sil(() => sonUfuk.Rh, merkezMpc), () => ufukAcik && sonG !== null && !sonG.icten && sonG.uzaklik / PC_AB > 3e9 && kabukUfuk?.visible === true, 5, false);
     ekle('CMB yüzeyi (z ≈ 1090) · model', '#ff9a4d', true, () => buyukler[0].obj, () => sil(() => sonUfuk.Rc ?? 0, merkezMpc), () => ufukAcik && sonG !== null && !sonG.icten && sonG.uzaklik / PC_AB > 3e9 && kabukCmb?.visible === true, 5, false);
-    ekle('Samanyolu', '#a8dcff', true, () => mwNesne(), () => mwMerkezAb(), () => ayakta() !== 'mw' && galGuc() > 0.05 && sonG !== null && sonG.uzaklik / PC_AB < 2e7, 0);
+    ekle('Samanyolu', '#a8dcff', true, () => mwNesne(), () => mwMerkezAb(), () => sonG !== null && !sonG.icten && sonG.dis?.pc !== 8150 && sonG.uzaklik / PC_AB > 4e4 && sonG.uzaklik / PC_AB < 1.2e7, 0);
     ev!.gruplar.filter((g) => g[7] && g[4] >= 12).forEach((g, j) => {
       const gi = grupBul.get(g[0])!;
       ekle(guzel(g[7]), '#ffd9a8', false, () => grupNesnesi(gi), () => { const o = grupMerkez; const k = gi * 3; return [o[k] * MPC_AB, o[k + 1] * MPC_AB, o[k + 2] * MPC_AB]; }, () => agGuc() > 0.15, 2 + j * 0.01);
     });
-    ekle('Yerel Grup', '#bfe0ff', false, () => buyukler[0].obj, () => [0, 0, 0], () => galGuc() > 0.05 && sonG !== null && sonG.uzaklik / PC_AB > 4e6 && sonG.uzaklik / PC_AB < 6e8, 1);
+    ekle('Yerel Grup', '#bfe0ff', false, () => yerelGrupNesnesi(), () => yerelOrta(), () => galGuc() > 0.05 && sonG !== null && sonG.uzaklik / PC_AB > 2.5e6 && sonG.uzaklik / PC_AB < 6e8, 1);
+  }
+  const yerelOrta = (): V3 => { const m = mwMerkezAb(), a31 = buyukler[0].merkez; return [(m[0] + a31[0]) / 2, (m[1] + a31[1]) / 2, (m[2] + a31[2]) / 2]; };
+  function yerelGrupNesnesi(): Secilebilir {
+    return { id: 'yerel-grup', ad: 'Yerel Grup', tur: 'grup', olcu: 'olculen', yer: yerelOrta(), pc: 3.9e5, dpc: null, yaricap: 1.5e6 * PC_AB, min: 1e5 * PC_AB,
+      bilgi: 'Samanyolu, Andromeda ve Üçgen Galaksisi çevresinde yaklaşık yüz galaksilik, çekimle bağlı bir topluluk. Bu görünümde üç büyük galaksi gerçek yerinde, gerçek boyunda çizilir; küçük yumuşak lekeler cüce galaksilerdir. Grup evren genişlerken genişlemez.',
+      kaynak: 'konumlar: McConnachie ve ark. 2005; cüceler: Local Volume Database (Pace 2025, CC0); büyük galaksilerin çizimi model' };
   }
   const mwMerkezAb = (): V3 => { const v = galaktikEkliptik(MERKEZ); return [v[0] * PC_AB, v[1] * PC_AB, v[2] * PC_AB]; };
   function mwNesne(): Secilebilir { const m = mwMerkezAb(); return { id: 'mw', ad: 'Samanyolu', tur: 'sarmal galaksi (çubuklu)', olcu: 'model', yer: m, pc: 8150, dpc: 150, yaricap: R_MW * 1000 * PC_AB, min: 1e8, bilgi: 'Bulunduğumuz galaksi. Dışarıdan hiç kimse görmedi; bu çizim yıldızların konumlarından ve hız ölçümlerinden kurulmuş bir model.', kaynak: 'galaksi.ts (Reid ve ark. 2019 kolları); çizim: model' }; }
@@ -502,7 +553,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     let id = 'mw'; let r: V3 = [0, 0, 0]; let ad = 'Samanyolu';
     const d = g.dis;
     if (d && !g.icten) {
-      if (d.id === 'g-m31' || d.id === 'g-m33' || d.id === 'g-lmc' || d.id === 'g-smc' || d.id.startsWith('cuce-')) { id = 'lg'; ad = d.ad; }
+      if (d.id === 'yerel-grup' || d.id === 'g-m31' || d.id === 'g-m33' || d.id === 'g-lmc' || d.id === 'g-smc' || d.id.startsWith('cuce-')) { id = 'lg'; ad = d.ad; }
       else if (d.id.startsWith('gal-')) { const i = Number(d.id.slice(4)); if (durumD[i]) { id = d.id; ad = d.ad; r = [Cc[i * 3], Cc[i * 3 + 1], Cc[i * 3 + 2]]; if (Dm[i] < 1.6) { id = 'lg'; r = [0, 0, 0]; } } }
       else if (d.id.startsWith('grp-')) { const gi = grupBul.get(Number(d.id.slice(4))); if (gi !== undefined) { id = d.id; ad = d.ad; r = [grupMerkez[gi * 3], grupMerkez[gi * 3 + 1], grupMerkez[gi * 3 + 2]]; } }
     }
@@ -524,7 +575,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     const uzak = refId === 'mw' ? uzPc : Math.max(uzPc, 4e6);
     galG = gizli ? 0 : sm(uzak, 1.5e5, 3e6) * (1 - sm(uzak, 8e8, 6e9));
     agG = gizli ? 0 : sm(uzak, 5e6, 6e7) * (1 - sm(uzak, 3e9, 3e10));
-    mwK = refId !== 'mw' ? 1 : 1 - sm(uzPc, 3e5, 3e6);
+    mwK = refId !== 'mw' ? 0.1 : 1 - 0.9 * sm(uzPc, 3e4, 3e5);
     if (kirliKonum || olcekDeg) { konumYenile(); olcekDeg = false; }
     const k = g.k;
     const kp = g.kam.position;
@@ -534,7 +585,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     const [rx, ry, rz] = sahneV(refAb, g.F, k);
     for (const o of [galPts, agYapi]) if (o) { o.position.set(rx, ry, rz); o.scale.setScalar(sOlcek * (o === agYapi ? olcekA : 1)); }
     const mu = galPts.material as THREE.ShaderMaterial;
-    mu.uniforms.pb.value = g.pikselBasi; mu.uniforms.olcek.value = sOlcek; mu.uniforms.guc.value = galG * 0.95; galPts.visible = galG > 0.004;
+    mu.uniforms.pb.value = g.pikselBasi; mu.uniforms.olcek.value = sOlcek; mu.uniforms.guc.value = galG * 0.95; mu.uniforms.harita.value = sm(uzPc / 1e6, 12, 70); mu.uniforms.minpx.value = 10 - 5 * mu.uniforms.harita.value; galPts.visible = galG > 0.004;
     // Yerel Grup cüceleri: Güneş merkezli sabit çerçeve (yerel konum, genişlemeden etkilenmez: bağlı sistem)
     if (cuceNok) {
       const [cx, cy, cz2] = sahneV([0, 0, 0], g.F, k);
@@ -557,34 +608,42 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
       const [qx, qy, qz] = sahneV(mrk, g.F, k);
       h.position.set(qx, qy, qz); h.scale.setScalar(R200 * sOlcek); (h.material as THREE.LineDashedMaterial).opacity = 0.5 * galG; h.visible = galG > 0.01;
     }
-    // büyük galaksiler
+    // büyük galaksiler: sürekli, yumuşak disk (gölgelendirici); noktalar yalnız üstüne serpilen parlak yıldızlar
     const cam = new THREE.Vector3().copy(kp);
+    const MIN_PX = 20;
+    const spriteAyar = (mesh: THREE.Mesh, x: number, y: number, z: number, R: number, dist: number, yogun: number, q: THREE.Quaternion): number => {
+      const px = (2 * R / Math.max(dist, 1e-12)) * g.pikselBasi;
+      const f = Math.min(1, px / MIN_PX); // küçükken yumuşak bir leke: ne piksel ne de sert kenar görünsün
+      const u = (mesh.material as THREE.ShaderMaterial).uniforms;
+      u.kucuk.value = 1 - sm(px, 10, 52);
+      u.guc.value = Math.min(1, yogun) * (f < 1 ? 0.22 + 0.78 * f : 1) * (0.25 + 0.75 * sm(px, 0.6, 7)) * 0.95;
+      mesh.visible = u.guc.value > 0.004; mesh.position.set(x, y, z); mesh.quaternion.copy(q); mesh.scale.setScalar(f < 1 ? R / Math.max(f, 1e-3) : R);
+      return px;
+    };
+    const yakinLG = 1 - sm(uzPc, 6e6, 4e7);
     for (const b of buyukler) {
       const [x, y, z] = sahneV(b.merkez, g.F, k);
       const dist = Math.hypot(x - (gizli ? 0 : cam.x), y - (gizli ? 0 : cam.y), z - (gizli ? 0 : cam.z));
       const R = b.Rab * k;
       const pxDia = (2 * R / Math.max(dist, 1e-12)) * g.pikselBasi;
       const goster = !gizli && uzPc > 3e3;
-      const buyukGuc = goster ? (b.spec.id === 'g-m31' || b.spec.id === 'g-m33' ? 1 : sm(uzPc, 2e4, 2e5)) : 0;
-      const sprite = buyukGuc * (1 - sm(pxDia, 350, 1100)) * Math.max(0.0, Math.min(1, pxDia / 2)) ;
-      b.mesh.visible = sprite > 0.004; b.mesh.position.set(x, y, z); b.mesh.quaternion.copy(b.q); b.mesh.scale.setScalar(R);
-      (b.mesh.material as THREE.ShaderMaterial).uniforms.guc.value = Math.min(1, sprite) * (pxDia < 30 ? Math.max(1, 30 / Math.max(pxDia, 2)) * 0.12 + 0.55 : 0.85);
+      const buyukGuc = goster ? (b.spec.id === 'g-m31' || b.spec.id === 'g-m33' ? 1 : sm(uzPc, 2e4, 2e5)) * yakinLG : 0;
+      spriteAyar(b.mesh, x, y, z, R, dist, buyukGuc * (1 - sm(pxDia, 2200, 6000)), b.q);
       if (b.pts) {
-        const pg = buyukGuc * sm(pxDia, 140, 520);
+        const pg = buyukGuc * sm(pxDia, 80, 300);
         b.pts.visible = pg > 0.004; b.pts.position.set(x, y, z); b.pts.quaternion.copy(b.q); b.pts.scale.setScalar(R);
         (b.pts.material as THREE.ShaderMaterial).uniforms.guc.value = pg;
       }
       b.obj.yer = b.merkez;
     }
-    // Samanyolu dışarıdan: yıldız katmanındaki model sönerken burada çizilir
+    // Samanyolu dışarıdan: aynı gölgelendirici; model noktalar yalnız serpinti olarak kalır
     if (mwSprite) {
       const m = mwMerkezAb(); const [x, y, z] = sahneV(m, g.F, k);
       const dist = Math.hypot(x - cam.x, y - cam.y, z - cam.z);
       const R = R_MW * 1000 * PC_AB * k;
       const pxDia = (2 * R / Math.max(dist, 1e-12)) * g.pikselBasi;
-      const f = (gizli ? 0 : 1) * (refId !== 'mw' ? 1 : sm(uzPc, 3e5, 3e6)) * Math.min(1, pxDia / 2);
-      mwSprite.visible = f > 0.004; mwSprite.position.set(x, y, z); mwSprite.scale.setScalar(R);
-      (mwSprite.material as THREE.ShaderMaterial).uniforms.guc.value = f * 0.85;
+      const f = (gizli ? 0 : 1) * (refId !== 'mw' ? 1 : sm(uzPc, 2.5e4, 1.2e5)) * yakinLG * (1 - sm(pxDia, 2200, 6000));
+      spriteAyar(mwSprite, x, y, z, R, dist, f, mwQ);
     }
     // ufuk ve CMB kabuğu, ayakta duran galaksinin çevresinde; fiziksel yarıçap a(t) ile
     const merk = ayaktaYeriMpc(g);
@@ -600,7 +659,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
   }
   let sonUfuk: { Rh: number; Rc: number | null } = { Rh: evrenUfku(), Rc: null };
   let olcekDeg = false;
-  let mwSprite: THREE.Mesh | null = null;
+  let mwSprite: THREE.Mesh | null = null; let mwQ = new THREE.Quaternion();
 
   // Samanyolu'nun dışarıdan görünüşü (model): aynı kabuk, 4 kol
   function mwKur() {
@@ -608,8 +667,8 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
     const e1 = new THREE.Vector3(...galaktikEkliptik([1, 0, 0])).normalize(), e3 = new THREE.Vector3(...galaktikEkliptik([0, 0, 1])).normalize(), e2 = new THREE.Vector3().crossVectors(e3, e1).normalize();
     const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ekliptikSahne(e1), ekliptikSahne(e2), ekliptikSahne(e3)));
     const mal = kayit(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { guc: { value: 0 }, pitch: { value: 13 * DER }, narm: { value: 4 }, bulge: { value: 1.2 }, disk: { value: 0.8 }, yass: { value: 1 }, cCek: { value: new THREE.Color(1, 0.82, 0.55) }, cKol: { value: new THREE.Color(0.6, 0.78, 1) }, cDisk: { value: new THREE.Color(0.95, 0.88, 0.72) } }, vertexShader: GAL_V, fragmentShader: GAL_F }));
-    mwSprite = new THREE.Mesh(kayit(new THREE.PlaneGeometry(2, 2)), mal); mwSprite.quaternion.copy(q); mwSprite.frustumCulled = false; mwSprite.renderOrder = -4; mwSprite.visible = false; kok.add(mwSprite);
+      uniforms: { bar: { value: 0.75 }, seed: { value: 0.55 }, ton: { value: 0.5 }, kucuk: { value: 0 }, poz: { value: 1.25 }, guc: { value: 0 }, pitch: { value: 12 * DER }, narm: { value: 4 }, bulge: { value: 1.2 }, disk: { value: 0.8 }, yass: { value: 1 }, cCek: { value: new THREE.Color(1, 0.82, 0.55) }, cKol: { value: new THREE.Color(0.6, 0.78, 1) }, cDisk: { value: new THREE.Color(0.95, 0.88, 0.72) } }, vertexShader: GAL_V, fragmentShader: GAL_F }));
+    mwQ = q; mwSprite = new THREE.Mesh(kayit(new THREE.PlaneGeometry(2, 2)), mal); mwSprite.quaternion.copy(q); mwSprite.frustumCulled = false; mwSprite.renderOrder = -4; mwSprite.visible = false; kok.add(mwSprite);
   }
   void hazir.then(() => { if (N) mwKur(); });
 
@@ -688,7 +747,7 @@ export function evrenKatmaniKur(a: { sahne: THREE.Scene; etiketKap: HTMLElement;
   return {
     hazir, nesneler, ciz, sec, ayarla, durum,
     bul: (id) => (N ? secimleBul(id) : null),
-    mwKatsayi: (uzPc) => (refId !== 'mw' ? 0 : 1 - sm(uzPc, 3e5, 3e6)),
+    mwKatsayi: (uzPc) => (refId !== 'mw' ? 0.06 : 1 - 0.94 * sm(uzPc, 1.5e4, 1.2e5)),
     temizle() { for (const e of etiketler) e.el.remove(); sahne.remove(kok); for (const h of hepsi) h.dispose(); },
   };
 }

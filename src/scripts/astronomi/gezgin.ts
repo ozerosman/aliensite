@@ -813,18 +813,23 @@ export function gezginKur(kok: HTMLElement): void {
     for (const [e, t] of T) if (Y < e) return t;
     return 'Güneş Sistemi ve Dünya daha oluşmamıştı';
   }
+  const devamD = q<HTMLButtonElement>('[data-eg-k-devam]');
+  dinle(devamD, 'click', () => { const k_ = q('[data-eg-kart]'); const ac = !k_.classList.contains('acik'); k_.classList.toggle('acik', ac); devamD.setAttribute('aria-expanded', String(ac)); devamD.textContent = ac ? 'Daha az' : 'Devamı'; });
   function galaksiKartiYaz(n: Secilebilir) {
     const k = n.galaksi!;
+    const kart_ = q('[data-eg-kart]'); kart_.classList.add('kisa'); kart_.classList.remove('acik'); devamD.hidden = false; devamD.textContent = 'Devamı'; devamD.setAttribute('aria-expanded', 'false');
     const qk = (a: string) => q(`[data-eg-k-${a}]`);
     qk('ad').textContent = n.ad;
     const t = qk('tur'); t.textContent = `${k.turOlcu === 'olculen' ? 'ölçülen' : 'model'} · ${k.tur}`; t.className = k.turOlcu === 'olculen' ? 'olculen' : 'model';
     qk('uzak').textContent = `${mpcYaz(k.bugunMpc)} · ${k.uzakKaynak.startsWith('YALNIZ') ? 'YALNIZ kırmızıya kaymadan' : k.uzakKaynak.split(' · ')[0].split(' (')[0]}`;
     const isikEl = qk('isik'); isikEl.replaceChildren();
     const dev = k.geriBakisGyr * 1e9 > 5e4 ? donemYaz(k.geriBakisGyr) : donemYaz(k.geriBakisGyr);
-    isikEl.append(`Bu ışık yola çıktığında ${dev}${k.geriBakisGyr * 1e9 < 1e5 ? '' : ' (yaklaşık)'}. Geri bakış zamanı: ${gyrYaz(k.geriBakisGyr)}. Bugünkü uzaklığı: ${mpcYaz(k.bugunMpc)}${k.yayilmaMpc !== undefined && k.bugunMpc > 30 ? `; ışık yola çıktığında ${mpcYaz(k.yayilmaMpc)} uzaktaydı` : ''}. `);
+    isikEl.append(`Bu ışık yola çıktığında ${dev}${k.geriBakisGyr * 1e9 < 1e5 ? '' : ' (yaklaşık)'}. `);
+    const uzun = document.createElement('span'); uzun.className = 'eg-isik-uzun'; isikEl.append(uzun);
+    uzun.append(`Geri bakış zamanı: ${gyrYaz(k.geriBakisGyr)}. Bugünkü uzaklığı: ${mpcYaz(k.bugunMpc)}${k.yayilmaMpc !== undefined && k.bugunMpc > 30 ? `; ışık yola çıktığında ${mpcYaz(k.yayilmaMpc)} uzaktaydı` : ''}. `);
     const aciklama = document.createElement('span');
     aciklama.textContent = k.bugunMpc > 30 ? 'İki sayı ayrı: ışık yolculuğunda uzay genişlediği için galaksi, ışığın aldığı yoldan daha uzakta kaldı; ışık yılı olarak yazılan süre yolda geçen zaman, bugünkü uzaklık ise şimdiki mesafe.' : 'Bu yakınlıkta iki sayı hemen hemen aynı: genişleme, yolculuk sırasında uzaklığı pek değiştirmedi.';
-    isikEl.append(aciklama);
+    uzun.append(aciklama);
     const ek = q('[data-eg-k-ek]'); ek.replaceChildren();
     const satir = (a: string, b: string | Node) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.append(b); d.append(dt, dd); ek.append(d); };
     satir('Tür', `${k.tur}`);
@@ -849,6 +854,7 @@ export function gezginKur(kok: HTMLElement): void {
   }
   function kartYaz(n: Secilebilir) {
     if (n.galaksi) { galaksiKartiYaz(n); return; }
+    q('[data-eg-kart]').classList.remove('kisa', 'acik'); devamD.hidden = true;
     q('[data-eg-k-ek]').replaceChildren();
     const qk = (a: string) => q(`[data-eg-k-${a}]`);
     qk('ad').textContent = n.ad;
@@ -1047,7 +1053,7 @@ export function gezginKur(kok: HTMLElement): void {
     komsu: () => ustteGit(8),
     orion: () => ustteGit(1500),
     samanyolu: () => merkezeGit(27000, 0.9),
-    disari: () => merkezeGit(2e5, 0.6),
+    disari: () => merkezeGit(1.1e5, 0.6),
   };
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-yer]').forEach((b) => dinle(b, 'click', () => yerler[b.dataset.egYer!]?.()));
   dinle(q('[data-eg-yandan]'), 'click', yandanBak);
@@ -1063,11 +1069,36 @@ export function gezginKur(kok: HTMLElement): void {
   const evYer = async (ad: string) => {
     await ev.hazir;
     if (ad === 'andromeda') { const n = ev.bul('g-m31'); if (n) { gitDis(n); azimut = 1.2; yukseklik = 0.5; } }
+    else if (ad === 'andromeda-bak') {
+      // Kamera Andromeda'nın merkezine konur, odak Samanyolu'nun merkezidir: Samanyolu 785 kpc ötede görünür
+      const m31 = ev.bul('g-m31'); if (!m31) return;
+      gitDis(yk.merkez);
+      const dx = m31.yer[0] - yk.merkez.yer[0], dy = m31.yer[1] - yk.merkez.yer[1], dz = m31.yer[2] - yk.merkez.yer[2];
+      const L = Math.hypot(dx, dy, dz), sx = dx / L, sy = dz / L, sz = -dy / L; // sahne ekseni (x, z, −y)
+      hedefUzaklik = L * 0.985; yukseklik = Math.asin(sy); azimut = Math.atan2(sz, sx); hedefAzimut = null;
+      if (!animAcik()) uzaklik = hedefUzaklik;
+    }
     else if (ad === 'virgo') { const n = ev.bul('grp-2987'); if (n) gitDis(n); }
-    else if (ad === 'yerel') ustteGit(1.3e6);
+    else if (ad === 'yerel') {
+      const n = ev.bul('yerel-grup'); const m31 = ev.bul('g-m31'); if (!n || !m31) return;
+      gitDis(n);
+      const dx = m31.yer[0] - yk.merkez.yer[0], dy = m31.yer[1] - yk.merkez.yer[1], dz = m31.yer[2] - yk.merkez.yer[2];
+      const L = Math.hypot(dx, dy, dz), ax = dx / L, ay = dz / L, az = -dy / L; // Samanyolu→Andromeda ekseni, sahne koordinatında
+      // bakış yönü: eksene dik ve biraz yukarıdan
+      let vx = -az, vy = 0, vz = ax; const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl; vy = 0.35; const vm = Math.hypot(vx, vy, vz); vx /= vm; vy /= vm; vz /= vm; void ay;
+      hedefUzaklik = 1.15e6 * PC_AB; yukseklik = Math.asin(vy); azimut = Math.atan2(vz, vx); hedefAzimut = null;
+      if (!animAcik()) uzaklik = hedefUzaklik;
+    }
     else if (ad === 'harita') ustteGit(2.5e8);
     else if (ad === 'ufuk') ustteGit(4.2e10);
   };
+  // sekmeler: yalnız ilgili düğmeler görünür
+  const sekDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-eg-sek]')];
+  const sekGoster = (id: string) => {
+    sekDugmeleri.forEach((d) => d.setAttribute('aria-selected', String(d.dataset.egSek === id)));
+    kok.querySelectorAll<HTMLElement>('[data-eg-sekpanel]').forEach((p) => { p.hidden = p.dataset.egSekpanel !== id; });
+  };
+  sekDugmeleri.forEach((d) => dinle(d, 'click', () => sekGoster(d.dataset.egSek!)));
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-ev-yer]').forEach((b) => dinle(b, 'click', () => void evYer(b.dataset.egEvYer!)));
   const aciklik2 = (dugme: string, fn: (v: boolean) => void) => { const d = q(dugme); dinle(d, 'click', () => { const v = d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', String(v)); fn(v); evrenHudYaz(); }); };
   aciklik2('[data-eg-ev-ag]', (v) => ev.ayarla({ ag: v }));
