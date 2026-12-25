@@ -171,11 +171,12 @@ export function ortakIc(k: Kap, veri: Veri, alan: AlanYuk, isiMal: THREE.MeshSta
       ozel.kare?.({ v: d.v, i: d.i, dt, T: dT, faz: d.faz, acik: a, q, e });
     },
     hud() {
-      const C = ozel.C(), d = durum(), P = F.esrGucu(Math.hypot(dalga(), d.i), veri.ESR) + (ozel.ekGuc?.() ?? 0);
+      // Oksit tutmuyorsa (ters bağlı) gösterilen kapasite de düşer; Q = C·v ve E = ½C·v² ekranda hep tutsun
+      const C = ozel.C() * (acik ? ozel.yuk?.() ?? 1 : 1), d = durum(), P = F.esrGucu(Math.hypot(dalga(), d.i), veri.ESR) + (ozel.ekGuc?.() ?? 0);
       const yaz = (x: string) => (acik ? x : '—');
       return {
         c: F.kapasiteYaz(C), tau: birimYaz(Rt * C, 's'),
-        v: yaz(F.gerilimYaz(d.v)), q: yaz(birimYaz(C * d.v * (ozel.yuk?.() ?? 1), 'C')), e: yaz(birimYaz(F.enerji(C, d.v) * (ozel.yuk?.() ?? 1), 'J')),
+        v: yaz(F.gerilimYaz(d.v)), q: yaz(birimYaz(C * d.v, 'C')), e: yaz(birimYaz(F.enerji(C, d.v), 'J')),
         i: yaz(birimYaz(d.i, 'A')), p: yaz(birimYaz(P, 'W')), dt: yaz(`+${F.ondalik(dT, 1)} °C`),
         ...ozel.hud({ v: d.v, i: d.i, T: dT }),
       };
