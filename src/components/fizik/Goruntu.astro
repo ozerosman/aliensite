@@ -1,0 +1,52 @@
+---
+// GÖRÜNTÜ YÜKÜ SAHNESİ (v0.24.0). Topraklanmış metal küre ve dışındaki nokta yük. <Goruntu />
+// Kipler: gercek (metal ve yüzeyinde toplanan yük), hayali (metalin yerine görüntü yükü), bul (görüntüyü sen yerleştir).
+// Hesap src/scripts/fizik/goruntu.ts, sahne goruntuSahne.ts.
+import '../tezgah/tz.css';
+import './emt.css';
+import Hud from '../gorsel/Hud.astro';
+---
+
+<figure class="emt tz" data-goruntu data-bag>
+  <div class="emt-ust">
+    <figcaption class="etiket">TOPRAKLANMIŞ KÜRE VE NOKTA YÜK</figcaption>
+    <div class="tz-dugmeler" role="group" aria-label="Görünüm">
+      <button class="dugme" type="button" data-kip="gercek" aria-pressed="true">Metal küre</button>
+      <button class="dugme" type="button" data-kip="hayali" aria-pressed="false">Görüntü yükü</button>
+      <button class="dugme" type="button" data-kip="bul" aria-pressed="false">Yükü sen yerleştir</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="emt-formul" data-formul></div>
+  <div class="tz-govde">
+    <div class="tz-sahne" data-sahne role="img" aria-label="Metal küre, dışındaki yük ve aralarındaki alan çizgileri">
+      <div class="hud-kutular tz-hud">
+        <Hud baslik="Küre 0 voltta" nokta="sonuc" satirlar={[{ ad: 'q′', id: 'q' }, { ad: 'q′ nerede', id: 'b' }, { ad: 'çekim', id: 'F', sonuc: true }, { ad: 'yüzeyde en çok', id: 'V' }]} />
+      </div>
+    </div>
+    <div class="tz-panel">
+      <section class="tz-kutu">
+        <div class="tz-dugmeler" role="group" aria-label="Hazır uzaklıklar">
+          <button class="dugme" type="button" data-yer="1.08">Yüzeye çok yakın</button><button class="dugme" type="button" data-yer="2">a = 2R</button><button class="dugme" type="button" data-yer="8">Çok uzak</button>
+        </div>
+        <label class="tz-kaydirici"><span>a</span><input type="range" data-g="a" min="1.06" max="8" step="0.01" aria-label="Yükün kürenin merkezine uzaklığı a" /><output data-o="a"></output></label>
+        <div data-bulkutu hidden>
+          <label class="tz-kaydirici"><span>q′</span><input type="range" data-g="q" min="-1" max="0" step="0.005" aria-label="Görüntü yükünün büyüklüğü" /><output data-o="q"></output></label>
+          <label class="tz-kaydirici"><span>b</span><input type="range" data-g="b" min="0" max="0.98" step="0.005" aria-label="Görüntü yükünün yeri" /><output data-o="b"></output></label>
+        </div>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket" data-grafikad></span></header>
+        <canvas class="tz-grafik emt-duz" data-grafik aria-label="Küre yüzeyi boyunca grafik"></canvas>
+      </section>
+      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-goruntu]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/goruntuSahne')).kur(kok))));
+</script>

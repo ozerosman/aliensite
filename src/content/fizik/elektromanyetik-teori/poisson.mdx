@@ -1,0 +1,53 @@
+---
+baslik: Poisson denklemi, ortalama almak
+egik: ortalama
+ozet: Yükü ve metali sen çiz. Potansiyel, her noktada komşularının ortalamasına eşitlenerek yerine oturuyor; formülü olmayan şekiller böyle çözülüyor.
+seviye: orta
+sira: 5
+etiketler: [poisson denklemi, laplace denklemi, gevşetme, faraday kafesi, paratoner]
+onceki: fizik/elektromanyetik-teori/goruntu-yuku
+gerekenAraclar: matematik-tezgahi/fonksiyonlar/gradyan
+---
+
+import Poisson from '@/components/fizik/Poisson.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Görüntü yükü küre gibi düzgün şekillerde işe yarıyor. Eğri büğrü bir metal koyunca elde formül kalmıyor. Ama denklemin söylediği şey çok basit: **boşlukta her noktanın potansiyeli, çevresindekilerin ortalaması.** Bunu bilgisayara tekrar tekrar yaptırmak yetiyor.
+
+<Poisson duzenek="plaka" />
+
+Solda yükseklik potansiyel, bir çerçeveye gerilmiş zar gibi. Alan yokuş aşağı bakıyor. Sağdaki haritaya fırçayla metal ya da yük çiz, zar yeni şekline otursun.
+
+- **Bulut ve paratoner**'i seç: eş potansiyel çizgileri sivri uçta sıkışıyor. Zar en dik orada, yani alan en büyük orada.
+- **Delikli kafes**'te iki yandaki metal 1 voltta. Çubukların arası açık ama içerisi neredeyse düz kalıyor: Faraday kafesi.
+- **Artı ve eksi yük**'te metal yok. Zar yükün üstünde sivriliyor, çünkü orada ortalama kuralına bir ek var.
+
+**Sarhoş yürüyüşü**'nü seçip haritada boş bir yere tıkla. O noktadan rastgele yürüyen biri metale çarptığı yerdeki voltu not ediyor. Binlerce yürüyüşün ortalaması o noktanın potansiyeline gidiyor. Kural aynı kural: bir noktadan çıkan yürüyüşlerin ortalaması, dört komşusundan çıkanların ortalamasına eşit.
+
+<NedenBoyle baslik="Denklem neden ortalama demek?">
+
+<Anlati baslik="Poisson denkleminden ortalamaya" id="poisson">
+  <Adim baslik="İki yasayı birleştir" denklem="\nabla\cdot\mathbf{E} = \frac{\rho}{\varepsilon_0},\quad \mathbf{E} = -\nabla V \;\Rightarrow\; \nabla^2 V = -\frac{\rho}{\varepsilon_0}">
+    Gauss yasası alanın yükten çıktığını, ikincisi alanın potansiyelin yokuş aşağı yönü olduğunu söylüyor. İkincisini birincide yerine koyunca Poisson denklemi (Poisson's equation) çıkıyor. Yük yoksa sağ taraf sıfır, adı Laplace denklemi.
+  </Adim>
+  <Adim baslik="İkinci türevi komşulardan yaz" denklem="\frac{\partial^2 V}{\partial x^2} \approx \frac{V(x+h) - 2V(x) + V(x-h)}{h^2}">
+    Sağa ve sola Taylor açılımı yazıp topluyorum: birinci türevler zıt işaretli olduğu için gidiyor, ikinci türev kalıyor. $h$ ızgara aralığı. Aynısını $y$ için de yapıyorum.
+  </Adim>
+  <Adim baslik="Ortadaki noktayı yalnız bırak" denklem="V = \frac{1}{4}\left(V_{\text{sağ}} + V_{\text{sol}} + V_{\text{üst}} + V_{\text{alt}}\right) + \frac{\rho h^2}{4\varepsilon_0}">
+    İki yönü toplayınca ortadaki $V$'nin katsayısı $-4/h^2$ oluyor; onu yalnız bırakıyorum. Yük yoksa tam olarak ortalama. Yük varsa ortalamadan biraz yukarıda (eksi yükte aşağıda).
+  </Adim>
+  <Adim baslik="Tepe ve çukur neden yok?" denklem="V_{\min}(\text{komşular}) \le V \le V_{\max}(\text{komşular})">
+    Ortalama, ortalaması alınanların en büyüğünü geçemez. O yüzden boşlukta tepe ya da çukur olmuyor, uç değerler sınırda. Durgun elektrik alanıyla bir yükü boşlukta dengede tutamamanın sebebi de bu (Earnshaw teoremi).
+  </Adim>
+  <Adim baslik="Neden ortalamayı aşmak hızlandırıyor?" denklem="V \leftarrow V + \omega\,(\text{ortalama} - V), \qquad 1 < \omega < 2">
+    Düz ortalamada sınırın haberi her taramada azar azar ilerliyor. Düzeltmenin hep aynı yöne gittiğini bildiğim için adımı bilerek büyütüyorum. $\omega$ 2'yi geçerse hata küçüleceğine büyüyor. Yöntemin adı ardışık aşırı gevşetme (successive over-relaxation).
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+Aynı denklem kararlı haldeki ısıda, küçük eğimli gerilmiş zarda ve kütleçekim potansiyelinde de çıkıyor. Çipteki bir transistörün içindeki alan ya da yüksek gerilim yalıtkanının en çok zorlanan yeri kağıtta çözülmüyor; bu ortalamayı çok daha ince ızgaralarda yapan programlarla bulunuyor.

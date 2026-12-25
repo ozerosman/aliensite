@@ -1,0 +1,55 @@
+---
+baslik: Topraklanmış küre ve görüntü yükü
+egik: görüntü yükü
+ozet: Metal bir kürenin yanına yük koyunca yüzeyde yük toplanıyor. Dışarıdaki alanı bulmak için o yükü hesaplamıyorum; metalin yerine hayalî tek bir yük koyuyorum.
+seviye: orta
+sira: 4
+etiketler: [elektrostatik, iletken, görüntü yükü, sınır koşulu]
+onceki: fizik/elektromanyetik-teori/yuklu-kure
+ileri: fizik/elektromanyetik-teori/poisson
+---
+
+import Goruntu from '@/components/fizik/Goruntu.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Önceki sayfalarda yükün nerede olduğunu biliyordum, geriye toplamak kalıyordu. İletkende bu yok: elektronlar kendileri yer değiştiriyor ve nereye gittiklerini baştan bilmiyorum. Bildiğim tek şey sonuç: topraklanmış metalin her yeri sıfır volt.
+
+<Goruntu />
+
+Önce **Metal küre**'ye, sonra **Görüntü yükü**'ne bas. Dışarıdaki çizgilerin kıpırdamadığına bak. Metali kaldırıp içine doğru yere doğru büyüklükte tek bir yük koymak dışarısı için yetiyor.
+
+Doğru yer neresi? Formüle bakmadan **Yükü sen yerleştir**'i dene. Kürenin yüzeyi baştan başa aynı koyu renge gelince bulmuşsundur.
+
+- **Yüzeye çok yakın:** küre düz bir duvara dönüyor. Görüntü öbür tarafta aynı uzaklıkta, eşit ve zıt. Aynadaki görüntü gibi, adı da buradan geliyor.
+- **Çok uzak:** görüntü sönüp merkeze çekiliyor. Çekim $1/a^3$ ile azalıyor; iki yükün arasındaki $1/r^2$'den daha hızlı, çünkü uzaklaştıkça çeken yük de küçülüyor.
+
+<NedenBoyle baslik="Doğru yer ve büyüklük nereden çıkıyor?">
+
+<Anlati baslik="Görüntü yükünü bulmak" id="goruntu-yuku">
+  <Adim baslik="Neden tek bir yük yeter?" denklem="\nabla^2 V = 0,\quad V(r = R) = 0,\quad V(\infty) = 0">
+    Kürenin dışında, $q$'nun olduğu yer hariç, yük yok. Orada potansiyel Laplace denklemine uyuyor ve sınırlardaki değeri belli. Teklik teoremi (uniqueness theorem) bu koşulları sağlayan tek bir çözüm olduğunu söylüyor. Yani nasıl bulduğum önemli değil: sınırları tutturan bir $V$ bulursam o doğru cevaptır.
+  </Adim>
+  <Adim baslik="Tahmin" denklem="V = \frac{kq}{d_1} + \frac{kq'}{d_2}">
+    $q$ merkezden $a$ uzakta. Aynı doğru üstünde, merkezden $b$ uzağa bir $q'$ koyuyorum. $d_1$ ve $d_2$ baktığım noktanın iki yüke uzaklığı. $q'$ kürenin içinde kaldığı sürece dışarıya yeni bir yük eklemiş olmuyorum.
+  </Adim>
+  <Adim baslik="Yüzeyde sıfır olsun" denklem="\frac{d_2}{d_1} = -\frac{q'}{q} \quad \text{yüzeyin her yerinde}">
+    $V = 0$ demek, iki uzaklığın oranının yüzey boyunca hiç değişmemesi demek. Bu oranı sabit tutan noktalar zaten bir küre çiziyor; sahnedeki mor yüzey o. İş, o küreyi metalin üstüne oturtmak.
+  </Adim>
+  <Adim baslik="İki noktaya bakmak yetiyor" denklem="\frac{R - b}{a - R} = \frac{R + b}{a + R}">
+    Kürenin yüke en yakın ve en uzak noktalarında oranı yazıp eşitliyorum. Çapraz çarpınca $ab$ ile $R^2$ dışındaki terimler gidiyor: $ab = R^2$.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="b = \frac{R^2}{a}, \qquad q' = -\frac{R}{a}\,q">
+    $b$'yi oranda yerine koyunca $\frac{R - R^2/a}{a - R} = \frac{R}{a}$ kalıyor. Küre üstündeki bütün noktalarda da tuttuğunu $d_1^2 = R^2 + a^2 - 2aR\cos\theta$ ve $d_2^2 = R^2 + b^2 - 2bR\cos\theta$ yazıp görebiliyorum: $d_2^2 = \frac{R^2}{a^2}\,d_1^2$, açıdan bağımsız.
+  </Adim>
+  <Adim baslik="Yüzeydeki gerçek yük" denklem="\sigma = \varepsilon_0 E_r\big|_{r=R} = -\frac{q\,(a^2 - R^2)}{4\pi R\,(R^2 + a^2 - 2aR\cos\theta)^{3/2}}">
+    Hayalî yükle bulduğum alandan gerçek yükü geri okuyorum: iletkenin yüzeyinde alan dik ve $\sigma/\varepsilon_0$ kadar. Bunu yüzeyde toplayınca tam $q'$ çıkıyor. Hayalî yük, gerçek yüzey yükünün toplamıymış.
+  </Adim>
+</Anlati>
+
+</NedenBoyle>
+
+## Nerede işe yarıyor
+
+Bir yük, yüksüz bir metale yaklaşınca çekiliyor; kaynağı bu görüntü. Metalden kopan elektronu geri çeken kuvvet de aynı, o yüzden elektron mikroskoplarındaki alan yayınımlı kaynaklarda hesaba katılıyor. Yere yakın antenlerde de aynı yöntem kullanılıyor: iletken zemin yerine antenin aynadaki görüntüsü konuyor.

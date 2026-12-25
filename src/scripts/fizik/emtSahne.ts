@@ -3,13 +3,14 @@
 // P'deki oklar uç uca eklenir; boyları, itişlerin toplam büyüklüğü 1,45 birim olacak biçimde ölçeklenir. Yani son ok ne kadar kısaysa itişler o kadar birbirini götürmüştür.
 import { sahneKur, THREE, ok, etiket, nokta, cizgi, gecisYap } from '../sahne3b';
 import { tuvalHazirla, renkler, YAZI_HUD } from '../sim/grafik';
-import { tex, kis, sayi } from '../tezgah/ortak';
+import { tex, kis, sayi as sayi0 } from '../tezgah/ortak';
 import { sozlukRenkleri } from '../gorsel/renkler';
 import { hudYaz } from '../gorsel/hud';
 import { ayrilirkenYap } from '../sayfa';
 import { A, LIMITLER, alanCizgisi, baslangiclar, boy, hizalanma, itis, parcala, tamE, topla, type Konu } from './emt';
 import { KONULAR } from './emtKonular';
 
+const sayi = (x: number, b: number) => sayi0(x, b).replace('.', ',');
 const ZINCIR = 1.45, HATA = 0.05, LR: [number, number] = [-1.7, 1.301];
 const ARTI = ['#ff8a70', '#d9604a'], EKSI = ['#6fb0ff', '#447fd0'];
 

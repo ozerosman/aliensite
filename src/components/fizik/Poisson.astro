@@ -1,0 +1,59 @@
+---
+// POISSON TEZGÂHI (v0.24.0). İletken ve yük çiz; potansiyel her noktada komşularının ortalamasına otursun. <Poisson />  <Poisson duzenek="paratoner" />
+// Hesap src/scripts/fizik/poisson.ts, sahne poissonSahne.ts. Hazır düzenekler poisson.ts'teki DUZENEKLER'den.
+import '../tezgah/tz.css';
+import './emt.css';
+import Hud from '../gorsel/Hud.astro';
+import { DUZENEKLER } from '../../scripts/fizik/poisson';
+interface Props { duzenek?: string }
+const { duzenek = 'plaka' } = Astro.props;
+if (!DUZENEKLER.some((d) => d.id === duzenek)) throw new Error(`Poisson: "${duzenek}" adında düzenek yok.`);
+const fircalar = [['arti', '+1 V metal'], ['eksi', '−1 V metal'], ['toprak', '0 V metal'], ['yukArti', '+ yük'], ['yukEksi', '− yük'], ['sil', 'Sil'], ['yuru', 'Sarhoş yürüyüşü']];
+---
+
+<figure class="emt tz po" data-poisson={duzenek} data-bag>
+  <div class="emt-ust">
+    <figcaption class="etiket">POTANSİYEL YERİNE OTURUYOR</figcaption>
+    <div class="tz-dugmeler">
+      <label class="tz-ornek"><span class="tz-kucuk">Düzenek</span><select data-duzenek>{DUZENEKLER.map((d) => <option value={d.id} selected={d.id === duzenek}>{d.ad}</option>)}</select></label>
+      <button class="dugme" type="button" data-kos aria-pressed="false">Çalıştır</button>
+      <button class="dugme" type="button" data-adim>Bir tarama</button>
+      <button class="dugme" type="button" data-sifir>Baştan</button>
+      <button class="dugme" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+  </div>
+  <div class="tz-govde">
+    <div class="tz-sahne" data-sahne role="img" aria-label="Potansiyelin yüksekliğe çevrildiği yüzey">
+      <div class="hud-kutular tz-hud">
+        <Hud baslik="Gevşetme" nokta="sonuc" satirlar={[{ ad: 'tarama', id: 'n' }, { ad: 'uyuşmazlık', id: 'k', sonuc: true }, { ad: 'en büyük alan', id: 'E' }, { ad: 'işaretçide V', id: 'V' }]} />
+      </div>
+    </div>
+    <div class="tz-panel">
+      <section class="tz-kutu">
+        <div class="tz-dugmeler po-firca" role="group" aria-label="Fırça">{fircalar.map(([id, ad], i) => <button class="dugme" type="button" data-firca={id} aria-pressed={i === 0 ? 'true' : 'false'}>{ad}</button>)}</div>
+        <canvas class="po-harita" data-harita aria-label="Kesitin haritası: fırçayla iletken ve yük çiz"></canvas>
+        <div class="tz-dugmeler"><label class="tz-kucuk"><input type="checkbox" data-t="es" checked /> Eş potansiyel</label><label class="tz-kucuk"><input type="checkbox" data-t="ok" checked /> Alan okları</label></div>
+      </section>
+      <section class="tz-kutu">
+        <label class="tz-kaydirici"><span>ω</span><input type="range" data-g="omega" min="1" max="1.98" step="0.01" value="1" aria-label="Aşma katsayısı omega" /><output data-o="omega"></output></label>
+        <canvas class="tz-grafik emt-duz po-kalan" data-kalan aria-label="Taramalara göre en büyük uyuşmazlık, logaritmik"></canvas>
+      </section>
+      <p class="emt-cumle" data-cumle aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p class="soluk">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>
+
+<style>
+  .emt.po { --sahne-yukseklik: clamp(460px, calc(100vh - 220px), 700px); }
+  .po-firca { margin: 0 0 0.5rem !important; gap: 0.3rem !important; }
+  .po-firca .dugme { padding: 0.25rem 0.5rem; font-size: 0.72rem; }
+  .po-harita { display: block; width: 100%; aspect-ratio: 96 / 64; border: 1px solid var(--cizgi-parlak); border-radius: 6px; cursor: crosshair; touch-action: none; }
+  .emt .po-kalan { height: 105px; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-poisson]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/poissonSahne')).kur(kok))));
+</script>

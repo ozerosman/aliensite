@@ -1,0 +1,14 @@
+/* Elektromanyetik teori sahnelerinin ortak çerçevesi: Emt, Goruntu, Poisson */
+.emt { --sahne-yukseklik: clamp(430px, calc(100vh - 300px), 640px); position: relative; left: 50%; width: min(1400px, calc(100vw - 2.4rem)); transform: translateX(-50%); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem 1rem 0.9rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
+.emt:fullscreen { --sahne-yukseklik: calc(100vh - 150px); left: 0; transform: none; width: 100vw; margin: 0; border-radius: 0; background: var(--zemin); overflow: auto; }
+.emt-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.emt-formul { min-height: 3.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 2rem; margin: 0.3rem 0 0.6rem; font-size: 1.05rem; }
+.emt [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+.emt .tz-sahne .tz-hud { inset: 0.6rem auto auto 0.6rem; width: 13.5rem; }
+.emt .tz-grafik { height: 235px; cursor: ew-resize; touch-action: none; }
+.emt .tz-kutu .tz-dugmeler { margin-top: 0.5rem; gap: 0.8rem; }
+.emt-lej { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--soluk); }
+.emt-lej b { font-weight: 600; }
+.emt-cumle { margin: 0; font-size: 0.95rem; line-height: 1.55; min-height: 6.2em; }
+.emt .emt-duz { cursor: default; touch-action: auto; }
+.emt .tz-kaydirici output { white-space: nowrap; }
