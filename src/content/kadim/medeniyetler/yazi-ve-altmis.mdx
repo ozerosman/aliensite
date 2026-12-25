@@ -1,0 +1,167 @@
+---
+baslik: Yazı ve 60 tabanı
+ozet: Sayıları kile basmaktan çivi yazısına, Sümer'in 60 tabanından YBC 7289 tabletindeki √2'ye. Kamışı ben basıyorum, hesabı ben yapıyorum.
+seviye: giris
+sira: 3
+etiketler: [çivi yazısı, 60 tabanı, YBC 7289, Sümer, Babil]
+---
+
+import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
+import Etiketli from '@/components/kadim/Etiketli.astro';
+import KilTablet from '@/components/kadim/KilTablet.astro';
+import AltmisTabani from '@/components/kadim/AltmisTabani.astro';
+import Ybc7289 from '@/components/kadim/Ybc7289.astro';
+
+export const noktalar = [
+  {
+    id: 'sayi-tableti',
+    kisa: 'Sayı tabletleri',
+    ad: 'Yalnız sayı yazan ilk tabletler',
+    bas: 3500,
+    bit: 3350,
+    etiket: 'bulgu',
+    cumle: 'Uruk V katmanında yalnız sayı işaretleri taşıyan tabletler çıkıyor.',
+    kaynak: 'Antiquity, "Seals and signs: tracing the origins of writing in ancient southwest Asia"',
+    kaynakUrl: 'https://www.cambridge.org/core/journals/antiquity/article/seals-and-signs-tracing-the-origins-of-writing-in-ancient-southwest-asia/B3C2D400F3F80A7A0162D9035C9C2804',
+  },
+  {
+    id: 'proto-civi',
+    kisa: 'İlk yazı',
+    ad: 'Proto-çivi yazısı (Uruk IV–III)',
+    bas: 3350,
+    bit: 3000,
+    etiket: 'bulgu',
+    cumle: 'Uruk\'taki Eanna bölgesinin IV. katmanından başlayarak sayı olmayan işaretler de tabletlerde görünüyor. CDLI Uruk IV\'ü yaklaşık MÖ 3350–3200 olarak veriyor.',
+    kaynak: 'CDLI Wiki, Proto-cuneiform',
+    kaynakUrl: 'https://cdli.ox.ac.uk/wiki/proto-cuneiform',
+  },
+  {
+    id: 'ybc',
+    kisa: 'YBC 7289',
+    ad: 'YBC 7289 (Eski Babil)',
+    bas: 1800,
+    bit: 1600,
+    etiket: 'bulgu',
+    cumle: 'Eski Babil dönemi. Kaynaklar aralığı farklı veriyor: MAA yaklaşık MÖ 1800–1600, CDLI 1900–1600, ISAW 19.–17. yüzyıl diyor.',
+    kaynak: 'MAA, YBC 7289 (Beery ve Swetz)',
+    kaynakUrl: 'https://old.maa.org/node/117918',
+  },
+  {
+    id: 'bugun',
+    kisa: 'Bugün',
+    ad: 'Bugün',
+    bas: -2026,
+    etiket: 'bulgu',
+    cumle: '',
+    sabit: true,
+  },
+];
+
+Önce şunu ben de merak ettim: sayı yazmak ile yazı yazmak aynı şey mi? Uruk'ta ikisi iç içe başlıyor. Bu sayfada üç şey var. Kile kamışı kendim basıyorum, 60 tabanında sayı yazıp toplama ve çarpma yapıyorum, sonra da bir Babil tabletinin √2 için verdiği sayıya ne kadar yaklaştığına bakıyorum.
+
+## Yazı nereden çıktı?
+
+<Etiketli tur="bulgu" kaynak="Antiquity, Seals and signs" kaynakUrl="https://www.cambridge.org/core/journals/antiquity/article/seals-and-signs-tracing-the-origins-of-writing-in-ancient-southwest-asia/B3C2D400F3F80A7A0162D9035C9C2804">
+Proto-çivi yazısı, Uruk'ta yaklaşık MÖ 3350–3000 arasında görülüyor. Yalnız sayı taşıyan tabletler bundan önce, Uruk V katmanında (yaklaşık MÖ 3500–3350) var. İlk yazılı tabletler Eanna'nın IVa katmanından geliyor.
+</Etiketli>
+
+Kaynakların verdiği sıra şu: önce yalnız sayı yazan tabletler, sonra sayı olmayan işaretlerin de göründüğü tabletler. Bu sıra bulgu. Ama sayı işaretlerinin nereden geldiği sorusunda görüşler ayrılıyor.
+
+<Etiketli tur="bulgu" kaynak="Wikipedia, Proto-cuneiform" kaynakUrl="https://en.wikipedia.org/wiki/Proto-cuneiform">
+Sayı işaretlerinin, kil zarfların (bulla) üstüne basılan küçük kil nesnelerden (token) türediği genel kabul görüyor.
+</Etiketli>
+
+<Etiketli tur="yorum" kaynak="Schmandt-Besserat, Tokens: facts and interpretation (1986)" kaynakUrl="https://sites.utexas.edu/dsb/wp-content/uploads/sites/3043/2021/10/New-Tokens-FactsandInterpretationVisibleLanguage.pdf">
+Denise Schmandt-Besserat bunu daha da ileri taşıyor: yazının tamamı saymadan doğdu. Bu görüşü Science News'in anlatımı da özetliyor.
+</Etiketli>
+
+<Etiketli tur="yorum" kaynak="Antiquity, Seals and signs" kaynakUrl="https://www.cambridge.org/core/journals/antiquity/article/seals-and-signs-tracing-the-origins-of-writing-in-ancient-southwest-asia/B3C2D400F3F80A7A0162D9035C9C2804">
+Sayı dışı işaretlerin tokenlardan geldiği ise tartışmalı. Antiquity'deki makale, sayılar dışında token ile işaret karşılaştırmalarının nadiren gösterilebildiğini yazıyor ve bu itirazı Englund'a (1993) dayandırıyor.
+</Etiketli>
+
+Yani ben "hesap taşından çivi yazısına" diye bir hat çizerken yalnızca ilk yarısını, sayı işaretlerini bulgu sayıyorum. Hattın geri kalanı yorum, ve bu yorumun karşısında ciddi bir itiraz var.
+
+## Kamışı ben basıyorum
+
+Çivi yazısı adını işaretlerin biçiminden alıyor: kil yumuşakken kamışın ucunu bastığında bir çivi başı ve ince bir kuyruk oluşuyor. Tablet, YBC 7289'daki $1;24{,}51{,}10$ basılı olarak açılıyor. İstersen kili düzleyip kilin üstüne tıklayarak ya da aşağıdan bir sayı yazdırarak kendin basıyorsun. Üç kamış ucu var: dikey, yatay ve köşe. Basma derinliği, kamışın ön yüzünün eğimi ve ucun açıklığı kaydırıcılarla değişiyor.
+
+Modelimi kısaca anlatayım, çünkü ekranda gördüğün şey bunun sonucu. Kamış $D$ kadar derine basıyor. Ön yüzü yüzeyle $\alpha$ açısı yaptığı için kuyruk $L = D / \tan \alpha$ kadar uzuyor. Ucun yarım açısı $\beta$ olduğundan baş genişliği $W = 2 D \tan \beta$ çıkıyor. Basılan yer bir çukur, çevresinde de kilin sıkışıp yukarı çıktığı ince bir kenar var. Işığı yüzeyin eğimine göre gölgeliyorum, yani yüzeyin ışığa bakan kısmı aydınlık, bakmayan kısmı karanlık.
+
+Burada bir not: "ışık yüksekliği" kaydırıcısı, kil üzerinde çivi izlerini okumanın neden zor olduğunu gösteriyor. Işık tepeden geldiğinde işaretler neredeyse kaybolur; gün ışığı alçaldığında çukurların yanları gölge verir. Arkeologlar tabletleri bu yüzden yatık ışıkla fotoğraflar. Bu cümle bir kaynaktan gelmiyor; ekrandaki modelimin ne yaptığını anlatıyor.
+
+<Etiketli tur="tamamlama">
+Kamışın boyutlarını ve basma açısını ben seçtim; gerçek bir tablet üzerinde ölçmedim. Çivileri Babil tarzı sayı işaretleriyle dizdim; bu bir Uruk tabletini taklit etmiyor, Uruk'un ilk işaretlerinin biçimini de iddia etmiyorum. Tabletin yüzü ve kamışın ucu şematik.
+</Etiketli>
+
+<KilTablet />
+
+## 60 tabanı
+
+Sümerlerin ve Babillilerin sayı sistemi 60 tabanlıydı. Bir sayının her basamağı 60'ın bir kuvvetiyle çarpılıyor ve basamaklar iki çivi işaretinden kuruluyor: dikey çivi bir, köşe çivisi on demek. Bir basamakta en fazla 59 yazabiliyorsun.
+
+Sayıları ben şöyle yazıyorum: tam kısım ile kesir kısmını noktalı virgülle, basamakları virgülle ayırıyorum. Örneğin $1;24{,}51{,}10$ şu sayı demek:
+
+$$1 + \frac{24}{60} + \frac{51}{60^2} + \frac{10}{60^3}$$
+
+Her basamak bir öncekinin altmışta biri değerinde. Ondalık sistemde "virgülden sonraki ilk basamak onda bir" diyorsun, burada altmışta bir.
+
+Toplamayı ondalık sistemdeki gibi yapıyorum: sağdan başlıyorum, basamakları topluyorum, 60'a ulaşınca 60'ı çıkarıp bir sonraki basamağa 1 taşıyorum. Çarpmada her basamak çiftini çarpıp basamak sırasına göre topluyorum. Aracın "adım adım" seçeneği bu taşımaları tek tek gösteriyor.
+
+"60 neden?" sekmesi, 60 tabanını 10 tabanıyla karşılaştırıyor. Bir sayının $1/n$ kesri, ancak $n$'nin bütün asal çarpanları tabanın da asal çarpanıysa sonlu kesir veriyor. 10'un asal çarpanları 2 ve 5; 60'ınki 2, 3 ve 5. Bu yüzden $1/3$ ve $1/6$ ondalıkta sonsuza gidiyor ($0{,}333\ldots$), 60 tabanında ise tam çıkıyor ($0;20$ ve $0;10$). $1/7$ ise ikisinde de sonsuza gidiyor.
+
+<Etiketli tur="spekulasyon">
+60 tabanının neden seçildiğini tek bir nedene bağlamıyorum. "60 çok bölenli olduğu için seçildi" bugünden bakınca güzel bir açıklama, ama bunu bir kaynağa dayandırmıyorum. Sekmede gösterdiğim şey bir sayı özelliği (60'ın bölenleri), tarihsel bir neden değil.
+</Etiketli>
+
+<AltmisTabani />
+
+## YBC 7289
+
+Yale'deki Babil Koleksiyonu'nun 7289 numaralı tableti: küçük, yuvarlak, avuca sığan bir kil parçası. Üstünde bir karenin çizimi, kenarında bir sayı, köşegeninde iki sayı var.
+
+<Etiketli tur="bulgu" kaynak="CDLI, YBC 7289 (P255048)" kaynakUrl="https://cdli.mpiwg-berlin.mpg.de/artifacts/255048">
+Tabletteki sayılar: kenarda 30, köşegeninde $1;24{,}51{,}10$ ve $42;25{,}35$. Eski Babil dönemi; tarih aralığı kaynaklara göre değişiyor (yaklaşık MÖ 1800–1600; CDLI 1900–1600 veriyor). Nereden çıktığı bilinmiyor, büyük olasılıkla Güney Mesopotamya.
+</Etiketli>
+
+Sayıların ilişkisini kendim hesapladım. Kenar 30 ise köşegen $30\sqrt{2}$ olmalı. Tabletteki $1;24{,}51{,}10$ sayısı $\sqrt{2}$'nin yaklaşık değeri; onu 30 ile çarpıyorum:
+
+$$30 \times 1;24{,}51{,}10 = 42;25{,}35$$
+
+Bu tam da tabletteki ikinci sayı. Yani üç sayı birbirine uyuyor.
+
+$1;24{,}51{,}10$ sayısı gerçekte $\sqrt{2}$'ye ne kadar yakın? Onu ondalığa çeviriyorum: $1{,}41421296\ldots$. $\sqrt{2}$ ise $1{,}41421356\ldots$. Fark yaklaşık $-6 \times 10^{-7}$. 60 tabanında $\sqrt{2} = 1;24{,}51{,}10{,}7{,}46,\ldots$ olduğundan tablet sayıyı üçüncü kesir basamağında bitirmiş. Dördüncü basamak 7 olduğundan, yuvarlasa da kesse de son basamak 10 çıkıyor; tabletin hangisini yaptığını bu sayıdan çıkaramıyorum. Tabletteki sayının karesi $1;59{,}59{,}59{,}38{,}1{,}40$ ediyor (CDLI'nin hesabıyla aynı), yani 2'ye çok yakın.
+
+Aşağıdaki araçta basamak kaydırıcısı, √2'yi kaç kesir basamağına yuvarladığında hatanın ve izin verilen sınırın (yarım basamak) nasıl değiştiğini gösteriyor; tabletin sayısı üç basamaktaki sınırın içinde kalıyor.
+
+<Etiketli tur="yorum" kaynak="CDLI Wiki, 80. square root of two" kaynakUrl="https://cdli.ox.ac.uk/wiki/doku.php?id=80._square_root_of_two">
+Babillilerin $1;24{,}51{,}10$ değerine nasıl ulaştığı bilinmiyor.
+</Etiketli>
+
+Bu yüzden aşağıdaki "Babil yöntemi" bölümünü bir **olasılık** olarak koyuyorum, tabletin tarifi olarak değil. Yöntem şöyle: bir tahminle başla, diyelim $x_0 = 3/2$. Sonra tahmini $2/x$ ile ortalamasını al: $x_1 = \tfrac12 (x_0 + 2/x_0)$. Neden çalışıyor? $x$, $\sqrt{2}$'den küçükse $2/x$ büyük çıkar, büyükse küçük çıkar; ikisi karekökün iki yanında kalır ve ortalamaları ona daha yakındır. Sayılarla bu üç adım $3/2 \to 17/12 \to 577/408$ oluyor. Son sayı 60 tabanında $1;24{,}51{,}10{,}35,\ldots$ ve ilk üç kesir basamağı $\sqrt{2}$ ile aynı. Yani YBC 7289'daki sayı, bu yöntemin iki adımının sonucundan ayırt edilemiyor.
+
+<Etiketli tur="yorum" kaynak="Wikipedia, YBC 7289" kaynakUrl="https://en.wikipedia.org/wiki/YBC_7289">
+Ortalama alma yöntemine benzeyen bir yineleme, başka bir Eski Babil metninde (BM 96957 + VAT 6598) geçiyor. Fowler ve Robson (1998) YBC 7289'u, katsayı listeleriyle birlikte, bu çevrede okuyor. Ben bu iki işi ayrı tutuyorum: aynı yöntemin YBC 7289'daki sayıyı verdiğini söyleyen bir kaynak göstermiyorum.
+</Etiketli>
+
+<Etiketli tur="tamamlama">
+Tabletin çizimi şematik. Gerçek tablette sayıların yeri ve kenarların biçimi farklı. Bir basamaktaki çivi sayısını düzenli bir ızgaraya dizdim.
+</Etiketli>
+
+<Ybc7289 />
+
+## Zaman çizgisi
+
+<ZamanCizgisi noktalar={noktalar} araliklar={[{ ad: 'İlk yazı → YBC 7289', a: 'proto-civi', b: 'ybc' }]} enFazla={5600} baslik="Zaman çizgisi · bugünden geriye (yazı ve sayı)" />
+
+Çizgide gördüğün gibi proto-çivi yazısı ile YBC 7289 arasında yaklaşık bin beş yüz yıl var. Yani √2 tableti, yazının ilk günlerinden çok sonra, çivi yazısı zaten yüzlerce yıldır gelişmişken yazılmış.
+
+## Kaynaklar
+
+- Antiquity, ["Seals and signs: tracing the origins of writing in ancient southwest Asia"](https://www.cambridge.org/core/journals/antiquity/article/seals-and-signs-tracing-the-origins-of-writing-in-ancient-southwest-asia/B3C2D400F3F80A7A0162D9035C9C2804) (Uruk V–IV tarihleri, token tartışması).
+- CDLI, [Dönemler: Uruk IV](https://cdli.mpiwg-berlin.mpg.de/periods/3) ve CDLI Wiki, [Proto-cuneiform](https://cdli.ox.ac.uk/wiki/proto-cuneiform).
+- Schmandt-Besserat, ["Tokens: facts and interpretation"](https://sites.utexas.edu/dsb/wp-content/uploads/sites/3043/2021/10/New-Tokens-FactsandInterpretationVisibleLanguage.pdf), Visible Language (1986); Science News, [yazının saymadan doğduğu görüşü](https://www.sciencenews.org/?p=26315).
+- Wikipedia, [Proto-cuneiform](https://en.wikipedia.org/wiki/Proto-cuneiform).
+- CDLI, [YBC 7289 (P255048)](https://cdli.mpiwg-berlin.mpg.de/artifacts/255048) ve CDLI Wiki, ["80. square root of two"](https://cdli.ox.ac.uk/wiki/doku.php?id=80._square_root_of_two).
+- MAA, [YBC 7289, Beery ve Swetz](https://old.maa.org/node/117918); ISAW, [Before Pythagoras: YBC 7289](https://isaw.nyu.edu/exhibitions/before-pythagoras/items/ybc-7289).
+- Wikipedia, [YBC 7289](https://en.wikipedia.org/wiki/YBC_7289) (BM 96957 + VAT 6598); Casselman, [YBC 7289 çözümlemesi](https://personal.math.ubc.ca/~cass/euclid/ybc/analysis.html); mesomath, [YBC 7289](https://myslu.stlawu.edu/~dmel/mesomath/tablets/YBC7289).
+- Fowler ve Robson (1998), "Square root approximations in Old Babylonian mathematics: YBC 7289 in context", *Historia Mathematica* 25.
