@@ -241,7 +241,7 @@ export function lcYayKur(kok: HTMLElement): void {
   function fazDairesi() {
     const [w, h] = tuvalHazirla(gF, cF), r = renkler(); if (!w) return; const m = Math.min(w, h) / 2 - 14, cx0 = w / 2, cy0 = h / 2, P = (x: number, y: number) => [cx0 + x * (m / 1.3), cy0 - y * (m / 1.3)] as const;
     cF.font = YAZI_HUD; cF.lineWidth = 1; cF.strokeStyle = r.cizgi; cF.fillStyle = r.soluk; cF.beginPath(); cF.moveTo(cx0 - m, cy0); cF.lineTo(cx0 + m, cy0); cF.moveTo(cx0, cy0 - m); cF.lineTo(cx0, cy0 + m); cF.stroke(); cF.beginPath(); cF.arc(cx0, cy0, m / 1.3, 0, 7); cF.setLineDash([3, 4]); cF.stroke(); cF.setLineDash([]);
-    cF.textAlign = 'right'; cF.fillText('x, q', cx0 + m, cy0 - 6); cF.textAlign = 'left'; cF.fillText('v, i', cx0 + 6, cy0 - m + 10);
+    cF.textAlign = 'left'; cF.fillText('x, q', cx0 + m + 6, cy0 + 4); cF.fillText('v, i', cx0 + 6, cy0 - m + 10);
     if (iz.length > 1) { const iz_ = (gx: (p: Iz) => number, gy: (p: Iz) => number, renk: string, kalin: number, kesik: number[]) => { cF.strokeStyle = renk; cF.lineWidth = kalin; cF.setLineDash(kesik); cF.beginPath(); iz.forEach((p, k) => { const [x, y] = P(gx(p), -gy(p)); k ? cF.lineTo(x, y) : cF.moveTo(x, y); }); cF.stroke(); cF.setLineDash([]); };
       cF.globalAlpha = 0.55; iz_((p) => p.x, (p) => p.v, WARM, 4.5, []); cF.globalAlpha = 1; iz_((p) => p.q, (p) => p.i, '#ffffff', 1.6, [5, 4]); const e = iz[iz.length - 1], [x1, y1] = P(e.x, -e.v), [x2, y2] = P(e.q, -e.i); cF.fillStyle = WARM; cF.beginPath(); cF.arc(x1, y1, 6, 0, 7); cF.fill(); cF.strokeStyle = CYAN; cF.lineWidth = 2.2; cF.beginPath(); cF.arc(x2, y2, 9, 0, 7); cF.stroke(); }
   }

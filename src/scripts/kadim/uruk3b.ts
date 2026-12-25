@@ -1747,7 +1747,7 @@ export function urukKur(kok: HTMLElement, etiketler: Etiket[]) {
   const izleyici = new ResizeObserver(boyutla);
   izleyici.observe(kap);
   const gozlem = new IntersectionObserver((k) => {
-    ekranda = k.some((x) => x.isIntersecting);
+    ekranda = k[k.length - 1].isIntersecting;
     if (ekranda) iste();
     else {
       cancelAnimationFrame(yurumeKare);

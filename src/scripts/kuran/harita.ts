@@ -696,7 +696,7 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
   }
   const gozlem = new IntersectionObserver(
     (l) => {
-      gorunur = l.some((e) => e.isIntersecting);
+      gorunur = l[l.length - 1].isIntersecting;
       if (gorunur) baslat();
     },
     { threshold: 0.02 },

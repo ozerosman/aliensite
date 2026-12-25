@@ -212,7 +212,7 @@ export function kur(kok: HTMLElement) {
   });
 
   $('[data-lej]').innerHTML = `<b style="color:${RS.sonuc}">tam</b> · ${L.map((l, i) => `<b style="color:${LRENK()[i]}">${l.ad}</b> ${tex(l.tex)}`).join(' · ')}. Boyalı yerde o limitin hatası %5'ten az. Halka: N parçanın toplamı.`;
-  const goz = new IntersectionObserver(([g]) => { gorunur = g.isIntersecting; if (gorunur && oynuyor && !kare) kare = requestAnimationFrame(dongu); });
+  const goz = new IntersectionObserver((g) => { gorunur = g[g.length - 1].isIntersecting; if (gorunur && oynuyor && !kare) kare = requestAnimationFrame(dongu); });
   goz.observe(kok);
   const gizli = () => { if (!document.hidden && oynuyor && gorunur && !kare) kare = requestAnimationFrame(dongu); };
   document.addEventListener('visibilitychange', gizli);

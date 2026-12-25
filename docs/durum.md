@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.34.1 · Bobin).
+Son güncelleme: 25 Aralık 2026 (v0.34.2 · LC ve yay sahnesi).
 
 ## Sürüm
+v0.34.2 (LC ile yaylı kütle, 3B) PR #73 birleşti; `package.json` 0.34.2. v0.31.0 Mekke PR #70 düzeltmede.
 v0.34.1 (Bobin ailesi) PR #71 birleşti; `package.json` 0.34.1. v0.31.0 Mekke PR #70 açık, görünüş düzeltmesinde. Sonra v0.31.1 Medine, v0.31.2 Zülmecâz, v0.34.2 LC ve yay sahnesinin 3B hali.
 v0.32.0 (Teleskop) PR #67 ve v0.34.0 (Kondansatör ailesi) PR #66 birleşti; `package.json` 0.34.0. Sırada v0.31 Mekke (ayrı sohbette), sonra v0.31.1 Medine ve v0.34.1 Bobin.
 v0.30.0 (Sümer: Uruk ve kil tablet) PR #65, v0.33.0'dan sonra birleşti; `package.json` 0.33.0'da kaldı. Sırada v0.31 Mekke, v0.32 Teleskop (#67) ve v0.34 Kondansatör (#66), son ikisi düzeltmede.
@@ -469,3 +470,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 ## v0.34.1'de yapılanlar (Bobin ailesi)
 - Sayfa `elektronik/temel-komponentler/bobin`. Fizik `bobin-fizik.ts`, modeller `bobin.{aile,model,tanim}.ts`, araçlar `bobin-araci.ts`, LC ile yay `lc-yay.ts` (hepsi `src/scripts/elektronik/`), `tests/bobin.test.ts`.
 - Bilinen: LC ile yay sahnesi düz ve küçük çizim, v0.34.2'de tezgâh görünüşüne geçecek. Sayılar temsili. Gerçek GPU'da akıcılık ölçülmedi.
+
+## v0.34.2'de yapılanlar (LC ve yaylı kütle, 3B)
+- `LcYay.astro`, `lc-yay.ts`: optik tezgâhının görünüşünde tek sahne. Kütle fareyle çekiliyor, kondansatör doluyor. Eşleme çarpanı sabit (5 cm ile 10 µC), böylece k = 1/(C·γ²) ekranda da C ile ters gidiyor.
+- **Bütün siteyi ilgilendiren düzeltme:** `IntersectionObserver` geri çağrısı tek pakette birden çok kayıt verebiliyor; `g[0]` yerine **son kayıt** okunmalı. `sim/dongu.ts`, kara delik, anlatı, atölye, EMT, harita ve Uruk düzeltildi. Yeni kodda hep `g[g.length - 1]`.
+- Bilinen: endüktans çok büyükken yay sıkışınca sarımlar iç içe giriyor; gerçek GPU'da akıcılık ölçülmedi.

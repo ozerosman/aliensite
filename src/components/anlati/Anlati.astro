@@ -773,7 +773,7 @@ const deneUrl = dene ? (([p, q]) => yol(p) + (q ? `?${q}` : ''))(dene.split('?')
       oynaticilar.push(kayit);
 
       // Klavye için: oynatıcının ne kadarı ekranda
-      new IntersectionObserver((g) => (kayit.gorunur = g[0].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
+      new IntersectionObserver((g) => (kayit.gorunur = g[g.length - 1].intersectionRatio), { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(kok);
 
       // Görseli oynatıcı ekrana yaklaşınca yükle (kapalı bir "Neden böyle?" içindeyse ancak açılınca).
       const ad = kok.dataset.gorsel;
