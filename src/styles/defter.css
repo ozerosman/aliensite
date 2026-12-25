@@ -1,0 +1,64 @@
+/* DEFTER (v0.37.1): Elektronik ve Projeler'in yazıları mavi deftere beyaz kalemle yazılır. Yalnız data-palet='devre'.
+   Kareler 5 mm'lik defter karesi gibi eşit; araçlar (figure) defterin üstüne konmuş alet gibi kendi panelinde kalır. */
+[data-palet='devre'] .yazi {
+  --kalem: #f3f6ff;
+  --kare: 26px;
+  --panel-koyu: #0a1f52;
+  --metin: var(--kalem);
+  --soluk: #b9c7ee;
+  --cizgi: rgba(214, 226, 255, 0.26);
+  --vurgu-2: #a9e4ff;
+  font-family: 'Patrick Hand', var(--yazi-govde, sans-serif);
+  font-size: 1.24rem;
+  line-height: 1.52;
+  letter-spacing: 0.005em;
+  color: var(--kalem);
+  background-color: #163685;
+  background-image:
+    linear-gradient(90deg, transparent 0 42px, rgba(255, 138, 128, 0.5) 42px 43.5px, transparent 43.5px),
+    linear-gradient(rgba(206, 220, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(206, 220, 255, 0.13) 1px, transparent 1px);
+  background-size: 100% 100%, var(--kare) var(--kare), var(--kare) var(--kare);
+  border: 0;
+  border-radius: 3px 10px 10px 3px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 2.2rem 62px 2.6rem;
+  box-shadow: 0 1px 0 #2a50ad inset, 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+[data-palet='devre'] .yazi h2 {
+  font-family: 'Patrick Hand', sans-serif;
+  font-weight: 400;
+  font-size: 1.85rem;
+  letter-spacing: 0;
+  border-top: 0;
+  padding-top: 0.6rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 246, 255, 0.55);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+[data-palet='devre'] .yazi h2::before { font: inherit; color: var(--vurgu); }
+[data-palet='devre'] .yazi h3 { font-family: 'Patrick Hand', sans-serif; font-weight: 400; font-size: 1.45rem; }
+[data-palet='devre'] .yazi strong { color: #ffe08a; font-weight: 400; } /* fosforlu değil, sarı kalem */
+[data-palet='devre'] .yazi a { color: #ffe08a; text-decoration: underline; text-underline-offset: 3px; }
+[data-palet='devre'] .yazi .katex { font-size: 1.04em; color: var(--kalem); }
+[data-palet='devre'] .yazi table { font-size: 1.12rem; background: rgba(8, 26, 78, 0.35); }
+[data-palet='devre'] .yazi th { font: inherit; color: #ffe08a; text-transform: none; letter-spacing: 0; }
+[data-palet='devre'] .yazi .not { background: rgba(8, 26, 78, 0.45); border-color: rgba(214, 226, 255, 0.35); }
+/* Aletler defter kâğıdı değil: kendi yazı tipi ve kartın renkleri */
+[data-palet='devre'] .yazi figure {
+  --metin: #eaf2ea;
+  --soluk: #93b3a2;
+  --cizgi: rgba(196, 226, 205, 0.18);
+  --panel-koyu: #04170f;
+  --vurgu-2: #7fe0b4;
+  font-family: var(--yazi-metin, 'Inter Variable', sans-serif);
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--metin);
+}
+[data-palet='devre'] .yazi figure:has(button, input, canvas) { background-color: #04140e; }
+@media (max-width: 700px) {
+  [data-palet='devre'] .yazi { padding: 1.4rem 1rem; background-image: linear-gradient(rgba(206, 220, 255, 0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(206, 220, 255, 0.13) 1px, transparent 1px); background-size: var(--kare) var(--kare); }
+}

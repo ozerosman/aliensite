@@ -11,6 +11,7 @@
 @import './paletler/bordo-gece.css';
 @import './paletler/derin-uzay.css';
 @import './paletler/devre.css';
+@import './defter.css';
 @import './paletler/gozlem.css';
 
 /* ---- Yazı tipleri ve ölçüler (bütün paletlerde aynı) ---- */
@@ -438,6 +439,15 @@ main {
   color: var(--soluk);
   max-width: 60ch;
   margin: 0;
+}
+/* Bölümün bilinen adı ve öz adının kökü (v0.37.1) */
+.sayfa-bas .oz-ad {
+  font-size: 1.02rem;
+}
+.sayfa-bas .oz-ad b {
+  color: var(--metin);
+  font-weight: 600;
+  margin-right: 0.6rem;
 }
 /* v0.11: araç öndeyken başlık küçük bir şerit; açıklama tek paragraf, etiketler yazının sonunda */
 .sayfa-bas[data-sikisik] {

@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.35.0 · Galaksiler, v0.37.0'dan sonra birleşti).
+Son güncelleme: 25 Aralık 2026 (v0.37.1 · Mavi defter ve öz adlar).
 
 ## Sürüm
+v0.37.1 (mavi defter, öz adlar) birleşti; `package.json` 0.37.1. Yazı görünüşü `src/styles/defter.css` (yalnız `devre` paleti, yazı tipi Patrick Hand). Bölümün öz adı `site.config.ts` › `ozAd`; menüde bilinen ad kalır. Elektronik, Matematik, Fizik ve sitenin adı Osman'da.
 v0.35.0 (Galaksiler) PR #74 birleşti; `package.json` 0.37.0'da kaldı. Merkez eklemeleri: Samanyolu diski `diskHaritasi()` ile KOLLAR modelinden (testli); Yerel Grup'un içindeyken uzak galaksiler kısık; küme seçiliyken üyeler öne çıkar; küme içi derinlik ölçülmediği için küresel model (kartta yazıyor); sekme ölçeği izler. Bilinen: Virgo'da galaksiler küçük, gerçek GPU'da ölçülmedi.
 v0.37.0 (Elektronik ve Projeler'in kendi yüzü) birleşti; `package.json` 0.37.0. Süren sohbetler: v0.31.1 Medine, v0.35.0 Galaksiler (#74), v0.36.0 matematik, v0.38.0 elektronik laboratuvarı, v0.39.0 Güneş ve gezegenlerin içi, v0.40.0 sureler. Sıradaki bölüm yüzleri: Fizik (gece laboratuvarı), Astronomi (o gecenin göğü), Kuran (Hira'dan bakış). Site adı Osman'da: Semavolt ya da Felektron.
 v0.33.1 (gezginde tam ekran çekmecesi) birleşti; `package.json` 0.34.2'de. `.eg` içindeki, sahne dışındaki her satır tam ekranda kendiliğinden çekmeceye girer; yeni satır eklerken ayrı kural gerekmez. Süren: v0.31.1 Medine, v0.35.0 Galaksiler, v0.36.0 matematik, v0.38.0 elektronik laboratuvarı; Merkez'de v0.37.0 (Elektronik'in kendi yüzü).
