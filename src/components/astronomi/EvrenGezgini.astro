@@ -30,7 +30,9 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
       <dl>
         <div><dt>Uzaklık</dt><dd data-eg-k-uzak>—</dd></div>
       </dl>
+      <dl class="eg-kart-ek" data-eg-k-ek></dl>
       <p class="eg-isik-yil" data-eg-k-isik></p>
+      <button class="dugme eg-devam" type="button" data-eg-k-devam aria-expanded="false" hidden>Devamı</button>
       <p data-eg-k-bilgi></p>
       <p class="eg-not" data-eg-k-kaynak></p>
       <div class="eg-ic">
@@ -85,6 +87,12 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
     </div>
   </div>
 
+  <div class="eg-sek" role="tablist" aria-label="Gezgin bölümleri">
+    <button class="dugme" type="button" role="tab" data-eg-sek="gs" aria-selected="true">Güneş Sistemi</button>
+    <button class="dugme" type="button" role="tab" data-eg-sek="sy" aria-selected="false">Samanyolu</button>
+    <button class="dugme" type="button" role="tab" data-eg-sek="ev" aria-selected="false">Evren</button>
+  </div>
+  <div data-eg-sekpanel="gs">
   <div class="eg-git" role="group" aria-label="Cisme git">
     <button class="dugme" type="button" data-eg-butun>Bütün sistem</button>
     {CISIMLER.map((c) => (
@@ -127,6 +135,8 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
       </svg>
     </div>
   </div>
+  </div>
+  <div data-eg-sekpanel="sy" hidden>
   <div class="eg-git eg-yerler" role="group" aria-label="Ölçeğe git ve katmanlar">
     <button class="dugme" type="button" data-eg-yer="komsu">Komşu yıldızlar</button>
     <button class="dugme" type="button" data-eg-yer="orion">Orion Kolu</button>
@@ -136,10 +146,32 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
     <button class="dugme" type="button" data-eg-on-uzak aria-label="On kat uzaklaş">×10</button>
     <button class="dugme" type="button" data-eg-cizgi aria-pressed="true">Takımyıldızı çizgileri</button>
     <select class="dugme" data-eg-takim aria-label="Çizgileri gösterilen takımyıldızı">
-      {takimSecenek.map((t) => <option value={t.kisa} selected={t.kisa === 'Ori'}>{t.ad}</option>)}
+      <option value="" selected>Takımyıldızı seçilmedi</option>
+      {takimSecenek.map((t) => <option value={t.kisa}>{t.ad}</option>)}
     </select>
     <button class="dugme" type="button" data-eg-yandan>Seçili takımyıldızına yandan bak</button>
     <button class="dugme" type="button" data-eg-model aria-pressed="true">Galaksi modeli</button>
+  </div>
+  <p class="eg-vurgu-not" data-eg-vurgu-not hidden>Vurgu: seçili takımyıldızının yıldızları ve çizgileri öne çıkarıldı, öbür yıldızlar kısıldı. Yıldızlar arasındaki parlaklık sırası gerçek; ama genel parlaklık gerçek değil, yalnız izlemek için.</p>
+  </div>
+  <div data-eg-sekpanel="ev" hidden>
+  <div class="eg-git eg-evren" role="group" aria-label="Galaksiler ve evrenin sınırı">
+    <button class="dugme" type="button" data-eg-ev-yer="yerel">Yerel Grup</button>
+    <button class="dugme" type="button" data-eg-ev-yer="andromeda">Andromeda’ya git</button>
+    <button class="dugme" type="button" data-eg-ev-yer="andromeda-bak">Andromeda’dan Samanyolu’na bak</button>
+    <button class="dugme" type="button" data-eg-ev-yer="virgo">Virgo Kümesi</button>
+    <button class="dugme" type="button" data-eg-ev-yer="harita">Komşu galaksiler</button>
+    <button class="dugme" type="button" data-eg-ev-yer="ufuk">Evrenin ufku</button>
+    <button class="dugme" type="button" data-eg-ev-ag aria-pressed="true">Kozmik ağ (model)</button>
+    <button class="dugme" type="button" data-eg-ev-ufuk aria-pressed="true">Ufuk ve CMB (model)</button>
+    <button class="dugme" type="button" data-eg-ev-bant aria-pressed="true">Samanyolu’nun gizlediği bant</button>
+    <button class="dugme" type="button" data-eg-ev-parmak aria-pressed="false">Tanrı’nın parmakları</button>
+  </div>
+  <div class="eg-evren-zaman">
+    <label>Evrenin yaşı <output data-eg-ev-t></output><input type="range" data-eg-ev-zaman min="0" max="1" step="0.001" value="0.78" aria-label="Evrenin yaşı: genişleme kaydırıcısı" /></label>
+    <button class="dugme" type="button" data-eg-ev-bugun>Bugün</button>
+  </div>
+  <p class="eg-vurgu-not" data-eg-ev-not></p>
   </div>
   <p class="eg-oz"><span class="eg-oz-olculen">ölçülen</span> <span class="eg-oz-model">model</span> <span data-eg-sayac></span></p>
 
@@ -154,6 +186,24 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
   .eg-orta { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--soluk); }
   .eg-orta[hidden] { display: none; }
   .eg-etiketler { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .eg-vurgu-not { margin: 0.4rem 0 0; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
+  .eg-vurgu-not[hidden] { display: none; }
+  .eg-evren-zaman { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin: 0.6rem 0 0; font: 13px/1.4 var(--yazi-hud); }
+  .eg-evren-zaman label { display: flex; gap: 0.6rem; align-items: center; flex: 1 1 340px; }
+  .eg-evren-zaman input[type='range'] { flex: 1; min-width: 160px; }
+  .eg-kart-ek { margin: 0.5rem 0 0; display: grid; gap: 0.3rem; font: 12.5px/1.45 var(--yazi-hud); }
+  .eg-kart-ek > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 0.6em; }
+  .eg-kart-ek dt { color: var(--soluk); }
+  .eg-kart-ek dd { margin: 0; text-align: left; }
+  .eg-kart:has(.eg-kart-ek > div) { max-height: calc(100% - 28px); overflow-y: auto; overscroll-behavior: contain; }
+  .eg-kart-ek:empty { display: none; }
+  .eg-kart.kisa:not(.acik) [data-eg-k-ek], .eg-kart.kisa:not(.acik) [data-eg-k-bilgi], .eg-kart.kisa:not(.acik) [data-eg-k-kaynak], .eg-kart.kisa:not(.acik) .eg-isik-uzun { display: none; }
+  .eg-devam { justify-self: start; margin: 0.2rem 0 0.4rem; padding: 0.25rem 0.7rem; }
+  .eg-devam[hidden] { display: none; }
+  .eg-sek { display: flex; gap: 0.35rem; margin: 0.8rem 0 0; border-bottom: 1px solid var(--cizgi); }
+  .eg-sek .dugme { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; margin-bottom: -1px; }
+  .eg-sek .dugme[aria-selected='true'] { border-color: var(--vurgu); color: var(--vurgu); background: var(--panel-koyu); }
+  [data-eg-sekpanel][hidden] { display: none; }
   .eg-etiket { all: unset; position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; }
   .eg-etiket[hidden] { display: none; }
   .eg-etiket i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); opacity: var(--nokta, 1); }

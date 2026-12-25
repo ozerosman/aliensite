@@ -17,6 +17,8 @@ import { IC_YAPI } from './icyapi';
 import { UYDULAR, uyduAcisi, laplaceAcisi, halkaPeriyodu, HALKA_IC, HALKA_DIS, type Uydu } from './uydular';
 import { CISIMLER, buyutme, cisimBul, type Cisim, type CisimId } from './cisimler';
 import { yildizKatmaniKur, type Secilebilir } from './gezgin-yildiz';
+import { evrenKatmaniKur } from './gezgin-evren';
+import { evrenYasi, olcekCarpani, Z_CMB, H0_SH0ES_NOT, PLANCK_2018_KAYNAK, PLANCK } from './kozmoloji';
 import { PC_AB, GUNES_MUTLAK_KADIR, isikYili, yolaCikisYili, yilYaz, galaktikEkliptik } from './galaksi';
 
 const DER = Math.PI / 180;
@@ -103,7 +105,7 @@ export function gezginKur(kok: HTMLElement): void {
   let dis: Secilebilir | null = null;
   let icten = false; // "buradan bak": kamera odaktaki yıldızın içinde, bakış yönü dışarı
   let sonYk = { gok: 1, gunes: 1, pozlama: 0 };
-  const MAKS_UZAK = 2.5e5 * PC_AB; // 250 kpc
+  const MAKS_UZAK = 4.5e10 * PC_AB; // 45 Gpc: gözlenebilir evrenin ufku (yarıçap ≈ 14 Gpc) tümüyle ekrana sığar
 
   // ---------- Işık ve yıldızlar ----------
   let gokMal: THREE.ShaderMaterial;
@@ -137,6 +139,10 @@ export function gezginKur(kok: HTMLElement): void {
   const kureGeo = new THREE.SphereGeometry(1, 96, 64);
   const dokuYolu = kok.dataset.doku!;
   const yk = yildizKatmaniKur({
+    sahne, etiketKap: katman, veriYolu: dokuYolu, dpr: renderer.getPixelRatio(), kirli: () => { kirli = true; uyandir(); },
+    secildi: (n) => gitDis(n), yilBugun: () => new Date(ms).getUTCFullYear(),
+  });
+  const ev = evrenKatmaniKur({
     sahne, etiketKap: katman, veriYolu: dokuYolu, dpr: renderer.getPixelRatio(), kirli: () => { kirli = true; uyandir(); },
     secildi: (n) => gitDis(n), yilBugun: () => new Date(ms).getUTCFullYear(),
   });
@@ -505,8 +511,8 @@ export function gezginKur(kok: HTMLElement): void {
     ucusSure = ucusSuresi(eski, n.yer);
     ucus = animAcik() ? { yer: eski, t: 0 } : null;
     dis = n;
-    const oran = n.yaricap > 0 ? n.yaricap * 3.2 : n.id.startsWith('yildiz') || n.id === 'gunes' ? 3e3 : n.min * 3;
-    hedefUzaklik = Math.min(MAKS_UZAK, Math.max(n.min, n.pc > 1e5 ? 1e10 : oran));
+    const oran = n.yaricap > 0 ? n.yaricap * (n.galaksi ? 3.4 : 3.2) : n.id.startsWith('yildiz') || n.id === 'gunes' ? 3e3 : n.min * 3;
+    hedefUzaklik = Math.min(MAKS_UZAK, Math.max(n.min, n.galaksi ? oran : n.pc > 1e5 ? 1e10 : oran));
     if (!animAcik()) uzaklik = hedefUzaklik;
     seciliYaz();
     kirli = true;
@@ -620,7 +626,9 @@ export function gezginKur(kok: HTMLElement): void {
     if (icten) { kam.position.set(0, 0, 0); kam.lookAt(bak); } else { kam.position.copy(bak); kam.lookAt(0, 0, 0); }
     kam.updateMatrixWorld();
     const pikselBasi = boyu / 2 / Math.tan((kam.fov * DER) / 2);
-    sonYk = yk.ciz({ F, k, uzaklik, kam, icten, dis, pikselBasi, en, boyu });
+    const girdi = { F, k, uzaklik, kam, icten, dis, pikselBasi, en, boyu, mwK: ev.mwKatsayi(uzaklik / PC_AB) };
+    sonYk = yk.ciz(girdi);
+    ev.ciz(girdi);
     gokMal.uniforms.guc.value = sonYk.gok;
     gok.visible = sonYk.gok > 0.004;
     const gs = sonYk.gunes;
@@ -792,7 +800,62 @@ export function gezginKur(kok: HTMLElement): void {
     return `${sade} · ${iy < 1e4 ? bicim(iy, iy < 100 ? 1 : 0) : bicim(iy / 1000, 1) + ' bin'} ışık yılı`;
   };
   const astro = (y: number) => (y < 0 ? y + 1 : y);
+  const mpcYaz = (m: number) => (m < 1 ? `${bicim(m * 1000, m < 0.01 ? 1 : 0)} kpc` : m < 1000 ? `${bicim(m, m < 10 ? 2 : m < 100 ? 1 : 0)} Mpc` : `${bicim(m / 1000, 2)} Gpc`);
+  const gyrYaz = (g: number) => (g < 1e-3 ? `${bicim(g * 1e9, 0)} yıl` : g < 1 ? `${bicim(g * 1000, g < 0.01 ? 1 : 0)} milyon yıl` : `${bicim(g, g < 10 ? 2 : 1)} milyar yıl`);
+  /** Işık yola çıktığında Dünya'da ne vardı: kaba ders kitabı eşikleri, yaklaşık */
+  function donemYaz(gyr: number): string {
+    const Y = gyr * 1e9, bugun = new Date(ms).getUTCFullYear();
+    if (Y < 1e5) return `${yilYaz(yolaCikisYili(Y / 3.2615638, bugun))} yılı`;
+    const T: [number, string][] = [
+      [3e5, 'modern insan (Homo sapiens) henüz ortaya çıkmamıştı'], [6.6e7, 'dinozorlar çoktan yok olmuş, memeliler çeşitleniyordu'], [2.52e8, 'dinozorlar çağıydı'],
+      [5.4e8, 'ilk karmaşık hayvanlar ve karasal bitkiler ortaya çıkıyordu'], [2.4e9, 'Dünya\'da yalnız mikroplar ve basit çok hücreliler vardı'], [4.54e9, 'Dünya\'da yaşam çok erkendi, atmosferde oksijen yoktu'],
+    ];
+    for (const [e, t] of T) if (Y < e) return t;
+    return 'Güneş Sistemi ve Dünya daha oluşmamıştı';
+  }
+  const devamD = q<HTMLButtonElement>('[data-eg-k-devam]');
+  dinle(devamD, 'click', () => { const k_ = q('[data-eg-kart]'); const ac = !k_.classList.contains('acik'); k_.classList.toggle('acik', ac); devamD.setAttribute('aria-expanded', String(ac)); devamD.textContent = ac ? 'Daha az' : 'Devamı'; });
+  function galaksiKartiYaz(n: Secilebilir) {
+    const k = n.galaksi!;
+    const kart_ = q('[data-eg-kart]'); kart_.classList.add('kisa'); kart_.classList.remove('acik'); devamD.hidden = false; devamD.textContent = 'Devamı'; devamD.setAttribute('aria-expanded', 'false');
+    const qk = (a: string) => q(`[data-eg-k-${a}]`);
+    qk('ad').textContent = n.ad;
+    const t = qk('tur'); t.textContent = `${k.turOlcu === 'olculen' ? 'ölçülen' : 'model'} · ${k.tur}`; t.className = k.turOlcu === 'olculen' ? 'olculen' : 'model';
+    qk('uzak').textContent = `${mpcYaz(k.bugunMpc)} · ${k.uzakKaynak.startsWith('YALNIZ') ? 'YALNIZ kırmızıya kaymadan' : k.uzakKaynak.split(' · ')[0].split(' (')[0]}`;
+    const isikEl = qk('isik'); isikEl.replaceChildren();
+    const dev = k.geriBakisGyr * 1e9 > 5e4 ? donemYaz(k.geriBakisGyr) : donemYaz(k.geriBakisGyr);
+    isikEl.append(`Bu ışık yola çıktığında ${dev}${k.geriBakisGyr * 1e9 < 1e5 ? '' : ' (yaklaşık)'}. `);
+    const uzun = document.createElement('span'); uzun.className = 'eg-isik-uzun'; isikEl.append(uzun);
+    uzun.append(`Geri bakış zamanı: ${gyrYaz(k.geriBakisGyr)}. Bugünkü uzaklığı: ${mpcYaz(k.bugunMpc)}${k.yayilmaMpc !== undefined && k.bugunMpc > 30 ? `; ışık yola çıktığında ${mpcYaz(k.yayilmaMpc)} uzaktaydı` : ''}. `);
+    const aciklama = document.createElement('span');
+    aciklama.textContent = k.bugunMpc > 30 ? 'İki sayı ayrı: ışık yolculuğunda uzay genişlediği için galaksi, ışığın aldığı yoldan daha uzakta kaldı; ışık yılı olarak yazılan süre yolda geçen zaman, bugünkü uzaklık ise şimdiki mesafe.' : 'Bu yakınlıkta iki sayı hemen hemen aynı: genişleme, yolculuk sırasında uzaklığı pek değiştirmedi.';
+    uzun.append(aciklama);
+    const ek = q('[data-eg-k-ek]'); ek.replaceChildren();
+    const satir = (a: string, b: string | Node) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.append(b); d.append(dt, dd); ek.append(d); };
+    satir('Tür', `${k.tur}`);
+    satir('Uzaklığın kaynağı', k.uzakKaynak);
+    if (k.yaricapKpc) satir('Boy (yarıçap)', `${bicim(k.yaricapKpc, k.yaricapKpc < 10 ? 1 : 0)} kpc · ${k.boyKaynak}`);
+    satir('Kırmızıya kayma', k.z !== null ? `z ≈ ${bicim(k.z, k.z < 0.1 ? 4 : 3)} · ${k.zNot}` : k.zNot || '—');
+    for (const [a, b] of k.ozel) satir(a, b);
+    const nx = k.nexstar;
+    const d = document.createElement('span');
+    if (nx.kolay === null) d.textContent = nx.not;
+    else {
+      const KA = ['görünmez', 'zor', 'orta', 'kolay'];
+      d.append(`karanlık bir gökte (Bortle 4) ${KA[nx.kolay]}${nx.V !== null ? ` · V ≈ ${bicim(nx.V, 1)} (${nx.kaynak === 'OpenNGC' ? 'OpenNGC' : 'tahmin'})` : ''}${nx.not ? ` · ${nx.not}` : ''}. `);
+      if (nx.baglanti) { const l = document.createElement('a'); l.href = nx.baglanti; l.textContent = 'Bu gece sayfasında bak →'; d.append(l); }
+      else if (nx.kolay > 0) d.append('Katalogda eşleşen kayıt yok; "Bu gece" sayfasında aranamaz.');
+    }
+    satir('Celestron NexStar 127 SLT', d);
+    qk('bilgi').textContent = n.bilgi;
+    qk('kaynak').textContent = `Kaynak: ${n.kaynak}. Kozmoloji: ${PLANCK_2018_KAYNAK}, H0 = ${PLANCK.H0} km/s/Mpc (varsayım: düz ΛCDM). ${H0_SH0ES_NOT}`;
+    q<HTMLButtonElement>('[data-eg-icten]').hidden = true;
+    kokKartGoster(true);
+  }
   function kartYaz(n: Secilebilir) {
+    if (n.galaksi) { galaksiKartiYaz(n); return; }
+    q('[data-eg-kart]').classList.remove('kisa', 'acik'); devamD.hidden = true;
+    q('[data-eg-k-ek]').replaceChildren();
     const qk = (a: string) => q(`[data-eg-k-${a}]`);
     qk('ad').textContent = n.ad;
     const t = qk('tur');
@@ -859,6 +922,7 @@ export function gezginKur(kok: HTMLElement): void {
     q('[data-eg-uzaklik]').textContent = icten
       ? `${dis?.ad ?? ''} içinden bakıyorsun · Güneş buradan ${bicim(GUNES_MUTLAK_KADIR + 5 * Math.log10(Math.max(dis?.pc ?? 0, 1e-3) / 10), 1)} kadir`
       : ab < 1e4 ? `Bakış uzaklığı: ${bicim(ab, ab < 10 ? 2 : 0)} AB`
+      : pc >= 1e6 ? `Bakış uzaklığı: ${mpcYaz(pc / 1e6)} · ${bicim(isikYili(pc) / (pc >= 1e9 ? 1e9 : 1e6), 2)} ${pc >= 1e9 ? 'milyar' : 'milyon'} ışık yılı`
       : `Bakış uzaklığı: ${bicim(pc, pc < 10 ? 2 : 0)} pc · ${bicim(isikYili(pc), isikYili(pc) < 100 ? 1 : 0)} ışık yılı${poz}`;
     // Güneş Sistemi kutuları yalnız Güneş Sistemi görünürken açık
     const gsAcik = !dis && sonYk.gunes > 0.5;
@@ -873,6 +937,7 @@ export function gezginKur(kok: HTMLElement): void {
   }
   function hudGuncelle() {
     ustHud();
+    evrenHudYaz();
     if (dis) {
       q('[data-eg-gecmis]').textContent = dis.olcu === 'model' ? 'Model parçası: ölçüme uydurulmuş bir şekil, bir cisim değil.' : dis.id === 'gunes' ? 'Güneş de bir yıldız.' : '';
       return;
@@ -968,7 +1033,9 @@ export function gezginKur(kok: HTMLElement): void {
     tut = null;
     if (!t || Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 5) return;
     const r = renderer.domElement.getBoundingClientRect();
-    const n = yk.sec(e.clientX - r.left, e.clientY - r.top);
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const uzak = uzaklik / PC_AB > 2e5;
+    const n = uzak ? ev.sec(x, y) ?? yk.sec(x, y) : yk.sec(x, y) ?? ev.sec(x, y);
     if (n) gitDis(n);
   });
   dinle(kap, 'wheel', (e: WheelEvent) => {
@@ -989,10 +1056,70 @@ export function gezginKur(kok: HTMLElement): void {
     komsu: () => ustteGit(8),
     orion: () => ustteGit(1500),
     samanyolu: () => merkezeGit(27000, 0.9),
-    disari: () => merkezeGit(2e5, 0.6),
+    disari: () => merkezeGit(1.1e5, 0.6),
   };
   kok.querySelectorAll<HTMLButtonElement>('[data-eg-yer]').forEach((b) => dinle(b, 'click', () => yerler[b.dataset.egYer!]?.()));
   dinle(q('[data-eg-yandan]'), 'click', yandanBak);
+  // ---- v0.35: galaksiler ve evrenin sınırı ----
+  const T_MIN = 0.55, T_MAX = 33.8; // Gyr: z ≈ 9 anı ile bugünden ~20 milyar yıl sonrası
+  const zamanGirdi = q<HTMLInputElement>('[data-eg-ev-zaman]');
+  const sToT = (s_: number) => Math.exp(Math.log(T_MIN) + s_ * (Math.log(T_MAX) - Math.log(T_MIN)));
+  const bugunS = Math.log(evrenYasi() / T_MIN) / Math.log(T_MAX / T_MIN);
+  zamanGirdi.value = String(bugunS);
+  const zamanUygula = () => { ev.ayarla({ tGyr: sToT(Number(zamanGirdi.value)) }); evrenHudYaz(); kirli = true; uyandir(); };
+  dinle(zamanGirdi, 'input', zamanUygula);
+  dinle(q('[data-eg-ev-bugun]'), 'click', () => { zamanGirdi.value = String(bugunS); ev.ayarla({ tGyr: evrenYasi() }); evrenHudYaz(); kirli = true; uyandir(); });
+  const evYer = async (ad: string) => {
+    await ev.hazir;
+    if (ad === 'andromeda') { const n = ev.bul('g-m31'); if (n) { gitDis(n); azimut = 1.2; yukseklik = 0.5; } }
+    else if (ad === 'andromeda-bak') {
+      // Kamera Andromeda'nın merkezine konur, odak Samanyolu'nun merkezidir: Samanyolu 785 kpc ötede görünür
+      const m31 = ev.bul('g-m31'); if (!m31) return;
+      gitDis(yk.merkez);
+      const dx = m31.yer[0] - yk.merkez.yer[0], dy = m31.yer[1] - yk.merkez.yer[1], dz = m31.yer[2] - yk.merkez.yer[2];
+      const L = Math.hypot(dx, dy, dz), sx = dx / L, sy = dz / L, sz = -dy / L; // sahne ekseni (x, z, −y)
+      hedefUzaklik = L * 0.985; yukseklik = Math.asin(sy); azimut = Math.atan2(sz, sx); hedefAzimut = null;
+      if (!animAcik()) uzaklik = hedefUzaklik;
+    }
+    else if (ad === 'virgo') { const n = ev.bul('grp-2987'); if (n) gitDis(n); }
+    else if (ad === 'yerel') {
+      const n = ev.bul('yerel-grup'); const m31 = ev.bul('g-m31'); if (!n || !m31) return;
+      gitDis(n);
+      const dx = m31.yer[0] - yk.merkez.yer[0], dy = m31.yer[1] - yk.merkez.yer[1], dz = m31.yer[2] - yk.merkez.yer[2];
+      const L = Math.hypot(dx, dy, dz), ax = dx / L, ay = dz / L, az = -dy / L; // Samanyolu→Andromeda ekseni, sahne koordinatında
+      // bakış yönü: eksene dik ve biraz yukarıdan
+      let vx = -az, vy = 0, vz = ax; const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl; vy = 0.35; const vm = Math.hypot(vx, vy, vz); vx /= vm; vy /= vm; vz /= vm; void ay;
+      hedefUzaklik = 1.15e6 * PC_AB; yukseklik = Math.asin(vy); azimut = Math.atan2(vz, vx); hedefAzimut = null;
+      if (!animAcik()) uzaklik = hedefUzaklik;
+    }
+    else if (ad === 'harita') ustteGit(2.5e8);
+    else if (ad === 'ufuk') ustteGit(4.2e10);
+  };
+  // sekmeler: yalnız ilgili düğmeler görünür
+  const sekDugmeleri = [...kok.querySelectorAll<HTMLButtonElement>('[data-eg-sek]')];
+  const sekGoster = (id: string) => {
+    sekDugmeleri.forEach((d) => d.setAttribute('aria-selected', String(d.dataset.egSek === id)));
+    kok.querySelectorAll<HTMLElement>('[data-eg-sekpanel]').forEach((p) => { p.hidden = p.dataset.egSekpanel !== id; });
+  };
+  sekDugmeleri.forEach((d) => dinle(d, 'click', () => sekGoster(d.dataset.egSek!)));
+  kok.querySelectorAll<HTMLButtonElement>('[data-eg-ev-yer]').forEach((b) => dinle(b, 'click', () => void evYer(b.dataset.egEvYer!)));
+  const aciklik2 = (dugme: string, fn: (v: boolean) => void) => { const d = q(dugme); dinle(d, 'click', () => { const v = d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', String(v)); fn(v); evrenHudYaz(); }); };
+  aciklik2('[data-eg-ev-ag]', (v) => ev.ayarla({ ag: v }));
+  aciklik2('[data-eg-ev-ufuk]', (v) => ev.ayarla({ ufuk: v }));
+  aciklik2('[data-eg-ev-bant]', (v) => ev.ayarla({ bant: v }));
+  aciklik2('[data-eg-ev-parmak]', (v) => ev.ayarla({ parmak: v }));
+  function evrenHudYaz() {
+    const d = ev.durum();
+    q('[data-eg-ev-t]').textContent = `${bicim(d.t, d.t < 10 ? 2 : 1)} milyar yıl · ölçek çarpanı a = ${bicim(d.a, 3)} · z = ${bicim(d.z0, 2)}${d.t > evrenYasi() + 0.05 ? ' (gelecek)' : d.t < evrenYasi() - 0.05 ? ' (geçmiş)' : ' (bugün)'}`;
+    const uzPc = uzaklik / PC_AB;
+    const kutu = q('[data-eg-ev-not]');
+    if (uzPc < 3e5 || icten) { kutu.textContent = ''; return; }
+    const par = [`Genişleme: kaydırıcıyı oynat; aralarında bağ olmayan galaksiler birbirinden ${bicim(d.a, 2)} kat uzaklaşırken galaksilerin kendisi büyümüyor. ${d.ayakta} galaksisinde durduğun için her şey ondan uzaklaşıyor; başka bir galaksiye gidersen ondan uzaklaşıyormuş gibi görünür. Yerel Grup ve kümeler çekimle bağlı, genişlemiyor.`];
+    if (uzPc > 2e7) par.push(`Gözlenebilir evrenin yarıçapı bu anda ${bicim(d.ufukGpc, 1)} Gpc${d.cmbGpc !== null ? `, CMB yüzeyi ${bicim(d.cmbGpc, 1)} Gpc` : ''} (MODEL: düz ΛCDM, ${PLANCK_2018_KAYNAK}). Ufkun merkezinde olman, evrenin merkezinde olduğun anlamına gelmez: yalnız senin ışığın buraya ulaşabildiği yerleri görüyorsun; başka bir galaksiye gidince ufuk onun çevresinde yeniden çizilir. CMB, z ≈ ${bicim(Z_CMB, 0)}’da evrenin ışığa şeffaflaştığı yüzey.`);
+    if (uzPc > 5e6) par.push(`Ölçülen: 2MRS galaksileri (turuncu, 300 Mpc içinde) ve grupları. Model: mor noktalar, Zel’dovich yaklaşımıyla üretilmiş bir evren; bizim evrenimiz değil, istatistiksel benzeri. Kesikli turuncu halka ölçümün bittiği 300 Mpc. Kesikli kırmızı çizgiler 2MRS’in göremediği bant: Samanyolu’nun tozu arkadaki galaksileri gizliyor, orada galaksi yok demek değil. Kaynaklar: 2MRS (Huchra ve ark. 2012; Macri ve ark. 2019; özgün adres http://tdc-www.harvard.edu/2mrs/), gruplar Lambert ve ark. 2020, cüce galaksiler Yerel Hacim Veri Tabanı (LVDB, Pace 2025), Andromeda ve Üçgen uzaklıkları McConnachie ve ark. 2005. Ham 2MRS dosyaları bu sitede durmaz; çizim için türetilmiş küçük bir dosya kullanılır.`);
+    par.push(`Çizilen ${d.cizilen.toLocaleString('tr-TR')} galaksi; ${d.dusen.toLocaleString('tr-TR')} tanesi uzaklığı güvenilir olmadığından çizilmedi (yakın ve yavaş, ölçülmüş uzaklığı yok); ${d.atilan} tanesi 30 000 km/s üstü aykırı satır olduğundan haritayı bozmasın diye atıldı.${d.parmak ? ' Şu an uzaklık yalnız kırmızıya kaymadan alındığı için kümeler bize doğru uzuyor (Tanrı’nın parmakları): sahte bir uzama, gerçekte küme yuvarlak.' : ''}`);
+    kutu.textContent = par.join(' ');
+  }
   dinle(q('[data-eg-on-uzak]'), 'click', () => yakinlas(10));
   dinle(q('[data-eg-on-yakin]'), 'click', () => yakinlas(0.1));
   const aciklik = (dugme: string, fn: (v: boolean) => void) => {
@@ -1002,7 +1129,8 @@ export function gezginKur(kok: HTMLElement): void {
   aciklik('[data-eg-cizgi]', (v) => yk.ayarla({ cizgiler: v }));
   aciklik('[data-eg-model]', (v) => yk.ayarla({ model: v }));
   const takimSec = q<HTMLSelectElement>('[data-eg-takim]');
-  dinle(takimSec, 'change', () => { yk.ayarla({ takim: takimSec.value }); hudGuncelle(); });
+  const vurguNot = q('[data-eg-vurgu-not]');
+  dinle(takimSec, 'change', () => { yk.ayarla({ takim: takimSec.value }); vurguNot.hidden = takimSec.value === ''; hudGuncelle(); });
   dinle(ictenDugme, 'click', () => { if (icten) ictenCik(); else ictenGir(); });
   dinle(q('[data-eg-k-gunes]'), 'click', () => { isikBitir(); git('gunes'); });
   void yk.hazir.then(() => {
@@ -1062,6 +1190,7 @@ export function gezginKur(kok: HTMLElement): void {
     cancelAnimationFrame(kare);
     gorunur = false;
     yk.temizle();
+    ev.temizle();
     sahne.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
