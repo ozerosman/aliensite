@@ -196,7 +196,7 @@ export async function vahiyKur(kok: HTMLElement) {
       tikId = requestAnimationFrame(tik);
     }
   }
-  const io = new IntersectionObserver((l) => (ekranda = l.some((e) => e.isIntersecting)), { threshold: 0.02 });
+  const io = new IntersectionObserver((l) => (ekranda = l[l.length - 1].isIntersecting), { threshold: 0.02 });
   io.observe(harita$);
   temizler.push(() => io.disconnect());
 

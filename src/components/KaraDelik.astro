@@ -98,7 +98,7 @@ const { parametreler = {}, yedek = 'kara-delik.webp', surukleAlani } = Astro.pro
         }
       };
       new IntersectionObserver((g) => {
-        gorunur = g[0].isIntersecting;
+        gorunur = g[g.length - 1].isIntersecting;
         guncelle();
       }).observe(el);
       document.addEventListener('visibilitychange', guncelle);

@@ -57,7 +57,8 @@ export function donguKur({ eleman, adim, degisince, otomatik = animAcik(), enBuy
   }
 
   new IntersectionObserver((g) => {
-    gorunur = g[0].isIntersecting;
+    // Hızlı kaydırmada tarayıcı "çıktı, girdi" haberlerini tek pakette verebilir: geçerli olan sonuncusu
+    gorunur = g[g.length - 1].isIntersecting;
     uyandir();
   }).observe(eleman);
   document.addEventListener('visibilitychange', uyandir);

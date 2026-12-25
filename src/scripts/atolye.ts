@@ -309,7 +309,7 @@ export function atolyeKur(tuval: HTMLCanvasElement): void {
   const gorunurluk = () => (document.hidden ? durdur() : baslat());
   document.addEventListener('visibilitychange', gorunurluk);
   const g = new IntersectionObserver((e) => {
-    gorunur = e[0]?.isIntersecting ?? true;
+    gorunur = e[e.length - 1]?.isIntersecting ?? true;
     gorunur ? baslat() : durdur();
   });
   g.observe(tuval);
