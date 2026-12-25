@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.31.0 · Mekke sokakları, v0.34.2'den sonra birleşti).
+Son güncelleme: 25 Aralık 2026 (v0.31.3 · Mekke hızı ve Kepler düğmesi).
 
 ## Sürüm
+v0.31.3 birleşti; `package.json` 0.34.2'de. v0.35.0 Galaksiler PR #74 açık, görünüş düzeltmesinde. Sırada v0.31.1 Medine, v0.36.0 matematik araçlarının yeni hali; v0.37.0 bölümlere kendi yüzü (Osman'la konuşuluyor).
 v0.31.0 (Mekke sokakları) PR #70 birleşti; `package.json` 0.34.2'de kaldı. Fon müziği onay bekliyor, bağlı değil. Süren: v0.35.0 Galaksiler. Sonra v0.31.1 Medine, v0.31.2 Zülmecâz, v0.35.1 kara delik.
 v0.34.2 (LC ile yaylı kütle, 3B) PR #73 birleşti; `package.json` 0.34.2. v0.31.0 Mekke PR #70 düzeltmede.
 v0.34.1 (Bobin ailesi) PR #71 birleşti; `package.json` 0.34.1. v0.31.0 Mekke PR #70 açık, görünüş düzeltmesinde. Sonra v0.31.1 Medine, v0.31.2 Zülmecâz, v0.34.2 LC ve yay sahnesinin 3B hali.
@@ -483,3 +484,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - Merkez'in düzeltmeleri: evlerin yüzleri içe bakıyordu, dış duvarlar çizilmiyordu (`tests/kuran-ev-yuz.test.ts` bunu koruyor); gölge payı ışık derinliğiyle çarpıldığı için gölge yapıdan yarım metre kopuyordu; mahallede halk sıklaştı (288 figür) ve kimse gözün önünde belirmiyor; gündüz Ay'ı soluk, yıldızlar parlak; çakıl ve çalı yeniden.
 - Yük: kare başına yaklaşık 1200 çizim çağrısı, 2,4 milyon üçgen (gölge geçişi dahil). Gerçek GPU'da ölçülmedi.
 - Fon müziği `ses/belgesel.ts` yazıldı, Osman'ın onayını bekliyor, sahneye bağlı değil.
+
+## v0.31.3'te yapılanlar (Mekke hızı, Kâbe örtüsü, Kepler)
+- **Hız:** gölge haritası her kare yerine saniyede 12 kez (`shadowMap.autoUpdate = false`); evler uzakta 360 m'lik parçalarda, ince ayrıntı 320 m'den sonra gizli; zemin gölgelendiricisi yakın ayrıntıyı yalnız yakında hesaplıyor; piksel oranı kare süresine göre 0,75 ile 2 arasında kendini ayarlıyor; akşam ışıkları birlikte açılıyor (görünür ışık sayısı değişince three bütün malzemeleri yeniden derler). Yazılım çiziciyle sokakta kare süresi yaklaşık 2,2 sn'den 0,8 sn'ye indi; gerçek GPU'da ölçülmedi.
+- **Kâbe örtüsü:** kırmızı-beyaz çizgili Yemen kumaşı (ikincil kaynak); boyu ve çizgi genişliği yorum.
+- **Evren Gezgini:** "Eşit sürede eşit alan" düğmesi Güneş seçiliyken (açılış hali) kapalıydı; artık Merkür'e gidip alanları gösteriyor.
