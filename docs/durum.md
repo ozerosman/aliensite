@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.30.0 · Sümer, v0.33.0'dan sonra birleşti).
+Son güncelleme: 25 Aralık 2026 (v0.34.0 · Kondansatör, v0.32.0 · Teleskop).
 
 ## Sürüm
+v0.32.0 (Teleskop) PR #67 ve v0.34.0 (Kondansatör ailesi) PR #66 birleşti; `package.json` 0.34.0. Sırada v0.31 Mekke (ayrı sohbette), sonra v0.31.1 Medine ve v0.34.1 Bobin.
 v0.30.0 (Sümer: Uruk ve kil tablet) PR #65, v0.33.0'dan sonra birleşti; `package.json` 0.33.0'da kaldı. Sırada v0.31 Mekke, v0.32 Teleskop (#67) ve v0.34 Kondansatör (#66), son ikisi düzeltmede.
 v0.33.0 (Yıldızlar ve Samanyolu) PR #64. Numaralar işe bağlı: v0.30 Sümer, v0.31 Mekke, v0.32 Teleskop, v0.34 Kondansatör sonradan birleşecek; `package.json` geri alınmaz. v0.29.0 (Optik II: dalgalar) `63af698`. v0.28.1 (optik tezgâhının görünüşü) `2146edb`. Paralel sohbetlerin kuralları: `docs/yeni-sohbet.md`. v0.28.0 (Optik tezgâhı I: ışınlar) `8088ca7`. Sümer, Mekke, teleskop, Samanyolu ve kondansatör ayrı sohbetlerde. v0.27.0 (Kadim ve Kuran sesi) `705c4ae`. **Plan** `docs/planlar/v0.27-ses-optik-sumer.md` 25 Aralık'ta önerilen cevaplarla onaylandı: sıra ses, optik, Sümer; Kuran'da ses varsayılan açık. v0.26.0 (Kök ağı ve Alak 1–5, planda v0.19.2) `c083d17`; v0.25.0 (EMT-3) `bea9958`; v0.24.0 (EMT-2) `d815db1`; v0.23.0 (Gökyüzü ve 88 takımyıldızı, planda v0.21) `67b02ce`; v0.22.0 (EMT-1) `d4672a9`; v0.21.0 (Gradyan arazisi) `a82df9c`. Numaralar birleşme sırasına göre: elektrostatik paketi bitti. Osman 25 Aralık'ta optik, Kuran ve Kadim Dünya taraflarına da devam dedi. Yeni sahnelerin (Gradyan, EMT, Gökyüzü) arkasına ses eklenecek. Plan soruları 25 Aralık'ta onaylandı: önce Gradyan, sonra EMT-1; EMT Fizik bölümünde.
 Gece çalışması (25 Aralık) bitti: v0.17.1, v0.18.2, v0.19.1, v0.20.1, v0.20.2 yayında (`main` → `26e0b86`). **Release bekleyenler, sırayla:** v0.18.1 `b56f3ff`, v0.19.0 `8aa83b5`, v0.20.0 `0892ea4`, v0.20.1 `4802780`, v0.17.1 `4e0eafb`, v0.18.2 `5fc611f`, v0.19.1 `2386ae7`, v0.20.2 `26e0b86`. Onay bekleyen plan: `docs/planlar/v0.21-gradyan-ve-emt.md`.
@@ -454,3 +455,12 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - İnceleme sonrası görünüş yenilendi: geniş sahne, ayrıntılı evler ve sokaklar, derin nişler, yakın koni mozaiği, alçak güneş.
 - Merkez'in düzeltmesi: nehir ve kanalın suyu kıyı çamurunun altında kalıyordu (kıyı ve tarla `polygonOffset` ile öne kayıyor, su kaymıyordu); suya daha büyük kayma verildi. Sahne panelinin arkası opak yapıldı.
 - Bilinen: gerçek GPU'da hız ölçülmedi (su yansıması ikinci bir çizim geçişi), avlulu evlere girilemiyor.
+
+## v0.32.0'da yapılanlar (Teleskop)
+- Sayfalar `astronomi/teleskop/{icinde,goz-mercegi,bu-gece}`. Gövde `teleskop-ic-govde.ts`, sahne `teleskop-ic.ts`, gece listesi `teleskop-bu-gece.ts` (hepsi `src/scripts/astronomi/`).
+- Merkez'in düzeltmesi: mercekli teleskopta sağdaki etiketler kesiliyordu, kadraj genişletildi.
+
+## v0.34.0'da yapılanlar (Kondansatör ailesi)
+- Sayfa `elektronik/temel-komponentler/kondansator`. Yedi model `src/scripts/elektronik/kondansator.*.ts`, araçlar `kondansator-araci.ts`.
+- Merkez'in düzeltmesi: ters bağlı elektrolitikte ekrandaki kapasite sabit kalıyor, yük düşüyordu; artık Q = C·v ekranda tutuyor. Kapasite düşüşünün oranı ve olayın süresi temsili, sayfada yazıyor.
+- Bilinen (ikisi için): gerçek GPU'da akıcılık ölçülmedi.

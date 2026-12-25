@@ -93,7 +93,7 @@ const elektrolitik: BilesenTanimi = {
   ],
   calistir: {
     ...CALISTIR('Anot ile elektrolit arasındaki oksitte alan var; folyolarda artı ve eksi yük birikiyor. Dalgalanma akımı ESR\'de ısı yapar, ısı ömrü kısaltır.'),
-    cumleTers: 'Oksit yalnız bir yönde yalıtıyor: ters gerilimde kaçak akım artıyor, iç ısı ve gaz basıncı yükseliyor; sonunda vana açıyor.',
+    cumleTers: 'Oksit yalnız bir yönde yalıtıyor: ters gerilimde kaçak akım artıyor, iç ısı ve gaz basıncı yükseliyor; sonunda vana açıyor. Kapasitenin ne kadar düştüğü ve olayın süresi temsili.',
     hud: { baslik: 'Bu kondansatör', satirlar: [SATIR.c, SATIR.v, SATIR.q, SATIR.e, SATIR.i, SATIR.p, SATIR.dt, { ad: 'Tahmini ömür', id: 'omur' }, { ad: 'Durum', id: 'durum' }] },
   },
 };
