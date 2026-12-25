@@ -1,0 +1,164 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Bismi’llâhi’r-rahmâni’r-rahîm",
+  "el-Hamdu li’llâhi rabbi’l-âlemîn",
+  "er-Rahmâni’r-rahîm",
+  "Mâliki yevmi’d-dîn",
+  "İyyâke na‘budu ve iyyâke nesta‘în",
+  "İhdine’s-sırâta’l-mustakîm",
+  "Sırâta’llezîne en‘amte aleyhim gayri’l-mağdûbi aleyhim ve lâ’d-dâllîn"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "bismi",
+    "anlam": "adıyla"
+   },
+   {
+    "ok": "(a)llâhi",
+    "anlam": "Allah’ın"
+   },
+   {
+    "ok": "er-rahmâni",
+    "anlam": "çok merhametli"
+   },
+   {
+    "ok": "er-rahîmi",
+    "anlam": "hep merhamet eden"
+   }
+  ],
+  [
+   {
+    "ok": "el-hamdu",
+    "anlam": "övgü"
+   },
+   {
+    "ok": "lillâhi",
+    "anlam": "Allah’a ait"
+   },
+   {
+    "ok": "rabbi",
+    "anlam": "sahibi, yetiştireni"
+   },
+   {
+    "ok": "el-âlemîne",
+    "anlam": "bütün âlemlerin"
+   }
+  ],
+  [
+   {
+    "ok": "er-rahmâni",
+    "anlam": "çok merhametli"
+   },
+   {
+    "ok": "er-rahîmi",
+    "anlam": "hep merhamet eden"
+   }
+  ],
+  [
+   {
+    "ok": "mâliki",
+    "anlam": "sahibi"
+   },
+   {
+    "ok": "yevmi",
+    "anlam": "gününün"
+   },
+   {
+    "ok": "ed-dîni",
+    "anlam": "karşılığın, hesabın"
+   }
+  ],
+  [
+   {
+    "ok": "iyyâke",
+    "anlam": "yalnız sana"
+   },
+   {
+    "ok": "na‘budu",
+    "anlam": "kulluk ederiz"
+   },
+   {
+    "ok": "ve iyyâke",
+    "anlam": "ve yalnız senden"
+   },
+   {
+    "ok": "nesta‘înu",
+    "anlam": "yardım isteriz"
+   }
+  ],
+  [
+   {
+    "ok": "ihdinâ",
+    "anlam": "bizi ilet"
+   },
+   {
+    "ok": "es-sırâta",
+    "anlam": "yola"
+   },
+   {
+    "ok": "el-mustakîme",
+    "anlam": "dosdoğru"
+   }
+  ],
+  [
+   {
+    "ok": "sırâta",
+    "anlam": "yoluna"
+   },
+   {
+    "ok": "ellezîne",
+    "anlam": "o kimselerin ki"
+   },
+   {
+    "ok": "en‘amte",
+    "anlam": "nimet verdin"
+   },
+   {
+    "ok": "aleyhim",
+    "anlam": "onlara"
+   },
+   {
+    "ok": "gayri",
+    "anlam": "değil"
+   },
+   {
+    "ok": "el-mağdûbi",
+    "anlam": "öfkeye uğramışların"
+   },
+   {
+    "ok": "aleyhim",
+    "anlam": "üzerlerine"
+   },
+   {
+    "ok": "ve lâ",
+    "anlam": "ve değil"
+   },
+   {
+    "ok": "ed-dâllîne",
+    "anlam": "yolunu yitirenlerin"
+   }
+  ]
+ ],
+ "kokler": {
+  "smw": "ad; bir görüşe göre yükseklik",
+  "Alh": "tapınılan, ilah",
+  "rHm": "merhamet, acıma",
+  "Hmd": "övmek, övülen",
+  "rbb": "sahip olmak, besleyip yetiştirmek",
+  "Elm": "bilmek; bilinen işaret, âlem",
+  "mlk": "sahip olmak, hükmetmek",
+  "ywm": "gün",
+  "dyn": "karşılık, hesap, boyun eğme",
+  "Ebd": "kulluk, boyun eğme",
+  "Ewn": "yardım",
+  "hdy": "yol göstermek",
+  "SrT": "yol",
+  "qwm": "ayakta durmak, doğrulmak",
+  "nEm": "nimet, rahatlık",
+  "gyr": "başka, değil",
+  "gDb": "öfke",
+  "Dll": "yolu yitirmek, kaybolmak"
+ }
+}

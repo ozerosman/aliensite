@@ -1,0 +1,157 @@
+---
+// AYET SAYFASI (v0.19.1): Arapça metin, kelime katmanı, kök bağı, "O'ndan Sana" ve kaynaklı tefsir kutuları.
+//   <AyetSayfasi sure="001" />   veri: src/data/kuran/sure/<no>.json, -sozluk.json, -tefsir.json
+// Metin Tanzil'den harfi harfine gelir (araclar/kuran/ayet-isle.py); burada değiştirilmez, yalnız kelime kelime sarılır.
+import '@fontsource/amiri-quran/400.css';
+import { bolutAnlat, sahislar } from '../../lib/ayet.ts';
+interface Props { sure: string }
+const { sure } = Astro.props;
+const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/sure/*.json', { eager: true });
+const al = (ek: string) => dosyalar[`../../data/kuran/sure/${sure}${ek}.json`]?.default;
+const s = al(''), z = al('-sozluk'), t = al('-tefsir');
+if (!s || !z || !t) throw new Error(`AyetSayfasi: ${sure} verisi eksik.`);
+const kim = (id: string) => t.mufessirler.find((m: any) => m.id === id);
+const son = s.ayetler.findIndex((a: any) => a.kelimeler.some((k: any) => sahislar(k.bolut).includes('sen')));
+const buSurede = (kok?: string) => s.ayetler.flatMap((a: any) => a.kelimeler).filter((k: any) => kok && k.kokId === kok).length;
+const kelimeVeri = s.ayetler.map((a: any, i: number) => a.kelimeler.map((k: any, j: number) => ({
+  ar: k.ar, ...z.kelimeler[i][j], kok: k.kok, kokId: k.kokId, kokSayi: k.kokSayi, kokAnlam: k.kokId && z.kokler[k.kokId], burada: buSurede(k.kokId),
+  bolut: k.bolut.map((b: any) => ({ ar: b.ar, ne: bolutAnlat(b) })),
+})));
+---
+
+<section class="ay" data-ayet-sayfasi>
+  <div class="ay-ust">
+    <button class="dugme" type="button" data-ay-hitap aria-pressed="false">Söz kime söyleniyor?</button>
+    <p data-ay-ipucu>Bir kelimeye tıkla: okunuşu, anlamı, kökü ve parçaları açılır. Aynı kökten gelen kelimeler birlikte parlar.</p>
+  </div>
+  {s.ayetler.map((a: any, i: number) => {
+    const ty = t.ayetler[a.no];
+    const bos = t.mufessirler.filter((m: any) => !ty?.gorusler.some((g: any) => g.kim === m.id));
+    return (
+      <>
+        {i === son && <p class="ay-donus" data-ay-donus hidden>Söz burada dönüyor: O’ndan söz etmek bitiyor, O’na seslenmek başlıyor.</p>}
+        <article class="ayet" id={`ayet-${a.no}`} data-taraf={i < son ? 'o' : 'sen'}>
+          <p class="ay-ar" lang="ar" dir="rtl">
+            {a.kelimeler.map((k: any, j: number) => (
+              <><button type="button" class="kel" data-a={i} data-k={j} data-kok={k.kokId} data-sahis={sahislar(k.bolut).join(' ') || undefined} aria-expanded="false">{k.ar}</button>{' '}</>
+            ))}
+            <span class="ay-no" lang="tr" dir="ltr">{a.no}</span>
+          </p>
+          <p class="ay-ok">{z.okunus[i]}</p>
+          <ol class="ay-kk">{z.kelimeler[i].map((k: any) => <li>{k.anlam}</li>)}</ol>
+          <div class="ay-kutu" data-ay-kutu aria-live="polite" hidden></div>
+          {ty && (
+            <details class="ay-tefsir">
+              <summary>{ty.soru}</summary>
+              {ty.giris && <p>{ty.giris}</p>}
+              <div class="ay-gorusler">
+                {ty.gorusler.map((g: any) => (
+                  <section>
+                    <h4>{kim(g.kim).ad}<small>ö. {kim(g.kim).oldugu} · {kim(g.kim).yon}</small></h4>
+                    <p>{g.gorus}</p>
+                    <p class="kay">{kim(g.kim).eser}, {g.yer}. <a href={g.url} rel="noopener noreferrer" target="_blank">{g.kaynak}</a></p>
+                  </section>
+                ))}
+              </div>
+              {ty.yorum && <p class="ay-yorum"><b>Bugünkü araştırma.</b> {ty.yorum.yazi} <a href={ty.yorum.url} rel="noopener noreferrer" target="_blank">{ty.yorum.kaynak}</a></p>}
+              {bos.length > 0 && <p class="kay">Bu ayet için henüz boş: {bos.map((m: any) => m.ad).join(', ')}. Kaynağını gösterebildiğimde eklenecek.</p>}
+            </details>
+          )}
+        </article>
+      </>
+    );
+  })}
+  <p class="ay-kaynak">Arapça metin: <a href="https://tanzil.net" rel="noopener noreferrer" target="_blank">Tanzil Project</a>, Uthmani 1.1 (CC BY 3.0), değiştirilmeden. Kelime bölütleri ve kök sayıları: <a href="http://corpus.quran.com" rel="noopener noreferrer" target="_blank">Quranic Arabic Corpus 0.4</a>, © Kais Dukes. Yazı tipi: Amiri Quran (OFL). {z.not}</p>
+  <script type="application/json" data-ay-veri set:html={JSON.stringify(kelimeVeri).replace(/</g, '\\u003c')} />
+</section>
+
+<style>
+  .ay-ust { display: flex; gap: 1rem; align-items: center; margin: 1rem 0 0.4rem; }
+  .ay-ust .dugme { flex: none; }
+  .ay-ust p { margin: 0; font-size: 0.9rem; color: var(--soluk); }
+  .ay-ust [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .ayet { padding: 1.5rem 0 1.3rem; border-bottom: 1px solid var(--cizgi); scroll-margin-top: 5rem; }
+  .ay-ar { font: 400 2.5rem/2.25 'Amiri Quran', 'Traditional Arabic', serif; margin: 0; text-align: center; color: var(--metin); }
+  .kel { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 6px; padding: 0 0.1em; margin: 0; cursor: pointer; transition: color 0.25s, background 0.25s; }
+  .kel:hover { background: color-mix(in srgb, var(--vurgu) 12%, transparent); }
+  .kel:focus-visible { outline: 2px solid var(--vurgu); }
+  .kel.kokdas { color: var(--vurgu); }
+  .kel[aria-expanded='true'] { color: var(--vurgu); border-bottom-color: var(--vurgu); }
+  .ay-no { font: 600 0.8rem/1 var(--yazi-hud); color: var(--soluk); border: 1px solid var(--cizgi-parlak); border-radius: 50%; width: 1.7rem; height: 1.7rem; display: inline-grid; place-items: center; vertical-align: middle; }
+  .ay-ok { text-align: center; font-style: italic; color: var(--soluk); margin: 0.2rem 0 0.5rem; }
+  .ay-kk { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.5rem; list-style: none; padding: 0; margin: 0 0 0.6rem; }
+  .ay-kk li { margin: 0; }
+  .ay-kk li + li::before { content: '·'; color: var(--soluk); margin-right: 0.5rem; }
+  .ay-kutu { border: 1px solid var(--cizgi-parlak); border-radius: 12px; padding: 1rem 1.2rem; margin: 0.6rem 0 1rem; background: var(--panel-koyu); }
+  .ay-tefsir > summary { cursor: pointer; color: var(--vurgu); font-weight: 600; }
+  .ay-gorusler { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.8rem; margin: 0.8rem 0; }
+  .ay-gorusler section { border: 1px solid var(--cizgi); border-radius: 10px; padding: 0.8rem 1rem; }
+  .ay-gorusler h4 { margin: 0; font-size: 1rem; }
+  .ay-gorusler small { display: block; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
+  .ay-gorusler p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.6; }
+  .kay { font-size: 0.8rem !important; color: var(--soluk); }
+  .ay-yorum { border-left: 3px solid var(--vurgu-2); padding-left: 0.9rem; font-size: 0.95rem; }
+  .ay-kaynak { font-size: 0.82rem; color: var(--soluk); margin-top: 1.2rem; }
+  .ay-donus { text-align: center; color: var(--vurgu); margin: 1.2rem 0 0; font-weight: 600; }
+  .ay.hitap .ayet[data-taraf='o'] .ay-ar { color: var(--vurgu-2); }
+  .ay.hitap .kel[data-sahis~='sen'] { color: var(--vurgu); border-bottom-color: var(--vurgu); }
+  .ay.hitap .kel[data-sahis='biz'] { border-bottom: 2px dashed var(--metin); }
+  @media (max-width: 700px) { .ay-ar { font-size: 1.9rem; } .ay-ust { flex-wrap: wrap; } }
+</style>
+<style is:global>
+  .ay-kutu .bas { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: baseline; margin: 0; }
+  .ay-kutu .bas span { font: 1.9rem/1.7 'Amiri Quran', serif; }
+  .ay-kutu .bas b { font-size: 1.15rem; }
+  .ay-kutu .bas i { color: var(--soluk); }
+  .ay-kutu p { margin: 0.5rem 0 0; }
+  .ay-kutu .ar { font: 1.35rem/1.6 'Amiri Quran', serif; }
+  .ay-kutu ul { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.2rem; }
+  .ay-kutu li { margin: 0; display: flex; gap: 0.8rem; align-items: baseline; font-size: 0.93rem; }
+  .ay-kutu li .ar { min-width: 3.4rem; text-align: right; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-ayet-sayfasi]').forEach((kok) => {
+      const veri = JSON.parse(kok.querySelector('[data-ay-veri]')!.textContent!);
+      const kelimeler = [...kok.querySelectorAll<HTMLButtonElement>('.kel')];
+      const e = (ad: string, sinif = '', metin = '', ar = false) => { const x = document.createElement(ad); if (sinif) x.className = sinif; x.textContent = metin; if (ar) { x.lang = 'ar'; x.dir = 'rtl'; } return x; };
+      let acik: HTMLButtonElement | null = null;
+      function sec(b: HTMLButtonElement | null) {
+        kok.querySelectorAll<HTMLElement>('[data-ay-kutu]').forEach((k) => (k.hidden = true));
+        const kapat = !b || b === acik;
+        acik = kapat ? null : b;
+        for (const k of kelimeler) {
+          k.setAttribute('aria-expanded', String(k === acik));
+          k.classList.toggle('kokdas', !!acik?.dataset.kok && k.dataset.kok === acik.dataset.kok);
+        }
+        if (!acik) return;
+        const v = veri[Number(acik.dataset.a)][Number(acik.dataset.k)];
+        const kutu = acik.closest('.ayet')!.querySelector<HTMLElement>('[data-ay-kutu]')!;
+        const bas = e('p', 'bas');
+        bas.append(e('span', '', v.ar, true), e('b', '', v.anlam), e('i', '', v.ok));
+        kutu.replaceChildren(bas);
+        if (v.kok) {
+          const p = e('p', '', 'Kökü ');
+          p.append(e('span', 'ar', v.kok, true), `: ${v.kokAnlam}. Bu kökten kelimeler Kuran’da ${v.kokSayi.toLocaleString('tr-TR')} kez, bu surede ${v.burada} kez geçiyor.`);
+          kutu.append(p);
+        }
+        const ul = e('ul');
+        for (const x of v.bolut) { const li = e('li'); li.append(e('span', 'ar', x.ar, true), e('span', '', x.ne)); ul.append(li); }
+        kutu.append(ul);
+        kutu.hidden = false;
+      }
+      for (const k of kelimeler) k.addEventListener('click', () => sec(k));
+      kok.addEventListener('keydown', (o) => { if (o.key === 'Escape' && acik) { const b = acik; sec(null); b.focus(); } });
+      const h = kok.querySelector<HTMLButtonElement>('[data-ay-hitap]')!;
+      const ip = kok.querySelector('[data-ay-ipucu]')!, ilk = ip.textContent;
+      h.addEventListener('click', () => {
+        const a = kok.classList.toggle('hitap');
+        h.setAttribute('aria-pressed', String(a));
+        kok.querySelector<HTMLElement>('[data-ay-donus]')!.hidden = !a;
+        ip.textContent = a ? 'Mavi: O’ndan söz ediliyor. Kum rengi kelimeler “sen” taşıyor. Kesikli çizgi: konuşan “biz”. İlk dört ayette hiç “sen” yok.' : ilk;
+      });
+    });
+  });
+</script>
