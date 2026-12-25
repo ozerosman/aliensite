@@ -74,10 +74,32 @@ export async function kur(kok: HTMLElement) {
     for (const [ad, az] of [['K', 0], ['D', 90], ['G', 180], ['B', 270]] as [string, number][]) { const [x, y] = kon(-6, az); cx.fillText(ad, x, y + 4); }
     if (!gece) return;
     const goster = satirlar.filter((s) => s.yuk > 0);
+    const etk: { ad: string; x: number; y: number; r: number; sec: boolean; ay: boolean }[] = [];
     for (const s of goster) {
-      const [x, y] = kon(s.yuk, s.az), r = s.tur === 'derin' ? 3 : s.tur === 'ay' ? 9 : 5.5;
-      cx.fillStyle = RENK[s.kolay]; cx.globalAlpha = s.kolay ? 1 : 0.45; cx.beginPath(); cx.arc(x, y, r * (R / 260), 0, 2 * Math.PI); cx.fill(); cx.globalAlpha = 1;
-      if (s.id === secili || s.tur !== 'derin' || (s.kolay >= 2 && s.ad.startsWith('M '))) { cx.fillStyle = s.id === secili ? '#fff' : '#b9c4de'; cx.textAlign = 'left'; cx.fillText(s.ad, x + 8, y + 4); }
+      const [x, y] = kon(s.yuk, s.az), r = (s.tur === 'derin' ? 3 : s.tur === 'ay' ? 9 : 5.5) * (R / 260);
+      cx.fillStyle = RENK[s.kolay]; cx.globalAlpha = s.kolay ? 1 : 0.45; cx.beginPath(); cx.arc(x, y, r, 0, 2 * Math.PI); cx.fill(); cx.globalAlpha = 1;
+      if (s.id === secili || s.tur !== 'derin' || (s.kolay >= 2 && s.ad.startsWith('M '))) etk.push({ ad: s.ad, x, y, r, sec: s.id === secili, ay: s.tur !== 'derin' });
+    }
+    // Etiket yerleştirme: gezegen ve seçili önce; her etiket için sağ, sol, üst, alt ve çapraz adaylardan hiçbir şeye değmeyeni seç.
+    // Hiçbiri boş değilse en az çakışanı alır ve noktaya ince bir çizgiyle bağlar. Noktalar da engeldir.
+    etk.sort((p, q) => Number(q.sec) - Number(p.sec) || Number(q.ay) - Number(p.ay));
+    const yaz_ = Math.round(R * 0.055), dolu: { x0: number; y0: number; x1: number; y1: number }[] = goster.map((s) => { const [x, y] = kon(s.yuk, s.az); return { x0: x - 3, y0: y - 3, x1: x + 3, y1: y + 3 }; });
+    const kes = (p: { x0: number; y0: number; x1: number; y1: number }, q: { x0: number; y0: number; x1: number; y1: number }) => Math.max(0, Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0)) * Math.max(0, Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0));
+    cx.font = `${yaz_}px ui-monospace, monospace`;
+    for (const e of etk) {
+      const w = cx.measureText(e.ad).width, h = yaz_ + 2, g = e.r + 5;
+      const adaylar: [number, number][] = [[g, 0], [-g - w, 0], [-w / 2, -g - h / 2], [-w / 2, g + h / 2], [g, -h], [g, h], [-g - w, -h], [-g - w, h], [g + 10, -2 * h], [g + 10, 2 * h], [-g - w - 10, -2 * h], [-g - w - 10, 2 * h], [-w / 2, -g - 2.2 * h], [-w / 2, g + 2.2 * h]];
+      let en = adaylar[0], enCak = Infinity;
+      for (const [dx, dy] of adaylar) {
+        const k = { x0: e.x + dx, y0: e.y + dy - h / 2, x1: e.x + dx + w, y1: e.y + dy + h / 2 };
+        let c = 0; for (const d of dolu) { if (d.x0 === e.x - 3 && d.y0 === e.y - 3) continue; c += kes(k, d); }
+        const dis = Math.hypot(k.x0 + w / 2 - cxp, k.y0 + h / 2 - cyp) + Math.max(w, h) / 2 > R + 14 ? 1e4 : 0; // çerçevenin dışına taşma
+        if (c + dis < enCak) { enCak = c + dis; en = [dx, dy]; if (enCak === 0) break; }
+      }
+      const k = { x0: e.x + en[0], y0: e.y + en[1] - h / 2, x1: e.x + en[0] + w, y1: e.y + en[1] + h / 2 };
+      dolu.push(k);
+      if (Math.hypot(en[0] + (en[0] < 0 ? w : 0), en[1]) > g + 14) { cx.strokeStyle = '#3a4768'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(e.x, e.y); cx.lineTo(Math.max(k.x0, Math.min(e.x, k.x1)), Math.max(k.y0, Math.min(e.y, k.y1))); cx.stroke(); }
+      cx.fillStyle = e.sec ? '#fff' : '#b9c4de'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(e.ad, k.x0, (k.y0 + k.y1) / 2); cx.textBaseline = 'alphabetic';
     }
   }
 

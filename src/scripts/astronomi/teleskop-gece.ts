@@ -103,7 +103,10 @@ function acisal(a: V3, b: V3) { return Math.acos(Math.max(-1, Math.min(1, a[0] *
 export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalog: DerinSatir[], ufuk = UFUK_SINIRI): Gece {
   const M = gokMatrisi(ms, yer), gunY = yukseklik(carp(M, gunesYonu(ms)));
   const durum: Gece['durum'] = gunY > -0.833 ? 'gunduz' : gunY > -18 ? 'alacakaranlik' : 'gece';
-  const mlim = sinirKadir(alet, B), sky = bortle(B).sqm;
+  const mlim = sinirKadir(alet, B), sky = bortle(B).sqm, nelm = bortle(B).nelm;
+  // Sıralama puanı: kadir + atmosfer sönümü (≈0,28 kadir / hava kütlesi); küçük = önce
+  const sonum = (yuk: number) => (yuk > 3 ? 0.28 * (1 / Math.sin(Math.max(yuk, 3) * D) - 1) : 3);
+  const puan = new Map<string, number>();
   const ay = ayDurumu(ms), ayV = ayUfukta(ms, M), ayY = yukseklik(ayV);
   const alfa = Math.abs(180 - ay.uzama); // faz açısı: dolunayda 0, yeniayda 180
   const satirlar: Hedef[] = [];
@@ -116,7 +119,9 @@ export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalo
   {
     const nd: string[] = [];
     const bp = ay.ayYari * 2 * 60;
-    const [k, neden] = hav(ayY, 3, nd);
+    const [k0, neden] = hav(ayY, 3, nd);
+    const k: Kolaylik = k0 > 0 ? 3 : 0; // Ay alçakta bile gözle ve her aletle rahat bulunur
+    puan.set('ay', -30);
     satirlar.push({ id: 'ay', ad: 'Ay', tur: 'ay', altTur: `aydınlık yüz %${Math.round(ay.aydinlik * 100)}`, yuk: ayY, az: azimut(ayV), yon: yonAdi(azimut(ayV)), kadir: ayKadiri(alfa), boyDk: bp, boyKucukDk: bp, kolay: k, neden: neden || 'her gökyüzünde', oneri: oneri(alet, bp, false), ekstra: { aydinlik: ay.aydinlik, uzama: ay.uzama } });
   }
   // Gezegenler
@@ -133,8 +138,10 @@ export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalo
     const yaricap = id === 'saturn' ? SATURN_HALKA_KM : c.r, boyYay = ((2 * Math.asin(yaricap / (d * 149597870.7))) / D) * 3600;
     const gunAcisi = acisal(gunesYonu(ms), v);
     const nd: string[] = [];
-    let k: Kolaylik = kadir <= mlim - 4 ? 3 : kadir <= mlim - 2.5 ? 2 : kadir <= mlim - 1 ? 1 : 0;
-    if (id === 'uranus' || id === 'neptun') { nd.push(id === 'neptun' ? 'küçük mavi nokta, ayrıntı yok' : 'küçük yeşilimsi disk'); if (boyYay < 3.4) k = Math.min(k, 2) as Kolaylik; }
+    // Çıplak gözle rahat seçilen (gökyüzü sınırından 1,5 kadir parlak) gezegen kolay; daha sönükse dürbün/teleskop ister, en çok orta
+    let k: Kolaylik = kadir <= nelm - 1.5 ? 3 : kadir <= mlim - 2.5 ? 2 : kadir <= mlim - 1 ? 1 : 0;
+    puan.set(id, kadir + sonum(yuk));
+    if (id === 'uranus' || id === 'neptun') { nd.push(id === 'neptun' ? 'küçük mavi nokta, ayrıntı yok' : 'küçük yeşilimsi disk'); k = Math.min(k, id === 'neptun' ? 1 : 2) as Kolaylik; }
     if (gunAcisi < 12) { k = 0; nd.push(`Güneş'e ${gunAcisi.toFixed(0)}° yakın`); }
     else if (gunAcisi < 25) { k = dahaZor(k); nd.push('Güneş’e yakın, ışık çok'); }
     if (durum === 'gunduz') { k = 0; nd.push('Güneş ufkun üstünde'); }
@@ -162,12 +169,17 @@ export function geceHesapla(ms: number, yer: YerK, alet: Alet, B: number, katalo
         } else k = fark_ >= 4 ? 3 : fark_ >= 2.5 ? 2 : fark_ >= 1 ? 1 : 0;
       } else k = fark_ >= 4 ? 3 : fark_ >= 2.5 ? 2 : fark_ >= 1 ? 1 : 0; // kümeler, gezegenimsi bulutsular: noktamsı kural
     }
+    const kume = tur === 'OCl' || tur === '*Ass' || tur === '**' || tur === '*';
+    if (kume && mag != null && mag <= nelm - 1) { k = 3; nd.push('çıplak gözle görünür'); }
+    puan.set(s[0], (mag ?? 99) + sonum(yuk));
     if (durum !== 'gece') { k = durum === 'gunduz' ? 0 : dahaZor(dahaZor(k)); nd.push(durum === 'gunduz' ? 'Güneş ufkun üstünde' : 'gökyüzü henüz tam karanlık değil'); }
     if (ayParlak && k > 0) { k = dahaZor(k); nd.push('parlak Ay gökyüzünü aydınlatıyor'); }
     const [kk, neden] = hav(yuk, k, nd);
     satirlar.push({ id: s[0], ad: derinAd(s), tur: 'derin', altTur: TUR_AD[tur] ?? tur, yuk, az, yon: yonAdi(az), kadir: mag, boyDk: a, boyKucukDk: b, kolay: kk, neden, oneri: oneri(alet, Math.max(a, b), nokta), ra, dec, ekstra: sb != null ? { sb } : undefined });
   }
-  // Sıralama: görünür olanlar önce (kolay → zor), eşitte Ay ve gezegenler, sonra yükseklik; görünmeyenler sonda
-  satirlar.sort((p, q) => q.kolay - p.kolay || (p.tur === 'derin' ? 1 : 0) - (q.tur === 'derin' ? 1 : 0) || q.yuk - p.yuk);
+  // Sıralama: önce kolaylık; Ay görünüyorsa hepsinin üstünde; eşitlikte kadir + atmosfer sönümü (parlak ve yüksekteki önde)
+  satirlar.sort((p, q) => q.kolay - p.kolay || (p.id === 'ay' ? -1 : q.id === 'ay' ? 1 : 0) || (puan.get(p.id) ?? 99) - (puan.get(q.id) ?? 99));
+  const ayI = satirlar.findIndex((x) => x.id === 'ay');
+  if (ayI > 0 && satirlar[ayI].kolay > 0) satirlar.unshift(...satirlar.splice(ayI, 1));
   return { ms, yer, gunesYuk: gunY, ayYuk: ayY, ayAydinlik: ay.aydinlik, durum, sinir: mlim, satirlar };
 }

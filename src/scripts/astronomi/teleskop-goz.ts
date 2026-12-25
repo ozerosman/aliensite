@@ -77,7 +77,7 @@ export async function kur(kok: HTMLElement) {
         const lat = Math.asin(Math.max(-1, Math.min(1, yn))), lon = Math.atan2(u, zp);
         const t = ornek(tex, 0.5 + lon / (2 * Math.PI), 0.5 - lat / Math.PI);
         let k = faz ? 0 : 0.35 + 0.65 * z; // kenar kararması (gaz devleri); Ay'da faz gölgesi
-        if (faz) { const L = [Math.sin(alfa) * (faz.sag ? 1 : -1), 0, Math.cos(alfa)], m0 = u * L[0] + v * L[1] + z * L[2]; k = m0 > 0 ? Math.min(1.6, m0 / (m0 + z + 1e-6) * 3.4) : 0; }
+        if (faz) { const L = [Math.sin(alfa) * (faz.sag ? 1 : -1), 0, Math.cos(alfa)], m0 = u * L[0] + v * L[1] + z * L[2]; k = m0 > 0 ? Math.min(1, m0 / (m0 + z + 1e-6) * 1.5) : 0; } // Lommel–Seeliger: dolunayda merkez 0,75; doku zaten Ay'ın gerçek albedosu, çarpan taşırmasın
         return [t[0] * k, t[1] * k, t[2] * k] as const;
       };
       if (halkaYeri && halkaYeri.arka && !gezOn) { [R, G, Bm] = halkaYeri.renk; A = halkaYeri.alfa * 255; }
@@ -147,13 +147,23 @@ export async function kur(kok: HTMLElement) {
 
   function ciz() {
     const s = sayilar(), { yazi } = render(760, s.alan);
-    // ekrana: daire, parlaklık, alan kenarı
-    const W = tuval.width, H = tuval.height, R = Math.min(W, H) / 2 - 2;
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#02040a'; cx.fillRect(0, 0, W, H);
-    cx.save(); cx.beginPath(); cx.arc(W / 2, H / 2, R, 0, 2 * Math.PI); cx.clip();
-    const aydinlik = govdeMi(hedef) ? Math.max(0.35, s.sbr ** 0.3) : 1;
-    cx.globalAlpha = aydinlik; cx.drawImage(bulanik, W / 2 - R, H / 2 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.restore();
-    cx.strokeStyle = '#2b3550'; cx.lineWidth = 3; cx.beginPath(); cx.arc(W / 2, H / 2, R, 0, 2 * Math.PI); cx.stroke();
+    // ekrana: göz merceğinden bakış. Alan durdurucusunun keskin kenarı daireyi çizer; dışı gövdenin karanlığıdır.
+    const W = tuval.width, H = tuval.height, R = Math.min(W, H) / 2 * 0.8, mx = W / 2, my = H / 2;
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    const kar = cx.createRadialGradient(mx, my, R * 0.9, mx, my, Math.min(W, H) * 0.72); kar.addColorStop(0, '#05070d'); kar.addColorStop(1, '#000');
+    cx.fillStyle = kar; cx.fillRect(0, 0, W, H);
+    cx.save(); cx.beginPath(); cx.arc(mx, my, R, 0, 2 * Math.PI); cx.clip();
+    cx.fillStyle = '#02040a'; cx.fillRect(0, 0, W, H);
+    const aydinlik = govdeMi(hedef) ? Math.max(0.55, s.sbr ** 0.25) : 1;
+    cx.globalAlpha = aydinlik; cx.drawImage(bulanik, mx - R, my - R, 2 * R, 2 * R); cx.globalAlpha = 1;
+    // göz merceği kenarında hafif ışık kaybı (vinyet): alan durdurucusuna yaklaştıkça ışınların bir kısmı gövdeye çarpar
+    const vin = cx.createRadialGradient(mx, my, R * 0.78, mx, my, R); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,0.38)');
+    cx.fillStyle = vin; cx.fillRect(mx - R, my - R, 2 * R, 2 * R);
+    cx.restore();
+    // alan durdurucunun ince metal kenarı ve gövde halkaları (göz merceği namlusunun içinden görünen)
+    const halka = (r0: number, r1: number, c0: string, c1: string) => { const g = cx.createRadialGradient(mx, my, r0, mx, my, r1); g.addColorStop(0, c0); g.addColorStop(1, c1); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, r1, 0, 2 * Math.PI); cx.arc(mx, my, r0, 0, 2 * Math.PI, true); cx.fill(); };
+    halka(R, R * 1.02, '#9aa6bf', '#262d3d'); halka(R * 1.02, R * 1.07, '#10131c', '#07090f'); halka(R * 1.07, R * 1.075, '#3a4258', '#3a4258');
+    halka(R * 1.075, R * 1.2, '#07090f', '#000');
     // ölçek çubuğu: dairenin yatay kesitinden güzel bir açı
     const toplamA = s.alan * 3600, secenek = [1, 2, 5, 10, 20, 30, 60, 120, 300, 600, 1200, 1800, 3600], hedefA = toplamA * 0.22, cubuk = secenek.reduce((p, q) => (Math.abs(q - hedefA) < Math.abs(p - hedefA) ? q : p));
     const cubukPx = (cubuk / toplamA) * 2 * R, y0 = H / 2 + R * 0.86;

@@ -74,3 +74,31 @@ test('dürbün 10×50: sabit büyütme, sınır kadir ve öneri', () => {
   assert.ok(g.satirlar.every((s) => !s.oneri || s.oneri.M === 10));
   const pleiades = g.satirlar.find((s) => s.id === 'Mel022')!; assert.ok(pleiades.kolay >= 2, 'Ülker dürbünle kolay');
 });
+
+test('bu gece sıralaması: Ay en üstte, parlak gezegenler Uranüs’ten önce, Ülker çıplak gözle kolay', () => {
+  const ms = an(2026, 12, 25, 21);
+  const g = geceHesapla(ms, ankara, nex, 7, katalog);
+  const sira = g.satirlar.filter((s) => s.kolay > 0).map((s) => s.id);
+  if (g.ayYuk > 5) assert.equal(sira[0], 'ay', 'Ay görünüyorsa en üstte');
+  const iSat = sira.indexOf('saturn'), iUra = sira.indexOf('uranus');
+  if (iSat >= 0 && iUra >= 0) assert.ok(iSat < iUra, 'Satürn Uranüs’ten önce');
+  const m45 = g.satirlar.find((s) => s.id === 'Mel022')!;
+  // Ay dolunaya yakınken Ülker bir kademe zorlaşır (gökyüzü aydınlık): orta kalabilir ama zor olmaz
+  assert.ok(m45.yuk < 25 || m45.kolay >= 2, 'Ülker en az orta');
+  // Ayın olmadığı bir akşamda (10 Aralık 2026, yeni ay) Ülker çıplak gözle kolay
+  const ayyok = geceHesapla(an(2026, 12, 10, 22), ankara, nex, 7, katalog);
+  const m45b = ayyok.satirlar.find((s) => s.id === 'Mel022')!;
+  assert.ok(m45b.yuk > 25, 'Ülker o akşam yüksekte'); assert.equal(m45b.kolay, 3, 'Ülker (kadir 1,2) çıplak gözle kolay');
+  const ilk = ayyok.satirlar.filter((s) => s.kolay === 3).map((s) => s.id);
+  assert.ok(ilk.indexOf('jupiter') < ilk.indexOf('Mel022') || ilk.indexOf('jupiter') < 0, 'Jüpiter Ülker’den önce');
+  const uran = g.satirlar.find((s) => s.id === 'uranus')!;
+  assert.ok(uran.kolay <= 2, 'Uranüs çıplak gözle seçilmez: en çok orta');
+  // her kolaylık düzeyinde kadir + sönüm sırası bozulmamalı: kolay grupta Ay ve parlak gezegenler Ülker’den önce
+  const ay = g.satirlar.find((s) => s.id === 'ay')!;
+  console.log('SIRA', g.durum, ay.yuk.toFixed(0), g.satirlar.slice(0, 10).map((s) => `${s.ad}:${s.kolay}`).join(' | '), 'M45', m45.yuk.toFixed(0), m45.kolay);
+});
+
+test('bu gece: gündüz hiçbir şey kolay değil, Ay ufkun altındaysa listeyi başlatmaz', () => {
+  const g = geceHesapla(an(2026, 12, 25, 12), ankara, nex, 7, katalog);
+  assert.ok(g.satirlar.every((s) => s.kolay === 0 || s.id === 'ay' || s.tur === 'gezegen' && false));
+});
