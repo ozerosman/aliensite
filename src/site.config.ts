@@ -115,6 +115,9 @@ export const dunyalar: DunyaAyar[] = [
   // Atölye v0.37'de kendi yüzünü aldı: baskı devre (sahne, palet ve src/sahneler/atolye/Liste.astro). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
   { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
+  // Laboratuvar (v0.42): Fizik'in dünyası. Gece laboratuvarında çalışan bir Michelson girişimölçeri; kaydırınca ayna kayar, halkalar doğar.
+  { id: 'laboratuvar', ad: 'Fizikâinat', sahne: 'girisim', palet: 'laboratuvar',
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Rasat (v0.41): Astronomi'nin dünyası. Sahne, konumdaki gerçek gece göğü; gündüz girilirse o akşamın göğü.
   { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat',
     konum: { ad: 'Ankara', enlem: 39.93, boylam: 32.86 },
@@ -157,7 +160,7 @@ export const bolumler: BolumAyar[] = [
     baslik: 'Fizik',
     ozAd: { ad: 'Fizikâinat', kok: 'fizik + kâinat' },
     aciklama: 'Ders notları, sezgi, matematik ve simülasyonlar.',
-    dunya: 'uzay',
+    dunya: 'laboratuvar',
     kapi: true,
     dersler: [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
