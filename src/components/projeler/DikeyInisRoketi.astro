@@ -103,13 +103,14 @@ import '../optik/ot.css';
   .rk-sec { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: end; margin: 0.4rem 0 0.6rem; }
   .rk-grup { display: flex; gap: 0.3rem; flex-wrap: wrap; }
   .rk-alan { display: grid; gap: 0.15rem; font-size: 0.78rem; color: var(--soluk); }
+  .rk-alan select { max-width: 15rem; }
   .rk-alan select, .rk-alan input { background: var(--zemin); color: var(--metin); border: 1px solid var(--cizgi); border-radius: 0.35rem; padding: 0.25rem 0.4rem; font: inherit; min-width: 4.2rem; }
   .rk .tz-sahne { position: relative; height: clamp(26rem, calc(100svh - 18rem), 46rem); outline: none; cursor: crosshair; }
   .rk .tz-sahne:focus-visible { box-shadow: 0 0 0 2px var(--vurgu); }
   .rk .tz-sahne .tz-hud { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(12.5rem, 1fr)); gap: 0.4rem; max-width: 27rem; pointer-events: none; }
   .rk-uyari, .rk-sonuc { position: absolute; z-index: 4; margin: 0; padding: 0.4rem 0.7rem; border-radius: 0.4rem; font-size: 0.86rem; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
   .rk-uyari { right: 0.6rem; top: 0.6rem; border: 1px solid var(--r-kisit, #a98bff); color: var(--r-kisit, #a98bff); max-width: 20rem; }
-  .rk-sonuc { left: 50%; bottom: 3rem; transform: translateX(-50%); border: 1px solid var(--r-sonuc, var(--vurgu)); color: var(--r-sonuc, var(--vurgu)); font-size: 1rem; text-align: center; max-width: 30rem; }
+  .rk-sonuc { left: 50%; top: 1rem; transform: translateX(-50%); border: 1px solid var(--r-sonuc, var(--vurgu)); color: var(--r-sonuc, var(--vurgu)); font-size: 1rem; text-align: center; max-width: 30rem; }
   .rk-ipucu { position: absolute; z-index: 3; left: 0.6rem; right: 0.6rem; bottom: 0.4rem; margin: 0; font-size: 0.76rem; color: var(--soluk); pointer-events: none; }
   .rk-ipucu.rk-bekle::before { content: 'Uçuş seni bekliyor: başlatmak için ↑ ya da Enter. '; color: var(--r-sonuc, var(--vurgu)); font-weight: 600; }
   .rk-ipucu kbd { border: 1px solid var(--cizgi); border-radius: 0.25rem; padding: 0 0.3rem; margin: 0 0.1rem; font: inherit; background: var(--zemin); }
