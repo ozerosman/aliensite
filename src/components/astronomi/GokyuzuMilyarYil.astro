@@ -1,0 +1,40 @@
+---
+// O GECE GÖKYÜZÜ: Dünya'dan (Güneş'in yerinden) bakış, bugünden birkaç milyar yıl sonrasına kadar. Hesap gokyuzu.ts (iki cisim yörüngesi + test parçacıkları).
+import '../tezgah/tz.css';
+import { OLCUMLER } from '../../scripts/astronomi/carpisma/yerel-grup';
+const anahtarlar = Object.keys(OLCUMLER);
+---
+
+<figure class="gk tz" data-gokyuzu>
+  <div class="cp-satir">
+    <label class="an-sec"><span class="etiket">Hangi ölçümün ortanca yörüngesi?</span>
+      <select data-olcum aria-label="Ölçüm">
+        {anahtarlar.map((k) => <option value={k} selected={k === 'yildizDR4'}>{OLCUMLER[k].ad}</option>)}
+      </select>
+    </label>
+    <span class="tz-kucuk" data-hesap></span>
+  </div>
+  <div class="gk-anlar" role="group" aria-label="An"></div>
+  <div class="gk-iki">
+    <div class="gk-kutu"><canvas data-tum aria-label="Tüm gökyüzü, Hammer–Aitoff izdüşümü"></canvas><span class="tz-kucuk">Tüm gökyüzü (Hammer–Aitoff), merkez Samanyolu’nun merkezi yönü</span></div>
+    <div class="gk-kutu"><canvas data-yakin aria-label="Andromeda yönü, yakın görünüm"></canvas><span class="tz-kucuk" data-yakin-yazi></span></div>
+  </div>
+  <p class="gk-alt" data-alt></p>
+</figure>
+
+<style is:global>
+  .gk { position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.7rem; display: grid; gap: 0.6rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .gk-anlar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .gk-iki { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+  .gk-kutu { display: grid; gap: 0.3rem; min-width: 0; }
+  .gk-kutu canvas { width: 100%; aspect-ratio: 2 / 1; display: block; background: #02030a; border: 1px solid var(--cizgi); border-radius: 8px; }
+  .gk-kutu:nth-child(2) canvas { aspect-ratio: 1 / 1; }
+  .gk-alt { margin: 0; font-family: var(--yazi-hud); font-size: 0.88rem; color: var(--metin); }
+  @media (max-width: 800px) { .gk-iki { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-gokyuzu]').forEach((kok) => yakindaCalistir(kok, async () => { await (await import('../../scripts/astronomi/carpisma/gokyuzu-sahne')).kur(kok); })));
+</script>
