@@ -67,6 +67,7 @@ export const yollar: Yol[] = [
   { id: 'yerin-gunesi', ad: 'Bir yerin güneşi', fikir: 'Eski bir yeri kurarken ışığını o yerin ve o yılların Güneş hesabından alıyorum.', duraklar: [
     { sayfa: 'kadim/medeniyetler/gobeklitepe', cumle: 'Taşların gölgesi günün saatine göre yürüyor.' },
     { sayfa: 'kadim/medeniyetler/uruk', cumle: "MÖ 3300'ün gökyüzü altında Geç Uruk." },
+    { sayfa: 'kadim/medeniyetler/eratosthenes', cumle: "MÖ 240'ın Güneş'iyle Syene'deki kuyu ve İskenderiye'deki gölge; yılı ve günü değiştiriyorsun." },
     { sayfa: 'kuran/vahiy/mekke-sokaklari', cumle: '7. yüzyıl başında Mekke; vadi ve dağlar gerçek yükseklikten.' },
     { sayfa: 'kuran/vahiy/medine-sokaklari', cumle: 'Hurma bahçeleri ve lav taşlıkları arasında Medine.' },
     { sayfa: 'kuran/vahiy/zulmecaz-panayiri', cumle: 'Akşam olunca ateş başları.' },

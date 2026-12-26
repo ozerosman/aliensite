@@ -50,7 +50,7 @@ const eskidenYeniye = [...noktalar].filter((n) => !n.sabit).sort((a, b) => ortaM
 
   <div class="zc-anahtar" aria-label="Etiketler">
     {
-      bilgiEtiketleri.map((e) => (
+      bilgiEtiketleri.filter((e) => e.id !== 'kaynak' || noktalar.some((n) => n.etiket === 'kaynak')).map((e) => (
         <span class="zc-anahtar-oge" style={`--e:${e.renk}`} title={e.aciklama}>
           <i />
           {e.kisa}
