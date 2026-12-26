@@ -1,0 +1,50 @@
+---
+// TRANSİSTÖR AİLESİ (v0.53.0): her üye ayrı bir görev, aynı sahne. Sekme seçimi Aile.astro ile aynı düzen;
+// araç geniş (sütunun dışına taşar) olduğu için Sekmeler.astro kullanılmadı (kaydırma kutusu taşmayı keser).
+// MDX'te her üyenin yazısı slot="s0", "s1", … olan bir div'de.
+import TransistorAraci from './TransistorAraci.astro';
+import { GOREVLER, type Tur } from '../../scripts/elektronik/transistor-gorev.ts';
+const TURLER: Tur[] = ['bjt-npn', 'bjt-pnp', 'mosfet-n', 'mosfet-p'];
+const yazilar = await Promise.all(TURLER.map((_, i) => (Astro.slots.has(`s${i}`) ? Astro.slots.render(`s${i}`) : '')));
+---
+
+<div class="tu" data-tu>
+  <div class="tu-sekme" role="tablist" aria-label="Transistör ailesi">
+    {TURLER.map((t, i) => <button class="dugme" type="button" role="tab" data-uye={t} aria-selected={i === 0 ? 'true' : 'false'}>{GOREVLER[t].ad}</button>)}
+  </div>
+  {TURLER.map((t, i) => (
+    <div role="tabpanel" aria-label={GOREVLER[t].ad} data-uye-panel={t} hidden={i > 0}>
+      <TransistorAraci tur={t} />
+      <div class="tu-yazi"><Fragment set:html={yazilar[i]} /></div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .tu-sekme { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 1.6rem; }
+  .tu-sekme [aria-selected='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .tu [hidden] { display: none; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-tu]').forEach((kok) => {
+      const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('[data-uye]')];
+      const sec = (id: string) => {
+        for (const d of dugmeler) d.setAttribute('aria-selected', String(d.dataset.uye === id));
+        kok.querySelectorAll<HTMLElement>('[data-uye-panel]').forEach((p) => (p.hidden = p.dataset.uyePanel !== id));
+      };
+      dugmeler.forEach((d, i) => {
+        d.addEventListener('click', () => sec(d.dataset.uye!));
+        d.addEventListener('keydown', (e) => {
+          const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!y) return;
+          const h = dugmeler[(i + y + dugmeler.length) % dugmeler.length];
+          h.focus();
+          sec(h.dataset.uye!);
+        });
+      });
+    });
+  });
+</script>

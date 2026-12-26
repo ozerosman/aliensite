@@ -1,0 +1,59 @@
+---
+// Şema simgesi ve bacak renkleri (v0.53.0). Aynı renkler sahnedeki "gerçek hayat" şeridinde bacaklarla aynı: emiter/kaynak yeşil, baz/kapı sarı, kolektör/savak mavi.
+interface Props { tur: 'bjt-npn' | 'bjt-pnp' | 'mosfet-n' | 'mosfet-p' }
+const { tur } = Astro.props;
+const bjt = tur.startsWith('bjt');
+const npn = tur === 'bjt-npn' || tur === 'mosfet-n';
+const adlar = bjt ? ['emiter', 'baz', 'kolektör'] : ['kaynak', 'kapı', 'savak'];
+const harf = bjt ? ['E', 'B', 'C'] : ['S', 'G', 'D'];
+---
+
+<figure class="ts" aria-label={`Şema simgesi ve bacak sırası: soldan sağa ${adlar.join(', ')}`}>
+  <svg viewBox="0 0 330 150" role="img">
+    {bjt ? (
+      <g>
+        <circle cx="70" cy="75" r="40" class="cember" />
+        <line x1="12" y1="75" x2="54" y2="75" class="b" />
+        <line x1="54" y1="50" x2="54" y2="100" class="govde" />
+        <polyline points="54,64 86,40 86,12" class="c" />
+        <polyline points="54,86 86,110 86,138" class="e" />
+        {npn ? <polygon points="86,110 74,106 80,98" class="ok" /> : <polygon points="58,83 70,86 64,94" class="ok" />}
+        <text x="6" y="68" class="et">B</text><text x="92" y="18" class="et">C</text><text x="92" y="136" class="et">E</text>
+      </g>
+    ) : (
+      <g>
+        <line x1="12" y1="75" x2="44" y2="75" class="b" />
+        <line x1="44" y1="48" x2="44" y2="102" class="govde" />
+        <line x1="54" y1="48" x2="54" y2="60" class="govde" /><line x1="54" y1="68" x2="54" y2="82" class="govde" /><line x1="54" y1="90" x2="54" y2="102" class="govde" />
+        <polyline points="54,54 88,54 88,16" class="c" />
+        <polyline points="54,96 88,96 88,134" class="e" />
+        <polyline points="54,75 88,75 88,96" class="govde" />
+        {npn ? <polygon points="54,75 64,70 64,80" class="ok" /> : <polygon points="62,75 52,70 52,80" class="ok" />}
+        <text x="6" y="68" class="et">G</text><text x="94" y="22" class="et">D</text><text x="94" y="136" class="et">S</text>
+      </g>
+    )}
+    <g transform="translate(160,0)">
+      <text x="0" y="18" class="alt">TO-92, düz yüz sana dönük, bacaklar aşağıda</text>
+      <path d="M20 40 h100 v70 h-100 z" class="kilif" />
+      {[34, 70, 106].map((x, i) => <rect x={x - 6} y="110" width="12" height="34" class={['e', 'b', 'c'][i]} />)}
+      {[34, 70, 106].map((x, i) => <text x={x} y="88" text-anchor="middle" class="et">{harf[i]}</text>)}
+    </g>
+  </svg>
+  <figcaption>{adlar.join(' · ')}</figcaption>
+</figure>
+
+<style>
+  .ts { margin: 0.4rem 0; }
+  .ts svg { width: min(100%, 440px); height: auto; }
+  .ts figcaption { font-size: 0.82rem; color: var(--soluk); }
+  .cember { fill: none; stroke: var(--soluk); stroke-width: 2; }
+  line, polyline, .govde { stroke: var(--metin); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ts line.b, .ts polyline.b { stroke: var(--r-sonuc); }
+  .ts polyline.c, .ts line.c { stroke: var(--r-z); }
+  .ts polyline.e, .ts line.e { stroke: var(--r-y); }
+  rect.b { fill: var(--r-sonuc); } rect.c { fill: var(--r-z); } rect.e { fill: var(--r-y); }
+  .ok { fill: var(--metin); stroke: none; }
+  .et { font: 600 13px var(--yazi-hud); fill: var(--metin); }
+  .alt { font: 12px var(--yazi-hud); fill: var(--soluk); }
+  .kilif { fill: #1d2024; stroke: #3a4048; stroke-width: 2; }
+</style>

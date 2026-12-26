@@ -1,0 +1,110 @@
+---
+baslik: Transistör
+ozet: Küçük bir sinyalle büyük bir akımı yönetmek. Önce vanayı elinle çeviriyorum, sonra transistör devralıyor; sonra karttan çipe, çipten elektronların gördüğü yere iniyorum. NPN, PNP, N ve P kanal.
+seviye: orta
+sira: 1
+simge: transistor
+kod: Q2
+etiketler: [transistör, BJT, MOSFET, 2N3904, 2N3906, 2N7000, BS250P, yükselteç, anahtar]
+onceki: elektronik/temel-komponentler/pasif-ve-aktif
+---
+
+import TransistorUyeler from '@/components/elektronik/TransistorUyeler.astro';
+import TransistorSimge from '@/components/elektronik/TransistorSimge.astro';
+
+Transistör, bir ucundaki küçük bir değişikliğin öbür iki ucu arasındaki büyük bir akımı yönetmesi. Bunu önce kendim yapmaya çalışıyorum: bir akımı elimle ayarlıyorum, sinyalin hızına yetişemiyorum. Sonra aynı işi transistör yapıyor ve nedenini görmek için çipin içine iniyorum. Dört parça, dört ayrı görev; sahne ve yöntem aynı.
+
+<TransistorUyeler>
+<div slot="s0">
+
+### Neden bu görev
+
+Üstteki iz baz gerilimindeki birkaç milivoltluk dalgalanma. Aşağıdaki akımın aynı biçimde, birkaç yüz kat büyük olması gerekiyor. Elimle yetişmeye çalışırken bir şeyi anlıyorum: büyütme oranı sabit bir sayı gibi davranıyor. İçine inince bu sabit sayı bir sayım oluyor: emiterden bazın içine geçen elektronların kaçı kolektöre varıyor, kaçı yolda delikle birleşiyor. Oran yaklaşık 200.
+
+### Gerçek hayatta
+
+Bir mikrodenetleyicinin pinini bir rölenin ya da bir LED şeridinin akımıyla buluşturan parça. Yükü artı hatla kolektör arasına, emiteri şasiye bağlıyorum; baza seri bir direnç koyuyorum.
+
+<TransistorSimge tur="bjt-npn" />
+
+Direnci şöyle seçiyorum: 20 mA'lik bir yük için β'yı 10 sayıp (yani doyuma sokmak için) baz akımını 2 mA alıyorum. 3,3 V'luk bir pinden $R_B = (3{,}3 - 0{,}7)/2\ \text{mA} \approx 1{,}3\ \text{k}\Omega$. Bu hesabın ardında "β = 10 sayıyorum" var, çünkü datasheet'te β 100–300 arası bir aralık; en kötüsüne göre hesaplıyorum.
+
+Datasheet'te baktığım dört satır (onsemi 2N3904, [datasheet](https://www.farnell.com/datasheets/3770732.pdf)):
+
+| Satır | Değer |
+|---|---|
+| $V_{CEO}$ | 40 V |
+| $I_C$ sürekli | 200 mA |
+| $h_{FE}$ ($I_C$ = 10 mA, $V_{CE}$ = 1 V) | 100 – 300 |
+| $V_{CE(sat)}$ ($I_C$ = 10 mA, $I_B$ = 1 mA) | en çok 0,2 V |
+
+</div>
+<div slot="s1">
+
+### Neden bu görev
+
+NPN'in aynası, ama iş tersine dönüyor: baz emiterden aşağı çekildikçe akım artıyor. Sinyal yukarı giderken akımı artırmaya alışmış elim burada yanlış yöne gidiyor. Bunu bir kez yaşayınca PNP'nin neden "artı hatta bağlı anahtar" olarak kullanıldığı oturuyor.
+
+### Gerçek hayatta
+
+Yükü şasiye, emiteri artı hatta bağlıyorum; baz bir direnç üzerinden aşağı çekilince yük açılıyor. Yükün bir ucunun şasede kalması gereken yerlerde (bir LED şeridi ya da sensör beslemesi) bu bağlantı gerekiyor.
+
+<TransistorSimge tur="bjt-pnp" />
+
+Datasheet'te baktığım dört satır (onsemi 2N3906, [datasheet](https://cdn.sparkfun.com/assets/learn_tutorials/4/2/3/2N3906.PDF)):
+
+| Satır | Değer |
+|---|---|
+| $V_{CEO}$ | −40 V |
+| $I_C$ sürekli | −200 mA |
+| $h_{FE}$ ($I_C$ = −10 mA, $V_{CE}$ = −1 V) | 100 – 300 |
+| $V_{CE(sat)}$ ($I_C$ = −10 mA, $I_B$ = −1 mA) | en çok −0,25 V |
+
+</div>
+<div slot="s2">
+
+### Neden bu görev
+
+Elimdeki ayarlı direnç beslemeyle birlikte sallanan bir akım veriyor; ben düzeltmeye çalışırken geride kalıyorum. MOSFET'te yalnız kapıya bir kez yük yaklaştırıyorum ve akım yerinde duruyor: kanaldan geçen akım savak gerilimine neredeyse bakmıyor (doyma bölgesi), kapıdan ise hiç akım geçmiyor, çünkü arada cam bir yalıtkan var.
+
+### Gerçek hayatta
+
+3,3 V'luk bir pinle bir motoru ya da bir şeridi açıp kapatan küçük anahtar. Yükü artı hatla savak arasına, kaynağı şasiye bağlıyorum, kapıya seri bir direnç ve şasiye bir çekme direnci koyuyorum ki pin boştayken kapı havada kalmasın.
+
+<TransistorSimge tur="mosfet-n" />
+
+Bu modelde 2N7000'in açık direnci 10 V kapı geriliminde 1,2 Ω, 3,3 V'ta yaklaşık 2,9 Ω çıkıyor; yani 3,3 V'la sürerken direnç büyüyor ve ısı payı küçülüyor.
+
+Datasheet'te baktığım dört satır (onsemi 2N7000, [datasheet](https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF)):
+
+| Satır | Değer |
+|---|---|
+| $V_{DSS}$ | 60 V |
+| $I_D$ sürekli | 200 mA |
+| $V_{GS(th)}$ ($I_D$ = 1 mA) | 0,8 – 3 V (tipik 2,1 V) |
+| $R_{DS(on)}$ ($V_{GS}$ = 10 V, $I_D$ = 500 mA) | 1,2 Ω tipik, 5 Ω en çok |
+
+</div>
+<div slot="s3">
+
+### Neden bu görev
+
+N kanalın aynası: yük artı hatta bağlı, kaynak artı uçta; kapıyı kaynağın altına çekince açılıyor. Aynı işi yapıyor, yalnız yön değişiyor ve yük şasiye bağlı kalıyor.
+
+### Gerçek hayatta
+
+Bir pilin ya da bir besleme hattının artı ucunda duran yük anahtarı: kapıyı artı hatta çekme dirençle bağlıyorum (kapalı), bir pinle şasiye çekince açılıyor.
+
+<TransistorSimge tur="mosfet-p" />
+
+Datasheet'te baktığım dört satır (Diodes Inc. BS250P, [datasheet](https://diodes.com/part/view/BS250P)):
+
+| Satır | Değer |
+|---|---|
+| $V_{DS}$ | −45 V |
+| $I_D$ sürekli | −230 mA |
+| $V_{GS(th)}$ ($I_D$ = −1 mA) | −1 ile −3,5 V arası |
+| $R_{DS(on)}$ ($V_{GS}$ = −10 V) | en çok 14 Ω (tipik 9 Ω, Philips sayfasından) |
+
+</div>
+</TransistorUyeler>

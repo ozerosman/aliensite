@@ -1,0 +1,135 @@
+---
+// TRANSİSTÖR ARACI (v0.53.0). Önce sen yap, sonra parça yapsın: görev → parça devralıyor → içine in → boz.
+// Mantık: src/scripts/elektronik/transistor-gorev.ts (testli). Çizim ve etkileşim: transistor-araci.ts.
+import Hud from '../gorsel/Hud.astro';
+import { GOREVLER, type Tur } from '../../scripts/elektronik/transistor-gorev.ts';
+interface Props { tur: Tur }
+const { tur } = Astro.props;
+const g = GOREVLER[tur];
+const bjt = tur.startsWith('bjt');
+const npn = tur === 'bjt-npn' || tur === 'mosfet-n';
+---
+
+<figure class="tg" data-tg data-tur={tur} data-asama="gorev" data-bag>
+  <div class="tg-ust">
+    <p class="tg-ad">{g.ad}</p>
+    <div class="tg-sekme" role="group" aria-label="Aşama">
+      <button class="dugme" type="button" data-as="gorev" aria-pressed="true">1 · Görev</button>
+      <button class="dugme" type="button" data-as="devral" aria-pressed="false">2 · Parça devralıyor</button>
+      <button class="dugme" type="button" data-as="ic" aria-pressed="false">3 · İçine in</button>
+      <button class="dugme" type="button" data-as="boz" aria-pressed="false">4 · Boz</button>
+    </div>
+  </div>
+  <p class="tg-cumle" data-cumle aria-live="polite">{g.cumle}</p>
+
+  <div class="tg-govde">
+    <div class="tg-sahne">
+      <canvas data-tuval tabindex="0" role="application" aria-label={`${g.ad} sahnesi. Yukarı ve aşağı ok tuşları ya da sürükleme kolu oynatır.`}></canvas>
+      <div class="tg-sonuc" data-sonuc hidden></div>
+    </div>
+    <aside class="tg-yan" data-yan hidden>
+      <div data-hud-yer-ic hidden>
+        <Hud baslik="Bu karede sayılanlar" nokta="sonuc" satirlar={bjt ? [
+          { ad: 'Baz–emiter gerilimi', id: 'vbe' }, { ad: 'Tepenin yüksekliği', id: 'tepe' }, { ad: 'Aday elektron', id: 'aday' },
+          { ad: 'Tepeyi aşan', id: 'enj' }, { ad: 'Kolektöre varan', id: 'kol' }, { ad: 'Bazda birleşen', id: 'baz' },
+          { ad: 'β = varan / birleşen', id: 'beta', sonuc: true }, { ad: 'Eğrinin eğimi', id: 'mvd', sonuc: true },
+        ] : [
+          { ad: 'Kapı gerilimi', id: 'vbe' }, { ad: 'Savak gerilimi', id: 'tepe' }, { ad: npn ? 'Kapıdaki artı yük' : 'Kapıdaki eksi yük', id: 'aday' },
+          { ad: npn ? 'Kanaldaki elektron' : 'Kanaldaki delik', id: 'enj' }, { ad: 'Açığa çıkan iyon', id: 'kol' }, { ad: 'Savağa varan', id: 'baz' },
+          { ad: 'Akım (sayımdan)', id: 'beta', sonuc: true }, { ad: 'Akım (model)', id: 'mvd' },
+        ]} />
+        <canvas class="tg-egri" data-egri aria-label={bjt ? 'Tepeyi aşan elektron oranı, baz–emiter gerilimine göre; noktalar sayımdan birikiyor' : 'Savak akımı, savak gerilimine göre; noktalar sayımdan birikiyor'} hidden></canvas>
+      </div>
+      <div data-hud-yer-boz hidden>
+        <Hud baslik="Sınır" nokta="x" satirlar={bjt ? [{ ad: 'Baz akımı', id: 'bib' }, { ad: 'Kolektör akımı', id: 'bic' }, { ad: 'VCE', id: 'bvce' }, { ad: 'Isı gücü', id: 'bp' }, { ad: 'Eklem sıcaklığı', id: 'btj', sonuc: true }] : [{ ad: 'Kapı gerilimi', id: 'bib' }, { ad: 'Oksit alanı', id: 'bic' }, { ad: 'Sınır alanı', id: 'bvce' }, { ad: 'Kapı akımı', id: 'bp' }, { ad: 'Oksit', id: 'btj', sonuc: true }]} />
+      </div>
+    </aside>
+  </div>
+
+  <div class="tg-kontrol" data-grup="gorev devral">
+    <button class="dugme tg-ana" type="button" data-baslat>Başla</button>
+    <p class="tg-ipucu">{bjt ? 'Sahneye tıkla ve yukarı aşağı sürükle; ya da ↑ ↓ tuşları.' : 'Sahneye tıkla ve yukarı aşağı sürükle; ya da ↑ ↓ tuşları.'}</p>
+  </div>
+
+  <div class="tg-kontrol" data-grup="ic">
+    <div class="tg-satir">
+      <button class="dugme" type="button" data-in>İn</button>
+      <button class="dugme" type="button" data-cik>Çık</button>
+      <label class="tg-uzun">Yakınlık <input type="range" data-z min="0" max="4" step="0.005" value="0" aria-label="Yakınlık" /></label>
+    </div>
+    <div class="tg-satir">
+      {bjt ? <>
+        <label>Baz–emiter gerilimi <output data-vbe-o>640 mV</output><input type="range" data-vbe min="520" max="700" step="2" value="640" /></label>
+        <label>Baz kalınlığı <output data-gen-o>×1,0</output><input type="range" data-gen min="0.5" max="2" step="0.1" value="1" /></label>
+      </> : <>
+        <label>Kapı gerilimi <output data-vbe-o>5,0 V</output><input type="range" data-vbe min="0" max="10" step="0.1" value="5" /></label>
+        <label>Savak gerilimi <output data-gen-o>5,0 V</output><input type="range" data-gen min="0" max="10" step="0.1" value="5" /></label>
+      </>}
+      <label>Hız <select data-hiz><option value="1" selected>1×</option><option value="10">10×</option><option value="50">50×</option><option value="200">200×</option></select></label>
+      <button class="dugme" type="button" data-supur>Süpür</button>
+      <button class="dugme" type="button" data-sifirla>Sayacı sıfırla</button>
+    </div>
+    <p class="tg-ipucu">{bjt ? 'Son katta (yakınlık 4) emiterdeki elektronlar rastgele enerjiyle gelir; tepeyi aşan bazın içine geçer, orada rastgele yürür, ya delikle birleşir ya kolektöre düşer.' : 'Son katta (yakınlık 4) kapıya verdiğin her yük ya bir sabit iyonu açığa çıkarır ya kanala bir taşıyıcı çeker; kanaldakiler savağa kayar. Zaman 10¹⁰ kat yavaşlatıldı; her varış tek tek sayılıyor.'}</p>
+  </div>
+
+  <div class="tg-kontrol" data-grup="boz">
+    {!bjt && <div class="tg-satir">
+      <label>Kapı gerilimi <output data-bozvg-o>8 V</output><input type="range" data-bozvg min="0" max="30" step="0.5" value="8" /></label>
+      <button class="dugme" type="button" data-yeni>Yenisini tak</button>
+    </div>}
+    <div hidden={!bjt}>
+    <div class="tg-satir" role="group" aria-label="Neyi bozalım">
+      <button class="dugme" type="button" data-boz="kirp" aria-pressed="true">Kırp</button>
+      <button class="dugme" type="button" data-boz="isit" aria-pressed="false">Isıt</button>
+      <label class="tg-ses"><input type="checkbox" data-ses /> Sesi aç</label>
+    </div>
+    <div class="tg-satir" data-bozgrup="kirp">
+      <label>Giriş genliği <output data-bozgen-o>×1,0</output><input type="range" data-bozgen min="0.2" max="8" step="0.1" value="1" /></label>
+    </div>
+    <div class="tg-satir" data-bozgrup="isit" hidden>
+      <label>Baz akımı <output data-bozib-o>60 µA</output><input type="range" data-bozib min="0" max="520" step="5" value="60" /></label>
+      {bjt && <button class="dugme" type="button" data-yeni>Yenisini tak</button>}
+    </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .tg { position: relative; left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 92%, transparent); }
+  .tg-ust { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; }
+  .tg-ad { margin: 0; font: 600 0.98rem var(--yazi-hud); }
+  .tg-sekme { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tg [aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .tg-cumle { margin: 0.7rem 0 0.6rem; font-size: 1.02rem; line-height: 1.45; }
+  .tg-govde { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .tg-govde:has(.tg-yan:not([hidden])) { grid-template-columns: minmax(0, 1fr) 270px; }
+  .tg-sahne { position: relative; }
+  .tg-sahne canvas { display: block; width: 100%; aspect-ratio: 1000 / 520; border-radius: 8px; background: #0b0d12; touch-action: none; cursor: ns-resize; }
+  .tg[data-asama='ic'] .tg-sahne canvas, .tg[data-asama='boz'] .tg-sahne canvas { cursor: default; touch-action: auto; }
+  .tg-sahne canvas:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+  .tg-sonuc { position: absolute; right: 120px; bottom: 44px; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; max-width: 330px; padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(8, 10, 14, 0.86); border: 1px solid var(--cizgi-parlak); font-size: 0.92rem; }
+  .tg-sonuc[hidden] { display: none; }
+  .tg-sonuc b { font: 700 1.5rem var(--yazi-hud); color: var(--r-sonuc); }
+  .tg-sonuc small { flex-basis: 100%; color: var(--soluk); line-height: 1.35; }
+  .tg-yan { display: flex; flex-direction: column; gap: 0.7rem; }
+  .tg-yan[hidden] { display: none; }
+  .tg-egri { display: block; width: 100%; aspect-ratio: 280 / 200; margin-top: 0.6rem; border-radius: 8px; background: rgba(255, 255, 255, 0.02); }
+  .tg-kontrol { margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .tg-kontrol[hidden] { display: none; }
+  .tg-satir { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; }
+  .tg-satir[hidden] { display: none; }
+  .tg-satir label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; font-size: 0.88rem; color: var(--soluk); }
+  .tg-satir label output { font-family: var(--yazi-hud); color: var(--metin); min-width: 4.4em; }
+  .tg-uzun { flex: 1 1 260px; }
+  .tg-uzun input { flex: 1; min-width: 160px; }
+  .tg-ana { align-self: flex-start; }
+  .tg-ipucu { margin: 0; font-size: 0.86rem; color: var(--soluk); line-height: 1.4; }
+  .tg-ses { cursor: pointer; }
+  @media (max-width: 760px) { .tg-govde:has(.tg-yan:not([hidden])) { grid-template-columns: minmax(0, 1fr); } .tg-sonuc { right: 8px; bottom: 8px; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { transistorAraciKur } from '../../scripts/elektronik/transistor-araci';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-tg]').forEach(transistorAraciKur));
+</script>
