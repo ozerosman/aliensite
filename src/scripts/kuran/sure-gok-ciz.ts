@@ -308,7 +308,8 @@ function ayCiz(ctx: CanvasRenderingContext2D, P: ReturnType<typeof izdusumKur>, 
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r * 3.2, 0, 6.2832); ctx.fill();
   ctx.save();
   ctx.translate(p[0], p[1]); ctx.rotate(a);
-  ctx.fillStyle = 'rgba(110,118,146,0.2)'; // dünya ışığı
+  // Dünya ışığı: yalnız gök karardıkça seçilir. Aydınlık gökte Ay'ın karanlık yanı gökten koyu görünemez (hava önümüzde).
+  ctx.fillStyle = `rgba(110,118,146,${0.2 * kisit((-3 - dd.gunes.yukseklik) / 6, 0, 1)})`;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.2832); ctx.fill();
   ctx.fillStyle = 'rgba(246,240,224,0.97)';
   ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, false);

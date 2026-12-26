@@ -58,7 +58,8 @@ const veri = sureler.map((n) => {
   .sg-sahne { position: relative; height: clamp(210px, 30vh, 360px); }
   .sg-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.4s; }
   .sg[data-dinlen] canvas { opacity: 0.38; }
-  .sg-yazi { position: absolute; left: 1.2rem; bottom: 0.5rem; margin: 0; max-width: min(46ch, 70vw); font-size: 0.78rem; line-height: 1.4; color: rgba(236, 240, 250, 0.94); text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
+  .sg-yazi { position: absolute; left: 1.2rem; bottom: 0.5rem; margin: 0; max-width: min(46ch, 70vw); font-size: 0.78rem; line-height: 1.4; color: rgba(236, 240, 250, 0.94); padding: 0.35rem 0.65rem; border-radius: 8px; background: rgba(6, 9, 20, 0.62); pointer-events: none; }
+  .sg-yazi:empty { display: none; }
   .sg-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1.2rem; padding: 0.3rem 1.2rem; min-height: 2rem; }
   .sg-oku { margin: 0; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
   .sg-kontrol { display: flex; align-items: center; gap: 0.8rem; font: 12px/1 var(--yazi-hud); color: var(--metin); }
