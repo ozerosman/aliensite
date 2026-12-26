@@ -757,9 +757,40 @@ export async function sehirKur(g: SehirGirdi) {
   let inisT = -1;
   const INIS_SURE = 6;
 
+  // ——— Tam ekran: sahne ve denetimler birlikte büyür ———
+  const tamDugme = q('tam');
+  const ayarAc = q('ayar-ac');
+  const klavye = (navigator as Navigator & { keyboard?: { lock?(k: string[]): Promise<void>; unlock?(): void } }).keyboard;
+  tamDugme.hidden = !document.fullscreenEnabled;
+  const tamGecis = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    // Esc önce fareyi bıraksın, ikinci basışta tam ekrandan çıksın diye tuşu sahne alır (destekleyen tarayıcıda)
+    else void kok.requestFullscreen?.().then(() => klavye?.lock?.(['Escape'])).catch(() => {});
+  };
+  const tamDegisti = () => {
+    const a = document.fullscreenElement === kok;
+    tamDugme.textContent = a ? '⛶ Küçült' : '⛶ Tam ekran';
+    tamDugme.setAttribute('aria-pressed', String(a));
+    ayarAc.hidden = !a;
+    if (!a) {
+      klavye?.unlock?.();
+      kok.classList.remove('ayar-acik');
+      ayarAc.setAttribute('aria-expanded', 'false');
+    } else renderer.domElement.focus({ preventScroll: true });
+  };
+  tamDugme.addEventListener('click', tamGecis);
+  ayarAc.addEventListener('click', () => ayarAc.setAttribute('aria-expanded', String(kok.classList.toggle('ayar-acik'))));
+  document.addEventListener('fullscreenchange', tamDegisti);
+
   const onKey = (e: KeyboardEvent, a: boolean) => {
+    if (a && e.code === 'Escape' && document.fullscreenElement === kok) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      else void document.exitFullscreen();
+      return;
+    }
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     const k = e.code;
+    if (a && !e.repeat && k === 'KeyT' && !e.ctrlKey && !e.metaKey && (document.fullscreenElement === kok || document.activeElement === renderer.domElement)) tamGecis();
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyF', 'KeyQ', 'KeyE'].includes(k)) {
       if (a) tus.add(k);
       else tus.delete(k);
@@ -1411,6 +1442,7 @@ export async function sehirKur(g: SehirGirdi) {
 
   ayrilirkenYap(() => {
     ro.disconnect();
+    document.removeEventListener('fullscreenchange', tamDegisti);
     window.removeEventListener('keydown', kd);
     window.removeEventListener('keyup', ku);
     window.removeEventListener('blur', blur);

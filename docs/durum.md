@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.39.0 · Merkeze yolculuk; v0.40.0'dan sonra birleşti).
+Son güncelleme: 25 Aralık 2026 (v0.40.1 · Tam ekran şehirler, Rasatron, Uzaylıyum).
 
 ## Sürüm
+v0.40.1: şehirlerde tam ekran `.sy` bölümünün tamamını büyütür (denetimler `ayar-acik` sınıfıyla açılır, T tuşu); vahiy haritasında `.vh-sol` büyür. Evren gezgini sayfasının adı Rasatron (adres `gezgin` olarak kaldı), bölümün öz adı Rasatölye. `Element.astro` Hakkımda'da. Sitenin adı seçilmedi: Felektron, Semawatt, Zerrekeşan.
 v0.39.0 (Merkeze yolculuk: Güneş ve Dünya'nın içi) PR #84 birleşti; `package.json` 0.40.0'da kaldı. Kod `src/scripts/astronomi/yolculuk/`, bileşen `Yolculuk.astro`. Merkez eklemesi: `malzeme.ts` › `akkor()` rengi yerel sıcaklıktan alır (soğuk yer griye değil turuncuya döner; fark abartılı). Öbür gezegenler v0.39.1'de; o zamana kadar düğmeleri kapalı.
 v0.40.0 (Sureler 1) PR #83 birleşti; `package.json` 0.40.0. Sayfalar `kuran/sureler/{sems,duha,tarik,yasin}`; veri `src/data/kuran/sure/NNN*.json`; gök paneli `SureGogu.astro` + `sure-gok.ts` (denetleyici) + `sure-gok-ciz.ts` (saf çizici). `AyetSayfasi` yeni prop'lar: `sure`, `hitap`. Harita `#sure=NN` bağlantısını tanıyor. Zemahşerî ve Elmalılı kaynağı bulunamadı, yazılmadı.
 v0.36.0 (matematik araçlarının yeni hali, 1) PR #81 birleşti; `package.json` 0.37.3'te kaldı. Kod `src/components/matematik/` ve `src/scripts/matematik/`: her sahne için saf `*Durum.ts` + çizim dosyası, test kancası `kok._sahne.kare(T)`. Lacivert defter `defter.css` › `data-dunya='tezgah'`. Sırada: kalan araçlar.

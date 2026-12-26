@@ -484,7 +484,7 @@ export function gezginKur(kok: HTMLElement): void {
     const eski = odakYeri();
     if (dis) { dis = null; kokKartGoster(false); }
     if (id !== secili) { if (acik) icAc(0); if (yarisBas !== null) yarisBaslat(yarisKati); }
-    secili = id;
+    secili = id; q<HTMLElement>('[data-eg-yolculuk]').hidden = id !== 'gunes' && id !== 'dunya';
     ucusSure = ucusSuresi(eski, dugumler.get(id)!.yer);
     ucus = animAcik() ? { yer: eski, t: 0 } : null;
     hedefUzaklik = bakis(id);
@@ -523,7 +523,7 @@ export function gezginKur(kok: HTMLElement): void {
     isikBitir();
     if (dis) { dis = null; kokKartGoster(false); }
     ictenCik(false);
-    secili = 'gunes';
+    secili = 'gunes'; q<HTMLElement>('[data-eg-yolculuk]').hidden = false;
     seciliYaz();
     ucus = null;
     hedefUzaklik = Math.min(MAKS_UZAK, pc * PC_AB);

@@ -51,9 +51,13 @@ const veri = {
       <div><span>Ay</span><b data-sy="hud-ay">–</b></div>
       <div><span>Mod</span><b data-sy="hud-mod">–</b></div>
     </div>
+    <div class="sy-tamlar">
+      <button type="button" data-sy="ayar-ac" aria-expanded="false" hidden>Ayarlar</button>
+      <button type="button" data-sy="tam" aria-pressed="false" title="Tam ekran (T)">⛶ Tam ekran</button>
+    </div>
     <p class="sy-durum" data-sy="durum" role="status">Yükleniyor…</p>
     <aside class="sy-kart" data-sy="kart" hidden></aside>
-    <div class="sy-ipucu">W A S D yürü · Shift koş · F hızlı · fareyle bak (tıkla, Esc ile bırak) · B kuşbakışı</div>
+    <div class="sy-ipucu">W A S D yürü · Shift koş · F hızlı · fareyle bak (tıkla, Esc ile bırak) · B kuşbakışı · T tam ekran</div>
   </div>
   <div class="sy-denetim">
     <div class="sy-grup">
@@ -119,7 +123,17 @@ const veri = {
     overflow: hidden;
     background: #0b0a10;
   }
-  .sy-sahne:fullscreen { height: 100vh; border-radius: 0; }
+  /* Tam ekran: sahne ekranı kaplar, denetimler "Ayarlar" düğmesiyle üstüne açılır */
+  .sy:fullscreen { left: 0; width: 100vw; height: 100vh; margin: 0; transform: none; background: #0b0a10; overflow: hidden; }
+  .sy:fullscreen .sy-uyari { display: none; }
+  .sy:fullscreen .sy-sahne { height: 100vh; border: 0; border-radius: 0; }
+  .sy:fullscreen .sy-denetim { display: none; position: absolute; left: 10px; right: 10px; bottom: 40px; margin: 0; background: rgba(8, 8, 18, 0.88); z-index: 4; }
+  .sy:fullscreen.ayar-acik .sy-denetim { display: flex; }
+  .sy:fullscreen.ayar-acik .sy-kart { bottom: 190px; }
+  .sy-tamlar { position: absolute; right: 10px; top: 10px; z-index: 3; display: flex; gap: 6px; }
+  .sy-tamlar button { padding: 6px 11px; border: 1px solid var(--cizgi-parlak); border-radius: 8px; background: rgba(8, 8, 18, 0.72); color: var(--metin); font: 12px var(--yazi-hud); cursor: pointer; }
+  .sy-tamlar button:hover, .sy-tamlar button[aria-expanded='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .sy-tamlar button[hidden] { display: none; }
   .sy-tuval, .sy-tuval canvas, .sy-etiketler { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sy-tuval canvas { outline: none; touch-action: none; display: block; }
   .sy-etiketler { pointer-events: none; overflow: hidden; }

@@ -253,10 +253,10 @@ const yilIsaretleri = [610, 615, 620, 625, 630].filter((y) => y >= y0 && y <= y1
   }
   .vh-sehir[hidden] { display: none; }
   .vh-sehir { text-decoration: none; border-color: var(--vurgu); color: var(--vurgu); }
-  .vh-harita:fullscreen {
-    height: 100vh;
-    border-radius: 0;
-  }
+  /* Tam ekranda zaman cetveli ve oynatma düğmeleri de kalır */
+  .vh-sol:fullscreen { display: flex; flex-direction: column; padding: 0 0.8rem 0.6rem; box-sizing: border-box; background: var(--zemin); }
+  .vh-sol:fullscreen .vh-harita { flex: 1; height: auto; min-height: 0; border-radius: 0; }
+  .vh-sol:fullscreen .vh-notlar, .vh-sol:fullscreen .vh-ipucu { display: none; }
   .vh-tuval,
   .vh-etiketler {
     position: absolute;
