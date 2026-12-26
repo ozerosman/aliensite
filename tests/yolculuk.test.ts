@@ -159,3 +159,74 @@ test('S gölge bölgesi: manto S ışınları ≈ 103°; çekirdekten hiç S var
   assert.equal(g.disCekirdekMin, 180);
   assert.equal(g.icCekirdekMin, 180);
 });
+
+// ───────────── v0.39.1: Jüpiter, Satürn, Mars ─────────────
+import { jupiter, saturn, mars, PROFILLER } from '../src/scripts/astronomi/yolculuk/profil.ts';
+import { JUPITER_TABLO, JUPITER_R_KM, JUPITER_T1 } from '../src/scripts/astronomi/yolculuk/veri/jupiter.ts';
+import { SATURN_TABLO, SATURN_R_KM, SATURN_T1 } from '../src/scripts/astronomi/yolculuk/veri/saturn.ts';
+import { MARS_TABLO, MARS_R_KM, MARS_KUTLE_MODEL_KG } from '../src/scripts/astronomi/yolculuk/veri/mars.ts';
+import { dusmeSureleri } from '../src/scripts/astronomi/yolculuk/dunya-sahne.ts';
+import { yansimaliSure } from '../src/scripts/astronomi/yolculuk/gezegen-sahne.ts';
+import { basincYaricapi } from '../src/scripts/astronomi/yolculuk/karsilastir-sahne.ts';
+import { MARS_MODEL } from '../src/scripts/astronomi/yolculuk/dalga.ts';
+
+test('gaz devi tabloları: yüzeyde 1 bar sıcaklığı, merkeze doğru P, ρ, T tekdüze artar', () => {
+  for (const [T, R, T1] of [[JUPITER_TABLO, JUPITER_R_KM, JUPITER_T1], [SATURN_TABLO, SATURN_R_KM, SATURN_T1]] as const) {
+    const yuzey = T[T.length - 1];
+    yuzde(yuzey[2], T1, 0.02, 'yüzey T'); yuzde(yuzey[3], 1e5, 0.05, 'yüzey P');
+    for (let i = 1; i < T.length; i++) {
+      assert.ok(T[i][0] >= T[i - 1][0], 'r artan');
+      assert.ok(T[i][3] <= T[i - 1][3] + 1, 'P merkeze doğru artar');
+      assert.ok(T[i][4] <= T[i - 1][4] + 1e-9, 'ρ merkeze doğru artar');
+    }
+    assert.ok(R > 0);
+  }
+});
+test('Jüpiter ve Satürn: model kütle ve yarıçapı tutuyor, merkez basıncı makul', () => {
+  for (const [p, M] of [[jupiter, 1.8986e27], [saturn, 5.6832e26]] as const) yuzde(p.kutle, M, 0.001, p.ad + ' kütle');
+  const pj = JUPITER_TABLO[0][3], ps = SATURN_TABLO[0][3];
+  assert.ok(pj > 2e12 && pj < 1e13, `Jüpiter merkez P ${pj}`);   // birkaç on Mbar mertebesi
+  assert.ok(ps > 5e11 && ps < 3e12, `Satürn merkez P ${ps}`);
+  assert.ok(Math.abs(jupiter.ornekle(0.99999).T - 166) < 3, '1 bar: 166 K');
+  assert.ok(Math.abs(saturn.ornekle(0.99999).T - 134) < 3, '1 bar: 134 K');
+});
+test('gaz devlerinde gaz–sıvı sınırı yok: katman sınırı olarak çizilmiyor, ρ süreksizliği yok', () => {
+  for (const p of [jupiter, saturn]) {
+    for (let i = 1; i < p.katmanlar.length; i++) assert.ok(p.katmanlar[i].ic === p.katmanlar[i - 1].dis);
+    let onceki = p.ornekle(0.99, 'dis').rho;   // 0,99 R altı: atmosferin üstel inceliği (ölçek yüksekliği ~27 km) dışarıda
+    for (let i = 1; i <= 1900; i++) { const r = 0.99 - (0.99 * i) / 1900; const rho = p.ornekle(r, 'dis').rho; assert.ok(rho / onceki < 1.2, `ρ sıçraması r=${r}`); onceki = rho; }
+  }
+});
+test('Seyrelmiş çekirdek ve helyum yağmuru "model" etiketli', () => {
+  assert.equal(jupiter.katmanlar[0].etiket, 'model'); assert.equal(saturn.katmanlar[0].etiket, 'model'); assert.equal(saturn.katmanlar[1].etiket, 'model');
+});
+test('Mars: kütle NASA ile %1 içinde, çekirdek 1830 km, kabuk 39 km', () => {
+  yuzde(MARS_KUTLE_MODEL_KG, 6.4171e23, 0.01, 'Mars kütle');
+  yuzde(mars.katmanlar[0].dis * MARS_R_KM, 1830, 0.001, 'çekirdek');
+  yuzde((1 - mars.katmanlar[2].ic) * MARS_R_KM, 39, 0.01, 'kabuk');
+  assert.equal(mars.ornekle(0.2).vs, 0);          // sıvı çekirdekte S yok
+  assert.ok(mars.ornekle(0.8).vs! > 4);
+  assert.ok(MARS_TABLO.length > 50);
+});
+test('Mars ışın hesabı: gerçek olay S0976a için PP, okunan 1013 s ile %2 içinde; P gölge bölgesi ≈ 98°–150°', () => {
+  const pp = yansimaliSure(146, 'P', MARS_MODEL)!;
+  yuzde(pp, 1013, 0.02, 'PP');
+  const g = golgeBul('P', 1500, MARS_MODEL);
+  assert.ok(g.mantleMax > 90 && g.mantleMax < 110, `gölge başı ${g.mantleMax}`);
+  assert.ok(g.disCekirdekMin > 140 && g.disCekirdekMin < 160, `gölge sonu ${g.disCekirdekMin}`);
+});
+test('Dünya ışın hesabı model parametresiyle değişmedi', () => {
+  const g = golgeBul('P', 1500); assert.ok(g.mantleMax > 95 && g.mantleMax < 105);
+});
+test('Tünel: Dünya çeyrek salınımı ≈ 19 dk, düzgün yoğunlukta 84,3 dk; Mars ve gaz devleri farklı', () => {
+  const d = dusmeSureleri(PROFILLER.dunya);
+  assert.ok(Math.abs(d.ceyrek / 60 - 19.1) < 0.6, `Dünya ${d.ceyrek / 60}`);
+  yuzde(d.duzgun / 60, 84.3, 0.02, 'düzgün Dünya');
+  for (const id of ['mars', 'jupiter', 'saturn'] as const) { const x = dusmeSureleri(PROFILLER[id]); assert.ok(x.ceyrek > 0 && x.ceyrek < x.duzgun / 2, id); }
+  assert.ok(dusmeSureleri(PROFILLER.mars).ceyrek > d.ceyrek);
+});
+test('Karşılaştır: aynı basınçta yarıçap, merkez basıncından büyükse null; yüzeye yaklaştıkça 1', () => {
+  const r = basincYaricapi(PROFILLER.dunya, 1e11); assert.ok(r !== null && r > 0 && r < 1);
+  assert.equal(basincYaricapi(PROFILLER.mars, 1e12), null);
+  assert.ok(basincYaricapi(PROFILLER.jupiter, 1e11)! < 1);
+});
