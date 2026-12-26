@@ -1,0 +1,46 @@
+/* Kübit sahnelerinin ortak görünümü (v0.48.0). Renkler: docs/gorsel-dil.md ve sözlükteki --r-* değişkenleri. */
+.kb .kb-baslik { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.kb .kb-baslik em { font-style: italic; color: var(--r-secili, #5fe3ff); }
+.kb .kb-ust { display: grid; gap: 0.7rem; grid-template-columns: 1.55fr 1fr; margin-top: 0.7rem; align-items: stretch; }
+.kb .kb-ust .tz-sahne { height: var(--sahne-yukseklik); min-height: 420px; position: relative; }
+.kb .kb-sag { display: grid; gap: 0.7rem; grid-template-rows: 1fr 1fr; min-width: 0; }
+.kb .kb-sag .tz-kutu { background: #070c18; align-content: start; min-width: 0; }
+.kb .kb-sag .tz-grafik { height: clamp(150px, calc((var(--sahne-yukseklik) - 6rem) / 2), 260px); cursor: default; }
+.kb .kb-g { width: 100%; display: block; }
+.kb .kb-g2 { height: 230px; cursor: default; }
+.kb .kb-orta { display: grid; gap: 0.7rem; grid-template-columns: 1.1fr 1.15fr 0.9fr; margin-top: 0.7rem; align-items: start; }
+.kb .kb-alt { display: grid; gap: 0.7rem; grid-template-columns: 1.7fr 1fr 1fr; margin-top: 0.7rem; align-items: start; }
+.kb .kb-alt .kb-genis { grid-column: 1; grid-row: 1; }
+.kb .kb-alt .tz-kutu:nth-child(4) { grid-column: 1; grid-row: 2; }
+.kb .kb-orta > section, .kb .kb-alt > section { background: #070c18; min-width: 0; align-content: start; }
+.kb .kb-ana { border-color: var(--r-sonuc, #f2b544); color: var(--r-sonuc, #f2b544); }
+.kb .kb-gorus { display: inline-flex; gap: 0.3rem; }
+.kb .kb-sec { background: #0b1226; color: inherit; border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.25rem 0.4rem; font: inherit; max-width: 100%; }
+.kb .kb-kutuplar { position: absolute; inset: auto 0.6rem 0.6rem 0.6rem; font-size: 0.82rem; color: #d7e6ff; background: rgba(7, 12, 24, 0.72); border: 1px solid var(--cizgi); border-radius: 8px; padding: 0.35rem 0.6rem; pointer-events: none; z-index: 3; }
+.kb .kb-gorus-not { position: absolute; inset: 0.6rem 0.6rem auto auto; max-width: min(24rem, 55%); font-size: 0.8rem; line-height: 1.4; color: #cfe0ff; background: rgba(7, 12, 24, 0.72); border: 1px solid var(--cizgi); border-radius: 8px; padding: 0.4rem 0.6rem; pointer-events: none; z-index: 3; }
+.kb .kb-seri { display: flex; flex-wrap: wrap; gap: 3px; min-height: 1.3rem; margin-top: 0.4rem; }
+.kb .kb-seri i { width: 1.1rem; height: 1.1rem; border-radius: 3px; font: 600 0.7rem/1.1rem var(--mono, ui-monospace, monospace); text-align: center; font-style: normal; color: #07101f; }
+.kb .kb-seri i[data-s='0'] { background: var(--r-z, #5aa9ff); }
+.kb .kb-seri i[data-s='1'] { background: var(--r-sonuc, #f2b544); }
+.kb .kb-t2not { min-height: 3.4em; }
+.kb .emt-cumle { min-height: 4.6em; }
+.kb .tz-sahne .tz-hud { display: none; }
+@media (max-width: 900px) { .kb .kb-ust, .kb .kb-orta, .kb .kb-alt { grid-template-columns: 1fr; } .kb .kb-alt .kb-genis, .kb .kb-alt .tz-kutu:nth-child(4) { grid-column: auto; grid-row: auto; } .kb .kb-sag { grid-template-rows: auto; } .kb .kb-gorus-not { position: static; max-width: none; margin: 0.4rem; } }
+
+.kb .tz-kaydirici { min-width: 0; grid-template-columns: 7.4rem minmax(0, 1fr) 4.2rem; }
+.kb .tz-kaydirici > span { font-size: 0.78rem; line-height: 1.25; }
+.kb .tz-kaydirici .kb-sec { grid-column: 2 / 4; }
+
+/* ---- çip sayfası */
+.kb.kc .kc-ust { grid-template-columns: 1.5fr 1fr; }
+.kb.kc .kc-cipkutu, .kb.kc .kc-enkutu { background: #070c18; min-width: 0; }
+.kb.kc .kc-cip, .kb.kc .kc-en { height: clamp(300px, 34vw, 470px); }
+.kb.kc .kc-orta { grid-template-columns: 1fr 1fr 1fr; }
+.kb.kc .kc-alt { grid-template-columns: 1.2fr 1.2fr 1fr 0.9fr; }
+.kb.kc .kc-alt .tz-kutu:nth-child(4) { grid-column: auto; grid-row: auto; }
+.kb.kc .kb-g2 { height: 250px; }
+.kb.kc .kc-bag { margin-top: 0.7rem; }
+.kb.kc [aria-pressed='true'].dugme[data-zarf] { border-color: var(--r-sonuc, #f2b544); color: var(--r-sonuc, #f2b544); }
+@media (max-width: 900px) {
+  .kb.kc .kc-ust, .kb.kc .kc-orta, .kb.kc .kc-alt { grid-template-columns: 1fr; }
+}
