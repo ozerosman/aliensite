@@ -165,7 +165,7 @@ export const bolumler: BolumAyar[] = [
     dersler: [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
       { id: 'elektromanyetik-teori', baslik: 'Elektromanyetik Teori' },
-      { id: 'ozel-gorelilik', baslik: 'Özel Görelilik' },
+      { id: 'ozel-gorelilik', baslik: 'Özel Görelilik', aciklama: 'Işık hızına yaklaşan bir trende ölçülenle görüneni ayırıyorum; ışık saatinden uzay-zaman çizimine ve ikizlere gidiyorum.' },
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
       { id: 'isin-optigi', baslik: 'Işın optiği', aciklama: 'Kırılma, mercek, görüntü ve teleskop; hepsi üç boyutlu bir optik masada.' },
       { id: 'dalga-optigi', baslik: 'Dalga optiği', aciklama: 'Yarıklar, kırınım ağı ve girişimölçer; ışığın dalga olduğunu gösteren sahneler.' },

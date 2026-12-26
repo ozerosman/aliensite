@@ -1,0 +1,44 @@
+---
+// UZAY-ZAMAN ÇİZİMİ (v0.46.0). <UzayZaman kip="koordinat" />  kip: koordinat | eszaman | ikiz | neden. Hesap hesap.ts, çizim uzayZaman.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import './gl.css';
+interface Props { kip?: 'koordinat' | 'eszaman' | 'ikiz' | 'neden'; baslik?: string; hizToplama?: boolean }
+const { kip = 'koordinat', baslik = 'Uzay-zaman çizimi', hizToplama = false } = Astro.props;
+const ipucu = { koordinat: 'Çizimde bir yere tıkla: o olayın iki gözlemcideki koordinatları yazar.', eszaman: 'Hızı değiştir: peronda aynı anda olan iki yıldırım, trenin eğik "şimdi" çizgisinde farklı anlara düşer.', ikiz: 'Yolculuğu oynat ya da zaman çubuğunu sürükle. Çizgilerin uzunluğu yaştır.', neden: 'Çizimde E₂ olayını yerleştirmek için tıkla; kaydırıcıyla hızı değiştir.' }[kip];
+---
+
+<figure class="emt tz ot gl" data-uzayzaman data-kip={kip} data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">{baslik}</p><p class="tz-kucuk">{ipucu}</p></div>
+    <div class="tz-dugmeler" data-kipli="ikiz" hidden>
+      <button class="dugme" type="button" data-oyna>Yolculuğu oynat</button>
+    </div>
+  </div>
+  <div class="gl-kap"><div class="tz-sahne" style="height: clamp(380px, 62vh, 600px);"><canvas data-cz aria-label="Uzay-zaman çizimi: yatay eksen konum, dikey eksen ct"></canvas></div></div>
+  <div class="gl-hizsatiri">
+    <output data-rapyaz></output>
+    <input type="range" data-rap min="0" max="265" step="1" aria-label="Trenin hızı, rapidite ölçeğinde" />
+    <div class="gl-isaret"><span>φ = 0</span><span>0,5c</span><span>0,9c</span><span>0,99c</span></div>
+  </div>
+  <div class="gl-sira" data-kipli="ikiz" hidden>
+    <label class="tz-kaydirici" style="min-width: 16rem; flex: 1;"><span>Yolculuk</span><input type="range" data-ikiz-t min="0" max="1000" step="1" value="600" aria-label="Yolculukta ilerle" /><output></output></label>
+    <div class="gl-katman"><label><input type="checkbox" data-sinyal checked /> yıllık ışık sinyalleri</label><label><input type="checkbox" data-simdi checked /> gezginin "şimdi" çizgisi</label></div>
+  </div>
+  <section class="tz-kutu" style="margin-top: 0.7rem;"><header class="tz-baslik ot-bas"><span class="etiket">OKUMA</span></header><div data-okuma></div></section>
+  {hizToplama && (
+    <section class="tz-kutu" style="margin-top: 0.7rem;">
+      <header class="tz-baslik ot-bas"><span class="etiket">HIZLAR TOPLANMAZ, RAPİDİTELER TOPLANIR</span></header>
+      <label class="tz-kaydirici"><span>1. hız (β₁)</span><input type="range" data-t1 min="0" max="99" value="90" /><output data-t1o></output></label>
+      <label class="tz-kaydirici"><span>2. hız (β₂)</span><input type="range" data-t2 min="0" max="99" value="90" /><output data-t2o></output></label>
+      <table class="gl-saat"><tbody data-topla></tbody></table>
+    </section>
+  )}
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-uzayzaman]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/gorelilik/uzayZaman')).kur(kok))));
+</script>

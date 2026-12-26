@@ -1,0 +1,101 @@
+---
+baslik: Işık saati ve uzay-zaman çizimi
+egik: uzay-zaman
+ozet: Zaman genişlemesini bir üçgenden çıkarıyorum, sonra her olayı tek bir çizimde iki gözlemciye birden gösteriyorum.
+seviye: giris
+sira: 2
+etiketler: [özel görelilik, zaman genişlemesi, rapidite, uzay-zaman çizimi, eş zamanlılık, ikizler]
+onceki: fizik/ozel-gorelilik/isik-hizina-yaklasan-tren
+---
+
+import IsikSaati from '@/components/gorelilik/IsikSaati.astro';
+import UzayZaman from '@/components/gorelilik/UzayZaman.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+
+Önceki sayfada $\gamma$'yı hazır aldım. Burada nereden geldiğine bakıyorum.
+
+## Işık saati
+
+Saat iki aynadan oluşuyor. Bir ışık atımı alt aynadan üst aynaya gidip dönüyor; her dönüş bir tik. Işık hızı her gözlemcide aynı olduğu için bu saat, hızı $c$ olan bir şeyi sayan en sade saat.
+
+<IsikSaati />
+
+Beş adımın her birinde ne yaptığımı ve neden yaptığımı yanına yazdım. Üçgenin kenarları sağdaki formülle aynı renkte: mavi $d$, mercan $v\,\Delta t/2$, altın $c\,\Delta t/2$.
+
+Sonuç şu: hareketli saatin tiki, durgun saatinkinden $\gamma$ kat uzun.
+
+$$\Delta t = \gamma\,\Delta t_0, \qquad \gamma = \frac{1}{\sqrt{1 - v^2/c^2}}$$
+
+Işık saatinin özel bir yanı yok. Saat ne olursa olsun, yan yana duran iki saatin hareketli olanı yavaş işlemiyorsa, ikisini ışık saatiyle karşılaştırınca görelilik ilkesi bozulur. Bu yüzden her saat aynı oranda yavaşlıyor, kalp atışı dahil.
+
+## Hız toplama ve rapidite
+
+Hızlar basitçe toplanmıyor: 0,9c ile giden trende 0,9c ile yürürsen 1,8c olmaz. Doğru kural $\beta = v/c$ ile
+
+$$\beta = \frac{\beta_1 + \beta_2}{1 + \beta_1\beta_2}.$$
+
+Bu kural dağınık görünüyor ama bir değişkenle toplamaya dönüşüyor. $\beta = \tanh\varphi$ yazdığım zaman $\varphi$'ye **rapidite** (rapidity) diyorum ve toplama sıradan toplama oluyor: $\varphi = \varphi_1 + \varphi_2$. Aşağıdaki kaydırıcı bu yüzden rapiditede; hız $\beta$ onun yukarısında yazıyor. Kaydırıcıyı sonuna kadar çekince $\beta$ 1'e yaklaşıyor ama hiç varmıyor: rapiditenin sonu yok, hızın sonu var.
+
+## Uzay-zaman çizimi
+
+Yatay eksen konum $x$, dikey eksen $ct$. Işık 45° çizgi çiziyor. Trenin eksenleri $x'$ ve $ct'$ makas gibi birbirine kapanıyor ve ışığın çizgisi hep ikisinin tam ortasında kalıyor.
+
+<UzayZaman kip="koordinat" hizToplama />
+
+Çizimde bir yere tıkla: o olayın peron ve trendeki koordinatları yazar, yanında $s^2 = (c\Delta t)^2 - \Delta x^2$. Bu sayı iki gözlemcide aynı kalan tek şey; makas ne kadar kapanırsa kapansın.
+
+<NedenBoyle baslik="Eksenler neden makas gibi kapanıyor?">
+
+**Ne yapıyorum:** Lorentz dönüşümünü yazıyorum: $x' = \gamma(x - \beta ct)$ ve $ct' = \gamma(ct - \beta x)$.
+
+**Neden:** Işık hızının her çerçevede $c$ olması ve çerçevelerin düzgün hareketli olması bu iki doğrusal ilişkiyi zorluyor.
+
+**Ne yapıyorum:** $x' = 0$ koyuyorum, trenin başlangıç noktasının çizgisini buluyorum: $x = \beta\,ct$. Bu, $ct$ ekseninin $x$ ekseni yönüne eğilmiş hali.
+
+**Neden:** Trenin kendi yeri trende hep $x' = 0$; peronda ise $\beta c$ hızıyla gidiyor.
+
+**Ne yapıyorum:** $ct' = 0$ koyuyorum, trenin $x'$ ekseni: $ct = \beta x$. Bu da $x$ ekseninin $ct$ yönüne eğilmiş hali, aynı açıyla.
+
+**Neden:** İki eksen ışık çizgisinin ($ct = x$) iki yanında eşit açıyla duruyor; çünkü ışık çizgisinin her iki çerçevede de 45° kalması gerekiyor.
+
+</NedenBoyle>
+
+## Aynı anda olmak
+
+Peronda aynı anda iki yıldırım düşüyor: biri trenin arka ucuna, öteki ön ucuna denk gelen yere. Peronda duran biri ikisini aynı anda görüyor; ışıklar tam ortada buluşuyor.
+
+<UzayZaman kip="eszaman" baslik="İki yıldırım" />
+
+Trenin ortasındaki kişi aynı iki ışığı alıyor, ama trenin ön ucu ışığa doğru ilerlediği için önden gelen ışık ona önce ulaşıyor. O da "ışık iki yandan eşit hızla geliyor, ortadayım" diyor ve yıldırımlardan **önden olanın önce düştüğüne** karar veriyor. İkisi de haklı. "Aynı anda" bir çerçeveye bağlı; çizimde bu, $x$ ekseninin eğilmesi.
+
+## Hangi sıra değişebilir?
+
+Her olay çifti için sıra değişmiyor. Çizimde ilk olay orijinde; ikinci olayı bir yere koy.
+
+<UzayZaman kip="neden" baslik="Olayların sırası" />
+
+İkinci olay ışık çizgilerinin **içinde** kalıyorsa (zaman benzeri), hangi hızla gidersen git önce-sonra aynı kalıyor. Dışında kalıyorsa (uzay benzeri), yeterince hızlı bir tren sırayı tersine çevirebiliyor; sahne bunu yapan en küçük hızı yazıyor. Aralarında ışıktan hızlı bir haberleşme olamayacağı için sebep-sonuç bozulmuyor: sırası değişebilen çiftlerin hiçbiri birbirine bir şey yollayamıyor.
+
+## İkizler
+
+Biri evde kalıyor. Öteki 0,8c ile 4 ışık yılı uzaktaki yıldıza gidip dönüyor. Evde 10 yıl geçiyor; yolcunun saati 6 yıl sayıyor.
+
+<UzayZaman kip="ikiz" baslik="İkizler ve yıllık sinyaller" />
+
+İkisi de her yıl bir ışık sinyali yolluyor; bunlar çizimdeki çizgiler. Giderken karşıdan gelen sinyaller seyrek, dönüşte sık. Aralık $\sqrt{(1+\beta)/(1-\beta)}$ çarpanıyla uzuyor ya da kısalıyor (0,8c'de 3 kat); bu, önceki sayfada trenin renk kaymasında gördüğüm çarpanın aynısı. Giderken yolcu evden yılda üçte bir sinyal alıyor, dönüşte yılda üç.
+
+**Neden simetrik değil:** Evde kalan tek bir çerçevede kalıyor. Yolcu yıldızda dönüyor, yani çerçeve değiştiriyor. Çizimde o anın "şimdi" çizgisi sıçrıyor: dönüşte evdeki yaş 1,8'den 8,2'ye atlıyor, yaklaşık 6,4 yıl ($2\beta X/c$). Yolcu bu sıçramayı saatinde yaşamıyor, ama hesabında görüyor.
+
+Yaş, çizgilerin uzunluğu. Uzay-zamanda bir yolun "uzunluğu" $\int\sqrt{(c\,dt)^2 - dx^2}$, yani eğri çizgi düz çizgiden **kısa**. Evdeki ikiz dümdüz yukarı çıkıyor ve en uzun yolu alıyor.
+
+<NedenBoyle baslik="6 yılı hesaplıyorum">
+
+**Ne yapıyorum:** Gidiş yolu 4 ışık yılı, hız 0,8c: evde 5 yıl, yani gidiş dönüş 10 yıl.
+
+**Neden:** Yolcunun yaşı için eğri yolun her parçasında $\sqrt{\Delta t^2 - \Delta x^2}$ alıyorum.
+
+**Ne yapıyorum:** Bir bacak için $\Delta t = 5$, $\Delta x = 4$: $\sqrt{25 - 16} = 3$ yıl. İki bacak toplam 6 yıl.
+
+**Neden:** $\gamma = 1/0{,}6 = 5/3$ ve $5/\gamma = 3$ ile aynı sonuç; ama bu yoldan $\gamma$'yı hiç yazmadan çıkıyor.
+
+</NedenBoyle>

@@ -1,0 +1,32 @@
+---
+// IŞIK SAATİ (v0.46.0). <IsikSaati />  Hesap hesap.ts (isikSaati), çizim isikSaati.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import './gl.css';
+---
+
+<figure class="emt tz ot gl" data-isiksaati data-bag>
+  <div class="emt-ust ot-ust"><div><p class="ot-baslik">Işık <em>saati</em></p><p class="tz-kucuk">İki ayna, aralarında gidip gelen bir ışık: her gidiş geliş bir tik.</p></div></div>
+  <div class="tz-sahne" style="height: clamp(340px, 52vh, 480px);"><canvas data-isik aria-label="Solda durgun ışık saati, sağda perondan bakınca hareketli ışık saati ve dik üçgen"></canvas></div>
+  <div class="gl-hizsatiri">
+    <output data-betayaz></output>
+    <input type="range" data-beta min="0" max="99" step="1" aria-label="Saatin hızı (c'nin yüzdesi)" />
+  </div>
+  <div class="gl-sira" role="group" aria-label="Türetme adımları">
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-adim="0" aria-pressed="true">1 · Durgun saat</button>
+      <button class="dugme" type="button" data-adim="1" aria-pressed="false">2 · Hareketli saat</button>
+      <button class="dugme" type="button" data-adim="2" aria-pressed="false">3 · Dik üçgen</button>
+      <button class="dugme" type="button" data-adim="3" aria-pressed="false">4 · Pisagor</button>
+      <button class="dugme" type="button" data-adim="4" aria-pressed="false">5 · Sonuç</button>
+    </div>
+  </div>
+  <div class="gl-yazi" data-yazi aria-live="polite"></div>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-isiksaati]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/gorelilik/isikSaati')).kur(kok))));
+</script>
