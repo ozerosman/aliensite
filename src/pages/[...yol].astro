@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 import { baslikHtml } from '../lib/baslik';
 import Base from '../layouts/Base.astro';
 import KonuListesi from '../components/KonuListesi.astro';
+import AyniFikir from '../components/AyniFikir.astro';
 import { dunyaBul, agac, tumKonular, sektorNo, seviyeAdi, yol, type Bolum, type Ders, type Konu } from '../lib/icerik';
 
 export async function getStaticPaths() {
@@ -208,6 +209,8 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
           </div>
           </footer>
         )}
+
+        <AyniFikir sayfa={konu.id} />
 
         {(araclar.length > 0 || kullanildigiYerler.length > 0) && (
           <section class="nerede">

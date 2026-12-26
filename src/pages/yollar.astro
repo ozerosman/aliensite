@@ -1,0 +1,123 @@
+---
+// FİKİR GÖĞÜ (v0.43.1): /yollar/. Her yıldız bir sayfa, her çizgi aynı fikrin geçtiği yol. Yıldızın boyu, içinden geçen yol sayısı.
+import Base from '../layouts/Base.astro';
+import { agac, tumKonular, yol } from '../lib/icerik';
+import { yollar } from '../data/yollar';
+import { BOY, EN, yerlestir, yolSayfalari } from '../lib/yollar';
+
+const konular = new Map((await tumKonular()).map((k) => [k.id, k]));
+const bolumler = await agac();
+const eksik = yolSayfalari().filter((s) => !konular.has(s));
+if (eksik.length) throw new Error(`src/data/yollar.ts: sayfası olmayan durak: ${eksik.join(', ')}`);
+const RENK: Record<string, string> = { fizik: '#ff9d7a', 'matematik-tezgahi': '#ffe08a', astronomi: '#9cc4ff', elektronik: '#7fe0b4', projeler: '#46c8d8', kadim: '#d9a0ff', kuran: '#f4f1e8' };
+const yildizlar = yerlestir(yolSayfalari().map((id) => ({ id, bolum: konular.get(id)!.bolum, ad: konular.get(id)!.baslik })));
+const yer = new Map(yildizlar.map((y) => [y.id, y]));
+const gecen = bolumler.filter((b) => yildizlar.some((y) => y.bolum === b.id));
+const veri = yollar.map((y) => ({ ...y, duraklar: y.duraklar.map((d) => ({ ...d, ad: konular.get(d.sayfa)!.baslik, url: konular.get(d.sayfa)!.url })) }));
+---
+
+<Base baslik="Yollar" aciklama="Aynı fikrin geçtiği sayfalar, bir gökyüzü haritasında." konum="FİKİR GÖĞÜ">
+  <div class="sarici fg-genis">
+    <header class="sayfa-bas fg-bas">
+      <h1>Fikir göğü</h1>
+      <p>Her yıldız bir sayfa. Çizgiler aynı fikrin geçtiği yollar; bir yıldızdan ne kadar çok yol geçiyorsa o kadar parlak.</p>
+    </header>
+    <div class="fg" data-fikir-gogu>
+      <nav class="fg-liste" aria-label="Fikirler">
+        {veri.map((y) => <button type="button" data-yol={y.id} aria-pressed="false">{y.ad}</button>)}
+      </nav>
+      <p class="fg-fikir" data-fikir aria-live="polite">Bir fikir seç, geçtiği sayfalar yansın.</p>
+      <svg viewBox={`0 0 ${EN} ${BOY}`} role="group" aria-label="Fikir haritası">
+        {veri.map((y) => (
+          <polyline class="fg-cizgi" data-cizgi={y.id} points={y.duraklar.map((d) => `${yer.get(d.sayfa)!.x},${yer.get(d.sayfa)!.y}`).join(' ')} />
+        ))}
+        {yildizlar.map((s) => {
+          const k = konular.get(s.id)!;
+          return (
+            <a href={k.url} class="fg-yildiz" data-yollar={yollar.filter((y) => y.duraklar.some((d) => d.sayfa === s.id)).map((y) => y.id).join(' ')} style={`--c:${RENK[s.bolum] ?? '#fff'}`}>
+              <circle class="fg-hale" cx={s.x} cy={s.y} r={7 + 5 * s.kac} />
+              <circle cx={s.x} cy={s.y} r={2.6 + 1.5 * s.kac} />
+              <text x={s.x} y={s.y + 24}>{k.baslik}</text>
+              <title>{k.ozet}</title>
+            </a>
+          );
+        })}
+      </svg>
+      <div class="fg-renkler">{gecen.map((b) => <span style={`--c:${RENK[b.id] ?? '#fff'}`}>{b.baslik}</span>)}</div>
+      <aside class="fg-kart" data-kart hidden></aside>
+    </div>
+    <noscript>{veri.map((y) => <section><h2>{y.ad}</h2><p>{y.fikir}</p><ul>{y.duraklar.map((d) => <li><a href={d.url}>{d.ad}</a>: {d.cumle}</li>)}</ul></section>)}</noscript>
+    <script type="application/json" data-yol-veri set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+  </div>
+</Base>
+
+<style is:global>
+  .fg-genis { max-width: 1400px !important; }
+  .fg-bas { margin-bottom: 0.8rem !important; padding-top: 0.2rem !important; }
+  .fg-bas p { margin: 0.2rem 0 0 !important; max-width: none !important; }
+  .fg-fikir { min-height: 1.6em; margin: 0.3rem 0 0.4rem; font-size: 1.08rem; color: var(--soluk); }
+  .fg[data-secili] .fg-fikir { color: var(--metin); }
+  .fg { position: relative; }
+  .fg-liste { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.6rem; }
+  .fg-liste button { padding: 0.42rem 0.85rem; border: 1px solid var(--cizgi); border-radius: 999px; background: var(--panel); color: var(--metin); font: 0.92rem var(--yazi-metin, inherit); cursor: pointer; }
+  .fg-liste button:hover { border-color: var(--cizgi-parlak); }
+  .fg-liste button[aria-pressed='true'] { background: var(--metin); border-color: var(--metin); color: var(--zemin); }
+  .fg svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .fg-cizgi { fill: none; stroke: #9fb4e6; stroke-width: 1.1; opacity: 0.22; transition: opacity 0.25s; }
+  .fg-yildiz { text-decoration: none; transition: opacity 0.25s; }
+  .fg-yildiz circle { fill: var(--c); }
+  .fg-yildiz .fg-hale { opacity: 0.13; }
+  .fg-yildiz text { fill: var(--metin); font: 13.5px var(--yazi-metin, sans-serif); text-anchor: middle; paint-order: stroke; stroke: var(--zemin); stroke-width: 4px; stroke-linejoin: round; }
+  .fg-yildiz:hover text, .fg-yildiz:focus-visible text { fill: var(--c); }
+  .fg-yildiz:hover .fg-hale { opacity: 0.32; }
+  .fg[data-secili] .fg-cizgi { opacity: 0.06; }
+  .fg[data-secili] .fg-cizgi.acik { opacity: 1; stroke: #fff; stroke-width: 1.8; }
+  .fg[data-secili] .fg-yildiz:not(.acik) { opacity: 0.2; }
+  .fg-renkler { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.88rem; color: var(--soluk); }
+  .fg-renkler span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 0.45rem; border-radius: 50%; background: var(--c); }
+  .fg-kart { margin-top: 1.2rem; padding: 1.2rem 1.5rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: var(--panel-koyu); }
+  .fg-kart[hidden] { display: none; }
+  .fg-kart h2 { margin: 0 0 0.2rem; font-size: 1.4rem; }
+  .fg-kart > p { margin: 0 0 1rem; color: var(--soluk); max-width: 60ch; }
+  .fg-kart ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+  .fg-kart li span { display: block; margin-top: 0.15rem; color: var(--soluk); font-size: 0.92rem; }
+</style>
+
+<script>
+  import { sayfada, ayrilirkenYap } from '../scripts/sayfa';
+  interface V { id: string; ad: string; fikir: string; duraklar: { ad: string; url: string; cumle: string }[] }
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-fikir-gogu]');
+    if (!kok) return;
+    const veri: V[] = JSON.parse(document.querySelector('[data-yol-veri]')!.textContent!), kart = kok.querySelector<HTMLElement>('[data-kart]')!, fikir = kok.querySelector<HTMLElement>('[data-fikir]')!, bos = fikir.textContent!;
+    let secili = '';
+    const goster = (id: string) => {
+      fikir.textContent = veri.find((v) => v.id === id)?.fikir ?? bos;
+      if (id) kok.dataset.secili = id; else delete kok.dataset.secili;
+      kok.querySelectorAll<SVGElement>('[data-cizgi]').forEach((e) => e.classList.toggle('acik', e.dataset.cizgi === id));
+      kok.querySelectorAll<SVGElement>('[data-yollar]').forEach((e) => e.classList.toggle('acik', e.dataset.yollar!.split(' ').includes(id)));
+    };
+    const sec = (id: string, adres = true) => {
+      const y = veri.find((v) => v.id === id);
+      secili = y ? id : '';
+      goster(secili);
+      kok.querySelectorAll<HTMLElement>('[data-yol]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.yol === secili)));
+      kart.hidden = !y;
+      kart.replaceChildren();
+      if (y) {
+        const h = document.createElement('h2'), o = document.createElement('ol');
+        h.textContent = y.ad;
+        for (const d of y.duraklar) { const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'); a.href = d.url; a.textContent = d.ad; s.textContent = d.cumle; li.append(a, s); o.append(li); }
+        kart.append(h, o);
+      }
+      if (adres) history.replaceState(history.state, '', y ? `#${id}` : location.pathname);
+    };
+    kok.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-yol]'); if (b) sec(b.dataset.yol === secili ? '' : b.dataset.yol!); });
+    // Üstüne gelince yalnız önizleme; ayrılınca seçili yola döner
+    kok.querySelectorAll<HTMLElement>('[data-yol]').forEach((b) => { b.addEventListener('pointerenter', () => goster(b.dataset.yol!)); b.addEventListener('pointerleave', () => goster(secili)); });
+    const adres = () => sec(location.hash.slice(1), false);
+    addEventListener('hashchange', adres);
+    ayrilirkenYap(() => removeEventListener('hashchange', adres));
+    adres();
+  });
+</script>

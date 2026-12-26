@@ -289,6 +289,7 @@ export const bilgiEtiketleri: { id: string; ad: string; kisa: string; renk: stri
  * o bölümün başlığı altında sekme olarak çıkar ve o bölümün dünyasını alır.
  */
 export const ekSayfalar: { baslik: string; yol: string; aciklama?: string; menude?: boolean }[] = [
+  { baslik: 'Fikir göğü', yol: 'yollar', aciklama: 'Aynı fikrin geçtiği sayfalar: sarkaçtan LC devresine, Şems’ten bu gecenin göğüne.' },
   { baslik: 'Günlük Düşünce', yol: 'dusunce', aciklama: 'Her gün bir düşünme sorusu: ipucunu aç, cevabını yaz, Claude ile tartış.' },
   { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Matematik Tezgâhı araçları, tek başına ve tam ekran.', menude: false },
   { baslik: 'İntegraller', yol: 'integraller', aciklama: 'Sık kullanılan integraller: parametreni değiştir, formülü sayısal integralle karşılaştır.', menude: false },

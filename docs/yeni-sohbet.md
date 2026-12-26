@@ -49,3 +49,7 @@ Eski planlardaki numaralar (ör. teleskop v0.22, kondansatör v0.17.2) geçersiz
 - `gh pr create` çalışmıyor: `gh api repos/ozerosman/aliensite/pulls -f title=… -f head=… -f base=main -F body=@dosya.md`.
 - Ekran kartı yok: Chrome'u `--use-angle=swiftshader --enable-unsafe-swiftshader --no-sandbox` ile aç.
 - Kuran ham dosyaları: Tanzil metni depoda, `public/kuran/tanzil-uthmani-1.1.txt` (sha256 betiktekiyle aynı). QAC 0.4: `git clone --depth 1 https://github.com/cltk/arabic_morphology_quranic-corpus`, içindeki `quranic-corpus-morphology-0.4.txt`; depoya eklenmez.
+
+## Fikir yolları
+
+Yeni bir sayfa açıyorsan `src/data/yollar.ts`'e bak. Sayfan oradaki bir fikirden geçiyorsa o yola bir durak ekle (`sayfa` ve fikrin o sayfada nasıl göründüğünü anlatan bir cümle). Yalnız sayfada gerçekten anlatılan bağı yaz; uymuyorsa zorlama. Yeni bir yol öneriyorsan PR açıklamasında söyle.
