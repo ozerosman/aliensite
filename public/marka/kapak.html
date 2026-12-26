@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="robots" content="noindex" />
-<title>Uzaylı · kapak şablonu</title>
+<title>Felektron · kapak şablonu</title>
 <!--
   KAPAK ŞABLONU. Paylaşım görseli, Instagram gönderi ve reels kapakları bu sayfadan çıkar.
   Adres parametreleri (hepsi isteğe bağlı):
@@ -62,7 +62,7 @@
 </head>
 <body>
   <div class="kapak" id="kapak">
-    <div class="ust"><span>UZAYLI</span><span id="tarih"></span></div>
+    <div class="ust"><span>FELEKTRON</span><span id="tarih"></span></div>
     <img class="simge" src="logo.svg" alt="" />
     <div class="metin">
       <div class="etiket" id="etiket"></div>
@@ -77,10 +77,10 @@
     const k = document.getElementById('kapak');
     k.dataset.oran = oran;
     const kac = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const baslik = q.get('baslik') ?? (oran === 'og' ? 'Uzaylı' : 'Küresel hacim *elemanı*');
+    const baslik = q.get('baslik') ?? (oran === 'og' ? 'Felektron' : 'Küresel hacim *elemanı*');
     document.getElementById('baslik').innerHTML = kac(baslik).replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    document.getElementById('etiket').textContent = q.get('etiket') ?? (oran === 'og' ? 'FİZİK · MATEMATİK · ELEKTRONİK' : 'MATEMATİK TEZGÂHI · ANLATI');
-    document.getElementById('alt').textContent = q.get('alt') ?? (oran === 'og' ? 'Fizik ve elektronik üzerine notlar, etkileşimli araçlar ve projeler.' : 'dr → dθ → dφ');
+    document.getElementById('etiket').textContent = q.get('etiket') ?? (oran === 'og' ? 'FİZİK · ASTRONOMİ · ELEKTRONİK' : 'MATEMATİK TEZGÂHI · ANLATI');
+    document.getElementById('alt').textContent = q.get('alt') ?? (oran === 'og' ? 'Fizik, gökyüzü ve elektronik üzerine notlar, etkileşimli araçlar ve projeler.' : 'dr → dθ → dφ');
     document.getElementById('tarih').textContent = q.get('sag') ?? '';
   </script>
 </body>

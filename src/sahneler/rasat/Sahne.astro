@@ -1,0 +1,30 @@
+---
+// ASTRONOMİ'NİN SAHNESİ (sahne: 'rasat'), v0.41.0. Dünyanın `konum`undaki (site.config.ts) gerçek gece göğü ve hedefe dönmüş teleskop.
+// Hesap: scripts/astronomi/rasat-an.ts, çizim: rasat-gok.ts.
+import { dosya, yol } from '../../lib/icerik';
+import { dunyalar } from '../../site.config';
+const konum = dunyalar.find((d) => d.sahne === 'rasat')?.konum ?? { ad: 'Ankara', enlem: 39.93, boylam: 32.86 };
+---
+
+<div class="rasat" data-rasat data-veri={dosya('astronomi/gokyuzu.json')} data-ad={konum.ad} data-enlem={konum.enlem} data-boylam={konum.boylam}>
+  <canvas data-gok aria-hidden="true"></canvas>
+  <canvas data-titrek aria-hidden="true"></canvas>
+  <a class="rasat-bilgi" data-bilgi hidden href={yol('astronomi/gokyuzu/takimyildizlari')} title="Yıldızların, Ay'ın ve gezegenlerin yeri gerçek. Tepeler temsilî, şehir ışığı azaltılmış, Ay iki kat büyük."></a>
+</div>
+
+<style>
+  .rasat canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  .rasat-bilgi { position: absolute; right: 28px; top: 66px; z-index: 6; font: 11px var(--yazi-hud); color: var(--soluk); text-decoration: none; text-shadow: 0 0 4px #000, 0 0 8px #000; }
+  .rasat-bilgi:hover { color: var(--vurgu); }
+  .rasat-bilgi[hidden] { display: none; }
+  @media (max-width: 900px) { .rasat-bilgi { display: none; } }
+</style>
+
+<script>
+  import { rasatKur } from '../../scripts/astronomi/rasat-gok';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const k = document.querySelector<HTMLElement>('[data-rasat]');
+    if (k) void rasatKur(k);
+  });
+</script>
