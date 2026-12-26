@@ -32,7 +32,7 @@ export async function kur(kok: HTMLElement) {
   let d = 0, dHedef = 0, yakin = 1, kayma = 0, iniyor = false, dusuk = false, sekme: 'inis' | 'karsilastir' | 'nereden' = 'inis';
   let konum: InisKonum = inisKonumu(profil, 0);
   let zaman = 0;
-  const bag: Baglam = { cx, ust, kok, get profil() { return profil; }, get konum() { return konum; }, get zaman() { return zaman; }, get yakin() { return yakin; }, get H() { return H(); }, get sekme() { return sekme; }, get cisim() { return cisimId; }, w: 1, h: 1, dpr: 1, dugmeler: $('[data-yl-dugmeler]'), istek: () => cizTek() };
+  const bag: Baglam = { cx, ust, kok, get profil() { return profil; }, get konum() { return konum; }, get zaman() { return zaman; }, get yakin() { return yakin; }, get kayma() { return kayma; }, get H() { return H(); }, get sekme() { return sekme; }, get cisim() { return cisimId; }, w: 1, h: 1, dpr: 1, dugmeler: $('[data-yl-dugmeler]'), istek: () => cizTek() };
   const sahneler = sahneKur(bag);
 
   const H = () => gorusYuksekligi(konum.katman, yakin);

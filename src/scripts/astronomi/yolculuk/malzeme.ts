@@ -133,7 +133,7 @@ void main(){
     float serit = smoothstep(0.02, 0.22, v.y - v.x);
     float ince = fbm(vec3(P * f * 4.0, t * 0.05), px * f * 4.0) - 0.5;
     float x = mix(0.28, 1.0, serit) * (0.55 + 0.55 * merkez) + 0.22 * ince * serit;
-    x = mix(1.0, x, uKontrast);
+    x = max(mix(1.0, x, uKontrast), 0.02);
     col = L.rgb * ek * x * (0.88 + 0.24 * v.z);
     if (tane) col *= 0.92 + 0.2 * smoothstep(1.0, 0.999, rho);
   } else if (tip < 4.5) {     // 4 katı demir: ince taneli, kristalleri dönme eksenine (dikey) dizili (sismik anizotropi)
