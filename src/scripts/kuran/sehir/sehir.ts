@@ -805,7 +805,7 @@ export async function sehirKur(g: SehirGirdi) {
 
   // ——— Girdi ———
   const D: YurumeDurumu = { x: profil.baslangic.x, y: profil.baslangic.y, yaw: 0, pitch: -4, goz: GOZ_YUKSEKLIGI };
-  D.yaw = (Math.atan2(kutsalKonum[0] - D.x, kutsalKonum[1] - D.y) / DER + 360) % 360;
+  D.yaw = profil.baslangic.yaw ?? (Math.atan2(kutsalKonum[0] - D.x, kutsalKonum[1] - D.y) / DER + 360) % 360;
   let kusYaw = D.yaw;
   let kusPitch = -50;
   const KUS_YUK0 = profil.kusYuk ?? 230;

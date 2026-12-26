@@ -1137,7 +1137,7 @@ export function halkKur(g: HalkGirdi): Halk {
     const kapat = (liste: THREE.InstancedMesh[]) => liste.forEach((m) => m.setMatrixAt(i, SIFIR));
     const depo = deve ? [Q.gov, Q.hurc, Q.boyun, Q.bas, Q.kuyruk, ...Q.ayak, Q.cuvalL, Q.cuvalR, Q.hasir] : [Q.qGov, Q.qBoyun, Q.qBas, ...Q.qAyak, Q.qYuk];
     if (!yakin) {
-      kokAyarla(h.x, -h.y, yaw, h.tur === 'deve' ? h.s : h.s, gy + (deve && h.hal === 'coker' ? -0.35 : 0));
+      kokAyarla(h.x, -h.y, yaw, h.tur === 'deve' ? h.s : h.s, gy + (deve && h.hal === 'coker' ? -0.93 : 0)); // çöken devenin karnı yerde
       loc.identity();
       yaz(deve ? uzakDeve : uzakKucuk, i);
       (deve ? uzakKucuk : uzakDeve).setMatrixAt(i, SIFIR);
@@ -1151,7 +1151,7 @@ export function halkKur(g: HalkGirdi): Halk {
       const coker = h.hal === 'coker';
       kokAyarla(h.x, -h.y, yaw, h.s, gy);
       const bob = yuruyor ? Math.sin(f * 2) * 0.03 : Math.sin(t * 1.1 + h.tohum * 6) * 0.01;
-      const gy2 = coker ? 0.78 : 1.45;
+      const gy2 = coker ? 0.46 : 1.45;
       yerelAyarla(0, gy2 + bob, 0, 0, yuruyor ? Math.sin(f) * 0.03 : 0);
       yaz(Q.gov, i);
       yerelAyarla(0, gy2 + 0.5 + bob, -0.15, 0, 0);
@@ -1162,13 +1162,13 @@ export function halkKur(g: HalkGirdi): Halk {
       const bt = (coker ? 0.28 : 0.95) + mg;
       yerelAyarla(0, gy2 + 0.15 + bob + 0.95 * Math.cos(bt) * 0.99 + 0.02, 1.0 + 0.95 * Math.sin(bt) + 0.18, 0.55 + (coker ? 0.1 : 0), 0);
       yaz(Q.bas, i);
-      yerelAyarla(0, gy2 + 0.1 + bob, -1.25, 0.25 + Math.sin(t * 2.2 + h.tohum * 5) * 0.12, 0);
+      yerelAyarla(0, gy2 + 0.1 + bob, -1.25, (coker ? 1.1 : 0.25) + Math.sin(t * 2.2 + h.tohum * 5) * 0.12, 0);
       yaz(Q.kuyruk, i);
       const lz = [0.72, -0.78, 0.72, -0.78];
       const lx = [-0.29, -0.29, 0.29, 0.29];
       for (let k = 0; k < 4; k++) {
         if (coker) {
-          yerelAyarla(lx[k], 0.45, lz[k] * 0.6, -1.5, lx[k] * 0.4);
+          yerelAyarla(lx[k] * 1.25, 0.14, lz[k] * 0.6, -1.52, 0);
           loc.multiply(new THREE.Matrix4().makeScale(1, 0.55, 1));
         } else {
           // deve yürüyüşü: aynı yandaki iki ayak birlikte (yan adım)

@@ -112,7 +112,8 @@ export interface SehirProfil {
   hudUzak: string;
   /** kutsal yapıya bu yarıçapta müzik ve def tamamen susar; ikincisinde başlar */
   kutsalYakin: [number, number];
-  baslangic: { x: number; y: number };
+  /** yaw verilmezse kutsal yapıya (panayırda meydana) bakılır */
+  baslangic: { x: number; y: number; yaw?: number };
   /** tavaf yapılıyor mu (yalnız Kâbe) */
   tavaf: boolean;
   zemin?: { duz?: [number, number]; cekirdek?: [number, number] };

@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.40.1 · Tam ekran şehirler, Rasatron, Uzaylıyum).
+Son güncelleme: 26 Aralık 2026 (v0.31.2 · Zülmecâz; v0.40.1'den sonra birleşti).
 
 ## Sürüm
+v0.31.2 (Zülmecâz panayırı) PR #85 birleşti; `package.json` 0.40.1'de kaldı. `panayir-plan.ts` (saf dağıtım, testli) + `panayir3b.ts`; veri `src/data/kuran/zulmecaz/`. Merkez eklemeleri: obalar meydana yaklaştı, `baslangic.yaw`, çöken deve yere indi. Yer yorum; doğu kenarında yükseklik verisi ~5 km sonra bitiyor.
 v0.40.1: şehirlerde tam ekran `.sy` bölümünün tamamını büyütür (denetimler `ayar-acik` sınıfıyla açılır, T tuşu); vahiy haritasında `.vh-sol` büyür. Evren gezgini sayfasının adı Rasatron (adres `gezgin` olarak kaldı), bölümün öz adı Rasatölye. `Element.astro` Hakkımda'da. Sitenin adı seçilmedi: Felektron, Semawatt, Zerrekeşan.
 v0.39.0 (Merkeze yolculuk: Güneş ve Dünya'nın içi) PR #84 birleşti; `package.json` 0.40.0'da kaldı. Kod `src/scripts/astronomi/yolculuk/`, bileşen `Yolculuk.astro`. Merkez eklemesi: `malzeme.ts` › `akkor()` rengi yerel sıcaklıktan alır (soğuk yer griye değil turuncuya döner; fark abartılı). Öbür gezegenler v0.39.1'de; o zamana kadar düğmeleri kapalı.
 v0.40.0 (Sureler 1) PR #83 birleşti; `package.json` 0.40.0. Sayfalar `kuran/sureler/{sems,duha,tarik,yasin}`; veri `src/data/kuran/sure/NNN*.json`; gök paneli `SureGogu.astro` + `sure-gok.ts` (denetleyici) + `sure-gok-ciz.ts` (saf çizici). `AyetSayfasi` yeni prop'lar: `sure`, `hitap`. Harita `#sure=NN` bağlantısını tanıyor. Zemahşerî ve Elmalılı kaynağı bulunamadı, yazılmadı.
