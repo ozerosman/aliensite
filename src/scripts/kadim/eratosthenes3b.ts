@@ -73,8 +73,13 @@ export function eratosthenes3bKur(kok: HTMLElement) {
       sh.uniforms.kuyuO = uK.o; sh.uniforms.kuyuU = uK.u; sh.uniforms.kuyuR = uK.r; sh.uniforms.kuyuD = uK.d;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDunya;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunya = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vDunya;\nuniform vec3 kuyuO;\nuniform vec3 kuyuU;\nuniform float kuyuR;\nuniform float kuyuD;')
-        .replace('void main() {', 'void main() {\n  { vec3 w = vDunya - kuyuO; float ax = dot(w, kuyuU); float rd = length(w - ax * kuyuU); if (rd < kuyuR && ax > -kuyuD && ax < 6.0) discard; }');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vDunya;\nuniform vec3 kuyuO;\nuniform vec3 kuyuU;\nuniform float kuyuR;\nuniform float kuyuD;\nfloat tane(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }')
+        .replace('void main() {', 'void main() {\n  { vec3 w = vDunya - kuyuO; float ax = dot(w, kuyuU); float rd = length(w - ax * kuyuU); if (rd < kuyuR && ax > -kuyuD && ax < 6.0) discard; }')
+        // kum ve toprak tanesi: dünya konumundan gürültü, uzaklaşınca kendiliğinden siliniyor
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  { float kd = length(fwidth(vDunya)); float t = 0.0, a = 0.5, f = 0.35; for (int i = 0; i < 6; i++) { vec3 q = vDunya * f, c = floor(q), u = fract(q); u = u * u * (3.0 - 2.0 * u);
+      float n = mix(mix(mix(tane(c), tane(c + vec3(1,0,0)), u.x), mix(tane(c + vec3(0,1,0)), tane(c + vec3(1,1,0)), u.x), u.y), mix(mix(tane(c + vec3(0,0,1)), tane(c + vec3(1,0,1)), u.x), mix(tane(c + vec3(0,1,1)), tane(c + vec3(1,1,1)), u.x), u.y), u.z);
+      t += a * (n - 0.5) * smoothstep(0.9, 0.25, kd * f); a *= 0.72; f *= 2.3; } diffuseColor.rgb *= 1.0 + 0.32 * t; }`);
     };
     mat.customProgramCacheKey = () => 'er-kuyu';
   }
@@ -83,17 +88,17 @@ export function eratosthenes3bKur(kok: HTMLElement) {
   const kesit = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
   // ——— Dünya: yüzey (kürenin arka yarısı) ve kesit yüzü ———
-  const yuzeyMal = new THREE.MeshStandardMaterial({ color: '#86a066', roughness: 1, clippingPlanes: [kesit] });
+  const yuzeyMal = new THREE.MeshStandardMaterial({ color: '#dcc391', roughness: 1, clippingPlanes: [kesit] });
   kuyuOy(yuzeyMal);
-  const yuzey = new THREE.Mesh(new THREE.SphereGeometry(R_SAHNE, 320, 160), yuzeyMal);
+  const yuzey = new THREE.Mesh(new THREE.SphereGeometry(R_SAHNE, 480, 200), yuzeyMal);
   yuzey.rotation.x = Math.PI / 2; // kutup ekseni z olsun (gerekmez ama UV düzgün)
   yuzey.position.set(0, 0, -R_SAHNE);
   yuzey.receiveShadow = true;
   sahne.add(yuzey);
 
-  const kesitMal = new THREE.MeshBasicMaterial({ color: '#b8a373', side: THREE.DoubleSide });
+  const kesitMal = new THREE.MeshBasicMaterial({ color: '#a5875a', side: THREE.DoubleSide });
   kuyuOy(kesitMal);
-  const kesitYuzu = new THREE.Mesh(new THREE.CircleGeometry(R_SAHNE, 160).rotateX(Math.PI / 2), kesitMal);
+  const kesitYuzu = new THREE.Mesh(new THREE.CircleGeometry(R_SAHNE + 0.012, 720).rotateX(Math.PI / 2), kesitMal);
   kesitYuzu.position.set(0, 0, -R_SAHNE);
   sahne.add(kesitYuzu);
   const yuzeyCizgisi = new THREE.LineLoop(
@@ -452,20 +457,21 @@ export function eratosthenes3bKur(kok: HTMLElement) {
     // gece yarısı: kesit yüzünde Güneş'e bakmayan taraf
     geceGrup.rotation.y = -Math.atan2(gunV.z, gunV.x);
     geceGrup.visible = e > 0.3;
+    gunes.castShadow = e < 0.5; // uzaktan gölge haritası çizgi çizgi bozuluyor, orada görülecek gölge de yok
 
     // ——— Etiketler ———
     const yEt = lerp(4.6, 9, e);
     et('sy', syKonum.clone().addScaledVector(syZ, e > 0.4 ? igneR * 2 + 4 : yEt), e > 0.4 ? 'Syene' : 'Syene · kuyu <i>(temsilî)</i>', true, e > 0.4 ? 'sol' : undefined);
-    et('al', alKonum.clone().addScaledVector(alZ, e > 0.4 ? igneR * 2 + 4 : CUBUK_BOYU * sigma + 1.8), e > 0.4 ? 'İskenderiye' : 'İskenderiye · çubuk <i>(temsilî)</i>', true, e > 0.4 ? 'sag' : undefined);
+    et('al', alKonum.clone().addScaledVector(alZ, e > 0.4 ? igneR * 2 + 4 : CUBUK_BOYU * sigma + 1.8), e > 0.4 ? 'İskenderiye' : 'İskenderiye · çubuk <i>(temsilî)</i>', true, e > 0.4 ? 'sag' : 'sol');
     const kp = kuyuPenceresi(cag, sy.enlem, kuyuW, kuyuD);
     const dipAydinlik = altS > 0 && zS <= kp.esik;
     et('kuyu', dunya(gSy, new THREE.Vector3(0, 0, -kuyuD * 0.5)).addScaledVector(syZ, 0), `genişlik ${tr(kuyuW)} m · derinlik ${tr(kuyuD, 0)} m<br>${altS <= 0 ? 'Güneş ufkun altında' : dipAydinlik ? 'dibin ortası aydınlık' : 'dibin ortası gölgede'}`, e < 0.12 && A.odak !== 'al');
     const ogle = Math.abs(yerelSaat(saat, al.boylam) - ogleSaati(cag, d)) < 0.2;
     const aciMetin = `${tr(zA, 2)}°${ogle ? ' · öğle' : ''}`;
     const aciOrta = ucDunya.clone().addScaledVector(alZ.clone().applyAxisAngle(new THREE.Vector3().crossVectors(alZ, gunV).normalize(), (zA * RAD) / 2), rA * 1.12);
-    et('aci', e > 0.4 ? aciOrta.clone().addScaledVector(alZ, igneR * 9) : aciOrta, aciMetin, gunUstu && A.adim >= 1, e > 0.4 ? 'sag' : undefined);
+    et('aci', e > 0.4 ? aciOrta.clone().addScaledVector(alZ, igneR * 9) : aciOrta, aciMetin, gunUstu && A.adim >= 1, 'sag');
     const golgeDunya = dunya(gAl, uc.clone());
-    et('golge', golgeDunya, `gölge ${tr(CUBUK_BOYU * Math.tan(zA * RAD), 2)} m = çubuk × ${tr(Math.tan(zA * RAD), 3)}`, gunUstu && e < 0.35);
+    et('golge', golgeDunya, `gölge ${tr(CUBUK_BOYU * Math.tan(zA * RAD), 2)} m = çubuk × ${tr(Math.tan(zA * RAD), 3)}`, gunUstu && e < 0.35, 'sag');
     et('gunes', alKonum.clone().addScaledVector(gunV, LS * 1.05).addScaledVector(alZ, 0), 'Güneş ışınları (paralel) →', e > 0.15 || true);
     etiketler.gunes.ac = e > 0.1;
     etiketler.gunes.poz.copy(ucDunya.clone().addScaledVector(gunV, LS * 0.98));
@@ -494,7 +500,7 @@ export function eratosthenes3bKur(kok: HTMLElement) {
     q(kok, '[data-egiklik-yazi]').textContent = `Eğiklik ${tr(cag.egiklik, 3)}° (bugün 23,436°)`;
     q(kok, '[data-kuyu-w-yazi]').textContent = `${tr(kuyuW)} m`;
     q(kok, '[data-kuyu-d-yazi]').textContent = `${tr(kuyuD, 0)} m`;
-    q(kok, '[data-gorunum-yazi]').textContent = e < 0.5 ? 'Yerden bak' : 'Uzaydan bak';
+    q(kok, '[data-gorunum-yazi]').textContent = e < 0.5 ? 'Uzaydan bak' : 'Yerden bak';
     kok.querySelectorAll<HTMLElement>('[data-adim-dugme]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.adimDugme! === A.adim)));
     kok.querySelectorAll<HTMLElement>('[data-odak]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.odak === A.odak && e < 0.5)));
   }
