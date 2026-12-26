@@ -1,0 +1,116 @@
+---
+baslik: Işık hızına yaklaşan tren
+egik: tren
+ozet: Tren Ankara'dan geçiyor ve hızı senin elinde. Ölçülen ile görünen ayrı ayrı durur; farkını sahne gösterir.
+seviye: giris
+sira: 1
+etiketler: [özel görelilik, boy kısalması, Doppler, ışık sapması, eş zamanlılık]
+ileri: fizik/ozel-gorelilik/isik-saati-ve-uzay-zaman
+---
+
+import Tren from '@/components/gorelilik/Tren.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+
+Gece, Ankara. Bir tren peronun önünden geçiyor. Hızını sen ayarlıyorsun: kaydırıcı sıfırdan ışık hızının %99'una kadar gidiyor.
+
+<Tren />
+
+İki ayrı şeyi karıştırmamak gerekiyor.
+
+- **Ölçülen**: aynı anda her yeri ölçseydin ne bulurdun. Trende yalnız boy kısalması var: 200 metrelik tren 0,8c'de 120 metre.
+- **Görünen**: gözüne ya da kameraya gerçekte ne varıyor. Trenin her noktasından çıkan ışık sana ayrı ayrı zamanda ve yoldan geliyor; üstüne renk kayıyor, ışık öne toplanıyor.
+
+Sürgüyü sürükle: solda ölçülen, sağda görünen. "Yalnız ölçülen" ve "yalnız görünen" düğmeleri bir tarafı tüm ekranda açar. Görünendeki üç etkiyi ayrı ayrı kapatabilirsin; her biri neyi değiştiriyor, kendin gör.
+
+## Neyi nasıl okuyacaksın
+
+- **Işığın varış süresi** kapalıyken görünen = ölçülen olur. Açıkken trenin ucundan gelen ışık, ortasından gelenden daha eski bir andan çıkmış. Bu yüzden tren eğri, kısalmış ya da uzamış görünür. Aynı ışık süresi trenin uzunluğundan çıkmaz; çünkü sen trene yan bakıyorsun, uzaklıklar ayrı.
+- **Renk kayması**: trenin sana yaklaşan kısmı maviye, uzaklaşan kısmı kırmızıya kayar. Mavi ya da kırmızı olanı belirleyen ön ya da arka değil, o noktadan çıkan ışığın sana doğru mu yoksa senden uzağa mı gittiği. Parlaklık da değişir: mavi kayan çok parlak, kırmızı kayan sönük.
+- **Öne toplanma** (ışık sapması): farın demeti ileri doğru daralır. Trenden bakınca gökteki yıldızlar ve peron trenin gidiş yönüne doğru yığılır. Yıldızlar gerçek: bu gece Ankara'dan görünen gök.
+- **Saatler**: trenin iki ucunda ve peronda iki yerde birer saat var. Her saatin "ölçülen" okuması (aynı anda okunan) ile "görünen" okuması (gözüne gelen ışığın taşıdığı değer) ayrı sütunlarda.
+
+Sahne gerçeğin 10 milyon katı yavaş çalışıyor (ekranda 1 saniye = 100 nanosaniye); çünkü 0,8c'de 120 metrelik bir tren bir noktadan yarım mikrosaniyede geçiyor. Bu oran hız değişince değişmiyor.
+
+## Bu sahnede yaklaşık olanlar
+
+- Pencereler ve farlar kendi ışığını yayıyor; renk kayması onlar için tam hesaplanıyor. Trenin **gövdesi** perondaki lambaları yansıtıyor ve o ışık iki kez kayar (lambadan trene, trenden sana); gövdeyi tek kayma ile çizdim, yani gövde rengi **yaklaşık**.
+- Far demeti temsilî: gerçek bir toz bulutu yok, açıdaki daralma gerçek.
+- Pozlama kameranın ayarı, fizik değil. Perondayken sabit; trendeyken ekranın ortasındaki yüzeyin parlaklığına göre otomatik ayarlanıyor. Yaklaşık 0,97c'nin üstünde trenden yana bakınca peron neredeyse tümüyle kararır: kızılaltına kaymış, görünür ışığı kalmamış olur.
+
+## Her etki nereden çıkıyor
+
+<NedenBoyle baslik="Boy neden kısalıyor?">
+
+Ölçülen boy trenin kendi boyundan kısa: $L = L_0/\gamma$. Bunu iki gözlemcinin aynı olayı sayışından çıkarıyorum. (Hareketli saatin $\gamma$ kat yavaş işlediğini 2. sayfada ışık saatiyle türetiyorum; burada hazır alıyorum.)
+
+**Ne yapıyorum:** Perondaki bir noktaya tek bir saat koyuyorum. Trenin başı o noktadan geçtiğinde saati okuyorum, sonra sonu geçtiğinde yine okuyorum. Peron boyunca ölçülen uzunluk $L$ olsun, tren hızı $v$.
+
+**Neden:** Tek saat tek yerde olduğu için ölçtüğü süre $\Delta\tau = L/v$ doğrudan o saatin süresi.
+
+**Ne yapıyorum:** Aynı iki olayı trendeki gözlemciden anlatıyorum. Ona göre peron $v$ hızıyla geçiyor ve tren duruyor. Trenin kendi boyu $L_0$; peron noktası başı ile sonu arasında $L_0$ yol alıyor, yani trenin saatleriyle süre $\Delta t' = L_0/v$.
+
+**Neden:** Trendeki gözlemci peronun o tek saatini hareket ederken görüyor ve o saat ona yavaş geliyor: peron saatinin süresi, trendekinin süresinin $\gamma$'da biri. Yani $\Delta\tau = \Delta t'/\gamma$.
+
+**Ne yapıyorum:** İki ifadeyi eşitliyorum: $L/v = L_0/(\gamma v)$. Her iki yanı $v$ ile çarpıyorum.
+
+**Neden:** Hız iki yanda aynı, sadeleşiyor. Sonuç $L = L_0/\gamma$. Boy yalnız hareket yönünde kısalıyor; çünkü zaman farkı yalnız o yönde bir yol farkı doğuruyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Renk neden kayıyor? (Doppler)">
+
+Kaynak her $T_0$ süresinde bir dalga tepesi yayıyor (kendi saatiyle). Gözlemci kaynağın $\beta$ hızıyla gittiğini görüyor. Gözlemcinin çerçevesinde kaynak ile gözlemci arasındaki doğrultuyla hız arasındaki açı $\theta$.
+
+**Ne yapıyorum:** Kaynağın saati yavaş işliyor; gözlemci iki tepe arasını $\gamma T_0$ süre olarak ölçüyor.
+
+**Neden:** Hareketli saat $\gamma$ kat yavaş (2. sayfa).
+
+**Ne yapıyorum:** Bu sürede kaynak gözlemciye doğru $\beta c \cos\theta \cdot \gamma T_0$ kadar yaklaşıyor. İkinci tepenin yolu bu kadar kısalıyor.
+
+**Neden:** Yaklaşan kaynakta ikinci tepe daha kısa yol alıyor, birinciden daha çabuk varıyor; yani tepeler gözlemciye sıkışık geliyor.
+
+**Ne yapıyorum:** Gözlemciye varış aralığı $T = \gamma T_0\,(1 - \beta\cos\theta)$. Frekans bunun tersi: $D = \nu/\nu_0 = 1/\big(\gamma(1-\beta\cos\theta)\big)$.
+
+**Neden:** Renk frekanstan belli. Tam üstüne gelen kaynakta $D = \sqrt{(1+\beta)/(1-\beta)}$ (0,8c'de 3); uzaklaşanda tersi (1/3); yan yana bakınca $1/\gamma$, yani hafifçe kırmızı.
+
+**Parlaklık ne olur:** Yayılan tayf $I_0(\nu)$ ise gözlemcinin gördüğü tayf $I(\nu) = D^3\, I_0(\nu/D)$. Parlaklığın değişimi zaten bu denklemin içinde: toplamı alınca $D^4$ kendiliğinden çıkıyor. Bu yüzden sahnede ayrıca $D^4$ ile çarpmıyorum; rengi tayftan hesaplıyorum ve parlaklık onun içinden geliyor. Bir test bunu sabitliyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Işık neden öne toplanıyor? (Sapma)">
+
+Durgun çerçevede bir yıldız, hareket yönünden $\theta$ açıyla duruyor. Gözlemci $+x$ yönünde $v$ ile gidiyor.
+
+**Ne yapıyorum:** Işığın hızını yazıyorum. Yıldıza doğru birim vektör $n$ ise ışık $-n$ yönünde gidiyor: $u_x = -c\,n_x = -c\cos\theta$.
+
+**Neden:** Gözlemcinin gördüğü yön, ışığın geliş yönünün tersi.
+
+**Ne yapıyorum:** Hız toplama kuralıyla gözlemcinin çerçevesine geçiyorum: $u'_x = \dfrac{u_x - v}{1 - v u_x/c^2} = \dfrac{-c\cos\theta - v}{1 + \beta\cos\theta}$.
+
+**Neden:** Hızlar basitçe çıkarılmaz; ışık hızı her çerçevede $c$ kalmalı (2. sayfada hız toplamayı ayrıca açıyorum).
+
+**Ne yapıyorum:** Yıldızın gördüğü yön $\cos\theta' = -u'_x/c$: $\cos\theta' = \dfrac{\cos\theta + \beta}{1 + \beta\cos\theta}$.
+
+**Neden:** $\beta > 0$ iken $\cos\theta'$, $\cos\theta$'dan büyük: bütün yönler gidiş yönüne doğru kayıyor. Yan yön ($\theta = 90°$) $\cos\theta' = \beta$ oluyor: 0,8c'de yan bakan yıldız 37° ileride görünür. Aynı olayla far demeti de daralıyor.
+
+</NedenBoyle>
+
+<NedenBoyle baslik="Uçlardaki saatler neden aynı anı göstermiyor?">
+
+Trendeki iki saat, trenin ortasından ışık sinyali yollanarak eşlenmiş (Einstein'ın yöntemi); "Saatleri eşle" kutusunda izle.
+
+**Ne yapıyorum:** Perondan bakıyorum. Ortadan çıkan ışık iki uca da aynı hızda ($c$) gidiyor; ama arka uç ışığa doğru, ön uç ışıktan kaçarak hareket ediyor. Arka uç ışığı önce alıyor.
+
+**Neden:** Işığın hızı perondan bakınca da her yönde $c$. Kaçan ucu yakalaması daha uzun sürüyor.
+
+**Ne yapıyorum:** Trendeki gözlemci için iki uç ortadan eşit uzakta ve ışık iki yöne eşit hızda gidiyor. Ona göre iki uca aynı anda varıyor ve saatleri aynı değere kuruyor.
+
+**Neden:** Trendeki için tren duruyor. Hangi hesap doğru? İkisi de; "aynı anda" çerçeveye bağlı.
+
+**Ne yapıyorum:** Perondan aynı anda iki saati okursam: $t' = \gamma(t - \beta x/c)$ formülünde $t$ aynı, uçlar arası uzaklık $x_f - x_r = L_0/\gamma$. Fark $\Delta t' = \gamma\,\beta\,\dfrac{L_0/\gamma}{c} = \dfrac{\beta L_0}{c}$.
+
+**Neden:** Ön saat arka saatten $\beta L_0/c$ kadar geride okunuyor. 0,8c ve 200 metrede 534 nanosaniye. Hareketli saatler ayrıca kendi içinde $1/\gamma$ ile yavaş işliyor.
+
+</NedenBoyle>
+
+Bir sonraki sayfada bu yavaşlamanın kaynağını, ışık saatinin üçgeninden çıkarıyorum ve olayları uzay-zaman çiziminde gösteriyorum.
