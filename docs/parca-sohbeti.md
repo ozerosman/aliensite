@@ -23,6 +23,19 @@ Ses fiziğin kendisinden geliyorsa kullanılır (hoparlör, buzzer, 555, kırpı
 Aile sayfası olan yerde (diyotlar gibi) her üye ayrı bir görevdir; aynı sahne, farklı iş.
 Oyun puan tablosu, rozet, süre baskısı gibi şeylere dönmez. Görevi parçanın gerçek işi belirler.
 
+## Görüntü çıtası: grafik değil, nesne (26 Aralık, ikinci tur)
+
+İlk turda hesaplar iyi çıktı, sahneler ise grafik ekranı oldu: sinüs çizgisi, kutu, etiket. Olay, eğride değil **nesnede** yaşanmalı. Örnek sayfa: `kadim/medeniyetler/gobeklitepe` (kod: `src/scripts/kadim/gobekli-is-sahne.ts`). Onu baştan sona oyna.
+
+1. **Görev sahnesi üç boyutlu ve sahnede gerçek nesneler var**: krank, pil, lamba, motor, hoparlör, sokak lambası. En çok üç nesne ve parça; breadboard ve kablo yumağı yok. Okuyan nesneye dokunur (kolu çevirir, düğmeyi basılı tutar), sonuç nesnede görünür (lamba yanar, motor durur, çip duman çıkarır).
+2. **Grafik yardımcıdır**: en çok bir tane, küçük, köşede. Grafiği kapatınca da görev anlaşılmalı.
+3. **Tam genişlik tek sahne.** Görev, devralma, içine in ve boz ayrı kutular değil; aynı sahnenin durakları. Sol altta küçük bir kart: tek cümle, denetimler, tek ölçü satırı. Denetimler sahnenin içinde kalır, okuyan aşağı kaydırmaz. Tam ekran düğmesi olur.
+4. **İçine in gerçek bir kamera hareketidir**: kamera aynı parçanın kabuğundan içeri girer. İki resmi üst üste soldurma, yarı saydam yama, üst üste binen yazı yok. Kabuk kesilir, metal metal gibi, silisyum silisyum gibi görünür.
+5. **En alt katta enerji bir arazidir**: elektronlar yükseltisi enerji olan üç boyutlu bir yüzeyde yuvarlanır, tepeye tırmanır, uçurumdan düşer. Gerilim kaydırıcısı araziyi gözün önünde eğer. Sayaçlar ve testli hesap modülü aynen kullanılır.
+6. **Bozulma yaşanır**: ısınma renkle, kıvılcım, duman, kopan tel. Yalnız yazıyla anlatılan bozulma sayılmaz.
+7. **Ağırlık**: çizim yalnız bir şey değişince; gölge `autoUpdate=false`; gürültü piksel başına hesaplanmaz, dokuya bir kez yazılır; çözünürlük üst sınırı 1,5. Büyük sahne ekranı kaplarken `document.documentElement.dataset.onSahne` konur, arka plan durur.
+8. Metin: sahnenin üstünde en çok iki cümle. Matematik ve datasheet aşağıda, açılır başlıkta.
+
 ## Kurallar
 
 - Ölçü ve elektrik değerleri gerçek bir parçanın datasheet'inden; parça adını ve bağlantısını yaz. Ulaşamadığın sayı "tipik değer" diye işaretlenir. Uydurma.
