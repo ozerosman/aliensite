@@ -1,0 +1,55 @@
+---
+// SAHNE KUTUSU (v0.36): Matematik'in yeni araçları (limit, türev, dönüşüm) bu kabuğun içinde durur.
+// Ekranı dolduran bir tuval, altında tek cümle ve perde noktaları; "Kendin dene" paneli sağdan açılır.
+//
+//   <SahneKutusu id="limit" ad="Limit" perdeler={[{ ad, sure, metin }]}>
+//     <Fragment slot="panel">…Kendin dene kutuları…</Fragment>
+//   </SahneKutusu>
+//
+// perdeler: sahnenin adımları. `sure` saniye; `metin` altta duran tek cümle. Çizim ve etkileşim
+// src/scripts/matematik/<id>.ts içinde; bu kabuk yalnızca iskelet.
+import './sahne.css';
+
+interface Perde {
+  ad: string;
+  sure: number;
+  metin: string;
+}
+interface Props {
+  id: string;
+  ad: string;
+  perdeler: Perde[];
+  /** Ekran okuyucu için tuvalin kısa açıklaması. */
+  aciklama?: string;
+}
+const { id, ad, perdeler, aciklama } = Astro.props;
+---
+
+<figure class="sahne-arac" data-sahne={id} data-perdeler={JSON.stringify(perdeler)} tabindex="0" aria-label={`${ad}: etkileşimli sahne. Sağ ve sol ok tuşları perdeleri değiştirir, boşluk durdurur.`}>
+  <div class="sahne-alan">
+    <div class="sahne-tuval-kap">
+      <canvas data-tuval role="img" aria-label={aciklama ?? ad}></canvas>
+      <div class="sahne-ust-dugmeler">
+        <button class="sahne-dugme" type="button" data-sah="panel" aria-expanded="false">Kendin dene</button>
+        <button class="sahne-dugme sahne-ikon" type="button" data-sah="tam" aria-pressed="false" title="Tam ekran" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+    <aside class="sahne-panel" data-panel aria-label="Kendin dene">
+      <div class="sahne-panel-ic">
+        <h3>Kendin dene</h3>
+        <slot name="panel" />
+      </div>
+    </aside>
+  </div>
+  <div class="sahne-alt">
+    <div class="sahne-kontrol" role="group" aria-label="Sahne düğmeleri">
+      <button type="button" data-sah="bas" title="Başa dön" aria-label="Başa dön">⟲</button>
+      <button type="button" data-sah="onceki" title="Önceki perde" aria-label="Önceki perde">‹</button>
+      <button type="button" data-sah="oynat" title="Duraklat" aria-pressed="false">❚❚</button>
+      <button type="button" data-sah="sonraki" title="Sonraki perde" aria-label="Sonraki perde">›</button>
+    </div>
+    <p class="sahne-cumle" data-cumle aria-live="polite"></p>
+    <div class="sahne-noktalar" data-noktalar></div>
+  </div>
+  <noscript><p class="sahne-ipucu">Bu sahne JavaScript ile çalışıyor.</p></noscript>
+</figure>

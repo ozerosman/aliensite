@@ -7,17 +7,20 @@ etiketler: [matris, doğrusal dönüşüm, determinant, matris çarpımı, bile�
 ---
 
 import Matris from '@/components/tezgah/Matris.astro';
+import DonusumSahnesi from '@/components/matematik/DonusumSahnesi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Anlati from '@/components/anlati/Anlati.astro';
 import Adim from '@/components/anlati/Adim.astro';
 
-<Matris ornek="donme" baslik="Matris düzlemi büküyor" />
+<DonusumSahnesi />
 
-Matris (matrix) bir sayı tablosu gibi görünüyor, ama işi bir vektörü başka bir vektöre götürmek: $v \mapsto Av$. Araçta $A$ dönme matrisi. Izgara dönüyor, birim kare dönmüş bir kare oluyor. Dönüşümün (linear transformation) üç özelliği var: orijin yerinde kalıyor, doğrular doğru kalıyor, paralel doğrular paralel kalıyor. Bu üç şart tek bir cümleye sığıyor: $A(au + bv) = aAu + bAv$. Matrislerle tanımlı her dönüşüm böyle, ve böyle olan her dönüşümün bir matrisi var.
+Matris (matrix) bir sayı tablosu gibi görünüyor, ama işi bir vektörü başka bir vektöre götürmek: $v \mapsto Av$. Sahnenin ikinci perdesinde $A$ dönme matrisi: ızgara dönüyor, harf ve birim kare dönmüş bir şekil oluyor. Dönüşümün (linear transformation) üç özelliği var: orijin yerinde kalıyor, doğrular doğru kalıyor, paralel doğrular paralel kalıyor. Bu üç şart tek bir cümleye sığıyor: $A(au + bv) = aAu + bAv$. Matrislerle tanımlı her dönüşüm böyle, ve böyle olan her dönüşümün bir matrisi var.
 
-Matrisi okumak için tek şey gerekiyor: **sütunlar taban vektörlerinin nereye gittiğini söylüyor.** Araçta iki ok var: $Ae_1$ ve $Ae_2$. $e_1 = (1, 0)$ ve $e_2 = (0, 1)$'in görüntüleri, yani $A$'nın birinci ve ikinci sütunu. Her vektör $v = x e_1 + y e_2$ olduğu için doğrusallık gerisini hallediyor: $Av = x\,Ae_1 + y\,Ae_2$. Matris-vektör çarpımı sütunların bir bileşimi; satır satır çarpma sadece bunu yazmanın bir yolu.
+Matrisi okumak için tek şey gerekiyor: **sütunlar taban vektörlerinin nereye gittiğini söylüyor.** Sahnede iki ok var: kırmızı $Ae_1$, yeşil $Ae_2$. $e_1 = (1, 0)$ ve $e_2 = (0, 1)$'in görüntüleri, yani $A$'nın birinci ve ikinci sütunu. Her vektör $v = x e_1 + y e_2$ olduğu için doğrusallık gerisini hallediyor: $Av = x\,Ae_1 + y\,Ae_2$. Matris-vektör çarpımı sütunların bir bileşimi; satır satır çarpma sadece bunu yazmanın bir yolu.
 
-Yukarıdan farklı örnekler seç ve $t$ kaydırıcısını sürükle: $t = 0$'da birim matris, $t = 1$'de $A$. Kayma, ölçekleme, yansıma kendi şekillerini veriyor.
+Tam araçta farklı örnekler seç ve $t$ kaydırıcısını sürükle: $t = 0$'da birim matris, $t = 1$'de $A$. Kayma, ölçekleme, yansıma kendi şekillerini veriyor.
+
+<Matris ornek="donme" baslik="Tam araç: matris düzlemi büküyor" />
 
 ## Determinant: alanın ne kadar değiştiği
 

@@ -1,0 +1,31 @@
+---
+baslik: Dönüşüm
+egik: Dönüşüm
+aciklama: Bir F harfi ızgarada dönerken, uzarken ve kayarken matrisin sütunlarını iki taban okunun gittiği yer olarak izle; oklara tutunup det = 0'a ve aynaya götür.
+ilgili: [matematik-tezgahi/lineer-cebir/matris-donusumdur]
+sira: 3
+---
+
+import DonusumSahnesi from '@/components/matematik/DonusumSahnesi.astro';
+import DefterSayfa from '@/components/matematik/DefterSayfa.astro';
+
+<DonusumSahnesi />
+
+<DefterSayfa>
+
+Sahne kendiliğinden oynuyor; alttaki noktalar perdeleri gösteriyor, ‹ › ile geçebilirsin. **Kendin dene** kendi matrisini 2×2 ve 3×3 olarak açıyor.
+
+Bir matris, düzlemin her noktasını başka bir yere taşıyan bir kuraldır. Kuralı iki ok belirler: birinci sütun $\mathbf{e}_1 = (1, 0)$'ın, ikinci sütun $\mathbf{e}_2 = (0, 1)$'in gittiği yer. Gerisi bunlardan çıkıyor, çünkü her nokta $x\,\mathbf{e}_1 + y\,\mathbf{e}_2$ olarak yazılır ve matris toplamı ve çarpmayı korur.
+
+$$
+A = \begin{pmatrix} a & b \\ c & d \end{pmatrix},
+\qquad
+A \begin{pmatrix} x \\ y \end{pmatrix} = x \begin{pmatrix} a \\ c \end{pmatrix} + y \begin{pmatrix} b \\ d \end{pmatrix}
+$$
+
+- **Döndür:** matrisin girdileri değil açı yürüyor. Girdileri birim matrisle dönmüş matris arasında doğrusal karıştırsaydım harf dönerken küçülürdü: $\cos$ ve $\sin$'in ara değeri bir dönme değildir.
+- **Uzat ve kaydır:** köşegen matris eksenleri ayrı ayrı uzatıyor, kaydırma matrisi kırmızı oku yerinde bırakıp yeşil oku yana yatırıyor. Kaydırmada paralelkenarın alanı değişmiyor.
+- **Determinant:** noktalı çizgili paralelkenar birim karenin gittiği yer; alanı $|\det A| = |ad - bc|$. $\det A = 0$ olunca iki ok aynı doğrultuda kalıyor, harf bir doğruya çöküyor ve hiçbir işlemle geri getirilemiyor ($A$'nın tersi yok). $\det A < 0$ olunca harf aynalanıyor; renk bu yüzden değişiyor.
+- **3×3:** birim küre, $A$'nın tekil değerleri $\sigma_1 \ge \sigma_2 \ge \sigma_3$ kadar yarı eksenli bir elipsoite gidiyor ve $\sigma_1 \sigma_2 \sigma_3 = |\det A|$.
+
+</DefterSayfa>
