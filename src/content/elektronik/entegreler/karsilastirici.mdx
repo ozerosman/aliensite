@@ -1,0 +1,57 @@
+---
+baslik: Karşılaştırıcı
+ozet: Önce gürültülü bir sinyalde "büyük mü" diye elinle karar veriyorsun, sonra LM393 aynı işi yapıyor; histerezisin neden gerektiğini çıkış kaç kez çevrildiğinden okuyorsun.
+seviye: giris
+sira: 2
+simge: opamp
+kod: U2
+etiketler: [karşılaştırıcı, LM393, histerezis, açık toplayıcı, çekme direnci, Schmitt tetikleyici]
+onceki: elektronik/entegreler/opamp
+---
+
+import ParcaSahnesi from '@/components/elektronik/ParcaSahnesi.astro';
+import GercekHayat from '@/components/elektronik/GercekHayat.astro';
+
+Karşılaştırıcı (comparator) iki gerilimi karşılaştırıp tek bir bit çıkarıyor: hangisi büyük. Önce o kararı sen ver.
+
+## Görev
+
+Sinyal 10 saniyelik yavaş bir sinüs, üstüne yaklaşık 60 mV'luk gürültü biniyor. Eşik 1,5 V. Sinyal eşiğin üstündeyken Boşluk tuşunu (ya da fareyi) basılı tut, altına inince bırak. Basılı tutmak, çıkış transistörünü açıp çıkışı toprağa çekmek demek; LM393'te giriş eksi uca bağlı olduğu için sinyal eşiği geçince çıkış düşer. Sinyal 20 saniyede eşiği 4 kez geçiyor; sonuç, çıkışı kaç kez çevirdiğin.
+
+<ParcaSahnesi parca="karsilastirici" bolum="gorev" baslik="Görev: büyük mü, küçük mü" />
+
+## Karşılaştırıcı devralıyor
+
+Aynı sinyale LM393 bakıyor, aynı gürültüyle. Histerezis bandı sıfırken eşiğin yakınında gürültü sinyali eşiğin iki yanına savuruyor ve çıkış defalarca çevriliyor. Kaydırıcıyla bandı açınca çevrilme sayısı düşüyor.
+
+Histerezis, çıkıştan artı girişe bir direnç ($R_h$) bağlayarak kuruluyor. Artı giriş artık hem referans bölücüsünden hem çıkıştan besleniyor: Thevenin eşdeğeri $V_{ref}$ ve $R_{th}$ olan bölücüye $R_h$ ile çıkış ekleniyor.
+
+$$V_+ = a + b\,V_{out}\qquad a = V_{ref}\frac{R_h}{R_h+R_{th}}\qquad b = \frac{R_{th}}{R_h+R_{th}}$$
+
+Birinci adım: artı giriş çıkışın bir kesriyle ($b$) yer değiştiriyor. İkinci adım: çıkış yüksekken artı giriş $a + bV_{OH}$, düşükken $a + bV_{OL}$. Üçüncü adım: sinyal eksi uçta olduğu için eşik, çıkışın durumuna göre iki değer alıyor: yüksekken üst eşik, düşükken alt eşik.
+
+$$V_h = V_{UT} - V_{LT} \approx b\,(V_{OH} - V_{OL})$$
+
+($R_h$, $R_p$'den çok büyükse.) Çıkış çevrilince eşik sinyalden kaçıyor; gürültü bandı geçemedikçe geri dönemiyor. Sahne bu eşikleri hesaplanmış $R_h$ değeriyle çiziyor, $V_h$ kaydırıcısından $R_h$ ters yönde bulunuyor.
+
+<ParcaSahnesi parca="karsilastirici" bolum="devral" baslik="LM393 devralıyor: bandı aç" />
+
+Sol alttaki grafik bu sayfanın kendi fikri: her bant için çevrilme sayısı, aynı gürültü kaydından sayılıyor. “Bütün bantları tara”ya basınca noktalar birikiyor. Düşüşün nerede bittiği gürültünün büyüklüğüne bağlı: bant, gürültünün tepe değerinin yaklaşık iki katını geçince sayı gerçek geçişe (4) iniyor.
+
+## İçine in
+
+Kartın üstünden çıkış transistörüne iniyoruz. Karşılaştırıcının farkı fark girişinden çıkışa taşıyan kısmı op-amp'inkiyle aynı; burada en alt katı çıkışın kendisi yapıyor: açık toplayıcı (open collector) bir NPN.
+
+<ParcaSahnesi parca="karsilastirici" bolum="yakin" baslik="Kartın üstünden çıkış transistörünün kavşağına" />
+
+Son katta emitördeki elektronların ısıl enerjileri Boltzmann dağılımından çekiliyor ve engeli ($\Phi_b = \Phi_0 - V_{be}$) aşanlar geçiyor. Engeli aşma payı $e^{-\Phi_b/kT}$; $V_{be}$ 60 mV artınca pay yaklaşık 10 kat büyüyor. Noktalar bu olaylardan birikiyor, eğri yazılı bir formülden çizilmiyor. Kapalıyken geçen elektron sayısı hemen hiç (datasheet: 5 V'ta tipik 0,1 nA sızıntı), açıkken akımı artık kavşak değil dışarıdaki $R_p$ sınırlıyor.
+
+## Boz
+
+Açık toplayıcıda çıkışı yukarı çeken yalnızca $R_p$. Küçültürsen düşük çıkışta transistörün çekmesi gereken akım artıyor ve datasheet'in garanti ettiği en az 6 mA'yi aşıyor. Büyütürsen (ya da yük sığasını artırırsan) çıkış yarım periyotta yükselemiyor: yükselme süresi $t_r = 2{,}2\,R_pC_L$.
+
+<ParcaSahnesi parca="karsilastirici" bolum="boz" baslik="Boz: Rp ve yük sığası" />
+
+## Gerçek hayatta
+
+<GercekHayat parca="karsilastirici" />

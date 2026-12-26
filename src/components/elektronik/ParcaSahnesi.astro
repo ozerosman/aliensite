@@ -1,0 +1,53 @@
+---
+// PARÇA SAHNESİ (v0.54.0). Bir parça sayfasının her adımı bu bileşenle gelir: önce sen yap (görev), sonra parça devralsın,
+// kesintisiz yakınlaşmayla içine in, boz. Parçaya özel sahne: scripts/elektronik/gorev/<parca>.gorev.ts (hesap: <parca>-fizik.ts).
+// bolum: gorev | devral | yakin | boz
+import '../fizik/emt.css';
+interface Props { parca: 'opamp' | 'karsilastirici' | 'ne555'; bolum: 'gorev' | 'devral' | 'yakin' | 'boz'; baslik?: string }
+const { parca, bolum, baslik } = Astro.props;
+---
+
+<figure class="ps emt" data-ps data-parca={parca} data-bolum={bolum}>
+  {baslik && <figcaption class="ps-baslik">{baslik}</figcaption>}
+  <div class="ps-kok" data-ps-kok></div>
+</figure>
+
+<style is:global>
+  .ps { background: #070c18; }
+  .ps-baslik { font: 500 0.72rem var(--yazi-hud, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pirinc, var(--vurgu)); margin-bottom: 0.4rem; }
+  .ps-sahne { position: relative; }
+  .ps-sahne canvas { display: block; width: 100%; height: 460px; border-radius: 0.4rem; touch-action: none; outline: none; cursor: crosshair; }
+  .ps-sahne canvas:focus-visible { box-shadow: 0 0 0 2px var(--vurgu); }
+  .ps-kontrol { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.6rem; }
+  .ps-kay { display: inline-flex; gap: 0.5rem; align-items: center; font-size: 0.82rem; color: var(--soluk); }
+  .ps-kay input { width: 12rem; }
+  .ps-kay output { min-width: 4.8rem; color: var(--metin); font-variant-numeric: tabular-nums; }
+  .ps .dugme[aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .ps .dugme:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ps-sonuclar { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.6rem; }
+  .ps-sonuc small { display: block; font-size: 0.72rem; color: var(--soluk); }
+  .ps-sonuc b { font: 600 1.15rem var(--yazi-hud, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+  .ps-sonuc b[data-ton='el'] { color: var(--r-y); } .ps-sonuc b[data-ton='parca'] { color: var(--r-sonuc); } .ps-sonuc b[data-ton='uyari'] { color: var(--r-x); }
+  .ps-not { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--metin); min-height: 1.4em; }
+  .ps-sahne:fullscreen canvas { height: 100%; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  const YUKLE: Record<string, () => Promise<any>> = {
+    opamp: () => import('../../scripts/elektronik/gorev/opamp.gorev'),
+    karsilastirici: () => import('../../scripts/elektronik/gorev/karsilastirici.gorev'),
+    ne555: () => import('../../scripts/elektronik/gorev/ne555.gorev'),
+  };
+  sayfada(() =>
+    document.querySelectorAll<HTMLElement>('[data-ps]').forEach((el) =>
+      yakindaCalistir(el, async () => {
+        const kok = el.querySelector<HTMLElement>('[data-ps-kok]')!;
+        const m = await YUKLE[el.dataset.parca!]();
+        const b = el.dataset.bolum as 'gorev' | 'devral' | 'yakin' | 'boz';
+        (b === 'yakin' ? m.yakinKur : b === 'boz' ? m.bozKur : m.gorevKur)(kok, b);
+      }),
+    ),
+  );
+</script>

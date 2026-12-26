@@ -1,0 +1,57 @@
+---
+baslik: Op-amp
+ozet: Önce iki göstergeyi elinle eşit tutuyorsun, sonra LM358 aynı işi yapıyor; sonra kartın üstünden kavşağa iniyoruz.
+seviye: giris
+sira: 1
+simge: opamp
+kod: U1
+etiketler: [op-amp, LM358, geri besleme, kazanç, sanal kısa devre]
+onceki: elektronik/temel-komponentler/pasif-ve-aktif
+---
+
+import ParcaSahnesi from '@/components/elektronik/ParcaSahnesi.astro';
+import GercekHayat from '@/components/elektronik/GercekHayat.astro';
+
+Op-amp (operational amplifier, işlemsel yükselteç) iki girişi arasındaki farkı çok büyük bir kazançla yükselten bir entegre. Önce işini sen yap.
+
+## Görev
+
+Sahnede iki gösterge var: $V_+$ (giriş, kendi kendine oynuyor) ve $V_-$ (çıkışın bir kısmı, geri beslemeden dönüyor). Çıkış gerilimini ($V_{out}$) sürükleyerek ya da yön tuşlarıyla oynatıyorsun; amaç $V_-$'yi $V_+$'ya yetiştirmek. Devrede $V_- = V_{out}\,R_g/(R_f+R_g)$, yani $V_{out}$ giriş gerilimin yaklaşık on katı olmalı.
+
+<ParcaSahnesi parca="opamp" bolum="gorev" baslik="Görev: iki göstergeyi eşit tut" />
+
+## Op-amp devralıyor
+
+Aynı girişi, aynı $R_f$ ve $R_g$ ile LM358 tutuyor. Elle tuttuğun denemenin sayısı yanına, op-amp'inki ona eklenir. Sağ alttaki grafikte senin izin soluk, op-amp'inki parlak.
+
+Neden tutabiliyor? Çıkışı yükselten kazanç $A_0 \approx 10^5$; fark $V_d = V_+ - V_-$ küçücük bile olsa çıkış büyük bir değer ister. Çıkış, farkı sıfıra doğru çeken yöne gittiği için denge ancak $V_d \approx 0$'da kurulur. Bu yüzden $V_-$ pratikte $V_+$'nın peşinden gidiyor:
+
+$$V_- = V_+ \;\Rightarrow\; \frac{R_g}{R_f+R_g}V_{out} = V_{in} \;\Rightarrow\; V_{out} = \left(1 + \frac{R_f}{R_g}\right)V_{in}$$
+
+Birinci adım: $V_- = V_+$ koşulu, op-amp'in işi. İkinci adım: $V_-$ noktasına bir gerilim bölücü bağlı, onu yerine koyuyoruz. Üçüncü adım: $V_{out}$'u çekiyoruz. Kazancın "nereden geldiği" de burada görünüyor: $R_g$'den geçen akım $V_{in}/R_g$, aynı akım $R_f$'den de geçiyor (girişe sızan yalnızca yaklaşık 20 nA), çıkış bu akımın $R_f$ üzerinde bıraktığı gerilimi girişin üstüne ekliyor.
+
+<ParcaSahnesi parca="opamp" bolum="devral" baslik="Op-amp devralıyor: Rf'yi değiştir" />
+
+Kaydırıcıyla $R_f$'yi değiştirince devredeki akım noktalarının hızı ve $V_{out}$ değişiyor, fark ise sıfıra yakın kalıyor. "Farkı 1000× büyüt" düğmesi, ölçeği ±100 mV'tan ±100 µV'a çeviriyor: op-amp'in farkı sıfır yapmadığı, sadece çok küçük tuttuğu o zaman görünüyor.
+
+## İçine in
+
+Kartın üstünden başla. Kaydırıcıyı sağa çek, ya da "İçine in"e bas: kart, DIP-8 gövde, yonga, giriş çifti, tek bir transistörün kesiti, sonra elektronların gördüğü emitör–taban kavşağı. Her katın ölçeği çubukta ve köşede yazılı.
+
+<ParcaSahnesi parca="opamp" bolum="yakin" baslik="Kartın üstünden kavşağa" />
+
+En alt katta olan şu: iki transistör ortak bir kuyruk akımını paylaşıyor. Her kuyruk elektronu için iki emitörün geçiş zamanları yarışıyor, hızları $e^{\pm V_d/2V_T}$ ile orantılı ($V_T = kT/q \approx 25{,}85$ mV). Kazanan elektronu alıyor. Sayılar birikince Q1'in payı kendiliğinden
+
+$$p_1 = \frac{1}{1 + e^{-V_d/V_T}}$$
+
+eğrisini çiziyor. Eğrinin formülü sahnede yazılı değil, noktaları olaylar çiziyor; formül ancak testte, noktaların ona uyduğunu denetlemek için kullanılıyor. Çıkarım: $V_d$ birkaç $V_T$ (birkaç on mV) olunca akımın tamamı bir yana yatıyor. Geri besleme farkı mikrovolta çektiği için op-amp'in girişi %50–50'de dinleniyor.
+
+## Boz
+
+Her sınırın bir bedeli var. Genliği, frekansı ya da kazancı artırınca çıkış rayda düzleşiyor, hızlı sinyalde üçgene dönüyor, kazancın bandını aşınca küçülüyor. Ses düğmesi kapalı; açarsan çıkışın gerçek dalga biçimini çalar, kırpılmış sinüs sert duyulur.
+
+<ParcaSahnesi parca="opamp" bolum="boz" baslik="Boz: sınırı aş" />
+
+## Gerçek hayatta
+
+<GercekHayat parca="opamp" />
