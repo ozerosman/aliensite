@@ -6,7 +6,7 @@ import { kartUygula, type AracTanimi } from './tanim.ts';
 import { Simulasyon, type Mod, type Iz } from './sim.ts';
 import { varsayilanAnahtarlar, type Anahtarlar, type SensorAdi } from './sensor.ts';
 import { pidVarsayilan, lqrVarsayilan, lqrCizelge, type PidKazanc, type LqrAyar } from './kontrol.ts';
-import { kutleOzellik, askiDurumu, itkiSiniri, G } from './fizik.ts';
+import { kutleOzellik, askiDurumu, itkiSiniri, kolBul, G } from './fizik.ts';
 import { bolgeEgrisi, yakitHizSiniri, durmaMesafesi, basitDurmaMesafesi, type BolgeNokta } from './kurtarilamaz.ts';
 import { roketSahnesi } from './sahne3';
 import { yukseklikGrafigi, hataGrafigi, bolgeGrafigi, karsilastirmaGrafigi, tutumGrafigi, type KarsilastirmaSeri } from './grafikler';
@@ -308,7 +308,7 @@ export function roketKur(kok: HTMLElement): void {
       tus.add(TUS[k]);
       e.preventDefault();
     } else if (k === ' ' || k === 'Spacebar') {
-      pilot.lam = 0;
+      pilot.lam = 0; tus.add('kes');
       e.preventDefault();
     } else if (k === 'r' || k === 'R') {
       yeniUcus();
@@ -319,11 +319,35 @@ export function roketKur(kok: HTMLElement): void {
     }
   });
   sahneEl.addEventListener('keyup', (e) => {
-    if (TUS[e.key]) tus.delete(TUS[e.key]);
+    if (TUS[e.key]) tus.delete(TUS[e.key]); else if (e.key === ' ' || e.key === 'Spacebar') tus.delete('kes');
   });
   sahneEl.addEventListener('blur', () => tus.clear());
   sahneEl.addEventListener('pointerdown', () => sahneEl.focus({ preventScroll: true }));
-  q('[data-ipucu]').classList.add('rk-ipucu');
+  // Tam ekran: yalnız düğmeler ve sahne; sahne ekranı dolduruyor
+  const tam = q<HTMLButtonElement>('[data-tam]'), tamKap = q('[data-tamkap]');
+  tam.hidden = !document.fullscreenEnabled;
+  tam.addEventListener('click', async () => { if (document.fullscreenElement) await document.exitFullscreen(); else { await tamKap.requestFullscreen(); sahneEl.focus({ preventScroll: true }); } });
+  const tamDegisti = () => { const a = document.fullscreenElement === tamKap; tam.textContent = a ? 'Küçült' : 'Tam ekran'; tam.setAttribute('aria-pressed', String(a)); };
+  document.addEventListener('fullscreenchange', tamDegisti);
+  ayrilirkenYap(() => document.removeEventListener('fullscreenchange', tamDegisti));
+  q('[data-ayrinti]').addEventListener('click', (e) => (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(kok.classList.toggle('rk-acik'))));
+  q('[data-ic]').addEventListener('toggle', () => ciz(true));
+
+  /** Uçarken ne yapılacağını söyleyen tek cümle. Hedef hız yükseklikle azalıyor; "tam gaz" sınırı sayısal durma mesafesinden. */
+  function koc(h: number, vDown: number): [string, '' | 'acil' | 'iyi'] {
+    const s = sim.u.s, hedef = hedefHiz(h);
+    if (sim.bitti) return ['', ''];
+    if (ayar.mod !== 'ben') return [`${ayar.mod.toUpperCase()} uçuruyor. Hedef hız yükseklikle azalıyor, gazı ona göre ayarlıyor.`, ''];
+    if (!basladi) return ['Roketi yavaşça indir. Başlamak için ↑', ''];
+    if (s.mp <= 0) return ['Yakıt bitti.', 'acil'];
+    if (Number.isFinite(bolge.sayisal) && vDown > 2 && h < bolge.sayisal * 1.35 + 1) return ['Şimdi yavaşla: ↑ basılı tut', 'acil'];
+    if (Math.abs(s.vx) > 1 && h < 60) return [s.vx > 0 ? 'Sağa kayıyorsun: ←' : 'Sola kayıyorsun: →', ''];
+    if (vDown > hedef * 1.2 + 0.3) return ['Hızlısın: ↑ basılı tut', ''];
+    if (s.vz > 0.3) return ['Yükseliyorsun: ↓ basılı tut', ''];
+    if (vDown < hedef * 0.6 - 0.2) return ['Çok yavaşsın, yakıt gidiyor: ↓ bas', ''];
+    return ['İyi, bırak böyle insin', 'iyi'];
+  }
+  function hedefHiz(h: number) { return Math.max(1.2, Math.min(10, 1 + 0.16 * h)); }
 
   // ---------- döngü ----------
   const oynat = q('[data-oynat]');
@@ -344,12 +368,15 @@ export function roketKur(kok: HTMLElement): void {
   q('[data-bas]').addEventListener('click', () => yeniUcus());
 
   function kare(dt: number) {
-    q('[data-ipucu]').classList.toggle('rk-bekle', !basladi);
     if (!sim.bitti && basladi) {
       if (ayar.mod === 'ben') {
         const hizL = 0.55;
-        if (tus.has('art')) pilot.lam = Math.min(1, pilot.lam + hizL * dt + (pilot.lam === 0 ? 0.05 : 0));
-        if (tus.has('eks')) pilot.lam = Math.max(0, pilot.lam - hizL * dt);
+        if (ayar.yardim && arac.motor.tip === 'kisilabilir') {
+          // Gaz yardımcısı: bırakınca itki = ağırlık (hız sabit kalır); ↑ ağırlığın 1,5 katı (yavaşlatır), ↓ 0,55 katı (hızlandırır)
+          const kat = tus.has('art') ? 1.5 : tus.has('eks') ? 0.55 : 1, sn2 = itkiSiniri(arac), ag = kutleOzellik(arac, sim.u.s.mp).m * G;
+          pilot.lam = tus.has('kes') ? 0 : kolBul(arac, Math.max(sn2.alt, Math.min(sn2.ust, kat * ag)));
+        } else if (tus.has('art')) pilot.lam = Math.min(1, pilot.lam + hizL * dt + (pilot.lam === 0 ? 0.05 : 0));
+        else if (tus.has('eks')) pilot.lam = Math.max(0, pilot.lam - hizL * dt);
         const gm = arac.gimbal;
         const yon = (tus.has('sag') ? 1 : 0) - (tus.has('sol') ? 1 : 0);
         sim.pilot.lam = pilot.lam;
@@ -502,12 +529,16 @@ export function roketKur(kok: HTMLElement): void {
       ie: `${fmt(Math.abs(s.th) * R2D, 1)}°`,
       iy: `${fmt(s.mp, 2)} kg`,
     });
+    { const hedef = hedefHiz(h), hizlar = q('[data-b-hiz]'), yk = Math.max(0, s.mp / arac.yakit.kutle), [soz, ton] = koc(h, vDown), kc = q('[data-koc]');
+      q('[data-b="h"]').textContent = `${fmt(h, h < 20 ? 1 : 0)} m`; q('[data-b="v"]').textContent = `${fmt(-s.vz, 1)} m/s`; q('[data-b="hedef"]').textContent = `şu an hedef ${fmt(hedef, 1)} · yere 2'nin altında`;
+      q('[data-b="y"]').textContent = `%${fmt(yk * 100, 0)}`; q('[data-b="yc"]').style.width = `${yk * 100}%`; hizlar.dataset.durum = vDown > hedef * 1.2 + 0.3 ? 'hizli' : vDown < hedef * 0.6 - 0.2 ? 'yavas' : 'iyi';
+      if (kc.textContent !== soz) kc.textContent = soz; kc.dataset.ton = ton; kc.hidden = !soz; }
     const uyari = q('[data-asili]');
     const metin: string[] = [];
     if (aski === 'fazlaGuclu') metin.push(`ASILI DURAMAZ: en düşük itki ${fmt(sn.alt, 0)} N, ağırlık ${fmt(w, 0)} N. Motor açılırsa roket yükselir.`);
     if (aski === 'yetersiz') metin.push(`ASILI DURAMAZ: en büyük itki ${fmt(sn.ust, 0)} N, ağırlık ${fmt(w, 0)} N.`);
     if (Number.isFinite(alt) && h < bolge.sayisal && !sim.bitti) metin.push(`KURTARILAMAZ: ${fmt(vDown, 1)} m/s ile ${fmt(h, 0)} m'de tam itki bile yetmez (sınır ${fmt(bolge.sayisal, 0)} m).`);
-    uyari.hidden = metin.length === 0;
+    uyari.hidden = metin.length === 0 || !kok.classList.contains('rk-acik');
     uyari.textContent = metin.join(' ');
 
     // grafikler: ~15 Hz

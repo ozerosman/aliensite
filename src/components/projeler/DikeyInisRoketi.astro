@@ -20,26 +20,34 @@ import '../optik/ot.css';
     </div>
   </div>
 
+  <div class="rk-tamkap" data-tamkap>
   <div class="rk-sec">
     <div class="rk-grup" role="group" aria-label="Kim indiriyor">
       <button class="dugme" type="button" data-mod="ben" aria-pressed="true">Ben indiriyorum</button>
       <button class="dugme" type="button" data-mod="pid" aria-pressed="false">PID indirsin</button>
       <button class="dugme" type="button" data-mod="lqr" aria-pressed="false">LQR indirsin</button>
     </div>
+    <label class="rk-alan"><span>Kamera</span><select data-kamera><option value="takip" selected>Roketin yanından</option><option value="yer">Pistin kenarından</option></select></label>
     <label class="rk-alan"><span>Senaryo</span><select data-sen></select></label>
-    <label class="rk-alan"><span>Tohum</span><input type="number" data-tohum min="1" max="9999" step="1" /></label>
-    <label class="rk-alan"><span>Motor</span><select data-motor><option value="kisilabilir">Kısılabilir</option><option value="sabit">Sabit itki</option></select></label>
-    <label class="rk-alan rk-yardim"><span>Pilot</span><span class="rk-yardim-i"><input type="checkbox" data-yardim checked /> Eğim yardımcısı</span></label>
+    <label class="rk-alan rk-ince"><span>Tohum</span><input type="number" data-tohum min="1" max="9999" step="1" /></label>
+    <label class="rk-alan rk-ince"><span>Motor</span><select data-motor><option value="kisilabilir">Kısılabilir</option><option value="sabit">Sabit itki</option></select></label>
+    <label class="rk-alan rk-yardim"><span>Pilot</span><span class="rk-yardim-i"><input type="checkbox" data-yardim checked /> Yardımcı</span></label>
     <label class="rk-alan"><span>Hız</span><select data-hiz><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option></select></label>
-    <label class="rk-alan"><span>Kamera</span><select data-kamera><option value="takip" selected>Roketi izle</option><option value="yer">Yerden geniş</option></select></label>
+    <div class="rk-grup rk-sagda"><button class="dugme" type="button" data-ayrinti aria-pressed="false">Ayrıntılı sayılar</button><button class="dugme" type="button" data-tam aria-pressed="false">Tam ekran</button></div>
   </div>
 
   <div class="tz-sahne rk-sahne" data-sahne tabindex="0" role="application" aria-label="Roket sahnesi. Yön tuşları gaz ve itki yönü, boşluk motoru keser, R yeniden başlatır.">
+    <div class="rk-buyuk" aria-hidden="true"><div><small>Yükseklik</small><b data-b="h"></b></div><div data-b-hiz><small>Düşme hızı</small><b data-b="v"></b><i data-b="hedef"></i></div><div><small>Yakıt</small><b data-b="y"></b><span class="rk-cubuk"><span data-b="yc"></span></span></div></div>
     <div class="hud-kutular tz-hud" data-hud-yer></div>
+    <p class="rk-koc" data-koc aria-live="polite"></p>
     <p class="rk-uyari" data-asili hidden></p>
     <p class="rk-sonuc" data-sonuc hidden></p>
-    <p class="rk-ipucu" data-ipucu>Sahneye tıkla, sonra: <kbd>↑</kbd><kbd>↓</kbd> gaz · <kbd>←</kbd><kbd>→</kbd> itki yönü · <kbd>Boşluk</kbd> motoru kes · <kbd>R</kbd> yeniden · <kbd>P</kbd> duraklat</p>
+    <p class="rk-ipucu" data-ipucu>Sahneye tıkla, sonra: <kbd>↑</kbd> yavaşlat · <kbd>↓</kbd> hızlan · <kbd>←</kbd><kbd>→</kbd> yana git · <kbd>Boşluk</kbd> motoru kes · <kbd>R</kbd> yeniden · <kbd>P</kbd> duraklat</p>
   </div>
+  </div>
+
+  <details class="rk-ic" data-ic>
+  <summary>Kontrolcünün içi: grafikler, üç uçuşun karşılaştırması, sensörler, kazançlar ve aviyonik</summary>
 
   <div class="rk-grafikler">
     <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">YÜKSEKLİK</span><label class="tz-kucuk rk-mini"><input type="checkbox" data-yakin /> son 12 m</label></header><canvas class="tz-grafik" data-g="yuk" aria-label="Gerçek, ölçülen ve Kalman ile tahmin edilen yükseklik"></canvas></section>
@@ -96,6 +104,7 @@ import '../optik/ot.css';
       <canvas class="tz-grafik rk-yigin-cv" data-yigin aria-label="Sensörden gimbala ve sensörden itkiye gecikme kalemleri"></canvas>
     </section>
   </div>
+  </details>
 </figure>
 
 <style is:global>
@@ -112,7 +121,21 @@ import '../optik/ot.css';
   .rk-uyari { right: 0.6rem; top: 0.6rem; border: 1px solid var(--r-kisit, #a98bff); color: var(--r-kisit, #a98bff); max-width: 20rem; }
   .rk-sonuc { left: 50%; top: 1rem; transform: translateX(-50%); border: 1px solid var(--r-sonuc, var(--vurgu)); color: var(--r-sonuc, var(--vurgu)); font-size: 1rem; text-align: center; max-width: 30rem; }
   .rk-ipucu { position: absolute; z-index: 3; left: 0.6rem; right: 0.6rem; bottom: 0.4rem; margin: 0; font-size: 0.76rem; color: var(--soluk); pointer-events: none; }
-  .rk-ipucu.rk-bekle::before { content: 'Uçuş seni bekliyor: başlatmak için ↑ ya da Enter. '; color: var(--r-sonuc, var(--vurgu)); font-weight: 600; }
+  .rk-tamkap:fullscreen { background: var(--zemin); padding: 0.6rem 0.8rem; display: grid; grid-template-rows: auto 1fr; }
+  .rk .rk-tamkap:fullscreen .tz-sahne { height: 100%; min-height: 0; }
+  .rk-sagda { margin-left: auto; }
+  .rk [aria-pressed='true'][data-tam], .rk [aria-pressed='true'][data-ayrinti] { border-color: var(--vurgu); color: var(--vurgu); }
+  .rk:not(.rk-acik) .tz-hud, .rk:not(.rk-acik) .rk-ince { display: none !important; }
+  .rk.rk-acik .rk-buyuk { display: none; }
+  .rk-buyuk { position: absolute; left: 1.2rem; top: 1rem; z-index: 3; display: grid; gap: 0.9rem; pointer-events: none; text-shadow: 0 1px 8px #000a; }
+  .rk-buyuk small { display: block; font-size: 0.82rem; color: #d3d9e4; }
+  .rk-buyuk b { font: 600 2rem/1.1 var(--yazi-hud, ui-monospace, monospace); color: #fff; font-variant-numeric: tabular-nums; }
+  .rk-buyuk i { display: block; font-style: normal; font-size: 0.82rem; color: #d3d9e4; }
+  .rk-buyuk [data-durum='iyi'] b { color: #8fe6a4; } .rk-buyuk [data-durum='hizli'] b { color: #ff8a6b; } .rk-buyuk [data-durum='yavas'] b { color: #ffd27a; }
+  .rk-cubuk { display: block; width: 8.5rem; height: 6px; margin-top: 0.3rem; border-radius: 3px; background: #0008; overflow: hidden; } .rk-cubuk > span { display: block; height: 100%; background: #ffd27a; }
+  .rk-koc { position: absolute; z-index: 4; left: 50%; bottom: 2.2rem; transform: translateX(-50%); margin: 0; padding: 0.55rem 1.1rem; border-radius: 0.6rem; background: #060a12d9; color: #fff; font-size: 1.12rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .rk-koc[data-ton='acil'] { background: #a5301ee6; } .rk-koc[data-ton='iyi'] { color: #a9efba; }
+  .rk-ic { margin-top: 0.8rem; } .rk-ic > summary { cursor: pointer; padding: 0.6rem 0.8rem; border: 1px solid var(--cizgi); border-radius: 0.5rem; color: var(--metin); }
   .rk-ipucu kbd { border: 1px solid var(--cizgi); border-radius: 0.25rem; padding: 0 0.3rem; margin: 0 0.1rem; font: inherit; background: var(--zemin); }
   .rk-grafikler { display: grid; gap: 0.7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.7rem; }
   .rk-karsi, .rk-alt, .rk-av { margin-top: 0.7rem; }

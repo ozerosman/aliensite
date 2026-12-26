@@ -119,7 +119,9 @@ export function hizGrafik(tuval: HTMLCanvasElement, d: Girdi) {
   for (let i = N; i >= 0; i--) { const x = KANAL.xa + (i / N) * (KANAL.xb - KANAL.xa); if (k.U(x) > k.c(x)) c.lineTo(X(x), V(k.c(x))); } c.fill(); c.globalAlpha = 1;
   const egri = (f: (x: number) => number, renk: string, kal: number) => { c.strokeStyle = renk; c.lineWidth = kal; c.beginPath(); for (let i = 0; i <= N; i++) { const x = KANAL.xa + (i / N) * (KANAL.xb - KANAL.xa); i ? c.lineTo(X(x), V(f(x))) : c.moveTo(X(x), V(f(x))); } c.stroke(); };
   egri(k.c, RENK.giden, 2.2); egri(k.U, RENK.kacan, 2.2);
-  c.textAlign = 'left'; c.fillStyle = RENK.kacan; c.fillText('akış hızı U', X(KANAL.xa) + 6, V(k.U(KANAL.xa)) + 13); c.fillStyle = RENK.giden; c.fillText('dalga hızı c = √(g h)', X(KANAL.xa) + 6, V(k.c(KANAL.xa)) - 6);
+  { // eğri adları sağ uçta, eksen adından uzakta; üstteki eğrinin adı üstüne, alttakinin altına
+    const yU = V(k.U(KANAL.xb)), yc = V(k.c(KANAL.xb)), ustte = yc <= yU; c.textAlign = 'right';
+    c.fillStyle = RENK.giden; c.fillText('dalga hızı c = √(g h)', X(KANAL.xb) - 4, ustte ? Math.max(10, yc - 7) : yc + 14); c.fillStyle = RENK.kacan; c.fillText('akış hızı U', X(KANAL.xb) - 4, ustte ? Math.min(ust - 3, yU + 14) : Math.max(10, yU - 7)); }
   if (k.xh !== null) { c.strokeStyle = RENK.ufuk; c.lineWidth = 2; c.beginPath(); c.moveTo(X(k.xh), U); c.lineTo(X(k.xh), alt1); c.stroke(); nokta(c, X(k.xh), V(k.c(k.xh)), RENK.ufuk, 4.5); c.fillStyle = RENK.ufuk; c.textAlign = 'left'; c.fillText('U = c', X(k.xh) + 6, U + 11); }
   // Yandan kesit: taban, su, ufuk
   const zmax = Math.max(0.2, k.h0 + 0.02, ...Array.from(k.h, (hh, i) => hh + k.z[i])), Z = (z: number) => alt1 - (z / zmax) * (alt1 - alt0);

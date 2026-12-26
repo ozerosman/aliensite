@@ -15,8 +15,8 @@ export const AILELER: Aile[] = [
   { id: 'direnc', ad: 'Direnç', cumle: 'Akıma karşı koyar: V = IR. Karbon filmden varistöre sekiz üye.', surum: 'v0.17.1' },
   { id: 'kondansator', ad: 'Kondansatör', cumle: 'İki levha arasında yük biriktirir.', surum: 'v0.34.0' },
   { id: 'bobin', ad: 'Bobin ve trafo', cumle: 'Akımın değişimine manyetik alanla karşılık verir.', surum: 'v0.34.1' },
-  { id: 'role-buzzer-hoparlor', ad: 'Röle, buzzer, hoparlör', cumle: 'Elektrik enerjisini harekete ve sese çevirir.', surum: 'v0.34.1' },
-  { id: 'kristal', ad: 'Kristal', cumle: 'Kuvars kristali, saat darbesinin frekansını belirler.', surum: 'v0.17.4' },
-  { id: 'diyot', ad: 'Diyotlar', cumle: 'Akımı tek yönde geçirir: doğrultucu, Zener, Schottky.', surum: 'v0.17.4' },
-  { id: 'sigorta-ve-anahtar', ad: 'Sigorta ve anahtarlar', cumle: 'Devreyi açar, kapatır ya da aşırı akımda keser.', surum: 'v0.17.4' },
+  { id: 'role-buzzer-hoparlor', ad: 'Röle, buzzer, hoparlör', cumle: 'Elektrik enerjisini harekete ve sese çevirir.', surum: 'v0.55.0' },
+  { id: 'kristal', ad: 'Kristal', cumle: 'Kuvars kristali, saat darbesinin frekansını belirler.', surum: 'v0.59.0' },
+  { id: 'diyot', ad: 'Diyotlar', cumle: 'Akımı tek yönde geçirir: doğrultucu, Zener, Schottky.', surum: 'v0.52.0' },
+  { id: 'sigorta-ve-anahtar', ad: 'Sigorta ve anahtarlar', cumle: 'Devreyi açar, kapatır ya da aşırı akımda keser.', surum: 'v0.59.0' },
 ];

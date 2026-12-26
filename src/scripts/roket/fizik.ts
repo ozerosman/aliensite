@@ -70,6 +70,12 @@ export function kolItkisi(a: AracTanimi, lam: number): number {
   return a.motor.tip === 'kisilabilir' ? alt + Math.min(lam, 1) * (ust - alt) : ust;
 }
 
+/** kolItkisi'nin tersi: istenen itki için kol konumu (motor yanık kalır) */
+export function kolBul(a: AracTanimi, T: number): number {
+  const { alt, ust } = itkiSiniri(a);
+  return ust > alt ? Math.max(1e-6, Math.min(1, (T - alt) / (ust - alt))) : 1;
+}
+
 export type AskiDurumu = 'durur' | 'fazlaGuclu' | 'yetersiz';
 
 /** Roket havada asılı durabilir mi? En düşük itki ağırlıktan büyükse "fazlaGuclu"; en büyük itki küçükse "yetersiz". */

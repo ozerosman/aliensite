@@ -10,7 +10,7 @@ egik: roketi
 
 import DikeyInisRoketi from '@/components/projeler/DikeyInisRoketi.astro';
 
-Bu sayfadaki roket **örnek değerlerle** çalışıyor. Takımımızın roketinin ölçüleri, motoru ya da uçuş sonuçları burada yok. Örnek aracın tamamı tek bir tanım dosyasından geliyor (gövde, yakıt, motor, gimbal, sensörler, aviyonik döngü süreleri). Takım roketini ve kendi kartımın profilini sonra ayrı dosyalar olarak ekleyeceğim; çekirdek kod değişmeyecek.
+Roketi önce sen indir, sonra aynı inişi kontrolcü yapsın. Değerler **örnek araçtan**; takımımızın roketinin ölçüleri değil.
 
 <DikeyInisRoketi />
 
@@ -18,8 +18,8 @@ Bu sayfadaki roket **örnek değerlerle** çalışıyor. Takımımızın roketin
 
 Roket 150 m yükseklikten, saniyede 10 m aşağı hızla başlıyor (eğik senaryoda başlangıç eğik ve yanda). Amaç: dikey, yavaş ve eğimsiz inmek. İlk tuşa basana kadar uçuş bekliyor; elim komutta değilken roket düşmesin diye. İlk uçuşu ben yapıyorum. Sahneyi tıklayınca klavye çalışıyor (sayfa kaydırması bozulmuyor, sahne seçili değilken tuşlar çalışmıyor):
 
-- **↑ / W** ve **↓ / S**: gaz kolunu yavaşça açar ya da kapar. Kol bıraktığım yerde kalır.
-- **← / →** (ya da A / D): roketi o yana eğer, bırakınca dikeye döner. Bunu "eğim yardımcısı" yapıyor: gimbali küçük bir PD döngüsü sürüyor, ben yalnız istenen eğimi veriyorum. Roket ters sarkaç gibi, eğimi saniyede birkaç kat büyüyor; gimbali doğrudan klavyeyle sürünce bir iki saniyede takla atıyor. Yardımcıyı kapatınca ham gimbal geliyor (←/→ gimbali çeviriyor) ve bunu kendim deneyebiliyorum.
+- **↑ / W** yavaşlatıyor, **↓ / S** hızlandırıyor, bırakınca hız sabit kalıyor. Bunu "yardımcı" yapıyor: bıraktığımda itkiyi roketin ağırlığına eşitliyor. İki kuvvet birbirini götürünce ivme sıfır, yani hız değişmiyor.
+- **← / →** (ya da A / D): roketi o yana eğer, bırakınca dikeye döner. Bunu da aynı yardımcı yapıyor: gimbali küçük bir PD döngüsü sürüyor, ben yalnız istenen eğimi veriyorum. Roket ters sarkaç gibi, eğimi saniyede birkaç kat büyüyor; gimbali doğrudan klavyeyle sürünce bir iki saniyede takla atıyor. Yardımcıyı kapatınca ham kumanda geliyor (↑/↓ gaz kolunu oynatıyor ve kol bıraktığım yerde kalıyor, ←/→ gimbali çeviriyor) ve bunu kendim deneyebiliyorum.
 - **Boşluk**: motoru keser. **R**: uçuşu hemen yeniden başlatır. **P**: duraklatır.
 
 Bir uçuş yaklaşık 20 saniye sürüyor; yavaş inersem uzuyor. Bitince ekranda iniş hızı, eğim ve kalan yakıt görünüyor; bu sırada PID ve LQR aynı senaryoyu, aynı tohumla ve aynı anahtarlarla kendi başlarına uçuyor ve sonuçları aşağıdaki grafiklerde benim uçuşumun üstüne biniyor.
