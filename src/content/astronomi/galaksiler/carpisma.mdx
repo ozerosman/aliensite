@@ -1,0 +1,97 @@
+---
+baslik: Galaksiler çarpışınca
+egik: çarpışınca
+sira: 1
+ozet: İki galaksi birbirinin yanından geçince yıldızlar neden uzun kuyruklara akıyor, ama yıldızlar yine de birbirine çarpmıyor?
+seviye: giris
+onceki: astronomi/samanyolu/yildizlarin-haritasi
+etiketler: [galaksi, çarpışma, Andromeda, Antenler, Fareler, Samanyolu]
+---
+
+import Carpisma from '@/components/astronomi/Carpisma.astro';
+import BosHesap from '@/components/astronomi/BosHesap.astro';
+import AndromedaSayac from '@/components/astronomi/AndromedaSayac.astro';
+import GokyuzuMilyarYil from '@/components/astronomi/GokyuzuMilyarYil.astro';
+
+İki sarmal galaksiyi yan yana getirdim, çekimden başka hiçbir şey koymadım. Zaman çubuğunu sürükle, kuyrukların nasıl çıktığını gör. [Yıldızların haritası](/astronomi/samanyolu/yildizlarin-haritasi/) sayfasında yıldızların neye göre dizildiğine bakmıştık; burada onların bir galaksi içinde nasıl akıtıldığına bakıyoruz.
+
+<Carpisma />
+
+## Kuyruklar nereden çıkıyor?
+
+Her yıldızın hareketini iki çekirdeğin çekimi belirliyor. İki çekirdeğin kendisi, Newton'un iki cisim problemindeki bilinen çözümde, bir Kepler yörüngesinde gidiyor. Yıldızları **deneme parçacığı** (test particle) olarak aldım: onlar çekirdekleri çekmiyor, birbirlerini de çekmiyor. Bu yönteme Toomre kardeşlerin 1972'deki çalışmasından beri "kısıtlı üç cisim" (restricted three-body) deniyor. Bir yıldızın ivmesi:
+
+$$
+\ddot{\mathbf r} = -\sum_{k=1}^{2} \frac{G M_k\,(\mathbf r - \mathbf R_k)}{\left(|\mathbf r - \mathbf R_k|^2 + \epsilon^2\right)^{3/2}}
+$$
+
+$\mathbf r$ yıldızın konumu, $\mathbf R_k$ $k$. çekirdeğin konumu, $M_k$ onun kütlesi. Paydaki $\epsilon$ yumuşatma uzunluğu: yıldız çekirdeğin tam üstünden geçerse ivme sonsuza gitmesin diye ekledim; fiziğe değil sayıya hizmet ediyor, 0,6 kpc aldım.
+
+Zaman adımı için sıçrayan kurbağa (leapfrog) yöntemini kullandım: önce hızı yarım adım, sonra konumu tam adım, sonra hızı yine yarım adım ilerletiyorum. Bu yöntem zamanda **tersinir**. Adımı eksi alırsam yıldızlar aynı yoldan geri dönüyor. Zaman çubuğunu geri sürüklediğinde sahnenin başlangıçtakiyle aynı olması bundan: konumlar zamanın saf bir fonksiyonu, kareler arası doğrusal ara değerle çiziliyor.
+
+Dönüş yönü sonucu belirliyor. Bir disk, diğer galaksinin geçiş yönüyle **aynı yönde** dönüyorsa dış yıldızlar çekirdeğin yanından geçerken aynı hızda yan yana gidiyor; çekim onları uzun süre kendisiyle birlikte sürükleyip kuyruğa çekiyor. **Ters yönde** dönüyorsa göreli hız büyük, etkileşim kısa kalıyor, kuyruk çok daha zayıf. "Diskler aynı/ters yönde dönüyor" düğmesi bunu değiştirir: eğimleri $i \to 180^\circ - i$ yapar, yani diski aynı düzlemde ters çevirir. Eğim 90°'den büyükse disk ters yönde dönüyor demektir.
+
+**Kendi fikrim.** "Renk" düğmesiyle yıldızları başlangıçtaki halkasına göre boyayabilirsin. Çarpışma bir galaksiyi halka halka açıyor: kuyruğa giden yıldızların hepsi dış halkalardan, merkezdekiler içeride kalıyor. Hangi halkanın nereye gittiğini izleyince "kuyruk nereden çıkıyor" sorusunun cevabı sahnede görünüyor.
+
+## Yıldızlar çarpışmaz
+
+Sahnede iki galaksi içinden geçerken yıldızlar birbirine çarpıyormuş gibi görünüyor. Çarpmıyor. Bir karşılaştırma yeter. Güneş çevresindeki yıldız yoğunluğundan, bir yıldızın en yakın komşusuna ortalama uzaklığı hesapladım (en yakın 10 parsek'in RECONS sayımı, Mamajek'in derlediği yoğunluk). Güneş'i 1 cm'lik bir bilye yapınca:
+
+<BosHesap />
+
+Yani iki galaksi birbirinin içinden geçerken yıldızların arasındaki boşluk yıldızların boyundan milyonlarca kat büyük. Beklenen yıldız–yıldız çarpışması, tüm yıldızlar için toplanınca bile birkaç tane; çekirdekte yoğunluk çok daha yüksek olduğundan gerçek sayı bundan büyük, ama yine yıldız sayısının yanında ihmal edilir. Bu bir büyüklük mertebesi hesabı: yoğunluğu Güneş çevresininki aldım.
+
+Çarpışan şey **gaz**. Gaz bulutları boş değil; iki diskin gazı üst üste binince birbirini durduruyor, sıkışıyor. Aşağıdaki sahnede yalnız gazı yapışkan parçacıklar olarak ekledim: aynı hücredeki gaz parçacıkları hızlarını hücrenin ortalamasına doğru çekiyor (momentum korunuyor, enerji kaybolur). Parlayan yerler karşı galaksiden gazın bulunduğu hücreler, yani sıkışmanın olduğu yerler. Yıldızları kapatıp açabilirsin.
+
+<Carpisma mod="gaz" />
+
+Bu gaz modeli **ısıyı ve yıldız oluşumunu göstermiyor**. Sıkışan gazın ısınması, soğuması ve yeni yıldız doğurması sahnede yok; gördüğün yalnız gazın nerede üst üste bindiği.
+
+## Gerçek çiftler
+
+Fareler (NGC 4676) ve Antenler (NGC 4038/39) gerçek çarpışmalar. İkisi için literatürdeki yörünge parametrelerini girdim: yakın nokta uzaklığı, disk eğimleri, geçişten bu yana geçen süre. Düğmeye bas, zaman çubuğu kaynakta verilen ana gitsin.
+
+<Carpisma mod="gercek" />
+
+**Gerçek şekille karşılaştıramadım.** Kaynakların bakış açılarını bu sahnenin döndürme düzenine çevirdiğimi doğrulayamadım, bu yüzden bakışı kendim seçtim. Telifli bir fotoğrafı koymak istemedim ve izinli bir görüntüyü de bu çalışma için yanıma alamadım; yani bu sahnenin Fareler'e ya da Antenler'e benzediğini söylemiyorum. Sahneyi sürükleyip kendi bakışını bulabilirsin. Disk yarıçapı, parçacık sayısı ve bakış bizim seçimimiz; kaynakta olan sayılar altta yazıyor.
+
+## Andromeda ve biz
+
+Andromeda bize yaklaşıyor: ışın doğrultusundaki hızı yaklaşık −301 km/s. Birleşip birleşmeyeceğimiz ise **yana doğru hıza** bağlı. Onu gökyüzündeki çok küçük bir kayma olarak ölçüyorlar (öz hareket, proper motion) ve bu kayma yaklaşık 760 kpc uzaklıkta çok küçük: 1 mikro yay saniyesi/yıl bu uzaklıkta yaklaşık 3,7 km/s eder. İki yeni Gaia DR4 çalışmasının ölçümleri arasında 43 µas/yıl fark var; bu yaklaşık 160 km/s'lik yana hız farkına çıkıyor.
+
+Aşağıda ikisini yan yana koydum. Soldaki Gaia DR4'ün başlık değeri (Sawala vd. 2026), sağdaki üstdev yıldızlardan çıkan ölçüm (Wu vd. 2026, Samanyolu merkezine göre yana hız 19,4 ± 7,8 km/s). Her pencerede aynı ölçümün hata payı içinden 50 başlangıç çektim, her birinin yörüngesini iki cisim olarak sürdüm ve kaçının 20 kpc'in altına inip birleştiğini saydım. Hesap 10 milyar yılla sınırlı; çizimde de o sınır görünüyor.
+
+<AndromedaSayac />
+
+Altta okuduğun sayı **benim hesabım**. Makalelerin kendi olasılıkları pencerelerin altında ayrı satırda duruyor ve başka yöntemle bulunmuş: kendi kütle modelleri, M33 ve Büyük Macellan Bulutu'nun etkisi var. İki çalışma da arXiv'de ön baskı; hakem sürecinden geçip geçmediklerini bilmiyorum. Bu yüzden "kesin çarpışacak" ya da "çarpışmayacak" diyemiyorum; ölçümün neyi söylediğine göre sonuç değişiyor.
+
+Yörünge hesabında iki cisim ve **dinamik sürtünme** (Chandrasekhar sürtünmesi) var: yaklaşan galaksi diğerinin halesinden geçerken yavaşlıyor. Kendi hesabımda Gaia EDR3 ölçümüyle sürtünmesiz birleşme yüzde birkaç çıkıyor; sürtünmeyi açınca yaklaşık yüzde 40'lara varıyor. Kütle değerlerini ve sürtünmenin biçimini Sawala vd. 2025'ten (Nature Astronomy) aldım; kodu kendim yazdım. Hale kütlesi $M_{200}$ olarak Samanyolu için $1{,}0 \pm 0{,}2 \times 10^{12}$, Andromeda için $1{,}3 \pm 0{,}4 \times 10^{12}$ $M_\odot$; "Kütle belirsizliği" düğmesi bunu ortancaya sabitler, sayıların ne kadar oynadığını görürsün. Uzaklık 761 ± 11 kpc, ışın hızı −301 ± 1 km/s ve $H_0 = 70$ (bu son değer benim varsayımım, makale yazmıyor).
+
+## O gece gökyüzü
+
+Birleşme olursa olsun, birkaç milyar yıl sonra gökyüzü bugünkünden çok farklı olur. Güneş'in yerine bir deneme parçacığı koydum: Samanyolu diskinde, merkezden 8,122 kpc uzakta, 235 km/s'lik dairesel hızla. Andromeda'nın diskini de bir sürü deneme parçacığıyla kurdum. Altı anda gökyüzüne bakıyorum.
+
+<GokyuzuMilyarYil />
+
+Andromeda'nın dönme ekseninin yönünü gözlemdeki eğim ve konum açısından çıkardım (eğim 77,5°, konum açısı 37,7°; kuzeydoğu yanı bizden uzaklaşıyor). arXiv:1108.2506 numaralı makalenin ifadesi bu yönle çelişiyor gibi duruyor; ben hangisinin doğru olduğunu çözemedim. Seçtiğim yön bir **varsayım**, kuyrukların hangi yana uzandığını değiştirir.
+
+Küçük bir not: Güneş de bu arada değişiyor. NASA Astrobiyoloji'nin özetlediği hesaplara göre Dünya en az 1,5 milyar yıl daha yaşanabilir kalabilir (Güneş o zaman yüzde 15,5 daha parlak olur); başka bir hesapta yaşanabilir kuşağın iç kenarı yaklaşık 1,75 milyar yıl sonra Dünya'yı geçiyor. Yani üç buçuk milyar yıl sonraki gökyüzüne bakacak biri Dünya'da olmayabilir. Aşağıdaki gökyüzü o yüzden "oradan bakınca ne görünürdü" diye okunmalı.
+
+## Neyi eksik bıraktım
+
+- **Yıldızların birbirini çekmesi yok.** Deneme parçacıkları yalnız çekirdeklerin çekimini hissediyor. Bu yüzden disklerin kendi kütle çekimi yok: çubuk (bar) ve sarmal kollar kendiliğinden doğmuyor, gelgit cüceleri (tidal dwarf) oluşmuyor, kuyruklar gerçekte olduğundan biraz farklı dağılıyor.
+- Karanlık madde halesi sabit bir çekim alanı gibi alındı; hale yıldızlardan etkilenip şekil değiştirmiyor, çekirdekler yalnız Kepler yörüngesinde gidiyor (Andromeda hesabında sürtünmeyle).
+- Çarpışmanın sonunda oluşan eliptik galaksi bu sahnelerde görünmüyor; birleşme sonrası yok.
+- Üstteki "çarpıştır" sahnesinde dinamik sürtünme yok, yani çekirdekler birbirinin içinden geçerken yavaşlamıyor.
+- Andromeda hesabında M33 ve Büyük Macellan Bulutu yok. Medyan birleşme süresi Wu vd.'nin verdiğinden kısa çıkıyor (bizim ortancamız yaklaşık 3,8 milyar yıl, onlarınki 5,1 milyar yıl); bunu burada açıkça söylüyorum.
+- Gaz ısıyı ve yıldız oluşumunu göstermiyor; yapışkan parçacıklar boncuk gibi kümeleşiyor, bu yöntemin ürünü.
+
+## Kaynaklar
+
+- Sawala vd. 2025, Nature Astronomy, arXiv:2408.00064 (Samanyolu–Andromeda birleşmesinin belirsizliği; kütleler, halo ve sürtünme biçimi).
+- Sawala vd. 2026, Gaia DR4 Andromeda öz hareketi, arXiv:2612.07969 (ön baskı).
+- Wu vd. 2026, Gaia DR4 üstdev yıldızlar, arXiv:2612.10982 (ön baskı).
+- Salomon vd. 2021, Gaia EDR3 ile M31 öz hareketi; van der Marel vd. 2019, HST + Gaia DR2.
+- Toomre ve Toomre 1972, *Galactic Bridges and Tails*, ApJ 178, 623.
+- Barnes 2004, *Modelling tidal tails in NGC 4676*, MNRAS 350, 798 (arXiv:astro-ph/0402248). Barnes ve Mortazavi 2013, Identikit 2, arXiv:1305.5865.
+- Güneş'in parlaklaşması: [NASA Astrobiyoloji, "Under the Bright Lights of an Aging Sun"](https://astrobiology.nasa.gov/news/under-the-bright-lights-of-an-aging-sun/) (2014); [Physics Today, Rushby vd. özeti](https://physicstoday.aip.org/news/earth-is-destined-to-leave-the-suns-habitable-zone) (2013).
