@@ -1,0 +1,76 @@
+---
+// IŞIK HIZINA YAKLAŞAN TREN (v0.46.0). <Tren />  Hesap hesap.ts, nesneler trenDunya.ts, sahne tren.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import './gl.css';
+import { dosya } from '../../lib/icerik';
+---
+
+<figure class="emt tz ot gl" data-tren data-veri={dosya('astronomi/gokyuzu.json')} data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Işık hızına yaklaşan <em>tren</em></p><p class="tz-kucuk" data-uzunluk></p></div>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-gor="peron" aria-pressed="true">Perondan bak</button>
+      <button class="dugme" type="button" data-gor="tren" aria-pressed="false">Trenden bak</button>
+      <button class="dugme" type="button" data-oyna aria-pressed="true">Dur</button>
+    </div>
+  </div>
+
+  <div class="gl-kap">
+    <div class="tz-sahne" data-sahne role="img" aria-label="Gece Ankara'da bir peron ve ışık hızına yakın giden tren; sol yarı ölçülen, sağ yarı görünen görüntü"></div>
+    <div class="gl-hud" data-hud></div>
+    <div class="gl-olcek" data-zaman><b>Sahne gerçeğin 10 milyon katı yavaş.</b> Ekranda 1 s = 100 ns. Hız değişince bu oran değişmez.</div>
+    <span class="gl-yan gl-yan-sol" data-etiket-sol>ÖLÇÜLEN</span>
+    <span class="gl-yan gl-yan-sag" data-etiket-sag>GÖRÜNEN</span>
+    <div class="gl-bolme" data-bolme role="slider" tabindex="0" aria-label="Ölçülen ve görünen görüntüyü ayıran sürgü" aria-valuemin="3" aria-valuemax="97" aria-valuenow="50"></div>
+  </div>
+
+  <div class="gl-hizsatiri">
+    <output data-hizyaz></output>
+    <input type="range" data-hiz min="0" max="1000" step="1" aria-label="Trenin hızı (hızlılık ölçeğinde)" />
+    <div class="gl-isaret"><span>0</span><span>0,5c</span><span>0,9c</span><span>0,99c</span></div>
+  </div>
+  <p class="tz-kucuk">Kaydırıcı eşit aralıkla ilerlemez: 0,9c ile 0,99c arası da bir o kadar yer tutar. (Nedenini 2. sayfada, hızları toplarken göreceksin.)</p>
+
+  <div class="gl-sira">
+    <div class="tz-dugmeler" role="group" aria-label="Neyi göster">
+      <button class="dugme" type="button" data-mod="iki" aria-pressed="true">Yan yana</button>
+      <button class="dugme" type="button" data-mod="olculen" aria-pressed="false">Yalnız ölçülen</button>
+      <button class="dugme" type="button" data-mod="gorunen" aria-pressed="false">Yalnız görünen</button>
+    </div>
+    <div class="gl-katman" role="group" aria-label="Görünende hangi etkiler açık">
+      <label><input type="checkbox" data-kat="varis" checked /> ışığın varış süresi</label>
+      <label><input type="checkbox" data-kat="renk" checked /> renk kayması</label>
+      <label><input type="checkbox" data-kat="sapma" checked /> öne toplanma</label>
+    </div>
+    <label class="tz-kaydirici" style="min-width: 14rem; flex: 1;"><span>Zaman</span><input type="range" data-konum min="-1000" max="1000" step="1" aria-label="Zamanda gez" /><output></output></label>
+    <button class="dugme" type="button" data-sifir>Başa al</button>
+  </div>
+
+  <div class="gl-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">ÜSTTEN BAKIŞ</span><span class="tz-kucuk">genişlikler abartılı</span></header>
+      <canvas data-ust aria-label="Üstten bakış: ölçülen yer ve ışığın çıktığı yer"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">SAATLER</span></header>
+      <div data-saatler></div>
+      <p class="tz-kucuk">Ölçülen: aynı anda okunan değer. Görünen: gözünün gördüğü, yani saatten yola çıkan ışığın o anki okuması.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">SAATLERİ EŞLE</span><button class="dugme" type="button" data-esle>Işığı yolla</button></header>
+      <canvas data-esleme aria-label="Trenin ortasından iki uca ışık sinyali yollanır; perondan bakınca arka saat önce alır"></canvas>
+    </section>
+  </div>
+  <section class="tz-kutu" style="margin-top: 0.7rem;">
+    <header class="tz-baslik ot-bas"><span class="etiket">BİR PİKSELİN HİKÂYESİ</span></header>
+    <p class="gl-secim" data-secim aria-live="polite"></p>
+  </section>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-tren]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/gorelilik/tren')).kur(kok))));
+</script>

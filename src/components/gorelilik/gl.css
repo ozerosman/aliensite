@@ -1,0 +1,43 @@
+/* Özel görelilik sahneleri: optik tezgâhının koyu zemini ve altın vurgusu üstüne ölçülen/görünen ayrımı (v0.46.0) */
+.emt.gl { --sahne-yukseklik: clamp(440px, calc(100vh - 430px), 660px); }
+.gl-kap { position: relative; }
+.gl-hud { position: absolute; left: 10px; top: 10px; width: 188px; pointer-events: none; z-index: 3; }
+.gl-hud .hud-kutu { background: color-mix(in srgb, #050810 78%, transparent); }
+.gl-olcek { position: absolute; right: 10px; top: 10px; z-index: 3; max-width: 17rem; padding: 0.4rem 0.6rem; border: 1px solid color-mix(in srgb, var(--pirinc) 45%, transparent); border-radius: 8px; background: color-mix(in srgb, #050810 82%, transparent); font-family: var(--yazi-hud); font-size: 11px; line-height: 1.45; color: #ffe3a6; pointer-events: none; }
+.gl-olcek b { color: #fff; font-weight: 600; }
+.gl-yan { position: absolute; bottom: 10px; z-index: 3; font-family: var(--yazi-hud); font-size: 11px; letter-spacing: 0.14em; padding: 0.22rem 0.55rem; border-radius: 999px; background: color-mix(in srgb, #050810 80%, transparent); pointer-events: none; }
+.gl-yan[hidden] { display: none; }
+.gl-yan-sol { left: 10px; color: #8fb8ff; border: 1px solid #8fb8ff66; }
+.gl-yan-sag { right: 10px; color: #f0bd6a; border: 1px solid #f0bd6a66; }
+.gl-bolme { position: absolute; top: 0; bottom: 0; left: 50%; width: 26px; margin-left: -13px; z-index: 4; cursor: ew-resize; touch-action: none; outline: none; }
+.gl-bolme[hidden] { display: none; }
+.gl-bolme::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: linear-gradient(#f0bd6a, #8fb8ff); box-shadow: 0 0 8px #f0bd6a88; }
+.gl-bolme::after { content: '⇆'; position: absolute; left: 1px; top: 50%; width: 24px; height: 24px; margin-top: -12px; display: grid; place-items: center; border-radius: 50%; background: #0b1326; border: 1px solid #f0bd6a; color: #f0bd6a; font-size: 13px; }
+.gl-bolme:focus-visible::after { box-shadow: 0 0 0 2px var(--vurgu); }
+.gl-sira { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.6rem 0 0.2rem; }
+.gl-sira .tz-dugmeler { flex-wrap: wrap; }
+.gl-hizsatiri { display: grid; gap: 0.15rem; margin: 0.6rem 0; }
+.gl-hizsatiri output { font-family: var(--yazi-hud); font-size: 0.9rem; color: #ffe3a6; }
+.gl-hizsatiri input[type='range'] { width: 100%; }
+.gl-isaret { display: flex; justify-content: space-between; font-family: var(--yazi-hud); font-size: 10.5px; color: var(--soluk); padding: 0 2px; }
+.gl-alt { display: grid; gap: 0.7rem; grid-template-columns: 1.2fr 1fr 1fr; align-items: start; margin-top: 0.7rem; }
+.gl-alt > section { background: #070c18; align-content: start; }
+.gl-alt .etiket { color: var(--pirinc); }
+.gl-alt canvas { width: 100%; height: 190px; display: block; }
+.gl-saat { width: 100%; border-collapse: collapse; font-family: var(--yazi-hud); font-size: 12px; }
+.gl-saat th, .gl-saat td { padding: 0.18rem 0.3rem; text-align: right; border-bottom: 1px solid var(--cizgi); }
+.gl-saat th:first-child { text-align: left; color: var(--soluk); font-weight: 500; }
+.gl-saat thead th { color: var(--pirinc); font-weight: 500; }
+.gl-secim { font-size: 0.85rem; line-height: 1.55; min-height: 3.2em; color: var(--metin); }
+.gl-secim:empty::before { content: 'Görünen görüntüde bir yere tıkla: o ışığın nereden, ne zaman yola çıktığını yazar.'; color: var(--soluk); }
+.gl-katman { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.88rem; }
+.gl-katman label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+@media (max-width: 900px) { .gl-alt { grid-template-columns: 1fr; } .gl-hud { width: 150px; } .gl-olcek { max-width: 11rem; } }
+.gl-kotu { color: var(--sicak, #ff8f6b); }
+.gl-uz canvas, .gl-kap > .tz-sahne > canvas[data-cz] { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.gl-yazi { margin-top: 0.5rem; padding: 0.7rem 0.9rem; border: 1px solid var(--cizgi); border-radius: 8px; background: #070c18; font-size: 0.95rem; line-height: 1.6; min-height: 11rem; }
+.gl-yazi p { margin: 0.35rem 0; }
+.gl-ne { color: var(--pirinc); font-family: var(--yazi-hud); font-size: 0.82rem; letter-spacing: 0.04em; margin-right: 0.3rem; }
+.gl-adim-bas { color: #ffe3a6; }
+.gl-ik-kap canvas { width: 100%; height: 100%; display: block; }
+.tz-sahne > canvas[data-isik] { width: 100%; height: 100%; display: block; }
