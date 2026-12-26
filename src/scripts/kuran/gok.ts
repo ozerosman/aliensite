@@ -8,13 +8,15 @@
 //  - Gün ışığı: Güneş'in ufuk yüksekliğine göre alacakaranlık (−18°'ye kadar). Gündüz gökyüzü okunur kalsın diye
 //    karartılır ve yıldızlar gerçekte görünmeyecekleri halde silik çizilir; bunun notu sayfadaki gökyüzü şeridinde.
 //  - Ay, evresi görülebilsin diye gerçek çapının AY_BUYUTME katı çizilir (gerçek çap ≈ 0,52°); şerit bunu söyler.
-//  - Ufuk çizgisi, gerçek ufuk yüksekliği 0°'nin izdüşümüdür (eğri); kumul siluetleri yalnız zemin için.
+//  - Ufuk çizgisi, gerçek ufuk yüksekliği 0°'nin izdüşümüdür (eğri); zemin Hira'dan görünen gerçek arazidir (hira.ts, v0.43).
+//    Arazi verisi gelene kadar kumul silueti durur.
 //
 // Zaman: varsayılan ziyaretçinin şu anı (saati Mekke'ye göre hesaplanır). `gokZamaniAyarla(jd)` ile bir olayın günü
 // verilir; null verilince şimdiye döner. Harita bileşeni ile sahne aynı modülü paylaşır, olay kullanılmaz.
 import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { DER, MEKKE, evreAdi, gokDurumu, gunIsigi, sicaklikRengi, yildizUfuk, type GokDurumu } from './astro.ts';
+import { araziCiz, bakisYukle, yonV, type Bakis } from './hira.ts';
 import yildizlar from '../../data/kuran/yildizlar.json';
 
 /** Ay'ın görünür çapı bu kat büyük çizilir. */
@@ -66,7 +68,7 @@ function izdusum(az0: number, al0: number, w: number, h: number) {
   const K = Math.min(w / 2 / yari, h * 0.9);
   const s0 = Math.sin(al0 * DER);
   const c0 = Math.cos(al0 * DER);
-  return (alt: number, az: number): [number, number, number] | null => {
+  const f = (alt: number, az: number): [number, number, number] | null => {
     const a = alt * DER;
     const d = (az - az0) * DER;
     const cosC = s0 * Math.sin(a) + c0 * Math.cos(a) * Math.cos(d);
@@ -76,6 +78,7 @@ function izdusum(az0: number, al0: number, w: number, h: number) {
     const y = c0 * Math.sin(a) - s0 * Math.cos(a) * Math.cos(d);
     return [cx + K * ks * x, cy - K * ks * y, cosC];
   };
+  return Object.assign(f, { K, cx, cy });
 }
 
 /** Kumul siluetinin ufuk üstü yüksekliği (derece), azimuta göre: birkaç sinüsün toplamı, 0–1,6°. */
@@ -94,6 +97,8 @@ export function gokKur(tuval: HTMLCanvasElement) {
   let cikti = false;
   let zamanlayici = 0;
   let sonCizilen = -1;
+  let arazi: Bakis | null = null;
+  if (tuval.dataset.arazi) void bakisYukle(tuval.dataset.arazi).then((b) => { arazi = b; if (b) ciz(); });
 
   function ciz(solukla = false) {
     if (cikti || document.hidden) return;
@@ -117,7 +122,7 @@ export function gokKur(tuval: HTMLCanvasElement) {
     const ag = Math.max(0, Math.min(1, (d.ay.yukseklik + 2) / 10));
     const ayFark = ((d.ay.azimut - 180 + 540) % 360) - 180;
     const az0 = 180 + ag * ag * (3 - 2 * ag) * Math.max(-50, Math.min(50, ayFark));
-    const al0 = 40;
+    const al0 = 21; // ufuk ekranın altına yakın, Hira'nın önündeki vadi görünsün
     const proj = izdusum(az0, al0, w, h);
 
     // 1) Gökyüzü: gece zemini → alacakaranlıkta lacivert/turuncu ufuk → gündüz (karartılmış mavi)
@@ -131,7 +136,7 @@ export function gokKur(tuval: HTMLCanvasElement) {
     alt = karis(alt, [160, 110, 90], Math.max(0, Math.min(1, (gy + 12) / 14)) * 0.5 * (1 - gunMiktari * 0.4));
     const gr = ctx.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, rgb(ust));
-    gr.addColorStop(1, rgb(alt));
+    gr.addColorStop(Math.max(0.3, Math.min(1, (proj(0, az0)?.[1] ?? h) / h)), rgb(alt));
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, w, h);
 
@@ -172,7 +177,10 @@ export function gokKur(tuval: HTMLCanvasElement) {
       ayciz(ctx, proj, d, ayP);
     }
 
-    // 4) Zemin: ufkun gerçek izdüşümü (yüksekliği 0° olan noktalar, kumul yüksekliğiyle) ve altı
+    // 4) Zemin: Hira'dan görünen arazi
+    if (arazi) araziCiz(ctx, arazi, w, h, { gunes: yonV(gy, d.gunes.azimut), gunesYuk: gy, ay: yonV(d.ay.yukseklik, d.ay.azimut), ayYuk: d.ay.yukseklik, ayAydin: d.aydinlik, ufuk: alt, gok: karis([13, 16, 30], karis(ust, [150, 160, 180], 0.35), Math.max(isik * 0.6, gunMiktari)) }, { jd, az0, al0, K: proj.K, cx: proj.cx, cy: proj.cy, proj });
+    else {
+    // Veri gelene kadar: ufkun gerçek izdüşümü (yüksekliği 0° olan noktalar, kumul yüksekliğiyle) ve altı
     ctx.beginPath();
     let ilk = true;
     let xIlk = 0;
@@ -197,6 +205,7 @@ export function gokKur(tuval: HTMLCanvasElement) {
     zg.addColorStop(1, rgb(karis(zemin, [0, 0, 0], 0.5)));
     ctx.fillStyle = zg;
     ctx.fill();
+    }
 
     const ozet: GokOzeti = {
       jd,

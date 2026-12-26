@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026 (v0.42.0 · Gece laboratuvarı).
+Son güncelleme: 26 Aralık 2026 (v0.43.0 · Hira'dan bakış).
 
 ## Sürüm
+v0.43.0: Kuran dünyasının zemini Hira'dan görünen gerçek arazi. `araclar/kuran/hira-bakis.mjs` mekke.png'den bakış verisini üretir (`hira-bakis.webp`: normal + uzaklık, 91 KB); `hira.ts` (testli) o anki Güneş/Ay ile boyar; `gok.ts` kamerası 40°'den 21°'ye indi.
 v0.42.0: Fizik'in dünyası `laboratuvar` (sahne `girisim`). Düzenek hazır resim: `araclar/girisim-arka/kur.mjs` sitenin optik parçalarından çizer (`puppeteer-core` ayrıca kurulmalı); halkalar canlı: `fizik-halka.ts` (testli) + `fizik-girisim.ts`. 1 px kaydırma = 0,6 nm ayna.
 v0.41.0: sitenin adı **Felektron** (`site.ad`, 26 Aralık'ta seçildi; Osman'ın lakabı Uzaylı olarak kalıyor, adres değişmedi). Astronomi'nin kendi dünyası var: `rasat` (sahne `src/sahneler/rasat/`, hesap `rasat-an.ts` testli, çizim `rasat-gok.ts`, palet `rasat.css`); yer `dunyalar` › `konum`.
 v0.31.2 (Zülmecâz panayırı) PR #85 birleşti; `package.json` 0.40.1'de kaldı. `panayir-plan.ts` (saf dağıtım, testli) + `panayir3b.ts`; veri `src/data/kuran/zulmecaz/`. Merkez eklemeleri: obalar meydana yaklaştı, `baslangic.yaw`, çöken deve yere indi. Yer yorum; doğu kenarında yükseklik verisi ~5 km sonra bitiyor.

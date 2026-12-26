@@ -1,11 +1,12 @@
 ---
-// KURAN DÜNYASININ SAHNESİ (sahne: 'kuran'), v0.19.
+import { dosya } from '../../lib/icerik';
+// KURAN DÜNYASININ SAHNESİ (sahne: 'kuran'), v0.19; v0.43'ten beri zemin Hira'dan görünen gerçek arazi (scripts/kuran/hira.ts).
 // Mekke'den (21,4° K) görünen gerçek gökyüzü: yıldızlar, Güneş, Ay ve ufuk. Hesap src/scripts/kuran/gok.ts'de.
 // 2B tuval. Ses yok. Ayet sayfalarında (data-sakin) sahne geri çekilir. Animasyon ayarı kapalıysa zaman akmaz.
 ---
 
 <div class="kuran-gok" aria-hidden="true">
-  <canvas id="kuran-gok-tuval"></canvas>
+  <canvas id="kuran-gok-tuval" data-arazi={dosya('kuran/arazi/hira-bakis.webp')}></canvas>
 </div>
 
 <style is:global>
