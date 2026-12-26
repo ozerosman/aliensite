@@ -6,7 +6,11 @@ sira: 4
 etiketler: [Eratosthenes, Mısır, İskenderiye, Syene, Dünya'nın çevresi, gölge, Kleomedes]
 ---
 
-import Eratosthenes from '@/components/kadim/Eratosthenes.astro';
+import Eratosthenes3B from '@/components/kadim/Eratosthenes3B.astro';
+import EratosthenesGunAkit from '@/components/kadim/EratosthenesGunAkit.astro';
+import EratosthenesHata from '@/components/kadim/EratosthenesHata.astro';
+import EratosthenesKuyu from '@/components/kadim/EratosthenesKuyu.astro';
+import EratosthenesOlc from '@/components/kadim/EratosthenesOlc.astro';
 import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
 import Etiketli from '@/components/kadim/Etiketli.astro';
 
@@ -17,7 +21,7 @@ export const noktalar = [
     ad: 'Eratosthenes yaşıyor (yaklaşık)',
     bas: 276,
     bit: 195,
-    etiket: 'bulgu',
+    etiket: 'kaynak',
     cumle: 'Eratosthenes yaklaşık MÖ 276\'da Kyrene\'de doğuyor, III. Ptolemaios onu İskenderiye\'ye çağırıyor ve MÖ 235 civarında Kütüphane\'nin başına geçiyor; ölüm yılı için en çok MÖ 195/194 veriliyor. Kesin tarihler tartışmalı.',
     kaynak: 'MacTutor, Eratosthenes',
     kaynakUrl: 'https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/',
@@ -28,7 +32,7 @@ export const noktalar = [
     ad: 'Strabon, Coğrafya',
     bas: 24,
     bit: -24,
-    etiket: 'bulgu',
+    etiket: 'kaynak',
     cumle: 'Strabon (MÖ 64 civarı – MS 24 civarı) Coğrafya\'sında Syene\'nin dönencede olduğunu ve öğle gölgesinin düşmediğini yazıyor (17.1.48).',
     kaynak: 'Strabon, Coğrafya 17.1.48',
   },
@@ -38,7 +42,7 @@ export const noktalar = [
     ad: 'Plinius, Doğa Tarihi',
     bas: -77,
     bit: -77,
-    etiket: 'bulgu',
+    etiket: 'kaynak',
     cumle: 'Plinius (MS 77 civarı) Syene\'de öğle gölgesinin kalmadığını ve bu iş için kazılan bir kuyunun tamamen aydınlandığını yazıyor (2.183).',
     kaynak: 'Plinius, Naturalis Historia 2.183',
   },
@@ -63,39 +67,43 @@ export const noktalar = [
   },
 ];
 
-Eratosthenes'in Dünya'yı gölgeyle ölçmesini hep bir cümleyle duydum: "Syene'de Güneş kuyunun dibine vuruyordu, İskenderiye'de çubuğun gölgesi vardı." Bu sayfada o cümleyi parçalarına ayırıyorum. Gölgeler, seçtiğin yılın ve günün Güneş'iyle çiziliyor (eğiklik ve yörünge o yıla göre hesaplanıyor), şehirlerin koordinatları gerçek.
+Eratosthenes'in Dünya'yı gölgeyle ölçmesini hep bir cümleyle duydum: "Syene'de Güneş kuyunun dibine vuruyordu, İskenderiye'de çubuğun gölgesi vardı." Bu sayfada o cümleyi parçalarına ayırıyorum: iki yer aynı küre üzerinde, aynı anda, seçtiğin yılın Güneş'iyle aydınlanıyor.
 
-<Etiketli tur="bulgu" kaynak="MacTutor, Eratosthenes" kaynakUrl="https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/">
+<Eratosthenes3B />
+
+## Sahnede ne var
+
+Yıl, gün ve saat senin elinde: gündönümünü ya da başka bir günü seç, "Syene öğlesi" ve "İskenderiye öğlesi" düğmeleri o şehrin Güneş'inin en yüksek olduğu ana atlıyor. İki şehrin öğle anı aynı değil, çünkü İskenderiye Syene'nin yaklaşık 3° batısında; sahnede ikisini ayrı ayrı görebilirsin. "Uzaydan bak" kamerayı geri çekiyor: kuyu ve çubuk Dünya'ya göre küçülüyor (sahnenin altındaki büyütme yazısı ×26 546'dan ×1'e iniyor), ışınlar paralel kalıyor ve İskenderiye'deki açı Dünya'nın merkezinde aynı renkle tekrar çıkıyor. Varsayılan yıl MÖ 240; bu, Eratosthenes'in ölçümü için kabaca bir tarih. Kesin yıl bilinmiyor.
+
+<Etiketli tur="tamamlama">
+MÖ 240 benim seçtiğim, ölçümün olabileceği bir yıl. Eratosthenes'in Kütüphane'nin başına geçtiği tarih MÖ 235 civarı; ölçümün bundan önce mi sonra mı yapıldığını bilmiyorum. Yılı değiştirirsen sonuç neredeyse hiç oynamıyor, çünkü eğiklik bu sürede çok az değişiyor. Kuyuyu ve çubuğu da ben çizdim: ikisi de temsilî, ölçüleri kaynaklarda yok. Liman ve Kütüphane gibi bilinmeyen yapıları çizmedim; yalnız zemin ve ışık var.
+</Etiketli>
+
+## Kaynak ne diyor
+
+<Etiketli tur="kaynak" kaynak="MacTutor, Eratosthenes" kaynakUrl="https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/">
 Eratosthenes, Ptolemaios hanedanı döneminde İskenderiye'de yaşadı: III. Ptolemaios onu İskenderiye'ye çağırdı ve sonradan Kütüphane'nin başına getirdi. Doğum ve ölüm yılları kesin değil; yaklaşık MÖ 276 – MÖ 195.
 </Etiketli>
 
-<Etiketli tur="bulgu" kaynak="Carman ve Evans, The Two Earths of Eratosthenes, Isis 106 (2015)">
+<Etiketli tur="kaynak" kaynak="Carman ve Evans, The Two Earths of Eratosthenes, Isis 106 (2015)">
 Eratosthenes'in kendi yazdığı metin günümüze ulaşmadı. Ölçümün ayrıntılarını bize Kleomedes aktarıyor (Dairesel Hareketler, I.10; bazı çevirilerde I.7). Kleomedes'in varsayımları şunlar: iki şehir aynı meridyende, aralarında 5000 stadyon var, Güneş ışınları paralel, ve İskenderiye'deki gölge açısı dairenin 1/50'si. Sonuç: 250 000 stadyon.
 </Etiketli>
 
 <div style="border:2px solid var(--vurgu-2);border-radius:12px;padding:0.1rem 0.9rem;margin:1.4rem 0;">
-<Etiketli tur="bulgu" kaynak="Plinius, Naturalis Historia 2.183; Strabon, Coğrafya 17.1.48">
+<Etiketli tur="kaynak" kaynak="Plinius, Naturalis Historia 2.183; Strabon, Coğrafya 17.1.48">
 **Herkes böyle anlatır ama kaynakta böyle.** Kuyu hikâyesi Kleomedes'te yok. Kleomedes'in anlatımında Syene'de Güneş'in tepede olduğu, yani gölgenin kalmadığı geçiyor; kuyudan söz etmiyor. Kuyuyu Plinius yazıyor: Syene'de yaz gündönümü öğlesinde gölge kalmıyor ve bu iş için kazılan bir kuyunun içi baştan sona aydınlanıyor. Strabon da Syene'nin dönencede olduğunu ve öğle gölgesinin kaybolduğunu söylüyor. Bu iki antik anlatımda kuyu, Syene'de Güneş'in tam tepede olduğunun bir göstergesi olarak geçiyor; hiçbirinde Eratosthenes'in hesabının parçası değil. Kuyuyla hesabı tek hikâyede birleştiren anlatımları modern özetlerde buluyorum (örneğin Heath'in *A History of Greek Mathematics*'i gözlemi, kuyunun aynı anda tamamen aydınlandığı notuyla birlikte veriyor).
 </Etiketli>
 </div>
 
-## Sahne
 
-Sahnede iki şehir var. Yıl, gün ve saat senin elinde: gündönümünü ya da başka bir günü seç, "Syene öğlesi" ve "İskenderiye öğlesi" düğmeleri o şehrin Güneş'inin en yüksek olduğu ana atlıyor. Soldaki büyük çizim Dünya'nın kesiti; sağdaki ikisi Syene'deki kuyu ve iki şehirdeki 1 metrelik çubuk. Varsayılan yıl MÖ 240; bu, Eratosthenes'in ölçümü için kabaca bir tarih. Kesin yıl bilinmiyor.
-
-<Etiketli tur="tamamlama">
-MÖ 240 benim seçtiğim, ölçümün olabileceği bir yıl. Eratosthenes'in Kütüphane'nin başına geçtiği tarih MÖ 235 civarı; ölçümün bundan önce mi sonra mı yapıldığını bilmiyorum. Yılı değiştirirsen sonuç neredeyse hiç oynamıyor, çünkü eğiklik bu sürede çok az değişiyor.
-</Etiketli>
-
-<Eratosthenes />
 
 ## Açıdan çevreye
 
-Dört adımı sahnede sırayla açabilirsin. Her adımın neden yapıldığını yazıyorum.
+Dört adımı sahnedeki düğmelerle sırayla açabilirsin; 2. adım kamerayı uzaya götürür. Her adımın neden yapıldığını yazıyorum.
 
 **1. Gölge açısı.** Çubuğun boyu $b$, gölgenin boyu $g$ ise Güneş ışını ile çubuk arasındaki açı $\theta$ için $\tan \theta = g / b$. Gölgeyi bir açıya çevirmem gerekiyor, çünkü Dünya'nın çevresi uzunlukla değil açıyla ilgili.
 
-**2. Merkezdeki açı.** Güneş çok uzakta olduğu için ışınlarını paralel alıyorum. Syene'de ışın çubukla (neredeyse) aynı doğrultuda. İskenderiye'deki çubuk Dünya'nın merkezine doğru uzanan yarıçap boyunca duruyor. Paralel iki doğruyu bir kesen doğrunun yaptığı karşıt-iç açılar eşit olduğu için, İskenderiye'deki $\theta$ açısı iki şehrin Dünya'nın merkezinden görülme açısına eşit.
+**2. Merkezdeki açı.** Güneş çok uzakta olduğu için ışınlarını paralel alıyorum. Syene'de ışın çubukla (neredeyse) aynı doğrultuda. İskenderiye'deki çubuk Dünya'nın merkezine doğru uzanan yarıçap boyunca duruyor. Paralel iki doğruyu bir kesen doğrunun yaptığı iç ters açılar eşit olduğu için, İskenderiye'deki $\theta$ açısı iki şehrin Dünya'nın merkezinden görülme açısına eşit.
 
 **3. Yay oranı.** İki şehir arasındaki yay, tam çevrenin $\theta / 360^\circ$ kadarı. Yay uzunluğuna $s$ dersem
 
@@ -117,13 +125,15 @@ $$h = \frac{s}{\tan z_1 - \tan z_2}$$
 
 MÖ 240'ın yaz gündönümü için $h \approx 6\,330$ km çıkıyor. Yani iki gölge, "Güneş birkaç bin kilometre yukarıda, Dünya düz" demekle de aynı oranda tutarlı.
 
-Üçüncü bir şehir eklersem iki model farklı açı verir. Ama sahnede gördüğün gibi, Meroë, Rodos, Bizans ve Ankara için bu fark bir derecenin çok altında kalıyor; Güneş'in kendi çapı 0,53° ve bir çubuğun gölgesini bundan iyi okuyamazsın. Farkın gölgeyle görünür olması için Tromsø ya da Cape Town gibi çok uzak bir şehir gerekiyor; o şehirler Eratosthenes'in dünyasında yoktu.
+Üçüncü bir şehir eklersem iki model farklı açı verir. Ama aşağıdaki bölümde gördüğün gibi, Meroë, Rodos, Bizans ve Ankara için bu fark bir derecenin çok altında kalıyor; Güneş'in kendi çapı 0,53° ve bir çubuğun gölgesini bundan iyi okuyamazsın. Farkın gölgeyle görünür olması için Tromsø ya da Cape Town gibi çok uzak bir şehir gerekiyor; o şehirler Eratosthenes'in dünyasında yoktu.
 
 <Etiketli tur="bulgu">
-Bu sayfanın hesabına göre, MÖ 240 yaz gündönümü öğlesinde küre ile düz model arasındaki fark şu: Meroë 0,01°, Rodos 0,13°, Ankara 0,32°, Bizans 0,40°; Tromsø 7,0°, Cape Town 12,3°. Okuma payını (çubuk ve gölge ölçümünün belirsizliğini) sahnedeki kaydırıcıyla büyütüp küçültebilirsin.
+Bu sayfanın hesabına göre, MÖ 240 yaz gündönümü öğlesinde küre ile düz model arasındaki fark şu: Meroë 0,01°, Rodos 0,13°, Ankara 0,32°, Bizans 0,40°; Tromsø 7,0°, Cape Town 12,3°. Okuma payını (çubuk ve gölge ölçümünün belirsizliğini) aşağıdaki kaydırıcıyla büyütüp küçültebilirsin.
 </Etiketli>
 
-Düz modeli asıl çürüten gün batımı. Güneş birkaç bin kilometre yukarıda bir çember çiziyorsa, yerde bir gözlemci onu bir kez bile ufka inerken göremez. Sahnede "Günü akıt" düğmesine bas: kürede Güneş ufkun altına iniyor ve çapı değişmiyor. Düz modelde İskenderiye için Güneş en az yaklaşık 24° yükseklikte kalıyor (batmıyor) ve ufka yaklaştıkça çapı yaklaşık 2,4 kat küçülüyor. Gerçekte Güneş batıyor ve gün içinde çapı gözle görülür biçimde değişmiyor.
+<EratosthenesGunAkit />
+
+Düz modeli asıl çürüten gün batımı. Güneş birkaç bin kilometre yukarıda bir çember çiziyorsa, yerde bir gözlemci onu bir kez bile ufka inerken göremez. Yukarıdaki panelde "Günü akıt" düğmesine bas: kürede Güneş ufkun altına iniyor ve çapı değişmiyor. Düz modelde İskenderiye için Güneş en az yaklaşık 24° yükseklikte kalıyor (batmıyor) ve ufka yaklaştıkça çapı yaklaşık 2,4 kat küçülüyor. Gerçekte Güneş batıyor ve gün içinde çapı gözle görülür biçimde değişmiyor.
 
 <Etiketli tur="yorum">
 "İki gölge tek başına yetmez, ama gün batımı yeter" bu sayfanın cümlesi, Eratosthenes'in cümlesi değil. Eratosthenes Dünya'nın küre olduğunu zaten varsayıyordu; ölçümünün amacı çevreyi bulmaktı, düz Dünya'yı çürütmek değildi. Düz modeli burada, iki gölgenin neyi kanıtlayıp neyi kanıtlamadığını görmek için kuruyorum.
@@ -131,7 +141,7 @@ Düz modeli asıl çürüten gün batımı. Güneş birkaç bin kilometre yukar�
 
 ## Hata nereden geliyor?
 
-Sahnedeki çubuklar dört kalemi tek başına gösteriyor. Hepsini seçtiğim yıl için bu sayfanın kendi hesabından çıkardım.
+Aşağıdaki çubuklar dört kalemi tek başına gösteriyor. Hepsini seçtiğim yıl için bu sayfanın kendi hesabından çıkardım.
 
 <Etiketli tur="yorum" kaynak="Hultsch; Engels, American Journal of Philology 106 (1985); Wikipedia, Stadion (unit)" kaynakUrl="https://en.wikipedia.org/wiki/Stadion_(unit)">
 **Stadyonun uzunluğu.** Bu, sonucu en çok oynatan kalem ve kesin değil. Hultsch'un önerdiği Mısır stadyonu 157,5 m; Attika stadyonu 185 m (Engels 1985). Başka önerilerin 150 ile 210 m arasında olduğu yazılıyor. Aynı 250 000 stadyon, 157,5 m ile yaklaşık 39 375 km, 185 m ile yaklaşık 46 250 km ediyor. Gerçek meridyen çevresi yaklaşık 40 008 km.
@@ -149,6 +159,8 @@ Sahnedeki çubuklar dört kalemi tek başına gösteriyor. Hepsini seçtiğim y�
 **Güneş bir nokta değil.** Güneş diskinin yarıçapı yaklaşık 0,27°. Gölgenin kenarını mı ortasını mı okuduğuna göre açı bu kadar oynar; bu, 7,1°'lik bir açıda yaklaşık %3,8'e karşılık geliyor.
 </Etiketli>
 
+<EratosthenesHata />
+
 Bu dört kalem birbirini kısmen götürüyor; Eratosthenes'in sonucu (157,5 m ile %1,6 düşük) onların bileşiminin ve yuvarlak sayıların (5000 stadyon, tam 1/50) toplamı. Sonucun tutması bir ölçüm mucizesi değil; bir kısım hata bir kısım hatayı silmiş olabilir.
 
 ## Kuyu penceresi: "tam gün" kaç gün?
@@ -159,21 +171,25 @@ $$\tan z \le \frac{w / 2}{D}$$
 
 olması gerekiyor: kuyunun genişliği $w$, derinliği $D$. Işık kuyuya $z$ açısıyla girerse dipte $D \tan z$ kadar yana kayar; kayma yarım genişliği aşarsa dibin ortası gölgede kalır. Güneş diskinin yarıçapını eşiğe ekliyorum, çünkü diskin bir kenarı bile dibe ulaşırsa ışık var sayıyorum.
 
-Sahnede genişliği ve derinliği kaydırıcıyla değiştirebilirsin. 1 m genişliğinde, 10 m derinliğindeki bir kuyuda dibin ortası öğle anında yılda yaklaşık 57 gün aydınlanıyor (gündönümünden yaklaşık ±28 gün); 2 m genişliğinde olsa yaklaşık 82 gün. Yani "tam gün" kuyunun ölçüsüne bağlı bir idealleştirme.
+Genişliği ve derinliği kaydırıcıyla değiştirebilirsin; sahnedeki kuyu da aynı ölçülerle değişir. 1 m genişliğinde, 10 m derinliğindeki bir kuyuda dibin ortası öğle anında yılda yaklaşık 57 gün aydınlanıyor (gündönümünden yaklaşık ±28 gün); 2 m genişliğinde olsa yaklaşık 82 gün. Yani "tam gün" kuyunun ölçüsüne bağlı bir idealleştirme.
 
 <Etiketli tur="tamamlama">
 Kuyunun genişliğini ve derinliğini ben seçiyorum: kaynaklar bu ölçüleri vermiyor. Kuyuyu güneşin düşey düzleminde bir yarık gibi kesiyorum; gerçek kuyu yuvarlak olurdu.
 </Etiketli>
 
-Sahnedeki küçük grafik başka bir şey gösteriyor: Syene dönencenin kuzeyinde mi güneyinde mi, ve bu yıldan yıla nasıl değişiyor. Eğiklik yavaşça azalıyor. Bu sayfanın hesabına göre eğiklik Syene'nin enlemine yaklaşık MÖ 3800'de eşitti; o yıllarda Güneş yılda bir gün tam tepedeydi. Eratosthenes'in zamanında Syene dönencenin yaklaşık 0,37° kuzeyindeydi, bugün (eğiklik 23,44°) dönence Syene'nin yaklaşık 0,65° güneyinde.
+<EratosthenesKuyu />
+
+Yukarıdaki grafik başka bir şey gösteriyor: Syene dönencenin kuzeyinde mi güneyinde mi, ve bu yıldan yıla nasıl değişiyor. Eğiklik yavaşça azalıyor. Bu sayfanın hesabına göre eğiklik Syene'nin enlemine yaklaşık MÖ 3800'de eşitti; o yıllarda Güneş yılda bir gün tam tepedeydi. Eratosthenes'in zamanında Syene dönencenin yaklaşık 0,37° kuzeyindeydi, bugün (eğiklik 23,44°) dönence Syene'nin yaklaşık 0,65° güneyinde.
 
 ## Kendin ölç
 
-Aynı yöntemi Ankara ve Asvan için denemek mümkün: iki şehir neredeyse aynı meridyende (boylam farkı yaklaşık 0,04°) ve aralarında yaklaşık 1 760 km var. Sahnenin altındaki "Kendin ölç" kutusuna aynı gün, her iki yerde yerel öğle anında ölçtüğün çubuk boyunu ve gölgeni gir. İstersen "Modelden doldur" düğmesi seçtiğin gün için hesaplanmış değerleri yazar; bu değerler **ölçülmedi, hesaplandı** diye işaretli kalır, kendi ölçtüğünü yazdığın anda etiket "senin ölçtüğün" olarak değişir.
+Aynı yöntemi Ankara ve Asvan için denemek mümkün: iki şehir neredeyse aynı meridyende (boylam farkı yaklaşık 0,04°) ve aralarında yaklaşık 1 760 km var. Aşağıdaki kutuya aynı gün, her iki yerde yerel öğle anında ölçtüğün çubuk boyunu ve gölgeni gir. İstersen "Modelden doldur" düğmesi seçtiğin gün için hesaplanmış değerleri yazar; bu değerler **ölçülmedi, hesaplandı** diye işaretli kalır, kendi ölçtüğünü yazdığın anda etiket "senin ölçtüğün" olarak değişir.
 
 <Etiketli tur="tamamlama">
 Ankara ya da başka bir şehirde gerçek bir ölçüm yapmadım; bu sayfadaki hiçbir değer benim ölçümüm değil. Kutudaki değerler, sen yazana ya da düğmeyle modelden doldurana kadar boş ya da hesaplanmış.
 </Etiketli>
+
+<EratosthenesOlc />
 
 ## Zaman çizgisi
 

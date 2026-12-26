@@ -1,0 +1,89 @@
+---
+// ERATOSTHENES ANA SAHNESİ (v0.49.0, 3B). Solda Syene'de kuyu, sağda İskenderiye'de dikili çubuk; aynı küre, aynı evrensel an, o yılın Güneşi.
+// Geometri: eratosthenes-uzay.ts · hesap: eratosthenes-geo.ts · çizim: eratosthenes3b.ts · Güneş: uruk-geo.ts
+// Model sınırları: Dünya R = 6371 km'lik küre; kırılma yok; kuyu ve çubuk temsilî (kaynaklar ölçü vermiyor).
+// Three.js yalnız sahne ekrana yaklaşınca yüklenir. MDX içinde: <Eratosthenes3B />
+import './eratosthenes.css';
+---
+
+<figure class="er er3" data-er3>
+  <div class="er-ust">
+    <label class="er-kay">Yıl (MÖ) <input type="number" data-yil min="1" max="6000" step="1" value="240" inputmode="numeric" /></label>
+    <label class="er-kay">Gün <input type="range" data-gun min="-182" max="182" step="1" value="0" /><span data-gun-yazi></span></label>
+    <label class="er-kay">An <input type="range" data-saat min="0" max="24" step="0.01" value="12" /><span data-saat-yazi></span></label>
+    <div class="er-dugmeler">
+      <button type="button" data-oglen-sy>Syene öğlesi</button>
+      <button type="button" data-oglen-al>İskenderiye öğlesi</button>
+      <button type="button" data-gundonumu>Gündönümü</button>
+      <button type="button" data-oynat aria-pressed="false">Günü oynat</button>
+    </div>
+  </div>
+  <p class="er-kucuk e3-kucuk"><span data-jul-yazi></span><span data-egiklik-yazi></span><span>Jülyen tarih yaklaşık, geriye uzatılmış; Mısır'ın o yıllardaki takvimi farklıydı.</span></p>
+
+  <div class="e3-sahne" data-e3-sahne>
+    <div class="e3-etiketler" data-e3-etiketler></div>
+    <div class="e3-ust-sol" data-e3-an></div>
+    <div class="e3-ust-sag"><button type="button" data-e3-tam aria-pressed="false" aria-label="Tam ekran">Tam ekran</button></div>
+    <div class="e3-alt-bar">
+      <button type="button" data-e3-gorunum aria-label="Yerden ya da uzaydan bak"><span data-gorunum-yazi>Yerden bak</span> ⇄</button>
+      <input type="range" data-e3-t min="0" max="1" step="0.005" value="0" aria-label="Yerden bakıştan uzaydan bakışa" />
+      <span class="e3-buyutme" data-e3-buyutme></span>
+    </div>
+  </div>
+
+  <div class="e3-bar">
+    <label class="er-kay">Kuyunun genişliği <input type="range" data-kuyu-w min="0.5" max="4" step="0.1" value="1" /><span data-kuyu-w-yazi></span></label>
+    <label class="er-kay">Kuyunun derinliği <input type="range" data-kuyu-d min="3" max="30" step="1" value="10" /><span data-kuyu-d-yazi></span></label>
+    <div class="er-dugmeler" role="group" aria-label="Kameranın baktığı yer">
+      <button type="button" data-odak="orta" aria-pressed="true">İki yer</button>
+      <button type="button" data-odak="sy" aria-pressed="false">Kuyuya bak</button>
+      <button type="button" data-odak="al" aria-pressed="false">Çubuğa bak</button>
+    </div>
+  </div>
+  <p class="er-kucuk" data-e3-bilgi></p>
+  <p class="er-kucuk">Sürükle: döndür. Kuyu ve çubuk <b>temsilî</b>: kaynaklar bu ölçüleri vermiyor, ben seçtim. Çubuk 4 m; gölgesinin boyu, çubuğun boyu ile gerçek orandadır.</p>
+
+  <div class="er-adimlar" role="group" aria-label="Açıdan çevreye adımlar">
+    <button type="button" data-adim-dugme="1" aria-pressed="true">1 · Gölge açısı</button>
+    <button type="button" data-adim-dugme="2" aria-pressed="false">2 · Merkezdeki açı</button>
+    <button type="button" data-adim-dugme="3" aria-pressed="false">3 · Yay</button>
+    <button type="button" data-adim-dugme="4" aria-pressed="false">4 · Çevre</button>
+  </div>
+  <p class="er-metin" data-adim-metin aria-live="polite"></p>
+  <p class="er-kucuk" data-e3-yedek hidden>Bu tarayıcıda WebGL çalışmıyor; 3B sahne gösterilemiyor. Aşağıdaki bölümler yine de çalışıyor.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-er3]:not([data-hazir])').forEach((kok) => {
+      const sahne = kok.querySelector<HTMLElement>('[data-e3-sahne]');
+      if (!sahne) return;
+      kok.dataset.hazir = '';
+      let basladi = false;
+      const baslat = async () => {
+        if (basladi) return;
+        basladi = true;
+        try {
+          const modul = await import('../../scripts/kadim/eratosthenes3b');
+          modul.eratosthenes3bKur(kok);
+        } catch (e) {
+          console.error('Eratosthenes 3B açılamadı', e);
+          kok.querySelector<HTMLElement>('[data-e3-yedek]')!.hidden = false;
+        }
+      };
+      // Three.js yalnız sahne ekrana yaklaşınca yüklenir
+      const gozlem = new IntersectionObserver(
+        (kayit) => {
+          if (kayit.some((k) => k.isIntersecting)) {
+            gozlem.disconnect();
+            void baslat();
+          }
+        },
+        { rootMargin: '300px' },
+      );
+      gozlem.observe(sahne);
+    });
+  });
+</script>
