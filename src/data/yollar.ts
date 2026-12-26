@@ -54,6 +54,12 @@ export const yollar: Yol[] = [
     { sayfa: 'fizik/lazer-ve-optik/lazer-kosullari', cumle: 'Gelen foton bir eşini daha çıkarıyor; ışık çoğalıyor.' },
     { sayfa: 'astronomi/gunes-sistemi/gezgin', cumle: "Güneş'ten ışık gönder, gezegenlere ne zaman vardığını izle." },
   ] },
+  { id: 'gor-olc', ad: 'Ne görüyorsun, ne ölçüyorsun', fikir: 'Gözüne ulaşan ışıkla, her yeri aynı anda ölçseydin bulacağın şey ayrı şeylerdir. Işığın yolculuğu ikisinin arasına girer.', duraklar: [
+    { sayfa: 'fizik/ozel-gorelilik/isik-hizina-yaklasan-tren', cumle: 'Trenin ölçülen boyu kısalıyor; görünen hali ışığın varış süresi, renk ve sapmayla ayrıca değişiyor.' },
+    { sayfa: 'fizik/ozel-gorelilik/isik-saati-ve-uzay-zaman', cumle: 'Aynı anda olmak çerçeveye bağlı; çizimde iki gözlemcinin "şimdi"si farklı çizgiler.' },
+    { sayfa: 'astronomi/gunes-sistemi/gezgin', cumle: "Güneş'ten çıkan ışık gezegenlere vardığında gördüğüm, o anki halleri değil." },
+    { sayfa: 'fizik/dalga-optigi/girisimolcer', cumle: 'Ölçtüğüm şey ışığın yol farkı; aynanın kaymasını ondan çıkarıyorum.' },
+  ] },
   { id: 'gok', ad: 'Aynı gök', fikir: 'Ayetin andığı, gözün gördüğü ve hesabın çizdiği aynı gökyüzü. Biri ötekinin kanıtı değil; yan yana duruyorlar.', duraklar: [
     { sayfa: 'kuran/sureler/sems', cumle: "Güneş'e, ardından gelen Ay'a, gündüze ve geceye yemin." },
     { sayfa: 'kuran/sureler/tarik', cumle: 'Gece beliren yıldız; hangisi olduğunu ayet söylemiyor.' },
