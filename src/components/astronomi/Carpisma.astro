@@ -1,0 +1,83 @@
+---
+// GALAKSİLER ÇARPIŞINCA: üç boyutlu sahne (kısıtlı üç cisim). mod: serbest (tüm ayarlar), gaz (gaz sıkışması), gercek (Fareler, Antenler).
+// Hesap src/scripts/astronomi/carpisma/kisitli.ts, çizim sahne.ts. Hiçbir sayı burada sabit değil: ayarlar bu dosyadaki kaydırıcılardan ve gercek.ts'ten gelir.
+import '../tezgah/tz.css';
+import { ONAYARLAR } from '../../scripts/astronomi/carpisma/gercek';
+interface Props { mod?: 'serbest' | 'gaz' | 'gercek'; }
+const { mod = 'serbest' } = Astro.props;
+const kay = [
+  { s: 'f', ad: 'Yaklaşma hızı', min: 0.7, max: 1.6, adim: 0.05, v: 0.85 },
+  { s: 'rp', ad: 'Iskalama', min: 3, max: 40, adim: 1, v: 12 },
+  { s: 'q', ad: 'Kütle oranı', min: 0.1, max: 1, adim: 0.05, v: 1 },
+  { s: 'i1', ad: 'Eğim 1', min: 0, max: 180, adim: 5, v: 30 },
+  { s: 'i2', ad: 'Eğim 2', min: 0, max: 180, adim: 5, v: 60 },
+];
+---
+
+<figure class="cp tz" data-carpisma data-mod={mod}>
+  <div class="cp-sahne" data-sahne>
+    <canvas data-tuval aria-label="İki galaksinin çarpışması: yıldızlar iki çekirdeğin çekiminde akıyor"></canvas>
+    <div class="cp-hud" data-hud></div>
+    <div class="cp-ilerleme" data-ilerleme hidden></div>
+    <div class="cp-olcek"><i data-olcek></i></div>
+    <div class="cp-ipucu">sürükle: döndür · tekerlek: yakınlaş · çift tıkla: sıfırla · boşluk: oynat</div>
+  </div>
+  <div class="cp-zaman">
+    <button class="dugme" type="button" data-oynat aria-pressed="false">Oynat</button>
+    <input type="range" data-zaman min="-300" max="1200" step="1" value="-300" aria-label="Zaman çubuğu" />
+    <span class="tz-kucuk" data-zaman-yazi></span>
+    <button class="dugme" type="button" data-tam aria-pressed="false" title="Tam ekran">Tam ekran</button>
+  </div>
+  <div class="cp-denetim">
+    {mod === 'gercek' && (
+      <div class="cp-satir" role="group" aria-label="Gerçek çift">
+        {ONAYARLAR.map((o) => <button class="dugme" type="button" data-onayar={o.id} aria-pressed="false">{o.ad}</button>)}
+        <span class="tz-kucuk" data-onayar-ad></span>
+      </div>
+    )}
+    {mod !== 'gaz' && (
+      <div class="cp-kay">
+        {kay.map((k) => (
+          <label class="tz-kaydirici"><span>{k.ad}</span><input type="range" data-s={k.s} min={k.min} max={k.max} step={k.adim} value={k.v} /><output></output></label>
+        ))}
+      </div>
+    )}
+    <div class="cp-satir">
+      {mod !== 'gaz' && <button class="dugme" type="button" data-ters aria-pressed="false">Diskler aynı yönde dönüyor</button>}
+      <button class="dugme" type="button" data-renk aria-pressed="false">Renk: başlangıç halkası</button>
+      {mod === 'gaz' && <button class="dugme" type="button" data-yildiz aria-pressed="true">Yıldızlar açık</button>}
+      {mod !== 'serbest' && <button class="dugme" type="button" data-gaz aria-pressed="false">Gaz</button>}
+      <button class="dugme" type="button" data-hesapla>Baştan çalıştır</button>
+    </div>
+    {mod === 'gaz' && <p class="tz-kucuk">Pembe: gaz parçacığı. Parlak beyaz: o hücrede karşı galaksiden de gaz var, yani iki diskin gazı üst üste bindi ve sıkıştı. Boncuk gibi kümeler yapışkan parçacık yönteminin kendi ürünü; gerçek gazın yapısı değil.</p>}
+    {mod === 'gercek' && <p class="tz-kucuk" data-onayar-kaynak></p>}
+  </div>
+</figure>
+
+<style is:global>
+  .cp { position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.7rem; display: grid; gap: 0.6rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .cp .tz-kaydirici { grid-template-columns: 7.2rem minmax(0, 1fr) 3.6rem; min-width: 0; }
+  .cp-sahne { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 78vh; min-height: 280px; border: 1px solid var(--cizgi); border-radius: 10px; background: #03050d; overflow: hidden; }
+  .cp-sahne canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+  .cp-sahne canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); }
+  .cp-hud { position: absolute; left: 0.7rem; top: 0.55rem; font: 12px var(--yazi-hud); color: var(--soluk); pointer-events: none; }
+  .cp-ilerleme { position: absolute; right: 0.7rem; top: 0.55rem; font: 12px var(--yazi-hud); color: var(--sicak); }
+  .cp-olcek { position: absolute; left: 0.7rem; bottom: 1.6rem; font: 11px var(--yazi-hud); color: var(--soluk); pointer-events: none; }
+  .cp-olcek i { display: block; height: 0; border-top: 2px solid var(--soluk); border-left: 1px solid var(--soluk); border-right: 1px solid var(--soluk); padding-top: 3px; }
+  .cp-olcek i::after { content: attr(data-yazi); }
+  .cp-ipucu { position: absolute; right: 0.7rem; bottom: 0.6rem; font: 11px var(--yazi-hud); color: var(--soluk); opacity: 0.7; pointer-events: none; }
+  .cp-zaman { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0.7rem; }
+  .cp-zaman input[type='range'] { width: 100%; accent-color: var(--vurgu); }
+  .cp-denetim { display: grid; gap: 0.5rem; }
+  .cp-kay { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 0.2rem 1rem; }
+  .cp-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .cp:fullscreen { left: 0; transform: none; width: 100vw; height: 100vh; margin: 0; border: 0; border-radius: 0; background: var(--zemin); padding: 0.8rem; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .cp:fullscreen .cp-sahne { aspect-ratio: auto; max-height: none; height: 100%; }
+  @media (max-width: 700px) { .cp-zaman { grid-template-columns: auto minmax(0, 1fr); } .cp-ipucu { display: none; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-carpisma]').forEach((kok) => yakindaCalistir(kok, async () => { await (await import('../../scripts/astronomi/carpisma/sahne')).kur(kok); })));
+</script>

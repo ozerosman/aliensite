@@ -1,0 +1,31 @@
+---
+// YILDIZLAR ÇARPIŞMAZ: tek bir karşılaştırma (Güneş 1 cm'lik bilye) ve bir beklenen sayı. Sayılar bosluk.ts'ten, derleme sırasında hesaplanır; sayfa metni bu kutuyu okur.
+import '../tezgah/tz.css';
+import { GUNES_CEVRESI_YOGUNLUK, bilyeMesafeKm, ortalamaAralik, enYakinKomsu, toplamCarpisma, capOrani } from '../../scripts/astronomi/carpisma/bosluk';
+const n = GUNES_CEVRESI_YOGUNLUK;
+const km = bilyeMesafeKm(n, 1);
+const aralik = enYakinKomsu(n);
+const N = 1e11, L = 10000, v = 300;
+const toplam = toplamCarpisma(N, n, L, v);
+const f = (x: number, k = 1) => x.toLocaleString('tr-TR', { maximumFractionDigits: k, minimumFractionDigits: k });
+---
+
+<figure class="bh tz">
+  <table class="bh-tablo">
+    <tbody>
+      <tr><th>Yıldız yoğunluğu (Güneş’in çevresi)</th><td>{f(n, 4)} yıldız / pc³ <span class="tz-kucuk">(en yakın 10 pc’lik sayım)</span></td></tr>
+      <tr><th>Bir yıldıza en yakın komşusu, ortalama</th><td>{f(aralik, 2)} pc</td></tr>
+      <tr><th>Güneş 1 cm’lik bilye olsaydı, komşu bilye</th><td><b>{f(km, 0)} km</b> ötede</td></tr>
+      <tr><th>Komşu uzaklığı / Güneş’in çapı</th><td>{f(capOrani(n), 0)} kat</td></tr>
+      <tr><th>Tüm çarpışma boyunca beklenen yıldız–yıldız çarpışması</th><td>≈ {f(toplam, 0)} <span class="tz-kucuk">({N.toExponential(0).replace('e+', '×10^')} yıldız, her biri {L / 1000} kpc yol, göreli hız {v} km/s, Güneş çevresi yoğunluğu)</span></td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<style is:global>
+  .bh { margin: 1.2rem 0; }
+  .bh-tablo { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .bh-tablo th, .bh-tablo td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
+  .bh-tablo th { color: var(--soluk); font-weight: 500; width: 46%; }
+  .bh-tablo b { color: var(--sicak); }
+</style>
