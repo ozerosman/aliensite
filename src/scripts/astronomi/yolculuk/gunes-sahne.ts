@@ -45,13 +45,15 @@ function kutu(cx: CanvasRenderingContext2D, p: { x: number; y: number; w: number
 }
 function yaz(cx: CanvasRenderingContext2D, s: string, x: number, y: number, renk = RENK.metin, hiza: CanvasTextAlign = 'left', boy = 12) {
   cx.fillStyle = renk; cx.font = `${boy}px "Space Grotesk", sans-serif`; cx.textAlign = hiza; cx.textBaseline = 'alphabetic';
+  if (!/^#[01]/.test(renk)) { cx.strokeStyle = 'rgba(5,7,18,0.85)'; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeText(s, x, y); } // parlak zeminde okunsun
   cx.fillText(s, x, y);
 }
 function ok(cx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, renk: string, kal = 2, bas = 7) {
   const a = Math.atan2(y1 - y0, x1 - x0);
+  cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = kal + 3; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.lineCap = 'butt';
   cx.strokeStyle = renk; cx.fillStyle = renk; cx.lineWidth = kal;
   cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
-  cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - bas * Math.cos(a - 0.45), y1 - bas * Math.sin(a - 0.45)); cx.lineTo(x1 - bas * Math.cos(a + 0.45), y1 - bas * Math.sin(a + 0.45)); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - bas * Math.cos(a - 0.45), y1 - bas * Math.sin(a - 0.45)); cx.lineTo(x1 - bas * Math.cos(a + 0.45), y1 - bas * Math.sin(a + 0.45)); cx.closePath(); cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = 2; cx.stroke(); cx.fill();
 }
 
 // ───────────────────────────── çekirdek: proton–proton zinciri ─────────────────────────────
@@ -200,12 +202,14 @@ export function tasinimSahnesi(): Sahne {
       for (let i = 0; i < n; i++) {
         const x = x0 + dx * (i + 0.5), faz = (t * 0.18 + i * 0.37) % 1, yu = b.h * 0.2 + faz * b.h * 0.4;
         // yükselen sıcak sütun (ortada), batan soğuk akış (kenarlarda)
+        // yüzeyin dışında (boşlukta) taşınım yok: oklar yalnız plazmanın içinde çizilir
+        const px = (2 * b.H) / b.h, yuzey = (xx: number) => { const X = (xx - b.w / 2) * px + b.kayma; return b.h / 2 - (Math.sqrt(Math.max(0, 1 - X * X)) - b.konum.r) / px; };
         cx.globalAlpha = Math.sin(faz * Math.PI) * 0.9;
-        ok(cx, x, yu + 70, x, yu, RENK.altin, 3, 9);
-        ok(cx, x + dx * 0.5, yu, x + dx * 0.5, yu + 70, RENK.cam, 2, 8);
+        if (yu > yuzey(x) + 8) ok(cx, x, yu + 70, x, yu, RENK.altin, 3, 9);
+        if (yu > yuzey(x + dx * 0.5) + 8) ok(cx, x + dx * 0.5, yu, x + dx * 0.5, yu + 70, RENK.cam, 2, 8);
         cx.globalAlpha = 1;
       }
-      const p = { x: 215, y: b.h - 175, w: 380, h: 52 };
+      const p = { x: 215, y: 78, w: 380, h: 52 };
       cx.fillStyle = RENK.zemin; cx.beginPath(); cx.roundRect(p.x, p.y, p.w, p.h, 8); cx.fill();
       yaz(cx, '↑ altın: yükselen sıcak gaz   ↓ camgöbeği: batan soğuk gaz', p.x + 12, p.y + 21, RENK.metin, 'left', 12);
       yaz(cx, 'Hücre kontrastı görünür olsun diye abartıldı (MODEL).', p.x + 12, p.y + 39, RENK.altin, 'left', 11);

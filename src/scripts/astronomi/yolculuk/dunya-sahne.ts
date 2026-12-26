@@ -12,13 +12,15 @@ import { sayiTr } from './kiyas.ts';
 
 const HUD = '11px "JetBrains Mono", monospace';
 function yaz(cx: CanvasRenderingContext2D, s: string, x: number, y: number, renk = RENK.metin, hiza: CanvasTextAlign = 'left', boy = 12) {
-  cx.fillStyle = renk; cx.font = `${boy}px "Space Grotesk", sans-serif`; cx.textAlign = hiza; cx.textBaseline = 'alphabetic'; cx.fillText(s, x, y);
+  cx.fillStyle = renk; cx.font = `${boy}px "Space Grotesk", sans-serif`; cx.textAlign = hiza; cx.textBaseline = 'alphabetic'; if (!/^#[01]/.test(renk)) { cx.strokeStyle = 'rgba(5,7,18,0.85)'; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeText(s, x, y); } // parlak zeminde okunsun
+  cx.fillText(s, x, y);
 }
 function ok(cx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, renk: string, kal = 2, bas = 8) {
   const a = Math.atan2(y1 - y0, x1 - x0);
+  cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = kal + 3; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.lineCap = 'butt';
   cx.strokeStyle = renk; cx.fillStyle = renk; cx.lineWidth = kal;
   cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
-  cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - bas * Math.cos(a - 0.45), y1 - bas * Math.sin(a - 0.45)); cx.lineTo(x1 - bas * Math.cos(a + 0.45), y1 - bas * Math.sin(a + 0.45)); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - bas * Math.cos(a - 0.45), y1 - bas * Math.sin(a - 0.45)); cx.lineTo(x1 - bas * Math.cos(a + 0.45), y1 - bas * Math.sin(a + 0.45)); cx.closePath(); cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = 2; cx.stroke(); cx.fill();
 }
 function not(b: Baglam, satirlar: [string, string?][], x = 215, y = 78, w = 470) {
   const cx = b.cx; cx.fillStyle = RENK.zemin; cx.beginPath(); cx.roundRect(x, y, w, 14 + satirlar.length * 17, 8); cx.fill();
@@ -67,7 +69,7 @@ export function mantoSahnesi(): Sahne {
           ok(cx, px - (dx / u) * 7, py - (dy / u) * 7, px + (dx / u) * 7, py + (dy / u) * 7, yuk ? RENK.altin : RENK.cam, 2.5, 9);
         }
         yaz(cx, 'sıcak, yükselen', x + (yon > 0 ? -rx - 8 : rx + 8), y0 + 4, RENK.altin, yon > 0 ? 'right' : 'left', 11);
-        yaz(cx, 'soğuk, batan', x + (yon > 0 ? rx + 8 : -rx - 8), y0 + 4, RENK.cam, yon > 0 ? 'left' : 'right', 11);
+        if (!(i % 2) && i + 1 < n) yaz(cx, 'soğuk, batan', x + gen / 2, y0 + 4, RENK.cam, 'center', 11); // iki hücre arasında tek etiket
       }
       not(b, [['Manto taşınımı: katı kaya milyonlarca yılda, yılda birkaç santimetre akar.'], ['Altın oklar sıcak ve yükselen, camgöbeği oklar soğuk ve batan kayadır.'], ['Hücre sayısı ve biçimi şematiktir; derindeki akış modelden (○ MODEL) gelir.']], 215, 78, 600);
     },
@@ -137,7 +139,7 @@ export function depremSahnesi(b0: Baglam): Sahne {
       for (const [r, ren] of kat) { cx.fillStyle = ren; cx.beginPath(); cx.arc(mx, my, r * sc, 0, 7); cx.fill(); }
       cx.strokeStyle = 'rgba(232,236,255,0.25)'; cx.lineWidth = 1; for (const r of [6371, 3480, 1221.5]) { cx.beginPath(); cx.arc(mx, my, r * sc, 0, 7); cx.stroke(); }
       yaz(cx, 'S ✕ burada durur', mx - 3480 * sc * 0.55, my + 3480 * sc * 0.85, RENK.gul, 'center', 10);
-      yaz(cx, 'dış çekirdek (sıvı)', mx + 20, my + 20, RENK.metin, 'center', 10);
+      yaz(cx, 'dış çekirdek (sıvı)', mx, my + 2100 * sc, RENK.metin, 'center', 10);
       yaz(cx, 'iç çekirdek', mx, my - 4, '#0a0a1c', 'center', 9);
       // ışınlar: sağda P (altın), solda S (camgöbeği)
       const ciz1 = (yol: Iz[], yon: number, renk: string, dalga: 'P' | 'S') => {

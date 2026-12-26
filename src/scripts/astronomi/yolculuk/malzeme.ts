@@ -1,6 +1,7 @@
 // MALZEME SAHNESİ: bulunduğun yarıçapta, gezegenin dilimine içeriden bakış. Ekranın yukarısı dışarı, aşağısı merkez.
 // Her piksel kendi yarıçapına (ρ) göre bir katmana düşer; katman sınırları böylece gezegenin eğriliğiyle, yay olarak görünür.
 //
+// Akkor katmanlarda renk yerel sıcaklıktan hesaplanır (akkor()); soğuk yerlerin farkı görünsün diye abartılıdır.
 // Dokular yalnız görüntüdür; sıcaklığı olan tek şey ışımadır: renk Planck rengi (isinim.ts, 10 000 K'ın üstünde sabit),
 // parlaklık sıcaklıkla artar. Hücre, damar ve tane desenleri gerçek ölçekli çizim değildir: yalnız o malzemenin ne tür bir
 // hareket yaptığını (yükselen/batan hücre, akan sıvı, kıvrılan katı) gösterir. Yakınlaşınca görünen ince ayrıntı gösterim amaçlıdır.
@@ -21,6 +22,7 @@ uniform float uR;        // kameranın yarıçapı (R birimi)
 uniform float uH;        // ekranın yarı yüksekliği (R birimi)
 uniform float uKayma;    // yatayda gezinme (R birimi)
 uniform sampler2D uLut;  // rgb: ışıma rengi, a: parlaklık
+uniform sampler2D uIsi;  // sıcaklık (log) → ışıma rengi
 uniform float uSinir[8]; // katmanların dış yarıçapı, içten dışa
 uniform float uTip[8];
 uniform float uEt[8];    // 0 ölçülen, 1 model, 2 tahmin (sınır çizgisi biçimi)
@@ -63,6 +65,23 @@ vec3 vor(vec2 p, float t){
   return vec3(d1, d2, id);
 }
 
+// Akkor malzeme: renk ve parlaklık YEREL sıcaklıktan gelir. x: 0 en soğuk, 1 en sıcak yer; oyn: soğuk yerin ne kadar
+// soğuk çizildiği (gösterim için abartılı). Parlaklık oranı Planck'ın 550 nm'deki oranıdır: exp(-26200 K · (1/T − 1/T_sıcak)),
+// ekran için 0,33 kuvvetiyle kodlanır. Soğuk şerit bu yüzden grileşmez, turuncuya döner. Koyu yerler aynı rengin
+// doygun hâliyle çizilir (gösterim kodlaması); 10⁴ K'ın çok üstünde renk değişmediği için farkı yalnız bu anlatır.
+vec3 akkor(vec4 L, float x, float oyn){
+  x = clamp(x, 0.0, 1.0);
+  float T0 = 700.0 * exp(L.a * 10.26);
+  float Ts = T0 * 1.1, T = T0 * mix(1.0 - oyn, 1.1, x);
+  float a = log(max(T, 701.0) / 700.0) / 10.26;
+  vec3 c = texture2D(uIsi, vec2(clamp(a, 0.0005, 0.9995), 0.5)).rgb;
+  float g = pow(exp(-26200.0 * (1.0 / T - 1.0 / Ts)), 0.33);
+  float derin = smoothstep(1.2e4, 3.0e4, T0);
+  c = pow(c, vec3(1.0 + mix(1.5, 5.0, derin) * (1.0 - x)));
+  g *= mix(1.0, mix(0.3, 1.0, x), derin);
+  return c * g * mix(0.86, 0.97, L.a);
+}
+
 vec3 sinirCizgi(float rho, float px, float t, vec3 col){
   for (int i = 0; i < 8; i++) {
     if (i >= uN) break;
@@ -94,7 +113,9 @@ void main(){
   if (rho > uSinir[uN - 1]) {
     // gezegenin dışı: boşluk
     float d = (rho - uSinir[uN - 1]) / px;
-    col = vec3(0.016, 0.018, 0.043) + vec3(0.07, 0.06, 0.05) * exp(-d / 40.0) * 0.4;
+    col = vec3(0.016, 0.018, 0.043);
+    vec4 yuz = texture2D(uLut, vec2(0.9995, 0.5));   // yüzey akkorsa ışığı kenardan taşar (kameranın saçtığı ışık)
+    col += yuz.rgb * vec3(1.0, 0.72, 0.45) * smoothstep(0.05, 0.2, yuz.a) * (0.5 * exp(-d / 14.0) + 0.16 * exp(-d / 110.0));
     gl_FragColor = vec4(sinirCizgi(rho, px, t, col), 1.0);
     return;
   }
@@ -105,7 +126,7 @@ void main(){
   for (int i = 0; i < 8; i++) if (i == k) tip = uTip[i];
   vec4 L = texture2D(uLut, vec2(clamp(rho, 0.0, 0.9999), 0.5));
   float B = pow(L.a, 0.5);
-  float ek = 0.1 + 1.0 * B;  // gösterim kazancı: parlaklık sıcaklıkla artar, ama beyaza taşıp ayrıntıyı silmez
+  float isik = 0.0;          // 1: renk akkor() ile hazır, omuz uygulanmaz
 
   if (tip < 0.5) {            // 0 çekirdek plazması: yoğun, çalkantılı, ince parlak damarlı (füzyon bölgesi)
     float f = 22.0; vec3 s = vec3(P * f, t * 0.05);
@@ -115,17 +136,16 @@ void main(){
     float rid = 1.0 - abs(2.0 * fbm(s2 * 4.0 + 3.1, px * f * 4.0) - 1.0);
     float rid2 = 1.0 - abs(2.0 * fbm(s2 * 9.0 + 1.7, px * f * 9.0) - 1.0);
     float v = 0.28 + 1.0 * smoothstep(0.25, 0.8, n) + 0.55 * pow(rid, 5.0) + 0.3 * pow(rid2, 6.0);
-    col = L.rgb * ek * v;
-  } else if (tip < 1.5) {     // 1 ışınım plazması: sakin, kabuk kabuk katmanlı (taşınım yok); ince, parlak yay çizgileri
+    col = akkor(L, 0.08 + 0.62 * v, 0.3); isik = 1.0;
+  } else if (tip < 1.5) {     // 1 ışınım plazması: sakin ve düzgün; taşınım yok, yalnız yarıçapla değişen hafif katmanlaşma
     vec3 s = vec3(rho * 90.0, phi * rho * 9.0 + t * 0.01, t * 0.03);
     float a = fbm(s, px * 90.0);
     float b = fbm(vec3(P * 70.0, t * 0.04), px * 70.0);
     float kabuk = 0.5 + 0.5 * sin(rho * 520.0 + 7.0 * (a - 0.5));
-    float ince = pow(kabuk, 3.0);
-    float v = 0.3 + 0.8 * (a - 0.2) + 0.45 * ince + 0.4 * (b - 0.5);
-    col = L.rgb * ek * max(v, 0.08);
+    float v = 0.5 + 0.55 * (a - 0.5) + 0.07 * (kabuk - 0.5) + 0.5 * (b - 0.5);
+    col = akkor(L, v, 0.3); isik = 1.0;
   } else if (tip < 2.5 || tip < 3.5) {   // 2 taşınım hücreleri, 3 taneler (granül)
-    bool tane = tip > 2.5;
+    bool tane = tip > 2.5 || (uH < 0.01 && rho > 0.99);   // yüzeyin hemen altında hücreler taneler kadar küçüktür
     float f = tane ? 1.0 / 0.0014 : mix(34.0, 9.0, smoothstep(1.0, 0.72, rho));
     vec2 w = vec2(fbm(vec3(P * f * 0.35, t * 0.03), px * f * 0.35), fbm(vec3(P * f * 0.35 + 5.2, t * 0.03), px * f * 0.35)) - 0.5;
     vec3 v = vor(P * f + w * 1.6, t * 0.6);
@@ -134,16 +154,15 @@ void main(){
     float ince = fbm(vec3(P * f * 4.0, t * 0.05), px * f * 4.0) - 0.5;
     float x = mix(0.28, 1.0, serit) * (0.55 + 0.55 * merkez) + 0.22 * ince * serit;
     x = max(mix(1.0, x, uKontrast), 0.02);
-    col = L.rgb * ek * x * (0.88 + 0.24 * v.z);
-    if (tane) col *= 0.92 + 0.2 * smoothstep(1.0, 0.999, rho);
+    col = akkor(L, x * (0.88 + 0.2 * v.z), 0.66); isik = 1.0;
   } else if (tip < 4.5) {     // 4 katı demir: ince taneli, kristalleri dönme eksenine (dikey) dizili (sismik anizotropi)
     vec2 e = vec2(P.x * 260.0, P.y * 70.0);                       // eksen boyunca uzamış taneler
     float g1 = fbm(vec3(e, 1.0), px * 260.0);
     float g2 = fbm(vec3(e * vec2(2.7, 2.2) + 4.0, 2.0), px * 260.0 * 2.7);
     float lif = 1.0 - abs(2.0 * g2 - 1.0);
     float genis = fbm(vec3(P * 9.0, t * 0.01), px * 9.0);
-    float v = 0.45 + 0.75 * g1 + 0.55 * pow(lif, 4.0) + 0.5 * (genis - 0.5);
-    col = L.rgb * ek * v;
+    float v = 0.1 + 0.75 * g1 + 0.35 * pow(lif, 4.0) + 0.5 * (genis - 0.5);
+    col = akkor(L, v, 0.36); isik = 1.0;
   } else if (tip < 5.5) {     // 5 sıvı demir: akan, burgaç burgaç, parlak damarlı
     vec2 p = P * 15.0;
     float zt = t * 0.22;
@@ -152,7 +171,7 @@ void main(){
     float f = fbm(vec3(p + 4.0 * b, zt * 0.6), px * 15.0);
     float rid = pow(1.0 - abs(2.0 * f - 1.0), 5.0);
     float m = smoothstep(0.18, 0.9, f);
-    col = L.rgb * ek * (0.16 + 1.15 * m + 0.9 * rid);
+    col = akkor(L, 0.05 + 0.75 * m + 0.4 * rid, 0.34); isik = 1.0;
   } else if (tip < 6.5) {     // 6 manto kayası: katı, ağır ağır kıvrılan katmanlar; taneli; sıcaklık farkı hafif ışıma farkı yapar
     vec2 p = P * 7.0;
     vec2 w = vec2(fbm(vec3(p * 0.9, t * 0.004), px * 6.0), fbm(vec3(p * 0.9 + 9.1, t * 0.004), px * 6.0)) - 0.5;
@@ -183,7 +202,7 @@ void main(){
   col = sinirCizgi(rho, px, t, col);
   // yumuşak omuz, parlaklık üzerinden: ışıma renginin tonu (Planck rengi) beyaza kaçmadan korunur
   float Y = dot(col, vec3(0.299, 0.587, 0.114));
-  col *= (1.0 - exp(-1.2 * Y)) / max(Y, 1e-4);
+  if (isik < 0.5) col *= (1.0 - exp(-1.2 * Y)) / max(Y, 1e-4);
   col *= 1.0 - 0.28 * dot(q, q) * 0.5;
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -208,12 +227,17 @@ export function malzemeKur(kap: HTMLElement): MalzemeSahnesi {
   const lut = new THREE.DataTexture(lutVeri, LUT_N, 1, THREE.RGBAFormat, THREE.FloatType);
   lut.minFilter = lut.magFilter = THREE.NearestFilter;
   lut.needsUpdate = true;
+  const isiVeri = new Float32Array(LUT_N * 4);
+  for (let i = 0; i < LUT_N; i++) isiVeri.set([...isinimRengiSRGB(700 * Math.exp(((i + 0.5) / LUT_N) * 10.26)), 1], i * 4);
+  const isi = new THREE.DataTexture(isiVeri, LUT_N, 1, THREE.RGBAFormat, THREE.FloatType);
+  isi.minFilter = isi.magFilter = THREE.NearestFilter;
+  isi.needsUpdate = true;
   const sinir = new Array(8).fill(1), tip = new Array(8).fill(0), et = new Array(8).fill(0);
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uR: { value: 1 }, uH: { value: 0.2 }, uKayma: { value: 0 },
-      uLut: { value: lut }, uSinir: { value: sinir }, uTip: { value: tip }, uEt: { value: et }, uN: { value: 3 },
+      uLut: { value: lut }, uIsi: { value: isi }, uSinir: { value: sinir }, uTip: { value: tip }, uEt: { value: et }, uN: { value: 3 },
       uOkt: { value: 9 }, uKontrast: { value: 1 }, uMikro: { value: 0 }, uDonuk: { value: 0 },
     },
     depthTest: false, depthWrite: false,
@@ -261,6 +285,6 @@ export function malzemeKur(kap: HTMLElement): MalzemeSahnesi {
     },
     kalite(d) { dusuk = d; boyutla(); },
     boyutla,
-    yokEt() { izleyici.disconnect(); renderer.dispose(); mat.dispose(); lut.dispose(); renderer.domElement.remove(); },
+    yokEt() { izleyici.disconnect(); renderer.dispose(); mat.dispose(); lut.dispose(); isi.dispose(); renderer.domElement.remove(); },
   };
 }

@@ -38,7 +38,7 @@ export function cubukKonumu(p: Profil, r: number): number {
 }
 
 /** Bu katmanda ekranın yarı yüksekliği (R birimiyle): katman kalınlığına göre, `yakin` ile bölünür. */
-export function gorusYuksekligi(k: Katman, yakin: number, enAz = 0.0012): number {
+export function gorusYuksekligi(k: Katman, yakin: number, enAz = 0.003): number {
   const kalin = k.dis - k.ic;
   return Math.min(0.45, Math.max(0.55 * kalin, enAz)) / Math.max(1, yakin);
 }
