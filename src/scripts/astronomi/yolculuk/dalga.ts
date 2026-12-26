@@ -31,7 +31,9 @@ export function dilimler(w: Dalga, M: DalgaModel = DUNYA_MODEL): Dilim[] {
     const a = TABLO[i - 1], b = TABLO[i];
     const r0 = a[0] * R_KM, r1 = b[0] * R_KM;
     if (r1 - r0 < 1e-6) continue; // süreksizlik satırı
-    d.push({ r0, r1, v0: a[sut], v1: b[sut], s: (b[sut] - a[sut]) / (r1 - r0) });
+    // Kalın dilim (Mars'ın tek satırlık çekirdeği gibi) ince dilimlere bölünür: tek dilimde ışın, düz gitmesi gereken yerde kırık çıkıyordu
+    const n = Math.max(1, Math.ceil((r1 - r0) / 100)), s = (b[sut] - a[sut]) / (r1 - r0);
+    for (let k = 0; k < n; k++) { const x0 = r0 + ((r1 - r0) * k) / n, x1 = r0 + ((r1 - r0) * (k + 1)) / n; d.push({ r0: x0, r1: x1, v0: a[sut] + s * (x0 - r0), v1: a[sut] + s * (x1 - r0), s }); }
   }
   oc[w] = d;
   return d;
@@ -138,8 +140,8 @@ export function izle(p: number, w: Dalga, ayrinti = 10, M: DalgaModel = DUNYA_MO
         th += dth; t += dt;
         rDonum = rtk;
         // aynı yoldan geri yukarı
-        for (let k = 0; k < nokta.length - 1; k++) ekle(nokta[k].r, dth + nokta[k].th, dt + nokta[k].t, faz);
-        ekle(d.r1, 2 * dth, 2 * dt, faz);
+        for (let k = 0; k < nokta.length - 1; k++) ekle(nokta[k].r, nokta[k].th, nokta[k].t, faz); // th ve t dönüş noktasına getirildi
+        ekle(d.r1, dth, dt, faz);
         th += dth; t += dt;
         yon = 'yukari';
         if (j === D.length - 1) break;

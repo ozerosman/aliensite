@@ -17,3 +17,10 @@ test('mercekli ağ: çizgiler d·sin = λ yönünün odak düzlemindeki yerinde 
 test('foton yerleri şiddeti izliyor', () => { const s = D.ekran({ N: 2, d: 2.4, a: 0.6 }, 633, 14), b = orta - 128, c = D.birikimli(s, b, orta + 128); let r = 0.123, n = 0, N = 20000; const w = 1; for (let i = 0; i < N; i++) { r = (r * 16807.13 + 0.3) % 1; if (Math.abs(D.fotonYeri(c, r, b)) < w) n++; } let t = 0, g = 0; for (let i = b; i < orta + 128; i++) { t += s[i]; if (Math.abs(D.yer(i)) < w) g += s[i]; } y(n / N, g / t, 0.02); });
 test('girişimölçer: eşit kol karanlık, çeyrek dalga aydınlık; eş fazlılık boyu', () => { y(D.dedektor(633, 0.002, 0), 0, 1e-12); y(D.dedektor(633, 0.002, 0.3165), 1, 1e-6); const L = D.esFazBoyu(633, 20); y(D.gorunurluk(633, 20, L), 0.5, 1e-9); y(L, 8.84, 0.02); assert.ok(D.esFazBoyu(633, 0.002) > 8e4); y(D.yolFarki(10, 0, 0, 0), 20, 1e-12); y(D.yolFarki(0, 0.1, 5, 0), 1, 1e-12); });
 test('cıvıltı: 0,2 saniyede 33 Hz’den yükseliyor; fazın türevi 2πf; birleşmede kopma yok', () => { y(D.civilti(0.2), 32.96, 0.05); assert.ok(D.civilti(0.01) > 100); const h = 1e-6, t = 0.05; y((D.civiltiFazi(t - h) - D.civiltiFazi(t + h)) / (2 * h), 2 * Math.PI * D.civilti(t), 0.1); y(D.gerilme(-0.0022 - 1e-7), D.gerilme(-0.0022 + 1e-7), 1e-3); assert.ok(Math.abs(D.gerilme(0.03)) < 1e-3); });
+
+test('sabit hızlı çekirdekte ışın dümdüz gider (dönüş noktasında açı iki kez sayılmaz)', async () => {
+  const { izle, MARS_MODEL } = await import('../src/scripts/astronomi/yolculuk/dalga.ts');
+  const y = izle(MARS_MODEL.pEn.P * 0.2, 'P', 10, MARS_MODEL), c = y.noktalar.filter((n) => n.r < 1829).map((n) => [n.r * Math.sin(n.th), n.r * Math.cos(n.th)]);
+  const a = c[0], b = c[c.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  for (const q of c) assert.ok(Math.abs((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / L < 5);
+});
