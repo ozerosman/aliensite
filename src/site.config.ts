@@ -169,6 +169,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
       { id: 'isin-optigi', baslik: 'Işın optiği', aciklama: 'Kırılma, mercek, görüntü ve teleskop; hepsi üç boyutlu bir optik masada.' },
       { id: 'dalga-optigi', baslik: 'Dalga optiği', aciklama: 'Yarıklar, kırınım ağı ve girişimölçer; ışığın dalga olduğunu gösteren sahneler.' },
+      { id: 'analog-kutlecekim', baslik: 'Analog kütleçekim', aciklama: 'Suda ve başka akışkanlarda kara deliğin dalga denklemini kuran düzenekler; kütleçekim yok, yalnız aynı matematik.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
       // { id: 'genel-gorelilik', baslik: 'Genel Görelilik' },
       // { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
