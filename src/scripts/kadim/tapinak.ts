@@ -473,7 +473,7 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
     c.drawImage(yakinK, 0, 0, gen, yuk);
   }
 
-  const calismali = () => animAcik() && !document.hidden && !oldu;
+  const calismali = () => animAcik() && !document.hidden && !oldu && !('onSahne' in document.documentElement.dataset);
   const baslangic = performance.now();
   // Animasyon kapalıyken çizilen tek karede bulutlar hoş bir yerde dursun
   const DURAN_T = 60;
@@ -493,7 +493,7 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
       if (kareId) cancelAnimationFrame(kareId);
       kareId = 0;
       // Durmuş sahne de güncel olsun (animasyon kapalıysa tek kare)
-      if (!document.hidden) tazele(DURAN_T);
+      if (!document.hidden && !animAcik()) tazele(DURAN_T);
     }
   }
 
@@ -509,6 +509,7 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
   const gorunurluk = () => uyandir();
   window.addEventListener('resize', boyutDinle);
   document.addEventListener('visibilitychange', gorunurluk);
+  window.addEventListener('uzayli:on-sahne', gorunurluk);
   ayarDegisince(gorunurluk);
 
   boyutla();
@@ -524,6 +525,7 @@ export function tapinakKur(tuval: HTMLCanvasElement, ayar: TapinakAyar, yazi?: H
     window.removeEventListener('resize', boyutDinle);
     document.removeEventListener('visibilitychange', gorunurluk);
     window.removeEventListener('uzayli:ayar', gorunurluk);
+    window.removeEventListener('uzayli:on-sahne', gorunurluk);
     delete kok.dataset.gok;
   });
 }

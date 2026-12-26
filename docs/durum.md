@@ -1,9 +1,11 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.51.1
+Son güncelleme: 26 Aralık 2026, v0.61.1
 
 ## Sürüm
-- **v0.51.1** Roket arayüzü (gaz yardımcısı `kolBul`, tam ekran, yönerge cümlesi), matematik sahnesi `atlas` (`atlas-harita.ts` testli), köşe etiketleri yalnız ana sayfada. **Odak: Elektronik.** Parça sohbetleri `docs/parca-sohbeti.md`'den çalışır. Kadim Dünya beklemede: Osman şu anki hâlini kullanışsız buldu, sayfalar bir şey anlatmıyor; Giza'dan önce anlatım baştan düşünülecek.
+- **v0.61.1** Göbeklitepe performansı: gürültü 64³ dokuya pişiriliyor, gölge `autoUpdate=false`, çözünürlük yavaşlayınca düşüyor, sahne ekranı kaplarken `data-on-sahne` ile `tapinak` arka planı duruyor (yeni büyük sahneler de bunu kullansın).
+- **v0.61.0 · Göbeklitepe: bir dikilitaş dik.** `GobekliIs.astro`, `gobekli-is.ts` (testli hesap), `gobekli-is-sahne.ts` (3B), `gobekli-kabartma.ts` (yükseklik haritası). Beş iş: kes, çek, dik, ışıkla bul, zaman. Kadim Dünya'nın yeni düzeni bu; sırada Uruk, Taş Tepeler, Yazı ve 60 tabanı.
+- **v0.51.1** Roket arayüzü (gaz yardımcısı `kolBul`, tam ekran, yönerge cümlesi), matematik sahnesi `atlas` (`atlas-harita.ts` testli), köşe etiketleri yalnız ana sayfada. **Odak: Elektronik.** Parça sohbetleri `docs/parca-sohbeti.md`'den çalışır. Kadim Dünya "önce sen yap" düzenine çevriliyor (ilk örnek v0.61.0 Göbeklitepe).
 - **v0.47.0** Projeler · Dikey iniş roketi: `projeler/dikey-inis-roketi`; hesap `src/scripts/roket/` (testli). Araç ve kart birer dosyayla ekleniyor.
 - **v0.51.0** Astronomi · Galaksiler çarpışınca: `astronomi/galaksiler/carpisma`; hesap `astronomi/carpisma/*` (testli). Fareler ve Antenler'in çizgisi için görüntü bekliyor.
 - **v0.44.0** Kuran · Yolculuk sureleri: Kureyş, Fîl, Âdiyât; panel `SureYolu.astro`, çizim `sure-yol-ciz.ts`, kabartma `sure-yol-kabartma.ts`. Bulunamayan kaynaklar sayfada yazılı.
