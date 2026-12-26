@@ -1,0 +1,98 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  },
+  {
+   "id": "ibnabbas",
+   "ad": "İbn Abbas",
+   "oldugu": 687,
+   "eser": "ona atfedilen rivayetler",
+   "yon": "sahâbî, rivayet"
+  },
+  {
+   "id": "maarif",
+   "ad": "Muhammed Şefî",
+   "oldugu": 1976,
+   "eser": "Maʿârifü’l-Kur’ân",
+   "yon": "modern, rivayet ve dil"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "“Îlâf” ne demek, Fîl ile bağı ne?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Îlâf: Kureyş’in şehirlerinde birlik içinde, güvenle toplanması. Sayfa Fîl ile bağı İbn İshak ve Abdurrahman b. Zeyd’e dayandırıyor: Fil Mekke’ye sokulmadı ve halkı yok edildi ki Kureyş güvenle bir arada olsun. İbn Cerîr’in iki sureyi ayrı saydığı da yazılıyor.",
+     "yer": "Kureyş 1–2, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/106:2/tafsirs/169"
+    }
+   ]
+  },
+  "2": {
+   "soru": "Kış neden Yemen’e, yaz neden Şam’a?",
+   "gorusler": [
+    {
+     "kim": "maarif",
+     "gorus": "İbn Abbas’tan aktarılan rivayete göre Şam soğuk olduğu için yaza, Yemen ılık olduğu için kışa denk getirilmiş; yolculukları Mekke halkının yoksulluğu üzerine Kureyş’i ticarete teşvik eden Hâşim’e bağlıyor. Bu, müfessirin açıklamasıdır; sıcaklık verisi bu sayfada aranmıyor.",
+     "yer": "Kureyş 2",
+     "kaynak": "Maʿârifü’l-Kur’ân, İngilizce çeviri, quran.com",
+     "url": "https://quran.com/quraysh/2/tafsirs/en-tafsir-maarif-ul-quran"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Îlâf’ın bir anlamı da kışın Yemen’e, yazın Şam’a yapılan ticaret yolculuğunda toplanan şeylerdir. Kureyşliler Haram’ın sakinleri diye saygı gördüğü için güvenle yolculuk ediyordu. Ayrıca sayfa mevsimin sebebini açıklamıyor.",
+     "yer": "Kureyş 2, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/106:2/tafsirs/169"
+    }
+   ]
+  },
+  "4": {
+   "soru": "Hangi güven, hangi açlık?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "TDV maddesine göre Râzî korkudan emin kılınmayı Mekke’de ve dışındaki yolculuklarda güvenliğe ya da Fil olayında Ebrehe’nin yenilmesine bağlıyor. Râzî’nin kendi metnini açmadım.",
+     "yer": "Kureyş 4, TDV maddesinden",
+     "kaynak": "TDV İslâm Ansiklopedisi, “Kureyş Sûresi” (M. Kâmil Yaşaroğlu)",
+     "url": "https://islamansiklopedisi.org.tr/kureys-suresi"
+    }
+   ]
+  }
+ }
+}

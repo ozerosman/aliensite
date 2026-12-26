@@ -1,0 +1,121 @@
+{
+ "sure": "105",
+ "ad": "Fîl",
+ "tur": "harita",
+ "baslangic": "1",
+ "yerler": [
+  "mekke",
+  "taif"
+ ],
+ "yollar": [
+  {
+   "id": "fil",
+   "ad": "Tâif–Mekke (şematik)",
+   "noktalar": [
+    "taif",
+    "mekke"
+   ],
+   "renk": "#d9d2c0"
+  }
+ ],
+ "sahneler": {
+  "1": {
+   "baslik": "İbn Kesîr'in anlattığı yol: Tâif'ten Mekke'ye",
+   "kamera": [
+    38.2,
+    20.2,
+    42.4,
+    22.4
+   ],
+   "akis": [],
+   "sabit": [
+    "fil"
+   ],
+   "yazi": "Çizgi Tâif ile Mekke'yi düz birleştirir; gerçek yol değildir. Has‘am, Muğammis (Mekke yakını) ve Muhassir için güvenilir koordinat bulamadım; bu yüzden haritada noktaları yok, yerlerini yazıyla anlatıyorum. Bu sahnede ordu, fil ya da kuş çizilmiyor.",
+   "yanyana": [
+    {
+     "kim": "İbn Kesîr (Fîl 1–5, kısaltılmış tefsir)",
+     "ne": "Sıra: Has‘am bölgesi, Tâif, Mekke yakınında Muğammis, Mekke. Olayın tarihini vermiyor."
+    },
+    {
+     "kim": "TDV İslâm Ansiklopedisi (Çağrıcı)",
+     "ne": "Olay Peygamber'in doğduğu yıl ya da biraz önce; maddede güzergâh yok."
+    },
+    {
+     "kim": "Ben",
+     "ne": "Başka tarihlemeleri ve güzergâh anlatılarını açıp okumadım; yazmıyorum."
+    }
+   ]
+  },
+  "2": {
+   "baslik": "Tuzakları boşa çıktı",
+   "kamera": [
+    38.2,
+    20.2,
+    42.4,
+    22.4
+   ],
+   "akis": [],
+   "sabit": [
+    "fil"
+   ],
+   "yazi": "Bu ayet bir yer anlatmıyor; yol aynı çizgide sabit duruyor."
+  },
+  "3": {
+   "baslik": "Ebâbîl: kuşlar",
+   "kamera": [
+    38.2,
+    20.2,
+    42.4,
+    22.4
+   ],
+   "akis": [],
+   "sabit": [
+    "fil"
+   ],
+   "yazi": "Kuşları çizmiyorum: ayet sayı ya da renk vermez, yalnız “ebâbîl” der. Müfessirlerin anlatıları yan yana aşağıda.",
+   "yanyana": [
+    {
+     "kim": "Ahfeş ve Ferrâ (TDV'den)",
+     "ne": "“Ebâbîl”in tekili olmayan bir çoğul olduğunu söyler; Ferrâ, Taberî ve Râzî farklı tekil biçimleri de anar."
+    },
+    {
+     "kim": "Râzî (TDV'den)",
+     "ne": "Rivayetlerde kuşlar siyah, beyaz ya da yeşil; renk farkını görenlerin farklı görmesine bağlar."
+    },
+    {
+     "kim": "Abduh (Kabakçılı'dan)",
+     "ne": "Kuşları ve taşları mikrop olarak yorumlar. Bu bir müfessirin yorumudur; ayetin bugünün biliminden haber verdiği anlamına gelmez. Makalenin yazarı bu yorumu kabul etmiyor."
+    }
+   ]
+  },
+  "4": {
+   "baslik": "Siccîl",
+   "kamera": [
+    38.2,
+    20.2,
+    42.4,
+    22.4
+   ],
+   "akis": [],
+   "sabit": [
+    "fil"
+   ],
+   "yazi": "Taşı da çizmiyorum. Müfessirlerin verdiği büyüklük ve kelimenin kökeni tefsir kutusunda."
+  },
+  "5": {
+   "baslik": "Yenik ekin yaprağı gibi",
+   "kamera": [
+    38.2,
+    20.2,
+    42.4,
+    22.4
+   ],
+   "akis": [],
+   "sabit": [
+    "fil"
+   ],
+   "yazi": "Bu ayet için bir tefsir açıp okumadım; sahne yolda sabit duruyor."
+  }
+ }
+}

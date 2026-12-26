@@ -1,0 +1,133 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "E lem terâ keyfe fe‘ale rabbüke bi-ashâbi’l-fîl",
+  "E lem yec‘al keydehum fî tadlîl",
+  "Ve ersele ‘aleyhim tayran ebâbîl",
+  "Termîhim bi-hicâratin min siccîl",
+  "Fe cea‘alehum ke-‘asfin me’kûl"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "e lem",
+    "anlam": "…değil mi? (soru)"
+   },
+   {
+    "ok": "terâ",
+    "anlam": "görmek, bilmek"
+   },
+   {
+    "ok": "keyfe",
+    "anlam": "nasıl"
+   },
+   {
+    "ok": "fe‘ale",
+    "anlam": "yaptı"
+   },
+   {
+    "ok": "rabbüke",
+    "anlam": "Rabbin"
+   },
+   {
+    "ok": "bi-ashâbi",
+    "anlam": "sahipleri/arkadaşları ile"
+   },
+   {
+    "ok": "el-fîl",
+    "anlam": "fil"
+   }
+  ],
+  [
+   {
+    "ok": "e lem",
+    "anlam": "…değil mi? (soru)"
+   },
+   {
+    "ok": "yec‘al",
+    "anlam": "kılmadı mı"
+   },
+   {
+    "ok": "keydehum",
+    "anlam": "hileleri, tuzakları"
+   },
+   {
+    "ok": "fî",
+    "anlam": "içinde"
+   },
+   {
+    "ok": "tadlîl",
+    "anlam": "yolunu şaşırtma, boşa çıkarma"
+   }
+  ],
+  [
+   {
+    "ok": "ve ersele",
+    "anlam": "ve gönderdi"
+   },
+   {
+    "ok": "‘aleyhim",
+    "anlam": "üzerlerine"
+   },
+   {
+    "ok": "tayran",
+    "anlam": "kuş(lar)"
+   },
+   {
+    "ok": "ebâbîl",
+    "anlam": "sürü sürü (tekili tartışmalı)"
+   }
+  ],
+  [
+   {
+    "ok": "termîhim",
+    "anlam": "onlara atıyordu (kuşlar)"
+   },
+   {
+    "ok": "bi-hicâratin",
+    "anlam": "taşlarla"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "siccîl",
+    "anlam": "pişmiş çamur taşı gibi bir şey (anlamı tartışmalı)"
+   }
+  ],
+  [
+   {
+    "ok": "fe cea‘alehum",
+    "anlam": "böylece onları yaptı"
+   },
+   {
+    "ok": "ke-‘asfin",
+    "anlam": "yaprağı/samanı gibi"
+   },
+   {
+    "ok": "me’kûl",
+    "anlam": "yenmiş, çiğnenmiş"
+   }
+  ]
+ ],
+ "kokler": {
+  "rAy": "görmek",
+  "kyf": "nasıl",
+  "fEl": "yapmak, etmek",
+  "rbb": "rab, yetiştirip sahip olan",
+  "SHb": "sahip, arkadaş",
+  "fyl": "fil",
+  "jEl": "kılmak, yapmak, kılıp çevirmek",
+  "kyd": "tuzak kurmak, hile",
+  "Dll": "yoldan çıkmak, boşa gitmek",
+  "rsl": "göndermek",
+  "Tyr": "uçmak; kuş",
+  "Abl": "sürü sürü, bölük bölük (ebâbîl)",
+  "rmy": "atmak, fırlatmak",
+  "Hjr": "taş",
+  "sjl": "pişmiş çamur, sert kil (siccîl)",
+  "ESf": "kuru yaprak, saman, yenik ekin",
+  "Akl": "yemek, yiyip bitirmek"
+ }
+}

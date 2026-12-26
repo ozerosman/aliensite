@@ -1,0 +1,225 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir. Koşanların at mı deve mi olduğu ayetin kendisinde yazmaz; o tartışma tefsir bölümünde.",
+ "okunus": [
+  "Ve’l-‘âdiyâti dabhâ",
+  "Fe’l-mûriyâti kadhâ",
+  "Fe’l-mugîrâti subhâ",
+  "Fe eserne bihî nak‘â",
+  "Fe vesatne bihî cem‘â",
+  "İnne’l-insâne li-rabbihî le-kenûd",
+  "Ve innehû ‘alâ zâlike le-şehîd",
+  "Ve innehû li-hubbi’l-hayri le-şedîd",
+  "E fe lâ ya‘lemu izâ bu‘sira mâ fi’l-kubûr",
+  "Ve hussile mâ fi’s-sudûr",
+  "İnne rabbehum bihim yevme’izin le-habîr"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve’l-‘âdiyât",
+    "anlam": "ve koşanlar, hızla ilerleyenler (yemin vâvı)"
+   },
+   {
+    "ok": "dabhâ",
+    "anlam": "soluyarak, hırıltılı nefesle"
+   }
+  ],
+  [
+   {
+    "ok": "fe’l-mûriyât",
+    "anlam": "ardından ateş çıkaranlar"
+   },
+   {
+    "ok": "kadhâ",
+    "anlam": "vurup çakarak, kıvılcım saçarak"
+   }
+  ],
+  [
+   {
+    "ok": "fe’l-mugîrât",
+    "anlam": "ardından baskın yapanlar"
+   },
+   {
+    "ok": "subhâ",
+    "anlam": "sabah vakti"
+   }
+  ],
+  [
+   {
+    "ok": "fe eserne",
+    "anlam": "böylece kaldırdılar, havalandırdılar"
+   },
+   {
+    "ok": "bihî",
+    "anlam": "onunla, orada"
+   },
+   {
+    "ok": "nak‘â",
+    "anlam": "toz"
+   }
+  ],
+  [
+   {
+    "ok": "fe vesatne",
+    "anlam": "böylece ortasına daldılar"
+   },
+   {
+    "ok": "bihî",
+    "anlam": "onunla, orada"
+   },
+   {
+    "ok": "cem‘â",
+    "anlam": "bir araya gelmiş topluluk"
+   }
+  ],
+  [
+   {
+    "ok": "inne",
+    "anlam": "şüphesiz"
+   },
+   {
+    "ok": "el-insâne",
+    "anlam": "insan"
+   },
+   {
+    "ok": "li-rabbihî",
+    "anlam": "Rabbine karşı"
+   },
+   {
+    "ok": "le-kenûd",
+    "anlam": "pek nankör"
+   }
+  ],
+  [
+   {
+    "ok": "ve innehû",
+    "anlam": "ve şüphesiz o"
+   },
+   {
+    "ok": "‘alâ",
+    "anlam": "üzerine, buna"
+   },
+   {
+    "ok": "zâlike",
+    "anlam": "şu (bu hâl)"
+   },
+   {
+    "ok": "le-şehîd",
+    "anlam": "gerçekten tanıktır"
+   }
+  ],
+  [
+   {
+    "ok": "ve innehû",
+    "anlam": "ve şüphesiz o"
+   },
+   {
+    "ok": "li-hubbi",
+    "anlam": "sevgisi yüzünden"
+   },
+   {
+    "ok": "el-hayri",
+    "anlam": "hayır, mal"
+   },
+   {
+    "ok": "le-şedîd",
+    "anlam": "pek sert, aşırı düşkün"
+   }
+  ],
+  [
+   {
+    "ok": "e fe lâ",
+    "anlam": "bilmiyor mu? (soru)"
+   },
+   {
+    "ok": "ya‘lemu",
+    "anlam": "bilir"
+   },
+   {
+    "ok": "izâ",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "bu‘sira",
+    "anlam": "dağıtılıp dışarı çıkarıldığı"
+   },
+   {
+    "ok": "mâ",
+    "anlam": "şey(ler)"
+   },
+   {
+    "ok": "fî",
+    "anlam": "içinde"
+   },
+   {
+    "ok": "el-kubûr",
+    "anlam": "kabirler"
+   }
+  ],
+  [
+   {
+    "ok": "ve hussile",
+    "anlam": "ve devşirilip ayıklandı"
+   },
+   {
+    "ok": "mâ",
+    "anlam": "şey(ler)"
+   },
+   {
+    "ok": "fî",
+    "anlam": "içinde"
+   },
+   {
+    "ok": "es-sudûr",
+    "anlam": "göğüsler"
+   }
+  ],
+  [
+   {
+    "ok": "inne",
+    "anlam": "şüphesiz"
+   },
+   {
+    "ok": "rabbehum",
+    "anlam": "Rableri"
+   },
+   {
+    "ok": "bihim",
+    "anlam": "onlardan"
+   },
+   {
+    "ok": "yevme’izin",
+    "anlam": "o gün"
+   },
+   {
+    "ok": "le-habîr",
+    "anlam": "gerçekten haberdardır"
+   }
+  ]
+ ],
+ "kokler": {
+  "Edw": "koşmak, düşmanca ilerlemek; düşman",
+  "DbH": "koşarken soluk sesi çıkarmak",
+  "wry": "ateş çıkarmak, kıvılcım saçmak",
+  "qdH": "çakmak çakmak, kıvılcım çıkarmak",
+  "gyr": "baskın yapmak, sabah akını; başkası",
+  "SbH": "sabah vakti; sabahlamak",
+  "vwr": "kalkmak, kabarmak, toz kaldırmak",
+  "nqE": "toz kaldırmak, toz bulutu",
+  "wsT": "ortaya dalmak, orta",
+  "jmE": "toplamak; topluluk",
+  "Ans": "insan",
+  "rbb": "rab, yetiştirip sahip olan",
+  "knd": "nankörlük etmek, çok nankör",
+  "$hd": "şahit olmak, tanık olmak",
+  "Hbb": "sevmek; sevgi, mal sevgisi",
+  "xyr": "hayır, iyilik; mal",
+  "$dd": "sert, güçlü; çok sıkı",
+  "Elm": "bilmek",
+  "bEvr": "dağıtmak, altüst edip çıkarmak",
+  "qbr": "kabir, mezar",
+  "HSl": "devşirip ortaya çıkarmak, elde edilmek",
+  "Sdr": "göğüs, gönül",
+  "xbr": "haberdar olmak, haber"
+ }
+}

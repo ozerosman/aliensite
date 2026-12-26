@@ -1,0 +1,87 @@
+{
+ "sure": "100",
+ "ad": "Âdiyât",
+ "tur": "at",
+ "baslangic": "1",
+ "sahneler": {
+  "1": {
+   "baslik": "Koşanlar: at mı, deve mi?",
+   "hS": 14,
+   "toz": 0.35,
+   "kivilcim": false,
+   "numara": false,
+   "cokme": 0,
+   "yazi": "Çizim at yorumuna göre. Deve görüşü tefsir kutusunda aynı ağırlıkta duruyor; ayetin kendisi hayvanın adını söylemez. Hareket ağır çekimdedir.",
+   "yanyanaBaslik": "At mı, deve mi?",
+   "yanyana": [
+    {
+     "kim": "İbn Abbas (İşrâku'l-Meânî'den)",
+     "ne": "Koşanlar atlardır."
+    },
+    {
+     "kim": "Ali ve İbn Mes‘ûd (aynı şerhten)",
+     "ne": "Deve: Arafat'tan Müzdelife'ye giden develer. Ali'nin itirazı: Bedir'de iki at vardı, âyet Mekkî."
+    },
+    {
+     "kim": "İbn Kesîr",
+     "ne": "Cihat yolunda koşan atlar."
+    }
+   ]
+  },
+  "2": {
+   "baslik": "Kıvılcım nereden çıkıyor?",
+   "hS": 14,
+   "toz": 0.35,
+   "kivilcim": true,
+   "numara": true,
+   "cokme": 0,
+   "yazi": "Gösterdiğim: toynağın fırlattığı iki taşın havada çarpışması (çarpma anı şematik). Toynak boynuzsu bir maddedir, taşa vurunca kendisi kıvılcım çıkarmaz. Demir nalın taşa sürtünmesi de kıvılcım çıkarır; o dönemde nal olup olmadığını bulamadım, o yüzden çizmedim. Sıra numaraları ayakların yere basma sırasıdır.",
+   "yanyanaBaslik": "Kıvılcım için okunan yerler",
+   "yanyana": [
+    {
+     "kim": "İkrime, Katâde, Atâ, Dahhâk (İşrâku'l-Meânî'den)",
+     "ne": "Toynakların yere vurması."
+    },
+    {
+     "kim": "Taberî'nin andığı görüş (aynı şerhten)",
+     "ne": "Gün boyu koştuktan sonra yakılan ateşler."
+    },
+    {
+     "kim": "TDV maddesi",
+     "ne": "Nalın kıvılcımı ya da kamp ateşi; İkrime'ye bağlanan bir aktarımda kılıç ve mızrak kıvılcımı mecaz olarak. İşrâku'l-Meânî İkrime'den farklı bir şey aktarıyor; ikisini de yazdım."
+    },
+    {
+     "kim": "Benim sahnem",
+     "ne": "Toynağın fırlattığı iki taşın çarpışması. Nal ihtimali yanında duruyor; o dönemde nal olup olmadığını bulamadım."
+    }
+   ]
+  },
+  "3": {
+   "baslik": "Sabah vakti",
+   "hS": -1.5,
+   "toz": 0.4,
+   "kivilcim": false,
+   "numara": false,
+   "cokme": 0,
+   "yazi": "Işık sabaha yakın. Ayetteki baskını çizmiyorum: sahnede kimse ve savaş yok, yalnız at ve ışık."
+  },
+  "4": {
+   "baslik": "Toz kalkıyor",
+   "hS": 3,
+   "toz": 1,
+   "kivilcim": false,
+   "numara": false,
+   "cokme": 0,
+   "yazi": "Toz, ayağın bastığı yerden kalkıp zeminle birlikte geride kalıyor. Savaş yeri çizilmiyor."
+  },
+  "5": {
+   "baslik": "“Cem‘”in ortası",
+   "hS": 3,
+   "toz": 1,
+   "kivilcim": false,
+   "numara": false,
+   "cokme": 1,
+   "yazi": "Toplulukları çizmiyorum; ayet kimseyi tanımlamıyor. Burada yalnız toz uzun süre havada kalıyor."
+  }
+ }
+}
