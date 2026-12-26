@@ -1,0 +1,42 @@
+{
+ "sure": "021",
+ "ad": "Enbiyâ",
+ "gun": [
+  612,
+  3,
+  10
+ ],
+ "baslangic": "33",
+ "sahneler": {
+  "33": {
+   "baslik": "Her biri bir felekte",
+   "saat": 22.0,
+   "bak": [
+    0,
+    30
+   ],
+   "fov": 100,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     19.5,
+     28
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Kuzeye bakış: yıldızlar, Güneş ve Ay gün boyu aynı noktanın çevresinde daireler çizer. Çizgiler seçili saatin üç saat öncesinden üç saat sonrasına kadar.",
+   "izler": [
+    {
+     "tur": "yildizIzi",
+     "yariSaat": 3,
+     "esik": 3.0
+    }
+   ]
+  }
+ }
+}

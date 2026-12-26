@@ -1,0 +1,85 @@
+{
+ "sure": "086",
+ "ad": "Târık",
+ "gun": [
+  612,
+  3,
+  12
+ ],
+ "baslangic": "1",
+ "sahneler": {
+  "1": {
+   "baslik": "Gök ve geceleyin gelen",
+   "saat": 20.0,
+   "bak": [
+    180,
+    40
+   ],
+   "fov": 85,
+   "goster": [
+    "yildiz",
+    "gunes"
+   ],
+   "vurgu": "yildiz",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     17.5,
+     21
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Gece belirmeye başlayan yıldızlar. Bir örnek yıldız işaretlendi; ayet belirli bir yıldız söylemiyor."
+  },
+  "3": {
+   "baslik": "Yıldız gündüz neden görünmüyor?",
+   "saat": 20.0,
+   "bak": [
+    180,
+    40
+   ],
+   "fov": 85,
+   "goster": [
+    "yildiz",
+    "gunes"
+   ],
+   "vurgu": "yildiz",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     4.5,
+     21
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Yıldız gündüz de gökte; gökyüzünün parlaklığı onu gizliyor. Kaydırıcıyı gün ile gece arasında gezdir. İşaretli yıldız yalnız örnek."
+  },
+  "11": {
+   "baslik": "Gök",
+   "saat": 22.0,
+   "bak": [
+    180,
+    45
+   ],
+   "fov": 90,
+   "goster": [
+    "yildiz"
+   ],
+   "yazi": "Gece gökyüzü."
+  },
+  "12": {
+   "baslik": "Yer",
+   "saat": 18.8,
+   "bak": [
+    200,
+    4
+   ],
+   "fov": 72,
+   "goster": [
+    "yildiz",
+    "gunes"
+   ],
+   "yazi": "Alçak bakış: ufuk çizgisi. (Ufuk örnektir.)"
+  }
+ }
+}

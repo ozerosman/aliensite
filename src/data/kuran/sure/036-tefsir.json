@@ -1,0 +1,113 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  }
+ ],
+ "ayetler": {
+  "37": {
+   "soru": "Gece gündüzden nasıl “sıyrılıyor”?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "İbn Kesîr aynı yerde şu hadisi de aktarır: gece buradan gelip gündüz buradan gidince ve Güneş batınca oruçlu iftar eder.",
+     "yer": "Yâsîn 37–40, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/ya-sin/38/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ]
+  },
+  "38": {
+   "soru": "Güneş’in “müstekarrı” (karar yeri) nedir?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "Râzî’nin aktardığı görüşler iki gruba ayrılır. Zaman: kıyamet günü, bir yıllık süre ya da geceye kadar. Yer: göğün en yüksek ve en alçak noktaları, doğuş ve batış noktalarının uçları (gündönümleri), ertesi gün başladığı noktaya ya da bir yıl sonra aynı noktaya ulaşma.",
+     "yer": "XVIII/490–493, makalede s. 81–110",
+     "kaynak": "Eker 2020, “Ve Güneş Cereyan Eder” Meâlindeki Ayetin Astronomi Açısından Değerlendirilmesi, Katre 9",
+     "url": "https://dergipark.org.tr/tr/download/article-file/1185172"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Müstekar, Arş’ın altıdır; Buhârî’deki Ebû Zer rivayetine göre Güneş batınca Arş’ın altında secde eder. Katâde: kıyamette Güneş’in süresinin bitmesi. İbn Mes’ud ve İbn Abbas âyeti “lâ müstekarra lehâ” (durağı yoktur) diye okumuştur.",
+     "yer": "Yâsîn 38",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/ya-sin/38/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ],
+   "yorum": {
+    "yazi": "Müfessirlerin çoğu müstekarrı zaman olarak anlamıştır.",
+    "kaynak": "Celal Yeniçeri, Güneş, TDV İslâm Ansiklopedisi, 1996, 14/292 (Eker 2020 üzerinden)",
+    "url": "https://dergipark.org.tr/tr/download/article-file/1185172"
+   }
+  },
+  "39": {
+   "soru": "Ay’ın “menzilleri” ve “eski hurma dalı” ne demek?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Ay’ın menzilleri ayın evrelerine işaret eder. İbn Abbas, Ay’ın son hâlini eski kuru hurma dalına benzetir. Araplar her üç gecelik dilime ad vermiştir (Gurar, Nufal… Mihâk).",
+     "yer": "Yâsîn 39",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/ya-sin/38/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ]
+  },
+  "40": {
+   "soru": "“Felek” nedir, “yesbehûn” nasıl dönmek?",
+   "gorusler": [
+    {
+     "kim": "razi",
+     "gorus": "Arapçada dönen her şeye felek denir. Asıl ayrılık, dönüşün fâilinin mi mahallinin mi felek olduğundadır. Dahhâk: felek bir gök cismi değil, gezegenlerin döndüğü yerdir. Çoğunluk: gezegenleri taşıyan, cisimli, saydam, dönen bir varlıktır. Râzî iki görüşü de akla yakın bulur, birinin kesin kabulünü gerekli görmez.",
+     "yer": "XXII/167–168, TDV İA Felek maddesi üzerinden",
+     "kaynak": "TDV İslâm Ansiklopedisi, “Felek” maddesi (İlhan Kutluer, Cemal Kurnaz), 1995",
+     "url": "https://islamansiklopedisi.org.tr/felek"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Kelime “gök cisimlerinin yörüngelerinde döndüğü”dür; İbn Abbas, İkrime, Dahhâk, Hasan, Katâde ve Atâ el-Horasânî böyle demiştir. İbn Abbas ve selefin bir kısmı yörüngeyi dönen bir tekerleğin yayına benzetir. Mücâhid: her birinin sınırı vardır. İkrime: her birinin hükmettiği vakit vardır.",
+     "yer": "Yâsîn 40",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/ya-sin/40/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ],
+   "yorum": {
+    "yazi": "“Felek, felke, filke” yuvarlak nesneleri (iğ ağırşağı, höyük) anlatır; kökeni Akadca pilakku’ya, oradan Sümerce “yuvarlak olmak, kendi etrafında dönmek” anlamındaki bala(g)’a uzanır. Aynı harflerle yazılan “fülk” (gemi) ile köken bağı ispatlı değildir. Bîrûnî: dönen iğ ağırşağına benzediği için bu ad verilmiştir.",
+    "kaynak": "TDV İslâm Ansiklopedisi, “Felek” maddesi (İlhan Kutluer, Cemal Kurnaz), 1995",
+    "url": "https://islamansiklopedisi.org.tr/felek"
+   }
+  }
+ }
+}

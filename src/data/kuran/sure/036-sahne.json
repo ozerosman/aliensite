@@ -1,0 +1,152 @@
+{
+ "sure": "036",
+ "ad": "Yâsîn",
+ "gun": [
+  612,
+  3,
+  10
+ ],
+ "baslangic": "37",
+ "sahneler": {
+  "37": {
+   "baslik": "Gece gündüzden sıyrılıyor",
+   "saat": 18.0,
+   "bak": [
+    272,
+    14
+   ],
+   "fov": 58,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     17.2,
+     19.6
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Akşamın ilerleyişi: gündüz ışığı ufukta çekilirken gece gökyüzünü kaplıyor."
+  },
+  "38": {
+   "baslik": "Güneş’in gökteki yolu",
+   "saat": 11.0,
+   "bak": [
+    180,
+    38
+   ],
+   "fov": 104,
+   "goster": [
+    "gunes"
+   ],
+   "vurgu": "gunes",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     5.5,
+     18.5
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Düz çizgi: örnek günün yolu. Kesikli çizgiler: yılın başka iki gününün yolu. Doğuş ve batış noktaları yıl boyunca yer değiştirir.",
+   "gun": [
+    612,
+    3,
+    18
+   ],
+   "izler": [
+    {
+     "tur": "gunesYolu",
+     "gunler": [
+      [
+       612,
+       3,
+       18
+      ],
+      [
+       612,
+       6,
+       20
+      ],
+      [
+       612,
+       12,
+       18
+      ]
+     ]
+    }
+   ]
+  },
+  "39": {
+   "baslik": "Ay’ın menzilleri",
+   "saat": 5.0,
+   "bak": [
+    135,
+    18
+   ],
+   "fov": 62,
+   "goster": [
+    "ay"
+   ],
+   "vurgu": "ay",
+   "kontrol": {
+    "tur": "gun",
+    "aralik": [
+     1,
+     7
+    ],
+    "ad": "Mart, gün"
+   },
+   "yazi": "Aynı saatte (sabaha karşı) art arda günlerde Ay: her gün biraz daha az aydınlık ve ufka biraz daha yakın. Rakamlar ayın günü.",
+   "gun": [
+    612,
+    3,
+    4
+   ],
+   "izler": [
+    {
+     "tur": "ayDizisi",
+     "ilk": [
+      612,
+      3,
+      1
+     ],
+     "sayi": 7,
+     "saat": 5.0
+    }
+   ]
+  },
+  "40": {
+   "baslik": "Güneş Ay’a yetişemez, gece gündüzü geçemez",
+   "saat": 18.1,
+   "bak": [
+    268,
+    12
+   ],
+   "fov": 84,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "kontrol": {
+    "tur": "gun",
+    "aralik": [
+     8,
+     21
+    ],
+    "ad": "Mart, gün"
+   },
+   "yazi": "Kesikli çizgi: ekliptik, Güneş’in yıl boyunca izlediği yol; Ay bu çizgiye yakın bir yoldan geçer. Kaydırıcıyı yürüt: Ay, Güneş’e göre doğuya doğru kayar.",
+   "izler": [
+    {
+     "tur": "ekliptik"
+    }
+   ],
+   "takip": "ay"
+  }
+ }
+}

@@ -1,0 +1,337 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Ve’s-semâi ve’t-târık",
+  "Ve mâ edrâke me’t-târık",
+  "En-necmü’s-sâkıb",
+  "İn küllü nefsin lemmâ ‘aleyhâ hâfizun",
+  "Fe’l-yenzuri’l-insânü mimme hulık",
+  "Hulika min mâin dâfik",
+  "Yahrucu min beyni’s-sulbi ve’t-terâib",
+  "İnnehû ‘alâ rac‘ihî le-kâdir",
+  "Yevme tüblâ’s-serâir",
+  "Fe mâ lehû min kuvvetin ve lâ nâsır",
+  "Ve’s-semâi zâti’r-rac‘",
+  "Ve’l-ardı zâti’s-sad‘",
+  "İnnehû le-kavlun fasl",
+  "Ve mâ huve bi’l-hezl",
+  "İnnehüm yekîdûne keyden",
+  "Ve ekîdü keyden",
+  "Fe mehhili’l-kâfirîne emhilhüm ruveydâ"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve’s-semâi",
+    "anlam": "ve gök (yemin vâvı)"
+   },
+   {
+    "ok": "ve’t-târıkı",
+    "anlam": "ve târık: geceleyin gelen, kapıyı vuran"
+   }
+  ],
+  [
+   {
+    "ok": "ve mâ",
+    "anlam": "ve ne"
+   },
+   {
+    "ok": "edrâke",
+    "anlam": "sana bildirdi, seni haberdar etti"
+   },
+   {
+    "ok": "mâ",
+    "anlam": "nedir"
+   },
+   {
+    "ok": "et-târıku",
+    "anlam": "târık"
+   }
+  ],
+  [
+   {
+    "ok": "en-necmü",
+    "anlam": "yıldız"
+   },
+   {
+    "ok": "es-sâkıbu",
+    "anlam": "delip geçen, parlayan"
+   }
+  ],
+  [
+   {
+    "ok": "in",
+    "anlam": "değil; ya da pekiştirilmiş “inne” (iki okuma var)"
+   },
+   {
+    "ok": "küllü",
+    "anlam": "her"
+   },
+   {
+    "ok": "nefsin",
+    "anlam": "nefis, kişi"
+   },
+   {
+    "ok": "lemmâ",
+    "anlam": "-den başka; ya da lâm + mâ (ayrı okuma)"
+   },
+   {
+    "ok": "‘aleyhâ",
+    "anlam": "onun üzerinde"
+   },
+   {
+    "ok": "hâfizun",
+    "anlam": "koruyucu, gözeten"
+   }
+  ],
+  [
+   {
+    "ok": "fe-l-yenzuri",
+    "anlam": "o halde baksın"
+   },
+   {
+    "ok": "el-insânü",
+    "anlam": "insan"
+   },
+   {
+    "ok": "mimme",
+    "anlam": "neden"
+   },
+   {
+    "ok": "hulika",
+    "anlam": "yaratıldı"
+   }
+  ],
+  [
+   {
+    "ok": "hulika",
+    "anlam": "yaratıldı"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "mâin",
+    "anlam": "su"
+   },
+   {
+    "ok": "dâfikin",
+    "anlam": "fışkıran, dökülen"
+   }
+  ],
+  [
+   {
+    "ok": "yahrucu",
+    "anlam": "çıkar"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "beyni",
+    "anlam": "arası"
+   },
+   {
+    "ok": "es-sulbi",
+    "anlam": "bel, omurga"
+   },
+   {
+    "ok": "ve’t-terâibi",
+    "anlam": "ve göğüs kemikleri"
+   }
+  ],
+  [
+   {
+    "ok": "innehû",
+    "anlam": "şüphesiz o"
+   },
+   {
+    "ok": "‘alâ",
+    "anlam": "üzerine"
+   },
+   {
+    "ok": "rac‘ihî",
+    "anlam": "onu geri döndürmeye"
+   },
+   {
+    "ok": "le-kâdirun",
+    "anlam": "elbette güç yetirendir"
+   }
+  ],
+  [
+   {
+    "ok": "yevme",
+    "anlam": "gün"
+   },
+   {
+    "ok": "tüblâ",
+    "anlam": "sınanır, yoklanır"
+   },
+   {
+    "ok": "es-serâiru",
+    "anlam": "gizli şeyler, sırlar"
+   }
+  ],
+  [
+   {
+    "ok": "fe mâ",
+    "anlam": "o zaman yok"
+   },
+   {
+    "ok": "lehû",
+    "anlam": "onun için"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "kuvvetin",
+    "anlam": "güç"
+   },
+   {
+    "ok": "ve lâ",
+    "anlam": "ve …-maz"
+   },
+   {
+    "ok": "nâsırin",
+    "anlam": "yardım eden"
+   }
+  ],
+  [
+   {
+    "ok": "ve’s-semâi",
+    "anlam": "ve gök (yemin vâvı)"
+   },
+   {
+    "ok": "zâti",
+    "anlam": "sahibi"
+   },
+   {
+    "ok": "er-rac‘i",
+    "anlam": "geri dönüş"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-ardı",
+    "anlam": "ve yer (yemin vâvı)"
+   },
+   {
+    "ok": "zâti",
+    "anlam": "sahibi"
+   },
+   {
+    "ok": "es-sad‘i",
+    "anlam": "yarılma, çatlama"
+   }
+  ],
+  [
+   {
+    "ok": "innehû",
+    "anlam": "şüphesiz o"
+   },
+   {
+    "ok": "le-kavlun",
+    "anlam": "elbette bir söz"
+   },
+   {
+    "ok": "faslun",
+    "anlam": "ayıran, hükmü kesen"
+   }
+  ],
+  [
+   {
+    "ok": "ve mâ",
+    "anlam": "ve değil"
+   },
+   {
+    "ok": "huve",
+    "anlam": "o"
+   },
+   {
+    "ok": "bi’l-hezli",
+    "anlam": "şaka ile (hezl: boş, şaka)"
+   }
+  ],
+  [
+   {
+    "ok": "innehüm",
+    "anlam": "şüphesiz onlar"
+   },
+   {
+    "ok": "yekîdûne",
+    "anlam": "tuzak kuruyorlar"
+   },
+   {
+    "ok": "keyden",
+    "anlam": "bir tuzak"
+   }
+  ],
+  [
+   {
+    "ok": "ve ekîdü",
+    "anlam": "ve ben de tuzak kuruyorum"
+   },
+   {
+    "ok": "keyden",
+    "anlam": "bir tuzak"
+   }
+  ],
+  [
+   {
+    "ok": "fe mehhili",
+    "anlam": "bu yüzden mühlet ver"
+   },
+   {
+    "ok": "el-kâfirîne",
+    "anlam": "örtenlere, inkâr edenlere"
+   },
+   {
+    "ok": "emhilhüm",
+    "anlam": "onlara mühlet ver"
+   },
+   {
+    "ok": "ruveydâ",
+    "anlam": "azıcık, yavaşça"
+   }
+  ]
+ ],
+ "kokler": {
+  "Ans": "insan; yakınlık, alışmak",
+  "ArD": "yer, zemin",
+  "HfZ": "korumak, gözetmek",
+  "SdE": "yarmak, çatlatmak",
+  "Slb": "sert olmak; bel, omurga",
+  "Trq": "vurmak; geceleyin gelmek",
+  "blw": "denemek, sınamak, yoklamak",
+  "byn": "arası; ayrılmak, açık olmak",
+  "dfq": "fışkırmak, dökülmek",
+  "dry": "bilmek, farkında olmak",
+  "fSl": "ayırmak, kesip ayırmak; hüküm vermek",
+  "hzl": "şaka, boş söz",
+  "kfr": "örtmek; nankörlük etmek, inkâr etmek",
+  "kll": "hepsi, her biri",
+  "kyd": "tuzak kurmak, hile yapmak",
+  "mhl": "mühlet vermek, acele etmemek",
+  "mwh": "su",
+  "nSr": "yardım etmek",
+  "nZr": "bakmak, göz atmak; beklemek",
+  "nfs": "nefes almak; can, kişinin kendisi",
+  "njm": "yıldız; ortaya çıkmak",
+  "qdr": "ölçmek, takdir etmek; güç yetirmek",
+  "qwl": "söylemek",
+  "qwy": "güçlü olmak, kuvvet",
+  "rjE": "geri dönmek, döndürmek",
+  "rwd": "yumuşak ve yavaş gitmek; istemek, aramak",
+  "smw": "ad; bir görüşe göre yükseklik",
+  "srr": "gizli tutmak; sır",
+  "trb": "toprak; göğüs kemikleri",
+  "vqb": "delmek, delip geçmek; parlamak",
+  "xlq": "yaratmak, ölçüp biçmek",
+  "xrj": "çıkmak, dışarı çıkmak",
+  "ywm": "gün"
+ }
+}

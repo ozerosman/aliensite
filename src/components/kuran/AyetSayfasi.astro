@@ -7,8 +7,8 @@ import { bolutAnlat, sahislar } from '../../lib/ayet.ts';
 import { yol } from '../../lib/icerik';
 import { cumleCoz } from '../../scripts/kuran/veri.ts';
 import { kuran } from '../../site.config';
-interface Props { sure: string }
-const { sure } = Astro.props;
+interface Props { sure: string; hitap?: boolean }
+const { sure, hitap = false } = Astro.props;
 const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/sure/*.json', { eager: true });
 const al = (ek: string) => dosyalar[`../../data/kuran/sure/${sure}${ek}.json`]?.default;
 const s = al(''), z = al('-sozluk'), t = al('-tefsir');
@@ -16,8 +16,8 @@ if (!s || !z || !t) throw new Error(`AyetSayfasi: ${sure} verisi eksik.`);
 const kim = (id: string) => t.mufessirler.find((m: any) => m.id === id);
 const son = s.ayetler.findIndex((a: any) => a.kelimeler.some((k: any) => sahislar(k.bolut).includes('sen')));
 const coz = (m: string) => cumleCoz(m, kuran.kisiler, kuran.saygi, kuran.sayginIfade);
-// "Söz kime söyleniyor?" yalnız söz surenin ortasında dönüyorsa anlamlı (Fâtiha 5)
-const donus = son > 0;
+// "Söz kime söyleniyor?" yalnız söz surenin ortasında dönüyorsa anlamlı; metni Fâtiha’ya özel olduğu için yalnız `hitap` verilen sayfada (Fâtiha) açılır
+const donus = hitap && son > 0;
 const buSurede = (kok?: string) => s.ayetler.flatMap((a: any) => a.kelimeler).filter((k: any) => kok && k.kokId === kok).length;
 const kelimeVeri = s.ayetler.map((a: any, i: number) => a.kelimeler.map((k: any, j: number) => ({
   ar: k.ar, ...z.kelimeler[i][j], kok: k.kok, kokId: k.kokId, kokSayi: k.kokSayi, kokAnlam: k.kokId && z.kokler[k.kokId], burada: buSurede(k.kokId),
@@ -37,7 +37,7 @@ const kelimeVeri = s.ayetler.map((a: any, i: number) => a.kelimeler.map((k: any,
     return (
       <>
         {donus && i === son && <p class="ay-donus" data-ay-donus hidden>Söz burada dönüyor: O’ndan söz etmek bitiyor, O’na seslenmek başlıyor.</p>}
-        <article class="ayet" id={`ayet-${a.no}`} data-taraf={i < son ? 'o' : 'sen'}>
+        <article class="ayet" id={`ayet-${a.no}`} data-sure={sure} data-taraf={i < son ? 'o' : 'sen'}>
           <p class="ay-ar" lang="ar" dir="rtl">
             {a.kelimeler.map((k: any, j: number) => (
               <><button type="button" class="kel" data-a={i} data-k={j} data-kok={k.kokId} data-sahis={sahislar(k.bolut).join(' ') || undefined} aria-expanded="false">{k.ar}</button>{' '}</>

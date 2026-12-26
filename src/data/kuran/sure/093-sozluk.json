@@ -1,0 +1,225 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Ve’d-duhâ",
+  "Ve’l-leyli izâ secâ",
+  "Mâ vedde‘ake rabbüke ve mâ kalâ",
+  "Ve le’l-âhiratü hayrun leke mine’l-ûlâ",
+  "Ve le-sevfe yu‘tîke rabbüke fe terdâ",
+  "E lem yecidke yetîmen fe âvâ",
+  "Ve vecedeke dâllen fe hedâ",
+  "Ve vecedeke ‘âilen fe ağnâ",
+  "Fe emmâ’l-yetîme fe lâ takher",
+  "Ve emmâ’s-sâile fe lâ tenher",
+  "Ve emmâ bi-ni‘meti rabbike fe haddis"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve’d-duhâ",
+    "anlam": "ve kuşluk vakti (yemin vâvı)"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-leyli",
+    "anlam": "ve gece (yemin vâvı)"
+   },
+   {
+    "ok": "izâ",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "secâ",
+    "anlam": "sakinleşti, çöktü (karanlığıyla örttü)"
+   }
+  ],
+  [
+   {
+    "ok": "mâ",
+    "anlam": "…-madı"
+   },
+   {
+    "ok": "vedde‘ake",
+    "anlam": "seni terk etti, bıraktı"
+   },
+   {
+    "ok": "rabbüke",
+    "anlam": "Rabbin"
+   },
+   {
+    "ok": "ve mâ",
+    "anlam": "ve …-madı"
+   },
+   {
+    "ok": "kalâ",
+    "anlam": "buğzetti, sevmedi"
+   }
+  ],
+  [
+   {
+    "ok": "ve le’l-âhiratü",
+    "anlam": "ve elbette ahiret"
+   },
+   {
+    "ok": "hayrun",
+    "anlam": "daha hayırlı"
+   },
+   {
+    "ok": "leke",
+    "anlam": "sana"
+   },
+   {
+    "ok": "mine",
+    "anlam": "-den"
+   },
+   {
+    "ok": "el-ûlâ",
+    "anlam": "ilk olan (dünya)"
+   }
+  ],
+  [
+   {
+    "ok": "ve le-sevfe",
+    "anlam": "ve elbette ileride"
+   },
+   {
+    "ok": "yu‘tîke",
+    "anlam": "sana verecek"
+   },
+   {
+    "ok": "rabbüke",
+    "anlam": "Rabbin"
+   },
+   {
+    "ok": "fe terdâ",
+    "anlam": "böylece hoşnut olacaksın"
+   }
+  ],
+  [
+   {
+    "ok": "e lem",
+    "anlam": "…-madı mı?"
+   },
+   {
+    "ok": "yecidke",
+    "anlam": "seni buldu"
+   },
+   {
+    "ok": "yetîmen",
+    "anlam": "yetim olarak"
+   },
+   {
+    "ok": "fe âvâ",
+    "anlam": "bunun üzerine barındırdı"
+   }
+  ],
+  [
+   {
+    "ok": "ve vecedeke",
+    "anlam": "ve seni buldu"
+   },
+   {
+    "ok": "dâllen",
+    "anlam": "yolunu şaşırmış, aramakta olan (kelimenin anlamı tartışılır)"
+   },
+   {
+    "ok": "fe hedâ",
+    "anlam": "bunun üzerine yol gösterdi"
+   }
+  ],
+  [
+   {
+    "ok": "ve vecedeke",
+    "anlam": "ve seni buldu"
+   },
+   {
+    "ok": "‘âilen",
+    "anlam": "geçim derdi olan, yoksul"
+   },
+   {
+    "ok": "fe ağnâ",
+    "anlam": "bunun üzerine ihtiyaçsız kıldı"
+   }
+  ],
+  [
+   {
+    "ok": "fe emmâ",
+    "anlam": "gelelim"
+   },
+   {
+    "ok": "el-yetîme",
+    "anlam": "yetime"
+   },
+   {
+    "ok": "fe lâ",
+    "anlam": "o halde …-ma"
+   },
+   {
+    "ok": "takher",
+    "anlam": "ezme, zorla bastırma"
+   }
+  ],
+  [
+   {
+    "ok": "ve emmâ",
+    "anlam": "ve gelelim"
+   },
+   {
+    "ok": "es-sâile",
+    "anlam": "isteyene, soran kişiye"
+   },
+   {
+    "ok": "fe lâ",
+    "anlam": "o halde …-ma"
+   },
+   {
+    "ok": "tenher",
+    "anlam": "azarlama"
+   }
+  ],
+  [
+   {
+    "ok": "ve emmâ",
+    "anlam": "ve gelelim"
+   },
+   {
+    "ok": "bi-ni‘meti",
+    "anlam": "nimetini"
+   },
+   {
+    "ok": "rabbike",
+    "anlam": "Rabbinin"
+   },
+   {
+    "ok": "fe haddis",
+    "anlam": "o halde anlat, söz et"
+   }
+  ]
+ ],
+ "kokler": {
+  "Awl": "ilk olmak, başlangıç",
+  "Awy": "barınmak, sığınmak",
+  "Axr": "sonra gelmek, geride kalmak; ahiret",
+  "DHw": "güneşin yükselip ışığın yayıldığı kuşluk vakti",
+  "Dll": "yolu yitirmek, kaybolmak",
+  "ETw": "vermek, uzatıp tutmak",
+  "Eyl": "ailesini geçindirmek; yoksul, geçim derdi olan",
+  "Hdv": "yeni olmak; haber vermek, söz etmek",
+  "gny": "zengin olmak, ihtiyacı kalmamak",
+  "hdy": "yol göstermek",
+  "lyl": "gece",
+  "nEm": "nimet, rahatlık",
+  "nhr": "akıp çağlamak (nehir, gündüz); azarlamak",
+  "qhr": "üstün gelip ezmek, zorla boyun eğdirmek",
+  "qly": "şiddetle sevmemek, buğzetmek",
+  "rDw": "razı olmak, hoşnut olmak",
+  "rbb": "sahip olmak, besleyip yetiştirmek",
+  "sAl": "sormak, istemek",
+  "sjw": "sakinleşmek, durulmak; örtmek",
+  "wdE": "bırakmak, vedalaşmak; emanet bırakmak",
+  "wjd": "bulmak; var olmak",
+  "xyr": "iyi olmak; hayır, iyilik",
+  "ytm": "yetim; yalnız kalmış"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  },
+  {
+   "id": "maarif",
+   "ad": "Muhammed Şefî",
+   "oldugu": 1976,
+   "eser": "Maʿârifü’l-Kur’ân",
+   "yon": "modern, rivayet ve dil"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "“Târık” ne demek, hangi yıldız?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "İbn Abbas, Katâde ve Dahhâk: gök ve parlak yıldız; geceleyin gelir, gündüz kaybolur. Taberî: gece doğup gündüz kaybolan yıldızlardan biri.",
+     "yer": "XXIV/351–352, makalede fn. 26",
+     "kaynak": "Güler 2024, Taberî Tefsirinde Yeminle Başlayan Surelerdeki Yemin İfadeleri, Kalemname 18",
+     "url": "https://dergipark.org.tr/en/download/article-file/4086540"
+    },
+    {
+     "kim": "ibnkesir",
+     "gorus": "Katâde ve başkaları: yıldıza “târık” denmesinin sebebi yalnız geceleyin görünmesi, gündüz gizlenmesidir.",
+     "yer": "Târık 1–10, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/en/at-tariq/7/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ]
+  },
+  "3": {
+   "soru": "“Necm-i sâkıb” belli bir yıldız mı?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "“Sâkıb” için İbn Abbas: parlayan. Süddî: şeytanlara gönderildiğinde onları delen. İkrime: parlayan ve şeytanı yakan.",
+     "yer": "Târık 3, Arapça tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/86:3/tafsirs/ar-tafsir-ibn-kathir"
+    },
+    {
+     "kim": "maarif",
+     "gorus": "Kuran belirli bir yıldızı söylemez; ifade her yıldıza uygulanabilir. Bazı müfessirler Süreyyâ’yı (Ülker) ya da Zühal’i (Satürn) kasteder, Arapça söz örnekleriyle desteklerler.",
+     "yer": "Târık 1 ve 3",
+     "kaynak": "Maʿârifü’l-Kur’ân, İngilizce çeviri, quran.com",
+     "url": "https://quran.com/en/86:1/tafsirs/en-tafsir-maarif-ul-quran"
+    }
+   ],
+   "yorum": {
+    "yazi": "İbn Abbas’tan gelen bir rivayete göre {muhammed} Ebû Tâlib’le otururken bir yıldız kaymış, sure bu olaydan sonra inmiştir (Vâhidî, Kurtubî).",
+    "kaynak": "Bekir Topaloğlu, Târık Sûresi, TDV İslâm Ansiklopedisi",
+    "url": "https://islamansiklopedisi.org.tr/tarik-suresi"
+   }
+  }
+ }
+}
