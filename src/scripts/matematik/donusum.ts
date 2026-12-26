@@ -146,12 +146,16 @@ const fabrika: SahneFabrikasi = (kok, bag) => {
     if (oklarAlfa > 0.01) {
       ok(c, X(0), Y(0), X(c1x), Y(c1y), r.x, 3.6, 12, oklarAlfa);
       ok(c, X(0), Y(0), X(c2x), Y(c2y), r.y, 3.6, 12, oklarAlfa);
-      const etiket = (ad: string, vx: number, vy: number, renk: string, kay: number) => {
-        const sol = vx < -0.05;
-        yazi(c, `${ad} → (${sayi(vx)}; ${sayi(vy)})`, X(vx) + (sol ? -12 : 12), Y(vy) + kay, { renk, alfa: oklarAlfa, boyut: 19, hiza: sol ? 'right' : 'left' });
+      // Etiket okun ucunda, harfin dışına bakan yanda durur: e₁ sağ altta, e₂ sol üstte (yönler ters dönmüşse yer değişir).
+      const ters = c1x * c2y - c1y * c2x < 0;
+      const etiket = (ad: string, vx: number, vy: number, renk: string, yan: number) => {
+        const L = Math.hypot(vx, vy) || 1;
+        const nx = (yan * vy) / L, ny = (yan * vx) / L; // okun dikine, ekran yönünde (y aşağı)
+        const ex = X(vx) + (vx / L) * 14 + nx * 24, ey = Y(vy) - (vy / L) * 14 + ny * 24;
+        yazi(c, `${ad} → (${sayi(vx)}; ${sayi(vy)})`, ex, ey, { renk, alfa: oklarAlfa, boyut: 19, taban: 'middle', hiza: nx < -0.35 ? 'right' : 'left', arka: seffaf('#0a1a45', 0.72) });
       };
-      etiket('e₁', c1x, c1y, r.x, 6);
-      etiket('e₂', c2x, c2y, r.y, 6);
+      etiket('e₁', c1x, c1y, r.x, ters ? -1 : 1);
+      etiket('e₂', c2x, c2y, r.y, ters ? 1 : -1);
     }
     // Tutamaçlar: uçlardaki halka
     if (tutamakAlfa > 0.01) {

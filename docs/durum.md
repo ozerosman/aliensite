@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.37.3 · Fizikâinat ve Matematlas).
+Son güncelleme: 25 Aralık 2026 (v0.36.0 · Limit, türev, matris; v0.37.3'ten sonra birleşti).
 
 ## Sürüm
+v0.36.0 (matematik araçlarının yeni hali, 1) PR #81 birleşti; `package.json` 0.37.3'te kaldı. Kod `src/components/matematik/` ve `src/scripts/matematik/`: her sahne için saf `*Durum.ts` + çizim dosyası, test kancası `kok._sahne.kare(T)`. Lacivert defter `defter.css` › `data-dunya='tezgah'`. Sırada: kalan araçlar.
 v0.37.3: Fizik'in öz adı Fizikâinat, Matematik'inki Matematlas; `package.json` 0.37.3. Yalnız sitenin kendi adı seçilmedi.
 v0.37.2: Elektronik'in öz adı Devregâh; `package.json` 0.37.2. Sitenin, Matematik'in ve Fizik'in adı henüz seçilmedi.
 v0.31.1 (Medine) PR #79 birleşti; `package.json` 0.37.1'de kaldı. Şehir motoru `yapilar.json` › `profil` verisinden kurulur; yeni şehir için veri ve `site.config.ts` satırı yeter. Müzik düzeyi `muzikDuzey` (0,08). Merkez eklemeleri: 120 bahçe, zemine oturan yataklar ve patika, işçi ve deve modeli. Sırada v0.31.2 Zülmecâz (`kuran-6-panayir`).
