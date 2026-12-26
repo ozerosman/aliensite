@@ -32,6 +32,7 @@ export const yollar: Yol[] = [
     { sayfa: 'matematik-tezgahi/fonksiyonlar/taylor-serisi', cumle: 'Bir noktada uyan polinom, terim ekledikçe daha uzağa uyuyor.' },
     { sayfa: 'fizik/klasik-mekanik/basit-sarkac', cumle: 'Küçük açıda sarkaç yay gibi; büyük açıda bu yalan oluyor.' },
     { sayfa: 'fizik/elektromanyetik-teori/yuklu-disk', cumle: 'Yüzeye yaklaşınca alan uzaklıktan bağımsız.' },
+    { sayfa: 'fizik/analog-kutlecekim/suda-ufuk', cumle: 'Ufka yaklaşınca her tümsek aynı: akış ve dalga hızı farkı bir doğruya dönüyor, geriye tek sayı, κ, kalıyor.' },
   ] },
   { id: 'alan', ad: 'Alan ve yokuş', fikir: 'Her noktaya bir sayı yaz; alan, o sayıların yokuşudur.', duraklar: [
     { sayfa: 'matematik-tezgahi/fonksiyonlar/gradyan', cumle: 'Yokuşun en dik yönü. Elektrik alanı da potansiyelin yokuşu.' },

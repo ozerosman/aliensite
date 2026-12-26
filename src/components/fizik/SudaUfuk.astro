@@ -1,0 +1,77 @@
+---
+// SUDA UFUK (v0.45.0). <SudaUfuk />  Hesap scripts/fizik/analog/suUfku.ts, çizim suCizim.ts, sahne suSahne.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+const kay = [['U0', 'Üst hız', 0.05, 0.6, 0.01], ['h0', 'Üst derinlik', 0.05, 0.2, 0.005], ['A', 'Tümsek boyu', 0, 0.08, 0.002], ['w', 'Tümsek eni', 0.1, 0.35, 0.01], ['kapak', 'Çıkış kapağı', 0, 1, 0.01]] as const;
+const hud = [['xh', 'ufuk'], ['kappa', 'yüzey çekimi κ'], ['hc', 'kritik derinlik h_c'], ['frmax', 'en büyük Froude'], ['u0', 'üst akım hızı (gerçek)'], ['h0', 'üst akım derinliği'], ['xj', 'sıçrama'], ['fr1', 'sıçrama öncesi Fr']] as const;
+const kur = [['ufuk', 'Ufuklu akış'], ['ufuksuz', 'Yavaş akış: ufuk yok'], ['dar', 'Dar tümsek: büyük κ'], ['bogulmus', 'Sıçrama ufku boğuyor']] as const;
+---
+
+<figure class="emt tz ot gr" data-suufuk data-bag>
+  <div class="emt-ust ot-ust">
+    <div><p class="ot-baslik">Cam kanalda <em>ufuk</em></p><p class="tz-kucuk">Suya tıkla: paket iki yöne ayrılır. Altın düğmeyi sürükle: tümsek, onunla ufuk kayar.</p></div>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-bak="egik">Eğik</button>
+      <button class="dugme" type="button" data-bak="yan">Yandan</button>
+      <button class="dugme" type="button" data-bak="ust">Üstten</button>
+      <button class="dugme" type="button" data-sifirla>Paketi sil</button>
+    </div>
+  </div>
+  <div class="tz-sahne su-sahne" data-sahne role="img" aria-label="Cam bir su kanalı, tabanda tümsek, üstünde akan su ve dalga paketi"></div>
+  <p class="emt-cumle ot-cumle" data-cumle aria-live="polite"></p>
+  <div class="ot-serit" style={`--ot-n: ${kur.length}`} role="group" aria-label="Hazır akışlar">{kur.map(([id, ad], i) => <button type="button" data-kur={id} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i + 1}</b><span>{ad}</span></button>)}</div>
+  <div class="ot-alt su-ust">
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">AKIŞ</span></header>
+      {kay.map(([k, ad, min, max, step]) => <label class="tz-kaydirici"><span>{ad}</span><input type="range" data-g={k} min={min} max={max} step={step} /><output data-o={k}></output></label>)}
+      <p class="tz-kucuk">Ufuk için gereken en küçük üst akım hızı: <b data-esik></b></p>
+    </section>
+    <section class="tz-kutu su-hud">
+      <header class="tz-baslik"><span class="etiket">HESAPLANAN</span></header>
+      {hud.map(([id, ad]) => <div class="hud-satir"><span>{ad}</span><b data-hud={id}>—</b></div>)}
+      <div class="hud-satir"><span>durum</span><b data-hud="rejim">—</b></div>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">AKIŞ HIZI VE DALGA HIZI</span></header>
+      <canvas class="tz-grafik emt-duz su-tuval" data-hiz aria-label="Akış hızı, dalga hızı ve yandan kesit"></canvas>
+    </section>
+  </div>
+  <div class="ot-alt su-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">SUDA UZAY-ZAMAN</span></header>
+      <canvas class="tz-grafik emt-duz su-tuval" data-suz aria-label="Suyun uzay-zaman çizimi, yatay konum, dikey zaman"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">KARA DELİKTE IŞIK (PAINLEVÉ–GULLSTRAND)</span></header>
+      <canvas class="tz-grafik emt-duz su-tuval" data-kd aria-label="Kara delikte ışığın uzay-zaman çizimi, aynı eksenler"></canvas>
+    </section>
+  </div>
+  <div class="ot-alt su-dag">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">DAĞINIM</span><button class="dugme" type="button" data-dag aria-pressed="false">Dağınım: kapalı</button></header>
+      <label class="tz-kaydirici"><span>Dalga frekansı ω</span><input type="range" data-g="om" min="1" max="7" step="0.1" /><output data-o="om"></output></label>
+      <p class="tz-kucuk">Engelleme noktası x_b(ω): <b data-hud="xb">—</b></p>
+      <button class="dugme" type="button" data-kisa hidden>Kısa dalga gönder</button>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">DALGA BOYU, UFKA YAKLAŞIRKEN</span></header>
+      <canvas class="tz-grafik emt-duz su-tuval" data-lam aria-label="Dalga boyunun konuma göre değişimi"></canvas>
+    </section>
+  </div>
+</figure>
+
+<style is:global>
+  .su-sahne { height: clamp(300px, 36vw, 520px); }
+  .su-etik { font-family: var(--yazi-hud); font-size: 11px; letter-spacing: 0.06em; white-space: nowrap; text-shadow: 0 0 6px #000; pointer-events: none; }
+  .gr canvas.su-tuval { width: 100%; height: 250px; display: block; } .gr canvas.su-tuval[data-hiz] { height: 300px; } .gr canvas.su-tuval[data-suz], .gr canvas.su-tuval[data-kd] { height: 340px; }
+  @media (min-width: 901px) { .gr .su-ust { grid-template-columns: 0.9fr 0.8fr 1.3fr; } .gr .su-alt { grid-template-columns: 1fr 1fr; } .gr .su-dag { grid-template-columns: 0.6fr 1.4fr; } }
+  .su-hud .hud-satir { display: flex; justify-content: space-between; gap: 0.6rem; font-family: var(--yazi-hud); font-size: 0.8rem; padding: 0.12rem 0; border-bottom: 1px solid var(--cizgi); }
+  .su-hud .hud-satir span { color: var(--soluk); }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-suufuk]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/analog/suSahne')).kur(kok))));
+</script>
