@@ -82,7 +82,7 @@ const yilIsaretleri = [610, 615, 620, 625, 630].filter((y) => y >= y0 && y <= y1
             <output data-vh-abarti-deger>{kuran.harita.dikeyAbarti}×</output>
           </label>
           <button class="dugme" type="button" data-vh-tam>Tam ekran</button>
-          {Object.entries(kuran.sehir).map(([id, c]) => <a class="dugme vh-sehir" href={c.sayfa} data-vh-sehir={id} hidden>Şehre in · {c.ad}</a>)}
+          {Object.entries(kuran.sehir).map(([id, c]) => <a class="dugme vh-sehir" href={c.sayfa} data-vh-sehir={id} hidden>{(c as { dugme?: string }).dugme ?? 'Şehre in'} · {c.ad}</a>)}
         </div>
         <div class="vh-yil" aria-hidden="true">
           <span class="vh-yil-sayi" data-vh-yil>{y0}</span>
