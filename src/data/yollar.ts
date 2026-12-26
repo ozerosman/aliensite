@@ -12,6 +12,7 @@ export const yollar: Yol[] = [
     { sayfa: 'matematik-tezgahi/karmasik-seriler/fourier-serisi', cumle: 'Köşeli dalga bile basit salınımların toplamı.' },
     { sayfa: 'fizik/lazer-ve-optik/kovuk-modlari', cumle: 'Gitar teli gibi: iki ayna arasında yalnız boyuna uyan dalgalar yaşıyor.' },
     { sayfa: 'fizik/kuantum-mekanigi/cipte-kubit', cumle: 'LC devresinin basamakları eşit; bobinin yerine Josephson eklemi girince eşitlik bozuluyor ve iki basamak ayrılıyor.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Kontrol kazancı yükselince geciken motor düzeltmeyi hataya çeviriyor, roket salınıyor.' },
   ] },
   { id: 'ust-uste', ad: 'Üst üste binme', fikir: 'İki dalga buluşunca toplanır. Bazen büyürler, bazen birbirini söndürürler.', duraklar: [
     { sayfa: 'fizik/dalga-optigi/cift-yarik', cumle: 'İki yarıktan gelen ışık ekranda çizgi çizgi toplanıyor.' },
@@ -34,6 +35,7 @@ export const yollar: Yol[] = [
     { sayfa: 'fizik/klasik-mekanik/basit-sarkac', cumle: 'Küçük açıda sarkaç yay gibi; büyük açıda bu yalan oluyor.' },
     { sayfa: 'fizik/elektromanyetik-teori/yuklu-disk', cumle: 'Yüzeye yaklaşınca alan uzaklıktan bağımsız.' },
     { sayfa: 'fizik/analog-kutlecekim/suda-ufuk', cumle: 'Ufka yaklaşınca her tümsek aynı: akış ve dalga hızı farkı bir doğruya dönüyor, geriye tek sayı, κ, kalıyor.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Eğimi küçük tutunca roketin dönmesi bir yaylı kütle denklemine iniyor; kazancı oradan okuyorum.' },
   ] },
   { id: 'alan', ad: 'Alan ve yokuş', fikir: 'Her noktaya bir sayı yaz; alan, o sayıların yokuşudur.', duraklar: [
     { sayfa: 'matematik-tezgahi/fonksiyonlar/gradyan', cumle: 'Yokuşun en dik yönü. Elektrik alanı da potansiyelin yokuşu.' },
@@ -105,6 +107,7 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/temel-komponentler/led', cumle: 'Seri direnç neden şart.' },
     { sayfa: 'elektronik/laboratuvar/masa', cumle: 'Devreyi önce breadboard’da kurup osiloskopta görmek.' },
     { sayfa: 'projeler/utuyle-pcb', cumle: 'Yolları ütüyle bakıra geçirip kartı basmak.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Kart uçuşta ne yapıyor: sensörden işlemciye, sürücüye, her adım kaç milisaniye.' },
   ] },
   { id: 'kervan', ad: 'Kervan yolu', fikir: 'Bir yolu şematik bir çizgi olarak koyuyorum; üstünde yürüyeni değil, yeri, ışığı, ayak sırasını ve tozu gösteriyorum.', duraklar: [
     { sayfa: 'kuran/sureler/kureys', cumle: 'Kışın güneye, yazın kuzeye giden yol; iki mevsimin sıcaklığı yan yana, müfessirin açıklaması ayrı yerde.' },

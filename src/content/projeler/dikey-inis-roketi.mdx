@@ -1,0 +1,121 @@
+---
+baslik: Dikey İniş Roketi
+simge: default
+ozet: Önce roketi ben indiriyorum, sonra PID ve LQR indiriyor. Gürültülü sensörler, geciken motor, barometre hatası, GNSS, lazer ve Kalman süzgeci tek tek açılıp kapanıyor; aviyonik panelinde veri akışı ve gecikmeler canlı görünüyor.
+sira: 2
+etiketler: [roket, kontrol, pid, lqr, kalman, aviyonik]
+taslak: false
+egik: roketi
+---
+
+import DikeyInisRoketi from '@/components/projeler/DikeyInisRoketi.astro';
+
+Bu sayfadaki roket **örnek değerlerle** çalışıyor. Takımımızın roketinin ölçüleri, motoru ya da uçuş sonuçları burada yok. Örnek aracın tamamı tek bir tanım dosyasından geliyor (gövde, yakıt, motor, gimbal, sensörler, aviyonik döngü süreleri). Takım roketini ve kendi kartımın profilini sonra ayrı dosyalar olarak ekleyeceğim; çekirdek kod değişmeyecek.
+
+<DikeyInisRoketi />
+
+## Sahnede ne yapıyorum
+
+Roket 150 m yükseklikten, saniyede 10 m aşağı hızla başlıyor (eğik senaryoda başlangıç eğik ve yanda). Amaç: dikey, yavaş ve eğimsiz inmek. İlk tuşa basana kadar uçuş bekliyor; elim komutta değilken roket düşmesin diye. İlk uçuşu ben yapıyorum. Sahneyi tıklayınca klavye çalışıyor (sayfa kaydırması bozulmuyor, sahne seçili değilken tuşlar çalışmıyor):
+
+- **↑ / W** ve **↓ / S**: gaz kolunu yavaşça açar ya da kapar. Kol bıraktığım yerde kalır.
+- **← / →** (ya da A / D): roketi o yana eğer, bırakınca dikeye döner. Bunu "eğim yardımcısı" yapıyor: gimbali küçük bir PD döngüsü sürüyor, ben yalnız istenen eğimi veriyorum. Roket ters sarkaç gibi, eğimi saniyede birkaç kat büyüyor; gimbali doğrudan klavyeyle sürünce bir iki saniyede takla atıyor. Yardımcıyı kapatınca ham gimbal geliyor (←/→ gimbali çeviriyor) ve bunu kendim deneyebiliyorum.
+- **Boşluk**: motoru keser. **R**: uçuşu hemen yeniden başlatır. **P**: duraklatır.
+
+Bir uçuş yaklaşık 20 saniye sürüyor; yavaş inersem uzuyor. Bitince ekranda iniş hızı, eğim ve kalan yakıt görünüyor; bu sırada PID ve LQR aynı senaryoyu, aynı tohumla ve aynı anahtarlarla kendi başlarına uçuyor ve sonuçları aşağıdaki grafiklerde benim uçuşumun üstüne biniyor.
+
+Yakıt azaldıkça kütle ve ağırlık merkezi değişiyor. Yakıt tankın dibinde duruyor kabul ediyorum, o yüzden boşaldıkça kütle merkezi yukarı çıkıyor ve atalet momenti düşüyor. Rüzgâr yerde zayıf, yükseldikçe güçleniyor; sahnede paralel oklarla gösteriyorum.
+
+## Kontrolün temel fikri
+
+Kontrolün bütün fikri tek cümle: **ölçüyorum, hedefle farkına bakıyorum, farkı küçültecek komutu veriyorum, tekrar ölçüyorum.** Buna geri besleme (feedback) diyorum.
+
+### PID
+
+Bir hata $e = x_\text{hedef} - x_\text{ölçülen}$ var. PID komutu üç parçadan kuruyor:
+
+$$u = K_p\, e \;+\; K_i \int e\,dt \;+\; K_d\, \dot e$$
+
+- $K_p e$: hata ne kadar büyükse o kadar sert düzelt. Yay gibi çalışıyor.
+- $K_d \dot e$: hata ne hızla değişiyor, ona bak. Sönüm (damping) gibi çalışıyor, fren görevi yapıyor.
+- $K_i \int e\,dt$: küçük ama kalıcı bir hata varsa (örneğin rüzgâr sürekli bir yana itiyorsa) onu zamanla biriktirip sıfırlıyor.
+
+Sahnede dikey eksen için hız hedefini yükseklikten üretiyorum: yüksekteyken hızlı in, yere yaklaştıkça yavaşla. Yatayda zincir var: konum hatası bir hız hedefi üretiyor, hız hatası bir eğim hedefi üretiyor, eğim hatası gimbal açısını üretiyor. Her halka bir sonrakinin hedefini veriyor.
+
+### Kazanç çok yüksekse ya da çok düşükse
+
+Eğim için en basit modeli alıyorum: gimbal bir tork üretiyor, tork dönme hızını, dönme hızı eğimi değiştiriyor. Yani eğim için $\ddot\theta = -k\,u$ gibi bir çift integratör var. $u = K_p\theta + K_d\dot\theta$ koyunca
+
+$$\ddot\theta + k K_d\,\dot\theta + k K_p\,\theta = 0$$
+
+çıkıyor. Bu, yaylı kütle denklemiyle aynı: doğal frekans $\omega_n = \sqrt{k K_p}$, sönüm oranı $\zeta = \dfrac{k K_d}{2\omega_n}$. Bu adım neden önemli: kazançları artık "his"le değil, salınımın hızıyla ve ne kadar çabuk söneceğiyle konuşturuyor.
+
+- $K_p$ **çok düşükse** geri çağıran tork yetmiyor: roket eğimi tutamıyor, eğik iniyor; $K_d$ de sıfıra yakınsa tamamen devriliyor.
+- $K_p$ **çok yüksekse** $\omega_n$ büyüyor. Motor ve servo gecikmesi yüzünden komut, ölçüldüğü andaki hataya göre geç uygulanıyor. Gecikme $\tau$ kadarsa, dönüş frekansında faz $\omega\tau$ kadar kayıyor; $\omega_n \tau$ yaklaşık $1$'e geldiğinde düzeltme artık düzeltme olmaktan çıkıp hatayı besliyor. Titreme (oscillation) başlıyor.
+- $K_d$ yüksekse sönümü artırıyor ama sensör gürültüsünü de büyütüyor, çünkü türev gürültüyü yükseltir.
+
+Sahnede kaydırıcıları oynatınca bunu görüyorum: eğim grafiği önce toparlanıyor, sonra kazanç arttıkça salınıyor ve en sonunda patlıyor.
+
+### LQR
+
+LQR (Linear Quadratic Regulator, doğrusal-karesel düzenleyici) tek tek kazanç ayarlamak yerine bir maliyet yazmamı istiyor:
+
+$$J = \int_0^\infty \left( x^\top Q\, x + u^\top R\, u \right) dt$$
+
+Burada $x$ durum vektörü (konum, yatay hız, eğim, dönme hızı ve konumun integrali), $u$ gimbal açısı. $Q$ "hata ne kadar kötü", $R$ "komut ne kadar pahalı" diyor. $Q$'yu büyütürsem kontrolcü hataya daha sert tepki veriyor, $R$'yi büyütürsem gimbali daha az oynatıyor. Çözüm $u = -Kx$ biçiminde geliyor ve $K$ bu iki ağırlıktan hesaplanıyor. Önemli fark: kazançlar tek tek değil, bütün durumları birlikte hesaba katan tek bir yerden çıkıyor; PID'deki halkaların birbirini bozma derdi yok.
+
+Roketin kütlesi yakıtla değiştiği için $K$ sabit değil. Bunu beş farklı kütle için hesaplayıp uçuşta kütleye göre aralarında geçiş yapıyorum. Kaydırıcılar $Q$ ve $R$ ağırlıklarını değiştiriyor; isterseniz $K$'yı elle de yazabiliyorum.
+
+## Sensörler ve Kalman süzgeci
+
+Gerçek dünyada kontrolcü durumu görmüyor, yalnız ölçüm görüyor. Sahnede her sensörün kendi anahtarı var:
+
+| Sensör | Ne ölçüyor | Sorun |
+| --- | --- | --- |
+| İvmeölçer | ivme | gürültü, sapma (bias) |
+| Jiroskop | dönme hızı | gürültü, sapma; eğim için integrali gerekiyor, sapma birikiyor |
+| Barometre | yükseklik | yarım metrelik hata, gecikmiş veri |
+| GNSS (5 Hz) | yatay konum ve hız | seyrek ve gecikmeli |
+| Lazer | yere mesafe | yalnız belli bir yüksekliğin altında çalışıyor |
+
+Süzgeci (Kalman filter) şöyle düşünüyorum: modelim "bu hız, bu ivmeyle şu kadar sonra şurada olmalısın" diyor; ölçüm "ben seni şurada gördüm" diyor. İkisi de yanılıyor. Süzgeç her birine güvenini (belirsizliğini) biliyor ve araya, daha emin olanı daha çok dinleyerek giriyor. Belirsizlik küçükse ölçüme az, büyükse çok kulak veriyor; Kalman kazancı tam olarak bu oran.
+
+Süzgeç yalnız konumu değil, sensörün sapmasını da kestiriyor: barometredeki sabit kaymayı ve ivmeölçerin sapmasını durum vektörüne koyuyorum. Lazer devreye girince (yere yaklaşınca) barometrenin kaymasını yakalayıp tahmini toparlıyor; yükseklik ve hata grafiklerinde bunun anını kesikli çizgiyle işaretliyorum. Üst grafikte gerçek, ölçülen ve tahmin üç ayrı çizgi. Yükseklik yüzlerce metre değilken yarım metrelik hata önemsiz, ama inişin son metresinde her şey demek; lazer anahtarını kapatınca fark apaçık görünüyor.
+
+Süzgeci kapatınca kontrolcü ham ölçümle uçuyor. Gürültü açıkken bu çoğunlukla ya sert iniş ya da yana sürüklenme demek.
+
+## Aviyonik katmanı
+
+Her kontrol adımında veri şu yolu izliyor: **sensör → işlemci → motor sürücüsü → servo ve motor.** Panelde her kutunun yanında örnekleme hızını, verinin yaşını (ölçülüp üretildiği andan beri geçen süre), döngü süresini ve işlemcinin hesap süresini gösteriyorum. Paketlerin hareketi gösterim için yavaşlatılmış; gerçekte bütün zincir milisaniyeler içinde bitiyor ve bunu ayrıca etiketliyorum.
+
+Altındaki çubuk, bir komutun ölçümden eyleme kadar geçirdiği süreyi parçalara ayırıyor: okuma, süzme, kontrol hesabı, yazma, sürücü, servo ya da motor gecikmesi. En büyük parça çoğu zaman elektronik değil, motorun ve servonun mekanik yanıtı. Bu yüzden "geciken motor" anahtarı kontrolü en çok zorlayan anahtar.
+
+Döngü süresini listeden değiştirebiliyorum; döngüyü uzatınca ölçümden komuta geçen süre büyüyor ve kazanç sınırı düşüyor (yukarıdaki $\omega_n\tau$ koşulu).
+
+## Kurtarılamaz bölge
+
+Sahnede bir de şu var: sahne, roketin o anki hız ve kütlesiyle **tam itki verse bile** yere yavaş inemeyeceği yüksekliği çiziyor ve mor, yarı saydam bir levhayla gösteriyor. Bu yüksekliğin altında olmak, kurtulamayacak olmak demek.
+
+En basit hesap sabit yavaşlamayı varsayıyor. İvme $a$, hız $v$ ise durmak için gereken mesafe
+
+$$d = \frac{v^2}{2a}.$$
+
+Bu formülün arkasındaki adım: sabit $a$ ile hız $v$'den $0$'a düşerken ortalama hız $v/2$, süre $v/a$; çarpınca $v^2/(2a)$ çıkıyor. Ama burada $a$ sabit değil: net yavaşlatma $a = T/m - g$ ve $m$ yakıt yandıkça azalıyor, yani $a$ zamanla büyüyor. Üstüne motor komuta hemen yanıt vermiyor; ölü zaman ve yavaş yanıt, motorun fiilen itki vermediği süre boyunca roket düşmeye devam ediyor.
+
+O yüzden eğriyi sayısal olarak hesaplıyorum: tam itkiyi kütle kaybıyla, ölü zamanla ve motor gecikmesiyle ileri doğru adım adım integre edip hızın hedef iniş hızına düştüğü yüksekliği buluyorum. Basit $v^2/(2a)$ formülünü kesikli çizgiyle yanına koyuyorum ve aradaki farkı sayı olarak yazıyorum. Gecikmeli motorda sayısal sınır basit formülün üstünde kalıyor, çünkü formül gecikmeyi hiç bilmiyor. Hesapta sürüklenmeyi ve eğimi hesaba katmıyorum; bu bir alt sınır, gerçek durumda biraz daha kötü olur.
+
+Bir de yakıt sınırı var: yakıt bitmişse hangi hızdan başlarsam başlayayım kurtulamıyorum. Hız–yükseklik grafiğinde ikisini birlikte çiziyorum.
+
+## Motor seçenekleri
+
+Örnek araçta motor varsayılan olarak **kısılabilir**, ama alt sınırı var (en çok itkinin yüzde 40'ı). Sebebi basit: motor yarıdan az kısılamıyorsa ve en düşük itki bile ağırlıktan büyükse roket havada asılı duramıyor. Yakıt bitmeye yakınken kütle 8 kg civarında, ağırlık yaklaşık 78 N; en düşük itki 80 N olduğu için roket artık asılı duramıyor, açık olan motor roketi yükseltiyor. Sahne bunu "ASILI DURAMAZ" uyarısıyla gösteriyor.
+
+**Sabit itki** seçilince motor yalnız açık ya da kapalı. O zaman tek karar *ne zaman yakacağım*: erken yakarsam yakıt yetmeden roket havada durup yeniden düşüyor, geç yakarsam yavaşlayamıyorum. İniş penceresi çok dar; PID ve LQR bile bu pencereyi her senaryoda tutturamıyor, ve ben bunu gizlemiyorum. Bu da dikey iniş roketlerinin neden kısılabilir motor istediğinin cevabı.
+
+## Senaryolar
+
+Üç hazır senaryo var: **sakin**, **rüzgârlı** ve **eğik başlangıç**. Her biri bir tohum numarasıyla geliyor; aynı tohum aynı rüzgârı ve aynı sensör gürültüsünü veriyor, o yüzden üç uçuşu birbiriyle karşılaştırabiliyorum. Tohumu değiştirince başka bir gün başka bir rüzgâr geliyor.
+
+## Sonra gelecekler
+
+Aynı bölüme orta ya da yüksek irtifa roketi ve model uydu gelecek. Bunlarda gimbal yok: kanatçıkla kararlı duruyorlar ve paraşütle iniyorlar. Araç tanımında kontrol türü (gimbal, kanatçık, yok), iniş türü (motorlu, paraşüt) ve sürükleme alanı baştan ayrı alanlar olarak duruyor; yani yeni araç eklemek tek bir dosya.
