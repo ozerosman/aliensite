@@ -12,8 +12,15 @@ const { kok = 'qrA' } = Astro.props;
 const sozluk = import.meta.glob<{ default: any }>('../../data/kuran/sure/*-sozluk.json', { eager: true });
 const anlam: Record<string, string> = Object.assign({}, ...Object.values(sozluk).map((s) => s.default.kokler));
 const sayfalar = Object.fromEntries(Object.keys(import.meta.glob('../../data/kuran/sure/???.json')).map((p) => Number(p.match(/(\d{3})\.json$/)![1])).map((n) => [n, true]));
-const adresler: Record<number, string> = { 1: yol('kuran/sureler/fatiha'), 96: yol('kuran/sureler/alak') };
-const veri = { sureler, anlam, adresler: Object.fromEntries(Object.entries(adresler).filter(([n]) => sayfalar[Number(n)])), donemler: kuran.donemler };
+const adresler: Record<number, string> = {
+  1: yol('kuran/sureler/fatiha'), 96: yol('kuran/sureler/alak'), 91: yol('kuran/sureler/sems'), 93: yol('kuran/sureler/duha'),
+  86: yol('kuran/sureler/tarik'), 36: yol('kuran/sureler/yasin'), 21: yol('kuran/sureler/yasin'),
+};
+// Sayfası hazır ayetler: her sure dosyasındaki ayetlerin numaraları (Yâsîn 37–40, Enbiyâ 33 gibi kısmi suretler için).
+const hazir: Record<number, number[]> = Object.fromEntries(
+  Object.entries(import.meta.glob<{ default: any }>('../../data/kuran/sure/???.json', { eager: true })).map(([p, m]) => [Number(p.match(/(\d{3})\.json$/)![1]), m.default.ayetler.map((a: any) => a.no)]),
+);
+const veri = { sureler, anlam, adresler: Object.fromEntries(Object.entries(adresler).filter(([n]) => sayfalar[Number(n)])), hazir, donemler: kuran.donemler };
 ---
 
 <figure class="ka" data-kok-agi={kok} data-kokler={dosya('kuran/kokler.json')} data-metin={dosya('kuran/tanzil-uthmani-1.1.txt')} data-bag>

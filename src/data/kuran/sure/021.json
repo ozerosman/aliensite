@@ -1,0 +1,273 @@
+{
+ "sure": 21,
+ "toplam": 112,
+ "kaynak": {
+  "metin": "Tanzil Quran Text (Uthmani, Version 1.1), © 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net. Metin değiştirilemez.",
+  "bicim": "Quranic Arabic Corpus (morphology, version 0.4), © 2011 Kais Dukes, GNU GPL, http://corpus.quran.com. Burada yalnız bu surenin bölütleri ve kök sayıları var."
+ },
+ "ayetler": [
+  {
+   "no": 33,
+   "ar": "وَهُوَ ٱلَّذِى خَلَقَ ٱلَّيْلَ وَٱلنَّهَارَ وَٱلشَّمْسَ وَٱلْقَمَرَ كُلٌّ فِى فَلَكٍ يَسْبَحُونَ",
+   "kelimeler": [
+    {
+     "ar": "وَهُوَ",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "هُوَ",
+       "tur": "PRON",
+       "oz": [
+        "POS:PRON",
+        "3MS"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "ٱلَّذِى",
+     "bolut": [
+      {
+       "ar": "ٱلَّذِى",
+       "tur": "REL",
+       "oz": [
+        "POS:REL",
+        "LEM:{l~a*iY",
+        "MS"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "خَلَقَ",
+     "bolut": [
+      {
+       "ar": "خَلَقَ",
+       "tur": "V",
+       "oz": [
+        "POS:V",
+        "PERF",
+        "LEM:xalaqa",
+        "ROOT:xlq",
+        "3MS"
+       ]
+      }
+     ],
+     "kok": "خ ل ق",
+     "kokId": "xlq",
+     "kokSayi": 261
+    },
+    {
+     "ar": "ٱلَّيْلَ",
+     "bolut": [
+      {
+       "ar": "ٱلَّ",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "يْلَ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:layol",
+        "ROOT:lyl",
+        "M",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ل ي ل",
+     "kokId": "lyl",
+     "kokSayi": 92
+    },
+    {
+     "ar": "وَٱلنَّهَارَ",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "ٱل",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "نَّهَارَ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:nahaAr",
+        "ROOT:nhr",
+        "M",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ن ه ر",
+     "kokId": "nhr",
+     "kokSayi": 113
+    },
+    {
+     "ar": "وَٱلشَّمْسَ",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "ٱل",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "شَّمْسَ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:$amos",
+        "ROOT:$ms",
+        "F",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ش م س",
+     "kokId": "$ms",
+     "kokSayi": 33
+    },
+    {
+     "ar": "وَٱلْقَمَرَ",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "ٱلْ",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "قَمَرَ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:qamar",
+        "ROOT:qmr",
+        "M",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ق م ر",
+     "kokId": "qmr",
+     "kokSayi": 27
+    },
+    {
+     "ar": "كُلٌّ",
+     "bolut": [
+      {
+       "ar": "كُلٌّ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:kul~",
+        "ROOT:kll",
+        "M",
+        "INDEF",
+        "NOM"
+       ]
+      }
+     ],
+     "kok": "ك ل ل",
+     "kokId": "kll",
+     "kokSayi": 377
+    },
+    {
+     "ar": "فِى",
+     "bolut": [
+      {
+       "ar": "فِى",
+       "tur": "P",
+       "oz": [
+        "POS:P",
+        "LEM:fiY"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "فَلَكٍ",
+     "bolut": [
+      {
+       "ar": "فَلَكٍ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:falak",
+        "ROOT:flk",
+        "M",
+        "INDEF",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ف ل ك",
+     "kokId": "flk",
+     "kokSayi": 25
+    },
+    {
+     "ar": "يَسْبَحُونَ",
+     "bolut": [
+      {
+       "ar": "يَسْبَحُ",
+       "tur": "V",
+       "oz": [
+        "POS:V",
+        "IMPF",
+        "LEM:yasobaHu",
+        "ROOT:sbH",
+        "3MP"
+       ]
+      },
+      {
+       "ar": "ونَ",
+       "tur": "PRON",
+       "oz": [
+        "PRON:3MP"
+       ]
+      }
+     ],
+     "kok": "س ب ح",
+     "kokId": "sbH",
+     "kokSayi": 92
+    }
+   ]
+  }
+ ]
+}

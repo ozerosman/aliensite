@@ -1,0 +1,199 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Ve âyetün lehümü’l-leylü neslehu minhü’n-nehâra fe izâ hüm muzlimûn",
+  "Ve’ş-şemsü tecrî li-müstekarrin lehâ zâlike takdîru’l-‘azîzi’l-‘alîm",
+  "Ve’l-kamere kaddernâhü menâzile hattâ ‘âde ke’l-‘urcûni’l-kadîm",
+  "Lâ’ş-şemsü yenbağî lehâ en tüdrike’l-kamere ve lâ’l-leylü sâbikü’n-nehâr ve küllün fî felekin yesbehûn"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve âyetün",
+    "anlam": "ve bir işaret"
+   },
+   {
+    "ok": "lehümü",
+    "anlam": "onlar için"
+   },
+   {
+    "ok": "el-leylü",
+    "anlam": "gece"
+   },
+   {
+    "ok": "neslehu",
+    "anlam": "sıyırıp çıkarırız (derisini yüzer gibi)"
+   },
+   {
+    "ok": "minhü",
+    "anlam": "ondan"
+   },
+   {
+    "ok": "en-nehâra",
+    "anlam": "gündüzü"
+   },
+   {
+    "ok": "fe izâ",
+    "anlam": "bir de bakarsın"
+   },
+   {
+    "ok": "hüm",
+    "anlam": "onlar"
+   },
+   {
+    "ok": "muzlimûne",
+    "anlam": "karanlığa girmiş olanlar"
+   }
+  ],
+  [
+   {
+    "ok": "ve’ş-şemsü",
+    "anlam": "ve Güneş"
+   },
+   {
+    "ok": "tecrî",
+    "anlam": "akar, koşar"
+   },
+   {
+    "ok": "li-müstekarrin",
+    "anlam": "bir karar yerine, durağa (müstekar)"
+   },
+   {
+    "ok": "lehâ",
+    "anlam": "ona ait"
+   },
+   {
+    "ok": "zâlike",
+    "anlam": "işte bu"
+   },
+   {
+    "ok": "takdîru",
+    "anlam": "takdir, ölçüp biçme"
+   },
+   {
+    "ok": "el-‘azîzi",
+    "anlam": "güçlü, yenilmez olan"
+   },
+   {
+    "ok": "el-‘alîmi",
+    "anlam": "bilen"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-kamere",
+    "anlam": "ve Ay"
+   },
+   {
+    "ok": "kaddernâhü",
+    "anlam": "onu ölçtük, takdir ettik"
+   },
+   {
+    "ok": "menâzile",
+    "anlam": "konaklar, menziller"
+   },
+   {
+    "ok": "hattâ",
+    "anlam": "-ıncaya kadar"
+   },
+   {
+    "ok": "‘âde",
+    "anlam": "geri döndü"
+   },
+   {
+    "ok": "ke’l-‘urcûni",
+    "anlam": "hurma salkımının kuru sapı gibi"
+   },
+   {
+    "ok": "el-kadîmi",
+    "anlam": "eski"
+   }
+  ],
+  [
+   {
+    "ok": "lâ",
+    "anlam": "…-maz"
+   },
+   {
+    "ok": "eş-şemsü",
+    "anlam": "Güneş"
+   },
+   {
+    "ok": "yenbağî",
+    "anlam": "uygun olur, yaraşır"
+   },
+   {
+    "ok": "lehâ",
+    "anlam": "ona"
+   },
+   {
+    "ok": "en",
+    "anlam": "-mesi"
+   },
+   {
+    "ok": "tüdrike",
+    "anlam": "yetişmesi"
+   },
+   {
+    "ok": "el-kamere",
+    "anlam": "Ay’a"
+   },
+   {
+    "ok": "ve lâ",
+    "anlam": "ve …-maz"
+   },
+   {
+    "ok": "el-leylü",
+    "anlam": "gece"
+   },
+   {
+    "ok": "sâbikü",
+    "anlam": "önüne geçen"
+   },
+   {
+    "ok": "en-nehâri",
+    "anlam": "gündüzün"
+   },
+   {
+    "ok": "ve küllün",
+    "anlam": "ve her biri"
+   },
+   {
+    "ok": "fî",
+    "anlam": "içinde"
+   },
+   {
+    "ok": "felekin",
+    "anlam": "bir felek (yörünge, dönen daire)"
+   },
+   {
+    "ok": "yesbehûne",
+    "anlam": "yüzerler, akıp giderler"
+   }
+  ]
+ ],
+ "kokler": {
+  "$ms": "güneş",
+  "Ayy": "işaret, belirti; ayet",
+  "Elm": "bilmek; bilinen işaret, âlem",
+  "Erjn": "hurma salkımının kuru sapı",
+  "Ewd": "geri dönmek, tekrarlamak",
+  "Ezz": "güçlü olmak, yenilmez olmak",
+  "Zlm": "karanlık; zulüm",
+  "bgy": "istemek, aramak; uygun olmak",
+  "drk": "yetişmek, ulaşmak, kavramak",
+  "flk": "yuvarlak ve dönen şey; “felek” ile “fülk” (gemi) aynı harflerle yazılır",
+  "jry": "akmak, akıp gitmek",
+  "kll": "hepsi, her biri",
+  "lyl": "gece",
+  "nhr": "akıp çağlamak (nehir, gündüz); azarlamak",
+  "nzl": "inmek, konaklamak",
+  "qdm": "önde olmak, eskimek",
+  "qdr": "ölçmek, takdir etmek; güç yetirmek",
+  "qmr": "ay (gök cismi)",
+  "qrr": "durmak, yerleşip karar kılmak",
+  "sbH": "yüzmek, akıp gitmek; tesbih etmek",
+  "sbq": "önüne geçmek, geçmek",
+  "slx": "sıyırmak, derisini yüzmek"
+ }
+}

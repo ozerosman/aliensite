@@ -1,0 +1,82 @@
+---
+// SURE GÖKYÜZÜ PANELİ (v0.40): sayfanın üstüne yapışan, tam genişlikte gökyüzü sahnesi; okunan ayete göre değişir.
+//   <SureGogu sureler={['091']} />      veri: src/data/kuran/sure/<no>-sahne.json   çizim: src/scripts/kuran/sure-gok.ts
+// Sahneler koda gömülü değildir. Gökyüzü astro.ts hesabıdır; ayetin yorumu değil, aynı günün gökyüzüdür.
+import { CAP_BUYUTME } from '../../scripts/kuran/sure-gok-ciz.ts';
+interface Props { sureler: string[] }
+const { sureler } = Astro.props;
+const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/sure/*-sahne.json', { eager: true });
+const veri = sureler.map((n) => {
+  const d = dosyalar[`../../data/kuran/sure/${n}-sahne.json`]?.default;
+  if (!d) throw new Error(`SureGogu: ${n}-sahne.json yok.`);
+  return d;
+});
+---
+
+<section class="sg" data-sg aria-label="Gökyüzü sahnesi">
+  <div class="sg-bar">
+    <p class="sg-baslik" data-sg-baslik aria-live="polite"></p>
+    <p class="sg-gun" data-sg-gun></p>
+    <details class="sg-detay">
+      <summary>Sahne hakkında</summary>
+      <p class="sg-not">
+        Gökyüzü sitenin astronomi hesabından gelir (Meeus’un düşük hassasiyetli kuramı; yıldızlar Yale Parlak Yıldız Kataloğu, presesyonlu).
+        Güneş ve Ay gerçek çaplarının {CAP_BUYUTME} katı çizilir; ufuk çizgisi örnektir, Mekke’nin gerçek ufku değildir.
+        Bu çizim ayetin yorumu değil, aynı günün gökyüzüdür.
+      </p>
+    </details>
+    <button class="sg-dugme" type="button" data-sg-kucult aria-expanded="true">Küçült</button>
+  </div>
+  <div class="sg-sahne">
+    <canvas data-sg-tuval role="img" aria-label="Mekke’den görünen gökyüzü: okunan ayetin andığı gök cismi"></canvas>
+    <p class="sg-yazi" data-sg-yazi></p>
+  </div>
+  <div class="sg-alt">
+    <p class="sg-oku" data-sg-oku></p>
+    <div class="sg-kontrol" data-sg-kontrol hidden>
+      <label><span data-sg-kontrol-ad>Saat</span> <input type="range" data-sg-aralik min="0" max="1" step="0.05" value="0" /></label>
+      <button class="sg-dugme" type="button" data-sg-oynat aria-pressed="false" hidden>Oynat</button>
+    </div>
+  </div>
+  <script type="application/json" data-sg-veri set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+</section>
+
+<style>
+  .sg {
+    --sg-ust: 56px;
+    position: sticky; top: var(--sg-ust); z-index: 20;
+    width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw); margin-block: 1rem;
+    background: #070b16; border-block: 1px solid var(--cizgi-parlak);
+  }
+  .sg-bar { display: flex; align-items: center; gap: 0.4rem 1.2rem; padding: 0.3rem 1.2rem; font: 600 0.82rem/1.4 var(--yazi-hud); flex-wrap: wrap; }
+  .sg-baslik { margin: 0; color: var(--metin); }
+  .sg-gun { margin: 0; margin-right: auto; font-weight: 400; font-size: 0.75rem; color: var(--soluk); }
+  .sg .sg-detay { position: relative; margin: 0; padding: 0; border: 0; background: none; font-weight: 400; font-size: 0.75rem; }
+  .sg .sg-detay summary { cursor: pointer; padding: 0; margin: 0; border: 0; background: none; font: 400 0.75rem/1.4 var(--yazi-hud); text-transform: none; letter-spacing: 0; color: var(--soluk); }
+  .sg-detay summary:hover { color: var(--vurgu); }
+  .sg-not { position: absolute; right: 0; top: 1.6rem; z-index: 3; width: min(520px, 90vw); margin: 0; padding: 0.7rem 0.9rem; font-size: 0.76rem; line-height: 1.5; color: var(--metin); background: var(--panel-koyu, #070b16); border: 1px solid var(--cizgi-parlak); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+  .sg-sahne { position: relative; height: clamp(210px, 30vh, 360px); }
+  .sg-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.4s; }
+  .sg[data-dinlen] canvas { opacity: 0.38; }
+  .sg-yazi { position: absolute; left: 1.2rem; bottom: 0.5rem; margin: 0; max-width: min(46ch, 70vw); font-size: 0.78rem; line-height: 1.4; color: rgba(236, 240, 250, 0.94); padding: 0.35rem 0.65rem; border-radius: 8px; background: rgba(6, 9, 20, 0.62); pointer-events: none; }
+  .sg-yazi:empty { display: none; }
+  .sg-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1.2rem; padding: 0.3rem 1.2rem; min-height: 2rem; }
+  .sg-oku { margin: 0; font: 12px/1.5 var(--yazi-hud); color: var(--soluk); }
+  .sg-kontrol { display: flex; align-items: center; gap: 0.8rem; font: 12px/1 var(--yazi-hud); color: var(--metin); }
+  .sg-kontrol label { display: flex; align-items: center; gap: 0.5rem; }
+  .sg-kontrol input { width: min(34vw, 340px); accent-color: var(--vurgu); }
+  .sg-dugme { font: 600 12px/1 var(--yazi-hud); color: var(--metin); background: transparent; border: 1px solid var(--cizgi-parlak); border-radius: 8px; padding: 0.35rem 0.7rem; cursor: pointer; }
+  .sg-dugme:hover { border-color: var(--vurgu); color: var(--vurgu); }
+  .sg-dugme:focus-visible, .sg-kontrol input:focus-visible, .sg-detay summary:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+  .sg.sg-kucuk .sg-sahne, .sg.sg-kucuk .sg-alt { display: none; }
+  @media (max-width: 700px) {
+    .sg-bar { padding: 0.25rem 0.8rem; gap: 0.1rem 0.8rem; }
+    .sg-gun { flex-basis: 100%; order: 3; font-size: 0.68rem; line-height: 1.3; }
+    .sg-sahne { height: clamp(180px, 28vh, 280px); }
+    .sg-kontrol input { width: 40vw; }
+  }
+</style>
+
+<script>
+  import '../../scripts/kuran/sure-gok';
+</script>

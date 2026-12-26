@@ -1,0 +1,89 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "“Duhâ” Güneş’in neresi?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Duhâ için Katâde “gündüz”, Mücâhid “güneşin ışığı” demiş. Taberî duhâyı gündüz sayar: gündüzde güneşin ışığı ortaya çıkar.",
+     "yer": "XXIV/451–456, makalede fn. 29",
+     "kaynak": "Güler 2024, Taberî Tefsirinde Yeminle Başlayan Surelerdeki Yemin İfadeleri, Kalemname 18",
+     "url": "https://dergipark.org.tr/en/download/article-file/4086540"
+    }
+   ]
+  },
+  "2": {
+   "soru": "Ay Güneş’i nasıl “izliyor”?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "İbn Zeyd’den: Ay, her ayın ilk yarısında Güneş’in ardından doğar. Mücâhid: Ay Güneş’i izler. Katâde: hilâlin görünmesidir. Taberî İbn Zeyd’e katılır.",
+     "yer": "XXIV/451–456, makalede fn. 29",
+     "kaynak": "Güler 2024, Taberî Tefsirinde Yeminle Başlayan Surelerdeki Yemin İfadeleri, Kalemname 18",
+     "url": "https://dergipark.org.tr/en/download/article-file/4086540"
+    }
+   ]
+  },
+  "3": {
+   "soru": "Gündüz neyi “açığa çıkarıyor”?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Katâde: gündüz Güneş’i açığa çıkarır. Taberî, “gündüz” anlamında ittifak olduğunu yazar.",
+     "yer": "XXIV/451–456, makalede fn. 29",
+     "kaynak": "Güler 2024, Taberî Tefsirinde Yeminle Başlayan Surelerdeki Yemin İfadeleri, Kalemname 18",
+     "url": "https://dergipark.org.tr/en/download/article-file/4086540"
+    }
+   ]
+  },
+  "4": {
+   "soru": "Gece neyi örtüyor?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "Katâde: gece Güneş’i örter.",
+     "yer": "XXIV/451–456, makalede fn. 29",
+     "kaynak": "Güler 2024, Taberî Tefsirinde Yeminle Başlayan Surelerdeki Yemin İfadeleri, Kalemname 18",
+     "url": "https://dergipark.org.tr/en/download/article-file/4086540"
+    }
+   ]
+  }
+ }
+}

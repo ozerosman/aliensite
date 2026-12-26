@@ -1,0 +1,64 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Ve hüve’llezî halaka’l-leyle ve’n-nehâra ve’ş-şemse ve’l-kamer küllün fî felekin yesbehûn"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve hüve",
+    "anlam": "ve O"
+   },
+   {
+    "ok": "ellezî",
+    "anlam": "ki"
+   },
+   {
+    "ok": "halaka",
+    "anlam": "yarattı"
+   },
+   {
+    "ok": "el-leyle",
+    "anlam": "geceyi"
+   },
+   {
+    "ok": "ve’n-nehâra",
+    "anlam": "ve gündüzü"
+   },
+   {
+    "ok": "ve’ş-şemse",
+    "anlam": "ve Güneş’i"
+   },
+   {
+    "ok": "ve’l-kamere",
+    "anlam": "ve Ay’ı"
+   },
+   {
+    "ok": "küllün",
+    "anlam": "her biri"
+   },
+   {
+    "ok": "fî",
+    "anlam": "içinde"
+   },
+   {
+    "ok": "felekin",
+    "anlam": "bir felek (yörünge, dönen daire)"
+   },
+   {
+    "ok": "yesbehûne",
+    "anlam": "yüzerler, akıp giderler"
+   }
+  ]
+ ],
+ "kokler": {
+  "$ms": "güneş",
+  "flk": "yuvarlak ve dönen şey; “felek” ile “fülk” (gemi) aynı harflerle yazılır",
+  "kll": "hepsi, her biri",
+  "lyl": "gece",
+  "nhr": "akıp çağlamak (nehir, gündüz); azarlamak",
+  "qmr": "ay (gök cismi)",
+  "sbH": "yüzmek, akıp gitmek; tesbih etmek",
+  "xlq": "yaratmak, ölçüp biçmek"
+ }
+}
