@@ -1,0 +1,89 @@
+---
+baslik: Giza
+ozet: Bir taşı Tura'dan Hufu'nun tepesine kadar götürüyorum; nehir, rampa ve tempo. Sonra temel atılmadan önce kuzeyi çubuğun gölgesinden buluyorum. Arazi gerçek yükseklik verisinden.
+seviye: giris
+sira: 5
+etiketler: [Giza, Hufu, piramit, Merer, rampa, Nil, kuzey, gölge]
+---
+
+import Giza3B from '@/components/kadim/Giza3B.astro';
+import GizaOrion from '@/components/kadim/GizaOrion.astro';
+import Etiketli from '@/components/kadim/Etiketli.astro';
+
+Giza'yı gezilecek bir plato olarak değil, bir taşın yolculuğu olarak kurdum. Bir taş seçiyorum, onu nehirden ve rampadan geçiriyorum, tempoyu hesaplıyorum, temel atılmadan önce kuzeyi buluyorum, en sonda yapı bitmiş hâliyle tepeden bakıyorum. Her durakta bir iş var ve işin sonucu bir sayı.
+
+<Giza3B />
+
+## Sahnede ne var
+
+Arazi, uydudan alınmış gerçek bir yükseklik verisi (SRTM, 1 yay saniyesi); iki karoyu birleştirdim. Bu veri yüzey modeli, yani piramitlerin kendisini de içeriyor ve tepe noktasını yakalayamıyor. O yüzden piramitlerin yüksekliğini veriden almadım: Hufu'nun tabanı ve yüksekliği kaynaktaki ölçüler, veride yalnız çevredeki zemini kullandım ve piramitlerin altındaki zemini düzleştirdim. Hafre ve Menkaure'nin ölçüleri ikinci elden (Lehner 1997); Menkaure'nin tabanı için iki değer var (104,6 ve 102,2 m), ikisini de çizimde kullandım.
+
+<Etiketli tur="tamamlama">
+Tura ocağının, platonun kendi ocağının ve Sfenks'in yerleri yaklaşık; metre doğruluğu iddia etmiyorum. Taşın taşındığı tekne, rota ve liman temsilî. Ova yüksekliği bugünkü veri: Nil'in alüvyonu o günden beri ovayı yükseltti, nehir de yatağını değiştirdi. Su seviyesi kaydırıcısı "bugünkü haritada şu kadar yüksekliğin altı sular altında olsaydı liman nereye gelirdi" sorusunu cevaplıyor; o günün gerçek su seviyesini göstermiyor.
+</Etiketli>
+
+## Kaynak ne diyor
+
+<Etiketli tur="kaynak" kaynak="Tallet, Les papyrus de la mer Rouge I: Le journal de Merer (2017); Tallet ve Marouard 2014, Near Eastern Archaeology 77(1)">
+Merer'in günlüğü Wadi el-Jarf'ta (Kızıldeniz kıyısı) 2013'te bulunan papirüslerin en iyi korunmuş kısmı. Merer, "müfettiş" unvanlı orta rütbeli bir görevli; ekibiyle Tura kireçtaşı ocaklarından Hufu'nun yapısına (günlükte adı Akhet-Khufu, "Hufu'nun ufku") tekneyle taş taşıyor. Günlük, Hufu'nun hükümdarlığının 26. ya da 27. yılına tarihleniyor; kaynaklar arasında bu yıl konusunda ayrım var. Tura'da yüklenen taşın, yolda Ro-She Hufu denen bir yerde geceleyip Giza'ya geldiği günler tek tek yazılı. Taşın Giza'da nereye indirildiğini günlük söylemiyor; benim sahnedeki limanın yeri bu yüzden bulgu değil.
+</Etiketli>
+
+<Etiketli tur="kaynak" kaynak="Herodot, Historiai II.124–125">
+Herodot, piramidin kendisinin yaklaşık yirmi yılda yapıldığını yazıyor; taşların sürüklendiği yol için ayrıca on yıl diyor ve her biri üç ay çalışan yüz bin kişilik ekiplerden söz ediyor. Herodot olaylardan yaklaşık iki bin yıl sonra, aktarma bilgiyle yazıyor; yirmi yıl rakamını bu yüzden "kaynak" diye etiketledim, kesin diye değil. Dördüncü durağın kaydırıcısında yirmiyi başlangıç aldım, değiştirebilirsin.
+</Etiketli>
+
+<Etiketli tur="kaynak" kaynak="Lehner ve Hawass, Giza and the Pyramids (2017)">
+Giza platosunun güneyindeki işçi yerleşiminde (Heit el-Ghurab) fırınlar, ekmek ve balık artıkları, sığır kemikleri ve yakında işçi mezarlıkları bulundu. Bu sayfada işçileri adlandırmıyorum ve onlara bir hikâye yazmıyorum; sahnedeki kişiler temsilî sayılardan ibaret.
+</Etiketli>
+
+<Etiketli tur="kaynak" kaynak="Ghoneim ve ark. 2024, Communications Earth & Environment 5:233">
+Giza'nın yanında eski bir Nil kolu (araştırmacıların "Ahramat kolu" dediği kanal) bulunduğunu öne süren 2024 çalışmasını okuyorum, ama sahneye çizmedim. Rotanın ayrıntısı hâlâ tartışmalı ve çalışmanın rakamlarını buradan doğrulayamadım.
+</Etiketli>
+
+## Neden böyle hesapladım
+
+**Çekme kuvveti.** Eğimi $\theta$, sürtünme katsayısını $\mu$ ve taşın kütlesini $m$ alırsam, taşı yüzey boyunca yukarı çekmek için gereken en küçük kuvvet
+
+$$F = m g \,(\sin\theta + \mu \cos\theta)$$
+
+Birinci terim taşın ağırlığının eğim boyunca bileşeni: taşı yukarı çıkardıkça yükselttiğim için bunu her durumda ödüyorum. İkinci terim sürtünme: taşı yüzeye bastıran dik bileşen $m g \cos\theta$, bunu $\mu$ ile çarpıyorum. Kişi sayısını bu kuvveti kişi başı çekmeye bölüp yukarı yuvarlıyorum.
+
+**Taş neden kayar.** Çekilmese bile taş, $\tan\theta > \mu$ ise kendiliğinden aşağı kayar, çünkü eğim boyunca ağırlık bileşeni $m g \sin\theta$, sürtünmenin tutabildiği en büyük kuvveti $\mu m g \cos\theta$'yı aşıyor. Daha az eğimde çekme yetmezse taş yalnız yerinde durur; sayfada taşı rampadan geri kayarken ancak dik ve ıslak rampada görebilirsin.
+
+**Tempo.** Blok sayısı $N$, süre $Y$ yıl, günlük çalışma $s$ saat ise bir taşa düşen süre
+
+$$t = \frac{Y \cdot 365 \cdot s \cdot 60}{N}\ \text{dakika}$$
+
+Yılı 365 gün, günü $s$ saat saydım; tatil, nehir taşkını ve kötü havayı hesaba katmadım. Gerçekte çalışma günü daha az olduğu için gereken tempo bundan hızlı olurdu.
+
+**Kuzeyi bulmak.** Düşey bir direğin gölge ucu, Güneş'in o anki yüksekliği $h$ ve yönüne göre direğin dibinden $L = b / \tan h$ kadar uzakta, Güneş'in tersi yönde durur. Ekinoks günü Güneş'in dik açıklığı sıfır olduğu için gölge ucu gün boyu neredeyse düz bir doğu–batı çizgisi çizer; kazıkları bu çizgi üzerine çakıp doğrunun dikmesini alırsam gerçek kuzeyi bulurum. Çizgiyi kazıklara en küçük kareler yöntemiyle uyduruyorum: noktaların çizgiye uzaklıklarının karelerinin toplamını en küçük yapan doğruyu alıyorum, çünkü kazık konumlarında hata her yönde.
+
+<Etiketli tur="yorum">
+Sayfanın kendi fikri: kazığı elinle çakıyorsun ve elinin hatası (santimetre) senin ayarında. Kazıkların dağılımı ve çizginin sapması o hatadan çıkıyor, sonra Hufu'nun kenarlarındaki yaklaşık üç yay dakikasıyla yan yana duruyor. Elinin hatası birkaç santimetre olsa bile, kazıklar birbirine yakınsa tek denemede sapma Hufu'nunkinden büyük çıkabiliyor; bunu denemede kendin görüyorsun. Gündönümünde aynı yöntemin neden kuzeyi yanlış bulduğunu da: gölge ucu eğri bir yay çiziyor.
+</Etiketli>
+
+## Orion kuşağı ve üç piramit
+
+<Etiketli tur="spekulasyon">
+Bu bölüm tartışmalı bir fikri sınıyor, bulgu sunmuyor. "Orion ilişkisi" diye bilinen görüşe göre (Bauval) üç piramit, Orion kuşağının üç yıldızına karşılık geliyor. Akademik Mısırbilim bu görüşü genel olarak kabul etmiyor; benim yaptığım tek şey, üç yıldızı seçtiğin yıla ilerletip üç piramit merkezine en iyi oturacak şekilde döndürüp ölçeklemek ve kalan uyuşmazlığı metre olarak vermek. Yıl ve aynalama senin elinde; hangisini seçersen seç sonuç görüşü kanıtlamıyor da çürütmüyor.
+</Etiketli>
+
+<GizaOrion />
+
+## Bu sayfada bilmediklerim
+
+- Hufu'nun yapılışında hangi rampa tipinin kullanıldığını bilmiyorum; dört seçeneği yan yana koydum. Düz ve dolanan rampanın eğimini ben seçtim (1:10), Hatnub tipi rampa için kaynağın dediği "yüzde 20 ya da daha fazlası"nı aldım ve Giza'da kullanıldığını yorum olarak etiketledim.
+- Taşların gerçek kütleleri, kişi başı çekme gücü ve ıslak/kuru sürtünme katsayıları kaynaktan okuduğum sayılar değil, temsilî. Fall ve arkadaşlarının (2014) ıslak kumda çekme kuvvetinin yaklaşık yarıya düştüğü bulgusunu orana çevirdim.
+- Kuzey için kullandığım direk ve kazık yönteminin Hufu'da gerçekten kullanıldığını bilmiyorum; yalnız mümkün olduğunu ve hatasının ne kadar olabileceğini gösteriyorum.
+- Arazi verisi bugünkü yüzey; piramit tabanlarının altı düzleştirildi, Hufu'nun kaplama taşları çizimde düz yüz olarak duruyor.
+
+## Kaynaklar
+
+- Tallet, P. (2017). *Les papyrus de la mer Rouge I: Le journal de Merer.* IFAO.
+- Tallet, P., Marouard, G. (2014). The Harbor of Khufu on the Red Sea Coast at Wadi al-Jarf, Egypt. *Near Eastern Archaeology* 77(1): 4–14.
+- Herodot, *Historiai* II.124–125 (Perseus/Godley çevirisi).
+- Lehner, M., Hawass, Z. (2017). *Giza and the Pyramids.* Thames & Hudson.
+- Fall, A. ve ark. (2014). Sliding Friction on Wet and Dry Sand. *Physical Review Letters* 112, 175502.
+- Gourdon, Y. Hatnub'daki rampa üzerine çalışmalar (Hatnub kazı raporları).
+- Ghoneim, E. ve ark. (2024). Communications Earth & Environment 5:233.
+- NASA SRTM 1 yay saniyesi yükseklik verisi.

@@ -1,0 +1,28 @@
+{
+ "sinir": [
+  31.0,
+  29.9,
+  31.3,
+  30.06
+ ],
+ "genislik": 1080,
+ "yukseklik": 576,
+ "pikselM": [
+  26.78,
+  30.82
+ ],
+ "zemin": {
+  "hufu": 55.0,
+  "hafre": 67.0,
+  "menkaure": 66.0,
+  "sfenks": 29.4
+ },
+ "nilTohumu": [
+  888,
+  345
+ ],
+ "nilTohumuYuk": -5.0,
+ "enAlcak": 4.8,
+ "enYuksek": 254.0,
+ "kaynak": "SRTM 1 yay saniyesi (N29E031, N30E031), yüzey modeli; piramit tabanları düzleştirilmiş, vadi yumuşatılmış"
+}
