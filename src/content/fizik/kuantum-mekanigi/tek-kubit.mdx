@@ -1,0 +1,119 @@
+---
+baslik: Tek kübit
+ozet: Bloch küresinde bir ok, mikrodalga darbesiyle dönüyor. Ayar kaçarsa tam dönemiyor, ölçünce kutba düşüyor, zamanla kısalıyor ve yankıyla bir kısmı geri geliyor.
+sira: 10
+seviye: ileri
+etiketler: [kübit, Bloch küresi, Rabi, ayar kaçıklığı, ölçüm, T1, T2, yankı, dönen çerçeve]
+ileri: fizik/kuantum-mekanigi/cipte-kubit
+---
+
+import KubitKure from '@/components/kubit/KubitKure.astro';
+import Not from '@/components/Not.astro';
+
+## Ne?
+
+Kübit, iki durumlu bir sistem: taban durum $|0\rangle$ ve uyarılmış durum $|1\rangle$. Her saf durumu bir kürenin yüzeyinde bir nokta olarak çiziyorum (Bloch küresi, Bloch sphere). **Kuzey kutbu $|0\rangle$ taban durum, güney kutbu $|1\rangle$ uyarılmış durum.** Kaynaklar bunu bazen ters yazıyor; bu sayfada hep böyle, sahnede de her zaman yazılı.
+
+<KubitKure />
+
+## Sezgi
+
+Okun ucu durumu gösteriyor. Mikrodalga darbesi okun etrafında döneceği bir eksen kuruyor; darbeyi uzun tutarsam ok daha çok dönüyor. Yarım tur ($\pi$) kuzeyi güneye çeviriyor, çeyrek tur ($\pi/2$) oku ekvatora getiriyor.
+
+Gerçekte ok saniyede yaklaşık 5 milyar kez dönüyor, çünkü kübit 5 GHz civarında. Küredeki ok durgun görünüyorsa, onunla birlikte dönen bir çerçeveden bakıyorum. "Dışarıdan bak" düğmesi bu çerçeveyi bırakıyor: ok fırıl fırıl dönüyor (ekranda saniyede 2 tur, yani yaklaşık 2,5 milyar kat yavaşlatılmış). "Birlikte dön" deyince ok yine duruyor. Sürücünün frekansı kübitinkinden biraz farklıysa çerçeveyle ok arasında yavaş bir kayma kalıyor; ayar kaçıklığını bu kayma yapıyor.
+
+## Matematik
+
+### 1. Durumu bir vektöre çeviriyorum
+
+Neden: iki durumlu sistemin her durumunu üç sayıyla yazabilirim. Yoğunluk matrisini (density matrix) şöyle açıyorum:
+
+$$
+\rho = \tfrac12\,(I + x\,\sigma_x + y\,\sigma_y + z\,\sigma_z)
+$$
+
+Burada $(x, y, z)$ okun ucu. Ölçümde $|0\rangle$ bulma olasılığı $P(0) = (1+z)/2$ çıkıyor; yalnız $z$'yi okuyabiliyorum.
+
+### 2. Dönen çerçeveye geçiyorum
+
+Neden: sürücü kübitle yaklaşık aynı frekansta, zamana bağlı terimleri çerçeveyle birlikte döndürürsem denklem sabitleniyor. Kübitin açısal frekansı $w_q$, sürücününki $w_d$, aradaki fark $D = w_q - w_d$. Yüksek frekanslı ($w_q + w_d$) terimi atıyorum (dönen dalga yaklaşımı, rotating-wave approximation); oran yaklaşık 0,003, atılan terim ortalamada sıfırlanıyor:
+
+$$
+H = \frac{\hbar}{2}\left[D\,\sigma_z + W\,(\cos f\;\sigma_x + \sin f\;\sigma_y)\right]
+$$
+
+$W$ Rabi frekansı (darbenin gücü), $f$ sürücünün fazı.
+
+### 3. Denklemi bir dönmeye çeviriyorum
+
+Neden: bu $H$ için okun hareketi sabit bir eksen etrafında dönme:
+
+$$
+\frac{d\vec r}{dt} = \vec A \times \vec r, \qquad \vec A = (W\cos f,\; W\sin f,\; D)
+$$
+
+Eksen $\vec A$ yönünde, dönme hızı $W_{eff} = \sqrt{W^2 + D^2}$. Ayar tam ise ($D=0$) eksen yatay; $D$ büyüdükçe eksen z'ye yatıyor, $\tan(\text{eğim}) = W/D$.
+
+### 4. Rabi çözümü
+
+Neden: kuzeyden başlayınca $|1\rangle$ olasılığı kapalı formda çıkıyor:
+
+$$
+P(1) = \frac{W^2}{W_{eff}^2}\,\sin^2\!\left(\frac{W_{eff}\,t}{2}\right)
+$$
+
+Ayar tam iken $P(1)$ sıfırla bir arasında salınıyor ve $t = \pi/W$ anında bire varıyor ($\pi$ darbesi). Ayar kaçıkken salınım hızlanıyor ama tepe $W^2/(W^2 + D^2)$'de kalıyor: ok tam ters dönemiyor. "Ayar haritası", bu formülün (süre, $D$) düzlemindeki halidir; haritaya tıklayınca süre ve $D$ kurulur.
+
+### 5. Ölçümün belirsizliği
+
+Neden: tek ölçüm yalnız 0 ya da 1 veriyor. $N$ tekrarda bulduğum oran $p$'ye yaklaşıyor, ama belirsizliği şu kadar:
+
+$$
+s = \sqrt{\frac{p\,(1-p)}{N}}
+$$
+
+$N$ on kat artınca $s$, $\sqrt{10}$ kat daralıyor. Panel 1, 10, 100 ve 1000 tekrarı yan yana koyuyor. $x$ ya da $y$'yi görmek için önce küreyi döndürmem gerekiyor, çünkü okuma yalnız $z$'yi ölçüyor.
+
+### 6. T1 ve T2
+
+Neden: kübit ortamıyla etkileşince iki farklı şey oluyor. Enerjisini kaybediyor (T1) ve fazını kaybediyor (T2):
+
+$$
+\dot z = -\frac{z - z_{eq}}{T_1}, \qquad \dot x = -\frac{x}{T_2}, \qquad \dot y = -\frac{y}{T_2}
+$$
+
+Enerji kaybı $x$ ve $y$'yi de söndürüyor, çünkü $|1\rangle$'den $|0\rangle$'a düşen kübit fazını da yitiriyor. Bu yüzden
+
+$$
+\frac{1}{T_2} = \frac{1}{2\,T_1} + \frac{1}{T_\phi}
+$$
+
+ve $T_\phi$ sıfırdan büyük olduğundan $T_2 \le 2\,T_1$. Kaydırıcılar buna izin vermiyor. Bozulan topu elipsoit olarak çiziyorum: yatay yarıçap $e^{-t/T_2}$, düşey yarıçap $e^{-t/T_1}$, merkez $|0\rangle$ kutbuna kayıyor.
+
+### 7. Yavaş kayma ve yankı
+
+Neden: kübitin frekansı yavaşça oynuyor, bir deney boyunca neredeyse sabit kalıyor. Bunu her biri biraz farklı frekanslı 24 kopya olarak çiziyorum (Gauss dağılımının eşit olasılıklı 24 noktası, rastgelelik yok). Ramsey dizisinde ($\pi/2$, bekle, ölç) kopyalar yelpaze gibi açılıyor, ortalama ok kısalıyor:
+
+$$
+\left|r_{xy}\right| = e^{-\sigma^2 t^2/2}\; e^{-t/T_2}
+$$
+
+Yankı dizisinde ($\pi/2$, $\tau$, $\pi$, $\tau$) araya giren $\pi$ darbesi yelpazeyi tersine çeviriyor ve kopyalar $2\tau$ anında yeniden toplanıyor; geriye yalnız $e^{-2\tau/T_2}$ kalıyor. Yankı **yalnız yavaş değişen kaymayı** geri getiriyor. T1 kaybını (okun $|0\rangle$'a düşmesini) hiçbir darbe geri getirmiyor; panelde noktalı çizgi "yalnız T1 olsaydı" topunu gösteriyor, ikisi arasındaki fark faz kaybı.
+
+<Not>
+**Değerler.** Sahnenin varsayılanları tipik bir IBM Heron çipinin medyanları: T1 = 145 µs, T2 = 103 µs (IBM'in T2 yöntemini tablodan ayıramadım). Rekor kübit T1 ve T2 yankı için 4,6 ms civarında (Bahrami ve ark., 2026), ama frekansı 1,3 GHz; tipik kübitlerin 5 GHz'ine kıyasla düşük. Kaynak ve okuma durumları çip sayfasında tek tabloda duruyor.
+</Not>
+
+## Simülasyon
+
+Yukarıdaki sahne bu sayfanın kendisi. Önce Δ = 0 ile $\pi$ ver; sonra Δ'yı 10 MHz yap ve ok neden güneye varamıyor, bak. Ardından $\pi/2$ ile oku ekvatora getirip yankı ve Ramsey dizilerini karşılaştır.
+
+## Dikkat
+
+- Küre, yalnız saf durumlar için tam kürenin yüzeyi; ok kısalınca durum karışık, yani iç kısımda.
+- Ölçekler gerçek değil: darbe ve bekleme ayrı saatlerde, ayrı oranlarla yavaşlatılıyor; oranlar HUD'da yazılı.
+- Bozulan topu, başlangıçtaki kürenin görüntüsü olarak izliyorum; bir ölçümden sonra top yeniden başlıyor.
+
+## Soru
+
+Ayar kaçıkken oku tam çevirmek mümkün mü, gücü artırınca ne değişir? $T_2$ neden $2T_1$'i geçemiyor, ve yankı hangi kaybı geri getirir?

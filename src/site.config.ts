@@ -171,7 +171,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'dalga-optigi', baslik: 'Dalga optiği', aciklama: 'Yarıklar, kırınım ağı ve girişimölçer; ışığın dalga olduğunu gösteren sahneler.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
       // { id: 'genel-gorelilik', baslik: 'Genel Görelilik' },
-      // { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
+      { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
       // { id: 'genel-fizik', baslik: 'Genel Fizik (PHYS101–102)' },
     ],
   },
