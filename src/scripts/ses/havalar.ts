@@ -6,6 +6,7 @@ import { ates, col, tas } from './kadim.ts';
 import { ney, seher } from './kuran.ts';
 import { mekke } from './mekke.ts';
 import { medine } from './medine.ts';
+import { zulmecaz } from './zulmecaz.ts';
 
 export type { Ambiyans, Hava } from './ortak.ts';
 
@@ -682,4 +683,5 @@ export const HAVALAR: Record<string, Hava> = {
   seher,
   mekke,
   medine,
+  zulmecaz,
 };

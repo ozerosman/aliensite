@@ -32,6 +32,11 @@ export interface SehirSesDurumu {
   /** Bahçe sesi: en yakın kanal/havuz ve bahçe ortası (ENU) */
   suKonum?: [number, number] | null;
   bahceKonum?: [number, number] | null;
+  /** Panayır: en yakın yanık ateşe yakınlık 0…1 (çıtırtı), şiir dinleme halkasına yakınlık 0…1 (çevre sessizleşir; söz yok) */
+  ates?: number;
+  atesKonum?: [number, number] | null;
+  halka?: number;
+  halkaKonum?: [number, number] | null;
 }
 
 const canli = new Map<string, (d: SehirSesDurumu) => void>();
@@ -50,6 +55,10 @@ export interface SehirSesAyar {
   muzikDuzey?: number;
   /** Fon müziği ağırlıkları: sahne durumundan hesaplanır */
   muzikAgirlik?: (d: SehirSesDurumu) => BelgeselAgirlik;
+  /** Panayır havası: ateş çıtırtısı ve dinleme halkası katmanları; def daha güçlü ve sık (çalgı dönemden, ritim temsilî) */
+  panayir?: boolean;
+  defGuc?: number;
+  defAralik?: [number, number];
 }
 
 /** Sahne durumundan müzik ağırlığı: sokak taban, çarşıda ve gecede kısılır, kutsal yapı yakınında ve ayet kartında tamamen susar. */
@@ -71,7 +80,7 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
   kur(ctx, cikis, bas) {
     const k = kanalKur(ctx, cikis, 2.6, 2.4, 0.45, 0.3);
     const kay: AudioScheduledSourceNode[] = [];
-    const S = { carsi: 0, kuyu: 0, kervan: 0, gece: 0, kabe: 0, ayet: 0, bahce: 0 };
+    const S = { carsi: 0, kuyu: 0, kervan: 0, gece: 0, kabe: 0, ayet: 0, bahce: 0, ates: 0, halka: 0 };
     const gurultu = beyaz(ctx, 4);
     const kahve = kahverengi(ctx, 9);
     const L = ctx.listener;
@@ -92,6 +101,8 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
     const kuyuY = yol();
     const kervanY = yol();
     const defY = yol();
+    const atesY = yol();
+    const halkaY = yol();
     const geceG = ctx.createGain();
     geceG.gain.value = 0;
     k.gonder(geceG, 1, 0.5);
@@ -249,6 +260,26 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
         l.start(bas);
         kay.push(l);
       }
+    }
+
+    // — Dinleme halkası: oturanların soluğu ve kumaş hışırtısı; çok kısık, alçak bantlı gürültü. Söz ve perde yok.
+    if (ayar.panayir) {
+      const b = ctx.createBiquadFilter();
+      b.type = 'bandpass';
+      b.frequency.value = 420;
+      b.Q.value = 0.7;
+      const g = ctx.createGain();
+      g.gain.value = 0.05;
+      kaynak(kahve).connect(b);
+      b.connect(g);
+      g.connect(halkaY.g);
+      const o = osc(ctx, 'sine', 0.23);
+      const og = ctx.createGain();
+      og.gain.value = 0.025;
+      o.connect(og);
+      og.connect(g.gain);
+      o.start(bas);
+      kay.push(o);
     }
 
     // ——— Olaylar ———
@@ -444,6 +475,8 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
       S.kabe = d.kabe;
       S.ayet = d.ayet;
       S.bahce = d.bahce ?? 0;
+      S.ates = d.ates ?? 0;
+      S.halka = d.halka ?? 0;
       const tau = 0.45;
       if (ayar.bahce) {
         yaprakY.g.gain.setTargetAtTime(smooth(S.bahce) * (0.35 + 0.65 * (d.ruzgar ?? 0.4)), t, 0.9);
@@ -455,11 +488,17 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
         sonMuzikT = t;
         muzik.ayarla((ayar.muzikAgirlik ?? muzikAgirligi)(d), t, 3.5);
       }
-      carsiY.g.gain.setTargetAtTime(smooth(d.carsi) * 0.9, t, tau);
+      // halkada herkes dinler: çarşı uğultusu ve def, halkaya yaklaşınca kısılır (en çok %65)
+      const sus = 1 - 0.65 * smooth(S.halka);
+      carsiY.g.gain.setTargetAtTime(smooth(d.carsi) * 0.9 * sus, t, tau);
+      if (ayar.panayir) {
+        atesY.g.gain.setTargetAtTime(smooth(S.ates) * 0.9, t, 0.5);
+        halkaY.g.gain.setTargetAtTime(smooth(S.halka) * 0.8, t, 0.8);
+      }
       kuyuY.g.gain.setTargetAtTime(smooth(d.kuyu) * 0.9, t, tau);
       kervanY.g.gain.setTargetAtTime(smooth(d.kervan) * 0.95, t, tau);
       // def ritmi: çarşıdayken duyulur; Kâbe yakınında ve ayet kartı açıkken 3–4 sn'de erir
-      const defAg = smooth(d.carsi) * (1 - smooth(d.kabe)) * (1 - d.ayet) * 0.55;
+      const defAg = smooth(d.carsi) * (1 - smooth(d.kabe)) * (1 - d.ayet) * (ayar.defGuc ?? 0.55) * sus;
       defY.g.gain.setTargetAtTime(defAg, t, 1.2);
       geceG.gain.setTargetAtTime(d.gece * 0.9, t, 1.5);
       gunduzRuzgar.gain.setTargetAtTime((1 - d.gece) * 0.5, t, 1.5);
@@ -475,6 +514,8 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
       P(suY.p, d.suKonum ?? d.kuyuKonum, 0.3);
       P(yaprakY.p, d.bahceKonum ?? null, 9);
       P(kervanY.p, d.kervanKonum, 1.2);
+      P(atesY.p, d.atesKonum ?? null, 0.5);
+      P(halkaY.p, d.halkaKonum ?? null, 0.8);
       L.positionX.value = d.dinleyici.x;
       L.positionY.value = d.dinleyici.z;
       L.positionZ.value = -d.dinleyici.y;
@@ -488,6 +529,7 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
 
     // ——— Çizelge ———
     const sonraki = { kus: bas + 1.5, tezgah: bas + 2, kuyu: bas + 3, gicirti: bas + 5, kervan: bas + 2, ayak: bas + 2.3, citirti: bas + 1, def: bas + 12 };
+    const sonrakiAtes = { t: bas + 0.5 };
     let canYon = 0;
     let defTur = 0;
     canli.set(ayar.id, guncelle);
@@ -535,6 +577,11 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
             if (o(sonraki.citirti) && Math.random() < 0.2 + 0.8 * S.gece) citirti(sonraki.citirti, geceG, 0.13);
             sonraki.citirti += rnd(0.12, 0.5);
           }
+          // ateş: odun çıtırtısı; yalnız yakındayken ve çok sık (gün boyu kor yanar, akşam alev büyür)
+          while (ayar.panayir && sonrakiAtes.t < bit) {
+            if (o(sonrakiAtes.t) && Math.random() < S.ates) citirti(sonrakiAtes.t, atesY.g, 0.22);
+            sonrakiAtes.t += rnd(0.09, 0.4);
+          }
           // hudâ ritmi: deve adımına uyan 6/8 benzeri sade bir kalıp; fraz fraz, uzun aralarla. Ezgi yok, yalnız def.
           while (sonraki.def < bit) {
             const t0 = sonraki.def;
@@ -551,7 +598,7 @@ export function sehirHavasi(ayar: SehirSesAyar): Hava {
                 else if (v === 't') tek(t, defY.g, 0.38 + Math.random() * 0.1);
               });
             }
-            sonraki.def = t0 + adet * 6 * sekiz + rnd(18, 34);
+            sonraki.def = t0 + adet * 6 * sekiz + rnd(...(ayar.defAralik ?? [18, 34]));
           }
         },
         isaret: (t: number) => tin(t, carsiY.g, 0.05),

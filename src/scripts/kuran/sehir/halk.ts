@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rastgele, type Ev } from './yerlesim.ts';
 import { engeldenCikar, type Engel } from './yurume.ts';
 import type { Zemin } from './zemin.ts';
-import { GOLGEYE_CEKILEN, Izgara, ROL_SAYISI, ROLLER, gorunurMu, izinli, ogleMi, tavafYeri, yasaktanCikar, type Daire, type Rol, type Tezgah } from './halk-plan.ts';
+import { GOLGEYE_CEKILEN, Izgara, ROL_SAYISI, ROLLER, gorunurMu, izinli, ogleMi, tavafYeri, yasaktanCikar, yogunluk, type Daire, type Rol, type Tezgah } from './halk-plan.ts';
 
 export interface HalkGirdi {
   sahne: THREE.Scene;
@@ -28,6 +28,8 @@ export interface HalkGirdi {
   kuyuNoktalari?: [number, number][];
   /** Kervanın geliş yönü, kuzeyden doğuya derece; verilmezse Mekke'deki güneybatı. */
   kervanYon?: number;
+  /** Ek hayvan konakları (panayır: çadır avlularında çöken develer, bağlı eşekler). */
+  ekHayvan?: { tur: 'deve' | 'keci' | 'koyun' | 'esek'; x: number; y: number; hal: 'dur' | 'coker' | 'otla'; yuk: boolean; yon?: number }[];
 }
 export interface Halk {
   grup: THREE.Group;
@@ -46,6 +48,8 @@ export interface Halk {
   at(): void;
   /** Çarşı o yılda var mı: yoksa satıcı, müşteri, yükçü ve develciler görünmez. */
   carsiAyarla(acik: boolean): void;
+  /** Panayır doluluğu: kalabalık (0…1) bütün rollerin görünme oranını, su (≥0) kuyu başındakilerin oranını çarpar. Verilmezse ikisi 1. */
+  panayirAyarla(kalabalik: number, su: number): void;
 }
 
 type Act = 'yuru' | 'dur' | 'otur' | 'sat' | 'pazar' | 'cek' | 'tasi' | 'ocak' | 'indir' | 'kos' | 'tavaf' | 'develci' | 'golge';
@@ -108,9 +112,9 @@ interface Hayvan {
 }
 
 const PI = Math.PI;
-const KUMAS = [0xe6dfca, 0xddd2b4, 0xb89d70, 0x2d3f6b, 0x4e3b2a, 0x8a4638, 0x6b6b3c, 0x39342f, 0xc9b48a, 0xd8c9a2];
-const BAS_ORTU = [0xefe9da, 0x2f2a33, 0x6e3b3b, 0x34456e, 0xcdbf9d];
-const TENLER = [0xc08f6a, 0xa87850, 0x8d6240, 0x6f4a30, 0xb98763];
+export const KUMAS = [0xe6dfca, 0xddd2b4, 0xb89d70, 0x2d3f6b, 0x4e3b2a, 0x8a4638, 0x6b6b3c, 0x39342f, 0xc9b48a, 0xd8c9a2];
+export const BAS_ORTU = [0xefe9da, 0x2f2a33, 0x6e3b3b, 0x34456e, 0xcdbf9d];
+export const TENLER = [0xc08f6a, 0xa87850, 0x8d6240, 0x6f4a30, 0xb98763];
 const DEVE_RENK = [0xa88a5c, 0x9b7c4f, 0xb89a6b, 0x8c6f48, 0xc2a679];
 
 const SIFIR = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -393,6 +397,10 @@ export function halkKur(g: HalkGirdi): Halk {
     if (m) hv('deve', m.x, m.y, 'coker', 40 + i, i % 2 === 0).yaw = rnd() * PI * 2;
   }
   const mahalleHayvan1 = hayvanlar.length;
+  (g.ekHayvan ?? []).forEach((e, i) => {
+    const h = hv(e.tur, e.x, e.y, e.hal, 200 + i, e.yuk);
+    h.yaw = ((e.yon ?? rnd() * 360) * PI) / 180;
+  });
   // Eşekler: ikisi yükle çarşı yolunda gidip gelir, ikisi bağlı bekler
   for (let i = 0; i < 2; i++) {
     const h = hv('esek', merkez[0] + 18 + i * 3, merkez[1] + 20, 'yuru', 7, true);
@@ -619,6 +627,8 @@ export function halkKur(g: HalkGirdi): Halk {
   let oncekiOgle = false;
   let ilkAta = true;
   let carsiAcik = true;
+  let doluK = 1;
+  let suK = 1;
   const CARSI_ROLLERI: Rol[] = ['satici', 'musteri', 'yukcu', 'develci'];
   function saatAyarla(s: number) {
     saat = ((s % 24) + 24) % 24;
@@ -629,7 +639,7 @@ export function halkKur(g: HalkGirdi): Halk {
       ilkAta = false;
     }
     for (const a of ajanlar) {
-      const gor = gorunurMu(a.rol, a.esik, saat) && (carsiAcik || !CARSI_ROLLERI.includes(a.rol));
+      const gor = (doluK === 1 && suK === 1 ? gorunurMu(a.rol, a.esik, saat) : a.esik < yogunluk(a.rol, saat) * (a.rol === 'suCeken' || a.rol === 'suTasiyan' ? doluK * suK : doluK) - 1e-9) && (carsiAcik || !CARSI_ROLLERI.includes(a.rol));
       if (gor && !a.gorunur) ata(a, ogle);
       a.gorunur = gor && !(a.rol === 'suCeken' || a.rol === 'suTasiyan' ? !kuyular[a.ref] : false);
     }
@@ -1127,7 +1137,7 @@ export function halkKur(g: HalkGirdi): Halk {
     const kapat = (liste: THREE.InstancedMesh[]) => liste.forEach((m) => m.setMatrixAt(i, SIFIR));
     const depo = deve ? [Q.gov, Q.hurc, Q.boyun, Q.bas, Q.kuyruk, ...Q.ayak, Q.cuvalL, Q.cuvalR, Q.hasir] : [Q.qGov, Q.qBoyun, Q.qBas, ...Q.qAyak, Q.qYuk];
     if (!yakin) {
-      kokAyarla(h.x, -h.y, yaw, h.tur === 'deve' ? h.s : h.s, gy + (deve && h.hal === 'coker' ? -0.35 : 0));
+      kokAyarla(h.x, -h.y, yaw, h.tur === 'deve' ? h.s : h.s, gy + (deve && h.hal === 'coker' ? -0.93 : 0)); // çöken devenin karnı yerde
       loc.identity();
       yaz(deve ? uzakDeve : uzakKucuk, i);
       (deve ? uzakKucuk : uzakDeve).setMatrixAt(i, SIFIR);
@@ -1141,7 +1151,7 @@ export function halkKur(g: HalkGirdi): Halk {
       const coker = h.hal === 'coker';
       kokAyarla(h.x, -h.y, yaw, h.s, gy);
       const bob = yuruyor ? Math.sin(f * 2) * 0.03 : Math.sin(t * 1.1 + h.tohum * 6) * 0.01;
-      const gy2 = coker ? 0.78 : 1.45;
+      const gy2 = coker ? 0.46 : 1.45;
       yerelAyarla(0, gy2 + bob, 0, 0, yuruyor ? Math.sin(f) * 0.03 : 0);
       yaz(Q.gov, i);
       yerelAyarla(0, gy2 + 0.5 + bob, -0.15, 0, 0);
@@ -1152,13 +1162,13 @@ export function halkKur(g: HalkGirdi): Halk {
       const bt = (coker ? 0.28 : 0.95) + mg;
       yerelAyarla(0, gy2 + 0.15 + bob + 0.95 * Math.cos(bt) * 0.99 + 0.02, 1.0 + 0.95 * Math.sin(bt) + 0.18, 0.55 + (coker ? 0.1 : 0), 0);
       yaz(Q.bas, i);
-      yerelAyarla(0, gy2 + 0.1 + bob, -1.25, 0.25 + Math.sin(t * 2.2 + h.tohum * 5) * 0.12, 0);
+      yerelAyarla(0, gy2 + 0.1 + bob, -1.25, (coker ? 1.1 : 0.25) + Math.sin(t * 2.2 + h.tohum * 5) * 0.12, 0);
       yaz(Q.kuyruk, i);
       const lz = [0.72, -0.78, 0.72, -0.78];
       const lx = [-0.29, -0.29, 0.29, 0.29];
       for (let k = 0; k < 4; k++) {
         if (coker) {
-          yerelAyarla(lx[k], 0.45, lz[k] * 0.6, -1.5, lx[k] * 0.4);
+          yerelAyarla(lx[k] * 1.25, 0.14, lz[k] * 0.6, -1.52, 0);
           loc.multiply(new THREE.Matrix4().makeScale(1, 0.55, 1));
         } else {
           // deve yürüyüşü: aynı yandaki iki ayak birlikte (yan adım)
@@ -1374,6 +1384,12 @@ export function halkKur(g: HalkGirdi): Halk {
     carsiAyarla(acik: boolean) {
       if (acik === carsiAcik) return;
       carsiAcik = acik;
+      saatAyarla(saat);
+    },
+    panayirAyarla(kalabalik: number, su: number) {
+      if (kalabalik === doluK && su === suK) return;
+      doluK = kalabalik;
+      suK = su;
       saatAyarla(saat);
     },
     sayilar: () => ({ figur: N, hayvan: M, gorunenFigur: ajanlar.filter((a) => a.gorunur).length, gorunenHayvan: M, yakin: yakinSay }),

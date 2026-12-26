@@ -23,7 +23,7 @@ const profil = yapilar.profil;
 const olaylar = await getCollection('siyer');
 const yillar = cfg.yillar.map((s) => {
   const o = olaylar.find((e) => e.id === s.olay);
-  return { yil: s.yil, tarih: o?.data.tarih ?? `${String(s.yil).padStart(4, '0')}-07-01`, ad: `${s.yil}`, olay: o?.data.baslik ?? s.olay };
+  return { yil: s.yil, tarih: (s as { tarih?: string }).tarih ?? o?.data.tarih ?? `${String(s.yil).padStart(4, '0')}-07-01`, ad: `${s.yil}`, olay: o?.data.baslik ?? s.olay };
 });
 const veri = {
   yapi: yapilar,
@@ -39,6 +39,11 @@ const veri = {
   <p class="sy-uyari">
     <b>Sokaktakiler adsızdır.</b>{' '}Şehir halkını ve hayvanlarını sahneyi doldurmak için çizdim; hepsi <b class="e-temsili">Temsilî</b> ve hiçbiri belli bir kişiyi anlatmaz. Hz. Peygamber'i, ailesini, sahabeyi ya da siyerde adı geçen hiç kimseyi çizmiyorum; figür, siluet, gölge ya da ses olarak da yok. Bir olayın anlatılacağı yerlerde ve olayın geçtiği evde kimse durmaz. {sehir === 'mekke' ? 'Putların yeri ise çizilmedi. ' : ''}Çarşıdaki def ve hudâ ritmi için: çalgılar dönemden, ritim ve ezgi temsilîdir; o dönemden nota kalmadı.
   </p>
+  {profil?.panayir && (
+    <p class="sy-uyari">
+      <b>Panayırın kalabalığı adsızdır.</b>{' '}{profil.panayir.aciklama} Çadırların, tezgâhların, ateş başlarının ve şiir dinleyen halkaların yeri ve sayısı <b class="e-temsili">Temsilî</b>dir. Halkanın ortasında duran kişinin kim olduğu bilinmez; ona ad vermiyorum, ne okuduğunu da duyurmuyorum.
+    </p>
+  )}
   <div class="sy-sahne">
     <div class="sy-tuval" data-sy="tuval"></div>
     <div class="sy-hud" aria-live="off">
@@ -68,6 +73,13 @@ const veri = {
       <input type="range" min="0" max={yillar.length - 1} step="1" value="0" data-sy="yil" aria-label="Yıl" />
       <output data-sy="yil-yazi">{yillar[0].ad}</output>
     </div>
+    {profil?.panayir && (
+      <div class="sy-grup">
+        <span class="sy-baslik">Zilhicce günü</span>
+        <input type="range" min={profil.panayir.gunler.ilk - 1} max={profil.panayir.gunler.son + 1} step="1" value={profil.panayir.gunler.varsayilan} data-sy="panayir-gun" aria-label="Zilhicce ayının günü" />
+        <output class="sy-mevsim e-yorum" data-sy="panayir-yazi" aria-live="polite"></output>
+      </div>
+    )}
     <div class="sy-grup">
       <span class="sy-baslik">Saat</span>
       <input type="range" min="0" max="24" step="0.05" value="8" data-sy="saat" aria-label="Yerel güneş saati" />

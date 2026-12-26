@@ -82,6 +82,25 @@ export interface Kume {
   bos: number;
   /** evlerin bu kümeden dışarı seyrelme ölçeği (m) */
   yayil?: number;
+  /** Verilirse bu kümedeki yapıların bu oranı çadır, kalanı hasır/saz sundurmadır (panayır obası); verilmezse Mekke ve Medine'nin karışık dağılımı. */
+  cadirOran?: number;
+}
+/** Panayır: kurulduğu günler, çadır ve ateş başı dağılımı, şiir dinleme halkaları, deve konak yerleri. Hepsi temsilîdir; yeri ve sayısı kaynakta yok. */
+export interface PanayirProfil {
+  tohum: number;
+  /** Panayırın kurulduğu günler (ayın günü, kapalı aralık) ve kaydırıcının açılış günü */
+  gunler: { ilk: number; son: number; varsayilan: number; ay: string };
+  /** panayıra kalabalığın doluşu: kurulduktan sonra kaç günde tam kalabalığa ulaşılır */
+  dolusGunu: number;
+  /** ateş başları: sayı ve en çok yarıçap */
+  ates: { adet: number; kume: number; yaricap: [number, number] };
+  /** şiir dinleme halkaları */
+  halka: { adet: number; yaricap: [number, number]; kisi: [number, number] };
+  /** deve konak yerleri: yer sayısı, yer başına çöken deve sayısı */
+  konak: { adet: number; deve: [number, number] };
+  etiket: Etiket;
+  kaynak: Kaynak[];
+  aciklama: string;
 }
 export interface SehirProfil {
   ad: string;
@@ -93,7 +112,8 @@ export interface SehirProfil {
   hudUzak: string;
   /** kutsal yapıya bu yarıçapta müzik ve def tamamen susar; ikincisinde başlar */
   kutsalYakin: [number, number];
-  baslangic: { x: number; y: number };
+  /** yaw verilmezse kutsal yapıya (panayırda meydana) bakılır */
+  baslangic: { x: number; y: number; yaw?: number };
   /** tavaf yapılıyor mu (yalnız Kâbe) */
   tavaf: boolean;
   zemin?: { duz?: [number, number]; cekirdek?: [number, number] };
@@ -108,6 +128,7 @@ export interface SehirProfil {
   /** nüfus ölçeği: halk rolü sayıları bununla çarpılır (1 = Mekke) */
   nufus?: number;
   bahce?: BahceProfil;
+  panayir?: PanayirProfil;
   /** kuşbakışı başlangıç yüksekliği (m) */
   kusYuk?: number;
 }

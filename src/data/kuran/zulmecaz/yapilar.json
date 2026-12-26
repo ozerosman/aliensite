@@ -1,0 +1,314 @@
+{
+ "uyari": "Zülmecâz'ın bugüne kalmış bir planı, çizimi ya da kazısı yok. Kaynaklar yalnız adını, zamanını ve neden önemli olduğunu söyler; yeri bile iki görüşe göre ayrışır. Aşağıdakilerin hepsi, kaynaktan çıkardığım birkaç bilgi dışında, sahnenin dolu görünmesi için benim dağıttığım temsilî öğelerdir.",
+ "etiketler": {
+  "kaynakta-var": "Kaynakta var: adı ve yeri bir eserde geçer; ölçüsü kesin değildir.",
+  "yorum": "Yorum: kaynak ya da modern çalışma bir yön ve uzaklık verir, biçimi ve tam yeri benim çizdiğimdir.",
+  "temsili": "Temsilî: o dönemde böyle bir şey olduğu söylenir, ama hiçbir yeri ya da biçimi belli değildir; sahne dolu görünsün diye çizilmiştir."
+ },
+ "profil": {
+  "ad": "Zülmecâz",
+  "merkez": {
+   "enlem": 21.3834,
+   "boylam": 39.9398
+  },
+  "havasi": "zulmecaz",
+  "kutsal": "meydan",
+  "hudUzak": "Meydana",
+  "kutsalYakin": [
+   0,
+   0
+  ],
+  "baslangic": { "x": -22, "y": -22, "yaw": 0 },
+  "tavaf": false,
+  "nufus": 0.8,
+  "evAdet": 640,
+  "kervanYon": 270,
+  "kusYuk": 380,
+  "zemin": {
+   "duz": [
+    110,
+    250
+   ],
+   "cekirdek": [
+    2800,
+    5000
+   ]
+  },
+  "kumeler": [
+   {
+    "merkez": [
+     120,
+     -52
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": 10,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     142,
+     28
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": -14,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     92,
+     104
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": 24,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     8,
+     128
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": -6,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     -84,
+     100
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": 18,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     62,
+     -122
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": -28,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   },
+   {
+    "merkez": [
+     -118,
+     8
+    ],
+    "yaricap": 58,
+    "bosluk": 28,
+    "aci": 8,
+    "bos": 0.3,
+    "yayil": 18,
+    "cadirOran": 0.78
+   }
+  ],
+  "kuyular": [
+   [
+    55,
+    40
+   ],
+   [
+    -45,
+    -50
+   ],
+   [
+    165,
+    10
+   ],
+   [
+    -70,
+    110
+   ]
+  ],
+  "panayir": {
+   "tohum": 31,
+   "gunler": {
+    "ilk": 1,
+    "son": 8,
+    "varsayilan": 4,
+    "ay": "Zilhicce"
+   },
+   "dolusGunu": 4,
+   "ates": {
+    "adet": 12,
+    "kume": 2,
+    "yaricap": [
+     0.55,
+     0.75
+    ]
+   },
+   "halka": {
+    "adet": 4,
+    "yaricap": [
+     4.5,
+     6.5
+    ],
+    "kisi": [
+     14,
+     22
+    ]
+   },
+   "konak": {
+    "adet": 1,
+    "deve": [
+     3,
+     5
+    ]
+   },
+   "etiket": "temsili",
+   "kaynak": [
+    {
+     "eser": "TDV İslâm Ansiklopedisi, \"Zülmecâz\"",
+     "not": "Câhiliye panayırlarının sonuncusu; Zilhicce'nin ilk gününde kurulup sekizinci güne kadar sürerdi. Arafat ve Müzdelife'de su bulunmadığı için hacılar Zilhicce'nin sekizinci gününde burada su ikmali yapardı. Ebû Hamza'nın 129/747'deki işgaliyle bu panayırlar sona erdi."
+    },
+    {
+     "eser": "TDV İslâm Ansiklopedisi, \"Ukâz\" (Elnure Azizova)",
+     "not": "Câhiliye panayırları Ukâz, Mecenne ve Zülmecâz'dır; Ukâz'da Tâif'ten deri, Yemen'den giyecek, Suriye'den üzüm satılırdı. Zülmecâz için ayrı bir mal listesi bulamadım."
+    }
+   ],
+   "aciklama": "Zülmecâz, Mekke'nin dışında kurulan Câhiliye panayırlarından biriydi: Zilhicce'nin ilk gününde kurulur, sekizinci güne kadar sürerdi; su ikmali için de buraya uğranırdı (TDV, \"Zülmecâz\")."
+  }
+ },
+ "yapilar": [
+  {
+   "id": "panayir-meydani",
+   "ad": "Zülmecâz panayır alanı",
+   "tur": "meydan",
+   "etiket": "yorum",
+   "konum": [
+    0,
+    0
+   ],
+   "yil": [
+    600,
+    632
+   ],
+   "olcu": {
+    "r": 80,
+    "not": "Alanın büyüklüğü kaynakta yok; çadırların, tezgâhların ve halkaların sığacağı kadar bir tepilmiş toprak alan çizdim."
+   },
+   "kaynak": [
+    {
+     "eser": "TDV İslâm Ansiklopedisi, \"Zülmecâz\"",
+     "not": "Câhiliye panayırlarının sonuncusu; Zilhicce'nin ilk gününde kurulup sekizinci güne kadar sürerdi. Arafat ve Müzdelife'de su bulunmadığı için hacılar Zilhicce'nin sekizinci gününde burada su ikmali yapardı. Ebû Hamza'nın 129/747'deki işgaliyle bu panayırlar sona erdi."
+    },
+    {
+     "eser": "Zülmecâz'ın yeri (kaynaklar ayrışır)",
+     "not": "Bir görüşe göre Arafat yakınında Kebkeb'e bir fersah (yaklaşık 5,6 km) uzaklıkta; başka bir görüşe göre Mekke ile Arafat arasında, Mina yöresinde. Burada ikisinin ortasında bir noktayı seçtim; yeri yorumdur."
+    }
+   ],
+   "aciklama": "Panayırın kurulduğu yer. Konumu iki görüşe göre ayrıştığı için yorumdur; çevresindeki oba, çadır, ateş ve halkalar temsilîdir. Bu alanda anlatılacak bir olay yok; adı bilinen kimse anılmaz, çizilmez; gördüklerin adsız panayır halkıdır."
+  },
+  {
+   "id": "panayir-carsisi",
+   "ad": "Panayır tezgâhları",
+   "tur": "carsi",
+   "etiket": "temsili",
+   "konum": [
+    -22,
+    18
+   ],
+   "yil": [
+    600,
+    632
+   ],
+   "olcu": {
+    "r": 34,
+    "yon": 0,
+    "not": "Tezgâhların sayısı ve düzeni temsilîdir; alçak ve hafif, kalıcı yapı yok."
+   },
+   "kaynak": [
+    {
+     "eser": "TDV İslâm Ansiklopedisi, \"Ukâz\" (Elnure Azizova)",
+     "not": "Câhiliye panayırları Ukâz, Mecenne ve Zülmecâz'dır; Ukâz'da Tâif'ten deri, Yemen'den giyecek, Suriye'den üzüm satılırdı. Zülmecâz için ayrı bir mal listesi bulamadım."
+    },
+    {
+     "eser": "TDV İslâm Ansiklopedisi, \"Mevsim\"",
+     "not": "Sözcüğün kökenini panayırlarda hayvan alım satımına bağlar."
+    }
+   ],
+   "mallar": [
+    {
+     "id": "deri",
+     "ad": "Deri",
+     "etiket": "yorum",
+     "kaynak": "TDV, \"Ukâz\": Tâif'ten deri gelirdi; Zülmecâz için ayrı kayıt bulamadım."
+    },
+    {
+     "id": "giyecek",
+     "ad": "Giyecek, kumaş",
+     "etiket": "yorum",
+     "kaynak": "TDV, \"Ukâz\": Yemen'den giyecek gelirdi; Zülmecâz için ayrı kayıt bulamadım."
+    },
+    {
+     "id": "uzum",
+     "ad": "Üzüm, kuru üzüm",
+     "etiket": "yorum",
+     "kaynak": "TDV, \"Ukâz\": Suriye'den üzüm gelirdi; Zülmecâz için ayrı kayıt bulamadım."
+    },
+    {
+     "id": "hayvan",
+     "ad": "Hayvan",
+     "etiket": "yorum",
+     "kaynak": "TDV, \"Mevsim\": sözcüğün kökeni panayırlardaki hayvan alım satımına bağlanır; bu sahnede hayvan tezgâhı ayrıca çizilmedi, develer konaklarda durur."
+    },
+    {
+     "id": "yag",
+     "ad": "Yağ",
+     "etiket": "temsili",
+     "kaynak": "Zülmecâz için doğrudan kayıt bulamadım; temsilî."
+    },
+    {
+     "id": "koku",
+     "ad": "Koku, tütsü",
+     "etiket": "temsili",
+     "kaynak": "Zülmecâz için doğrudan kayıt bulamadım; temsilî."
+    },
+    {
+     "id": "hurma",
+     "ad": "Hurma",
+     "etiket": "temsili",
+     "kaynak": "Zülmecâz için doğrudan kayıt bulamadım; temsilî."
+    }
+   ],
+   "aciklama": "Panayırın tezgâhları. Mal listesini Ukâz maddesinden aldım; Zülmecâz'a ait ayrı bir liste bulamadım, bu yüzden bütün tezgâhlar temsilî sayılır."
+  }
+ ],
+ "yerlesim": {
+  "etiket": "temsili",
+  "tohum": 13,
+  "yil": [
+   600,
+   632
+  ],
+  "kaynak": [
+   {
+    "eser": "TDV İslâm Ansiklopedisi, \"Zülmecâz\"",
+    "not": "Câhiliye panayırlarının sonuncusu; Zilhicce'nin ilk gününde kurulup sekizinci güne kadar sürerdi. Arafat ve Müzdelife'de su bulunmadığı için hacılar Zilhicce'nin sekizinci gününde burada su ikmali yapardı. Ebû Hamza'nın 129/747'deki işgaliyle bu panayırlar sona erdi."
+   },
+   {
+    "eser": "Çadır ve hasır sundurma",
+    "not": "Panayırda çadırlarda kalındığı yorumdur; çadırların sayısı, yeri ve oba düzeni kaynakta yok."
+   }
+  ],
+  "aciklama": "Obaların yerini, çadır sayısını, ateş başlarını, şiir dinleme halkalarını ve deve konaklarını ben dağıttım; hepsi adsızdır. Panayır Zilhicce'nin 1'i ile 8'i arasında kurulu; öteki günlerde alan boştur."
+ }
+}
