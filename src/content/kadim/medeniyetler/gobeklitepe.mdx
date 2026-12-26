@@ -1,6 +1,6 @@
 ---
 baslik: Göbeklitepe
-ozet: Tarıma geçişten yaklaşık bin yıl önce, avcı-toplayıcıların taş sütunlarla kurduğu halka biçimli yapılar. Kazının bulduğunu, araştırmacıların yorumunu ve spekülasyonu ayrı etiketlerle okuyoruz.
+ozet: 9 tonluk bir dikilitaşı kayadan kes, halkaya çek, dik, yüzündeki tilkiyi ışıkla bul ve on bir bin yılın üstünden geçmesini izle.
 seviye: giris
 sira: 1
 etiketler: [Göbeklitepe, Neolitik, radyokarbon, T biçimli sütunlar]
@@ -8,6 +8,7 @@ etiketler: [Göbeklitepe, Neolitik, radyokarbon, T biçimli sütunlar]
 
 import ZamanCizgisi from '@/components/kadim/ZamanCizgisi.astro';
 import Etiketli from '@/components/kadim/Etiketli.astro';
+import GobekliIs from '@/components/kadim/GobekliIs.astro';
 import Gobekli3B from '@/components/kadim/Gobekli3B.astro';
 
 export const noktalar = [
@@ -106,7 +107,27 @@ export const noktalar = [
   },
 ];
 
-## Ne bulundu?
+<GobekliIs />
+
+Bunu yapanların tarlası, sürüsü, metali ve yazısı yoktu. Bu taşlar dikildiğinde Büyük Piramit'in yapımına yedi bin yıl vardı.
+
+<details class="gt-ac">
+<summary>Bunların hangisi kazıdan, hangisi benden?</summary>
+
+Kazıdan gelenler: dikilitaşın 5,5 m boyu ve yaklaşık 8–10 tonu, aynı platodaki taş ocakları, ocakta kalmış 7 m'lik bitmemiş dikilitaş, çakmaktaşı kazma uçları, kayaya oyulmuş yaklaşık 20 cm'lik yuva, kabartmaların hangi taşta olduğu ve tarihler. Ocağın kenarından başlamanın işi azalttığını kazı ekibi yazıyor.
+
+Bilinmeyen: taşların nasıl taşındığı ve nasıl dikildiği. Göbeklitepe'de taşımanın doğrudan izi bulunmadı. Kızak, halat, çamur ve altını doldurarak kaldırma benim seçtiğim yollar; sahnedeki hesap bu yolların hangi kalabalıkla yürüyeceğini gösteriyor, öyle yapıldığını değil.
+
+Hesapta kullandığım sayılar: kireçtaşı 2300 kg/m³, kişi başı 300 N çekiş, sürtünme katsayısı kuru kayada 0,6, kızakla kuru toprakta 0,4, ıslak çamurda 0,2. Düz yerde gereken kuvvet $F = m W$ ($W$ ağırlık, $m$ sürtünme katsayısı). Dikerken iki dönme etkisi dengeleniyor: ağırlık taşı yatırmaya, halat kaldırmaya çalışıyor. Taş yatarken halat dönme noktasının hemen üstünden geçtiği için kolu çok kısa, bu yüzden yüzlerce kişi bile yetmiyor.
+
+Karşılaştırma için: Endonezya'nın Nias adasında 20. yüzyıl başında 525 kişi, yaklaşık bu büyüklükte (4 m³) bir taşı 3 km öteye üç günde çekmiş (Dietrich ve ark., Antiquity 2012, Schröder 1917'den aktarıyor). Sahnedeki en az kişi sayısından çok daha kalabalıklar: yol uzun, engebeli ve bu işin kendisi de bir tören.
+
+İnsanlar temsilî. Ocağın yeri ve uzaklığı, dikilitaşın eni ve kalınlığı, kabartmaların ince çizgileri ve dolgunun yükselme hızı da benim çizimim.
+
+</details>
+
+<details class="gt-ac">
+<summary>Kazı ne buldu, araştırmacılar nasıl okuyor?</summary>
 
 Göbeklitepe, Şanlıurfa'nın yaklaşık 15 km kuzeydoğusunda, Germuş dağ silsilesinin üstünde bir tepe. Höyük yaklaşık 15 m yüksekliğinde, yaklaşık 9 hektar ve çapı yaklaşık 300 m. 1963'te İstanbul ve Chicago üniversitelerinin yüzey araştırmasında kayda geçti. Klaus Schmidt 1994'te alanın önemini fark etti ve kazılar 1995'te başladı. Schmidt 2014'te öldü; kazıyı 2020'den beri Necmi Karul yönetiyor. UNESCO alanı 2018'de Dünya Mirası Listesi'ne aldı.
 
@@ -120,7 +141,32 @@ Sütunlardaki kabartmaların çoğu hayvan: kuşlar, tilkiler, yırtıcılar, ö
 Kazı ekibi, hayvanların seçimini ve sütunların insan gibi işlenmesini bir inanç ya da tören dünyasının işareti olarak okuyor. DAI bugün alanı törensel yönü olan bir yerleşim olarak tarif ediyor ve "tapınak" demeyi tercih etmiyor. Yani adı yaygın olsa da "dünyanın ilk tapınağı" ifadesi kazı ekibinin kendi dilinden çıkmıyor.
 </Etiketli>
 
-## Ana kazı alanında dolaş
+Bu yapıları yapan insanlar avcı-toplayıcıydı. Bunun dayanağı, alandaki hayvan kemiklerinin yabani türlerden gelmesi ve çevredeki tahılların henüz evcilleşmemiş tipte olması.
+
+<Etiketli tur="yorum">
+Büyük taş yapıların avcı-toplayıcılar tarafından yapılmış olması, bu işi örgütleyebilen toplulukların tarımdan önce de var olabildiğini gösteriyor. Bunun yerleşik hayata geçişi nasıl etkilediği kazının doğrudan gösterdiği bir şey değil, yorum düzeyinde bir soru.
+</Etiketli>
+
+Kireçtaşı sütunlar aynı platonun üstündeki taş ocaklarından çıkarılmış. Ocaklardan birinde hâlâ yerinden ayrılmamış, yaklaşık 7 m boyunda bitmemiş bir sütun duruyor. Taş yüzeyleri çakmaktaşı kazma uçlarıyla kesilmiş. C ve D yapılarının zemini düzeltilmiş ana kaya; ortadaki sütunlar kayaya oyulmuş yuvalara oturuyor.
+
+<Etiketli tur="bulgu">
+Taş ocakları, bitmemiş sütun, çakmaktaşı kazma uçları ve kayaya oyulmuş yuvalar kazıda doğrudan görülen şeyler.
+</Etiketli>
+
+Yapıların içi kireçtaşı moloz, çakmaktaşı ve hayvan kemikleriyle dolu.
+
+<Etiketli tur="bulgu">
+D yapısının dolgusundaki kömür MÖ 9127–8763 aralığında tarihleniyor. Yapının sıvası ise daha eski: yapı kullanıldıktan sonra, aradan zaman geçip doldu.
+</Etiketli>
+
+<Etiketli tur="yorum" kaynak="Schönicke 2022, There and Back Again" kaynakUrl="https://www.academia.edu/70845886">
+Klaus Schmidt yapıların törenle, bilerek gömüldüğünü düşünüyordu. Yeni katman incelemeleri başka bir şey söylüyor: yamaçtan kayan toprak ve moloz yapıları doldurmuş, insanlar bazılarını onarıp kullanmaya devam etmiş. Terk ediliş tek bir olay değil, uzun bir süreç gibi görünüyor.
+</Etiketli>
+
+</details>
+
+<details class="gt-ac">
+<summary>Ölçülü model: dört yapı, gerçek güneş ve eşkenar üçgen</summary>
 
 Aşağıdaki sahnede ana kazı alanını yapıların ölçüleriyle kurdum: A, B, C ve D, içlerindeki T biçimli dikilitaşlar ve yanında 1,8 m'lik bir insan. Dikilitaşların yükseklikleri ve yapıların çapları yayınlardan; kalınlıklar, B ile C'nin doğu-batı sırası ve A'nın yeri şematik. Bir dikilitaşa tıkladığında ne olduğunu ve hangi etiketle durduğunu görüyorsun.
 
@@ -136,7 +182,10 @@ Yapıların çatılı olup olmadığı ve çatının nasıl olduğu bu sahnede i
 B, C ve D'nin merkezleri neredeyse eşkenar bir üçgen kuruyor. Bunu Gil Haklay ve Avi Gopher 2020'de yayımladı ve üç yapının tek bir plandan çıktığını öne sürdü. Bunun şans olmadığı sonucu bir yorum; "Üçgeni göster" ile makalenin ideal üçgenini görüyorsun, "Kendin işaretle" ile üç merkezi kendin işaretleyip ne kadar eşkenar çıktığını ölçüyorsun, "Şansla bu kadar eşkenar çıkar mı?" ile de üç noktayı rastgele atınca bu kadar eşkenar üçgenin ne sıklıkla çıktığını sayıyorsun.
 </Etiketli>
 
-## Ne zaman?
+</details>
+
+<details class="gt-ac">
+<summary>Zaman çizgisi ve radyokarbon</summary>
 
 Aşağıdaki çizgi bugünden geriye doğru. Bir noktaya dokunduğunda tarihini, tek cümlelik açıklamasını ve etiketini görüyorsun. Doğrusal ölçekte Göbeklitepe ile Giza arasındaki boşluğun Giza ile bugün arasındaki boşluktan büyük olduğunu net görüyorsun. Logaritmik ölçekte bu görünüm tersine dönüyor; ikisini de açıp karşılaştırmak için iki düğme koydum.
 
@@ -154,34 +203,6 @@ D yapısının sıvasındaki ¹⁴C okumasına bak: laboratuvar ölçtüğü ¹�
 D yapısının sıvasında ve çevresinde evcilleştirilmiş bitki ya da hayvan kalıntısı bulunmadı. Avcı-toplayıcıların yaptığı bir yapı olarak okunuyor. Aynı dönemde tarımın başladığı bölgelerde evcilleşmiş tipte tahıl kalıntıları ancak 600–1000 yıl sonra görünüyor: D yapısının sıvası, bu eşikten önce yapılmış.
 </Etiketli>
 
-## Kimler yaptı?
-
-Bu yapıları yapan insanlar avcı-toplayıcıydı. Bunun dayanağı, alandaki hayvan kemiklerinin yabani türlerden gelmesi ve çevredeki tahılların henüz evcilleşmemiş tipte olması.
-
-<Etiketli tur="yorum">
-Büyük taş yapıların avcı-toplayıcılar tarafından yapılmış olması, bu işi örgütleyebilen toplulukların tarımdan önce de var olabildiğini gösteriyor. Bunun yerleşik hayata geçişi nasıl etkilediği kazının doğrudan gösterdiği bir şey değil, yorum düzeyinde bir soru.
-</Etiketli>
-
-## Nasıl yapıldı?
-
-Kireçtaşı sütunlar aynı platonun üstündeki taş ocaklarından çıkarılmış. Ocaklardan birinde hâlâ yerinden ayrılmamış, yaklaşık 7 m boyunda bitmemiş bir sütun duruyor. Taş yüzeyleri çakmaktaşı kazma uçlarıyla kesilmiş. C ve D yapılarının zemini düzeltilmiş ana kaya; ortadaki sütunlar kayaya oyulmuş yuvalara oturuyor.
-
-<Etiketli tur="bulgu">
-Taş ocakları, bitmemiş sütun, çakmaktaşı kazma uçları ve kayaya oyulmuş yuvalar kazıda doğrudan görülen şeyler.
-</Etiketli>
-
-## Nasıl doldu?
-
-Yapıların içi kireçtaşı moloz, çakmaktaşı ve hayvan kemikleriyle dolu.
-
-<Etiketli tur="bulgu">
-D yapısının dolgusundaki kömür MÖ 9127–8763 aralığında tarihleniyor. Yapının sıvası ise daha eski: yapı kullanıldıktan sonra, aradan zaman geçip doldu.
-</Etiketli>
-
-<Etiketli tur="yorum" kaynak="Schönicke 2022, There and Back Again" kaynakUrl="https://www.academia.edu/70845886">
-Klaus Schmidt yapıların törenle, bilerek gömüldüğünü düşünüyordu. Yeni katman incelemeleri başka bir şey söylüyor: yamaçtan kayan toprak ve moloz yapıları doldurmuş, insanlar bazılarını onarıp kullanmaya devam etmiş. Terk ediliş tek bir olay değil, uzun bir süreç gibi görünüyor.
-</Etiketli>
-
-## Sırada ne var?
+</details>
 
 Göbeklitepe yalnız değil. Çevresindeki tepeleri, "tapınak mı, yerleşim mi" sorusunu ve kuyruklu yıldız iddiasını [Taş Tepeler](/kadim/medeniyetler/tas-tepeler/) sayfasında topladım.
