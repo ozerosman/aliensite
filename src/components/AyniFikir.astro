@@ -1,0 +1,50 @@
+---
+// "Aynı fikir başka yerde" (v0.43.1): konu sayfasının altında, o sayfadan geçen fikir yolları. Veri: src/data/yollar.ts
+import { tumKonular, yol } from '../lib/icerik';
+import { sayfaninYollari } from '../lib/yollar';
+interface Props { sayfa: string }
+const { sayfa } = Astro.props;
+const konular = new Map((await tumKonular()).map((k) => [k.id, k]));
+const benim = sayfaninYollari(sayfa);
+---
+
+{benim.length > 0 && (
+  <section class="af">
+    <div class="bolum-baslik">
+      <h2>Aynı fikir başka yerde</h2>
+      <small><a href={yol('yollar')}>bütün yollar</a></small>
+    </div>
+    {benim.map((y) => (
+      <div class="af-yol">
+        <h3><a href={`${yol('yollar')}#${y.id}`}>{y.ad}</a></h3>
+        <p class="af-fikir">{y.fikir}</p>
+        <ol>
+          {y.duraklar.map((d) => {
+            const k = konular.get(d.sayfa);
+            return k && (
+              <li class:list={{ burada: d.sayfa === sayfa }}>
+                {d.sayfa === sayfa ? <b>{k.baslik}</b> : <a href={k.url}>{k.baslik}</a>}
+                <span>{d.cumle}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  .af-yol { padding: 1.1rem 1.3rem; margin-bottom: 1rem; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--panel); }
+  .af-yol h3 { margin: 0 0 0.2rem; font-size: 1.15rem; }
+  .af-yol h3 a { color: var(--metin); text-decoration: none; }
+  .af-yol h3 a:hover { color: var(--vurgu); }
+  .af-fikir { margin: 0 0 0.9rem; color: var(--soluk); }
+  .af-yol ol { list-style: none; margin: 0; padding: 0; }
+  .af-yol li { position: relative; padding: 0 0 0.75rem 1.5rem; }
+  .af-yol li:last-child { padding-bottom: 0; }
+  .af-yol li::before { content: ''; position: absolute; left: 3px; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; background: var(--soluk); }
+  .af-yol li:not(:last-child)::after { content: ''; position: absolute; left: 6.5px; top: calc(0.5em + 11px); bottom: calc(-0.5em + 3px); width: 1px; background: var(--cizgi-parlak); }
+  .af-yol li.burada::before { background: var(--vurgu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--vurgu) 25%, transparent); }
+  .af-yol li span { display: block; color: var(--soluk); font-size: 0.92rem; }
+</style>
