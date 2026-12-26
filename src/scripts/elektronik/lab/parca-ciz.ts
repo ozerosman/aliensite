@@ -36,7 +36,8 @@ export function kutu(p: Parca, y: Yer): Kutu {
 
 const metal = (x: number, y: number) => `<circle class="lab-bacak" cx="${f(x)}" cy="${f(y)}" r="3.6" fill="#cfd3d7" stroke="#7b838a" stroke-width="0.8"/>`;
 const bacakCizgi = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#aeb4ba" stroke-width="2.6" stroke-linecap="round"/>`;
-const yazi = (x: number, y: number, s: string) => `<text x="${f(x)}" y="${f(y)}" font-size="13" font-weight="700" fill="#26343a" text-anchor="middle" stroke="#f4eedd" stroke-width="4.2" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+/** Değer yazısı: altındaki delikler yazıya karışmasın diye tahta renginde küçük bir zemin üstünde */
+const yazi = (x: number, y: number, s: string) => { const g = s.length * 7.4 + 8; return `<rect x="${f(x - g / 2)}" y="${f(y - 12)}" width="${f(g)}" height="16" rx="4" fill="#efe8d4"/><text x="${f(x)}" y="${f(y)}" font-size="13" font-weight="700" fill="#26343a" text-anchor="middle">${s}</text>`; };
 
 /** Değer etiketi: parçanın hemen altında (tahtanın aşağısı). */
 export function etiket(p: Parca, y: Yer): string {

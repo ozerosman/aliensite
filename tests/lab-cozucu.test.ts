@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Benzetim, dcCoz, analiz, VT, type Devre } from '../src/scripts/elektronik/lab/cozucu.ts';
+import { Benzetim, dcCoz, analiz, yuzerler, VT, type Devre } from '../src/scripts/elektronik/lab/cozucu.ts';
 
 const yakin = (a: number, b: number, e: number, m = '') => assert.ok(Math.abs(a / b - 1) <= e, `${m} ${a} ≠ ${b}`);
 const sabit = (v: number) => (_t: number) => v;
@@ -112,4 +112,11 @@ test('CC/CV: akım sınırında gerilim düşer, sınır aşılmaz', () => {
   const s2 = dcCoz(d2);
   assert.ok(!s2.cc.some(Boolean));
   yakin(s2.v[1], 10 * 20 / 20.05, 1e-6);
+});
+
+test('boşta duran kondansatör çözümü bozmaz (düğümleri 0 V’a tutulur)', () => {
+  const d: Devre = { n: 5, el: [{ t: 'V', a: 1, b: 0, f: sabit(3), rs: 1e-6 }, { t: 'R', a: 1, b: 2, r: 1000 }, { t: 'R', a: 2, b: 0, r: 2000 }, { t: 'C', a: 3, b: 4, c: 4.7e-9 }] };
+  assert.deepEqual([...yuzerler(d)], [0, 0, 0, 1, 1]);
+  const s = new Benzetim(d); s.sifirla();
+  for (let i = 1; i <= 20; i++) { const r = s.adim(i * 1e-7, 1e-7, 'tr'); assert.ok(r.yakinsadi); assert.ok(Math.abs(r.v[2] - 2) < 1e-6 && Math.abs(r.v[3]) < 1e-6); }
 });

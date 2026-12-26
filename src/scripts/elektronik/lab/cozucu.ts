@@ -58,11 +58,13 @@ export class Benzetim {
   private A: Float64Array;
   private B: Float64Array;
   yakinsadiSon = true;
+  private yuzer: Uint8Array = new Uint8Array(0);
   sonAkim: Float64Array;
   sonCC: boolean[];
 
   constructor(d: Devre) {
     this.girdi = d;
+    this.yuzer = yuzerler(d);
     const a = ac(d);
     this.n = a.n;
     this.ic = a.ic;
@@ -110,7 +112,7 @@ export class Benzetim {
         };
         /** i: a'dan b'ye giden akım kaynağı (a'dan çıkar, b'ye girer) */
         const I = (a: number, b: number, i: number) => { if (a > 0) B[a - 1] -= i; if (b > 0) B[b - 1] += i; };
-        for (let k = 0; k < n - 1; k++) A[k * m + k] += GMIN;
+        for (let k = 0; k < n - 1; k++) A[k * m + k] += this.yuzer[k + 1] ? 1e-6 : GMIN; // toprağa yolu olmayan düğüm 0 V'a tutulur, yoksa denklem çözülemez
         for (let k = 0; k < this.ic.length; k++) {
           const e = this.ic[k].e;
           switch (e.t) {
@@ -319,6 +321,15 @@ export function dcCoz(d: Devre, t = 0): DcSonuc {
   const r = s.adim(t, 1, 'dc');
   if (!r.yakinsadi) tani.push({ tur: 'uyari', metin: 'Newton yöntemi yakınsamadı: diyotlu kısmın gerilimleri tam oturmadı.' });
   return { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: r.cc };
+}
+
+/** Topraktan (0) hiçbir elemanla ulaşılamayan düğümler: 1 */
+export function yuzerler(d: Devre): Uint8Array {
+  const kom: number[][] = Array.from({ length: d.n }, () => []), y = new Uint8Array(d.n).fill(1), kuyruk = [0];
+  for (const e of d.el) if (e.a !== e.b) { kom[e.a].push(e.b); kom[e.b].push(e.a); }
+  y[0] = 0;
+  while (kuyruk.length) for (const k of kom[kuyruk.pop()!]) if (y[k]) { y[k] = 0; kuyruk.push(k); }
+  return y;
 }
 
 /** Devrenin yapısal sorunları: referanssız (toprağa hiçbir yoldan bağlı olmayan) düğümler. */

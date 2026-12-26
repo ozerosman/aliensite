@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026 (v0.43.1 · Fikir göğü).
+Son güncelleme: 26 Aralık 2026 (v0.38.0 · Laboratuvar masası; v0.43.1'den sonra birleşti).
 
 ## Sürüm
+v0.38.0 (Laboratuvar masası) PR #90 birleşti; `package.json` 0.43.1'de kaldı. Kod `src/scripts/elektronik/lab/`: `cozucu.ts` (MNA, testli), `devre.ts`, `kart.ts`, `masa.ts` (sahne). Merkez: kablo inceldi, toprağa yolu olmayan düğüm 1 µS ile 0 V'a tutuluyor. v0.38.1: multimetre, sigorta, yanma, kalan hazır devreler.
 v0.43.1: fikir yolları. Veri `src/data/yollar.ts` (her yol: ad, fikir, duraklar); sayfa altındaki bölüm `AyniFikir.astro`, harita `/yollar/`. Yeni sayfa açan her sürümde uygun yola bir durak eklenmeli; yanlış adres derlemeyi durdurur.
 v0.43.0: Kuran dünyasının zemini Hira'dan görünen gerçek arazi. `araclar/kuran/hira-bakis.mjs` mekke.png'den bakış verisini üretir (`hira-bakis.webp`: normal + uzaklık, 91 KB); `hira.ts` (testli) o anki Güneş/Ay ile boyar; `gok.ts` kamerası 40°'den 21°'ye indi.
 v0.42.0: Fizik'in dünyası `laboratuvar` (sahne `girisim`). Düzenek hazır resim: `araclar/girisim-arka/kur.mjs` sitenin optik parçalarından çizer (`puppeteer-core` ayrıca kurulmalı); halkalar canlı: `fizik-halka.ts` (testli) + `fizik-girisim.ts`. 1 px kaydırma = 0,6 nm ayna.

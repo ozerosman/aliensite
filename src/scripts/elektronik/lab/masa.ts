@@ -196,7 +196,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   const chipler = h('div', { class: 'lb-chipler' });
   const tamBtn = h('button', { type: 'button', class: 'lb-chip lb-tam', 'data-tamdalga': '' }, 'bütün dalgayı gör');
   ekranBas.append(h('div', { class: 'lb-mod' }, modYt, modXy), chipler, tamBtn);
-  kaplama.append(yer(ekranBas, 1098, 160, 456, 30));
+  kaplama.append(yer(ekranBas, 1098, 134, 456, 30));
   const olcu = h('div', { class: 'lb-olcu', 'aria-live': 'polite' });
   kaplama.append(yer(olcu, 1100, 552, 456, 50));
   const pop = h('div', { class: 'lb-pop', hidden: '' }); kaplama.append(pop);
@@ -296,6 +296,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     for (const k of iz.kareler) if (Math.abs(k.t - t) < Math.abs(en.t - t)) en = k;
     return en;
   }
+  const AKIM = '#b3261e'; // krem tahtada okunan kırmızı
   function akimOku(gr: SVGElement, p: Parca, yy: ReturnType<typeof yerles>, kare: NonNullable<ReturnType<typeof kareBul>>) {
     const el = K.parcaEl.get(p.id)?.[0]; if (el === undefined) return;
     const i = kare.akim[el]; if (!Number.isFinite(i)) return;
@@ -305,8 +306,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     const yon = i >= 0 ? 1 : -1;
     const deg = (yy.a * 180) / Math.PI;
     const ok = s('g', { class: 'lb-akim', transform: `translate(${f1(yy.cx)},${f1(yy.cy - 22)}) rotate(${f1(deg + (yon > 0 ? 0 : 180))})` }, gr);
-    s('path', { d: 'M-16,0 H12 M5,-6 L13,0 L5,6', fill: 'none', stroke: SARI, 'stroke-width': 2 + 2.4 * oran, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45 + 0.55 * oran }, ok);
-    const yaz = s('text', { x: f1(yy.cx), y: f1(yy.cy - 33), 'font-size': 11.5, fill: SARI, 'text-anchor': 'middle', 'font-weight': 700, stroke: '#f4eedd', 'stroke-width': 3.6, 'paint-order': 'stroke' }, gr);
+    s('path', { d: 'M-16,0 H12 M5,-6 L13,0 L5,6', fill: 'none', stroke: AKIM, 'stroke-width': 2 + 2.4 * oran, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45 + 0.55 * oran }, ok);
+    const yaz = s('text', { x: f1(yy.cx), y: f1(yy.cy - 33), 'font-size': 12.5, fill: AKIM, 'text-anchor': 'middle', 'font-weight': 700, stroke: '#f4eedd', 'stroke-width': 4, 'paint-order': 'stroke' }, gr);
     yaz.textContent = yazdir(Math.abs(i), 'A');
   }
 
@@ -327,8 +328,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       const gc = s('g', { class: 'lb-tel lb-gecici' }, gTel);
       const yol = yolBul({ a: ucXY(surukle.a), b: surukle.bas, engeller: engel, digerleri });
       const [r0, r1] = TEL_RENK[renk];
-      s('path', { d: yolMetni(yol), fill: 'none', stroke: r1, 'stroke-width': P / 3 + 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gc);
-      s('path', { d: yolMetni(yol), fill: 'none', stroke: r0, 'stroke-width': P / 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.8 }, gc);
+      s('path', { d: yolMetni(yol), fill: 'none', stroke: r1, 'stroke-width': P / 4 + 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gc);
+      s('path', { d: yolMetni(yol), fill: 'none', stroke: r0, 'stroke-width': P / 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.8 }, gc);
     }
   }
   function telGovde(t: Tel, yol: Nk[], ust: Element) {
@@ -336,9 +337,9 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     const gr = s('g', { class: 'lb-tel' + (sec?.k === 't' && sec.id === t.id ? ' lb-secili' : ''), 'data-tel': t.id }, ust);
     const d = yolMetni(yol);
     s('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, class: 'lb-vurus' }, gr);
-    s('path', { d, fill: 'none', stroke: r1, 'stroke-width': P / 3 + 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#lb-gt)' }, gr);
-    s('path', { d, fill: 'none', stroke: r0, 'stroke-width': P / 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gr);
-    s('path', { d, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.22, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: 'translate(-1,-1.2)' }, gr);
+    s('path', { d, fill: 'none', stroke: r1, 'stroke-width': P / 4 + 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#lb-gt)' }, gr);
+    s('path', { d, fill: 'none', stroke: r0, 'stroke-width': P / 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gr);
+    s('path', { d, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.22, 'stroke-width': 1.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: 'translate(-1,-1.2)' }, gr);
     for (const u of ['a', 'b'] as const) {
       const [x, y] = ucXY(t[u]);
       s('circle', { cx: x, cy: y, r: 4.6, fill: r1, stroke: '#0008', 'stroke-width': 0.6 }, gr);
@@ -435,7 +436,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
 
   function cizTani() {
     tanilar.replaceChildren();
-    const l = iz.tani.slice(0, 8);
+    // Açık bacak zaten söylendiyse aynı parçanın düğüm uyarısını yineleme
+    const acik = iz.tani.some((t) => t.metin.includes('açık uç')), l = iz.tani.filter((t) => !(acik && t.metin.startsWith('Düğüm '))).slice(0, 8);
     if (!l.length) { tanilar.append(h('li', { class: 'lb-iyi' }, m.parcalar.length ? 'Devre kapalı ve sağlam görünüyor; ekran çözücünün sonucunu gösteriyor.' : 'Tahta boş: raftan bir parça sürükle ya da yukarıdan bir hazır devre seç.')); }
     for (const t of l) tanilar.append(h('li', { class: 'lb-' + t.tur }, t.metin));
     const olc = iz.olc, o = m.osk;

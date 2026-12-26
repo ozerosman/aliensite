@@ -91,6 +91,7 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/temel-komponentler/pasif-ve-aktif', cumle: 'Parçaların aile haritası.' },
     { sayfa: 'elektronik/temel-komponentler/direnc', cumle: 'Renk kodu, tolerans ve ne zaman yanacağı.' },
     { sayfa: 'elektronik/temel-komponentler/led', cumle: 'Seri direnç neden şart.' },
+    { sayfa: 'elektronik/laboratuvar/masa', cumle: 'Devreyi önce breadboard’da kurup osiloskopta görmek.' },
     { sayfa: 'projeler/utuyle-pcb', cumle: 'Yolları ütüyle bakıra geçirip kartı basmak.' },
   ] },
 ];
