@@ -30,6 +30,7 @@ export interface RoketSahnesi {
 
 export function roketSahnesi(kap: HTMLElement, a: AracTanimi): RoketSahnesi {
   const S = sahneKur(kap, { kamera: { konum: [-12, -22, 8], hedef: [0, 0, 4] }, yakinlik: [4, 120], dondur: false });
+  const fov0 = S.kamera.fov;
   S.kamera.far = 6000;
   S.kamera.updateProjectionMatrix();
   const G = new THREE.Group();
@@ -273,15 +274,19 @@ export function roketSahnesi(kap: HTMLElement, a: AracTanimi): RoketSahnesi {
     // kamera: takip kipinde irtifaya göre yakınlaşır; yer kipinde sabit geniş görünüm
     const h = Math.max(sim.u.ayakYuksekligi(), 0);
     const en = kap.clientWidth / Math.max(kap.clientHeight, 1);
+    let fov = fov0; merdiven.visible = d.takip;
     if (d.takip) {
       const uzak = Math.min(4.2 + 0.055 * h, 13) * (en < 1.2 ? 1.5 : 1);
       const hedef = new THREE.Vector3(s.x, 0, Math.max(s.z, 0.75) + uzak * 0.03);
       S.kontrol.target.copy(hedef);
       S.kamera.position.set(hedef.x - uzak * 0.55, -uzak, hedef.z + uzak * 0.22);
     } else {
-      S.kontrol.target.set(0, 0, 55);
-      S.kamera.position.set(-70, -190, 75);
+      // pistin kenarında duran biri gibi: yer sabit, bakış roketi izliyor; uzaktayken dürbün gibi yakınlaşıyor
+      const goz = new THREE.Vector3(-13, -27, 1.7), cerceve = Math.min((h + g.boy) * 1.3, 13), hedef = new THREE.Vector3(s.x, 0, Math.max(s.z, cerceve * 0.42)), r = goz.distanceTo(hedef);
+      S.kontrol.minDistance = 0; S.kontrol.maxDistance = 1e4; S.kontrol.maxPolarAngle = Math.PI; S.kontrol.target.copy(hedef); S.kamera.position.copy(goz);
+      fov = (2 * Math.atan(cerceve / 2 / r) * 180) / Math.PI;
     }
+    if (Math.abs(S.kamera.fov - fov) > 0.01) { S.kamera.fov = fov; S.kamera.updateProjectionMatrix(); }
     S.kontrol.update();
     S.iste();
   }

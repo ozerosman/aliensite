@@ -106,11 +106,8 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
     <!-- Kokpit çerçevesi -->
     <div class="hud" aria-hidden="true">
       <i></i><i></i><i></i><i></i>
-      <span class="hud-sol">
-        <a class="hud-surum" href={yol('guncellemeler')} title="Güncellemeler" aria-label={`Sürüm ${surum}, güncellemeler`}>v{surum}</a>
-        {dunya.koordinat && <span class="hud-koord">{site.koordinat}</span>}
-      </span>
-      <span class="hud-sag">{konum}</span>
+      {kahraman && <span class="hud-sol">{dunya.koordinat && <span class="hud-koord">{site.koordinat}</span>}</span>}
+      {kahraman && <span class="hud-sag">{konum}</span>}
     </div>
 
     <header class="ust">
@@ -209,7 +206,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
     </main>
 
     <footer class="alt">
-      {site.yazar} · {site.ad} · {new Date().getFullYear()}
+      {site.yazar} · {site.ad} · {new Date().getFullYear()} · <a href={yol('guncellemeler')}>v{surum}</a>
     </footer>
 
     <script>

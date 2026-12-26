@@ -97,13 +97,13 @@ export const site = {
 export const dunyalar: DunyaAyar[] = [
   { id: 'uzay', ad: 'Uzay', sahne: 'kara-delik', palet: 'koyu', koordinat: true,
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
-  // Matematik Tezgâhı (v0.11 · Görsel dil): arka planda sahne yok (araç sahnesi öne çıksın).
   // Üç renk havası arasında Ayar panelinden geçilir; Osman 19 Aralık'ta üçünün de kalmasını istedi.
   // v0.12: varsayılan derin uzay (Osman'ın v0.11 sonrası isteği); ilki varsayılan.
   {
     id: 'tezgah',
     ad: 'Matematik Tezgâhı',
-    sahne: null,
+    // v0.51.1: atlas. Bir fonksiyonun yükselti haritası; kaydırınca fonksiyon değişir, fareden en dik çıkış yolu çizilir.
+    sahne: 'atlas',
     palet: 'derin-uzay',
     ses: { havalar: [{ id: 'zaman', agirlik: 2 }, { id: 'karanlik' }, { id: 'sarkac' }, { id: 'tezgah' }] },
     paletler: [
