@@ -386,5 +386,24 @@ export const kuran = {
       varsayilanSaat: 8,
       yaklasmaKm: 2200,
     },
+    zulmecaz: {
+      ad: 'Zülmecâz',
+      veri: 'zulmecaz',
+      sayfa: '/kuran/vahiy/zulmecaz-panayiri/',
+      pencere: 'mekke',
+      /** Panayır alanının merkezi: Arafat yakını (bir fersah) ya da Mina yöresi diye iki görüş var; ikisinin ortası seçildi, yeri yorumdur. */
+      merkez: { enlem: 21.3834, boylam: 39.9398 },
+      /** Zilhicce'nin 1'i: Veda haccının 9 Zilhicce'si 632-03-06 ise 1 Zilhicce 632-02-27. 610 ve 622 için aynı gün alındı (câhiliye takviminde nesî' var; yorumdur). */
+      yillar: [
+        { yil: 610, olay: 'ilk-vahiy', tarih: '0610-02-27' },
+        { yil: 622, olay: 'hicret', tarih: '0622-02-27' },
+        { yil: 632, olay: 'veda-haci', tarih: '0632-02-27' },
+      ] as { yil: number; olay: string; tarih?: string }[],
+      varsayilanSaat: 16,
+      /** Mekke'den yalnız ~12 km uzakta: düğme ancak bölgeye yakından bakılınca açılır (Hicaz ölçeğinde Mekke'nin düğmesi kalır). */
+      yaklasmaKm: 80,
+      /** Haritadaki düğmenin yazısı: "Şehre in" yerine */
+      dugme: 'Panayıra in',
+    },
   },
 };

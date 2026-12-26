@@ -13,4 +13,5 @@ export const HAVA_ADLARI: Record<string, string> = {
   seher: 'Seher',
   mekke: 'Mekke sokakları',
   medine: 'Medine sokakları',
+  zulmecaz: 'Zülmecâz panayırı',
 };

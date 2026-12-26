@@ -684,9 +684,11 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
     const uz = ayar.sehirler.map((sh) => kamera.position.distanceTo(new THREE.Vector3(X(sh.boylam), 0, Z(sh.enlem))));
     // "En yakın" şehri kameranın baktığı yer belirler (kamera hedefin gerisinde durduğu için kameranın kendisi yanıltır)
     const hedefUz = ayar.sehirler.map((sh) => Math.hypot(kontrol.target.x - X(sh.boylam), kontrol.target.z - Z(sh.enlem)));
-    const enYakin = hedefUz.indexOf(Math.min(...hedefUz));
+    // Her şehrin kendi menzili var (Zülmecâz'ınki Mekke'ninkinden çok dar): menzildekiler arasından hedefe en yakın olan seçilir
+    const aday = hedefUz.map((d, i) => (uz[i] < ayar.sehirler![i].km ? d : Infinity));
+    const enYakin = aday.indexOf(Math.min(...aday));
     for (const [i, sh] of ayar.sehirler.entries()) {
-      const yakin = i === enYakin && uz[i] < sh.km;
+      const yakin = i === enYakin && aday[i] < Infinity;
       if (yakin !== (sehreYakin.get(sh.id) ?? false)) {
         sehreYakin.set(sh.id, yakin);
         g.yaklasti(sh.id, yakin);

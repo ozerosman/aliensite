@@ -24,6 +24,8 @@ import { evEngeli, evleriDagit, rastgele, type Ev } from './yerlesim.ts';
 import { evleriKur } from './ev3b.ts';
 import { bahceKur, type Bahce } from './bahce3b.ts';
 import { hucreKur, mescitKur } from './yapi3b.ts';
+import { konakHayvanlari, panayirDagit, panayirDoluluk, type PanayirDagitimi } from './panayir-plan.ts';
+import { panayirKur, type PanayirSahne } from './panayir3b.ts';
 import { adimla, GOZ_YUKSEKLIGI, type Engel, type YurumeDurumu } from './yurume.ts';
 import { KABE, VARSAYILAN_ZEMIN, zeminKur, type Zemin } from './zemin.ts';
 
@@ -172,9 +174,15 @@ export async function sehirKur(g: SehirGirdi) {
     x: number;
     y: number;
     yaricap: number;
+    /** panayırla birlikte kurulur ve kaldırılır (çadırlar, tezgâhlar, ateş başları) */
+    panayir?: boolean;
   }
   const kayitlar: Kayit[] = [];
   const engeller: Engel[] = [];
+  /** panayır kurulu değilken yürüyüşü engellememesi gereken engeller */
+  const pEngel = new Set<Engel>();
+  /** yürüyüşün çarptığı engeller: panayır kurulu değilken çadır, tezgâh ve ateş çıkar */
+  let yurEngel: Engel[] = engeller;
   const yer = (x: number, y: number) => zemin.yukseklik(x, y);
 
   const tasMat = (renk: number) => {
@@ -535,6 +543,7 @@ export async function sehirKur(g: SehirGirdi) {
   const yasakYaricap = (y: Yapi) =>
     y.tur === 'carsi' || y.tur === 'meydan' ? (y.olcu?.r ?? 44) + 4 : y.tur === 'bina' ? 22 : y.tur === 'tepe' ? 20 : y.tur === 'mescit' ? Math.hypot(y.olcu?.yariX ?? 12, y.olcu?.yariY ?? 12) + 10 : y.tur === 'kuba' ? 24 : y.tur === 'hucre' ? 14 : 18;
   const yasak: [number, number, number][] = yapilar.filter((y) => y.tur !== 'yol' && y.tur !== 'nokta' && y.konum).map((y) => [y.konum![0], y.konum![1], yasakYaricap(y)]);
+  if (profil.panayir) for (const k of profil.kuyular ?? []) yasak.push([k[0], k[1], 8]);
   const sayYolu = yapilar.find((y) => y.tur === 'yol');
   // Hurma bahçeleri (yalnız profilinde bahçe olan şehir): evlerden önce yer alır, evler çevrelerinden kaçınır
   const bahce: Bahce | null = profil.bahce
@@ -546,7 +555,11 @@ export async function sehirKur(g: SehirGirdi) {
     kayit({ id: 'bahce', etiket: profil.bahce!.etiket, yil: [0, 9999], nesne: bahce.grup, x: 0, y: 0, yaricap: 0 });
   }
   const evler: Ev[] = evleriDagit({ zemin, tohum: veri.yerlesim.tohum, adet: profil.evAdet ?? 2000, yasak, yollar: sayYolu?.yol ? [{ yol: sayYolu.yol, yari: 7 }] : [], kumeler: profil.kumeler });
-  for (const e of evler) engeller.push(evEngeli(e));
+  for (const e of evler) {
+    const eg = evEngeli(e);
+    engeller.push(eg);
+    if (profil.panayir) pEngel.add(eg);
+  }
 
   {
     const hz = yapilar.find((y) => y.tur === 'carsi');
@@ -562,9 +575,12 @@ export async function sehirKur(g: SehirGirdi) {
     });
   }
   const evSonuc = evleriKur(evler, veri.yerlesim.tohum, { kerpic: kerpicMat(0xffffff), tas: tasMat(0xffffff) });
-  for (const o of evSonuc.engeller) engeller.push(o);
+  for (const o of evSonuc.engeller) {
+    engeller.push(o);
+    if (profil.panayir) pEngel.add(o);
+  }
   const evGrup = evSonuc.grup;
-  kayit({ id: 'evler', etiket: 'temsili', yil: veri.yerlesim.yil, nesne: evGrup, x: 0, y: 0, yaricap: 0 });
+  kayit({ id: 'evler', etiket: 'temsili', yil: veri.yerlesim.yil, nesne: evGrup, x: 0, y: 0, yaricap: 0, panayir: !!profil.panayir });
 
   // çalı ve taş: temsilî doluluk
   {
@@ -641,12 +657,31 @@ export async function sehirKur(g: SehirGirdi) {
   const hazvere = yapilar.find((y) => y.tur === 'carsi');
   const figursuz = yapilar.filter((y) => y.figursuz && y.konum).map((y) => ({ x: y.konum![0], y: y.konum![1], r: y.figursuz! }));
   let halk: Halk | null = null;
+  let panayir: PanayirSahne | null = null;
+  let panayirPlan: PanayirDagitimi | null = null;
   if (hazvere?.konum) {
     const tezgahlar = carsiDuzeni(hazvere.konum, hazvere.olcu?.yon ?? 0, carsiVeri.tezgahlar, carsiVeri.satirAralik, carsiVeri.tezgahAralik);
     const rc = rastgele(veri.yerlesim.tohum + 7);
     const cs = carsiKur(zemin, tezgahlar, rc);
-    for (const e of cs.engeller) engeller.push(e);
-    kayit({ id: 'carsi-tezgahlar', etiket: 'temsili', yil: hazvere.yil, nesne: cs.grup, x: hazvere.konum[0], y: hazvere.konum[1], yaricap: 0 });
+    for (const e of cs.engeller) {
+      engeller.push(e);
+      if (profil.panayir) pEngel.add(e);
+    }
+    kayit({ id: 'carsi-tezgahlar', etiket: 'temsili', yil: hazvere.yil, nesne: cs.grup, x: hazvere.konum[0], y: hazvere.konum[1], yaricap: 0, panayir: !!profil.panayir });
+    // Panayır: ateş başları, şiir halkaları, deve konakları (temsilî). Çadırlar yukarıda, ortak ev dağıtıcısından gelir.
+    const meydanY = yapilar.find((y) => y.tur === 'meydan');
+    if (profil.panayir && meydanY?.konum) {
+      const pyasak: [number, number, number][] = [[hazvere.konum[0], hazvere.konum[1], (hazvere.olcu?.r ?? 44) + 4]];
+      for (const k of profil.kuyular ?? []) pyasak.push([k[0], k[1], 7]);
+      for (const y of yapilar) if (y.figursuz && y.konum) pyasak.push([y.konum[0], y.konum[1], y.figursuz]);
+      panayirPlan = panayirDagit({ zemin, profil: profil.panayir, kumeler: profil.kumeler ?? [], meydan: { x: meydanY.konum[0], y: meydanY.konum[1], r: meydanY.olcu?.r ?? 100 }, yasak: pyasak });
+      panayir = panayirKur({ zemin, plan: panayirPlan, tohum: veri.yerlesim.tohum, azaltilmisHareket: () => !animAcik(), tasMat });
+      for (const e of panayir.engeller) {
+        engeller.push(e);
+        pEngel.add(e);
+      }
+      kayit({ id: 'panayir', etiket: 'temsili', yil: meydanY.yil, nesne: panayir.grup, x: meydanY.konum[0], y: meydanY.konum[1], yaricap: 0, panayir: true });
+    }
     halk = halkKur({
       sahne,
       zemin,
@@ -658,6 +693,7 @@ export async function sehirKur(g: SehirGirdi) {
       rolSayisi: profil.tavaf && !profil.nufus ? undefined : Object.fromEntries(ROLLER.map((r) => [r, r === 'tavaf' ? (profil.tavaf ? ROL_SAYISI.tavaf : 0) : Math.round(ROL_SAYISI[r] * (profil.nufus ?? 1))])),
       kuyuNoktalari: profil.kuyular,
       kervanYon: profil.kervanYon,
+      ekHayvan: panayirPlan ? konakHayvanlari(panayirPlan) : undefined,
       gunes: () => gok.isik.gunes,
       gece: () => 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)),
     });
@@ -679,6 +715,9 @@ export async function sehirKur(g: SehirGirdi) {
     kus: false,
     /** Mevsim düğmesinin kaydırdığı gün sayısı (yalnız bahçeli şehirde) */
     gunKay: 0,
+    /** Panayır günü (Zilhicce'nin günü; yalnız panayırlı şehirde) ve panayır kurulu mu */
+    panayirGun: profil.panayir?.gunler.varsayilan ?? 0,
+    panayirKurulu: true,
   };
 
   function katmanlariUygula() {
@@ -686,8 +725,8 @@ export async function sehirKur(g: SehirGirdi) {
     const acik = new Set(gorunenler(yapilar, yil, durum.gorunur).map((y) => y.id));
     for (const k of kayitlar) {
       const gecerli = k.yil[0] <= yil && yil <= k.yil[1];
-      const goster = gecerli && durum.gorunur[k.etiket] && (!k.yapi || acik.has(k.yapi.id));
-      k.nesne.visible = goster && (k.id !== 'halk' || halkGoster.v);
+      const goster = gecerli && durum.gorunur[k.etiket] && (!k.yapi || acik.has(k.yapi.id)) && (!k.panayir || durum.panayirKurulu);
+      k.nesne.visible = goster && (k.id !== 'halk' || (halkGoster.v && durum.panayirKurulu));
       for (const m of k.meshler) {
         m.material = durum.kaynakGoster ? bicimMat[k.etiket] : (m.userData.orijinal as THREE.Material);
         // Örnek renkleri etiket renginin üstüne çarpılmasın: tel ve renk katmanları kendi renginde kalsın
@@ -719,8 +758,15 @@ export async function sehirKur(g: SehirGirdi) {
     }
   }
   const isikDurum = { aksam: 0 };
+  function panayirYaz(dl: { kurulu: boolean; kalabalik: number; su: number }) {
+    const p = profil.panayir;
+    const o = kok.querySelector<HTMLElement>('[data-sy="panayir-yazi"]');
+    if (!p || !o) return;
+    o.textContent = `${p.gunler.ay} ${durum.panayirGun} · ${dl.kurulu ? (dl.su > 1 ? 'panayır kurulu, su ikmali yoğun (terviye)' : dl.kalabalik < 0.99 ? 'panayır kuruluyor, kalabalık artıyor' : 'panayır kurulu') : 'alan boş'}`;
+  }
   function zamaniUygula() {
     const y = ayar.yillar[durum.yilIndex];
+    if (profil.panayir) durum.gunKay = durum.panayirGun - profil.panayir.gunler.ilk;
     jd = olayJD({ yil: y.yil, tarih: y.tarih, saat: durum.saat }, durum.saat) + durum.gunKay;
     const is = gok.guncelle(jd);
     gunIsik.color.copy(is.gunRengi);
@@ -734,6 +780,21 @@ export async function sehirKur(g: SehirGirdi) {
     gunIsik.visible = is.gunSiddeti > 0.01;
     ayIsik.position.copy(is.ay);
     gunIsik.position.copy(is.gunes);
+    if (profil.panayir) {
+      // Panayır günü: Zilhicce'nin 1'i ile 8'i arasında kurulu; kalabalık doluşla artar, son gün su ikmali yoğunlaşır (kaynak: TDV "Zülmecâz")
+      durum.gunKay = durum.panayirGun - profil.panayir.gunler.ilk;
+      jd = olayJD({ yil: y.yil, tarih: y.tarih, saat: durum.saat }, durum.saat) + durum.gunKay;
+      const dl = panayirDoluluk(durum.panayirGun, profil.panayir);
+      const degisti = dl.kurulu !== durum.panayirKurulu;
+      durum.panayirKurulu = dl.kurulu;
+      halk?.panayirAyarla(dl.kalabalik, dl.su);
+      panayir?.ayarla(dl.kalabalik, durum.saat);
+      if (degisti) {
+        yurEngel = dl.kurulu ? engeller : engeller.filter((e) => !pEngel.has(e));
+        katmanlariUygula();
+      }
+      panayirYaz(dl);
+    }
     halk?.saatAyarla(durum.saat);
     if (bahce) mevsimYaz(bahce.ayAyarla(gundenTarih(jd).ay));
     // akşam ve gece: ev kapılarının ve çadır ağızlarının ocak ışığı (güneş alçalınca açılır)
@@ -1022,13 +1083,14 @@ export async function sehirKur(g: SehirGirdi) {
     const kvD = kv ? dl(kv.x, kv.y) : Infinity;
     const kabeD = dl(kutsalKonum[0], kutsalKonum[1]);
     const bs = bahce?.ses(cx, cy);
+    const ps = panayir && durum.panayirKurulu ? panayir.ses(cx, cy) : null;
     const yaw = kusK > 0.5 ? kusYaw : D.yaw;
     sehirSesDurumu(profil.havasi, {
       carsi: sm(1 - (carsiD - 30) / 140),
       kuyu: sm(1 - (kuyuD - 6) / 50),
       kervan: kv ? sm(1 - (kvD - 12) / 110) : 0,
       gece: 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)),
-      kabe: sm(1 - (kabeD - KUTSAL_ICERI) / (KUTSAL_DIS - KUTSAL_ICERI)),
+      kabe: KUTSAL_DIS > KUTSAL_ICERI ? sm(1 - (kabeD - KUTSAL_ICERI) / (KUTSAL_DIS - KUTSAL_ICERI)) : 0,
       bahce: bs?.bahce,
       su: bs?.su,
       ruzgar: bs ? 0.5 : undefined,
@@ -1036,17 +1098,22 @@ export async function sehirKur(g: SehirGirdi) {
       bahceKonum: bs?.bahceKonum,
       ayet: kart.hidden ? 0 : 1,
       dinleyici: { x: cx, y: cy, z: kamera.position.y, fx: Math.sin(yaw * DER), fy: Math.cos(yaw * DER) },
+      ates: ps ? ps.ates : undefined,
+      atesKonum: ps?.atesKonum,
+      halka: ps ? ps.halka : undefined,
+      halkaKonum: ps?.halkaKonum,
       carsiKonum: hazvere.konum,
       kuyuKonum: kuyuK,
       kervanKonum: kv ? [kv.x, kv.y] : null,
     });
   }
+  let zamanT2 = 0;
   let isikSay = 0;
-  const isikSecim: ({ x: number; y: number; z: number } | undefined)[] = [];
+  const isikSecim: ({ x: number; y: number; z: number; g?: number } | undefined)[] = [];
   const isikAday: { d: number; i: number }[] = [];
   function isikSec(cx: number, cy: number) {
     isikAday.length = 0;
-    const L = evSonuc.isikli;
+    const L = panayir && durum.panayirKurulu ? evSonuc.isikli.concat(panayir.isiklar) : evSonuc.isikli;
     for (let i = 0; i < L.length; i++) {
       const dx = L[i].x - cx;
       const dy = L[i].y - cy;
@@ -1107,7 +1174,7 @@ export async function sehirKur(g: SehirGirdi) {
     const kos = tus.has('ShiftLeft') || tus.has('ShiftRight');
     if (inisT < 0 && kusHedef < 0.5 && kusK < 0.5) {
       const din = halk && halkGoster.v ? halk.dinamik(D.x, D.y) : [];
-      Object.assign(D, adimla(D, { ileri: Math.max(-1, Math.min(1, ileri)), sag: Math.max(-1, Math.min(1, sag)), hiz: hizli ? 'hizli' : kos ? 'kos' : 'yuru' }, dt, zemin, din.length ? engeller.concat(din) : engeller));
+      Object.assign(D, adimla(D, { ileri: Math.max(-1, Math.min(1, ileri)), sag: Math.max(-1, Math.min(1, sag)), hiz: hizli ? 'hizli' : kos ? 'kos' : 'yuru' }, dt, zemin, din.length ? yurEngel.concat(din) : yurEngel));
       D.pitch = yuruPitch;
     } else if (inisT < 0 && kusK >= 0.5) {
       // kuşbakışı: bakış yönünde süzül, hız irtifayla orantılı
@@ -1140,6 +1207,7 @@ export async function sehirKur(g: SehirGirdi) {
     kamera.position.copy(kps(kx, ky, Math.max(zeminH, zemin.yukseklik(kx, ky)) + ust));
     kamera.rotation.set(pitch * DER, -yaw * DER, 0);
     gok.takip(kamera.position);
+    if (panayir && durum.panayirKurulu) panayir.guncelle(dt, zamanT2 += dt, cx, cy, 1 - Math.min(1, Math.max(0, gok.isik.gun * 3)));
     if (halk) {
       halk.guncelle(dt, kamera.position, D);
       sesSay += dt;
@@ -1171,7 +1239,7 @@ export async function sehirKur(g: SehirGirdi) {
           return;
         }
         l.position.set(sec.x, sec.z + 1.1, -sec.y);
-        l.intensity = a * 22 * (0.88 + 0.12 * Math.sin(tt * 7.3 + i * 2.1) * Math.sin(tt * 3.1 + i));
+        l.intensity = a * 22 * (sec.g ?? 1) * (0.88 + 0.12 * Math.sin(tt * 7.3 + i * 2.1) * Math.sin(tt * 3.1 + i));
       });
     }
     // gölge kamerası kamerayı izler
@@ -1298,6 +1366,13 @@ export async function sehirKur(g: SehirGirdi) {
     kare(0);
   });
   // Mevsim: bahçeli şehirde yılın gününü bir sonraki bahçe mevsiminin başına kaydırır (güneş de ona göre değişir)
+  // Panayır günü: Zilhicce'nin 1'i ile 8'i arası kurulu (TDV "Zülmecâz"); 0 ve 9'da alan boştur
+  const pGunKay = kok.querySelector<HTMLInputElement>('[data-sy="panayir-gun"]');
+  pGunKay?.addEventListener('input', () => {
+    durum.panayirGun = Number(pGunKay.value);
+    zamaniUygula();
+    kare(0);
+  });
   const mevsimDugme = kok.querySelector<HTMLElement>('[data-sy="mevsim"]');
   if (mevsimDugme) {
     mevsimDugme.hidden = !bahce;
@@ -1401,7 +1476,8 @@ export async function sehirKur(g: SehirGirdi) {
       kaynak: kaynakAyarla,
       kare,
       sahne: () => ({ sahne, renderer, kamera }),
-      sayilar: () => ({ ev: evler.length, engel: engeller.length, kayit: kayitlar.length, halk: halk?.sayilar() ?? null, bahce: bahce?.sayilar() ?? null }),
+      panayir: () => panayir,
+      sayilar: () => ({ pan: panayir?.sayilar() ?? null, ev: evler.length, engel: yurEngel.length, kayit: kayitlar.length, halk: halk?.sayilar() ?? null, bahce: bahce?.sayilar() ?? null }),
       halk: () => halk,
       evler: () => evler.slice(0, 400),
       durum: () => ({ ...D, kusK, inisT }),
@@ -1418,6 +1494,7 @@ export async function sehirKur(g: SehirGirdi) {
     sesSahneHavasi(null);
     halk?.at();
     bahce?.at();
+    panayir?.at();
     if (document.pointerLockElement === el) document.exitPointerLock();
     gok.at();
     sahne.traverse((o) => {

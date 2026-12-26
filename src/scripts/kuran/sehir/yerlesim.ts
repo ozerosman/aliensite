@@ -114,7 +114,7 @@ export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = []
       if (yasak.some(([qx, qy, qr]) => Math.hypot(x - qx, y - qy) < qr + 3)) continue;
       if (yollar.some((s) => cizgiUzakligi(x, y, s.yol) < s.yari)) continue;
       const k = hx(i * 3 + 1, j * 5 + 2);
-      const tur: EvTuru = k < 0.07 ? 'cadir' : k < 0.17 ? 'saz' : k < 0.72 ? 'kerpic' : 'tas';
+      const tur: EvTuru = km.cadirOran !== undefined ? (k < km.cadirOran ? 'cadir' : 'saz') : k < 0.07 ? 'cadir' : k < 0.17 ? 'saz' : k < 0.72 ? 'kerpic' : 'tas';
       const avlu = (tur === 'kerpic' || tur === 'tas') && hx(i + 11, j + 3) < 0.35;
       // ev, hücrenin içinde; kapı en yakın dar geçide (hücre kenarlarından birine) bakar
       const yuz = Math.floor(hx(i + 2, j + 8) * 4);
@@ -187,7 +187,7 @@ export function evleriDagit({ zemin, tohum, adet = 2000, yasak = [], yollar = []
     // tür: çadır, saz/hasır, kerpiç, taş (taş az; kaynaklarda nadir)
     const p = r();
     const uzak = Math.min(1, u / 900);
-    const tur: EvTuru = p < 0.34 + 0.12 * uzak ? 'cadir' : p < 0.6 + 0.08 * uzak ? 'saz' : p < 0.9 ? 'kerpic' : 'tas';
+    const tur: EvTuru = sk.cadirOran !== undefined ? (p < sk.cadirOran ? 'cadir' : 'saz') : p < 0.34 + 0.12 * uzak ? 'cadir' : p < 0.6 + 0.08 * uzak ? 'saz' : p < 0.9 ? 'kerpic' : 'tas';
     // yön: kapı aşağı yamaca ya da rastgele; küçük sapma
     const aci = egim > 0.02 ? Math.atan2(gx, gy) * (180 / Math.PI) + 180 : r() * 360;
     const yon = aci + (r() - 0.5) * 50;
