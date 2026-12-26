@@ -1,0 +1,62 @@
+---
+// "Gerçek hayatta" bloğu (v0.55.0): parçanın şematik simgesi ile gerçek bacakları AYNI renkte, en çok 4 datasheet satırı ve kaynak bağlantısı.
+// Simge çizimi `sembol` anahtarından gelir; bacak adları ve renkler sayfa metninden (props) gelir.
+interface Bacak { ad: string; renk: string }
+interface Satir { ad: string; deger: string; tipik?: boolean }
+interface Props { sembol: 'role' | 'motor' | 'servo' | 'buzzer' | 'hoparlor'; parca: string; kaynak: string; kaynakAd: string; bacaklar: Bacak[]; satirlar: Satir[]; nerede: string }
+const { sembol, parca, kaynak, kaynakAd, bacaklar, satirlar, nerede } = Astro.props;
+const [b0, b1, b2, b3] = bacaklar.map((b) => b.renk);
+---
+
+<aside class="gh">
+  <div class="gh-sol">
+    <svg viewBox="0 0 220 130" role="img" aria-label={`${parca} şematik simgesi ve bacakları`}>
+      {sembol === 'role' && (<g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <path d="M20 20H60" stroke={b0} /><rect x="60" y="8" width="44" height="24" stroke="currentColor" /><path d="M104 20H130" stroke={b1} />
+        <path d="M20 100H60M60 100L96 82M100 100H130" stroke={b2} /><path d="M100 100H130" stroke={b3 ?? b2} />
+        <text x="82" y="24" text-anchor="middle" fill="currentColor" stroke="none" style="font-size:9px">bobin</text>
+        <text x="30" y="122" fill="currentColor" stroke="none" style="font-size:9px">COM</text><text x="112" y="122" fill="currentColor" stroke="none" style="font-size:9px">NO</text>
+      </g>)}
+      {sembol === 'motor' && (<g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <path d="M20 30H70" stroke={b0} /><path d="M20 100H70" stroke={b1} /><circle cx="110" cy="65" r="36" stroke="currentColor" />
+        <path d="M70 30V45M70 100V85" stroke="currentColor" /><text x="110" y="71" text-anchor="middle" fill="currentColor" stroke="none" style="font-size:20px">M</text>
+      </g>)}
+      {sembol === 'servo' && (<g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <rect x="70" y="14" width="80" height="102" rx="4" stroke="currentColor" />
+        <path d="M20 34H70" stroke={b0} /><path d="M20 65H70" stroke={b1} /><path d="M20 96H70" stroke={b2} />
+        <text x="110" y="70" text-anchor="middle" fill="currentColor" stroke="none" style="font-size:12px">servo</text>
+      </g>)}
+      {sembol === 'buzzer' && (<g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <path d="M20 30H70" stroke={b0} /><path d="M20 100H70" stroke={b1} /><circle cx="110" cy="65" r="36" stroke="currentColor" /><path d="M70 30V50M70 100V80" stroke="currentColor" />
+        <path d="M100 65H120M110 55V75" stroke="currentColor" /><path d="M156 45q10 20 0 40M168 38q16 27 0 54" stroke="currentColor" />
+      </g>)}
+      {sembol === 'hoparlor' && (<g fill="none" stroke-width="2.4" stroke-linecap="round">
+        <path d="M20 30H70" stroke={b0} /><path d="M20 100H70" stroke={b1} /><path d="M70 30V50M70 100V80" stroke="currentColor" />
+        <rect x="70" y="50" width="26" height="30" stroke="currentColor" /><path d="M96 40V90L140 112V18Z" stroke="currentColor" />
+      </g>)}
+    </svg>
+    <ul class="gh-bacak">
+      {bacaklar.map((b) => <li><i style={`background:${b.renk}`}></i>{b.ad}</li>)}
+    </ul>
+  </div>
+  <div class="gh-sag">
+    <p class="gh-ne">{nerede}</p>
+    <table>
+      <caption>{parca} · <a href={kaynak} rel="noopener">{kaynakAd}</a></caption>
+      <tbody>{satirlar.map((s) => <tr><th scope="row">{s.ad}</th><td>{s.deger}{s.tipik && <em> (tipik değer)</em>}</td></tr>)}</tbody>
+    </table>
+  </div>
+</aside>
+
+<style>
+  .gh { display: grid; grid-template-columns: 230px 1fr; gap: 1.2rem; margin: 1rem 0 1.6rem; padding: 0.9rem 1rem; border: 1px solid var(--cizgi, #2a3a2f); border-radius: 8px; }
+  .gh svg { width: 100%; height: auto; color: var(--yazi-soluk, #9fb2a4); }
+  .gh-bacak { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; font-size: 0.8rem; }
+  .gh-bacak i { display: inline-block; width: 0.8rem; height: 0.3rem; margin-right: 0.5rem; border-radius: 2px; vertical-align: middle; }
+  .gh-ne { margin: 0 0 0.5rem; }
+  .gh table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .gh caption { text-align: left; font-size: 0.78rem; opacity: 0.8; padding-bottom: 0.3rem; }
+  .gh th { text-align: left; font-weight: 500; padding: 0.2rem 0.6rem 0.2rem 0; }
+  .gh td { padding: 0.2rem 0; } .gh em { opacity: 0.7; font-style: normal; }
+  @media (max-width: 640px) { .gh { grid-template-columns: 1fr; } }
+</style>

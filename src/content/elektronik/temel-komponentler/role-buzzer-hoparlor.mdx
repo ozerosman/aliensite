@@ -1,0 +1,192 @@
+---
+baslik: Röle, motor, servo, buzzer, hoparlör
+ozet: Akım alana, alan harekete dönüyor. Röleyi elimle sürüp bobinin geri tepmesini diyotla yakalıyorum; sonra parça devralıyor, sonra telin içindeki elektronlara iniyorum.
+seviye: giris
+sira: 6
+simge: role
+kod: K1
+etiketler: [röle, bobin, geri tepme, diyot, DC motor, servo, buzzer, hoparlör]
+onceki: elektronik/temel-komponentler/bobin
+---
+
+import EyleyiciSahne from '@/components/elektronik/EyleyiciSahne.astro';
+import Not from '@/components/Not.astro';
+import GercekHayat from '@/components/elektronik/GercekHayat.astro';
+
+Bu beş parçanın hepsi aynı işi yapıyor: akım bir alan kuruyor, alan bir şeyi itiyor. Röle bir kontağı, motor bir rotoru, servo bir kolu, buzzer ve hoparlör bir zarı. Her birinde işi önce ben yapıyorum, sonra parça yapıyor, sonra en alta iniyorum.
+
+## Röle
+
+Rölenin işi: küçük bir devreyle büyük bir devreyi açıp kapatmak. 5 V'luk bobini bir transistörle sürüyorum, kontak 30 V'luk bir lambayı yakıyor. Sorun bırakınca başlıyor.
+
+<EyleyiciSahne
+  sahne="role"
+  gorev="Röleyi sür, bırakınca bobinin geri tepmesini yakala"
+  devralAd="Diyot devralıyor"
+  satirlar={[
+    { ad: 'Bobin akımı', id: 'i' },
+    { ad: 'Düğüm gerilimi', id: 'v' },
+    { ad: 'En yüksek (tepe)', id: 'tepe', sonuc: true },
+    { ad: 'Durum', id: 'durum' },
+    { ad: 'Kontak', id: 'kontak' },
+  ]}
+/>
+
+### Röle: matematik ve bozma
+
+Bobin $L$ endüktanslı ve $R$ dirençli bir halka. Anahtar kapanınca akım $i(t) = \dfrac{V}{R}\left(1 - e^{-t R/L}\right)$ ile yükseliyor; $L/R$ süresi akımın yarıya yakın hızla ne kadar geç oturduğunu söylüyor. Bırakınca akım bir yerden akmak zorunda: diyot yoksa bobinin uçlarında $v = L\,di/dt$ doğuyor ve transistörün $V_{CEO}$ sınırını (45 V) aşıyor. Sahnede "Diyot yok"u seçip bırakırsam BC547 yanıyor; "Yenisini tak" ile yenisini takıyorum. 1N4007 gerilimi yaklaşık $V_s + V_f$'de tutuyor ama akım diyotun içinden yavaşça sönerken kontak daha geç açılıyor (aşağıdaki sayılar sahnenin hesabı: 5 V'ta kontak açılma süresi diyotsuz ≈ 1,1 ms, 1N4007 ile ≈ 3,6 ms, 12 V Zener ile ≈ 1,4 ms). Zener bu bedeli ucuza düşürüyor, ama 12 V'luk bir tepeyi kabul etmek gerekiyor.
+
+<GercekHayat
+  sembol="role"
+  parca="Songle SRD-05VDC-SL-C"
+  kaynak="https://www.lcsc.com/datasheet/lcsc_datasheet_Ningbo-Songle-Relay-SRD-05VDC-SL-C-blue_C35449.pdf"
+  kaynakAd="veri sayfası (LCSC kopyası)"
+  nerede="Arduino röle modüllerinde kart üstündeki mavi küp bu; modülün üzerindeki küçük diyot bobine paralel bağlı."
+  bacaklar={[{ ad: 'Bobin (A1)', renk: '#e0a050' }, { ad: 'Bobin (A2)', renk: '#e0a050' }, { ad: 'COM', renk: '#6fc2a0' }, { ad: 'NO / NC', renk: '#7aa7e8' }]}
+  satirlar={[
+    { ad: 'Bobin', deger: '5 V, 70 Ω, 71,4 mA' },
+    { ad: 'Çekme / bırakma', deger: '≤ %75 / ≥ %10 nominal gerilim' },
+    { ad: 'Kontak', deger: '10 A, 250 V AC ya da 30 V DC' },
+    { ad: 'Bobin endüktansı (sahnede 0,058–0,128 H)', deger: 'veri sayfasında yok', tipik: true },
+  ]}
+/>
+
+## DC motor
+
+Motorun içindeki halka, mıknatısın alanında akımla dönüyor; ama akımın yönü sabit kalırsa halka yarım turda geri çekilir. Komütatörün işi, halka nötr noktayı geçerken yönü çevirmek. Önce bunu ben yapıyorum.
+
+<EyleyiciSahne
+  sahne="motor"
+  gorev="Komütatör sensin: yönü doğru anda çevir"
+  devralAd="Komütatör devralıyor"
+  satirlar={[
+    { ad: 'Hız', id: 'hiz', sonuc: true },
+    { ad: 'Akım', id: 'akim' },
+    { ad: 'Polarite', id: 'yon' },
+    { ad: 'Durum', id: 'durum' },
+  ]}
+/>
+
+### DC motor: matematik ve bozma
+
+Dönen halkada akım yönü sabit olsaydı tork $\tau = k_t\,i\,\cos\theta$ gibi açıya bağlı olurdu ve halka yarım turda geri çekilirdi. Komütatör $\cos\theta$ işareti değişince akımın yönünü de çevirerek torku hep aynı işarette tutuyor. Hareket eden halkada ayrıca bir zıt gerilim doğuyor: $e = k_e\,\omega$ ve akım $i = (V - k_e\,\omega)/R$; yani hız arttıkça akım düşüyor. Sahnede komütatörsüz üçüncü eğri durağan kalıyor: yön hiç çevrilmeyince tork işaret değiştiriyor ve halka denge noktasına oturup duruyor. Rotoru elle tutup durdurursam $\omega = 0$ olur ve akım $V/R$'ye çıkar: 1,5 V'ta yaklaşık 2,2 A, yani sargılar ısınır. Sahnedeki motor tek halkalı bir oyuncak model; gerçek motor üç kutuplu.
+
+<GercekHayat
+  sembol="motor"
+  parca="Mabuchi FA-130RA-2270"
+  kaynak="https://forums.parallax.com/uploads/attachments/53807/56129.pdf"
+  kaynakAd="FA-130RA veri sayfası (forum kopyası; üretici sayfası bu bağlantıda değil)"
+  nerede="Tamiya dişli kutusu setlerinde ve oyuncak arabalarda çalışan 130 boyu motor."
+  bacaklar={[{ ad: '+ uç', renk: '#e0a050' }, { ad: '− uç', renk: '#7aa7e8' }]}
+  satirlar={[
+    { ad: 'Boşta (1,5 V)', deger: '9100 rpm, 0,20 A' },
+    { ad: 'Kilitlenme', deger: '2,55 mN·m, 2,20 A' },
+    { ad: 'En verimli nokta', deger: '6990 rpm, 0,66 A' },
+    { ad: 'Rotor eylemsizliği', deger: '≈ 1·10⁻⁷ kg·m²', tipik: true },
+  ]}
+/>
+
+## Servo
+
+Servonun işi: kolu söylenen açıda tutmak, üstüne yük binse bile. Bunu elle yapmak, tam ileri ya da tam geri sürebilen bir motorla, hiç kolay değil. Sonra servo yapıyor: açıyı ölçüyor, farkı sürücüye çeviriyor.
+
+<EyleyiciSahne
+  sahne="servo"
+  gorev="Kolu 120° açıda tut, yük değişse de"
+  devralAd="Geri besleme devralıyor"
+  satirlar={[
+    { ad: 'Kol açısı', id: 'aci', sonuc: true },
+    { ad: 'Hedeften fark', id: 'hata' },
+    { ad: 'Yük torku', id: 'yuk' },
+    { ad: 'Durum', id: 'durum' },
+  ]}
+/>
+
+### Servo: matematik ve bozma
+
+Servo kolu $\theta_h$ açısında tutmak için hata $e = \theta_h - \theta$'yı ölçüyor ve sürücü gerilimini $u = K_p\,e$ ile ayarlıyor. Yük torku $T_y$ varsa kol, motorun $K_p e$ ile üretebildiği tork yüke eşit olunca duruyor: kalan hata $e = T_y/K_p$. Bu yüzden yük artınca küçük bir sapma kalıyor ve hata, ölü bölge dışında hiç sıfır olmuyor. Elle yapılan "tam ileri / tam geri" sürüşte ise sürücü hata küçüldükçe yavaşlamıyor, kol hedefin iki yanında gidip geliyor. Yük SG90'nın kilitlenme torkunu (1,8 kgf·cm) aşarsa kol hiç tutulamaz ve dişliler zorlanır; bu sahnede ayrı bir "bozma" görüntüsü yok, yalnız yük satırında görünüyor.
+
+<GercekHayat
+  sembol="servo"
+  parca="TowerPro SG90"
+  kaynak="https://bit.nkust.edu.tw/~csshieh/teach/111A/mc/datasheet/SG90.pdf"
+  kaynakAd="SG90 veri sayfası (üniversite kopyası)"
+  nerede="Model uçaklarda ve robot kollarda kanat ve eklem hareket ettiren 9 g'lık servo."
+  bacaklar={[{ ad: 'Sinyal', renk: '#e0a050' }, { ad: 'V_cc (4,8 V)', renk: '#d97070' }, { ad: 'GND', renk: '#9fb2a4' }]}
+  satirlar={[
+    { ad: 'Kilitlenme torku (4,8 V)', deger: '1,8 kgf·cm' },
+    { ad: 'Hız', deger: '0,10 s/60° (bu sayfada 0,12 s/60° aldım: başka bir kopya bunu yazıyor)' },
+    { ad: 'Ölü bölge', deger: '10 µs' },
+    { ad: 'Darbe aralığı 0,5–2,4 ms ve denetleyici kazancı', deger: 'veri sayfalarında farklı ya da yok', tipik: true },
+  ]}
+/>
+
+## Buzzer
+
+Buzzer'ın işi: bir zarı saniyede binlerce kez oynatıp havayı titreştirmek. Önce zarı ben oynatıyorum; ne kadar hızlı olabildiğime bakıyorum. Sonra piezo seramik oynatıyor.
+
+<EyleyiciSahne
+  sahne="buzzer"
+  gorev="Zarı elinle sür, dalgayı çiz"
+  devralAd="Piezo devralıyor"
+  satirlar={[
+    { ad: 'Frekans', id: 'f', sonuc: true },
+    { ad: 'Ses basıncı', id: 'spl' },
+    { ad: 'Güç (kare dalga)', id: 'guc' },
+    { ad: 'Durum', id: 'durum' },
+  ]}
+/>
+
+### Buzzer: matematik ve bozma
+
+Piezo seramik bir sığa gibi davranıyor ($C = 5{,}5$ nF) ve gerilim uygulanınca kristalin boyu çok az uzayıp kısalıyor. Zarla birlikte kütle-yay sistemi gibi titreşiyor: kendi frekansı $f_0 = 4$ kHz. Sürücü $f_0$'a yaklaşınca genlik, $Q$ (kalite çarpanı) kadar büyüyor ve ses basıncı artıyor. Sahnede $f$ kaydırıcısını $f_0$ dışına çekince aynı gerilimle ses azalıyor. Gerilimi kaydırıcıda en üste çıkarmak ($25$ V) parçayı sınıra getiriyor: fazla gerilim seramikte çatlak ya da kutuplanmayı bozmaya götürür; sahnede bunu yalnız "gerilim sınırında" yazısı gösteriyor.
+
+<GercekHayat
+  sembol="buzzer"
+  parca="Murata PKM13EPYH4000-A0"
+  kaynak="https://www.murata.com/en-us/products/productdetail?partno=PKM13EPYH4000-A0"
+  kaynakAd="Murata ürün sayfası"
+  nerede="Tek başına tıkırdamayan, dışarıdan dalga isteyen pasif buzzer; bir mikrodenetleyici pinini kare dalgayla sürüyorsun."
+  bacaklar={[{ ad: 'Sürücü (+)', renk: '#e0a050' }, { ad: 'Sürücü (−)', renk: '#7aa7e8' }]}
+  satirlar={[
+    { ad: 'Frekans', deger: '4 kHz' },
+    { ad: 'Sığa', deger: '5,5 nF' },
+    { ad: 'Ses seviyesi', deger: '70 dB, 10 cm, 1,5 V' },
+    { ad: 'Kalite çarpanı Q ve sahnedeki gerilim üst sınırı', deger: 'Q ≈ 8 ve 25 V sahnenin seçimi', tipik: true },
+  ]}
+/>
+
+## Hoparlör
+
+Hoparlör aynı fikrin büyüğü: ses bobininden geçen akım, mıknatısın alanında bir kuvvet doğuruyor ve konik zarı itiyor. Önce hedef hareketi fareyle izliyorum.
+
+<EyleyiciSahne
+  sahne="hoparlor"
+  gorev="Zarı elinle noktanın izinde sür"
+  devralAd="Ses bobini devralıyor"
+  satirlar={[
+    { ad: 'Zarın genliği', id: 'x', sonuc: true },
+    { ad: 'Bobin akımı (tepe)', id: 'i' },
+    { ad: 'Ortalama güç', id: 'p' },
+    { ad: 'Durum', id: 'durum' },
+  ]}
+/>
+
+### Hoparlör: matematik ve bozma
+
+Ses bobininden $i$ geçince mıknatısın alanında $F = BL\,i$ kuvveti doğuyor ($BL$: kuvvet çarpanı, T·m). Zar kütle $M_{ms}$, yay $1/C_{ms}$ ve sürtünmeyle bir salınıcı; $F$ ile sürülünce $f_s$ civarında en çok oynuyor. Gerilim büyüyünce zar $X_{max}$'i aşıyor: bobin mıknatıs aralığından çıkıyor, $BL$ düşüyor ve dalga basıkça kesiliyor (grafikte tepeler düzleşiyor). Sahnede V kaydırıcısını sonuna çekersem "bobin boşluktan çıkıyor: bozulma" yazısı belirir. Doğru akım verirsem zar bir yana itilip orada kalıyor ve bobin ısınıyor: sahnede DC ayrı bir durum olarak gösterilmiyor.
+
+<GercekHayat
+  sembol="hoparlor"
+  parca="Dayton Audio CE32A-8"
+  kaynak="https://www.daytonaudio.com/images/resources/285-101-dayton-audio-ce32a-8-spec-sheet.pdf"
+  kaynakAd="Dayton Audio spec sheet"
+  nerede="Küçük masa hoparlörlerinde ve gömülü cihazlarda kullanılan 1,25 inçlik sürücü."
+  bacaklar={[{ ad: 'Ses bobini (+)', renk: '#e0a050' }, { ad: 'Ses bobini (−)', renk: '#7aa7e8' }]}
+  satirlar={[
+    { ad: 'Re, Le', deger: '7,01 Ω, 0,29 mH' },
+    { ad: 'Fs, Qms', deger: '273,9 Hz, 2,84' },
+    { ad: 'Mms, Cms, Sd, BL', deger: '0,49 g, 0,68 mm/N, 3,917 cm², 2,20 T·m' },
+    { ad: 'Xmax', deger: '0,7 mm' },
+  ]}
+/>

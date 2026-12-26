@@ -1,0 +1,88 @@
+---
+// EYLEYİCİ SAHNESİ (v0.55.0): görev → parça devralıyor → içine in. Tek bileşen, parça `sahne` ile seçilir.
+// Çerçeve: src/scripts/elektronik/eyleyici/cerceve.ts; parçanın sahnesi aynı klasörde (role.ts …).
+import Hud from '../gorsel/Hud.astro';
+
+interface Props {
+  sahne: 'role' | 'motor' | 'servo' | 'buzzer' | 'hoparlor';
+  gorev: string;
+  satirlar: { ad: string; id: string; sonuc?: boolean }[];
+  devralAd?: string;
+}
+const { sahne, gorev, satirlar, devralAd = 'Parça devralıyor' } = Astro.props;
+---
+
+<figure class="es" data-eyleyici-sahne={sahne} data-dil="v11" data-bag>
+  <div class="es-ust">
+    <figcaption class="etiket">{gorev}</figcaption>
+    <div class="es-fazlar" role="group" aria-label="Adım">
+      <button type="button" data-es-faz="gorev" aria-pressed="true"><b>1</b> Görev: sen yap</button>
+      <button type="button" data-es-faz="devral" aria-pressed="false"><b>2</b> {devralAd}</button>
+      <button type="button" data-es-faz="ic" aria-pressed="false"><b>3</b> İçine in</button>
+    </div>
+  </div>
+  <div class="es-govde">
+    <div class="es-sol">
+      <canvas data-es-tuval tabindex="0" aria-label="Sahne"></canvas>
+      <label class="es-yakin" data-es-yakin-kutu hidden>
+        <span>yakınlık</span>
+        <input type="range" data-es-yakin min="0" max="1000" value="0" aria-label="Yakınlık" />
+        <output data-es-olcek></output>
+      </label>
+      <p class="es-not" data-es-not aria-live="polite"></p>
+    </div>
+    <aside class="es-yan">
+      <div class="es-kontrol" data-es-kontrol></div>
+      <div class="hud-kutular es-hud"><Hud baslik="Şimdi" nokta="sonuc" satirlar={satirlar} /></div>
+    </aside>
+  </div>
+</figure>
+
+<style>
+  .es { position: relative; left: 50%; width: min(1100px, calc(100vw - 2.4rem)); transform: translateX(-50%); margin: 1.8rem 0; padding: 0.8rem 1rem 0.9rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, transparent); box-sizing: border-box; }
+  .es-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+  .es-fazlar { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .es-fazlar button { font-family: var(--yazi-hud); font-size: 12px; color: var(--metin); background: transparent; border: 1px solid var(--cizgi); border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; }
+  .es-fazlar button b { color: var(--vurgu); margin-right: 0.3rem; }
+  .es-fazlar button[aria-pressed='true'] { border-color: var(--vurgu); background: color-mix(in srgb, var(--vurgu) 14%, transparent); }
+  .es-govde { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
+  .es-sol { min-width: 0; }
+  canvas[data-es-tuval] { width: 100%; height: 540px; display: block; border: 1px solid var(--cizgi); border-radius: 8px; background: color-mix(in srgb, var(--zemin-2, var(--zemin)) 80%, transparent); }
+  .es-yakin { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.7rem; align-items: center; margin-top: 0.5rem; font-family: var(--yazi-hud); font-size: 12px; color: var(--soluk); }
+  .es-yakin[hidden] { display: none; }
+  .es-yakin output { grid-column: 1 / -1; color: var(--metin); }
+  .es-yakin input { width: 100%; accent-color: var(--vurgu); }
+  .es-not { margin: 0.5rem 0 0; font-size: 0.9rem; line-height: 1.55; min-height: 3.2em; }
+  .es-yan { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+  .es-kontrol { display: flex; flex-direction: column; gap: 0.4rem; }
+  .es-hud { grid-template-columns: 1fr; }
+  :global(.es-dugme) { font-family: var(--yazi-hud); font-size: 12px; color: var(--metin); background: transparent; border: 1px solid var(--cizgi); border-radius: 8px; padding: 0.4rem 0.7rem; text-align: left; cursor: pointer; }
+  :global(.es-dugme:hover) { border-color: var(--cizgi-parlak); }
+  :global(.es-dugme[aria-pressed='true']) { border-color: var(--vurgu); background: color-mix(in srgb, var(--vurgu) 14%, transparent); }
+  :global(.es-dugme:active) { background: color-mix(in srgb, var(--vurgu) 24%, transparent); }
+  :global(.es-dugme:disabled) { opacity: 0.45; cursor: default; }
+  :global(.es-dugme.es-buyuk) { padding: 0.8rem 0.9rem; font-size: 13px; border-color: var(--r-sonuc); }
+  :global(.es-kay) { display: block; font-family: var(--yazi-hud); font-size: 12px; color: var(--soluk); }
+  :global(.es-kay input) { width: 100%; accent-color: var(--vurgu); margin: 0.2rem 0 0; }
+  :global(.es-etiket) { font-family: var(--yazi-hud); font-size: 11px; color: var(--soluk); margin-top: 0.3rem; }
+  @media (max-width: 960px) {
+    .es { left: 0; width: 100%; transform: none; }
+    .es-govde { grid-template-columns: 1fr; }
+    canvas[data-es-tuval] { height: 480px; }
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { sahneKur } from '../../scripts/elektronik/eyleyici/cerceve';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-eyleyici-sahne]').forEach(async (kok) => {
+      const ad = kok.dataset.eyleyiciSahne!;
+      const dosya = ad === 'buzzer' || ad === 'hoparlor' ? 'zar' : ad;
+      const m = await import(`../../scripts/elektronik/eyleyici/${dosya}.ts`);
+      const fab = m[`${ad}Sahnesi`];
+      if (fab) sahneKur(kok, fab);
+    });
+  });
+</script>
