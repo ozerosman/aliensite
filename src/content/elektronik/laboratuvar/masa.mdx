@@ -1,0 +1,67 @@
+---
+baslik: Laboratuvar masası
+ozet: Breadboard, sinyal üreteci ve iki kanallı osiloskop. Devreyi kendin kur, kabloyu çek; ekrandaki eğrinin her noktası çözücünün hesabından geliyor. RC devresinde τ = R·C'yi ekranda ölç.
+seviye: orta
+sira: 1
+kod: LAB1
+etiketler: [breadboard, osiloskop, sinyal üreteci, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
+---
+
+import Laboratuvar from '@/components/elektronik/Laboratuvar.astro';
+import Not from '@/components/Not.astro';
+
+Masada krem renkli yarım boy bir breadboard var; solda sinyal üreteci, altta osiloskobun uçları, sağda ekran duruyor. Açıldığında EE281 5. deneyin ilk devresi kurulu geliyor: 33 kΩ'luk direnç, 4,7 nF'lık kondansatör, üreteçten 100 Hz kare dalga, 1 V ile 3 V arası.
+
+<Laboratuvar />
+
+## Önce şunları dene
+
+Üstteki dört çipten birini seç; devre tahtaya takılı geliyor. Üç şey var ki ilk bakışta fark etmek zor:
+
+- Bir deliğin üstüne gel: o deliğin bağlı olduğu şerit yanıyor. Sütunda a–e bir şerit, f–j başka bir şerit; ray ise baştan sona tek parça. Ortadaki oluk iki yarıyı birbirinden ayırıyor.
+- Kırmızımsı bant üretecin çıkışı olan sütunu, sarımsı bant kondansatörün üst ucunu, gri bant toprağı gösteriyor. Aynı renkteki bütün delikler elektrik olarak aynı noktada.
+- Bir parçanın üstüne gelince şemada eşi yanıyor, şemada gelince tahtada yanıyor. Tahtadaki parçayı tutup başka deliğe sürükle ya da bacağından tut ve aralığı değiştir. Parçayı rafa bırakınca çıkıyor.
+
+Üretecin, güç kaynağının ve osiloskobun kutusuna tıklayınca ön paneli açılıyor. Düğmeleri sürükleyerek, tekerlekle ya da ok tuşlarıyla çevir; değer kutusuna yazıp Enter'a da basabilirsin ("4,7n", "33k", "100µ" okunuyor).
+
+## Zaman sabitini ekranda ölçmek
+
+Direnç $R$ ile kondansatör $C$ seri bağlıyken girişe basamak gerilimi verince kondansatör gerilimi üstel olarak yükselir:
+
+$$v_C(t) = V_{son} - (V_{son} - V_{ilk})\,e^{-t/\tau} \qquad \tau = R\,C$$
+
+$\tau$ (zaman sabiti, time constant) kondansatörün gerilimi, son değerle ilk değer arasındaki farkın %63,2'sine ulaşması için geçen süre. Birinci devrede $\tau = 33\,\text{k}\Omega \times 4{,}7\,\text{nF} = 155{,}1\,\mu\text{s}$.
+
+Ekran 100 µs/böl ile açılıyor; yükselmeyi ayrıntılı görürsün. Sarı kesikli çizgiler yükselmenin başladığı anı, $\tau$ sonrasını ve o andaki gerilimi gösteriyor. $\tau$ değeri ekranın altındaki ölçümde de yazıyor. Bunu şöyle bulduruyorum: kare dalganın ilk kenarından sonraki eğrinin üç noktasını alıyorum ve üstel eğriye uyduruyorum. Ekrandaki sayı $R\,C$ çarpımından değil, çözücünün çizdiği eğriden çıkıyor; yanındaki "R·C" satırı kontrol için.
+
+"Bütün dalgayı gör" düğmesi ekranı 2 ms/böl'e alıyor. Böylece 100 Hz'lik dalganın tam bir periyodunu görüyorsun: 5 ms yüksek, 5 ms alçak. Son devrede ($100\,\text{k}\Omega$ ve $47\,\text{nF}$, $\tau = 4{,}7$ ms) bu görünümde kondansatörün yarım periyotta bile dolamadığını görürsün. MATH eğrisi (turuncu) CH1 − CH2'yi gösteriyor, yani direncin üstündeki gerilimi $v_R$.
+
+<Not>
+**Kendi fikrim: zaman imleci.** "Akım yolu"nu açıp fare ile osiloskop ekranında gezin: imlecin olduğu andaki akım, her parçanın üstünde bir okla ve değerle görünüyor. Ok akımın yönünü, kalınlığı o andaki en büyük akıma göre büyüklüğünü gösteriyor. Basamağın hemen sonrasında akım en büyük, kondansatör dolarken azalıyor. Kondansatörden akım geçmediğini söyleyenlere buradan bakıp cevap vermek kolay: yükselirken geçiyor, dolunca duruyor.
+</Not>
+
+## Neden böyle? Çözücü nasıl çalışıyor
+
+Tahtadaki devreyi önce bir graf olarak okuyorum: bağlı deliklerin ve tellerin oluşturduğu her ortak nokta bir **düğüm** (node). Toprak düğümü referans, geri kalan düğümlerin gerilimleri bilinmeyen. Her düğüm için Kirchhoff akım yasası (KCL) yazılıyor: düğüme giren akımların toplamı çıkanların toplamına eşit. Bütün düğümleri yan yana yazınca bir doğrusal sistem çıkıyor:
+
+$$G\,\mathbf{v} = \mathbf{i}$$
+
+Burada $\mathbf{v}$ bilinmeyen düğüm gerilimleri, $G$ iletkenlik matrisi, $\mathbf{i}$ kaynak akımları. Buna **modifiye düğüm analizi** (modified nodal analysis, MNA) deniyor. Direnç $R$ iki düğüm arasına $1/R$ iletkenlik ekliyor; gerilim kaynağı için ek bir bilinmeyen (kaynağın akımı) ve bir denklem ekleniyor. Sistemi kısmi pivotlu Gauss yok etmesiyle çözüyorum.
+
+Kondansatör ve bobin zamana bağlı, o yüzden zamanı küçük adımlara $h$ bölüyorum. Her adımda kondansatör, bir iletkenlik ile bir akım kaynağının paralel bağlanmış hâline dönüşüyor (yamuk kuralı, trapezoidal rule):
+
+$$G_C = \frac{2C}{h} \qquad i_{n+1} = G_C\,(v_{n+1} - v_n) - i_n$$
+
+Buradaki $v_n$ ve $i_n$ önceki adımın değerleri. Yamuk kuralını seçtim çünkü basit geri Euler yönteminden çok daha az yapay sönüm katıyor: eğri gerçek üstele yaklaşıyor. Kare dalganın kenarında gerilim aniden sıçrıyor; yamuk kuralı orada küçük bir salınım üretebileceği için her kenardan sonraki ilk adımı geri Euler ile atıyorum ve adımı kenarda bölüyorum.
+
+Diyot ve LED doğrusal değil: akımları $i = I_s\,(e^{v/(nV_T)} - 1)$. Bunu **Newton yöntemiyle** çözüyorum: her yinelemede diyodu o noktadaki eğime ve bir akım kaynağına eşdeğer yapıp sistemi yeniden çözüyorum. Üstel fonksiyon taşmasın diye bir yinelemede diyot geriliminin değişimini sınırlıyorum (SPICE'ın `pnjlim` yöntemi).
+
+Osiloskop ekranını da aynı sonuçtan çiziyorum: devre önce sıfır durumdan yeterince uzun süre çalışıyor ki geçici hâl bitsin, sonra tetik seviyesini kesen ilk kenar bulunuyor ve ekran o kenarın iki bölüm öncesinden başlıyor. Ekranda formülle çizilmiş hiçbir eğri yok.
+
+<Not>
+**Sınırlar.** Probları ×10 (10 MΩ) kabul ettim; 1 MΩ'luk problar 33 kΩ–100 kΩ devrelerde ölçülen $\tau$'yu yaklaşık %5 saptırıyor. Üreteç 50 Ω çıkış direnci taşıyor. Bobinin sargı direnci, diyodun gövde direnci var; kondansatör ve parçaların tel indüktansı ya da kaçak akımı yok. Breadboard'un şeritleri arasındaki kapasite (yaklaşık birkaç pF) hesaba girmiyor; yüksek frekansta gerçek tahtada fark eder. Çözücü açık uç, kısa devre ve topraksız devrede çökmüyor; ne olduğunu ekranın altında yazıyor.
+</Not>
+
+## Bu sürümde olmayanlar
+
+Multimetre, sigorta ve LED'in yanması bir sonraki sürümde (v0.38.1) gelecek. Hazır devrelerden düşük geçiren süzgeç, RLC rezonansı ve yarım dalga doğrultucu da onunla birlikte eklenecek. Rafta bobin ve diyot şimdiden var; ama bu sürümün sınavı dört RC devresi.
