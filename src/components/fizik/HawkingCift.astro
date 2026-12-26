@@ -1,0 +1,114 @@
+---
+// HAWKING ÇİFTİ (v0.45.0). <HawkingCift />  Mekanizmanın şeması: simülasyon değil, çizim.
+// Eksenler suyun uzay-zaman çizimiyle aynı: yatay konum, dikey zaman, akış sağa doğru.
+---
+
+<figure class="hc-sema">
+  <svg viewBox="0 0 720 380" role="img" aria-labelledby="hc-b hc-a">
+    <title id="hc-b">Ufkun iki yanında bir çiftin doğuşu</title>
+    <desc id="hc-a">Yatay konum, dikey zaman. Ufkun hemen dışında doğan dalga akıntıya karşı kaçıyor. Eşi ufkun içinde, akışla birlikte sürükleniyor.</desc>
+    <defs>
+      <marker id="hc-ok-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5FE3FF"></path></marker>
+      <marker id="hc-ok-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF5FB0"></path></marker>
+    </defs>
+
+    <!-- ufkun içi -->
+    <rect x="380" y="30" width="310" height="300" fill="#FF5FB0" opacity="0.07"></rect>
+    <!-- eksenler -->
+    <line x1="40" y1="330" x2="690" y2="330" class="eks"></line>
+    <line x1="40" y1="330" x2="40" y2="30" class="eks"></line>
+    <text x="690" y="352" text-anchor="end" class="kucuk">konum x →</text>
+    <text x="30" y="30" text-anchor="end" class="kucuk" transform="rotate(-90 30 30)">zaman t →</text>
+
+    <!-- ufuk -->
+    <line x1="380" y1="30" x2="380" y2="330" class="ufuk"></line>
+    <text x="388" y="48" class="ufuk-y">ufuk</text>
+
+    <!-- çiftin doğduğu yer -->
+    <circle cx="380" cy="250" r="5" fill="#ffffff"></circle>
+    <path d="M 356 250 q 6 -9 12 0 t 12 0 t 12 0 t 12 0" class="dalga-cizgi"></path>
+    <text x="368" y="276" text-anchor="end" class="kucuk">çift burada doğuyor</text>
+
+    <!-- dışarı kaçan eş: ufka sarılıp yavaşça uzaklaşır -->
+    <path d="M 372 250 C 372 215, 366 195, 340 150 S 250 70, 215 40" class="iz cyan" marker-end="url(#hc-ok-c)"></path>
+    <!-- içeri düşen eş: akışla sağa sürüklenir -->
+    <path d="M 388 250 C 400 220, 440 190, 500 160 S 620 110, 676 92" class="iz mag" marker-end="url(#hc-ok-m)"></path>
+
+    <!-- yazılar -->
+    <g class="yazi">
+      <text x="60" y="84" class="cyan-y">Dışarıdaki eş</text>
+      <text x="60" y="102" class="kucuk">akıntıya karşı kaçıyor;</text>
+      <text x="60" y="118" class="kucuk">uzaktaki gözlemci onu</text>
+      <text x="60" y="134" class="kucuk">ışıma olarak ölçüyor</text>
+      <text x="396" y="272" class="mag-y">İçerideki eş</text>
+      <text x="396" y="288" class="kucuk">akışla sürükleniyor, ufuktan</text>
+      <text x="396" y="304" class="kucuk">çıkamıyor; kanala göre durağan</text>
+      <text x="396" y="320" class="kucuk">çerçevede negatif enerjili</text>
+    </g>
+  </svg>
+  <figcaption>
+    Bu bir deney sonucu değil, mekanizmanın şeması. Boşlukta kısa süreliğine bir çift doğabilir. Ufkun yakınında çiftin bir üyesi dışarı kaçabiliyor, öteki içeride kalıyor. Kaçanı uzaktaki biri ışıma olarak görüyor. Eksenler yukarıdaki suyun uzay-zaman çizimiyle aynı.
+  </figcaption>
+</figure>
+
+<style>
+  .hc-sema {
+    margin: 1.6rem 0;
+    padding: 0.8rem 0.9rem 0.9rem;
+    border: 1px solid var(--cizgi, rgba(255, 255, 255, 0.14));
+    border-radius: 10px;
+    background: rgba(6, 10, 20, 0.55);
+  }
+  .hc-sema svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: inherit;
+  }
+  .hc-sema :global(.eks) {
+    stroke: rgba(207, 227, 255, 0.45);
+    stroke-width: 1;
+  }
+  .hc-sema :global(.ufuk) {
+    stroke: #f2b544;
+    stroke-width: 2;
+  }
+  .hc-sema :global(.ufuk-y) {
+    fill: #f2b544;
+    font-size: 13px;
+  }
+  .hc-sema :global(.kucuk) {
+    fill: rgba(207, 227, 255, 0.82);
+    font-size: 12px;
+  }
+  .hc-sema :global(.cyan-y) {
+    fill: #5fe3ff;
+    font-size: 14px;
+  }
+  .hc-sema :global(.mag-y) {
+    fill: #ff5fb0;
+    font-size: 14px;
+  }
+  .hc-sema :global(.iz) {
+    fill: none;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  .hc-sema :global(.iz.cyan) {
+    stroke: #5fe3ff;
+  }
+  .hc-sema :global(.iz.mag) {
+    stroke: #ff5fb0;
+  }
+  .hc-sema :global(.dalga-cizgi) {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 3;
+  }
+  .hc-sema figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    opacity: 0.85;
+  }
+</style>

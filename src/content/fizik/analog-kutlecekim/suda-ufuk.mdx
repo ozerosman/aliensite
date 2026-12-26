@@ -1,0 +1,152 @@
+---
+baslik: Suda ufuk
+egik: ufuk
+ozet: Akış bir yerde dalgadan hızlı olunca dalga oradan geri dönemiyor. Cam kanalda kara deliğin ufkunu kuruyorum.
+seviye: orta
+sira: 1
+etiketler: [analog kütleçekim, ufuk, Hawking ışıması, hidrolik sıçrama, Painlevé–Gullstrand]
+---
+
+import SudaUfuk from '@/components/fizik/SudaUfuk.astro';
+import HawkingCift from '@/components/fizik/HawkingCift.astro';
+import OlcuTartisma from '@/components/fizik/OlcuTartisma.astro';
+import Not from '@/components/Not.astro';
+import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
+import Anlati from '@/components/anlati/Anlati.astro';
+import Adim from '@/components/anlati/Adim.astro';
+
+Cam bir kanaldan su akıyor. Tabanda bir tümsek var; su orada sığlaşıp hızlanıyor. Suyun yüzeyindeki dalgalar $c=\sqrt{g\,h}$ hızıyla gidiyor ($g$ yerçekimi ivmesi, $h$ su derinliği). Akış tümseğin üstünde bu hıza yetişirse, akıntıya karşı giden dalga olduğu yerde kalıyor. Hız daha da artınca dalga geri sürükleniyor. Bu, kara deliğin ufkunun (event horizon) suda kurulmuş hâli.
+
+<SudaUfuk />
+
+- Suya tıkla. Tek bir paket düşüyor ve iki yöne ayrılıyor. **Mavi** olan akıntıya karşı kaçıyor, **pembe** olan sürükleniyor. Aynı çizgiler uzay-zaman çiziminde de belirir.
+- Altın düğmeyi sürükle: tümsek kayıyor, ufuk onunla kayıyor. **Tümsek eni**ni daralt: yüzey çekimi $\kappa$ büyüyor.
+- **Dağınım**'ı aç, kısa dalga gönder. Aşağıdaki bölümde ne olduğunu anlatıyorum.
+
+Sahnede iki büyütme var ve ikisi de yalnız görünürlük için. Su derinliği ve tümsek yüksekliği dikeyde 3 kat büyütülmüş; dalga yüksekliği bunun üstüne ayrıca 3 kat büyütülmüş. Yatay ölçek gerçek. Modeldeki dalga yaklaşık beş milimetre yüksekliğinde; çizimde onun on beş milimetreye yakın görünmesinin sebebi bu büyütme.
+
+**Üst hız** kaydırıcısı, tümsek olmasaydı suyun üst akımdaki hızı. Tümsek akışı tıkıyorsa (aşağıda neden olduğunu yazıyorum) üst akımda su birikiyor ve gerçek hız daha düşük oluyor. Sağdaki tabloda "üst akım hızı (gerçek)" satırı bunu gösteriyor.
+
+## Ufuk neden tümseğin tepesinde?
+
+Ufkun yerini ben seçmiyorum; akış seçiyor. Hangi tümsekte olursa olsun ufuk tepede çıkıyor, nedeni kısa bir hesapta.
+
+<NedenBoyle baslik="Ufuk neden tam tepeye kilitleniyor?">
+
+<Anlati baslik="Bernoulli'den tepeye" id="ufuk-tepe">
+  <Adim baslik="Debi sabit" denklem="q = U\,h = \text{sabit}">
+    Kanalın her kesitinden aynı miktarda su geçiyor. $q$ birim genişlikten geçen debi, $U$ akış hızı. Su sığlaşırsa hızlanmak zorunda.
+  </Adim>
+  <Adim baslik="Enerji sabit" denklem="\frac{U^2}{2g} + h + z = E">
+    Sürtünmeyi saymıyorum, yani Bernoulli geçerli. $z$ tabanın yüksekliği, $h$ tabandan yüzeye derinlik. Toplam $E$ kanal boyunca değişmiyor.
+  </Adim>
+  <Adim baslik="Konuma göre türev" denklem="h'\,(1 - Fr^2) = -z'">
+    $U=q/h$ koyup $x$'e göre türev alıyorum. $Fr = U/c$ Froude sayısı (Froude number): akışın dalga hızına oranı. $h'$ yüzeyin eğimi, $z'$ tabanın eğimi.
+  </Adim>
+  <Adim baslik="Ufukta ne oluyor?" denklem="Fr = 1 \;\Rightarrow\; z' = 0">
+    Ufuk $Fr=1$ olan yer. Orada sol taraf sıfır; yüzeyin eğimi sonlu kaldığı için sağ taraf da sıfır olmak zorunda. Tabanın eğimi sıfır olan yer tümseğin tepesi.
+  </Adim>
+</Anlati>
+
+Akış tümseğe yavaş (Fr < 1) girip tepede Fr = 1'e ulaşırsa, tepeden sonra hızlı (Fr > 1) devam edebiliyor. Üst hız eşiğin altındaysa tepede Fr = 1'e varılmıyor ve ufuk hiç çıkmıyor; hazır durum 2 bunu gösteriyor. Eşiğin üstündeyse tümsek akışı tıkıyor: tepede Fr = 1'i tutturabilmek için üst akımda su birikip derinleşiyor ve gerçek hız ayarladığımdan düşük kalıyor. Sahnedeki "durum" satırı hangisinde olduğunu yazıyor.
+
+</NedenBoyle>
+
+## Ufkun sertliği: yüzey çekimi
+
+Ufkun yakınında dalganın yolu $\mathrm{d}x/\mathrm{d}t = U - c$ (akıntıya karşı giden için). Bu fark ufukta sıfır, ve yakınında bir doğru gibi: $c-U \approx -\kappa\,(x-x_h)$. Bunun eğimi olan $\kappa$ yüzey çekimi (surface gravity). Doğru bir fark olunca çözüm üstel: $x - x_h \propto e^{\kappa t}$. Ufkun hemen dışından gönderdiğin dalga, ufuktan bu üstel hızla uzaklaşıyor. Ufka çok yakın doğan dalga ise uzun süre orada kalıyor.
+
+<NedenBoyle baslik="Yüzey çekimi tümseğin şeklinden nasıl çıkıyor?">
+
+<Anlati baslik="κ'yi tümseğin şeklinden çıkarmak" id="kappa">
+  <Adim baslik="Eğimi türetmek" denklem="\kappa = \left|\frac{\mathrm{d}(c-U)}{\mathrm{d}x}\right|_{x_h}">
+    $c=\sqrt{g h}$ ve $U=q/h$ olduğu için $h'$ ile yazılabiliyor: $c' = c\,h'/(2h)$, $U' = -U\,h'/h$. $Fr=1$ olduğunda $c=U$, ve $(c-U)' = \tfrac{3}{2}\,c\,h'/h$.
+  </Adim>
+  <Adim baslik="h' ufukta ne kadar?" denklem="h'^2 = \frac{h_c\,|z''|}{3}">
+    Üstteki $h'(1-Fr^2) = -z'$ bağıntısının bir türevini daha alıp $Fr=1$ koyuyorum. $Fr^2 = q^2/(g h^3)$ olduğu için $(Fr^2)' = -3h'/h$ çıkıyor. $h_c$ ufuktaki (kritik) derinlik, $z''$ tepedeki taban eğriliği.
+  </Adim>
+  <Adim baslik="Sonuç" denklem="\kappa = \frac{\sqrt{3}}{2}\sqrt{g\,|z''|}">
+    Önceki ikisini birleştirince $h_c$ ve debi sadeleşiyor. $\kappa$ yalnızca tümseğin tepesinin ne kadar sivri olduğuna bağlı. Gauss biçimli bir tümsekte $|z''| = A/w^2$ ($A$ boyu, $w$ eni).
+  </Adim>
+</Anlati>
+
+Varsayılan ayarda $A=4$ cm, $w=25$ cm: $\kappa \approx 2{,}17\ \mathrm{s^{-1}}$. Tümsek enini yarıya indirince $\kappa$ dört kat değil iki kat büyüyor, çünkü $\kappa \propto 1/w$. Hazır durum 3 bunu gösteriyor. Üst hızı değiştirmek $\kappa$'yı hiç değiştirmiyor, ufuğun yerini değiştiriyor.
+
+Ayrıca bu hesabı sınıyorum: `tests/su-ufku.test.ts` içinde kapalı biçimli $\kappa$'yı sayısal türevle karşılaştırıyorum, tek biçimli akışta varış zamanını $L/(c\pm U)$ ile, doğrusal $c-U$ profilinde ışın yolunu tam üstelle.
+
+</NedenBoyle>
+
+## Tümseğin arkasında: hidrolik sıçrama
+
+Tepeden sonra akış dalgadan hızlı. Kanal sonsuza kadar böyle gidemez. Gerçek bir kanalda su bir yerde birden kalınlaşıp yavaşlıyor; buna hidrolik sıçrama (hydraulic jump) deniyor. Sahnede pembe düzlemin yeri bu.
+
+Sıçramada su köpürüp çalkalanıyor, enerji ısıya gidiyor, o yüzden Bernoulli orada geçmez. Korunan şey momentum:
+
+$$\frac{q^2}{g\,h} + \frac{h^2}{2} = \text{sabit}$$
+
+Sıçramadan önceki derinlik $h_1$ ve Froude sayısı $Fr_1$ ise sonraki derinlik $h_2 = \tfrac{h_1}{2}\left(\sqrt{1+8\,Fr_1^2}-1\right)$. Varsayılan ayarda $h_1 \approx 2{,}7$ cm, $Fr_1 \approx 2{,}6$ ve $h_2 \approx 8{,}5$ cm. Kaybolan enerji $(h_2-h_1)^3/(4 h_1 h_2)$ kadar ve her zaman pozitif; ters yönde bir sıçrama (su kalınken ince hâle geçmek) enerji kazandıracağı için olmuyor.
+
+Sıçramanın ötesinde akış yeniden dalgadan yavaş. Sıçramanın sağından akıntıya karşı giden bir dalga sıçramaya varınca duruyor, hızlı bölgeye giremiyor. Ufkun içinde sürüklenen dalga ise sıçramadan sağa geçip gidiyor. Yani sıçrama ters yönde bir ufuk gibi davranıyor: bir şey içeri giremiyor, çıkabiliyor. Buna beyaz delik (white hole) deniyor. Soldan bakınca ufuk kara delik, sağdan bakınca sıçrama beyaz delik.
+
+Sahnede sıçrama keskin bir basamak olarak çiziliyor. Gerçekte türbülanslı bir köpük ve birkaç derinlik kalınlığında bir bölge. **Çıkış kapağı** kaydırıcısı sıçramayı kaydırıyor. Hazır durum 4'te kapağı sonuna kadar kapatıyorum: sıçrama tepeye kadar çıkıyor, ufku suyun altına gömüyor ve ufuk yok oluyor. Yani ufuk, çıkışı kontrol eden kapağa da bağlı.
+
+## Aynı çizim kara delikte
+
+Sağdaki panelde gerçek bir kara deliğin ışığı, aynı eksenlerde. Bunun için Painlevé–Gullstrand koordinatlarını kullanıyorum. Bu koordinatta uzay, suyun aktığı gibi kara deliğe doğru akıyor: $v=\sqrt{2GM/r}$ hızıyla. Işık yerel olarak hep $c$ hızıyla gidiyor ama akışla birlikte sürükleniyor; ufukta akış hızı $c$'ye eşit oluyor, içeride $c$'yi geçiyor.
+
+Yatay eksen $x = r_s - r$ ($r_s$ Schwarzschild yarıçapı, $r$ merkezden uzaklık). Böylece suyun çizimiyle aynı yönde okunuyor: ufuk $x=0$'da, içerisi sağda, tekillik $x=1$'de. Işık konilerinin ufukta yan yatıp içeride bir yöne devrilmesi iki panelde de aynı.
+
+Bu eşleme yalnız dalga denklemi için geçerli. Neden öyle olduğunu aşağıdaki kutuda yazıyorum.
+
+## Gerçek suda kısa dalga: dağınım
+
+Şimdiye kadar dalga hızı yalnız derinliğe bağlıydı. Gerçek yerçekimi dalgasında kısa dalga biraz farklı hızda gidiyor: $\Omega = \sqrt{g\,k\,\tanh(k h)}$ ($k$ dalga sayısı, $\Omega$ akışla birlikte giden gözlemcinin gördüğü frekans). Buna dağınım (dispersion) deniyor. Dağınım açıkken paketin hızı artık grup hızı (group velocity) $\mathrm{d}\Omega/\mathrm{d}k$.
+
+Dağınım açıldığında ufka yaklaşan dalganın boyunun değişimi görünüyor. Dağınımsız dalganın boyu ufka yaklaşırken sıfıra gidiyor ve dalga ufka sonsuz sürede varıyor. Dağınımlı dalgada işler farklı. Sabit frekanslı bir dalga için iki çözüm var, biri kısa biri uzun; bunlar **engelleme noktasında** (blocking point) buluşuyor. Kısa dalga oraya varınca uzun dalgaya dönüp akıntıya karşı geri gidiyor ve ufka ulaşmıyor. Sağ alttaki panelde bu görünüyor: yeşil kısa dal, mavi uzun dal, noktalı çizgi dağınımsız durum.
+
+**Dalga frekansı** $\omega$ kaydırıcısı, engelleme noktasının yerini oynatıyor. Frekansı artırınca nokta ufuktan uzaklaşıyor. **Kısa dalga gönder** düğmesi bu dönüşümü tek paketle gösteriyor.
+
+Yüzey gerilimini bilerek kapalı bıraktım: kılcal dalgalar yaklaşık 1,7 cm'nin altındaki dalga boylarında belirginleşiyor ve paketlerim bundan uzun.
+
+## Hawking ışıması: çizim
+
+Kuantum fiziğine göre boşluk tamamen boş değil; çiftler kısa süreliğine doğup birbirini yok edebilir. Ufkun hemen yanında olursa çiftin biri ufkun içinde kalabiliyor ve öteki dışarı kaçabiliyor.
+
+<HawkingCift />
+
+Sahne bir kuantum simülasyonu değil; bu çizimdeki çiftler yalnız mekanizmayı gösteriyor. Dışarı kaçan eş, uzaktaki bir gözlemciye ışıma olarak görünüyor. İçerideki eş, kanala göre durağan çerçevede negatif enerjili sayılıyor. Ufuktaki akıntı ona ufuktan çıkma izni vermiyor. Sıcaklığın $\kappa$ ile doğru orantılı olduğu biliniyor; orantı katsayısını burada yazmıyorum, çünkü bu düzenek için kaynağındaki eşitliği okuyup doğrulamadım.
+
+Bu fikri 1981'de Unruh ortaya attı: ses dalgası için. Makalesinin konusu suyun yüzey dalgası değil, akışkanda ses ve ufuk, akışın ses hızını geçtiği yer (Unruh, Phys. Rev. Lett. 46, 1351). Su ve yoğuşuk deneyleri bu fikrin devamı.
+
+Neyin ölçüldüğünü, neyin tartışıldığını ayırmak istiyorum:
+
+<OlcuTartisma>
+<div slot="olculdu">
+
+- **Su kanalı, uyarılmış hâl.** Weinfurtner ve ark. (Phys. Rev. Lett. 106, 021302, 2011): yüzey dalgalarıyla beyaz delik ufkunda, dışarıdan gönderilen dalganın ufukta dönüşümünü ölçtüler. Kendiliğinden ışıma değil; dalgayı gönderen kendileri.
+- **Su tankı, gürültü korelasyonu.** Euvé ve ark. (Phys. Rev. Lett. 117, 121301, 2016): su tankında Hawking etkisiyle ilişkilendirilen korelasyonlu gürültüyü ölçtüklerini bildirdiler.
+- **Su kanalı, sonraki çalışma.** Euvé ve ark. (arXiv:1806.05539, 2018): aynı grubun su kanalındaki dalga saçılması deneyi.
+
+</div>
+<div slot="tartisiliyor">
+
+- **Bose–Einstein yoğuşuğunda (BEC) kuantum Hawking ışıması.** Steinhauer (Nature Physics 12, 959, 2016) ışımanın ve dolanıklığının gözlendiğini bildirdi. Leonhardt buna itiraz eden bir not yazdı (arXiv:1609.03803); Steinhauer'in cevabı da var (arXiv:1609.09017). İtirazın ayrıntısını burada özetlemiyorum.
+- **BEC'te sıcaklık ve durağan ışıma.** Muñoz de Nova ve ark. (Nature 569, 688, 2019) ve Kolobov ve ark. (Nature Physics 17, 362, 2021) benzer iddialarla devam etti. Bu iki çalışma için yalnız özetlere dayanıyorum.
+
+</div>
+<div slot="gozlenmedi">
+
+Gerçek bir kara deliğin Hawking ışıması hiç gözlenmedi. Benzetmeler fikrin matematiğini sınıyor, kara deliğin kendisini değil.
+
+</div>
+</OlcuTartisma>
+
+Bu kaynaklardan sayı almadım; yalnız ne iddia edildiğini yazdım.
+
+<Not tur="dikkat" baslik="Benzetme nerede biter?">
+
+Su kütleçekim yapmıyor. Bu sayfada kara delik yok. Suda olan şey, kara delik çevresinde yayılan bir alanın denklemiyle aynı biçimde bir dalga denklemi: dalga akışla taşınıyor ve belli bir yerden sonra geri dönemiyor. Matematik aynı, fizik değil.
+
+Su tarafında ufuk, akışın dalga hızını geçtiği yer; kara delikte ufuk, uzayın ışık hızını geçerek aktığı yer. Su için yüzey çekimi $\kappa$ tümseğin eğriliğinden geliyor; kara delik için kütleden. Suda dağınım var: ufka yaklaşan dalganın boyu sıfıra gitmiyor. Gerçek kara delikte bunun bir karşılığı olup olmadığı açık bir soru. Hidrolik sıçrama da kanalın kendi icadı; kara delik için böyle bir şey çizmiyorum. Ve en önemlisi: suda dalgalar klasik, Hawking ışıması kuantum bir etki. Su deneyleri bu yüzden en çok kuantum çiftin klasik, uyarılmış karşılığını sınıyor.
+
+</Not>

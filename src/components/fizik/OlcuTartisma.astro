@@ -1,0 +1,23 @@
+---
+// ÖLÇÜLDÜ / TARTIŞILIYOR (v0.45.0). İki sütun; içerik MDX'ten gelir.
+// <OlcuTartisma><div slot="olculdu">…</div><div slot="tartisiliyor">…</div><div slot="gozlenmedi">…</div></OlcuTartisma>
+---
+
+<div class="ot-sut">
+  <section class="olc"><h4>Ölçüldü</h4><slot name="olculdu" /></section>
+  <section class="tar"><h4>Bildirildi, hâlâ tartışılıyor</h4><slot name="tartisiliyor" /></section>
+  <section class="goz"><h4>Hiç gözlenmedi</h4><slot name="gozlenmedi" /></section>
+</div>
+
+<style>
+  .ot-sut { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin: 1.4rem 0; }
+  .ot-sut section { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, var(--renk) 45%, transparent); border-top-width: 3px; border-radius: 8px; background: color-mix(in srgb, var(--renk) 6%, transparent); }
+  .olc { --renk: #5fe3ff; }
+  .tar { --renk: #f2b544; }
+  .goz { --renk: #ff5fb0; }
+  .ot-sut h4 { margin: 0 0 0.5rem; color: var(--renk); font-size: 0.95rem; }
+  .ot-sut :global(ul) { margin: 0; padding-left: 1.1rem; }
+  .ot-sut :global(li) { margin-bottom: 0.45rem; font-size: 0.93rem; }
+  .ot-sut :global(p) { font-size: 0.93rem; }
+  .ot-sut :global(p:last-child) { margin-bottom: 0; }
+</style>
