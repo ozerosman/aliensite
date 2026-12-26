@@ -100,7 +100,7 @@ test('ışıma rengi: Wien yasası. 5772 K için tepe dalga boyu yaklaşık 502 
 });
 
 test('parlaklık kodlaması: 0..1, sıcaklıkla artar ve doyma yok (derindeki sıcaklığı o anlatır)', () => {
-  assert.ok(parlaklik(1000) === 0 && parlaklik(2e7) === 1);
+  assert.ok(parlaklik(700) === 0 && parlaklik(300) === 0 && parlaklik(2e7) === 1);
   assert.ok(parlaklik(1e4) < parlaklik(1e6) && parlaklik(1e6) < parlaklik(1.5e7));
 });
 

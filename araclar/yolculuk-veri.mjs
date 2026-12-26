@@ -17,12 +17,13 @@ if (veri.length !== N * nv) throw new Error(`FGONG boyutu uymuyor: ${veri.length
 const sat = [];
 for (let i = 0; i < N; i++) sat.push(veri.slice(i * nv, (i + 1) * nv));
 sat.reverse(); // merkezden yüzeye
-const Rg = sat[N - 1][0];
+const Rg = sayilar[1]; // başlıktaki Güneş yarıçapı (cm). Tablo fotosferin biraz ötesine uzanır; r > R☉ satırları atılır.
+while (sat.length && sat[sat.length - 1][0] > Rg * (1 + 1e-9)) sat.pop();
 const secili = [];
-for (let i = 0; i < N; i++) {
+for (let i = 0; i < sat.length; i++) {
   // merkezde ve yüzeye yakın dik değişen yerlerde her satırı al, ortada her 4 satırdan birini
   const t = sat[i][0] / Rg;
-  if (i === 0 || i === N - 1 || t > 0.97 || i % 4 === 0) secili.push(sat[i]);
+  if (i === 0 || i === sat.length - 1 || t > 0.97 || i % 4 === 0) secili.push(sat[i]);
 }
 const gunesSatir = secili.map((s) => {
   const r = s[0] / Rg;

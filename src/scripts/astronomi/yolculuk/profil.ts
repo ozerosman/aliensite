@@ -11,13 +11,16 @@ export type Etiket = 'olculen' | 'model' | 'tahmin';
 export interface Kaynak { id: string; kisa: string; tam: string }
 export const KAYNAKLAR: Record<string, Kaynak> = {
   'gunes-modelS': { id: 'gunes-modelS', kisa: 'Model S', tam: 'Christensen-Dalsgaard ve ark. 1996, Science 272, 1286' },
+  'gunes-yuzey': { id: 'gunes-yuzey', kisa: 'yüzey sıcaklığı', tam: 'IAU 2015 Karar B3: nominal etkin sıcaklık 5772 K (Prša ve ark. 2016, AJ 152, 41)' },
   'gunes-taban': { id: 'gunes-taban', kisa: 'taşınım tabanı', tam: 'Christensen-Dalsgaard, Gough, Thompson 1991, ApJ 378, 413 (helyosismoloji)' },
   'dunya-prem': { id: 'dunya-prem', kisa: 'PREM', tam: 'Dziewonski ve Anderson 1981, Phys. Earth Planet. Inter. 25, 297' },
-  'dunya-sicaklik': { id: 'dunya-sicaklik', kisa: 'sıcaklık aralığı', tam: 'Anzellini ve ark. 2013, Science 340, 464 (iç çekirdek sınırı); Deschamps ve Cobden 2022, Front. Earth Sci. 10, 1031507 (çekirdek-manto sınırı). Ara noktalar kaba.' },
+  'dunya-sicaklik': { id: 'dunya-sicaklik', kisa: 'aralık', tam: 'Anzellini ve ark. 2013, Science 340, 464 (iç çekirdek sınırı); Deschamps ve Cobden 2022, Front. Earth Sci. 10, 1031507 (çekirdek-manto sınırı). Ara noktalar kaba.' },
   'dunya-s': { id: 'dunya-s', kisa: 'S dalgası', tam: 'S dalgasının dış çekirdekten geçmemesi, deprem kayıtlarından (Oldham 1906, Gutenberg 1914)' },
 };
 
-export interface Katman { ad: string; ic: number; dis: number; etiket: Etiket; kaynak: string; ne: string }
+/** malzeme: sahnedeki dokunun türü (malzeme.ts). 0 çekirdek plazması, 1 ışınım plazması, 2 taşınım hücreleri, 3 tane (granül),
+ *  4 katı demir, 5 sıvı demir, 6 manto kayası, 7 kabuk kayası. */
+export interface Katman { ad: string; ic: number; dis: number; etiket: Etiket; kaynak: string; ne: string; malzeme: number; /** Bu katmanın DIŞ sınırı ne kadar biliniyor (çizgi biçimini belirler). */ sinir: Etiket }
 export interface Ornek {
   /** Sıcaklık (K); bant varsa [alt, üst]. */
   T: number; Talt?: number; Tust?: number;
@@ -61,9 +64,10 @@ export const GUNES_TABAN = 0.713; // ölçülen: taşınım bölgesinin tabanı 
 export const gunes: Profil = {
   id: 'gunes', ad: 'Güneş', R: GUNES_R_KM,
   katmanlar: [
-    { ad: 'Çekirdek', ic: 0, dis: 0.25, etiket: 'model', kaynak: 'gunes-modelS', ne: 'Füzyonun olduğu bölge; sınırı enerji üretiminin hemen hemen bittiği yere konan bir anlaşma.' },
-    { ad: 'Işınım bölgesi', ic: 0.25, dis: GUNES_TABAN, etiket: 'model', kaynak: 'gunes-modelS', ne: 'Enerji ışıkla taşınır; foton sürekli saçılır.' },
-    { ad: 'Taşınım bölgesi', ic: GUNES_TABAN, dis: 1, etiket: 'olculen', kaynak: 'gunes-taban', ne: 'Plazma kaynar gibi yükselir ve batar. Alt sınırı ölçüldü.' },
+    { ad: 'Çekirdek', ic: 0, dis: 0.25, etiket: 'model', kaynak: 'gunes-modelS', ne: 'Füzyonun olduğu bölge; sınırı enerji üretiminin hemen hemen bittiği yere konan bir anlaşma.', malzeme: 0, sinir: 'model' },
+    { ad: 'Işınım bölgesi', ic: 0.25, dis: GUNES_TABAN, etiket: 'model', kaynak: 'gunes-modelS', ne: 'Enerji ışıkla taşınır; foton sürekli saçılır.', malzeme: 1, sinir: 'olculen' },
+    { ad: 'Taşınım bölgesi', ic: GUNES_TABAN, dis: 0.999, etiket: 'olculen', kaynak: 'gunes-taban', ne: 'Plazma kaynar gibi yükselir ve batar. Alt sınırı ölçüldü.', malzeme: 2, sinir: 'olculen' },
+    { ad: 'Yüzey (fotosfer)', ic: 0.999, dis: 1, etiket: 'olculen', kaynak: 'gunes-yuzey', ne: 'Gördüğümüz yüzey; etkin sıcaklığı ölçüldü (5772 K). Yükselen sıcak hücreler (taneler) parlak, aralarındaki batan şeritler karanlık.', malzeme: 3, sinir: 'olculen' },
   ],
   ornekle(r) {
     const [a, b, f] = ikili(GUNES_TABLO, r, 'dis');
@@ -76,7 +80,8 @@ export const gunes: Profil = {
 // Sıcaklık bandı (K): [derinlik km, alt, orta, üst]. PREM'de sıcaklık yok; bunlar tahmin ve kabadır.
 const DUNYA_SICAKLIK: [number, number, number, number][] = [
   [0, 288, 288, 288],
-  [100, 1300, 1600, 1800],
+  [35, 500, 800, 1100],
+  [100, 1200, 1500, 1700],
   [410, 1600, 1750, 1900],
   [660, 1750, 1900, 2100],
   [2891, 2500, 3300, 4500],
@@ -101,11 +106,11 @@ export const R_DIS_CEKIRDEK = 3480 / 6371;
 export const dunya: Profil = {
   id: 'dunya', ad: 'Dünya', R: DUNYA_R_KM,
   katmanlar: [
-    { ad: 'Katı iç çekirdek', ic: 0, dis: R_IC_CEKIRDEK, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Demir–nikel; sıcak ama basınç onu katı tutuyor. Sınırı deprem dalgası yansımasından biliniyor.' },
-    { ad: 'Sıvı dış çekirdek', ic: R_IC_CEKIRDEK, dis: R_DIS_CEKIRDEK, etiket: 'olculen', kaynak: 'dunya-s', ne: 'Akan erimiş demir. S dalgası geçemediği için sıvı olduğunu biliyoruz.' },
-    { ad: 'Alt manto', ic: R_DIS_CEKIRDEK, dis: (6371 - 660) / 6371, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Katı kaya; milyonlarca yılda çok yavaş akar.' },
-    { ad: 'Üst manto', ic: (6371 - 660) / 6371, dis: (6371 - 24.4) / 6371, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Katı kaya; üstünde levhalar var.' },
-    { ad: 'Kabuk', ic: (6371 - 24.4) / 6371, dis: 1, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'İnce, kayalık dış kabuk (PREM\'de 24,4 km).' },
+    { ad: 'Katı iç çekirdek', ic: 0, dis: R_IC_CEKIRDEK, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Demir–nikel; sıcak ama basınç onu katı tutuyor. Sınırı deprem dalgası yansımasından biliniyor.', malzeme: 4, sinir: 'olculen' },
+    { ad: 'Sıvı dış çekirdek', ic: R_IC_CEKIRDEK, dis: R_DIS_CEKIRDEK, etiket: 'olculen', kaynak: 'dunya-s', ne: 'Akan erimiş demir. S dalgası geçemediği için sıvı olduğunu biliyoruz.', malzeme: 5, sinir: 'olculen' },
+    { ad: 'Alt manto', ic: R_DIS_CEKIRDEK, dis: (6371 - 660) / 6371, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Katı kaya; milyonlarca yılda çok yavaş akar.', malzeme: 6, sinir: 'olculen' },
+    { ad: 'Üst manto', ic: (6371 - 660) / 6371, dis: (6371 - 24.4) / 6371, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'Katı kaya; üstünde levhalar var.', malzeme: 6, sinir: 'olculen' },
+    { ad: 'Kabuk', ic: (6371 - 24.4) / 6371, dis: 1, etiket: 'olculen', kaynak: 'dunya-prem', ne: 'İnce, kayalık dış kabuk (PREM\'de 24,4 km).', malzeme: 7, sinir: 'olculen' },
   ],
   ornekle(r, taraf = 'dis') {
     const [a, b, f] = ikili(DUNYA_TABLO, r, taraf);

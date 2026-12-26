@@ -69,10 +69,12 @@ export function isinimRengiHex(T: number): string {
 
 /**
  * Ekranda gösterilecek parlaklık, 0..1. Stefan–Boltzmann: yüzeyin saldığı güç T⁴ ile artar; ekrana sığması için
- * burada logaritmik bir eşleme kullanılır (1000 K → 0, 2·10⁷ K → 1). Bu bir gösterim kodlamasıdır, ölçülmüş
+ * burada logaritmik bir eşleme kullanılır (700 K → 0, yani gözle görülür ışımanın başladığı yer; 2·10⁷ K → 1). Bu bir gösterim kodlamasıdır, ölçülmüş
  * parlaklık oranı değildir; yan ölçek bunu yazar.
  */
+/** Parlaklık kodlamasının tabanı (K): bunun altı 0. */
+export const PARLAK_TABAN = 700;
 export function parlaklik(T: number): number {
-  const t = (Math.log10(Math.max(T, 1)) - 3) / (Math.log10(2e7) - 3);
+  const t = (Math.log10(Math.max(T, 1)) - Math.log10(PARLAK_TABAN)) / (Math.log10(2e7) - Math.log10(PARLAK_TABAN));
   return Math.min(1, Math.max(0, t));
 }
