@@ -1,0 +1,100 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Li-îlâfi Kureyş",
+  "Îlâfihim rihlete’ş-şitâi ve’s-sayf",
+  "Fe’l-ya‘budû rabbe hâzâ’l-beyt",
+  "Ellezî at‘amehum min cû‘in ve âmenehum min havf"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "li-îlâfi",
+    "anlam": "alıştırma/ülfet ve güven için"
+   },
+   {
+    "ok": "Kureyş",
+    "anlam": "Kureyş (kabile adı)"
+   }
+  ],
+  [
+   {
+    "ok": "îlâfihim",
+    "anlam": "onların alıştırılması/güvenceye alınması"
+   },
+   {
+    "ok": "rihlete",
+    "anlam": "yolculuk"
+   },
+   {
+    "ok": "eş-şitâi",
+    "anlam": "kış"
+   },
+   {
+    "ok": "ve’s-sayf",
+    "anlam": "ve yaz"
+   }
+  ],
+  [
+   {
+    "ok": "fe’l-ya‘budû",
+    "anlam": "öyleyse kulluk etsinler"
+   },
+   {
+    "ok": "rabbe",
+    "anlam": "Rabbine"
+   },
+   {
+    "ok": "hâzâ",
+    "anlam": "bu"
+   },
+   {
+    "ok": "el-beyt",
+    "anlam": "ev"
+   }
+  ],
+  [
+   {
+    "ok": "ellezî",
+    "anlam": "ki o"
+   },
+   {
+    "ok": "at‘amehum",
+    "anlam": "onları doyurdu"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "cû‘in",
+    "anlam": "açlık"
+   },
+   {
+    "ok": "ve âmenehum",
+    "anlam": "ve onları güvende kıldı"
+   },
+   {
+    "ok": "min",
+    "anlam": "-den"
+   },
+   {
+    "ok": "havfin",
+    "anlam": "korku"
+   }
+  ]
+ ],
+ "kokler": {
+  "Alf": "alıştırmak, ısındırmak, bir araya getirmek (îlâf)",
+  "rHl": "yolculuk, göç, yola çıkmak",
+  "$tw": "kış",
+  "Syf": "yaz",
+  "Ebd": "kulluk etmek, tapmak",
+  "rbb": "rab, yetiştirip sahip olan",
+  "byt": "ev",
+  "TEm": "yedirmek, doyurmak, yemek",
+  "jwE": "açlık",
+  "Amn": "güvende olmak, emin olmak",
+  "xwf": "korkmak; korku"
+ }
+}

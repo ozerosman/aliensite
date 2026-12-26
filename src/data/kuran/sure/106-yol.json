@@ -1,0 +1,109 @@
+{
+ "sure": "106",
+ "ad": "Kureyş",
+ "tur": "harita",
+ "baslangic": "1",
+ "yerler": [
+  "mekke",
+  "medine",
+  "tebuk",
+  "sam",
+  "necran",
+  "sana"
+ ],
+ "yollar": [
+  {
+   "id": "kuzey",
+   "ad": "Mekke–Şam (şematik)",
+   "noktalar": [
+    "mekke",
+    "medine",
+    "tebuk",
+    "sam"
+   ],
+   "renk": "#ffb255"
+  },
+  {
+   "id": "guney",
+   "ad": "Mekke–Necran–Sana'a (şematik)",
+   "noktalar": [
+    "mekke",
+    "necran",
+    "sana"
+   ],
+   "renk": "#6aa6ff"
+  }
+ ],
+ "sahneler": {
+  "1": {
+   "baslik": "Kureyş'in iki yolu: güneyde Yemen, kuzeyde Şam",
+   "kamera": [
+    33,
+    12.5,
+    47,
+    35
+   ],
+   "akis": [
+    "kuzey",
+    "guney"
+   ],
+   "yazi": "Çizgiler şematiktir: şehirleri düz birleştirir, gerçek yol değildir. Akan ışık yönü ve zamanı gösterir; temsilî, isimsiz bir kervandır, sayısı ve yeri ölçü değildir. Sana'a'nın yeri yaklaşık.",
+   "yanyanaBaslik": "İki yol ve süreleri",
+   "yanyana": [
+    {
+     "kim": "Çizgi uzunluğu (şematik)",
+     "ne": "Mekke–Medine–Tebük–Şam 1441 km, Mekke–Necran–Sana'a 864 km. Gerçek yol düz çizgiden uzundu."
+    },
+    {
+     "kim": "Hac kervanı süreleri, sonraki dönem, aynı hayvan (deve)",
+     "ne": "Lunde: Şam'dan Mekke'ye yaklaşık 30 gün, Kahire'den 35–40 gün (19. yüzyıla kadar). Salopek: Şam'dan elli gün, Sana'dan yirmi dört gün, Kahire'den iki ay; dönemi yazıda net değil."
+    },
+    {
+     "kim": "Sınır",
+     "ne": "Kureyş'in ticaret kervanının hızı için kaynak bulamadım. İki Şam rakamı birbirini tutmuyor; hangisinin neye dayandığını açıp bulamadım."
+    }
+   ]
+  },
+  "2": {
+   "baslik": "Kış Yemen'e, yaz Şam'a",
+   "kamera": [
+    37.5,
+    12.5,
+    47.5,
+    24
+   ],
+   "kameraYaz": [
+    33.5,
+    20,
+    43.5,
+    35
+   ],
+   "mevsim": true,
+   "grafik": true,
+   "akis": [],
+   "yazi": "Kaydırıcı mevsimi değiştirir; ışık o mevsimin yolunda akar (temsilî, isimsiz kervan). Mevsim açıklamasını Maʿârifü'l-Kur'ân İbn Abbas'a dayandırır, tefsir kutusunda duruyor. Grafikteki sayılar yalnız bugünün normalleridir."
+  },
+  "3": {
+   "baslik": "Bu ayet yolda değil, Mekke'de",
+   "kamera": [
+    37,
+    18.5,
+    43,
+    24.5
+   ],
+   "akis": [],
+   "yazi": "Bu ayet bir yolculuk anlatmıyor; harita Mekke'ye yaklaştı, ışık durdu."
+  },
+  "4": {
+   "baslik": "Güven ve açlık",
+   "kamera": [
+    37,
+    18.5,
+    43,
+    24.5
+   ],
+   "akis": [],
+   "yazi": "Bu ayet de bir yolculuk anlatmıyor; harita Mekke'de duruyor."
+  }
+ }
+}
