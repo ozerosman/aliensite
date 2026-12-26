@@ -6,25 +6,34 @@
 // S dalgası sıvıda (vs = 0) ilerleyemez: dış çekirdeğin tepesinde durur.
 // Gölge bölgesi burada ÇİZİLMEZ; hangi ışının yüzeye hangi uzaklıkta indiğinden çıkar, ışınların gelmediği aralık gölgedir.
 import { DUNYA_TABLO, DUNYA_R_KM } from './veri/dunya.ts';
+import { MARS_TABLO, MARS_R_KM, MARS_CEKIRDEK_KM } from './veri/mars.ts';
 
 export type Dalga = 'P' | 'S';
 
+/** Işın izlenecek küre: tablo sütunları r/R, derinlik, vp, vs, ... (Dünya ve Mars tablosuyla aynı). rIc = 0: iç çekirdek yok. */
+export interface DalgaModel { ad: string; tablo: number[][]; R: number; rCmb: number; rIc: number; /** yüzeyde başlayabilen en büyük ışın parametresi (s/rad) */ pEn: { P: number; S: number } }
+export const DUNYA_MODEL: DalgaModel = { ad: 'Dünya', tablo: DUNYA_TABLO, R: DUNYA_R_KM, rCmb: 3480, rIc: 1221.5, pEn: { P: 1098, S: 1900 } };
+// Mars: p_en = R / v(yüzey); biraz altından başlanır
+export const MARS_MODEL: DalgaModel = { ad: 'Mars', tablo: MARS_TABLO, R: MARS_R_KM, rCmb: MARS_CEKIRDEK_KM, rIc: 0, pEn: { P: (MARS_R_KM / MARS_TABLO[MARS_TABLO.length - 1][2]) * 0.999, S: (MARS_R_KM / MARS_TABLO[MARS_TABLO.length - 1][3]) * 0.999 } };
+
 interface Dilim { r0: number; r1: number; v0: number; v1: number; s: number }
-const dilimOnbellek: Partial<Record<Dalga, Dilim[]>> = {};
+const dilimOnbellek = new WeakMap<DalgaModel, Partial<Record<Dalga, Dilim[]>>>();
 
 /** Merkezden yüzeye, hızın doğrusal değiştiği dilimler. r km, v km/s. */
-export function dilimler(w: Dalga): Dilim[] {
-  const var_ = dilimOnbellek[w];
+export function dilimler(w: Dalga, M: DalgaModel = DUNYA_MODEL): Dilim[] {
+  const oc = dilimOnbellek.get(M) ?? {}; dilimOnbellek.set(M, oc);
+  const var_ = oc[w];
   if (var_) return var_;
+  const TABLO = M.tablo, R_KM = M.R;
   const sut = w === 'P' ? 2 : 3;
   const d: Dilim[] = [];
-  for (let i = 1; i < DUNYA_TABLO.length; i++) {
-    const a = DUNYA_TABLO[i - 1], b = DUNYA_TABLO[i];
-    const r0 = a[0] * DUNYA_R_KM, r1 = b[0] * DUNYA_R_KM;
+  for (let i = 1; i < TABLO.length; i++) {
+    const a = TABLO[i - 1], b = TABLO[i];
+    const r0 = a[0] * R_KM, r1 = b[0] * R_KM;
     if (r1 - r0 < 1e-6) continue; // süreksizlik satırı
     d.push({ r0, r1, v0: a[sut], v1: b[sut], s: (b[sut] - a[sut]) / (r1 - r0) });
   }
-  dilimOnbellek[w] = d;
+  oc[w] = d;
   return d;
 }
 
@@ -72,16 +81,16 @@ function parca(d: Dilim, ra: number, rb: number, p: number, n: number, m: number
   return [th, t];
 }
 
-function fazAdi(w: Dalga, r: number): string {
-  if (r < 1221.5) return 'I';
-  if (r < 3480) return 'K';
+function fazAdi(w: Dalga, r: number, M: DalgaModel): string {
+  if (r < M.rIc) return 'I';
+  if (r < M.rCmb) return 'K';
   return w;
 }
 
 /** Yüzeyde p ışın parametresiyle başlayan ışının yolu. */
-export function izle(p: number, w: Dalga, ayrinti = 10): Yol {
-  const D = dilimler(w);
-  const R = DUNYA_R_KM;
+export function izle(p: number, w: Dalga, ayrinti = 10, M: DalgaModel = DUNYA_MODEL): Yol {
+  const D = dilimler(w, M);
+  const R = M.R;
   const noktalar: Nokta[] = [{ r: R, th: 0, t: 0, faz: w }];
   let th = 0, t = 0;
   let yon: 'asagi' | 'yukari' = 'asagi';
@@ -97,7 +106,7 @@ export function izle(p: number, w: Dalga, ayrinti = 10): Yol {
       if (eUst < p) { yon = 'yukari'; yansima = true; continue; } // sınırda tam yansıma (üst yüzü bile geçirmiyor)
       if (eAlt >= p) {
         // tamamını geç (aşağı): tekilliği r1 ucuna al, yani ra = r0..r1 ile hesapla, ters yönde say
-        const faz = fazAdi(w, d.r1);
+        const faz = fazAdi(w, d.r1, M);
         const [dth, dt] = parca(d, d.r0, d.r1, p, ayrinti, 4);
         // noktalar için kümülatif: r1'den aşağı doğru ilerlemek için r0'dan toplamı ters çevir
         const nokta: { r: number; th: number; t: number }[] = [];
@@ -116,12 +125,12 @@ export function izle(p: number, w: Dalga, ayrinti = 10): Yol {
         if (vAlt <= 0) { // S dalgası sıvıya giremez
           return { p, dalga: w, noktalar, son: 'durdu', delta: NaN, sure: t, yansima, cekirdek, rDonum: d.r0 };
         }
-        if (eta(alt, alt.r1) > p) { j--; if (alt.r1 <= 3480 + 1e-3) cekirdek = true; } else { yon = 'yukari'; yansima = true; rDonum = d.r0; }
+        if (eta(alt, alt.r1) > p) { j--; if (alt.r1 <= M.rCmb + 0.05) cekirdek = true; } else { yon = 'yukari'; yansima = true; rDonum = d.r0; }
       } else {
         // dönüm noktası bu dilimde: η(r) = p
         const rt = (p * (d.v0 - d.s * d.r0)) / (1 - p * d.s);
         const rtk = Math.min(d.r1, Math.max(d.r0, rt));
-        const faz = fazAdi(w, d.r1);
+        const faz = fazAdi(w, d.r1, M);
         const nokta: { r: number; th: number; t: number }[] = [];
         const [dth, dt] = parca(d, rtk, d.r1, p, ayrinti, 4, (r, a, b) => nokta.push({ r, th: a, t: b }));
         for (let k = nokta.length - 2; k >= 0; k--) ekle(nokta[k].r, dth - nokta[k].th, dt - nokta[k].t, faz);
@@ -138,7 +147,7 @@ export function izle(p: number, w: Dalga, ayrinti = 10): Yol {
       }
     } else {
       // yukarı: d diliminin tamamını r0'dan r1'e geç (yansıma sonrası ya da dönüm sonrası)
-      const faz = fazAdi(w, d.r0 + 1e-6);
+      const faz = fazAdi(w, d.r0 + 1e-6, M);
       const eAlt = eta(d, d.r0);
       if (eAlt < p) { // bu dilimin altı geçirmiyor: yalnız dönüm noktasından yukarı (yansıma halinde yaşanmaz)
         const rt = (p * (d.v0 - d.s * d.r0)) / (1 - p * d.s);
@@ -178,16 +187,16 @@ export interface GolgeSonuc {
 }
 
 /** Işın parametresini tarayıp doğrudan (yansımasız) fazlar için hangi dalın nereye indiğini bulur. Gölge: mantleMax ile disCekirdekMin arası. */
-export function golgeBul(w: Dalga, adet = 3000): GolgeSonuc {
+export function golgeBul(w: Dalga, adet = 3000, M: DalgaModel = DUNYA_MODEL): GolgeSonuc {
   let mantleMax = 0, disCekirdekMin = 180, icCekirdekMin = 180, pMantle = 0;
-  const pEn = w === 'P' ? 1098 : 1900;
+  const pEn = M.pEn[w];
   for (let k = 1; k < adet; k++) {
     const p = (pEn * k) / adet;
-    const y = izle(p, w, 6);
+    const y = izle(p, w, 6, M);
     if (y.son !== 'yuzey' || y.yansima) continue;
     if (!y.cekirdek) {
       if (y.delta > mantleMax) { mantleMax = y.delta; pMantle = p; }
-    } else if (y.rDonum >= 1221.6) disCekirdekMin = Math.min(disCekirdekMin, y.delta);
+    } else if (y.rDonum >= M.rIc + 0.1) disCekirdekMin = Math.min(disCekirdekMin, y.delta);
     else icCekirdekMin = Math.min(icCekirdekMin, y.delta);
   }
   return { mantleMax, disCekirdekMin, icCekirdekMin, pMantle };
