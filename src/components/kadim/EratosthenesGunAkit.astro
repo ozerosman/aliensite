@@ -1,0 +1,39 @@
+---
+// ERATOSTHENES · Günü akıt: düz mü küre mi (v0.49.0). Öğle anının kesiti, üçüncü şehir ve iki modelde gün boyu Güneş.
+// Hesap: eratosthenes-geo.ts · çizim: eratosthenes-bolum.ts (gunAkitKur). Yıl, gün ve an ana sahneyle ortak. MDX içinde: <EratosthenesGunAkit />
+import './eratosthenes.css';
+---
+
+<figure class="er" data-er-gun>
+  <div class="er-ust">
+    <div class="er-secim" role="radiogroup" aria-label="Model">
+      <label><input type="radio" name="er-model" value="kure" checked /> Küre</label>
+      <label><input type="radio" name="er-model" value="duz" /> Düz Dünya + yakın Güneş</label>
+    </div>
+    <label class="er-secim"><input type="checkbox" data-yakin /> Şehirlerin yakınına ×7 yaklaş</label>
+  </div>
+  <canvas data-ana aria-label="Dünya'nın öğle kesiti ve paralel Güneş ışınları"></canvas>
+  <div class="er-uc">
+    <label class="er-kay">Üçüncü şehir <select data-uc></select></label>
+    <label class="er-kay">Okuma payı (çubuk ve gölge) <input type="range" data-okuma min="0" max="1" step="0.05" value="0.3" /><span data-okuma-yazi>0,30°</span></label>
+    <p class="er-metin" data-uc-metin aria-live="polite"></p>
+  </div>
+  <div class="er-ust" style="margin-top:0.8rem">
+    <label class="er-kay">An <input type="range" data-saat min="0" max="24" step="0.01" value="12" /><span data-saat-yazi></span></label>
+    <button type="button" data-akit aria-pressed="false">Günü akıt</button>
+  </div>
+  <canvas data-gok aria-label="İki modelde Güneş'in gün boyunca gökteki yolu"></canvas>
+  <p class="er-kucuk">Üstteki kesit hep öğle anının resmidir; saat kaydırıcısı ve "Günü akıt" onu değil, alttaki gök panellerini hareket ettirir. Soldaki kürede Güneş ufkun altına iniyor ve çapı değişmiyor. Sağdaki düz modelde, iki gölgeden bulunan yükseklikte, Güneş ufka hiç inmiyor ve gün içinde çapı gözle görülür biçimde değişiyor. İkisi de İskenderiye'nin gökyüzü için çizildi.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { gunAkitKur } from '../../scripts/kadim/eratosthenes-bolum';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-er-gun]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      gunAkitKur(kok);
+    });
+  });
+</script>

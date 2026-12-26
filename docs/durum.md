@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.50.0
+Son güncelleme: 26 Aralık 2026, v0.49.0
 
 ## Sürüm
+- **v0.49.0** Kadim Dünya · Eratosthenes: gölge ve kuyu: `kadim/medeniyetler/eratosthenes`; hesap `eratosthenes-geo.ts`, `eratosthenes-uzay.ts` (testli), 3B `eratosthenes3b.ts`. Sayfa 2 (Giza) v0.49.1, iki SRTM karosu bekliyor.
 - **v0.50.0** Yıldızların haritası (HR diyagramı): `astronomi/samanyolu/yildizlarin-haritasi`; hesap `yildiz-hesap.ts` (testli), çizim `yildiz-harita.ts`. Rengi ya da uzaklığı eksik yıldızlar gökte var, haritada yok.
 v0.38.0 (Laboratuvar masası) PR #90 birleşti; `package.json` 0.43.1'de kaldı. Kod `src/scripts/elektronik/lab/`: `cozucu.ts` (MNA, testli), `devre.ts`, `kart.ts`, `masa.ts` (sahne). Merkez: kablo inceldi, toprağa yolu olmayan düğüm 1 µS ile 0 V'a tutuluyor. v0.38.1: multimetre, sigorta, yanma, kalan hazır devreler.
 v0.43.1: fikir yolları. Veri `src/data/yollar.ts` (her yol: ad, fikir, duraklar); sayfa altındaki bölüm `AyniFikir.astro`, harita `/yollar/`. Yeni sayfa açan her sürümde uygun yola bir durak eklenmeli; yanlış adres derlemeyi durdurur.

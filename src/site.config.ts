@@ -281,6 +281,7 @@ export const bilgiEtiketleri: { id: string; ad: string; kisa: string; renk: stri
   { id: 'bulgu', ad: 'Kazı ne buldu', kisa: 'Bulgu', renk: 'var(--vurgu)', aciklama: 'Kazıda ya da ölçümde elde edilen şey: yapı, buluntu, tarih.' },
   { id: 'yorum', ad: 'Araştırmacılar ne diyor', kisa: 'Yorum', renk: 'var(--vurgu-2)', aciklama: 'Bulguları açıklayan akademik okumalar; araştırmacılar arasında değişebilir.' },
   { id: 'spekulasyon', ad: 'Spekülasyon', kisa: 'Spekülasyon', renk: '#a23b4a', aciklama: 'Akademik olarak kabul görmeyen ya da tartışmalı okumalar.' },
+  { id: 'kaynak', ad: 'Kaynak ne diyor', kisa: 'Kaynak', renk: 'var(--vurgu)', aciklama: 'Antik bir yazarın ya da bir tarihçinin yazdığı şey; kazı ya da ölçüm değil, metin.' },
   { id: 'tamamlama', ad: 'Eksiği ben tamamladım', kisa: 'Tamamlama', renk: '#8a6a2a', aciklama: 'Kazının ya da kaynağın vermediği yeri, bilinenlerden yola çıkarak şematik doldurdum; gerçekte böyle olduğunu iddia etmiyorum.' },
 ];
 

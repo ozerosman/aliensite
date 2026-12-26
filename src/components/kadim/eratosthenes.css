@@ -1,0 +1,74 @@
+/* ERATOSTHENES sayfası ortak biçimleri (v0.49.0): ana 3B sahne ve bölüm bileşenleri. Sınıflar er- ve e3- ile başlar. */
+.er { position: relative; left: 50%; width: min(1400px, calc(100vw - 2.4rem)); transform: translateX(-50%); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem 1rem 1rem; border: 1px solid var(--cizgi-parlak); border-radius: 12px; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
+.er-ust { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; }
+.er-kay { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+.er-kay input[type='range'] { flex: 1 1 8rem; min-width: 6rem; }
+.er-kay input[type='number'], .er-kay input[type='text'], .er-kay select { padding: 0.25rem 0.4rem; border: 1px solid var(--cizgi-parlak); border-radius: 6px; background: var(--zemin-2); color: var(--metin); font: inherit; max-width: 11rem; }
+.er-kay input[type='number'] { width: 5.2rem; }
+.er-kay span { font-family: var(--yazi-hud); font-size: 0.82rem; color: var(--vurgu); min-width: 3.2rem; }
+.er-dugmeler, .er-adimlar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.er button { padding: 0.35rem 0.8rem; border: 1px solid var(--cizgi-parlak); border-radius: 999px; background: var(--zemin-2); color: var(--metin); font: inherit; font-size: 0.86rem; cursor: pointer; }
+.er button:hover { border-color: var(--vurgu); }
+.er button[aria-pressed='true'] { background: var(--vurgu); color: #fff; border-color: var(--vurgu); }
+.er-kucuk { margin: 0.2rem 0; font-size: 0.8rem; color: var(--soluk); }
+.er-metin { margin: 0.5rem 0; font-size: 0.92rem; line-height: 1.5; }
+.er canvas { width: 100%; height: auto; display: block; border: 1px solid var(--cizgi-parlak); border-radius: 0.6rem; background: color-mix(in srgb, var(--zemin-2) 70%, transparent); }
+.er-arac { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.6rem 0 0.4rem; font-size: 0.88rem; }
+.er-secim { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.er-uc { margin-top: 0.6rem; }
+.er-butce { display: grid; gap: 0.5rem; }
+.er-b { display: grid; grid-template-columns: 14rem 1fr 6rem; gap: 0.2rem 0.8rem; align-items: center; }
+.er-b-cubuk { height: 14px; background: color-mix(in srgb, var(--cizgi) 60%, transparent); border-radius: 7px; overflow: hidden; }
+.er-b-cubuk span { display: block; height: 100%; border-radius: 7px; }
+.er-b-cubuk .arti { background: var(--vurgu-2); }
+.er-b-cubuk .eksi { background: var(--vurgu); }
+.er-b-cubuk .iki { background: var(--sicak); }
+.er-b-sayi { font-family: var(--yazi-hud); font-size: 0.85rem; text-align: right; }
+.er-b-not { grid-column: 1 / -1; font-size: 0.78rem; color: var(--soluk); }
+.er-sonuc { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.8rem; }
+.er-sonuc div { flex: 1 1 12rem; padding: 0.6rem 0.8rem; border: 1px solid var(--cizgi-parlak); border-radius: 0.6rem; background: var(--zemin-2); }
+.er-sonuc b { display: block; font-size: 1.15rem; }
+.er-sonuc span { font-size: 0.8rem; color: var(--soluk); }
+.er-kuyu-kontrol, .er-ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.5rem 1rem; align-items: center; }
+.er-ol-dugme { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.er-etiket { margin: 0.5rem 0 0; font-size: 0.82rem; font-weight: 600; }
+.er-etiket[data-tur='hesap'] { color: var(--vurgu-2); }
+.er-etiket[data-tur='olcum'] { color: var(--vurgu); }
+.er-etiket[data-tur='bos'] { color: var(--soluk); font-weight: 400; }
+.er canvas[data-ana], .er canvas[data-gok] { max-width: 900px; }
+.er canvas[data-donence] { max-width: 560px; }
+@media (max-width: 700px) { .er-b { grid-template-columns: 1fr 5rem; } .er-b-cubuk { grid-column: 1 / -1; } }
+
+/* — Ana 3B sahne — */
+.er3 .er-ust { display: grid; grid-template-columns: auto minmax(8rem, 1fr) minmax(10rem, 1.3fr) auto; gap: 0.4rem 1.1rem; }
+.er3 .er-ust .er-kay { flex-wrap: nowrap; }
+.er3 .er-ust .er-kay span { min-width: 4.6rem; white-space: nowrap; }
+@media (max-width: 1100px) { .er3 .er-ust { grid-template-columns: 1fr 1fr; } .er3 .er-ust .er-dugmeler { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .er3 .er-ust { grid-template-columns: minmax(0, 1fr); } .er3 .er-ust .er-kay { flex-wrap: wrap; } .er3 .er-ust .er-kay span { min-width: 0; } }
+.er3 .e3-kucuk { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: 0.25rem 0 0.5rem; }
+.e3-sahne { position: relative; width: 100%; height: clamp(440px, 46vw, 680px); border: 1px solid var(--cizgi-parlak); border-radius: 0.7rem; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--zemin-2) 55%, #bcd5e6) 0%, color-mix(in srgb, var(--zemin-2) 90%, transparent) 100%); touch-action: pan-y; }
+.e3-sahne::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0b1226 0%, #1d2540 100%); opacity: var(--gece, 0); pointer-events: none; }
+.e3-sahne .e3-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border: 0; border-radius: 0; background: none; cursor: grab; }
+.e3-sahne .e3-tuval:active { cursor: grabbing; }
+.e3-etiketler { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.e3-et { position: absolute; left: 0; top: 0; padding: 1px 7px; border-radius: 5px; font-family: var(--yazi-hud); font-size: 12px; line-height: 1.35; white-space: nowrap; background: color-mix(in srgb, var(--zemin) 82%, transparent); color: var(--metin); border: 1px solid transparent; text-align: center; }
+.e3-et i { font-style: normal; color: var(--soluk); }
+.e3-et.sy { border-color: var(--vurgu-2); color: var(--vurgu-2); }
+.e3-et.al { border-color: var(--vurgu); color: var(--vurgu); }
+.e3-et.sicak { border-color: var(--sicak); color: var(--sicak); }
+.e3-et.soluk { color: var(--soluk); }
+.e3-et.kucuk { font-size: 11px; }
+.e3-ust-sol, .e3-ust-sag, .e3-alt-bar { position: absolute; z-index: 2; font-family: var(--yazi-hud); font-size: 12px; }
+.e3-ust-sol { left: 10px; top: 8px; max-width: 70%; padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--zemin) 80%, transparent); }
+.e3-ust-sag { right: 10px; top: 8px; display: flex; gap: 6px; }
+.e3-alt-bar { left: 10px; right: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; padding: 5px 10px; border-radius: 8px; background: color-mix(in srgb, var(--zemin) 84%, transparent); }
+.e3-alt-bar input[type='range'] { flex: 0 1 220px; min-width: 110px; }
+.e3-buyutme { font-size: 12px; color: var(--metin); }
+.e3-buyutme b { font-size: 14px; color: var(--sicak); }
+.e3-buyutme small { color: var(--soluk); font-size: 11px; margin-left: 0.4rem; }
+.e3-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; align-items: center; margin-top: 0.6rem; }
+.e3-bar .er-kay input[type='range'] { flex: 0 1 150px; }
+.er3 .er-adimlar { margin-top: 0.6rem; }
+.er3:fullscreen { width: 100vw; height: 100vh; left: 0; transform: none; margin: 0; border-radius: 0; display: flex; flex-direction: column; background: var(--zemin); overflow: auto; }
+.er3:fullscreen .e3-sahne { flex: 1 1 auto; height: auto; min-height: 320px; }
+@media (max-width: 700px) { .e3-sahne { height: 420px; } }

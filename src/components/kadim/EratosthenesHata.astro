@@ -1,0 +1,26 @@
+---
+// ERATOSTHENES · Hata nereden geliyor (v0.49.0): dört kalem tek başına, sonuç kartları. Hesap: eratosthenes-geo.ts (hataButcesi).
+// MDX içinde: <EratosthenesHata />
+import './eratosthenes.css';
+---
+
+<figure class="er" data-er-hata>
+  <div class="er-ust">
+    <label class="er-kay">Yıl (MÖ) <input type="number" data-yil min="1" max="6000" step="1" value="240" inputmode="numeric" /><span data-yil-yazi></span></label>
+  </div>
+  <div class="er-butce" data-butce></div>
+  <div class="er-sonuc" data-sonuc></div>
+  <p class="er-kucuk">Her çubuk, kalemin sonuca tek başına kattığı payı gösterir (öbürleri kusursuz varsayılarak). Sayılar bu sayfanın kendi hesabından; seçtiğin yıla göre değişir.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { hataKur } from '../../scripts/kadim/eratosthenes-bolum';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-er-hata]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      hataKur(kok);
+    });
+  });
+</script>

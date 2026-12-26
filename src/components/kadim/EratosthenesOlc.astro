@@ -1,0 +1,37 @@
+---
+// ERATOSTHENES · Kendin ölç (v0.49.0): kendi çubuk ve gölge ölçümünle Dünya'nın çevresi. Kutular boş başlar.
+// Hesap: eratosthenes-geo.ts (kendinOlc). "Modelden doldur" ana sahnedeki yıl ve günü kullanır. MDX içinde: <EratosthenesOlc />
+import './eratosthenes.css';
+---
+
+<figure class="er" data-er-olc>
+  <div class="er-ol">
+    <label class="er-kay">1. şehir <select data-ol-a></select></label>
+    <label class="er-kay">2. şehir <select data-ol-b></select></label>
+    <label class="er-kay">1. çubuk (cm) <input type="text" inputmode="decimal" data-ol-ca /></label>
+    <label class="er-kay">1. gölge (cm) <input type="text" inputmode="decimal" data-ol-ga /></label>
+    <label class="er-kay">2. çubuk (cm) <input type="text" inputmode="decimal" data-ol-cb /></label>
+    <label class="er-kay">2. gölge (cm) <input type="text" inputmode="decimal" data-ol-gb /></label>
+    <label class="er-kay">Şehirler arası (km) <input type="text" inputmode="decimal" data-ol-u /></label>
+  </div>
+  <div class="er-ol-dugme">
+    <button type="button" data-ol-uzaklik>Uzaklığı şehirlerden al</button>
+    <button type="button" data-ol-doldur>Modelden doldur</button>
+    <button type="button" data-ol-temizle>Temizle</button>
+  </div>
+  <p class="er-etiket" data-ol-etiket></p>
+  <p class="er-metin" data-ol-sonuc aria-live="polite"></p>
+  <p class="er-kucuk">Aynı gün, her iki yerde de yerel öğle anında (Güneş en yüksekteyken) ölç. Çubuğu su terazisiyle dik tut, gölgenin ucunu kenarın ortasından oku. "Modelden doldur", sahnenin üstündeki yıl ve günü kullanır.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { kendinOlcKur } from '../../scripts/kadim/eratosthenes-bolum';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-er-olc]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '1';
+      kendinOlcKur(kok);
+    });
+  });
+</script>
