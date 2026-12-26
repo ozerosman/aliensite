@@ -3,6 +3,7 @@
 import { animAcik } from '../ayarlar.js';
 import { sayfada, ayrilirkenYap } from '../sayfa';
 import { donguKur } from '../sim/dongu';
+import { kabartmaKur } from './sure-yol-kabartma.ts';
 import kiyi from '../../data/kuran/kiyi.json';
 import iklim from '../../data/kuran/iklim.json';
 import yolYerleri from '../../data/kuran/yol-yerler.json';
@@ -49,6 +50,7 @@ export function sureYolKur(kok: HTMLElement) {
   const ctx = tuval.getContext('2d');
   if (!ctx) return;
   const c = ctx;
+  let kabartma: HTMLCanvasElement | null = null;
   const baslikEl = kok.querySelector<HTMLElement>('[data-sy-baslik]')!;
   const okuEl = kok.querySelector<HTMLElement>('[data-sy-oku]')!;
   const yaziEl = kok.querySelector<HTMLElement>('[data-sy-yazi]')!;
@@ -263,7 +265,7 @@ export function sureYolKur(kok: HTMLElement) {
       }
       const yerler = (veri.yerler ?? []).map((id) => yerMap.get(id)!).map((y) => ({ ...y, vurgu: false }));
       const ornekler = grafikOran > 0.02 ? istasyonlar.filter((x) => x.rol !== 'durak').map((x) => ({ ad: x.ad, enlem: x.enlem, boylam: x.boylam })) : [];
-      haritaCiz(c, mR, { kamera, yerler, yollar: yolDurumu(s), ornekler, zaman: dinlen ? 0 : zaman, etiketler: [] }, kiyi as any);
+      haritaCiz(c, mR, { kamera, yerler, yollar: yolDurumu(s), ornekler, zaman: dinlen ? 0 : zaman, etiketler: [], kabartma }, kiyi as any);
       if (gW > 8) grafikCiz(c, { x: w - gW, y: 0, w: gW, h }, {
         istasyonlar, uyari: iklim.uyari, donem: iklim.donem, mevsim, bulunamayan: iklim.bulunamayan, gunes: Object.fromEntries(gunes),
       });
@@ -277,6 +279,7 @@ export function sureYolKur(kok: HTMLElement) {
   window.addEventListener('resize', tekKare);
   kok.addEventListener('sy:degisti', tekKare);
   requestAnimationFrame(() => kare(0.016));
+  if (kok.dataset.arazi) void kabartmaKur(kok.dataset.arazi).then((k) => { kabartma = k; kirli = true; tekKare(); });
 
   ayrilirkenYap(() => {
     gozlemci?.disconnect();

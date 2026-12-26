@@ -2,6 +2,7 @@
 // SURE YOL PANELİ (v0.44): yolculuk surelerinin üstüne yapışan, tam genişlikte yol sahnesi; okunan ayete göre değişir.
 //   <SureYolu sure="106" />      veri: src/data/kuran/sure/<no>-yol.json     çizim: src/scripts/kuran/sure-yol.ts
 // Sahneler koda gömülü değildir. Kıyı çizgisi Natural Earth'ten, sıcaklıklar JMA ClimatView normallerinden (1991–2020), yani bugünün iklimidir.
+import { dosya } from '../../lib/icerik';
 interface Props { sure: string }
 const { sure } = Astro.props;
 const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/sure/*-yol.json', { eager: true });
@@ -10,14 +11,14 @@ if (!veri) throw new Error(`SureYolu: ${sure}-yol.json yok.`);
 const harita = veri.tur === 'harita';
 ---
 
-<section class="sy" data-sy aria-label={harita ? 'Yol sahnesi' : 'At sahnesi'}>
+<section class="sy" data-sy data-arazi={harita ? dosya('kuran/arazi/taban.png') : undefined} aria-label={harita ? 'Yol sahnesi' : 'At sahnesi'}>
   <div class="sy-bar">
     <p class="sy-baslik" data-sy-baslik aria-live="polite"></p>
     <details class="sy-detay">
       <summary>Sahne hakkında</summary>
       <p class="sy-not">
         {harita
-          ? 'Kıyı çizgisi Natural Earth’ten. Yol çizgileri şematiktir: şehirleri düz birleştirir, gerçek yol değildir. Akan ışık yönü ve zamanı gösterir; kimseyi temsil etmez. Grafikteki sıcaklıklar JMA ClimatView normalleridir (1991–2020): bugünün iklimidir, 6. ya da 7. yüzyılın sıcaklığı değil; işe yarayan şey, yüksekliğe ve denize göre farkların yönüdür. Güneş yükseklikleri sitenin astronomi hesabından (Meeus) gelir.'
+          ? 'Kıyı çizgisi Natural Earth’ten, kabartma NOAA ETOPO5 yükseklik verisinden (yaklaşık 9 km çözünürlük; ışık harita geleneğiyle kuzeybatıdan). Yol çizgileri şematiktir: şehirleri düz birleştirir, gerçek yol değildir. Akan ışık yönü ve zamanı gösterir; kimseyi temsil etmez. Grafikteki sıcaklıklar JMA ClimatView normalleridir (1991–2020): bugünün iklimidir, 6. ya da 7. yüzyılın sıcaklığı değil; işe yarayan şey, yüksekliğe ve denize göre farkların yönüdür. Güneş yükseklikleri sitenin astronomi hesabından (Meeus) gelir.'
           : 'Çizim ayetin yorumu değil, bir ağır çekim çizimidir: at yorumuna göre dörtnala yürüyüşü. Kimse çizilmiyor. Ayakların yere basma sırası ve zamanlaması şematiktir; taşın taşa çarpma anı da öyle. Hareket gerçek hızın çok yavaşlatılmış hâlidir.'}
       </p>
     </details>

@@ -91,6 +91,8 @@ export interface HaritaDurum {
   /** Haritada işaretlenen sıcaklık örnek istasyonları (yolun durağı değil; ayrı işaretle çizilir). */
   ornekler: { ad: string; enlem: number; boylam: number }[];
   zaman: number;
+  /** Yükseklikten boyanmış kara (28–64° D, 6–42° K); yoksa kara düz */
+  kabartma?: HTMLCanvasElement | null;
   etiketler: { enlem: number; boylam: number; yazi: string }[];
   yazi?: string;
 }
@@ -102,7 +104,12 @@ export function haritaCiz(c: CanvasRenderingContext2D, r: Dikdortgen, d: HaritaD
   c.save();
   c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
   c.fillStyle = DENIZ; c.fillRect(r.x, r.y, r.w, r.h);
-  c.fillStyle = KARA; c.strokeStyle = KIYI; c.lineWidth = 1;
+  if (d.kabartma) { // kabartma yalnız karada: kıyı çokgenleriyle kırpılır
+    c.save(); c.beginPath();
+    for (const halka of kiyi.halkalar) halka.forEach(([bx, by], i) => { const [x, y] = p(bx, by); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.clip(); const [x0, y0] = p(28, 42), [x1, y1] = p(64, 6); c.imageSmoothingQuality = 'high'; c.drawImage(d.kabartma, x0, y0, x1 - x0, y1 - y0); c.restore();
+  }
+  c.fillStyle = d.kabartma ? 'rgba(0,0,0,0)' : KARA; c.strokeStyle = KIYI; c.lineWidth = 1;
   for (const halka of kiyi.halkalar) {
     let gorunur = false;
     for (const [bx, by] of halka) if (bx >= d.kamera[0] - 2 && bx <= d.kamera[2] + 2 && by >= d.kamera[1] - 2 && by <= d.kamera[3] + 2) { gorunur = true; break; }
@@ -422,22 +429,40 @@ export function atCiz(c: CanvasRenderingContext2D, w: number, h: number, d: AtDu
       }
     }
   }
-  // At silueti
-  const [gx, gy] = poz.govde;
-  c.fillStyle = '#17141a'; c.strokeStyle = '#17141a'; c.lineCap = 'round'; c.lineJoin = 'round';
-  c.beginPath(); c.ellipse(px(gx), py(gy), 0.78 * s, 0.24 * s, -0.04, 0, 7); c.fill();
-  // boyun ve baş
-  c.beginPath();
-  c.moveTo(px(0.55), py(gy + 0.1)); c.lineTo(px(1.05), py(gy + 0.5)); c.lineTo(px(1.32), py(gy + 0.42)); c.lineTo(px(1.36), py(gy + 0.28));
-  c.lineTo(px(1.12), py(gy + 0.3)); c.lineTo(px(0.7), py(gy - 0.12)); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(px(1.0), py(gy + 0.5)); c.lineTo(px(1.02), py(gy + 0.62)); c.lineTo(px(1.08), py(gy + 0.5)); c.fill(); // kulak
-  // kuyruk
-  c.lineWidth = 0.045 * s; c.beginPath(); c.moveTo(px(-0.72), py(gy + 0.08)); c.quadraticCurveTo(px(-1.1), py(gy + 0.2 + 0.08 * Math.sin(6.283 * phi)), px(-1.3), py(gy - 0.12)); c.stroke();
-  // bacaklar
-  c.lineWidth = 0.085 * s;
-  poz.ayaklar.forEach((a) => {
-    c.beginPath(); c.moveTo(px(a.kalca[0]), py(a.kalca[1])); c.lineTo(px(a.diz[0]), py(a.diz[1])); c.lineTo(px(a.x), py(a.y + 0.03)); c.stroke();
-  });
+  // At silueti: gövde, boyun ve baş tek eğri; bacaklar kalçadan toynağa incelir. Uzak yandaki iki bacak biraz açık.
+  const gy = poz.govde[1], P = (x: number, y: number): [number, number] => [px(x), py(gy + y)], sal = 0.03 * Math.sin(2 * Math.PI * (phi + 0.15));
+  const KOYU = '#17141a', UZAK = '#2b262e';
+  const bacak = (a: AyakPozu, on: boolean, renk: string) => {
+    const n: [number, number][] = [a.kalca, a.diz, [a.x, a.y + 0.05]], dx = n[2][0] - n[1][0], dy = n[2][1] - n[1][1], bl = Math.hypot(dx, dy) || 1;
+    // bilek: dizden toynağa giden yolun sonuna doğru; toynak havadayken geriye kıvrılır
+    const kiv = a.temas ? 0 : 0.045 * Math.sin(Math.PI * Math.min(1, a.y / 0.2)), bilek: [number, number] = [n[1][0] + dx * 0.8 - (dy / bl) * -kiv, n[1][1] + dy * 0.8 + (dx / bl) * kiv];
+    const y: [number, number][] = [[n[0][0], n[0][1] + 0.07], [(n[0][0] + n[1][0]) / 2, (n[0][1] + n[1][1]) / 2], n[1], [n[1][0] + dx * 0.4, n[1][1] + dy * 0.4], bilek, n[2]];
+    const g = on ? [0.115, 0.075, 0.046, 0.029, 0.032, 0.03] : [0.175, 0.11, 0.05, 0.031, 0.034, 0.031];
+    const sol: [number, number][] = [], sag: [number, number][] = [];
+    y.forEach((q, i) => { const o = y[Math.max(0, i - 1)], e = y[Math.min(y.length - 1, i + 1)], tx = e[0] - o[0], ty = e[1] - o[1], L = Math.hypot(tx, ty) || 1; sol.push([q[0] - (ty / L) * g[i], q[1] + (tx / L) * g[i]]); sag.unshift([q[0] + (ty / L) * g[i], q[1] - (tx / L) * g[i]]); });
+    const cev = [...sol, ...sag]; c.fillStyle = renk; c.beginPath();
+    cev.forEach((q, i) => { const e = cev[(i + 1) % cev.length], mx = (q[0] + e[0]) / 2, my = (q[1] + e[1]) / 2; i ? c.quadraticCurveTo(px(q[0]), py(q[1]), px(mx), py(my)) : c.moveTo(px(mx), py(my)); });
+    c.closePath(); c.fill();
+    // toynak
+    const eg = a.temas ? 0 : -0.55 * Math.min(1, a.y / 0.15); c.save(); c.translate(px(a.x), py(a.y + 0.05)); c.rotate(-eg); c.beginPath(); c.moveTo(-0.03 * s, -0.012 * s); c.lineTo(0.032 * s, -0.012 * s); c.lineTo(0.062 * s, 0.05 * s); c.lineTo(-0.04 * s, 0.05 * s); c.closePath(); c.fill(); c.restore();
+  };
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  bacak(poz.ayaklar[0], false, UZAK); bacak(poz.ayaklar[2], true, UZAK);
+  // kuyruk: kıl demeti, koşunun rüzgârıyla geriye
+  c.strokeStyle = KOYU;
+  for (let k = 0; k < 16; k++) { const f = k / 15, sl = 0.05 * Math.sin(2 * Math.PI * phi - 1.5 * f); c.lineWidth = (0.034 - 0.016 * f) * s; c.beginPath(); c.moveTo(...P(-0.74, 0.12)); c.bezierCurveTo(...P(-0.95, 0.24 - 0.05 * f), ...P(-1.15, 0.16 - 0.16 * f + sl), ...P(-1.38 + 0.16 * f, -0.04 - 0.26 * f + 1.4 * sl)); c.stroke(); }
+  const B = sal, eg = (x0: number, y0: number, x1: number, y1: number, x: number, y: number) => c.bezierCurveTo(...P(x0, y0), ...P(x1, y1), ...P(x, y));
+  c.fillStyle = KOYU; c.beginPath(); c.moveTo(...P(-0.76, 0.1));
+  eg(-0.7, 0.23, -0.52, 0.25, -0.38, 0.21); eg(-0.2, 0.17, 0.02, 0.14, 0.2, 0.18); eg(0.33, 0.23, 0.42, 0.25, 0.5, 0.27); // sağrı, bel, cidago
+  eg(0.66, 0.4, 0.8, 0.55 + B, 0.98, 0.65 + B); // yele çizgisi
+  eg(1.02, 0.68 + B, 1.07, 0.67 + B, 1.1, 0.62 + B); eg(1.2, 0.53 + B, 1.29, 0.42 + B, 1.38, 0.31 + B); eg(1.41, 0.27 + B, 1.4, 0.22 + B, 1.35, 0.21 + B); // alın, burun
+  eg(1.3, 0.2 + B, 1.28, 0.24 + B, 1.23, 0.26 + B); eg(1.17, 0.28 + B, 1.12, 0.29 + B, 1.07, 0.33 + B); eg(1.0, 0.38 + B, 0.97, 0.4 + B, 0.95, 0.36 + B); // ağız, çene, gırtlak
+  eg(0.87, 0.24 + B * 0.6, 0.8, 0.12, 0.74, 0.0); eg(0.72, -0.12, 0.62, -0.21, 0.46, -0.23); // göğüs
+  eg(0.2, -0.27, -0.1, -0.23, -0.3, -0.15); eg(-0.42, -0.1, -0.55, -0.12, -0.68, -0.1); eg(-0.78, -0.06, -0.81, 0.02, -0.76, 0.1); c.closePath(); c.fill();
+  for (const [kx, r] of [[1.0, UZAK], [1.035, KOYU]] as [number, string][]) { c.fillStyle = r; c.beginPath(); c.moveTo(...P(kx - 0.035, 0.63 + B)); eg(kx - 0.05, 0.71 + B, kx - 0.02, 0.77 + B, kx + 0.005, 0.79 + B); eg(kx + 0.04, 0.74 + B, kx + 0.045, 0.68 + B, kx + 0.03, 0.62 + B); c.fill(); } // kulaklar
+  // yele: ense boyunca, geriye savrulan kıllar
+  c.strokeStyle = KOYU; for (let k = 0; k < 22; k++) { const f = k / 21, x = 0.5 + 0.5 * f, y = 0.27 + 0.38 * f ** 0.92 + B * f, dal = 0.035 * Math.sin(2 * Math.PI * phi + 5 * f); c.lineWidth = 0.022 * s; c.beginPath(); c.moveTo(...P(x, y - 0.02)); c.quadraticCurveTo(...P(x - 0.08, y + 0.07 + dal), ...P(x - 0.2, y + 0.035 + 1.6 * dal)); c.stroke(); }
+  bacak(poz.ayaklar[1], false, KOYU); bacak(poz.ayaklar[3], true, KOYU);
   // Ayakların yere basma numaraları
   if (d.numara) {
     c.font = '600 12px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
