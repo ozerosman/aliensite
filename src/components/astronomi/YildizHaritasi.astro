@@ -1,0 +1,62 @@
+---
+// YILDIZLARIN HARİTASI (v0.50.0): Ankara'nın göğündeki yıldızlar sıcaklık ve ışıma gücüne göre diziliyor (Hertzsprung–Russell diyagramı).
+// Hesap src/scripts/astronomi/yildiz-hesap.ts, çizim yildiz-harita.ts. Veri: gokyuzu.json + yakin.json (KAYNAK.txt).
+import Hud from '../gorsel/Hud.astro';
+import { dosya } from '../../lib/icerik';
+const secmeler = ['Güneş', 'Betelgeuse', 'Rigel', 'Sirius', 'Sirius B', 'Proxima Centauri'];
+---
+
+<figure class="yh" data-yildiz-haritasi data-veri={dosya('astronomi/gokyuzu.json')} data-yakin={dosya('astronomi/yakin.json')}>
+  <div class="yh-ust">
+    <button class="dugme yh-ana" type="button" data-oynat>Haritaya diz</button>
+    <label class="yh-kay"><span>gök</span><input type="range" data-u min="0" max="1" step="0.002" value="0" aria-label="Gökyüzünden haritaya" /><span>harita</span></label>
+    <div class="yh-dug" role="group" aria-label="Hangi yıldızlar">
+      <button class="dugme" type="button" data-kume="goz" aria-pressed="true">Gözle görünenler</button>
+      <button class="dugme" type="button" data-kume="yakin" aria-pressed="false">En yakınlar</button>
+      <button class="dugme" type="button" data-kume="iki" aria-pressed="false">İkisi</button>
+    </div>
+    <button class="dugme yh-sag" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+  </div>
+  <div class="yh-iki">
+    <div class="yh-kap"><canvas data-tuval role="img"></canvas><div class="yh-ipucu" data-ipucu hidden></div></div>
+    <div class="yh-yan">
+      <p class="yh-sayim" data-sayim aria-live="polite"></p>
+      <div data-hud-kap><Hud baslik="Seçili yıldız" nokta="secili" satirlar={[{ ad: 'Türü', id: 'tur', sonuc: true }, { ad: 'Uzaklığı', id: 'uzak' }, { ad: 'Yüzeyi', id: 'sicak' }, { ad: 'Işıma gücü', id: 'guc' }, { ad: 'Yarıçapı', id: 'yari' }, { ad: 'Gözle en fazla', id: 'menzil' }]} /></div>
+      <canvas class="yh-boy" data-boy aria-hidden="true"></canvas>
+      <p class="yh-cumle" data-cumle aria-live="polite"></p>
+      <div class="yh-dug">{secmeler.map((s) => <button class="dugme" type="button" data-sec={s}>{s}</button>)}</div>
+      <label class="yh-tik"><input type="checkbox" data-yaricap checked /> Eşit yarıçap çizgileri</label>
+    </div>
+  </div>
+  <p class="yh-not"><span data-an></span>. <span data-eksik></span> Yıldızlar: <a href="https://github.com/astronexus/HYG-Database">HYG Database</a> (CC BY-SA 4.0). Noktaların rengi yüzey sıcaklığından; boyları yarıçapla büyüyor ama gerçek oranda değil.</p>
+</figure>
+
+<style>
+  .yh { --yh-tuval: clamp(460px, calc(100vh - 210px), 760px); position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.8rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: #05070f; }
+  .yh:fullscreen { --yh-tuval: calc(100vh - 125px); left: 0; transform: none; width: 100vw; margin: 0; border-radius: 0; overflow: auto; }
+  .yh-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
+  .yh-ana { border-color: var(--vurgu); color: var(--vurgu); min-width: 9.5em; }
+  .yh-kay { display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; color: var(--soluk); }
+  .yh-kay input { width: 200px; accent-color: var(--vurgu); }
+  .yh-sag { margin-left: auto; }
+  .yh-iki { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0.9rem; }
+  .yh-kap { position: relative; border: 1px solid var(--cizgi); border-radius: 10px; overflow: hidden; }
+  .yh-kap canvas { display: block; width: 100%; height: var(--yh-tuval); }
+  .yh-ipucu { position: absolute; pointer-events: none; padding: 0.3rem 0.55rem; font: 13px/1.45 var(--yazi-hud); color: var(--metin); background: #0a1020ee; border: 1px solid var(--cizgi-parlak); border-radius: 6px; white-space: nowrap; }
+  .yh-sayim { font-size: 0.98rem; line-height: 1.5; margin: 0 0 0.8rem; min-height: 4.5em; }
+  .yh-sayim :global(b) { color: var(--vurgu); font-weight: 600; }
+  .yh-boy { display: block; width: 100%; height: 130px; margin-top: 0.6rem; }
+  .yh-cumle { font-size: 0.92rem; line-height: 1.55; margin: 0.6rem 0; min-height: 4.7em; }
+  .yh-dug { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .yh [data-kume][aria-pressed='true'], .yh [data-tam][aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .yh-tik { display: block; margin-top: 0.7rem; font-size: 0.86rem; color: var(--soluk); }
+  .yh-not { font-size: 0.8rem; color: var(--soluk); margin: 0.6rem 0 0; }
+  .yh [hidden] { display: none; }
+  @media (max-width: 900px) { .yh-iki { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-yildiz-haritasi]').forEach((k) => yakindaCalistir(k, async () => (await import('../../scripts/astronomi/yildiz-harita')).haritaKur(k))));
+</script>

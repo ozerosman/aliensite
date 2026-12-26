@@ -52,6 +52,7 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/temel-komponentler/led', cumle: 'Elektron daha düşük bir düzeye iniyor, aradaki fark tek renk foton.' },
     { sayfa: 'fizik/lazer-ve-optik/nufus-tersleme', cumle: 'Üst düzeyi alttakinden kalabalık tutmak.' },
     { sayfa: 'fizik/lazer-ve-optik/lazer-kosullari', cumle: 'Gelen foton bir eşini daha çıkarıyor; ışık çoğalıyor.' },
+    { sayfa: 'astronomi/samanyolu/yildizlarin-haritasi', cumle: 'Bir yıldızın rengi yüzeyinin sıcaklığını söylüyor.' },
     { sayfa: 'astronomi/gunes-sistemi/gezgin', cumle: "Güneş'ten ışık gönder, gezegenlere ne zaman vardığını izle." },
   ] },
   { id: 'gok', ad: 'Aynı gök', fikir: 'Ayetin andığı, gözün gördüğü ve hesabın çizdiği aynı gökyüzü. Biri ötekinin kanıtı değil; yan yana duruyorlar.', duraklar: [
@@ -59,6 +60,7 @@ export const yollar: Yol[] = [
     { sayfa: 'kuran/sureler/tarik', cumle: 'Gece beliren yıldız; hangisi olduğunu ayet söylemiyor.' },
     { sayfa: 'kuran/sureler/yasin', cumle: '"Her biri bir felekte yüzüyor": felek kelimesinin yolu.' },
     { sayfa: 'astronomi/gokyuzu/takimyildizlari', cumle: 'Bu gece bulunduğun yerden ne görünüyor.' },
+    { sayfa: 'astronomi/samanyolu/yildizlarin-haritasi', cumle: 'Aynı gökteki yıldızlar, bu kez sıcaklıklarına göre dizili.' },
     { sayfa: 'astronomi/gunes-sistemi/dunyadan-bakinca', cumle: 'Mevsim, tutulma ve geri giden Mars; aynı anda uzaydan ve yerden.' },
     { sayfa: 'astronomi/teleskop/bu-gece', cumle: 'Kendi teleskobumla bu gece neye bakabilirim.' },
   ] },
