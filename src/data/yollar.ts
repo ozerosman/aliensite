@@ -11,6 +11,7 @@ export const yollar: Yol[] = [
     { sayfa: 'matematik-tezgahi/karmasik-seriler/karmasik-sayilar', cumle: 'Birim çemberde dönen bir ok; salınım onun bir eksendeki izi.' },
     { sayfa: 'matematik-tezgahi/karmasik-seriler/fourier-serisi', cumle: 'Köşeli dalga bile basit salınımların toplamı.' },
     { sayfa: 'fizik/lazer-ve-optik/kovuk-modlari', cumle: 'Gitar teli gibi: iki ayna arasında yalnız boyuna uyan dalgalar yaşıyor.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Kontrol kazancı yükselince geciken motor düzeltmeyi hataya çeviriyor, roket salınıyor.' },
   ] },
   { id: 'ust-uste', ad: 'Üst üste binme', fikir: 'İki dalga buluşunca toplanır. Bazen büyürler, bazen birbirini söndürürler.', duraklar: [
     { sayfa: 'fizik/dalga-optigi/cift-yarik', cumle: 'İki yarıktan gelen ışık ekranda çizgi çizgi toplanıyor.' },
@@ -32,6 +33,7 @@ export const yollar: Yol[] = [
     { sayfa: 'matematik-tezgahi/fonksiyonlar/taylor-serisi', cumle: 'Bir noktada uyan polinom, terim ekledikçe daha uzağa uyuyor.' },
     { sayfa: 'fizik/klasik-mekanik/basit-sarkac', cumle: 'Küçük açıda sarkaç yay gibi; büyük açıda bu yalan oluyor.' },
     { sayfa: 'fizik/elektromanyetik-teori/yuklu-disk', cumle: 'Yüzeye yaklaşınca alan uzaklıktan bağımsız.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Eğimi küçük tutunca roketin dönmesi bir yaylı kütle denklemine iniyor; kazancı oradan okuyorum.' },
   ] },
   { id: 'alan', ad: 'Alan ve yokuş', fikir: 'Her noktaya bir sayı yaz; alan, o sayıların yokuşudur.', duraklar: [
     { sayfa: 'matematik-tezgahi/fonksiyonlar/gradyan', cumle: 'Yokuşun en dik yönü. Elektrik alanı da potansiyelin yokuşu.' },
@@ -93,5 +95,6 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/temel-komponentler/led', cumle: 'Seri direnç neden şart.' },
     { sayfa: 'elektronik/laboratuvar/masa', cumle: 'Devreyi önce breadboard’da kurup osiloskopta görmek.' },
     { sayfa: 'projeler/utuyle-pcb', cumle: 'Yolları ütüyle bakıra geçirip kartı basmak.' },
+    { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Kart uçuşta ne yapıyor: sensörden işlemciye, sürücüye, her adım kaç milisaniye.' },
   ] },
 ];

@@ -1,0 +1,157 @@
+---
+// DİKEY İNİŞ ROKETİ (v0.47.0). Önce ben indiririm (klavye), sonra PID ve LQR indirir; sensör gürültüsü, geciken motor, barometre hatası,
+// GNSS, lazer ve Kalman süzgeci tek tek açılıp kapanır; aviyonik panelinde veri akışı ve gecikmeler canlı görünür.
+// Hesap: scripts/roket/ (testli, DOM'suz). Sahne ve arayüz: scripts/roket/arayuz.ts. ARAÇ DEĞERLERİ ÖRNEKTİR (araclar/*.tanim.ts).
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+---
+
+<figure class="emt tz ot rk" data-dil="v11" data-roket data-bag>
+  <div class="emt-ust ot-ust">
+    <div>
+      <p class="ot-baslik">Dikey iniş <em>roketi</em> <span class="rk-ornek" data-ornek>örnek değerler</span></p>
+      <p class="tz-kucuk" data-arac-ad></p>
+    </div>
+    <div class="tz-dugmeler">
+      <span class="ot-sure"><b data-sayac>0,0 s</b></span>
+      <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+      <button class="dugme" type="button" data-bas>Yeniden başlat (R)</button>
+    </div>
+  </div>
+
+  <div class="rk-sec">
+    <div class="rk-grup" role="group" aria-label="Kim indiriyor">
+      <button class="dugme" type="button" data-mod="ben" aria-pressed="true">Ben indiriyorum</button>
+      <button class="dugme" type="button" data-mod="pid" aria-pressed="false">PID indirsin</button>
+      <button class="dugme" type="button" data-mod="lqr" aria-pressed="false">LQR indirsin</button>
+    </div>
+    <label class="rk-alan"><span>Senaryo</span><select data-sen></select></label>
+    <label class="rk-alan"><span>Tohum</span><input type="number" data-tohum min="1" max="9999" step="1" /></label>
+    <label class="rk-alan"><span>Motor</span><select data-motor><option value="kisilabilir">Kısılabilir</option><option value="sabit">Sabit itki</option></select></label>
+    <label class="rk-alan rk-yardim"><span>Pilot</span><span class="rk-yardim-i"><input type="checkbox" data-yardim checked /> Eğim yardımcısı</span></label>
+    <label class="rk-alan"><span>Hız</span><select data-hiz><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option></select></label>
+    <label class="rk-alan"><span>Kamera</span><select data-kamera><option value="takip" selected>Roketi izle</option><option value="yer">Yerden geniş</option></select></label>
+  </div>
+
+  <div class="tz-sahne rk-sahne" data-sahne tabindex="0" role="application" aria-label="Roket sahnesi. Yön tuşları gaz ve itki yönü, boşluk motoru keser, R yeniden başlatır.">
+    <div class="hud-kutular tz-hud" data-hud-yer></div>
+    <p class="rk-uyari" data-asili hidden></p>
+    <p class="rk-sonuc" data-sonuc hidden></p>
+    <p class="rk-ipucu" data-ipucu>Sahneye tıkla, sonra: <kbd>↑</kbd><kbd>↓</kbd> gaz · <kbd>←</kbd><kbd>→</kbd> itki yönü · <kbd>Boşluk</kbd> motoru kes · <kbd>R</kbd> yeniden · <kbd>P</kbd> duraklat</p>
+  </div>
+
+  <div class="rk-grafikler">
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">YÜKSEKLİK</span><label class="tz-kucuk rk-mini"><input type="checkbox" data-yakin /> son 12 m</label></header><canvas class="tz-grafik" data-g="yuk" aria-label="Gerçek, ölçülen ve Kalman ile tahmin edilen yükseklik"></canvas></section>
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">YÜKSEKLİK HATASI</span><span class="tz-kucuk">ölçüm − gerçek</span></header><canvas class="tz-grafik" data-g="hata" aria-label="Yükseklik hatası; lazer devreye girince tahminin toparlanması"></canvas></section>
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">KURTARILAMAZ BÖLGE</span><span class="tz-kucuk" data-bolge-not></span></header><canvas class="tz-grafik" data-g="bolge" aria-label="Aşağı hıza göre durmak için gereken en küçük yükseklik"></canvas></section>
+    <section class="tz-kutu"><header class="tz-baslik ot-bas"><span class="etiket">EĞİM VE GİMBAL</span><span class="tz-kucuk">son 12 s</span></header><canvas class="tz-grafik" data-g="tutum" aria-label="Eğim, tahmin edilen eğim ve gimbal açısı"></canvas></section>
+  </div>
+
+  <div class="rk-karsi">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">BENİM UÇUŞUM ve KONTROLCÜNÜN UÇUŞU</span><button class="dugme" type="button" data-hesapla>Kontrolcüleri aynı koşulda uçur</button></header>
+      <div class="rk-karsi-g">
+        <canvas class="tz-grafik" data-k="h" aria-label="Yüksekliğin zamanla değişimi, üç uçuş üst üste"></canvas>
+        <canvas class="tz-grafik" data-k="x" aria-label="Yatay konumun zamanla değişimi, üç uçuş üst üste"></canvas>
+        <canvas class="tz-grafik" data-k="th" aria-label="Eğimin zamanla değişimi, üç uçuş üst üste"></canvas>
+      </div>
+      <p class="tz-kucuk" data-karsi-not>Bir uçuş bitince öbür kontrolcüler aynı senaryo, aynı tohum ve aynı anahtarlarla uçurulup üst üste çizilir. Ayar değişince tablo satırında “farklı koşul” yazar.</p>
+      <table class="rk-tablo" data-tablo aria-label="İniş ölçümleri">
+        <thead><tr><th></th><th>iniş hızı</th><th>yatay hız</th><th>eğim</th><th>kalan yakıt</th><th>yer değiştirme</th><th>süre</th><th>sonuç</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="rk-alt">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">SENSÖRLER VE SÜZGEÇ</span></header>
+      <div class="rk-anahtarlar" data-anahtarlar></div>
+      <p class="tz-kucuk">Anahtar kapalıyken sensör gürültüsüz ve sapmasızdır; örnekleme hızı ve gecikme yine de kalır (GNSS ve lazerde anahtar kapalıysa hiç veri gelmez). Kalman kapalıyken ham ölçümler doğrudan kontrolcüye gider: hız, GNSS'ten ya da yükseklik farkından gelir.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">PID KAZANÇLARI</span><button class="dugme" type="button" data-pid-sifirla>Varsayılan</button></header>
+      <div data-pid-yer></div>
+      <p class="tz-kucuk">Eğim döngüsü: çok yüksek Kp ve Kd, gecikmeyle birlikte titreşim; çok düşük Kp, rüzgâr ve eğim altında devrilme.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">LQR AĞIRLIKLARI</span><button class="dugme" type="button" data-lqr-sifirla>Varsayılan</button></header>
+      <div data-lqr-yer></div>
+      <label class="rk-elle"><input type="checkbox" data-elle /> K'yi elle gir</label>
+      <div class="rk-k" data-k-yer></div>
+    </section>
+  </div>
+
+  <div class="rk-av">
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">AVİYONİK: VERİ AKIŞI</span>
+        <span class="rk-av-ayar"><label class="tz-kucuk">Kart <select data-kart></select></label> <label class="tz-kucuk">Döngü <select data-dongu></select></label></span>
+      </header>
+      <canvas class="tz-grafik rk-av-cv" data-av aria-label="Sensörler, işlemci, motor sürücü ve eyleyiciler arasındaki canlı veri akışı"></canvas>
+      <p class="tz-kucuk">Noktalar gerçek veri paketleridir; gösterim için yavaşlatılmıştır. Sayılar gerçek: sensör hızı, verinin yaşı ve işlem süreleri.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik ot-bas"><span class="etiket">GECİKME YIĞINI</span><span class="tz-kucuk">hangi veri nerede gecikiyor</span></header>
+      <canvas class="tz-grafik rk-yigin-cv" data-yigin aria-label="Sensörden gimbala ve sensörden itkiye gecikme kalemleri"></canvas>
+    </section>
+  </div>
+</figure>
+
+<style is:global>
+  .rk .rk-ornek { font-size: 0.62em; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.1rem 0.45rem; border: 1px solid var(--r-kisit, #a98bff); color: var(--r-kisit, #a98bff); border-radius: 0.3rem; vertical-align: middle; margin-left: 0.4rem; }
+  .rk-sec { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: end; margin: 0.4rem 0 0.6rem; }
+  .rk-grup { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .rk-alan { display: grid; gap: 0.15rem; font-size: 0.78rem; color: var(--soluk); }
+  .rk-alan select, .rk-alan input { background: var(--zemin); color: var(--metin); border: 1px solid var(--cizgi); border-radius: 0.35rem; padding: 0.25rem 0.4rem; font: inherit; min-width: 4.2rem; }
+  .rk .tz-sahne { position: relative; height: clamp(26rem, calc(100svh - 18rem), 46rem); outline: none; cursor: crosshair; }
+  .rk .tz-sahne:focus-visible { box-shadow: 0 0 0 2px var(--vurgu); }
+  .rk .tz-sahne .tz-hud { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(12.5rem, 1fr)); gap: 0.4rem; max-width: 27rem; pointer-events: none; }
+  .rk-uyari, .rk-sonuc { position: absolute; z-index: 4; margin: 0; padding: 0.4rem 0.7rem; border-radius: 0.4rem; font-size: 0.86rem; background: color-mix(in srgb, var(--zemin) 88%, transparent); }
+  .rk-uyari { right: 0.6rem; top: 0.6rem; border: 1px solid var(--r-kisit, #a98bff); color: var(--r-kisit, #a98bff); max-width: 20rem; }
+  .rk-sonuc { left: 50%; bottom: 3rem; transform: translateX(-50%); border: 1px solid var(--r-sonuc, var(--vurgu)); color: var(--r-sonuc, var(--vurgu)); font-size: 1rem; text-align: center; max-width: 30rem; }
+  .rk-ipucu { position: absolute; z-index: 3; left: 0.6rem; right: 0.6rem; bottom: 0.4rem; margin: 0; font-size: 0.76rem; color: var(--soluk); pointer-events: none; }
+  .rk-ipucu.rk-bekle::before { content: 'Uçuş seni bekliyor: başlatmak için ↑ ya da Enter. '; color: var(--r-sonuc, var(--vurgu)); font-weight: 600; }
+  .rk-ipucu kbd { border: 1px solid var(--cizgi); border-radius: 0.25rem; padding: 0 0.3rem; margin: 0 0.1rem; font: inherit; background: var(--zemin); }
+  .rk-grafikler { display: grid; gap: 0.7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.7rem; }
+  .rk-karsi, .rk-alt, .rk-av { margin-top: 0.7rem; }
+  .rk-alt { display: grid; gap: 0.7rem; grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+  .rk-av { display: grid; gap: 0.7rem; grid-template-columns: 1.7fr 1fr; align-items: start; }
+  .rk [hidden] { display: none !important; }
+  .rk .hud-satir b { overflow: visible; text-overflow: clip; }
+  .rk .tz-baslik { flex-wrap: wrap; gap: 0.2rem 0.6rem; }
+  .rk table.rk-tablo { display: table; width: 100%; background: transparent; }
+  .rk table.rk-tablo th { font: 500 0.7rem var(--yazi-hud, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; background: transparent; color: var(--soluk); }
+  .rk table.rk-tablo td, .rk table.rk-tablo th { background: transparent; }
+  .rk .tz-kutu { background: #070c18; min-width: 0; align-content: start; }
+  .rk .etiket { color: var(--pirinc, var(--vurgu)); }
+  .rk .tz-grafik { height: 200px; width: 100%; }
+  .rk .tz-grafik.rk-av-cv { height: 300px; }
+  .rk .tz-grafik.rk-yigin-cv { height: 330px; }
+  .rk .rk-yardim-i input { min-width: 0; padding: 0; width: auto; }
+  .rk-yardim-i { display: inline-flex; gap: 0.4rem; align-items: center; color: var(--metin); padding: 0.3rem 0; }
+  .rk-karsi-g { display: grid; gap: 0.7rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rk-mini { display: inline-flex; gap: 0.3rem; align-items: center; }
+  .rk-tablo { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.4rem; }
+  .rk-tablo th, .rk-tablo td { text-align: left; padding: 0.22rem 0.4rem; border-bottom: 1px solid var(--cizgi); }
+  .rk-tablo th { color: var(--soluk); font-weight: 500; }
+  .rk-tablo td.sonuc { color: var(--r-sonuc, var(--vurgu)); }
+  .rk-anahtarlar { display: grid; gap: 0.3rem; }
+  .rk-anahtarlar label, .rk-elle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.86rem; }
+  .rk-satir { display: grid; grid-template-columns: 7.5rem 1fr 3.8rem; gap: 0.5rem; align-items: center; font-size: 0.82rem; }
+  .rk-satir input[type='range'] { width: 100%; }
+  .rk-satir output { text-align: right; font-variant-numeric: tabular-nums; color: var(--soluk); }
+  .rk-k { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; margin-top: 0.4rem; font-size: 0.76rem; }
+  .rk-k label { display: grid; gap: 0.1rem; color: var(--soluk); }
+  .rk-k input { width: 100%; background: var(--zemin); color: var(--metin); border: 1px solid var(--cizgi); border-radius: 0.3rem; padding: 0.2rem; font: inherit; }
+  .rk-av-ayar { display: inline-flex; gap: 0.6rem; }
+  .rk-av-ayar select { background: var(--zemin); color: var(--metin); border: 1px solid var(--cizgi); border-radius: 0.3rem; font: inherit; }
+  @media (max-width: 1100px) { .rk-grafikler { grid-template-columns: 1fr 1fr; } .rk-alt, .rk-av { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .rk-grafikler, .rk-karsi-g { grid-template-columns: 1fr; } .rk .tz-sahne .tz-hud { grid-template-columns: 1fr 1fr; max-width: 100%; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-roket]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/roket/arayuz')).roketKur(kok))));
+</script>
