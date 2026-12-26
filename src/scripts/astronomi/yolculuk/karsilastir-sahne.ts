@@ -72,13 +72,13 @@ export function karsilastirSahnesi(b0: Baglam): Sahne {
           const gy = 104 + g * 112, gh = 84, col = g + 1;
           const tum = egri.flatMap((e) => e.map((s) => Math.log10(Math.max(s[col], 1e-6)))), lo = Math.floor(Math.min(...tum.filter((v) => v > -6))), hi = Math.ceil(Math.max(...tum));
           cx.strokeStyle = 'rgba(232,236,255,0.2)'; cx.lineWidth = 1; cx.strokeRect(gx, gy, gw, gh);
-          yaz(cx, ad[g], gx, gy - 5, RENK.soluk, 'left', 10); yaz(cx, `10${String(hi)}`.replace(/\d+/, (m) => m), gx - 4, gy + 8, RENK.soluk, 'right', 9);
+          yaz(cx, ad[g], gx, gy - 5, RENK.soluk, 'left', 10); yaz(cx, `10${String(hi).replace(/-/g, '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c])}`, gx - 4, gy + 8, RENK.soluk, 'right', 9);
           egri.forEach((e, k) => { cx.strokeStyle = k ? RENK.cam : RENK.altin; cx.lineWidth = 1.8; cx.beginPath(); e.forEach((s, i) => { const v = Math.log10(Math.max(s[col], 1e-6)), X = gx + s[0] * gw, Y = gy + gh - ((v - lo) / (hi - lo || 1)) * gh; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.stroke(); });
           cx.strokeStyle = RENK.metin; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(gx + imlec * gw, gy); cx.lineTo(gx + imlec * gw, gy + gh); cx.stroke(); cx.setLineDash([]);
           const oku = profiller.map((p) => { const o = p.ornekle(Math.min(imlec, 0.99999), 'dis'); return g === 0 ? o.T : g === 1 ? o.rho : o.P; });
           yaz(cx, bilim(oku[0]), gx + gw, gy + gh + 13, RENK.altin, 'right', 10); yaz(cx, bilim(oku[1]), gx, gy + gh + 13, RENK.cam, 'left', 10);
         }
-        yaz(cx, 'yatay: yarıçap / R (0 = merkez, 1 = yüzey); ölçek logaritmik', gx, 104 + 3 * 112 - 2, RENK.soluk, 'left', 10);
+        yaz(cx, 'altın: Güneş, camgöbeği: Dünya · yatay: r/R · ölçek logaritmik', gx, 104 + 3 * 112 - 2, RENK.soluk, 'left', 10);
       }
     },
     yokEt() { kayd.remove(); dgm.remove(); },

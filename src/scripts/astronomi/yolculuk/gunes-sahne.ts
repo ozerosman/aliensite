@@ -183,7 +183,7 @@ export function fotonSahnesi(b0: Baglam): Sahne {
       yaz(cx, `düz giden ışık  t = R/c = ${sayiTr(R_cm / c, 2)} s`, x, y, RENK.gul, 'left', 12); y += 28;
       yaz(cx, 'Sol çubuktaki ışınım bölgesinde serbest yol aslında', x, y, RENK.soluk, 'left', 11); y += 14;
       yaz(cx, 'yarıçapla değişir; burada tek bir ortalama alındı.', x, y, RENK.soluk, 'left', 11); y += 14;
-      yaz(cx, 'Yayımlanan tahminler 10⁴–2·10⁵ yıl arasında (○ TAHMİN).', x, y, RENK.soluk, 'left', 11);
+      yaz(cx, 'Yayımlanan tahminler 10⁴–2·10⁵ yıl (○ TAHMİN).', x, y, RENK.soluk, 'left', 11);
     },
     yokEt() { kap.remove(); },
   };

@@ -115,18 +115,19 @@ const cisimler = CISIMLER.map((c) => ({ id: c.id, ad: c.ad, renk: c.renk, hazir:
   .yl-imlec { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #F2B544; pointer-events: none; z-index: 2; }
   .yl-imlec::after { content: ''; position: absolute; right: 2px; top: -6px; border: 5px solid transparent; border-right-color: #F2B544; border-left: none; }
   .yl-cubuk-not { position: absolute; left: 14px; bottom: 74px; width: 168px; z-index: 3; margin: 0; font: 9.5px/1.3 var(--yazi-hud); color: var(--soluk); }
-  .yl-not { position: absolute; left: 198px; bottom: 62px; right: 300px; z-index: 2; pointer-events: none; text-shadow: 0 0 10px #0A0A1C, 0 0 3px #0A0A1C; }
+  .yl-not { position: absolute; left: 198px; bottom: 62px; right: 300px; max-width: 420px; z-index: 2; pointer-events: none; text-shadow: 0 0 10px #0A0A1C, 0 0 3px #0A0A1C; }
   .yl-not p { margin: 0.15rem 0 0; }
   .yl-katman { font: 600 1.5rem/1.15 var(--yazi-baslik); color: #fff; }
   .yl-katman em { font-family: var(--yazi-serif); font-weight: 400; color: var(--vurgu); }
-  .yl-ne { font-size: 0.86rem; line-height: 1.45; color: #dbe3f5; max-width: 66ch; }
+  .yl-ne { font-size: 0.86rem; line-height: 1.45; color: #dbe3f5; max-width: min(66ch, 400px); }
   .yl-hareket { font: 12px/1.45 var(--yazi-hud); color: #f2c97a; max-width: 74ch; }
   .yl-araclar { position: absolute; left: 198px; right: 300px; bottom: 12px; z-index: 3; display: flex; gap: 0.5rem 0.8rem; flex-wrap: wrap; align-items: center; }
   .yl-kay { display: flex; align-items: center; gap: 0.5rem; font: 11px var(--yazi-hud); color: var(--soluk); flex: 1 1 220px; min-width: 180px; }
   .yl-kay-dar { flex: 0 1 190px; min-width: 150px; }
   .yl-kay input { flex: 1; min-width: 0; }
   .yl-kay output { min-width: 3.2em; color: #cfd9ee; }
-  .yl-dugmeler { position: absolute; right: 312px; bottom: 76px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; z-index: 3; max-width: calc(100% - 560px); }
+  .yl-dugmeler { position: absolute; right: 312px; bottom: 76px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; z-index: 3; max-width: 480px; }
+  .yl-dugmeler:not(:empty) { padding: 6px 8px; background: rgba(8, 9, 26, 0.72); border: 1px solid var(--cizgi); border-radius: 10px; }
   .yl-kucuk { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
   .yl-araclar .dugme { background: rgba(5, 9, 20, 0.78); }
   .yl-hud { position: absolute; right: 14px; top: 12px; width: 272px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 0.5rem; overflow-y: auto; scrollbar-width: thin; }
