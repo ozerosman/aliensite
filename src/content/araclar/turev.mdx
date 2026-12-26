@@ -1,0 +1,29 @@
+---
+baslik: Türev
+egik: Türev
+aciklama: Bir eğrinin bir noktasına yakınlaştıkça düzleşmesini izle, |x|'in köşesinde düzleşmediğini gör ve teğetin eğiminin türev eğrisini nasıl çizdiğine bak.
+ilgili: [matematik-tezgahi/fonksiyonlar/turev]
+sira: 2
+---
+
+import TurevSahnesi from '@/components/matematik/TurevSahnesi.astro';
+import DefterSayfa from '@/components/matematik/DefterSayfa.astro';
+
+<TurevSahnesi />
+
+<DefterSayfa>
+
+Sahne kendiliğinden oynuyor; alttaki noktalar perdeleri gösteriyor, ‹ › ile geçebilirsin. **Kendin dene** kendi fonksiyonunu açıyor: sahnede sürükleyerek $P$'yi kaydırabilir, büyütmeyi ve türev izini panelden ayarlayabilirsin.
+
+$P = (a, f(a))$ noktasındaki eğim, $P$'den $h$ kadar sağdaki $Q$ ile kurulan kesenin eğiminin $h \to 0$ limitidir:
+
+$$
+f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}
+$$
+
+- **Kesen:** $f(x) = x^3 - 3x$ için $a = 1{,}2$ alınmış. Kesenin eğimi $f'(a) + 3a\,h + h^2$ gibi bir sayı; $h$ küçüldükçe $f'(a) = 3a^2 - 3 = 1{,}32$'ye yaklaşıyor. Köşedeki kutu $h$'yi ve eğimi yazıyor.
+- **Yakınlaştır:** $x$ ve $y$ aynı oranda büyüyor, yani eğimin ekrandaki görünüşü bozulmuyor. Eğri $P$'nin çevresinde bir doğruya dönüşüyor; o doğru teğet. "Türevli olmak" tam olarak buna denir: yeterince yakından bakınca eğri düz.
+- **Köşe:** $|x|$ için yakınlaşmak hiçbir şeyi düzleştirmiyor, çünkü soldan eğim $-1$, sağdan $+1$. İki yan aynı sayıya varmayınca limit yok, türev de yok. Bu, limit aracındaki sıçramanın eğimdeki hâli.
+- **Türev eğrisi:** $P$ kayarken teğetin eğimi $3x^2 - 3$ eğrisini çiziyor. Eğim sıfır olduğunda ($x = \pm 1$) teğet yatay ve alttaki çizgi sıfırdan geçiyor.
+
+</DefterSayfa>

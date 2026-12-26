@@ -1057,7 +1057,7 @@ a.panel:hover::after {
   display: flex;
   flex-direction: column;
 }
-.yazi[data-arac-ustte] > figure:is(.arac, .anlati):first-of-type {
+.yazi[data-arac-ustte] > figure:is(.arac, .anlati, .sahne-arac):first-of-type {
   order: -1;
   margin-top: 0;
 }

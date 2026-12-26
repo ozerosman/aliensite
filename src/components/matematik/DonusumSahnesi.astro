@@ -1,0 +1,91 @@
+---
+// DÖNÜŞÜM SAHNESİ (v0.36): bir harf ızgarada dönüyor, uzuyor, kayıyor; matrisin sütunları iki taban okunun gittiği yer.
+//   <DonusumSahnesi />
+// Perde cümleleri ve süreleri burada; koreografi src/scripts/matematik/donusumDurum.ts'te.
+import SahneKutusu from './SahneKutusu.astro';
+
+const perdeler = [
+  { ad: 'Izgara', sure: 6, metin: "Bu bir harf ve bir ızgara. Kırmızı ve yeşil oklar tabanın iki vektörü: x'in ve y'nin birer birimi." },
+  { ad: 'Döndür', sure: 8.5, metin: 'Döndürmek: iki ok da aynı açıyla dönüyor, harf biçimini ve boyunu koruyor. Alan çarpanı 1.' },
+  { ad: 'Uzat', sure: 8.5, metin: 'Uzatmak: kırmızı ok uzuyor, yeşil ok kısalıyor; harf yatayda gerilip dikeyde sıkışıyor.' },
+  { ad: 'Kaydır', sure: 8.5, metin: 'Kaydırmak: kırmızı ok yerinde, yeşil ok yana yatıyor; harf eğiliyor ama alanı değişmiyor.' },
+  { ad: 'Oklara tutun', sure: 12, metin: 'Oklar matrisin sütunları. Yeşili kırmızının üstüne getirince harf bir doğruya çöküyor: det = 0. Ötesinde harf aynalanıyor.' },
+];
+const ornekler2 = [
+  ['birim', 'birim matris'],
+  ['don30', '30° döndür'],
+  ['uzat', 'uzat (1,8 ve 0,6)'],
+  ['kayma', 'kaydır'],
+  ['ayna', 'x ekseninde ayna'],
+  ['izdusum', 'x eksenine izdüşüm (det 0)'],
+  ['don_uzat', 'döndür ve uzat'],
+  ['sifir', 'sıfır matris'],
+];
+const ornekler3 = [
+  ['birim', 'birim matris'],
+  ['uzat', 'uzat: elipsoit'],
+  ['kayma', 'kaydır'],
+  ['don', 'z çevresinde döndür'],
+  ['ayna', 'z eksenini aynala'],
+  ['izdusum', 'xy düzlemine izdüşüm (det 0)'],
+  ['genel', 'genel bir matris'],
+];
+---
+
+<SahneKutusu id="donusum" ad="Dönüşüm" perdeler={perdeler} aciklama="Izgarada bir F harfi, iki taban oku ve matrisin onları götürdüğü yer">
+  <Fragment slot="panel">
+    <div class="sahne-mod" role="group" aria-label="Boyut">
+      <button class="sahne-dugme" type="button" data-mod="2" aria-pressed="true">2 × 2</button>
+      <button class="sahne-dugme" type="button" data-mod="3" aria-pressed="false">3 × 3</button>
+    </div>
+
+    <div data-bolum="2">
+      <label>
+        Hazır örnek
+        <select data-ornek2 aria-label="Hazır 2×2 matris">
+          <option value="">—</option>
+          {ornekler2.map(([d, ad]) => <option value={d}>{ad}</option>)}
+        </select>
+      </label>
+      <div class="sahne-matris" data-n="2">
+        <input type="text" data-m2 value="1" inputmode="decimal" aria-label="a (1. satır, 1. sütun)" />
+        <input type="text" data-m2 value="0" inputmode="decimal" aria-label="b (1. satır, 2. sütun)" />
+        <input type="text" data-m2 value="0" inputmode="decimal" aria-label="c (2. satır, 1. sütun)" />
+        <input type="text" data-m2 value="1" inputmode="decimal" aria-label="d (2. satır, 2. sütun)" />
+      </div>
+      <p class="sahne-ipucu">Birinci sütun kırmızı oku, ikinci sütun yeşil oku belirler. Sahnede okların ucunu da sürükleyebilirsin.</p>
+    </div>
+
+    <div data-bolum="3" hidden>
+      <label>
+        Hazır örnek
+        <select data-ornek3 aria-label="Hazır 3×3 matris">
+          <option value="">—</option>
+          {ornekler3.map(([d, ad]) => <option value={d}>{ad}</option>)}
+        </select>
+      </label>
+      <div class="sahne-matris" data-n="3">
+        {[1, 0, 0, 0, 1, 0, 0, 0, 1].map((v, i) => <input type="text" data-m3 value={String(v)} inputmode="decimal" aria-label={`${Math.floor(i / 3) + 1}. satır, ${(i % 3) + 1}. sütun`} />)}
+      </div>
+      <p class="sahne-ipucu">Birim küre bu matrisle bir elipsoite gidiyor; sütunlar x, y ve z oklarının gittiği yer.</p>
+    </div>
+
+    <p class="sahne-hata" data-hata aria-live="polite"></p>
+    <p class="sahne-bilgi" data-bilgi aria-live="polite"></p>
+    <button class="sahne-dugme" type="button" data-hikaye>Hikâyeyi başa al</button>
+  </Fragment>
+</SahneKutusu>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-sahne="donusum"]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/matematik/donusum');
+        kur(kok);
+      });
+    });
+  });
+</script>

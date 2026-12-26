@@ -1,0 +1,31 @@
+---
+baslik: Limit
+egik: Limit
+aciklama: sin x / x'in deliğine iki yandan yürü, kameranın deliğe dalışını izle, sıçramada limitin neden olmadığını gör ve ε–δ oyununu oyna.
+ilgili: [matematik-tezgahi/fonksiyonlar/limit-ve-sureklilik]
+sira: 1
+---
+
+import LimitSahnesi from '@/components/matematik/LimitSahnesi.astro';
+import DefterSayfa from '@/components/matematik/DefterSayfa.astro';
+
+<LimitSahnesi />
+
+<DefterSayfa>
+
+Sahne kendiliğinden oynuyor; alttaki noktalar perdeleri gösteriyor, ‹ › ile geçebilirsin. **Kendin dene** kendi fonksiyonunu ve noktanı açıyor.
+
+Limit, $x$ bir noktaya yaklaşırken $f(x)$'in yerleştiği sayı. Noktanın kendisinde $f$'nin ne olduğu ya da tanımlı olup olmadığı bu soruya girmiyor: $\sin x / x$, $x = 0$'da tanımsız ama iki yandan aynı sayıya, $1$'e gidiyor.
+
+$$
+\lim_{x \to a} f(x) = L
+\quad\Longleftrightarrow\quad
+\forall\, \varepsilon > 0 \;\; \exists\, \delta > 0: \;\; 0 < |x - a| < \delta \;\Rightarrow\; |f(x) - L| < \varepsilon
+$$
+
+- **Yürüyüş ve dalış:** soldan ve sağdan iki nokta $a$'ya yaklaşıyor. Kamera ikisini izlerken $x$ ve $y$ ayrı büyüyor (köşedeki etiket kaç kat büyüdüğünü yazıyor); böylece iki noktanın yüksekliğinin aynı sayıya çöktüğü görülüyor. Eşit ölçekle bakınca bu fark pikselin altında kalırdı.
+- **$f(0)$'ı sen koy:** $f(0)$ nokta değeri limiti değiştirmiyor. Eşit olduğunda delik doluyor, $f$ orada sürekli oluyor.
+- **Sıçrama:** işaret fonksiyonunda soldan $-1$'e, sağdan $+1$'e varılıyor. İki yan aynı yere varmayınca limit yok.
+- **ε–δ:** bandı daralttıkça $\delta$ da küçülüyor, ama sıfır olmuyor. Her $\varepsilon$ için bir $\delta$ bulunabiliyor: limit tam olarak bu.
+
+</DefterSayfa>

@@ -66,14 +66,18 @@ const { Content } = await render(arac);
     grid-column: 2;
     min-width: 0;
   }
-  .arac-icerik > :global(figure.arac) {
+  .arac-icerik > :global(figure:is(.arac, .sahne-arac)) {
     grid-column: 1 / -1;
     order: -1;
-    width: auto;
+    width: 100%;
     max-width: 1500px;
     margin: 0 auto 1.6rem;
     transform: none;
     justify-self: stretch;
+  }
+  /* Yeni sahne araçlarında (v0.36) açıklama sahnenin altındaki defter sayfasında; ayrıca yazılmaz */
+  .arac-icerik:has(.sahne-arac) > .arac-aciklama {
+    display: none;
   }
   .arac-aciklama {
     font-size: 1.05rem;

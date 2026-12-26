@@ -8,17 +8,22 @@ onceki: matematik-tezgahi/fonksiyonlar/limit-ve-sureklilik
 ---
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+import TurevSahnesi from '@/components/matematik/TurevSahnesi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Anlati from '@/components/anlati/Anlati.astro';
 import Adim from '@/components/anlati/Adim.astro';
 
-<FonksiyonCizici ornek="kubik" mod="turev" baslik="Türev: kesenden teğete" />
+<TurevSahnesi />
 
-$P$'den $h$ kadar sağdaki $Q$'ya bir doğru çiziyoruz: kesen. Eğimi "yükseliş bölü yatay": $\Delta f / h$. "h → 0"a basınca $Q$ $P$'ye kayıyor, kesen beyaz teğetin üstüne yatıyor. Bu limit türev (derivative):
+$P$'den $h$ kadar sağdaki $Q$'ya bir doğru çiziyoruz: kesen. Eğimi "yükseliş bölü yatay": $\Delta f / h$. Sahnede $Q$ $P$'ye kayıyor, yakınlaştıkça eğri düzleşiyor ve kesen teğetin üstüne yatıyor. Bu limit türev (derivative):
 
 $$
 f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
 $$
+
+Tam araçta türevin formülü, ikinci türev ve sayısal türev de var:
+
+<FonksiyonCizici ornek="kubik" mod="turev" baslik="Tam araç: kesenden teğete" />
 
 Panelde $f'$ formül olarak yazıyor; kesik çizgi bu formülden çiziliyor. "Sayısal f′" aynı türevi formül kullanmadan, yakın noktalardaki değerlerden hesaplayıp üstüne noktalarla koyuyor: ikisi üst üste oturuyor. $P$'yi sürükle, eğim ve teğet onunla geziyor.
 
