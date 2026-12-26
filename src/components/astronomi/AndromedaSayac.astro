@@ -1,0 +1,55 @@
+---
+// ANDROMEDA VE BİZ: aynı ölçümden 50 başlangıç, 50 ayrı yörünge. Hesap yerel-grup.ts (iki cisim, Chandrasekhar sürtünmesi, NFW haleler).
+// Bu sayaç BİZİM hesabımız; makalelerin yayımladığı olasılık değil. İkisi ayrı satırlarda durur.
+import '../tezgah/tz.css';
+import { OLCUMLER } from '../../scripts/astronomi/carpisma/yerel-grup';
+const anahtarlar = Object.keys(OLCUMLER);
+---
+
+<figure class="an tz" data-andromeda>
+  <div class="an-ikili">
+    {['gaiaDR4', 'yildizDR4'].map((v, i) => (
+      <section class="an-pen" data-pen={i}>
+        <label class="an-sec"><span class="etiket">Ölçüm</span>
+          <select data-olcum aria-label={`Ölçüm ${i + 1}`}>
+            {anahtarlar.map((k) => <option value={k} selected={k === v}>{OLCUMLER[k].ad}</option>)}
+          </select>
+        </label>
+        <canvas data-cizim aria-label="Elli başlangıç için Samanyolu ile Andromeda arası uzaklık, zamanla"></canvas>
+        <p class="an-say" data-say></p>
+        <p class="tz-kucuk" data-not></p>
+        <p class="tz-kucuk an-yayin" data-yayin></p>
+      </section>
+    ))}
+  </div>
+  <div class="cp-zaman an-zaman">
+    <button class="dugme" type="button" data-oynat aria-pressed="false">Oynat</button>
+    <input type="range" data-zaman min="0" max="10000" step="25" value="0" aria-label="Zaman çubuğu (milyon yıl)" />
+    <span class="tz-kucuk" data-zaman-yazi></span>
+  </div>
+  <div class="cp-satir">
+    <button class="dugme" type="button" data-kutle aria-pressed="true">Kütle belirsizliği açık</button>
+    <button class="dugme" type="button" data-bin>Her ikisini 1000 başlangıçla say</button>
+    <span class="tz-kucuk" data-bin-sonuc></span>
+  </div>
+</figure>
+
+<style is:global>
+  .an { position: relative; left: 50%; transform: translateX(-50%); width: min(1400px, calc(100vw - 2.4rem)); box-sizing: border-box; margin: 1.6rem 0; padding: 0.7rem; display: grid; gap: 0.6rem; border: 1px solid var(--cizgi-parlak); border-radius: 14px; background: color-mix(in srgb, var(--zemin) 90%, transparent); }
+  .an-ikili { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .an-pen { display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+  .an-sec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; align-items: center; }
+  .an-sec select { font: inherit; font-family: var(--yazi-hud); font-size: 0.82rem; color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.3rem 0.4rem; min-width: 0; }
+  .an-pen canvas { width: 100%; height: 300px; display: block; border: 1px solid var(--cizgi); border-radius: 8px; background: #03050d; }
+  .an-say { margin: 0; font-family: var(--yazi-hud); font-size: 0.9rem; color: var(--metin); }
+  .an-say b { color: var(--sicak); }
+  .an-yayin { border-top: 1px dashed var(--cizgi); padding-top: 0.3rem; }
+  .an-zaman { grid-template-columns: auto minmax(0, 1fr) auto; }
+  @media (max-width: 800px) { .an-ikili { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-andromeda]').forEach((kok) => yakindaCalistir(kok, async () => { await (await import('../../scripts/astronomi/carpisma/andromeda')).kur(kok); })));
+</script>
