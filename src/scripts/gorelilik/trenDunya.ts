@@ -37,7 +37,7 @@ let tabloCache: ReturnType<typeof H.renkTablosu> | null = null;
 
 const KOSE = /* glsl */ `
 uniform float uCt, uVaris, uMode, uRenk, uVel, uGam;
-varying vec3 vN; varying vec2 vUv; varying float vD;
+varying vec3 vN; varying vec2 vUv; varying float vD; varying vec3 vQ;
 void main() {
   vec3 q = position, cam = cameraPosition;
   float a = q.x / uGam, b = uVel, ct = uCt, k = 1.0 - b * b;
@@ -48,26 +48,31 @@ void main() {
   vec3 P = vec3(a + b * cte, q.y, q.z);
   vD = 1.0;
   if (uRenk > 0.5 && uMode > 0.5) { vec3 d = normalize(cam - P); vD = 1.0 / (uGam * (1.0 - b * d.x)); }
-  vN = normal; vUv = uv;
+  vN = normal; vUv = uv; vQ = position;
   gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.0);
 }`;
 const PARCA = /* glsl */ `
-uniform sampler2D uTablo, uMap; uniform vec4 uTP; uniform float uPoz, uEmit, uRow, uMode, uRenk, uUseMap; uniform vec3 uTint;
-varying vec3 vN; varying vec2 vUv; varying float vD;
+uniform sampler2D uTablo, uMap; uniform vec4 uTP; uniform float uPoz, uEmit, uRow, uMode, uRenk, uUseMap, uLamba; uniform vec3 uTint;
+varying vec3 vN; varying vec2 vUv; varying float vD; varying vec3 vQ;
 void main() {
   float u = clamp((log(vD) - uTP.x) * uTP.y, 0.0, 1.0);
   vec3 t = texture2D(uTablo, vec2((u * (uTP.z - 1.0) + 0.5) / uTP.z, (uRow + 0.5) / uTP.w)).rgb;
   vec3 c = uTint; if (uUseMap > 0.5) c *= texture2D(uMap, vUv).rgb;
   float sh = uEmit + (1.0 - uEmit) * (0.22 + 0.78 * max(dot(normalize(vN), normalize(vec3(0.3, -0.5, 0.8))), 0.0));
+  // Peron lambaları (30 m arayla, 6,5 m yukarıda): yere düşen ışık, uzaklığın karesi ve düşme açısıyla azalıyor
+  if (uLamba > 0.5) { float L = 0.0; float x0 = floor(vQ.x / 30.0 + 0.5) * 30.0;
+    for (int i = -2; i <= 2; i++) { vec3 r = vec3(x0 + float(i) * 30.0, -3.4, 6.5) - vQ; float d2 = dot(r, r); L += max(dot(normalize(vN), r), 0.0) / (d2 * sqrt(d2)); }
+    sh = 0.3 + 72.0 * L; }
+  if (uLamba > 1.5) sh = 0.32 + 0.75 * exp(-vQ.z / 9.0) + 1.6 * sh * 0.25; // yapılar: sokak ışığı aşağıda, yukarısı karanlık
   vec3 x = 1.25 * uPoz * c * t * sh;
   gl_FragColor = vec4(pow(1.0 - exp(-x), vec3(1.0 / 2.2)), 1.0);
 }`;
 
-export interface MalzemeAyar { satir: number; tint?: [number, number, number]; yay?: boolean; harita?: THREE.Texture; cift?: boolean }
+export interface MalzemeAyar { satir: number; tint?: [number, number, number]; yay?: boolean; lamba?: number; harita?: THREE.Texture; cift?: boolean }
 export function malzeme(o: Ortak, v: { vel: { value: number }; gam: { value: number } }, a: MalzemeAyar): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: KOSE, fragmentShader: PARCA, side: a.cift ? THREE.DoubleSide : THREE.FrontSide,
-    uniforms: { ...o, uVel: v.vel, uGam: v.gam, uRow: { value: a.satir }, uEmit: { value: a.yay ? 1 : 0 }, uTint: { value: new THREE.Vector3(...(a.tint ?? [1, 1, 1])) }, uMap: { value: a.harita ?? null }, uUseMap: { value: a.harita ? 1 : 0 } },
+    uniforms: { ...o, uVel: v.vel, uGam: v.gam, uRow: { value: a.satir }, uEmit: { value: a.yay ? 1 : 0 }, uTint: { value: new THREE.Vector3(...(a.tint ?? [1, 1, 1])) }, uMap: { value: a.harita ?? null }, uUseMap: { value: a.harita ? 1 : 0 }, uLamba: { value: a.lamba ?? 0 } },
   });
 }
 
@@ -117,7 +122,7 @@ export function dunyaParcalari(o: Ortak, v: Dunya['dunya'], tabla: THREE.Texture
   const tm = new THREE.Mesh(levhaTabla, malzeme(o, v, { satir: SATIR.lamba, yay: true, harita: tabla })); tm.frustumCulled = false;
   const arkaT = new THREE.PlaneGeometry(7, 1.7, 8, 2); arkaT.rotateX(-Math.PI / 2); arkaT.translate(-25, -6.05, 4.6);
   const tm2 = new THREE.Mesh(arkaT, malzeme(o, v, { satir: SATIR.lamba, yay: true, harita: tabla })); tm2.frustumCulled = false;
-  return [mk(yer, { satir: SATIR.yansima, tint: [0.025, 0.03, 0.045] }), mk(bant, { satir: SATIR.yansima, tint: [0.1, 0.11, 0.15] }), mk(sari, { satir: SATIR.yansima, tint: [0.7, 0.55, 0.1] }), mk(direk, { satir: SATIR.yansima, tint: [0.1, 0.11, 0.15] }), mk(isik, { satir: SATIR.lamba, yay: true, tint: [1, 0.95, 0.8] }), mk(bina, { satir: SATIR.yansima, tint: [0.035, 0.04, 0.06] }), mk(pen, { satir: SATIR.pencere, yay: true, tint: [0.9, 0.75, 0.45] }), { mesh: tm, grup: 'dunya' }, { mesh: tm2, grup: 'dunya' }];
+  return [mk(yer, { satir: SATIR.yansima, tint: [0.034, 0.033, 0.034], lamba: 1 }), mk(bant, { satir: SATIR.yansima, tint: [0.018, 0.018, 0.019], lamba: 1 }), mk(sari, { satir: SATIR.yansima, tint: [0.5, 0.38, 0.06], lamba: 1 }), mk(direk, { satir: SATIR.yansima, tint: [0.1, 0.11, 0.15] }), mk(isik, { satir: SATIR.lamba, yay: true, tint: [1, 0.95, 0.8] }), mk(bina, { satir: SATIR.yansima, tint: [0.02, 0.022, 0.03], lamba: 2 }), mk(pen, { satir: SATIR.pencere, yay: true, tint: [0.9, 0.75, 0.45] }), { mesh: tm, grup: 'dunya' }, { mesh: tm2, grup: 'dunya' }];
 }
 
 /** "ANKARA" tabelası dokusu */

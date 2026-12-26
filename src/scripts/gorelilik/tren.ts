@@ -46,10 +46,10 @@ export async function kur(kok: HTMLElement) {
   for (const t of tahta) { kutular.push({ mesh: t.olc.mesh, mod: 0 }, { mesh: t.gor.mesh, mod: 1 }); }
   // Far demeti: temsilî. Görünen geçişte kayma açıldıysa ışık sapması yüzünden daralır.
   const demet = (mod: 0 | 1) => {
-    const a = 24 * Math.PI / 180, g = new THREE.ConeGeometry(Math.tan(a) * 150, 150, 40, 1, true); g.rotateZ(Math.PI / 2); g.translate(75, 0, 0);
-    const c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) { const f = 1 - g.attributes.position.getX(i) / 150; c.set([1 * f, 0.93 * f, 0.78 * f], i * 3); }
+    const a = 24 * Math.PI / 180, g = new THREE.ConeGeometry(Math.tan(a) * 150, 150, 40, 14, true); g.rotateZ(Math.PI / 2); g.translate(75, 0, 0);
+    const c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < g.attributes.position.count; i++) { const f = (1 - g.attributes.position.getX(i) / 150) ** 3; c.set([1 * f, 0.93 * f, 0.78 * f], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.userData.a0 = a; kutular.push({ mesh: m, mod }); return m;
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.userData.a0 = a; kutular.push({ mesh: m, mod }); return m;
   };
   const demetO = demet(0), demetG = demet(1);
   const kutuTum = new THREE.Group(); for (const k of kutular) kutuTum.add(k.mesh); S.sahne.add(kutuTum);
