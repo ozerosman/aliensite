@@ -4,7 +4,22 @@ baslik: Hakkımda
 aciklama: Ben kimim, bu site ne.
 ---
 
+import Element from '../components/Element.astro';
+
 ## Ben
+
+<Element
+  no={3}
+  simge="Uz"
+  ad="Uzaylıyum"
+  alt="ODTÜ · Ankara"
+  ozellikler={[
+    ['Periyot', '3', 'üçüncü sınıf'],
+    ['Grup', 'Fizik', 'genel görelilik ve kara delikler tarafında'],
+    ['Bağ yaptığı', 'aviyonik, elektronik', 'roket takımında'],
+    ['Tabloda', 'yok', 'uydurma bir element'],
+  ]}
+/>
 
 Ben Osman, lakabım Uzaylı. ODTÜ Fizik 3. sınıf öğrencisiyim. Roket takımında aviyonik ve elektronik işlerini yapıyorum.
 

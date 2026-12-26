@@ -790,7 +790,7 @@ export async function haritaKur(g: HaritaGirdi): Promise<Harita> {
     },
     tamEkran: () => {
       if (document.fullscreenElement) void document.exitFullscreen();
-      else void kap.requestFullscreen?.();
+      else void (kap.closest<HTMLElement>('.vh-sol') ?? kap).requestFullscreen?.();
     },
     gidilenYollar: (idler) => {
       gidilen = new Set(idler);

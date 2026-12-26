@@ -17,7 +17,7 @@ const Y = (T: number) => 122 - ((Math.log10(T ** 2) + 1.6) / 6.6) * 108;
 const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 2 : 1 });
 ---
 
-<section class="eg" data-evren-gezgini data-doku={dosya('astronomi/')} aria-label="Evren gezgini">
+<section class="eg" data-evren-gezgini data-doku={dosya('astronomi/')} aria-label="Rasatron, evren gezgini">
   <div class="eg-sahne" data-eg-sahne>
     <p class="eg-orta" data-eg-yukleniyor>Güneş Sistemi yükleniyor…</p>
     <p class="eg-orta" data-eg-yok hidden>Bu tarayıcıda 3B sahne açılamadı (WebGL yok).</p>
@@ -58,6 +58,7 @@ const sayi = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: v
       <div class="eg-ic">
         <button class="dugme" type="button" data-eg-ic-dugme>İçini aç / kapat</button>
         <input type="range" data-eg-ic min="0" max="1" step="0.01" value="0" aria-label="İçini açma miktarı" />
+        <a class="dugme" data-eg-yolculuk href="/astronomi/gunes-sistemi/merkeze-yolculuk/">Merkezine in ↓</a>
       </div>
       <p class="eg-not" data-eg-uydu-not></p>
       <div class="eg-ic" data-eg-saturn hidden>
