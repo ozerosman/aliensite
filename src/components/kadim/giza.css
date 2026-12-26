@@ -1,0 +1,50 @@
+/* GİZA sayfası (v0.49.1): ana sahne ve bölümler. Ortak biçimler eratosthenes.css'ten (er-, e3-); buradakiler gz- ile başlar. */
+.gz .gz-yol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin: 0 0 0.5rem; padding: 0; list-style: none; }
+.gz .gz-yol button { width: 100%; border-radius: 10px; text-align: left; padding: 0.4rem 0.6rem; display: flex; flex-direction: column; gap: 0.05rem; line-height: 1.25; }
+.gz .gz-yol button b { font-size: 0.78rem; font-family: var(--yazi-hud); opacity: 0.8; }
+.gz .gz-yol button span { font-size: 0.86rem; }
+.gz .gz-yol button:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 900px) { .gz .gz-yol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gz .gz-ust { display: grid; grid-template-columns: auto minmax(8rem, 1fr) minmax(10rem, 1.3fr) auto; gap: 0.4rem 1.1rem; align-items: center; margin-bottom: 0.4rem; }
+.gz .gz-ust .er-kay { flex-wrap: nowrap; }
+.gz .gz-ust .er-kay span { min-width: 4.4rem; white-space: nowrap; }
+@media (max-width: 900px) { .gz .gz-ust { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .gz .gz-ust { grid-template-columns: minmax(0, 1fr); } .gz .gz-ust .er-kay { flex-wrap: wrap; } .gz .gz-ust .er-kay span { min-width: 0; } }
+.gz .gz-yukle { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--yazi-hud); font-size: 13px; color: var(--soluk); z-index: 1; pointer-events: none; }
+.gz .gz-cumle { margin: 0.6rem 0 0.2rem; font-size: 1.02rem; line-height: 1.45; font-weight: 500; }
+.gz details.gz-ayrinti { margin: 0.2rem 0 0.4rem; font-size: 0.88rem; }
+.gz details.gz-ayrinti > summary { cursor: pointer; color: var(--vurgu); font-size: 0.84rem; }
+.gz details.gz-ayrinti p { margin: 0.4rem 0; line-height: 1.5; }
+.gz .gz-panel { margin-top: 0.4rem; display: grid; gap: 0.5rem; }
+.gz .gz-panel[hidden] { display: none; }
+.gz .gz-secim { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem; }
+.gz .gz-secim button { border-radius: 12px; text-align: left; padding: 0.6rem 0.8rem; display: grid; gap: 0.2rem; }
+.gz .gz-secim button b { font-size: 0.98rem; }
+.gz .gz-secim button span { font-size: 0.82rem; opacity: 0.9; font-weight: 400; }
+.gz .gz-satir { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; }
+.gz .gz-bilgi { font-size: 0.88rem; line-height: 1.5; margin: 0; }
+.gz .gz-bilgi b { font-family: var(--yazi-hud); color: var(--vurgu-2); }
+.gz .gz-not { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--soluk); }
+.gz .gz-etik { display: inline-block; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 4px; font-size: 0.68rem; font-family: var(--yazi-hud); border: 1px solid currentColor; vertical-align: middle; }
+.gz .gz-etik.bulgu { color: var(--vurgu); }
+.gz .gz-etik.yorum { color: var(--vurgu-2); }
+.gz .gz-etik.spekulasyon { color: #a23b4a; }
+.gz .gz-etik.tamamlama { color: #8a6a2a; }
+.gz .gz-etik.kaynak { color: var(--vurgu); }
+.gz:fullscreen { width: 100vw; height: 100vh; left: 0; transform: none; margin: 0; border-radius: 0; display: flex; flex-direction: column; background: var(--zemin); overflow: auto; }
+.gz:fullscreen .e3-sahne { flex: 1 1 auto; height: auto; min-height: 320px; }
+
+.gz .gz-secim-kucuk { grid-template-columns: repeat(2, auto); gap: 0.4rem; }
+.gz .gz-secim-kucuk button { padding: 0.35rem 0.8rem; border-radius: 999px; }
+.gz .gz-tablo-kap { overflow-x: auto; }
+.gz .gz-tablo { border-collapse: collapse; font-size: 0.82rem; width: 100%; }
+.gz .gz-tablo th, .gz .gz-tablo td { padding: 0.25rem 0.5rem; text-align: right; border-bottom: 1px solid color-mix(in srgb, var(--soluk) 30%, transparent); white-space: nowrap; }
+.gz .gz-tablo th:first-child, .gz .gz-tablo td:first-child { text-align: left; }
+.gz .gz-tablo tr[data-secili="true"] { background: color-mix(in srgb, var(--vurgu) 14%, transparent); }
+.gz .gz-tablo tbody tr { cursor: pointer; }
+.gz .gz-tablo td.kotu { color: #a23b4a; }
+.gz .gz-yuru { display: grid; grid-template-columns: repeat(3, 3rem); gap: 0.3rem; justify-content: center; }
+.gz .gz-yuru button { padding: 0.4rem; border-radius: 10px; touch-action: none; }
+.gz .gz-yuru [data-gz-yon="ileri"] { grid-column: 2; } .gz .gz-yuru [data-gz-yon="sol"] { grid-column: 1; grid-row: 2; }
+.gz .gz-yuru [data-gz-yon="geri"] { grid-column: 2; grid-row: 2; } .gz .gz-yuru [data-gz-yon="sag"] { grid-column: 3; grid-row: 2; }
+.gz .gz-ayrinti .gz-etik { margin-left: 0; margin-right: 0.4rem; }

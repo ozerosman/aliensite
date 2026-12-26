@@ -1,0 +1,165 @@
+---
+// GİZA ANA SAHNESİ (v0.49.1, 3B): bir taşın yolculuğu. Arazi: iki SRTM karosu (public/kadim/giza, araclar/kadim/giza-arazi.py).
+// Sahne: giza3b.ts · hesap: giza-geo.ts (testli) · durum: giza-durum.ts · Güneş: uruk-geo.ts
+// Three.js yalnız sahne ekrana yaklaşınca yüklenir. MDX içinde: <Giza3B />
+import './eratosthenes.css';
+import './giza.css';
+---
+
+<figure class="er gz" data-gz>
+  <ol class="gz-yol" aria-label="Taşın yolculuğu: duraklar">
+    <li><button type="button" data-gz-adim="1" aria-pressed="true"><b>1</b><span>Taşı seç</span></button></li>
+    <li><button type="button" data-gz-adim="2" aria-pressed="false"><b>2</b><span>Nehir</span></button></li>
+    <li><button type="button" data-gz-adim="3" aria-pressed="false"><b>3</b><span>Çek</span></button></li>
+    <li><button type="button" data-gz-adim="4" aria-pressed="false"><b>4</b><span>Yerine koy</span></button></li>
+    <li><button type="button" data-gz-adim="5" aria-pressed="false"><b>5</b><span>Kuzeyi bul</span></button></li>
+    <li><button type="button" data-gz-adim="6" aria-pressed="false"><b>6</b><span>Tepeden bak</span></button></li>
+  </ol>
+
+  <div class="gz-ust">
+    <label class="er-kay">Yıl (MÖ) <input type="number" data-gz-yil min="1" max="6000" step="1" value="2560" inputmode="numeric" /></label>
+    <label class="er-kay">Gün <input type="range" data-gz-gun min="0" max="365" step="1" value="0" /><span data-gz-gun-yazi></span></label>
+    <label class="er-kay">An <input type="range" data-gz-saat min="0" max="24" step="0.01" value="10" /><span data-gz-saat-yazi></span></label>
+    <label class="er-kay"><input type="checkbox" data-gz-kapli checked /> Hufu kaplamalı</label>
+  </div>
+
+  <div class="e3-sahne" data-gz-sahne>
+    <div class="gz-yukle" data-gz-yukle>Arazi yükleniyor…</div>
+    <div class="e3-etiketler" data-gz-etiketler></div>
+    <div class="e3-ust-sol" data-gz-an></div>
+    <div class="e3-ust-sag"><button type="button" data-gz-tam aria-pressed="false" aria-label="Tam ekran">Tam ekran</button></div>
+  </div>
+
+  <p class="gz-cumle" data-gz-cumle aria-live="polite"></p>
+
+  <div class="gz-panel" data-gz-panel="1">
+    <div class="gz-secim" role="group" aria-label="Taş">
+      <button type="button" data-gz-tas="tura" aria-pressed="true"><b>Tura'dan kaplama taşı <i class="gz-etik bulgu">bulgu</i></b><span>İnce taneli beyaz kireçtaşı; Nil'in karşı yakasındaki ocaktan tekneyle gelir. Merer'in günlüğü bu taşı anlatıyor.</span></button>
+      <button type="button" data-gz-tas="cekirdek" aria-pressed="false"><b>Platonun ocağından çekirdek taşı <i class="gz-etik yorum">yorum</i></b><span>Yapının gövdesinin büyük bölümü platonun kendi kireçtaşı; ocak Hufu'nun yakınında, nehir yok. Ocağın yeri yaklaşık.</span></button>
+    </div>
+    <div class="gz-satir"><button type="button" data-gz-yola>Taşı yola çıkar ▶</button><button type="button" data-gz-basa>Başa al</button><span class="gz-not" data-gz-tas-yer></span></div>
+  </div>
+
+  <div class="gz-panel" data-gz-panel="2">
+    <div class="gz-satir">
+      <label class="er-kay">Ova suyu (bugünkü yükseklik verisine göre) <input type="range" data-gz-seviye min="12" max="30" step="0.1" value="20" /><span data-gz-seviye-yazi></span></label>
+      <button type="button" data-gz-yola2>Taşı yola çıkar ▶</button>
+    </div>
+    <p class="gz-bilgi" data-gz-yol-bilgi></p>
+    <p class="gz-not">Bu, <b>bugünkü yükseklik verisi</b>; o günkü ova tabanı değil. Ova o günden beri alüvyonla yükseldi, nehir de yatağını değiştirdi. Liman yeri bulgu değil, bu seviyede verinin gösterdiği en yakın su. Tekne ve rota temsilî; gerçek rotayı bilmiyorum.</p>
+    <details class="gz-ayrinti"><summary>Merer'in günlüğü: bu yolculuğun yazılı izi</summary>
+      <p><i class="gz-etik bulgu">bulgu</i> Wadi el-Jarf'ta bulunan papirüslerde (Tallet 2017) müfettiş Merer ve ekibi Tura ocaklarından kireçtaşını tekneyle Akhet-Khufu'ya, yani Hufu'nun yapısına taşıyor; günler tek tek yazılı: Tura'da yükleme, nehirde seyir, bir gece Ro-She Hufu'da konaklama, ertesi gün varış. Bu paneldeki rota o günlüğün çizimi değil; günlük taşın Giza'da nereye indirildiğini söylemiyor.</p>
+      <p><i class="gz-etik kaynak">kaynak</i> Günlüğün hiyeratik yazısını okumadım; metni yayımlanmış çevirisinden özetliyorum, papirüsün kendisini yeniden yazmıyorum.</p>
+    </details>
+  </div>
+
+  <div class="gz-panel" data-gz-panel="3" hidden>
+    <div class="gz-satir">
+      <label class="er-kay">Taşın kütlesi <input type="range" data-gz-kutle min="500" max="20000" step="100" value="2500" /><span data-gz-kutle-yazi></span></label>
+      <label class="er-kay">Yüzey
+        <select data-gz-yuzey><option value="islak">ıslatılmış kum</option><option value="kuru">kuru kum</option></select>
+      </label>
+      <label class="er-kay">Kişi başı çekme <input type="range" data-gz-kisigucu min="150" max="600" step="10" value="300" /><span data-gz-kisigucu-yazi></span></label>
+    </div>
+    <div class="gz-satir">
+      <label class="er-kay">Eğim 1 : <input type="range" data-gz-egim min="2" max="25" step="0.5" value="10" /><span data-gz-egim-yazi></span></label>
+      <label class="er-kay">Rampa genişliği <input type="range" data-gz-genislik min="4" max="20" step="1" value="10" /><span data-gz-genislik-yazi></span></label>
+      <label class="er-kay">Koyduğum kişi <input type="range" data-gz-kisi min="1" max="600" step="1" value="40" /><span data-gz-kisi-yazi></span></label>
+      <label class="er-kay"><input type="checkbox" data-gz-kisi-oto checked /> hesabın dediği kadar</label>
+    </div>
+    <div class="gz-tablo-kap"><table class="gz-tablo" data-gz-tablo></table></div>
+    <div class="gz-satir"><button type="button" data-gz-cek>Taşı rampadan çek ▶</button><button type="button" data-gz-cek-basa>Başa al</button><span class="gz-bilgi" data-gz-cek-bilgi></span></div>
+    <p class="gz-not" data-gz-sigma></p>
+    <details class="gz-ayrinti"><summary>Bu sayıların kaynağı ve nerede tahmin ettiğim</summary>
+      <p><i class="gz-etik bulgu">bulgu</i> Fall ve arkadaşları (2014, <i>Physical Review Letters</i> 112, 175502): kumun ıslaklığı doğru ayarlanınca, kızağı çekmek için gereken kuvvet yaklaşık yarıya iniyor. Buradaki ıslak ve kuru sürtünme katsayılarını (0,25 ve 0,5) o orana göre ben seçtim; kaynaktan okuduğum değerler değil.</p>
+      <p><i class="gz-etik yorum">yorum</i> Hatnub ocağında, ocaktan çıkan yolda dik bir rampa ve iki yanında basamaklar ile direk delikleri bulundu; eğimi için Gourdon "yüzde 20 ya da daha fazlası" der. Orada Hufu adı yazan yazıtlar da var. Aynı yöntemin Giza'da kullanıldığı ise çıkarım.</p>
+      <p><i class="gz-etik tamamlama">tahmin</i> Kişi başı 300 N ve taş kütlesi (2,5 ton civarı ortalama) temsilî değerlerdir. Kişiler adsız ve temsilî; bu bir tarih anlatısı değil, bir kuvvet hesabı. Djehutihotep kabartmasında yaklaşık 58 tonluk bir heykeli 172 kişinin çektiği gösterilir; bu da bir yorumdur.</p>
+    </details>
+  </div>
+
+  <div class="gz-panel" data-gz-panel="4" hidden>
+    <div class="gz-satir">
+      <label class="er-kay">Yapım süresi (yıl) <input type="range" data-gz-uretim min="8" max="40" step="1" value="20" /><span data-gz-uretim-yazi></span></label>
+      <label class="er-kay">Günlük çalışma (saat) <input type="range" data-gz-gunluk min="4" max="14" step="1" value="10" /><span data-gz-gunluk-yazi></span></label>
+      <label class="er-kay">Yapı ilerlemesi <input type="range" data-gz-ilerleme min="0" max="1" step="0.005" value="1" /><span data-gz-ilerleme-yazi></span></label>
+    </div>
+    <p class="gz-bilgi" data-gz-tempo></p>
+    <details class="gz-ayrinti"><summary>İki sayının kaynağı</summary>
+      <p><i class="gz-etik bulgu">kaynak</i> Büyük Piramit için kaynaklarda yaklaşık 2,3 milyon blok anılır; bu bir tahmindir, sayım değil.</p>
+      <p><i class="gz-etik kaynak">kaynak</i> Herodot (II.124), piramidin yapımını yaklaşık yirmi yıl diye aktarır; kendisi yüzyıllar sonra yazıyor. Kaydırıcıda yirmiyi başlangıç aldım, sen değiştirirsin.</p>
+      <p><i class="gz-etik bulgu">bulgu</i> Giza'daki işçi yerleşiminde (Heit el-Ghurab) fırınlar, ekmek ve balık artıkları, sığır kemikleri ve yakınında işçi mezarlıkları bulundu (Lehner ve Hawass, <i>Giza and the Pyramids</i>, 2017). Aşağıdaki sayı bundan çıkarılmış bir iş gücü sayısı değil; yalnız blok sayısının yıllara bölünmesi.</p>
+      <p>Büyüme yüzeyi: piramit kendine benzer büyürse, hacmin p kadarı bitince yükseklik H çarpı p'nin küp köküdür. Yani yapının yarısı (hacimce) bitince yükseklik %79'dur.</p>
+    </details>
+  </div>
+
+  <div class="gz-panel" data-gz-panel="5" hidden>
+    <div class="gz-satir">
+      <div class="gz-secim gz-secim-kucuk" role="group" aria-label="Gün">
+        <button type="button" data-gz-kgun="ekinoks" aria-pressed="true">Ekinoks günü</button>
+        <button type="button" data-gz-kgun="gundonumu" aria-pressed="false">Gündönümü günü</button>
+      </div>
+      <label class="er-kay">Elimin hatası <input type="range" data-gz-hata min="0" max="15" step="0.5" value="3" /><span data-gz-hata-yazi></span></label>
+    </div>
+    <div class="gz-satir">
+      <button type="button" data-gz-kazik>Kazık çak (gölge ucuna)</button>
+      <button type="button" data-gz-kazik-gun>Gün boyu yedi kazık</button>
+      <button type="button" data-gz-kazik-sil>Kazıkları sök</button>
+    </div>
+    <p class="gz-bilgi" data-gz-kuzey></p>
+    <details class="gz-ayrinti"><summary>Neden ekinoks, neden eğri</summary>
+      <p>Ekinoks günü Güneş'in dik açıklığı sıfırdır; gölgenin ucu gün içinde neredeyse düz bir doğu–batı çizgisi çizer. Gündönümünde dik açıklık sıfırdan uzaktır ve gölge ucu bir hiperbol yayı çizer; kazıkları o güne çakarsan çizgi eğri çıkar ve kuzey yanlış bulunur.</p>
+      <p><i class="gz-etik bulgu">bulgu</i> Hufu'nun kenarları gerçek kuzeyden ortalama yaklaşık üç yay dakikası sapar (yaklaşık 3′36″; Dash'in ve Lehner–Goodman'ın verilerinden). 230 m'lik kenarda bu yaklaşık çeyrek metre eder. Hangi yöntemle bulunduğu bilinmiyor; bu sayfadaki çubuk ve kazık yöntemi yalnız bir olasılık.</p>
+    </details>
+  </div>
+
+  <div class="gz-panel" data-gz-panel="6" hidden>
+    <div class="gz-satir">
+      <div class="gz-secim gz-secim-kucuk" role="group" aria-label="Bakış">
+        <button type="button" data-gz-gezi="kus" aria-pressed="true">Kuştan bak</button>
+        <button type="button" data-gz-gezi="yuru" aria-pressed="false">Yürü</button>
+      </div>
+      <span class="gz-not" data-gz-gezi-not></span>
+    </div>
+    <div class="gz-yuru" data-gz-yuru hidden>
+      <button type="button" data-gz-yon="ileri" aria-label="İleri">▲</button>
+      <button type="button" data-gz-yon="sol" aria-label="Sola">◀</button>
+      <button type="button" data-gz-yon="geri" aria-label="Geri">▼</button>
+      <button type="button" data-gz-yon="sag" aria-label="Sağa">▶</button>
+    </div>
+    <p class="gz-not">Piramitlerin yüksekliği ve tabanları kaynaklıdır; Hafre ve Menkaure değerleri ikinci elden (Lehner 1997). Arazi uydu yükseklik verisinin bugünkü hâli, piramit tabanları düzleştirilmiş.</p>
+  </div>
+
+  <p class="er-kucuk" data-gz-yedek hidden>Bu tarayıcıda WebGL çalışmıyor; 3B sahne gösterilemiyor.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-gz]:not([data-hazir])').forEach((kok) => {
+      const sahne = kok.querySelector<HTMLElement>('[data-gz-sahne]');
+      if (!sahne) return;
+      kok.dataset.hazir = '';
+      let basladi = false;
+      const baslat = async () => {
+        if (basladi) return;
+        basladi = true;
+        try {
+          const modul = await import('../../scripts/kadim/giza3b');
+          await modul.giza3bKur(kok);
+        } catch (e) {
+          console.error('Giza 3B açılamadı', e);
+          kok.querySelector<HTMLElement>('[data-gz-yedek]')!.hidden = false;
+          kok.querySelector<HTMLElement>('[data-gz-yukle]')!.hidden = true;
+        }
+      };
+      const gozlem = new IntersectionObserver(
+        (kayit) => {
+          if (kayit.some((k) => k.isIntersecting)) { gozlem.disconnect(); void baslat(); }
+        },
+        { rootMargin: '300px' },
+      );
+      gozlem.observe(sahne);
+    });
+  });
+</script>

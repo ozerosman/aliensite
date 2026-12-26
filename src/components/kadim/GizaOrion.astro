@@ -1,0 +1,59 @@
+---
+// GİZA, en alt bölüm: Orion kuşağı ile üç piramit (SPEKÜLASYON). Hesap: giza-orion.ts (testli); piramit konumları giza-geo.ts (yaklaşık).
+import './eratosthenes.css';
+import './giza.css';
+---
+
+<figure class="er gz gz-orion" data-gz-orion>
+  <div class="gz-satir">
+    <label class="er-kay">Yıl (MÖ) <input type="number" data-go-yil min="1000" max="6000" step="10" value="2560" inputmode="numeric" /></label>
+    <label class="er-kay"><input type="checkbox" data-go-ayna checked /> gökyüzünü aynala (kuşağı içeriden bakar gibi)</label>
+  </div>
+  <svg data-go-svg viewBox="0 0 560 360" role="img" aria-label="Üç piramidin planı ve Orion kuşağının en iyi oturan hâli" style="width:100%;height:auto;max-height:420px;background:color-mix(in srgb, var(--zemin) 92%, #d6bd88);border:1px solid color-mix(in srgb, var(--soluk) 40%, transparent);border-radius:10px"></svg>
+  <p class="gz-bilgi" data-go-yazi></p>
+  <p class="gz-not">Yeşil kareler piramitlerin tabanı (ölçekli); turuncu noktalar kuşağın üç yıldızının en iyi oturan hâli. Çizgiler her yıldızla piramit arasındaki uyuşmazlık. Piramit merkezlerini yaklaşık koordinatlardan aldım, metre mertebesinde güvenme.</p>
+</figure>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { GIZA, PIRAMITLER, yerelMetre } from '../../scripts/kadim/giza-geo';
+  import { kusakDuzlemi, benzerlik } from '../../scripts/kadim/giza-orion';
+
+  const tr = (x: number, n = 1) => x.toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-go-orion],[data-gz-orion]').forEach((kok) => {
+      if (kok.dataset.hazir) return;
+      kok.dataset.hazir = '';
+      const svg = kok.querySelector<SVGSVGElement>('[data-go-svg]')!;
+      const yazi = kok.querySelector<HTMLElement>('[data-go-yazi]')!;
+      const yilK = kok.querySelector<HTMLInputElement>('[data-go-yil]')!;
+      const aynaK = kok.querySelector<HTMLInputElement>('[data-go-ayna]')!;
+      const pir = [GIZA.hufu, GIZA.hafre, GIZA.menkaure].map((g) => { const m = yerelMetre(g.enlem, g.boylam); return { x: m.e, y: m.k }; });
+      const boy = [PIRAMITLER.hufu.taban, PIRAMITLER.hafre.taban, PIRAMITLER.menkaure.taban];
+      const ad = ['Hufu', 'Hafre', 'Menkaure'];
+      function ciz() {
+        const y = parseInt(yilK.value, 10) || 2560;
+        const k = kusakDuzlemi(1 - y); // MÖ y → astronomik 1 − y
+        const f = benzerlik(k.pts, pir, aynaK.checked);
+        const tum = [...pir, ...f.donusmus];
+        const x0 = Math.min(...tum.map((p) => p.x)) - 160, x1 = Math.max(...tum.map((p) => p.x)) + 160;
+        const y0 = Math.min(...tum.map((p) => p.y)) - 160, y1 = Math.max(...tum.map((p) => p.y)) + 160;
+        const olc = Math.min(560 / (x1 - x0), 360 / (y1 - y0));
+        const X = (v: number) => (v - x0) * olc + (560 - (x1 - x0) * olc) / 2, Y = (v: number) => 360 - ((v - y0) * olc + (360 - (y1 - y0) * olc) / 2);
+        let s = '';
+        pir.forEach((p, i) => {
+          const h = (boy[i] * olc) / 2;
+          s += `<rect x="${X(p.x) - h}" y="${Y(p.y) - h}" width="${2 * h}" height="${2 * h}" fill="rgba(46,122,60,0.18)" stroke="#2e7a3c" stroke-width="1.5"/>`;
+          s += `<text x="${X(p.x) + h + 6}" y="${Y(p.y) + 4}" font-size="12" font-family="monospace" fill="#2e7a3c">${ad[i]}</text>`;
+          s += `<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(f.donusmus[i].x)}" y2="${Y(f.donusmus[i].y)}" stroke="#a23b4a" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+          s += `<circle cx="${X(f.donusmus[i].x)}" cy="${Y(f.donusmus[i].y)}" r="5" fill="#c07a1c" stroke="#1b2116"/>`;
+        });
+        svg.innerHTML = s;
+        const yon = Math.abs(f.donus) < 90 ? 'kuzeye yakın' : 'güneye yakın';
+        yazi.innerHTML = `Kuşağın üç yıldızını ${y}. yıla ilerlettim: Mintaka–Alnitak doğrusunun yönü gökte kuzeyden doğuya doğru ≈<b>${tr(k.egimKuzeyden, 0)}°</b> (0° düşey, 90° yatay). Üç piramide en iyi oturan dönüşümde plan, gökyüzü planına göre <b>${tr(f.donus, 0)}°</b> döndürülüyor (${yon}); uyuşmazlık Hufu için <b>${tr(f.kalan[0], 0)} m</b>, Hafre için <b>${tr(f.kalan[1], 0)} m</b>, Menkaure için <b>${tr(f.kalan[2], 0)} m</b> (RMS ${tr(f.rms, 0)} m, yıldızlar arası uzaklık planda ≈${tr(f.olcek * k.ayrim, 0)} m). Üç noktaya dört serbest parametre (dönme, ölçek, iki öteleme) uydurduğum için iki serbestlik derecesi kalıyor. Ayrıca hem kuşak hem piramitler hemen hemen bir doğru üzerinde; böyle iki üçlüyü birbirine oturtmak zaten kolay, asıl sınanan şey orta noktanın çizgiden sapması. Bu sayı "ne kadar tutuyor" sorusunun cevabı, "tutuyor mu" sorusunun değil.`;
+      }
+      yilK.addEventListener('input', ciz); aynaK.addEventListener('change', ciz);
+      ciz();
+    });
+  });
+</script>
