@@ -105,7 +105,15 @@ const id = `p-${simge}`;
       <text class="sonuk" x="96" y="156" text-anchor="middle" style="font-size:8px">C</text><text class="sonuk" x="114" y="156" text-anchor="middle" style="font-size:8px">B</text><text class="sonuk" x="132" y="156" text-anchor="middle" style="font-size:8px">E</text>
     </g>
   )}
-  {!['direnc', 'led', 'kondansator', 'bobin', 'transistor'].includes(simge) && (
+  {simge === 'diyot' && (
+    <g>
+      <path class="tel" d="M66 128H30M162 128H198" />
+      <rect x="66" y="108" width="96" height="40" rx="9" fill="#1d1f24" stroke="#4a4f5a" />
+      <rect x="138" y="108" width="12" height="40" fill="#d8d8dc" />
+      <text x="100" y="132" text-anchor="middle" style="font-size:9px;fill:#cfd3dd">1N4007</text>
+    </g>
+  )}
+  {!['direnc', 'led', 'kondansator', 'bobin', 'transistor', 'diyot'].includes(simge) && (
     <g>
       <path class="tel" d="M92 166V188M136 166V188" />
       <rect x="66" y="84" width="96" height="82" rx="3" fill="#8f5a2b" /><rect x="66" y="84" width="96" height="82" rx="3" fill="none" stroke="#d99a5b" />

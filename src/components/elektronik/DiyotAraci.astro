@@ -1,0 +1,163 @@
+---
+// DİYOT SAYFASININ SAHNELERİ (v0.52.0). asama="gorev": önce sen yap, sonra diyot. asama="yakin": kart → kabuk → çip → eklem → tepe.
+// Çizim ve giriş: scripts/elektronik/diyot-araci.ts. Hesap: scripts/elektronik/diyot-fizik.ts.
+interface Props { asama: 'gorev' | 'yakin' | 'boz'; mod: string; gorev?: string }
+const { asama, mod, gorev } = Astro.props;
+---
+
+<figure class="dg" data-diyot-araci data-asama={asama} data-mod={mod}>
+  {asama === 'gorev' && (mod === 'redresor' || mod === 'kopru') && (
+    <>
+      <p class="dg-gorev">{gorev}</p>
+      <div class="dg-sahne" data-sahne tabindex="0" role="application" aria-label="Görev sahnesi. Boşluk ya da Enter tuşunu basılı tutmak anahtarı kapatır.">
+        <canvas data-tuval aria-label="Üstte kaynak gerilimi ve pilin seviyesi, altta pile giden akım"></canvas>
+      </div>
+      <div class="dg-dugmeler">
+        <button class="dugme" type="button" data-basla>Başla</button>
+        <button class="dugme dg-anahtar" type="button" data-anahtar aria-pressed="false">{mod === 'kopru' ? 'Anahtar çifti 1 (Boşluk): basılı tut' : 'Anahtar: basılı tut'}</button>
+        {mod === 'kopru' && <button class="dugme dg-anahtar" type="button" data-anahtar2 aria-pressed="false">Anahtar çifti 2 (Enter): basılı tut</button>}
+        <button class="dugme" type="button" data-diyot disabled>Diyot devralsın</button>
+      </div>
+      <dl class="dg-ok">
+        <div><dt>Senin gönderdiğin yük</dt><dd data-ok="ben">—</dd></div>
+        <div><dt>Hiç hata yapmayan anahtar</dt><dd data-ok="ideal">—</dd></div>
+        <div><dt>Diyot</dt><dd data-ok="diyot">—</dd></div>
+        <div><dt>Sen / ideal</dt><dd data-ok="oran">—</dd></div>
+      </dl>
+      <p class="dg-not" data-not aria-live="polite"></p>
+    </>
+  )}
+  {asama === 'gorev' && mod === 'zener' && (
+    <>
+      <p class="dg-gorev">{gorev}</p>
+      <div class="dg-sahne" data-sahne><canvas data-tuval aria-label="Kaynak gerilimi, çıkış gerilimi ve seri direnç zamana göre"></canvas></div>
+      <label class="dg-alan dg-tek"><span>Seri direnç (elinin kaydırıcısı) <b data-ok="r"></b></span><input type="range" min="50" max="700" step="1" value="330" data-reosta aria-label="Seri direnç, 50 ile 700 ohm arası" /></label>
+      <div class="dg-dugmeler">
+        <button class="dugme" type="button" data-basla>Başla</button>
+        <button class="dugme" type="button" data-diyot disabled>Zener devralsın</button>
+      </div>
+      <dl class="dg-ok">
+        <div><dt>Senin ortalama sapman</dt><dd data-ok="ben">—</dd></div>
+        <div><dt>Senin en büyük sapman</dt><dd data-ok="benmax">—</dd></div>
+        <div><dt>Zener ortalama sapma</dt><dd data-ok="zen">—</dd></div>
+        <div><dt>Zener en büyük sapma</dt><dd data-ok="zenmax">—</dd></div>
+      </dl>
+      <p class="dg-not" data-not aria-live="polite"></p>
+    </>
+  )}
+  {asama === 'gorev' && mod === 'schottky' && (
+    <>
+      <p class="dg-gorev">{gorev}</p>
+      <div class="dg-sahne" data-sahne><canvas data-tuval aria-label="Diyot akımının zamana göre değişimi; ters yöne geri kaçan yük taralı"></canvas></div>
+      <label class="dg-alan dg-tek"><span>Akımın iniş hızı <b data-ok="hiz"></b></span><input type="range" min="0" max="1000" step="1" value="500" data-hiz aria-label="Akımın iniş hızı, saniyede 0,1 ile 100 amper başına mikrosaniye" /></label>
+      <div class="dg-dugmeler"><button class="dugme" type="button" data-diyot>Schottky devralsın</button></div>
+      <dl class="dg-ok">
+        <div><dt>İnişin süresi</dt><dd data-ok="dusme">—</dd></div>
+        <div><dt>1N4007 geri kaçan yük</dt><dd data-ok="k-qrr">—</dd></div>
+        <div><dt>1N4007 tepe geri akım</dt><dd data-ok="k-irr">—</dd></div>
+        <div><dt>1N4007 100 kHz kaybı</dt><dd data-ok="k-kayip">—</dd></div>
+        <div><dt>1N5819 geri kaçan yük</dt><dd data-ok="s-qrr">—</dd></div>
+        <div><dt>1N5819 tepe geri akım</dt><dd data-ok="s-irr">—</dd></div>
+        <div><dt>1N5819 100 kHz kaybı</dt><dd data-ok="s-kayip">—</dd></div>
+      </dl>
+      <p class="dg-not" data-not aria-live="polite"></p>
+    </>
+  )}
+  {asama === 'gorev' && mod === 'tvs' && (
+    <>
+      <p class="dg-gorev">{gorev}</p>
+      <div class="dg-sahne" data-sahne><canvas data-tuval aria-label="Çipin bacağındaki gerilim; 60 mikrosaniyelik darbe"></canvas></div>
+      <div class="dg-dugmeler">
+        <button class="dugme" type="button" data-basla>Hazırla</button>
+        <button class="dugme dg-anahtar" type="button" data-anahtar disabled>Yakala</button>
+        <button class="dugme" type="button" data-diyot disabled>TVS devralsın</button>
+      </div>
+      <dl class="dg-ok">
+        <div><dt>Korumasız tepe</dt><dd data-ok="acik">—</dd></div>
+        <div><dt>Senin tepkin</dt><dd data-ok="tepki">—</dd></div>
+        <div><dt>TVS ile çipin gördüğü</dt><dd data-ok="tvs">—</dd></div>
+        <div><dt>TVS'in yuttuğu enerji</dt><dd data-ok="enerji">—</dd></div>
+      </dl>
+      <p class="dg-not" data-not aria-live="polite"></p>
+    </>
+  )}
+  {asama === 'boz' && (
+    <>
+      <div class="dg-sahne"><canvas data-tuval aria-label="Sınırı aşınca parçanın bozulması"></canvas></div>
+      <label class="dg-alan dg-tek"><span>Kaydırıcı: <b data-ok="x"></b> → <b data-ok="y"></b></span><input type="range" min="0" max="1000" step="1" value="0" data-x aria-label="Sınırı aşana kadar artır" /></label>
+      <div class="dg-dugmeler"><button class="dugme" type="button" data-yeni disabled>Yenisini tak</button></div>
+      <p class="dg-not" data-not aria-live="polite"></p>
+    </>
+  )}
+  {asama === 'yakin' && (
+    <>
+      <div class="dg-sahne dg-yakin">
+        <canvas data-tuval aria-label="Karttan eklemin enerji tepesine kesintisiz yakınlaşma"></canvas>
+      </div>
+      <div class="dg-kontrol">
+        <label class="dg-alan"><span>Yakınlaşma <b data-ok="olcek">10 cm</b></span><input type="range" min="0" max="1000" step="1" value="0" data-zoom aria-label="Yakınlaşma" /></label>
+        <label class="dg-alan"><span>Uçlardaki gerilim <b data-ok="v">0,60 V</b></span><input type="range" min="0" max="1000" step="1" value="833" data-v aria-label="Uçlardaki gerilim; solda ters, sağda ileri" /></label>
+      </div>
+      <div class="dg-dugmeler dg-git">
+        <button class="dugme" type="button" data-git="0">Kart</button>
+        <button class="dugme" type="button" data-git="214">Kabuk</button>
+        <button class="dugme" type="button" data-git="360">Çip</button>
+        <button class="dugme" type="button" data-git="640">Katmanlar</button>
+        <button class="dugme" type="button" data-git="1000">Tepe</button>
+      </div>
+      <dl class="dg-ok">
+        <div><dt>Akım</dt><dd data-ok="i">—</dd></div>
+        <div><dt>Tepenin yüksekliği</dt><dd data-ok="tepe">—</dd></div>
+        <div><dt>Boşaltılmış bölge</dt><dd data-ok="w">—</dd></div>
+        <div><dt>Tepeyi aşan</dt><dd data-ok="hiz">—</dd></div>
+      </dl>
+      <p class="dg-not"><span data-ok="nper"></span><span class="dg-ayr"> · </span><span data-ok="asama"></span></p>
+    </>
+  )}
+</figure>
+
+<style>
+  .dg { margin: 1.6rem 0; }
+  .dg-gorev { margin: 0 0 0.7rem; font-size: 1.05rem; color: var(--metin); }
+  .dg-sahne { border: 1px solid var(--cizgi); border-radius: 6px; background: var(--panel-koyu); outline: none; }
+  .dg-sahne:focus-visible { border-color: var(--vurgu); }
+  .dg-sahne.dg-kapali { border-color: var(--vurgu); box-shadow: 0 0 0 1px var(--vurgu) inset; }
+  .dg-sahne canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+  .dg-yakin canvas { height: 470px; }
+  .dg-dugmeler { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+  .dg-anahtar { flex: 1 1 14rem; min-height: 3rem; touch-action: none; user-select: none; }
+  .dg-anahtar[aria-pressed='true'] { border-color: var(--vurgu); color: var(--vurgu); }
+  .dg-ok { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem 1rem; margin: 0.9rem 0 0; }
+  .dg-ok div { border-top: 1px solid var(--cizgi); padding-top: 0.3rem; }
+  .dg-ok dt { font-size: 0.78rem; color: var(--soluk); }
+  .dg-ok dd { margin: 0; font-family: var(--yazi-hud); font-size: 1.05rem; color: var(--metin); }
+  .dg-not { margin: 0.7rem 0 0; font-size: 0.92rem; color: var(--soluk); min-height: 1.4em; }
+  .dg-kontrol { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem 1.4rem; margin-top: 0.8rem; }
+  .dg-alan { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--soluk); }
+  .dg-alan b { font-family: var(--yazi-hud); color: var(--metin); font-weight: 500; margin-left: 0.4rem; }
+  .dg-alan input { width: 100%; }
+  .dg-ayr { display: inline; }
+  .dg-tek { margin-top: 0.8rem; }
+  .dugme:disabled { opacity: 0.45; cursor: not-allowed; }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  import type { DiyotId } from '../../scripts/elektronik/diyot-fizik';
+  sayfada(() =>
+    document.querySelectorAll<HTMLElement>('[data-diyot-araci]').forEach((kok) =>
+      yakindaCalistir(kok, async () => {
+        const m = await import('../../scripts/elektronik/diyot-araci');
+        const id = kok.dataset.mod as DiyotId;
+        const a = kok.dataset.asama;
+        if (a === 'yakin') m.diyotIcineKur(kok, id);
+        else if (a === 'boz') m.diyotBozKur(kok, id);
+        else if (id === 'zener') m.zenerGorevKur(kok, id);
+        else if (id === 'schottky') m.schottkyGorevKur(kok, id);
+        else if (id === 'tvs') m.tvsGorevKur(kok, id);
+        else m.diyotGorevKur(kok, id);
+      }),
+    ),
+  );
+</script>

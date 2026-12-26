@@ -1,0 +1,228 @@
+---
+baslik: Diyot
+ozet: Akımı tek yönde geçirir. Önce anahtarı kendi elinle açıp kapat, sonra diyot aynı işi yapsın; sonra karttan çipe, çipten elektronların önündeki enerji tepesine yaklaş.
+seviye: giris
+sira: 5
+simge: diyot
+kod: D1
+etiketler: [diyot, doğrultucu, Zener, Schottky, köprü, TVS, 1N4007, p-n eklemi, Shockley, boşaltılmış bölge, enerji tepesi]
+onceki: elektronik/temel-komponentler/kondansator
+---
+
+import DiyotAraci from '@/components/elektronik/DiyotAraci.astro';
+import DiyotSimge from '@/components/elektronik/DiyotSimge.astro';
+import Not from '@/components/Not.astro';
+
+# Doğrultucu diyot (1N4007)
+
+## Görev
+
+Bir trafonun ikincilinden alternatif gerilim geliyor, tepesi 12 V. Karşında 6 V'luk bir pil var; arada 6 Ω'luk bir direnç ve bir anahtar. Amaç pili şarj etmek: gerilim pilin üstüne çıkınca akım pile girer, altına inince anahtar kapalıysa pil kaynağa geri verir. O yüzden anahtarı yalnız dalga pilin üstündeyken kapalı tutman gerekiyor.
+
+<DiyotAraci asama="gorev" mod="redresor" gorev="Dalga pilin üstüne çıkınca anahtarı kapat, altına inince aç. Başla'ya bas; anahtar düğmeyi (ya da sahnede Boşluk'u) basılı tuttuğun sürece kapalı." />
+
+Ekrandaki dalga yavaşlatılmış: bir tur 1 s sürüyor, şebekede 20 ms. Yük hesabı aynı: akım $i = (v - V_\text{pil})/R$ ve pile giden toplam yük bunun zamana göre toplamı $Q = \int i\,dt$. Anahtar kapalıyken dalga pilin altındaysa $i$ negatif olur, o parça yükünden düşer.
+
+## Parça devralıyor
+
+"Diyot devralsın"a bastığında aynı dalga, aynı pil ve aynı direnç kalıyor; anahtarın yerine tek bir diyot giriyor. Diyotun hiçbir şeyi ölçmesi ya da karar vermesi yok; yine de dalga pilin üstüne çıktığı anda iletiyor, altına inince kesiyor. Bunun neden böyle olduğunu aşağıda en alt katta görüyorsun.
+
+Bir bedeli var: iletirken uçlarında yaklaşık bir volt düşüyor. Bu yüzden hiç hata yapmayan bir anahtardan biraz az yük taşıyor. Sayıları 1N4007'nin datasheet noktasından geliyor: 1 A'de en çok 1,1 V ([Vishay 1N4007](https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf)). İdeallik katsayısı ve gövde direnci datasheet'te yok; tipik değer olarak $n = 1{,}8$ ve $R_s = 0{,}04\ \Omega$ aldım.
+
+## İçine in
+
+Aşağıdaki kaydırıcıyı sürükle: kart, kabuk, bakır başlıklar ve çip, çipin katmanları, en sonda elektronların önündeki enerji tepesi. Ölçek çubuğu her yerde yazılı; hiçbir yerde kesme yok, tek yakınlaşma.
+
+<DiyotAraci asama="yakin" mod="redresor" />
+
+Son katta gördüğün şey şu. Çipin bir yanı p (anot), öbür yanı n (katot). n tarafındaki elektronlar p tarafına geçmek istiyor; ama arada boşaltılmış bölge var: n tarafında sabit artı iyonlar, p tarafında sabit eksi iyonlar kalmış, aralarında bir elektrik alanı oluşmuş. Elektron için bu alan bir **enerji tepesi** (energy barrier): yüksekliği $\Phi_0$.
+
+Elektronların hepsinin ısıl enerjisi aynı değil. Her biri tabandan başlıyor ve dağılımın kuyruğu üstel azalıyor: enerjisi $E$'den fazla olanların oranı $e^{-E/V_t}$, burada $V_t = kT/q \approx 0{,}026$ V (oda sıcaklığında). Tepenin yüksekliği 0,7 eV civarındaysa tepeyi aşan elektron oranı $e^{-0{,}7/0{,}026}$, yani çok çok küçük. Ters yönde bir şey olmaz: tepe yükselir, aşan daha da azalır.
+
+Uçlara ileri gerilim uyguladığında tepe alçalıyor. Eklemin kendi gerilimi $V_j$ ise tepe $\Phi_0 - V_j/n$ oluyor. Aşan elektron sayısı $e^{-(\Phi_0 - V_j/n)/V_t}$, yani her $n V_t \ln 2 \approx 32$ mV'luk gerilim artışında sayı iki katına çıkıyor. Akım bu sayımın kendisi:
+
+$$ I = I_s\left(e^{V_j/(nV_t)} - 1\right) $$
+
+Bu, Shockley denklemi. Buradaki $-1$ ters yönden p tarafına kaçıp tepeden aşağı kayan küçük akım; ileri yönde ihmal ediliyor. Dışarıdan uyguladığın gerilim $V = V_j + I R_s$: $R_s$ gövdenin direnci, büyük akımda gerilimin bir kısmı orada düşüyor ve tepeyi alçaltmaya yetmiyor. Sağ üstteki eğri bu denklemden değil, sahnedeki sayımla aynı fonksiyondan çiziliyor; camgöbeği noktalar sahnede sayılan elektronlardan toplanıyor.
+
+<Not tur="dikkat">Bir parlama sayfada tek elektron değil: akım 10¹⁸ elektron/s mertebesinde, onları tek tek çizemem. Sağ altta yazan "1 parlama ≈ …" o sayıyı gösteriyor. Tepenin yüksekliği, boşaltılmış bölgenin genişliği ve sayım değerleri hesaptan geliyor; çipin boyutları ve katkı yoğunlukları tipik değer (1N4007'nin datasheet'inde yok).</Not>
+
+## Boz
+
+Bir diyotun sınırı datasheet'te bir satır. Bu sahnede o satırı aşıyorsun; ne olduğunu sahnede görüyorsun, sonra yenisini takıyorsun.
+
+<DiyotAraci asama="boz" mod="redresor" />
+
+## Gerçek hayatta
+
+Düşük frekanslı doğrultmada ve rölenin bobinine ters bağlanan serbest dolaşım (flyback) diyodu olarak karşına çıkıyor. Gövdesindeki çizgili uç katot.
+
+<DiyotSimge mod="redresor" />
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| İleri gerilim | en çok 1,1 V @ 1 A | [Vishay 1N4007](https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf) |
+| Ters kaçak | 5 µA (25 °C), 50 µA (100 °C) | aynı |
+| Tek vuruş akım dalgası | 30 A | aynı |
+| Isıl direnç (eklem–ortam) | 50 °C/W; eklem en çok 150 °C | aynı |
+
+---
+
+# Köprü doğrultucu (DB107)
+
+## Görev
+
+Aynı dalga, aynı pil. Bu sefer dalganın negatif yarısını da pile ulaştırmak istiyorsun, ama yönü çevirerek. Dört anahtar var; ikişer ikişer çalışıyorlar: çift 1 pozitif yarıyı doğrudan, çift 2 negatif yarıyı çevirerek pile götürüyor.
+
+<DiyotAraci asama="gorev" mod="kopru" gorev="Dalga pozitifken çift 1'i (Boşluk), negatifken çift 2'yi (Enter) basılı tut. Başla'ya bas." />
+
+Her iki yarım dalgayı da kullandığın için pilin aldığı yük tek anahtarın yaklaşık iki katına çıkıyor. Yanlış anda kapattığında akım pilden kaynağa doğru akıyor ve yükünden düşüyor; iki çifti birden kapattığın süre kaynağı kısa devre ettiğin süre, o sürede pile yük gitmiyor.
+
+## Parça devralıyor
+
+Dört anahtarın yerine dört diyot, aynı dalga. Her yarım dalgada iki diyot sırayla iletiyor, öbür ikisi tersine bakıyor. İletim yolunda iki diyot arka arkaya olduğu için kayıp tek diyotun iki katı: yaklaşık iki volt. Bu yüzden köprü, ideal anahtardan tek diyotta olduğundan daha çok geride kalıyor.
+
+## İçine in
+
+Köprünün gövdesi dört bacaklı küçük bir blok; içinde dört ayrı diyot var. Yakınlaşmada onlardan birine iniyorsun: aynı p-n eklemi, aynı enerji tepesi. Dört kolun hepsi aynı yapıda.
+
+<DiyotAraci asama="yakin" mod="kopru" />
+
+Tepenin sayımı doğrultucudakiyle aynı: ileri gerilimde tepe alçalıyor ve aşan elektron sayısı üstel artıyor. Köprüde fark yalnız şu: aynı anda iki eklem seri çalıştığı için çıkışa ulaşan gerilim iki eklemin toplamı kadar düşüyor.
+
+## Boz
+
+<DiyotAraci asama="boz" mod="kopru" />
+
+## Gerçek hayatta
+
+Telefon şarj adaptörünün ve laboratuvar güç kaynağının girişindeki dört bacaklı küçük siyah blok. İki ucu alternatif girişe, biri artı biri eksi çıkışa gidiyor.
+
+<DiyotSimge mod="kopru" />
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Her kolun ileri gerilimi | en çok 1,1 V @ 1 A | [Rectron DB107](https://www.mouser.com/datasheet/2/345/db101_107-32844.pdf) |
+| Eklem sıcaklığı | en çok 150 °C | aynı |
+| Isıl direnç | 40 °C/W (tipik değer: okunabilen sayfada yok) | — |
+
+---
+
+# Zener diyot (1N4733A)
+
+## Görev
+
+Kaynak yaklaşık 8 V ile 13 V arasında dalgalanıyor. Çıkışta 5,1 V'a ihtiyacın var. Araya seri bir direnç koyup değerini elinle değiştirerek çıkışı 5,1 V çizgisinde tutmaya çalışıyorsun. Direnci büyütünce çıkış düşüyor, küçültünce yükseliyor; ama kaynak sürekli hareket ediyor, ona yetişmen gerekiyor.
+
+<DiyotAraci asama="gorev" mod="zener" gorev="Kaydırıcıyla seri direnci ayarla ve çıkışı 12 saniye boyunca 5,1 V çizgisinde tut. Başla'ya bas." />
+
+## Parça devralıyor
+
+Aynı kaynak, aynı yük; elinin yerine Zener giriyor ve seri direnç 100 Ω'da sabit kalıyor. Zener ters yönde bağlı: kaynak 5,1 V'un üstüne çıkınca delinme bölgesine giriyor ve gerilimi orada tutuyor. Kaynak yükseldikçe fazlası Zener'den akıyor, direncin üzerindeki düşüş büyüyor, çıkış yerinde kalıyor.
+
+Bedeli: Zener hiç yük olmasa da akım çekiyor ve harcadığı gücü ısıya çeviriyor. Datasheet sınırı 1 W.
+
+## İçine in
+
+Aşağıda ters yönde (kaydırıcı sol tarafta) ince bir eklem görüyorsun. Zener'in katkısı çok yüksek: boşaltılmış bölge birkaç on nanometre (bu sahnede −5,1 V'ta 40 nm). Bu kadar ince bölgede elektrik alanı çok büyük, p tarafındaki değerlik elektronları enerji tepesinin içinden tünelleyip n tarafına geçiyor.
+
+<DiyotAraci asama="yakin" mod="zener" />
+
+Ters gerilim arttıkça tepe yükselmiyor, aşağıya doğru daralıyor: bölge inceldikçe tünelleme sayısı üstel artıyor. Sağ üstteki eğri bu sayımdan çiziliyor. 5,1 V yakınında eğri neredeyse dikey: gerilim çok az değişirken akım çok değişiyor; Zener'in işe yaramasının nedeni bu.
+
+## Boz
+
+<DiyotAraci asama="boz" mod="zener" />
+
+## Gerçek hayatta
+
+Mikrodenetleyici kartlarında referans gerilim ve giriş koruması olarak: analog girişe konulan Zener, pini beslemeden yüksek gerilimi toprağa akıtıyor.
+
+<DiyotSimge mod="zener" />
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Zener gerilimi | 5,1 V @ 49 mA | [1N4733A](https://www.farnell.com/datasheets/4744121.pdf) |
+| Dinamik empedans | 7 Ω | aynı |
+| Güç | 1 W | aynı |
+| Isıl direnç; eklem sınırı | 175 °C/W; 200 °C | aynı |
+
+---
+
+# Schottky diyot (1N5819)
+
+## Görev
+
+Diyot ileri yönde 1 A iletirken akımı aniden kesmeye çalışıyorsun. Akım sıfıra inip bir süre tersine de akıyor: iletim sırasında eklemde birikmiş yük geri boşalıyor. Geri kaçan bu yük, her anahtarlamada harcanan enerji demek. Kaydırıcı akımın iniş hızını belirliyor; yavaş inince yük sakin boşalıyor, hızlı inince tepe daha yüksek.
+
+<DiyotAraci asama="gorev" mod="schottky" gorev="Kaydırıcıyla akımın iniş hızını değiştir ve taralı alanı (geri kaçan yükü) izle. Önce 1N4007 görünüyor." />
+
+## Parça devralıyor
+
+Aynı iniş hızı, aynı akım; 1N4007'nin yerine Schottky giriyor. Taralı alan neredeyse kayboluyor. Schottky'de depolanan azınlık yükü yok; geri kaçan tek şey eklemin sığası. Bu fark 100 kHz'de çok kayıp farkı demek.
+
+## İçine in
+
+Burada p tarafı yok. Anot yerine metal var; metal ile n yarıiletken arasında yine bir enerji tepesi, ama p-n eklemindekinden daha alçak. Alçak tepe, aynı akım için daha az gerilim demek; ve azınlık taşıyıcı depolanmıyor.
+
+<DiyotAraci asama="yakin" mod="schottky" />
+
+Sayım aynı: tepeyi aşan elektronlar akımı veriyor. Tepe alçak olduğundan, aynı gerilimde aşanların sayısı çok daha fazla ve akım çok daha erken başlıyor.
+
+## Boz
+
+Schottky'nin ters kaçağı sıcaklıkla artıyor. Çevre sıcaklığını yükselttikçe kaçak artıyor, kaçak ısıtıyor, ısınma kaçağı daha da artırıyor: bir eşikten sonra denge yok.
+
+<DiyotAraci asama="boz" mod="schottky" />
+
+## Gerçek hayatta
+
+Buck ve boost dönüştürücülerde serbest dolaşım diyodu olarak, güneş paneli bloklama diyodu olarak.
+
+<DiyotSimge mod="schottky" />
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| İleri gerilim | 0,34 V @ 0,1 A; 0,9 V @ 3 A | [onsemi 1N5817-19](https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf) |
+| Ters kaçak | 1 mA (25 °C), 10 mA (100 °C) | aynı |
+| Eklem sığası | 110 pF (tipik) | [Diodes Inc. DS23001](https://mrsdprojects.ri.cmu.edu/2025teamb/wp-content/uploads/sites/84/2025/05/diodes.pdf) |
+| Isıl direnç | 80 °C/W | onsemi |
+
+---
+
+# TVS diyot (SMBJ12A)
+
+## Görev
+
+Hattan çipe 100 V'luk, birkaç on mikrosaniyelik bir darbe geliyor (örneğin yakındaki bir yıldırım ya da bir röle). Çipin sınırı 24 V. Darbe gelince anahtarı kapatıp hattı toprağa bağlaman gerekiyor. Darbe rastgele bir anda geliyor.
+
+<DiyotAraci asama="gorev" mod="tvs" gorev="Hazırla'ya bas. Darbe gelince Yakala'ya bas." />
+
+## Parça devralıyor
+
+Aynı darbe, aynı çip. SMBJ12A hattın yanında hep bağlı. Gerilim 13,75 V civarına çıkınca delinme başlıyor; darbenin kalanı diyottan toprağa akıyor, çipin bacağında gerilim yaklaşık 20 V'ta kalıyor.
+
+## İçine in
+
+Katkısı Zener'inkinden düşük, eklem daha geniş. Delinme tünellemeyle değil çığla (avalanche) oluyor: yüksek alanda hızlanan elektron atomlara çarpıp yeni elektron-boşluk çifti açıyor, onlar da hızlanıyor.
+
+<DiyotAraci asama="yakin" mod="tvs" />
+
+Ters gerilim 13,75 V'a yaklaşınca çığ sayısı hızla artıyor ve eğri ters yönde dikleşiyor.
+
+## Boz
+
+<DiyotAraci asama="boz" mod="tvs" />
+
+## Gerçek hayatta
+
+Dış dünyaya açılan bir hattın girişinde (örneğin USB ya da bir sensör kablosu); çipin yanında, hat ile toprak arasında.
+
+<DiyotSimge mod="tvs" />
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Çalışma gerilimi (en çok) | 12 V; kaçak 5 µA | [onsemi SMBJ12A](https://www.onsemi.com/download/data-sheet/pdf/smbj12aont3-d.pdf) |
+| Delinme gerilimi | 13,75 V @ 1 mA (tipik) | aynı |
+| Tutma gerilimi | 19,9 V @ 30,2 A | aynı |
+| Tepe darbe gücü | 600 W | aynı |

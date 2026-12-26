@@ -1,0 +1,66 @@
+---
+// "Gerçek hayatta" için: şema simgesi ile gövde aynı renkte bacaklar. Anot kırmızı, katot mavi (sayfanın renk dili: artı = anot, eksi = katot).
+interface Props { mod: 'redresor' | 'zener' | 'schottky' | 'kopru' | 'tvs' }
+const { mod } = Astro.props;
+const A = 'var(--r-x, #ff7a6b)';
+const K = 'var(--r-z, #6aa7ff)';
+const ad: Record<string, string> = { redresor: '1N4007', zener: '1N4733A', schottky: '1N5819', kopru: 'DB107', tvs: 'SMBJ12A' };
+---
+
+<figure class="ds" aria-label={`${ad[mod]} şema simgesi ve gövdesi`}>
+  {mod !== 'kopru' && (
+    <svg viewBox="0 0 420 120" role="img" aria-label="Şema simgesi ve gövde; anot kırmızı, katot mavi">
+      <!-- şema simgesi -->
+      <line x1="10" y1="40" x2="62" y2="40" stroke={A} stroke-width="3" />
+      <polygon points="62,20 62,60 102,40" fill="none" stroke="currentColor" stroke-width="2.4" />
+      <line x1="102" y1="40" x2="150" y2="40" stroke={K} stroke-width="3" />
+      {mod === 'zener' && <polyline points="96,20 102,20 102,60 108,60" fill="none" stroke="currentColor" stroke-width="2.4" />}
+      {mod === 'schottky' && <path d="M94,26 V20 H102 V60 H110 V54" fill="none" stroke="currentColor" stroke-width="2.4" />}
+      {(mod === 'redresor') && <line x1="102" y1="20" x2="102" y2="60" stroke="currentColor" stroke-width="2.4" />}
+      {mod === 'tvs' && <><polygon points="102,20 102,60 62,40" fill="none" stroke="currentColor" stroke-width="2.4" /><polygon points="62,20 62,60 102,40" fill="none" stroke="currentColor" stroke-width="2.4" /></>}
+      <text x="80" y="88" fill="currentColor" font-size="12" text-anchor="middle">anot</text>
+      <text x="130" y="88" fill="currentColor" font-size="12" text-anchor="middle">katot</text>
+      <!-- gövde -->
+      {mod !== 'tvs' ? (
+        <>
+          <line x1="200" y1="40" x2="250" y2="40" stroke={A} stroke-width="3" />
+          <rect x="250" y="26" width="90" height="28" rx="6" fill="#26262c" stroke="#555a66" />
+          <rect x="322" y="26" width="10" height="28" fill="#d9d9de" />
+          <line x1="340" y1="40" x2="400" y2="40" stroke={K} stroke-width="3" />
+          <text x="295" y="45" fill="#d9d9de" font-size="11" text-anchor="middle">{ad[mod]}</text>
+          <text x="300" y="80" fill="currentColor" font-size="12" text-anchor="middle">çizgili uç = katot</text>
+        </>
+      ) : (
+        <>
+          <rect x="200" y="30" width="26" height="20" fill={A} />
+          <rect x="226" y="22" width="110" height="36" rx="4" fill="#26262c" stroke="#555a66" />
+          <rect x="326" y="22" width="8" height="36" fill="#d9d9de" />
+          <rect x="336" y="30" width="26" height="20" fill={K} />
+          <text x="276" y="45" fill="#d9d9de" font-size="11" text-anchor="middle">{ad[mod]}</text>
+          <text x="290" y="80" fill="currentColor" font-size="12" text-anchor="middle">çizgili uç = katot (tek yönlü TVS)</text>
+        </>
+      )}
+    </svg>
+  )}
+  {mod === 'kopru' && (
+    <svg viewBox="0 0 420 150" role="img" aria-label="Köprü şeması ve gövde; üst bacak artı, alt bacak eksi">
+      <polygon points="90,20 130,20 110,50" fill="none" stroke="currentColor" stroke-width="2" />
+      <polygon points="90,110 130,110 110,80" fill="none" stroke="currentColor" stroke-width="2" />
+      <polygon points="40,65 70,65 55,95" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-90 55 80)" />
+      <line x1="30" y1="65" x2="30" y2="65" stroke="currentColor" />
+      <text x="60" y="12" fill={A} font-size="12">+ (anot ucu çıkış)</text>
+      <text x="60" y="140" fill={K} font-size="12">− (katot ucu çıkış)</text>
+      <text x="8" y="70" fill="currentColor" font-size="12">~</text>
+      <text x="150" y="70" fill="currentColor" font-size="12">~</text>
+      <rect x="230" y="40" width="130" height="60" rx="6" fill="#26262c" stroke="#555a66" />
+      {[0, 1, 2, 3].map((i) => <rect x={244 + i * 32} y="100" width="8" height="30" fill={i === 1 ? A : i === 3 ? K : '#b9bcc2'} />)}
+      {['~', '+', '~', '−'].map((m, i) => <text x={248 + i * 32} y="76" fill="#d9d9de" font-size="14" text-anchor="middle">{m}</text>)}
+      <text x="295" y="30" fill="currentColor" font-size="12" text-anchor="middle">DB107: dört bacak</text>
+    </svg>
+  )}
+</figure>
+
+<style>
+  .ds { margin: 0.8rem 0; color: var(--metin); }
+  .ds svg { width: 100%; max-width: 480px; height: auto; display: block; }
+</style>
