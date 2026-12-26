@@ -10,6 +10,7 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/temel-komponentler/bobin', cumle: 'LC devresi yaylı kütleyle aynı denklemi çözüyor: yük konum, bobin kütle.' },
     { sayfa: 'matematik-tezgahi/karmasik-seriler/karmasik-sayilar', cumle: 'Birim çemberde dönen bir ok; salınım onun bir eksendeki izi.' },
     { sayfa: 'matematik-tezgahi/karmasik-seriler/fourier-serisi', cumle: 'Köşeli dalga bile basit salınımların toplamı.' },
+    { sayfa: 'elektronik/temel-komponentler/role-buzzer-hoparlor', cumle: 'Buzzer ve hoparlörün zarı yaylı kütle gibi: kendi frekansına yakın sürülünce en çok oynuyor.' },
     { sayfa: 'fizik/lazer-ve-optik/kovuk-modlari', cumle: 'Gitar teli gibi: iki ayna arasında yalnız boyuna uyan dalgalar yaşıyor.' },
     { sayfa: 'fizik/kuantum-mekanigi/cipte-kubit', cumle: 'LC devresinin basamakları eşit; bobinin yerine Josephson eklemi girince eşitlik bozuluyor ve iki basamak ayrılıyor.' },
     { sayfa: 'projeler/dikey-inis-roketi', cumle: 'Kontrol kazancı yükselince geciken motor düzeltmeyi hataya çeviriyor, roket salınıyor.' },
