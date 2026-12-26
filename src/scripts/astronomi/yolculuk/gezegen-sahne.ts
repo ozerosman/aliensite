@@ -113,7 +113,7 @@ export function seyrekCekirdekSahnesi(b0: Baglam): Sahne {
   return {
     adim() {},
     ciz(b) {
-      const cx = b.cx, { sol, sag } = bos(b), Rp = Math.min(130, (sag - sol) * 0.18), my = 245, mx1 = sol + Rp + 40, mx2 = mx1 + 2 * Rp + 70;
+      const cx = b.cx, { sol, sag } = bos(b), Rp = Math.min(130, (sag - sol) * 0.18), my = 290, mx1 = sol + Rp + 40, mx2 = mx1 + 2 * Rp + 70;
       const z = (cxm: number, ad: string, sert: boolean) => {
         const g = cx.createRadialGradient(cxm, my, 0, cxm, my, Rp);
         g.addColorStop(0, sert ? '#c9a77a' : 'rgba(190,160,235,0.95)'); g.addColorStop(sert ? 0.12 : Math.min(1, e), sert ? '#c9a77a' : 'rgba(190,160,235,0.0)');
