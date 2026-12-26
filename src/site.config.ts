@@ -185,6 +185,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'elektronik',
     baslik: 'Elektronik',
+    ozAd: { ad: 'Devregâh', kok: 'devre + gâh (yer)' },
     aciklama: 'Komponentlerden PCB’ye: ne işe yarar, nasıl bağlanır.',
     dunya: 'atolye',
     kapi: true,
