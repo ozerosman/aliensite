@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.39.1
+Son güncelleme: 26 Aralık 2026, v0.45.0
 
 ## Sürüm
+- **v0.45.0** Fizik · Suda ufuk: `fizik/analog-kutlecekim/suda-ufuk`; hesap `fizik/analog/suUfku.ts` (testli).
 - **v0.39.1** Astronomi · Jüpiter, Satürn ve Mars’ın içi: Merkeze yolculuk: Jüpiter, Satürn, Mars. `dalga.ts` ışın çizim hatası düzeldi (testli). Kalanlar v0.39.2.
 - **v0.48.0** Fizik · Tek kübit: `fizik/kuantum-mekanigi` iki sayfa; hesap `kubit/*-fizik.ts` (testli).
 - **v0.46.0** Fizik · Özel görelilik, başlangıç: `fizik/ozel-gorelilik` iki sayfa; hesap `gorelilik/hesap.ts` (testli). Yeni fikir yolu: Ne görüyorsun, ne ölçüyorsun.
