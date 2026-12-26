@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.48.0
+Son güncelleme: 26 Aralık 2026, v0.39.1
 
 ## Sürüm
+- **v0.39.1** Astronomi · Jüpiter, Satürn ve Mars’ın içi: Merkeze yolculuk: Jüpiter, Satürn, Mars. `dalga.ts` ışın çizim hatası düzeldi (testli). Kalanlar v0.39.2.
 - **v0.48.0** Fizik · Tek kübit: `fizik/kuantum-mekanigi` iki sayfa; hesap `kubit/*-fizik.ts` (testli).
 - **v0.46.0** Fizik · Özel görelilik, başlangıç: `fizik/ozel-gorelilik` iki sayfa; hesap `gorelilik/hesap.ts` (testli). Yeni fikir yolu: Ne görüyorsun, ne ölçüyorsun.
 - **v0.49.0** Kadim Dünya · Eratosthenes: gölge ve kuyu: `kadim/medeniyetler/eratosthenes`; hesap `eratosthenes-geo.ts`, `eratosthenes-uzay.ts` (testli), 3B `eratosthenes3b.ts`. Sayfa 2 (Giza) v0.49.1, iki SRTM karosu bekliyor.

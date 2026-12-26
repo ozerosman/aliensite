@@ -109,15 +109,16 @@ export async function kur(kok: HTMLElement) {
     hud('P', P >= 1e12 ? `${sayiTr(P, 3)} Pa` : P >= 1e9 ? `${sayiTr(P / 1e9, 4)} GPa` : P >= 1e6 ? `${sayiTr(P / 1e6, 4)} MPa` : `${sayiTr(P, 4)} Pa`);
     $('[data-yl-kiyas]').textContent = basincKiyasi(P).metin;
     hud('rho', o.rho >= 1000 ? `${sayiTr(o.rho / 1000, 4)} g/cm³` : `${sayiTr(o.rho, 3)} kg/m³`);
-    const dunya = o.g !== undefined;
-    kok.querySelector<HTMLElement>('[data-yl-g]')!.hidden = !dunya;
-    kok.querySelectorAll<HTMLElement>('[data-yl-dalga]').forEach((e) => (e.hidden = !dunya));
-    kok.querySelector<HTMLElement>('[data-yl-c]')!.hidden = dunya;
-    if (dunya) { hud('g', `${sayiTr(o.g!, 3)} m/s²`); hud('vp', `${sayiTr(o.vp!, 3)} km/s`); hud('vs', o.vs! > 0 ? `${sayiTr(o.vs!, 3)} km/s` : '0 · sıvıda yok'); }
-    else hud('c', `${sayiTr((o.c ?? 0) / 1000, 4)} km/s`);
-    etiket('T', o.Tetiket, cisimId === 'gunes' ? 'gunes-modelS' : 'dunya-sicaklik');
-    etiket('P', o.Petiket, cisimId === 'gunes' ? 'gunes-modelS' : 'dunya-prem');
-    etiket('rho', 'model', cisimId === 'gunes' ? 'gunes-modelS' : 'dunya-prem');
+    const gVar = o.g !== undefined, dalgaVar = o.vp !== undefined, cVar = o.c !== undefined;
+    kok.querySelector<HTMLElement>('[data-yl-g]')!.hidden = !gVar;
+    kok.querySelectorAll<HTMLElement>('[data-yl-dalga]').forEach((e) => (e.hidden = !dalgaVar));
+    kok.querySelector<HTMLElement>('[data-yl-c]')!.hidden = !cVar;
+    if (gVar) hud('g', `${sayiTr(o.g!, 3)} m/s²`);
+    if (dalgaVar) { hud('vp', `${sayiTr(o.vp!, 3)} km/s`); hud('vs', o.vs! > 0 ? `${sayiTr(o.vs!, 3)} km/s` : '0 · sıvıda yok'); }
+    if (cVar) hud('c', `${sayiTr(o.c! / 1000, 4)} km/s`);
+    etiket('T', o.Tetiket, profil.kaynak.T);
+    etiket('P', o.Petiket, profil.kaynak.P);
+    etiket('rho', 'model', profil.kaynak.rho);
     const k = konum.katman;
     $('[data-yl-katman]').innerHTML = `<em>${konum.sira + 1}/${profil.katmanlar.length}</em> ${k.ad}`;
     $('[data-yl-ne]').textContent = k.ne;
