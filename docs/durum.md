@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 25 Aralık 2026 (v0.37.2 · Devregâh).
+Son güncelleme: 25 Aralık 2026 (v0.37.3 · Fizikâinat ve Matematlas).
 
 ## Sürüm
+v0.37.3: Fizik'in öz adı Fizikâinat, Matematik'inki Matematlas; `package.json` 0.37.3. Yalnız sitenin kendi adı seçilmedi.
 v0.37.2: Elektronik'in öz adı Devregâh; `package.json` 0.37.2. Sitenin, Matematik'in ve Fizik'in adı henüz seçilmedi.
 v0.31.1 (Medine) PR #79 birleşti; `package.json` 0.37.1'de kaldı. Şehir motoru `yapilar.json` › `profil` verisinden kurulur; yeni şehir için veri ve `site.config.ts` satırı yeter. Müzik düzeyi `muzikDuzey` (0,08). Merkez eklemeleri: 120 bahçe, zemine oturan yataklar ve patika, işçi ve deve modeli. Sırada v0.31.2 Zülmecâz (`kuran-6-panayir`).
 v0.37.1 (mavi defter, öz adlar) birleşti; `package.json` 0.37.1. Yazı görünüşü `src/styles/defter.css` (yalnız `devre` paleti, yazı tipi Patrick Hand). Bölümün öz adı `site.config.ts` › `ozAd`; menüde bilinen ad kalır. Elektronik, Matematik, Fizik ve sitenin adı Osman'da.

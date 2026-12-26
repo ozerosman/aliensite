@@ -151,6 +151,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'fizik',
     baslik: 'Fizik',
+    ozAd: { ad: 'Fizikâinat', kok: 'fizik + kâinat' },
     aciklama: 'Ders notları, sezgi, matematik ve simülasyonlar.',
     dunya: 'uzay',
     kapi: true,
@@ -223,6 +224,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'matematik-tezgahi',
     baslik: 'Matematik Tezgâhı',
+    ozAd: { ad: 'Matematlas', kok: 'matematik + atlas' },
     aciklama: 'Fizik için gereken matematik, görerek ve temelden.',
     dunya: 'tezgah',
     kapi: true,
