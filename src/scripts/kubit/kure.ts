@@ -299,9 +299,10 @@ export function kureKur(kok: HTMLElement): void {
   const seriDiv = q('[data-seri]');
   const dugme = (id: string, fn: () => void) => q(`[data-b="${id}"]`).addEventListener('click', fn);
   dugme('basa', basaAl);
-  dugme('pi', () => { g('sure').value = String(kis(Math.round((500 / Number(g('guc').value)) * 2) / 2, 1, 500)); girdi(); });
-  dugme('pi2', () => { g('sure').value = String(kis(Math.round((250 / Number(g('guc').value)) * 2) / 2, 1, 500)); girdi(); });
-  dugme('darbe', () => kuy({ tur: 'darbe', gercek: sure(), p: darbeP(), ekran: T_EKRAN_DARBE }));
+  const vur = () => kuy({ tur: 'darbe', gercek: sure(), p: darbeP(), ekran: T_EKRAN_DARBE }); // π ve π/2 hem süreyi kuruyor hem darbeyi veriyor
+  dugme('pi', () => { g('sure').value = String(kis(Math.round((500 / Number(g('guc').value)) * 2) / 2, 1, 500)); girdi(); vur(); });
+  dugme('pi2', () => { g('sure').value = String(kis(Math.round((250 / Number(g('guc').value)) * 2) / 2, 1, 500)); girdi(); vur(); });
+  dugme('darbe', vur);
   dugme('bekle', () => kuy(bekleSeg(tau())));
   dugme('ramsey', () => kuy(darbeSeg(Math.PI / 2, 0), bekleSeg(2 * tau())));
   dugme('yanki', () => kuy(darbeSeg(Math.PI / 2, 0), bekleSeg(tau()), darbeSeg(Math.PI, Math.PI / 2), bekleSeg(tau())));

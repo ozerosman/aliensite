@@ -63,9 +63,11 @@ export function cipKur(kok: HTMLElement): void {
     const [w, h] = tuvalHazirla(cCip, xCip), r = renkler(), cx = xCip; if (!w) return; yazi(cx);
     // pencere: 2,2 mm × ~1,25 mm
     const s = Math.min(w / 2.2, h / 1.55), ox = w / 2, oy = h / 2 + 0.01 * h, X = (x: number) => ox + x * s, Y = (y: number) => oy - y * s;
-    cx.fillStyle = '#05080f'; cx.fillRect(0, 0, w, h);
+    // safir taban, üstünde ince metal; pedlerin çevresinde metalin kazındığı boşluk koyu kalıyor
+    const zem = cx.createLinearGradient(0, 0, w, h); zem.addColorStop(0, '#232b3f'); zem.addColorStop(0.5, '#1a2133'); zem.addColorStop(1, '#141a29'); cx.fillStyle = zem; cx.fillRect(0, 0, w, h);
+    cx.fillStyle = '#070b15'; cx.fillRect(X(-0.55), Y(0.62) + 8, 1.1 * s, (0.62 + 0.3) * s - 8); cx.fillRect(X(-1.1), Y(-0.55), 1.42 * s, 0.1 * s); cx.fillRect(X(0.18), Y(-0.25), 0.14 * s, 0.4 * s); cx.fillRect(X(-1.1), Y(0.62) - 7, 2.2 * s, 14);
     // pedler: 0,4 × 0,4 mm, aralık 0,1 mm (kondansatör)
-    const PAD = '#c9b8ff', pad = (x0: number) => { cx.fillStyle = PAD; cx.fillRect(X(x0), Y(0.2), 0.4 * s, 0.4 * s); };
+    const pad = (x0: number) => { const m = cx.createLinearGradient(X(x0), Y(0.2), X(x0 + 0.4), Y(-0.2)); m.addColorStop(0, '#b9c3d6'); m.addColorStop(0.45, '#8793ab'); m.addColorStop(0.55, '#a3aec4'); m.addColorStop(1, '#707b94'); cx.fillStyle = m; cx.fillRect(X(x0), Y(0.2), 0.4 * s, 0.4 * s); cx.strokeStyle = '#dfe6f3'; cx.lineWidth = 1; cx.strokeRect(X(x0) + 0.5, Y(0.2) + 0.5, 0.4 * s - 1, 0.4 * s - 1); };
     pad(-0.45); pad(0.05);
     // eklem: iki ince uç ve çarpı
     cx.strokeStyle = R.sonuc; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X(-0.05), Y(0)); cx.lineTo(X(0.05), Y(0)); cx.stroke();
@@ -94,12 +96,12 @@ export function cipKur(kok: HTMLElement): void {
     cx.strokeStyle = '#ffffff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X(0.55), Y(-0.55)); cx.lineTo(X(1.05), Y(-0.55)); cx.moveTo(X(0.55), Y(-0.55) - 4); cx.lineTo(X(0.55), Y(-0.55) + 4); cx.moveTo(X(1.05), Y(-0.55) - 4); cx.lineTo(X(1.05), Y(-0.55) + 4); cx.stroke();
     cx.fillStyle = '#ffffff'; cx.textAlign = 'center'; cx.fillText('0,5 mm', X(0.8), Y(-0.55) - 8);
     // ölçeksiz eklem yakınlaştırması: Manhattan çarpı
-    const bx = 12, by = h / 2 - 50, bw = 130, bh = 100;
+    const bx = 12, by = h / 2 - 50, bw = 178, bh = 128;
     cx.fillStyle = 'rgba(7,12,24,0.92)'; cx.strokeStyle = r.cizgi; cx.lineWidth = 1; cx.fillRect(bx, by, bw, bh); cx.strokeRect(bx, by, bw, bh);
-    cx.strokeStyle = '#c9b8ff'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(bx + 14, by + 62); cx.lineTo(bx + 92, by + 62); cx.stroke();
-    cx.strokeStyle = '#9fc3ff'; cx.beginPath(); cx.moveTo(bx + 70, by + 88); cx.lineTo(bx + 70, by + 34); cx.stroke();
-    cx.fillStyle = R.sonuc; cx.fillRect(bx + 65, by + 57, 10, 10);
-    cx.fillStyle = r.soluk; cx.textAlign = 'left'; cx.fillText('eklem, çok büyütülmüş', bx + 6, by + 14); cx.fillText('iki alüminyum şerit,', bx + 6, by + 25); cx.fillText('arada birkaç nm oksit', bx + 6, by + 36);
+    cx.strokeStyle = '#c9b8ff'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(bx + 14, by + 88); cx.lineTo(bx + 92, by + 88); cx.stroke();
+    cx.strokeStyle = '#9fc3ff'; cx.beginPath(); cx.moveTo(bx + 70, by + 116); cx.lineTo(bx + 70, by + 60); cx.stroke();
+    cx.fillStyle = R.sonuc; cx.fillRect(bx + 65, by + 83, 10, 10);
+    cx.fillStyle = r.soluk; cx.textAlign = 'left'; cx.fillText('eklem, çok büyütülmüş', bx + 6, by + 14); cx.fillText('iki alüminyum şerit,', bx + 6, by + 28); cx.fillText('arada birkaç nm oksit', bx + 6, by + 42);
   }
 
   // ============================================================ BASAMAKLAR (LC ve eklem)
