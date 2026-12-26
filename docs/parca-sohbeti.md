@@ -4,22 +4,24 @@ Her sohbet aşağıdaki tablodan **tek satır** alır. Bu dosya plan onayının 
 
 ## Sıra
 
-1. `docs/yeni-sohbet.md`, `docs/gorsel-dil.md` 5. ve 8. bölümleri oku. Örnek olarak `led` ve `direnc` sayfalarını tarayıcıda aç; çıta onlar.
-2. Satırdaki **ilk parçayı** uçtan uca bitir. Ekran görüntüsünü Osman'a gönder (kapalı, açık, çalışırken) ve beklemeden devam et. İtiraz gelirse kalanlara uygula.
+1. `docs/yeni-sohbet.md`, `docs/gorsel-dil.md` 5. ve 8. bölümleri oku. Örnek olarak `led` ve `direnc` sayfalarını tarayıcıda aç; görüntü çıtası onlar; anlatım çıtası daha yüksek, aşağıda. Roket sayfasını (`projeler/dikey-inis-roketi`) da oyna.
+2. Satırdaki **ilk parçayı** uçtan uca bitir. Ekran görüntüsünü Osman'a gönder (görev, parça devralınca, en alt kat) ve beklemeden devam et. İtiraz gelirse kalanlara uygula.
 3. Kalan parçalar, sayfalar, testler, denetim, PR.
 
-## Bir parça sayfasında ne olur
+## Sayfanın kalbi: önce sen yap, sonra parça yapsın
 
-Soru sırası hep aynı. Okuyan kişi parçayı ilk kez görüyor olabilir.
+Ansiklopedi sayfası istemiyoruz. Parçanın kabuğunu açıp etiket okutmak yetmez. Her sayfa bir **görevle** başlar: okuyan, parçanın işini **eliyle** yapmayı dener, zorlanır, sonra parça devreye girer ve aynı işi kusursuz yapar. Parçanın neden var olduğu böyle anlaşılır. (Örnek düzen: roket sayfası; önce ben indiriyorum, sonra kontrolcü.)
 
-1. **Ne işe yarar?** Tek cümle ve gerçek bir kullanım yeri. Hemen altında 3B parça (`<Goruntuleyici>`).
-2. **İçinde ne var?** Kabuk açılır, her iç parça tıklanır. "Çalıştır" içeride gerçekten olanı gösterir: akım, alan, yük, hareket. Süs hareketi yok.
-3. **Bir değeri oynat.** Tek araç, en çok üç kaydırıcı. Sonuç hem 3B parçada hem tek grafikte görünür. Aynı ekrana sığar.
-4. **Nasıl bağlanır?** Şema simgesi ile gerçek bacaklar aynı renkte. Küçük, çalışan bir örnek devre.
-5. **Neyi yanlış yaparsan bozulur?** Ters bağlama, aşırı akım, ısı. Sahnede göster, korkutma.
-6. **Nasıl seçilir?** Datasheet'te bakılacak en çok dört satır.
+1. **Görev.** Tek cümle, tek ekran, en çok iki tuş ya da tek sürükleme. Metin okumadan oynanır. Eldeki denemenin izi ekranda kalır, sonuç tek sayıyla ölçülür.
+2. **Parça devralıyor.** Aynı ekran, aynı sinyal; bu kez parça yapıyor. İki iz üst üste.
+3. **İçine in.** Kesintisiz tek yakınlaşma: kart, kabuk, iç yapı, elektronların gördüğü yer. Ölçek hep yazılı (cm, mm, µm, nm). Son katta görevdeki davranışın **nedeni** gözle görülür; eğri formülden çizilmez, oradaki olaylardan birikir.
+4. **Boz.** Sınırı okuyan aşar: ısınma, delinme, çınlama, doyum. Ne olduğu sahnede yaşanır, sonra "Yenisini tak".
+5. **Gerçek hayatta.** Tanıdık bir aletin içinde nerede durduğu ve nasıl bağlandığı. Şema simgesiyle bacaklar aynı renkte. Datasheet'te bakılacak en çok dört satır.
 
-Aile sayfası olan yerde (diyotlar gibi) üyeler tek görüntüleyicide seçilir; her üyenin farkı tek cümle ve tek harekettir. Uzun anlatım açılır kutuda durur.
+Ses fiziğin kendisinden geliyorsa kullanılır (hoparlör, buzzer, 555, kırpılan yükselteç); varsayılan kapalıdır.
+
+Aile sayfası olan yerde (diyotlar gibi) her üye ayrı bir görevdir; aynı sahne, farklı iş.
+Oyun puan tablosu, rozet, süre baskısı gibi şeylere dönmez. Görevi parçanın gerçek işi belirler.
 
 ## Kurallar
 
@@ -35,14 +37,31 @@ Aile sayfası olan yerde (diyotlar gibi) üyeler tek görüntüleyicide seçilir
 
 ## Satırlar
 
-| Sürüm | Dal | Parçalar | Ders | Sahnenin kalbi |
-|---|---|---|---|---|
-| v0.52.0 | `elektronik-diyot` | Doğrultucu, Zener, Schottky, köprü, TVS | temel-komponentler | Eklemde boşaltılmış bölge ileri gerilimde daralıyor, terste genişliyor. Köprüde dalganın eksi yarısı yukarı katlanıyor. |
-| v0.53.0 | `elektronik-transistor` | NPN/PNP BJT, N/P kanal MOSFET | aktif-komponentler | Küçük akım ya da gerilim büyük akımı açıyor. MOSFET'te kapıya gerilim verince kanal gözle beliriyor. Anahtar ve yükselteç aynı yük doğrusunda. |
-| v0.54.0 | `elektronik-opamp-555` | Op-amp, karşılaştırıcı, 555 | entegreler | Geri besleme iki girişi eşitliyor. 555'in içinde kondansatör 1/3 ile 2/3 arasında dolup boşalıyor, çıkış ona göre atlıyor. |
-| v0.55.0 | `elektronik-eyleyici` | Röle, DC motor, servo, buzzer, hoparlör | temel-komponentler | Akım alana, alan harekete dönüyor. Röle açılınca bobinin geri tepmesi ve onu tutan diyot. |
-| v0.56.0 | `elektronik-guc` | Doğrusal regülatör, buck, boost, pil | aktif-komponentler | Doğrusal regülatör farkı ısıya çeviriyor, buck anahtarlayıp bobinde saklıyor. Aynı yükte iki verim yan yana. |
-| v0.57.0 | `elektronik-sensor-1` | MEMS ivmeölçer, jiroskop, barometre | sensorler | Mikrometrelik kütle yaylarda kayıyor, tarak kondansatörün sığası değişiyor. Jiroskopta titreşen kütleyi Coriolis yana itiyor. |
-| v0.58.0 | `elektronik-sensor-2` | LDR, fotodiyot, termistör, Hall sensörü, ultrasonik | sensorler | Işık, sıcaklık, alan ve ses; her birinde fiziksel büyüklüğün gerilime dönüştüğü yer. |
-| v0.59.0 | `elektronik-kucukler` | Kristal, sigorta, buton, anahtar, potansiyometre, konnektör | temel-komponentler | Kuvars gerilimle bükülüp belli frekansta çınlıyor. Butonun teması kapanırken birkaç kez sekiyor. |
-| v0.60.0 | `elektronik-sayisal` | Mantık kapıları, flip-flop, sayaç, mikrodenetleyici | entegreler | Kapı iki transistör çiftinden kuruluyor; kapılardan bellek, bellekten sayaç, sayaçtan işlemci. |
+| Sürüm | Dal | Parçalar | Ders |
+|---|---|---|---|
+| v0.52.0 | `elektronik-diyot` | Doğrultucu, Zener, Schottky, köprü, TVS | temel-komponentler |
+| v0.53.0 | `elektronik-transistor` | NPN/PNP BJT, N/P kanal MOSFET | aktif-komponentler |
+| v0.54.0 | `elektronik-opamp-555` | Op-amp, karşılaştırıcı, 555 | entegreler |
+| v0.55.0 | `elektronik-eyleyici` | Röle, DC motor, servo, buzzer, hoparlör | temel-komponentler |
+| v0.56.0 | `elektronik-guc` | Doğrusal regülatör, buck, boost, pil | aktif-komponentler |
+| v0.57.0 | `elektronik-sensor-1` | MEMS ivmeölçer, jiroskop, barometre | sensorler |
+| v0.58.0 | `elektronik-sensor-2` | LDR, fotodiyot, termistör, Hall sensörü, ultrasonik | sensorler |
+| v0.59.0 | `elektronik-kucukler` | Kristal, sigorta, buton, anahtar, potansiyometre, konnektör | temel-komponentler |
+| v0.60.0 | `elektronik-sayisal` | Mantık kapıları, flip-flop, sayaç, mikrodenetleyici | entegreler |
+
+### Görevler ve en alt kat
+
+- **Doğrultucu diyot.** Görev: dalga geliyor, anahtarı doğru anda açıp kapat, pile yalnız artı yarı geçsin. En alt kat: elektronların önünde bir enerji tepesi var; her birinin ısıl enerjisi farklı, tepeyi aşanlar sayılıyor. Gerilim tepeyi alçaltınca sayı katlanıyor ve I–V eğrisi bu sayımdan çiziliyor.
+- **Köprü.** Görev: dört anahtarla iki yarıyı da pile yolla. **Zener.** Görev: kaynak dalgalanırken çıkışı 5,1 V'ta elinle tut. **Schottky.** Aynı tepe, daha alçak; hızlı anahtarlamada geri kaçan yükü yarıştır. **TVS.** Görev: ani darbeyi çip yanmadan yakala; elle yetişilemiyor.
+- **BJT.** Görev: gelen fısıltıyı büyük bir vanayı elinle çevirerek büyüt. En alt kat: diyottaki tepe, bu kez yüksekliğini baz ayarlıyor; ince bazı geçen çoğunluk ile orada birleşen azınlık sayılıyor, oranı β. Boz: kırpılma, sesle.
+- **MOSFET.** Görev: motoru kapıya dokunmadan, yalnız yaklaştırdığın yükle çalıştır. En alt kat: kapının alanı elektronları yüzeye çekiyor, kaynakla savak arasında kanal oluşuyor.
+- **Op-amp.** Görev: iki göstergeyi elinle eşit tut, giriş oynuyor. Sonra op-amp aynı işi yapıyor; geri besleme direncini değiştirince kazancın nereden geldiği görünüyor. **Karşılaştırıcı.** Gürültülü sinyalde "büyük mü" de; histerezis neden gerekiyor.
+- **555.** Görev: kondansatör 2/3'e varınca boşalt, 1/3'e inince doldur. Ritmi elinle tut, sonra 555 tutsun; hızlandıkça ses olsun.
+- **DC motor.** Görev: komütatör sensin; rotor dönsün diye akımın yönünü doğru anda çevir. **Röle.** Küçük devreyle büyük devreyi aç; bırakınca bobinin geri tepmesi kontağı yakıyor, diyotu nereye koyacağını bul. **Servo.** Kolu verilen açıda elinle tut, sonra geri besleme tutsun. **Hoparlör ve buzzer.** Zarı elinle ileri geri sür, dalgayı çiz, sonra duy.
+- **Buck ve boost.** Görev: anahtarı açıp kapatarak çıkışı 5 V'ta tut; bobin ve kondansatör olmadan neden olmadığını gör. Doğrusal regülatör aynı işi farkı yakarak yapıyor; ısıl kamera yan yana. **Pil.** İyonların yolu, iç direnç, ağır yükte çöken gerilim.
+- **İvmeölçer.** Görev: yalnız içerideki kütleye bakarak kutunun nasıl eğildiğini bul. **Jiroskop.** Titreşen kütleyi dönerken izle, yana kaymayı oku. **Barometre.** Zarın çökmesinden kaçıncı katta olduğunu bul.
+- **Işık, ısı, alan, ses sensörleri.** Görev: gözün kapalıyken yalnız tek bir gerilim iğnesine bakıp dışarıda ne olduğunu bul.
+- **Kristal.** Görev: salıncağı iter gibi kuvarsı doğru anda dürt; yalnız kendi frekansında büyüyor. **Buton.** Bir kez bas, devre kaç kez bastığını saysın. **Sigorta.** Hattı yakmadan önce kopacak telin kalınlığını seç.
+- **Sayısal.** Görev: anahtarlarla toplama yaptır; kapılardan bellek, bellekten sayaç, sayaçtan işlemci. Son sahnede işlemciyi adım adım sen çalıştırıyorsun.
+
+Bunlar başlangıç fikri. Aynı parçayı daha iyi anlatan bir görev bulursan onu yap ve PR'da neden değiştirdiğini yaz.
