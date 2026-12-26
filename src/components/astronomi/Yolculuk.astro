@@ -1,5 +1,5 @@
 ---
-// MERKEZE YOLCULUK (v0.39.0). Güneş ve Dünya'nın içine iniş: malzeme sahnesi, hareket sahneleri, karşılaştırma, "nereden biliyoruz".
+// MERKEZE YOLCULUK (v0.39.1). Güneş, Dünya, Mars, Jüpiter ve Satürn'in içine iniş: malzeme sahnesi, hareket sahneleri, karşılaştırma, "nereden biliyoruz".
 // Hesap ve sahne: scripts/astronomi/yolculuk/. Bu dosya yalnız işaretleme ve stil; cisim listesi cisimler.ts'ten gelir.
 import { CISIMLER } from '../../scripts/astronomi/cisimler';
 import { PROFILLER, KAYNAKLAR } from '../../scripts/astronomi/yolculuk/profil';
@@ -22,7 +22,7 @@ const cisimler = CISIMLER.map((c) => ({ id: c.id, ad: c.ad, renk: c.renk, hazir:
 
       <div class="yl-cisimler" role="group" aria-label="Cisim">
         {cisimler.map((c) => (
-          <button class="yl-cisim" type="button" data-yl-cisim={c.id} data-hazir={c.hazir ? '1' : '0'} aria-pressed="false" style={`--c:${c.renk}`} disabled={!c.hazir} title={c.hazir ? '' : 'Bu cisim bir sonraki sürümde (v0.39.1)'}>{c.ad}</button>
+          <button class="yl-cisim" type="button" data-yl-cisim={c.id} data-hazir={c.hazir ? '1' : '0'} aria-pressed="false" style={`--c:${c.renk}`} disabled={!c.hazir} title={c.hazir ? '' : 'Bu cisim bir sonraki sürümde (v0.39.2)'}>{c.ad}</button>
         ))}
       </div>
 

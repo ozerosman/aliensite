@@ -184,7 +184,7 @@ void main(){
     float sicak = fbm(vec3(P * 5.5, t * 0.01), px * 5.5);               // geniş ölçekli sıcak/soğuk lekeleri
     float isi = (0.25 + 1.5 * B) * (0.45 + 1.1 * sicak);
     col = kaya * (0.35 + 0.9 * B) + L.rgb * isi * (0.35 + 0.65 * tane) * 0.75;
-  } else {                    // 7 kabuk kayası: yüzeye paralel ince tortul katmanlar, ara sıra faylar, tane tane; soğuk
+  } else if (tip < 7.5) {     // 7 kabuk kayası: yüzeye paralel ince tortul katmanlar, ara sıra faylar, tane tane; soğuk
     float kv = fbm(vec3(P * 800.0, 5.0), px * 800.0);
     float s = sin((rho * 5200.0 + 14.0 * (fbm(vec3(P * 150.0, 1.0), px * 150.0) - 0.5)) * 3.1416);
     float s3 = sin((rho * 21000.0 + 30.0 * (kv - 0.5)) * 3.1416);
@@ -194,6 +194,33 @@ void main(){
     col = mix(vec3(0.16, 0.13, 0.11), vec3(0.46, 0.38, 0.29), clamp(bant, 0.0, 1.0)) * (0.5 + 0.9 * tane);
     col *= 1.0 - 0.55 * fay;
     col += L.rgb * L.a * 0.6;
+  } else if (tip < 8.5) {     // 8 seyrelmiş çekirdek: sıvı hidrojenin içinde, merkeze doğru çoğalan koyu ağır madde lekeleri (YORUM)
+    float rA = 0.0, rU = uSinir[0];
+    for (int i = 0; i < 8; i++) if (i == k) { rU = uSinir[i]; rA = i > 0 ? uSinir[i - 1] : 0.0; }
+    float Z = clamp(1.0 - (rho - rA) / max(rU - rA, 1e-6), 0.0, 1.0);   // ağır madde oranı: merkezde çok, üstte yok (gradyan yorumu)
+    vec2 p = P * 20.0; float zt = t * 0.12;
+    vec2 a = vec2(fbm(vec3(p, zt), px * 20.0), fbm(vec3(p + 5.2, zt + 1.3), px * 20.0));
+    float f = fbm(vec3(p + 3.0 * a, zt * 0.7), px * 20.0);
+    float agir = smoothstep(0.62 - 0.38 * Z, 0.86 - 0.3 * Z, fbm(vec3(p * 1.7 + 11.0, zt * 0.5), px * 34.0));
+    col = akkor(L, 0.1 + 0.7 * smoothstep(0.2, 0.85, f), 0.34);
+    col = mix(col, vec3(0.2, 0.17, 0.25) * (0.5 + 0.9 * f), agir * (0.25 + 0.7 * Z));
+    isik = 1.0;
+  } else if (tip < 9.5) {     // 9 sıvı metalik hidrojen: iletken, akışkan; geniş ve yavaş burgaçlar, gümüşi parıltı
+    vec2 p = P * 9.0; float zt = t * 0.16;
+    vec2 a = vec2(fbm(vec3(p, zt), px * 9.0), fbm(vec3(p + 5.2, zt + 1.3), px * 9.0));
+    vec2 b = vec2(fbm(vec3(p + 3.0 * a + vec2(1.7, 9.2), zt * 0.8), px * 9.0), fbm(vec3(p + 3.0 * a + vec2(8.3, 2.8), zt * 0.8), px * 9.0));
+    float f = fbm(vec3(p + 4.0 * b, zt * 0.6), px * 9.0);
+    float rid = pow(1.0 - abs(2.0 * f - 1.0), 6.0);
+    col = akkor(L, 0.08 + 0.72 * smoothstep(0.18, 0.9, f) + 0.35 * rid, 0.34);
+    col = mix(col, vec3(dot(col, vec3(0.333))) * vec3(0.92, 0.97, 1.1), 0.35);   // metal: renk doygunluğu düşer
+    isik = 1.0;
+  } else {                    // 10 moleküler hidrojen, gazdan sıvıya: aynı akışkan; üstte (seyrek) şeritli ve ince, derinde yoğun ve pürüzsüz
+    float sivi = smoothstep(0.03, 0.14, L.a);   // yalnız GÖRÜNÜM kodlaması: sıcaklık arttıkça gaz → sıvı; gerçekte sürekli, sınırı yok
+    float gx = fbm(vec3(P.x * 5.0, P.y * 70.0, t * 0.02), px * 70.0);
+    float gaz = 0.35 + 0.6 * smoothstep(0.25, 0.8, gx);
+    float sv = fbm(vec3(P * 12.0, t * 0.06), px * 12.0);
+    float svV = 0.25 + 0.55 * smoothstep(0.2, 0.85, sv);
+    col = akkor(L, mix(gaz, svV, sivi), 0.5); isik = 1.0;
   }
   // yakın çekimde ince, aynı türden mikro ayrıntı (gösterim amaçlı; ölçülmüş yapı değil)
   float mik = fbm(vec3(P / px * 0.0035, t * 0.02), 0.0016) - 0.5;

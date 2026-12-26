@@ -7,26 +7,26 @@
 import type { Baglam } from './sahneler.ts';
 import { RENK, type Sahne } from './gunes-sahne.ts';
 import { izle, golgeBul, type Yol } from './dalga.ts';
-import { DUNYA_TABLO, DUNYA_R_KM } from './veri/dunya.ts';
+import { DUNYA_R_KM } from './veri/dunya.ts';
 import { sayiTr } from './kiyas.ts';
 
-const HUD = '11px "JetBrains Mono", monospace';
-function yaz(cx: CanvasRenderingContext2D, s: string, x: number, y: number, renk = RENK.metin, hiza: CanvasTextAlign = 'left', boy = 12) {
+export const HUD = '11px "JetBrains Mono", monospace';
+export function yaz(cx: CanvasRenderingContext2D, s: string, x: number, y: number, renk = RENK.metin, hiza: CanvasTextAlign = 'left', boy = 12) {
   cx.fillStyle = renk; cx.font = `${boy}px "Space Grotesk", sans-serif`; cx.textAlign = hiza; cx.textBaseline = 'alphabetic'; if (!/^#[01]/.test(renk)) { cx.strokeStyle = 'rgba(5,7,18,0.85)'; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeText(s, x, y); } // parlak zeminde okunsun
   cx.fillText(s, x, y);
 }
-function ok(cx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, renk: string, kal = 2, bas = 8) {
+export function ok(cx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, renk: string, kal = 2, bas = 8) {
   const a = Math.atan2(y1 - y0, x1 - x0);
   cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = kal + 3; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.lineCap = 'butt';
   cx.strokeStyle = renk; cx.fillStyle = renk; cx.lineWidth = kal;
   cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
   cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - bas * Math.cos(a - 0.45), y1 - bas * Math.sin(a - 0.45)); cx.lineTo(x1 - bas * Math.cos(a + 0.45), y1 - bas * Math.sin(a + 0.45)); cx.closePath(); cx.strokeStyle = 'rgba(5,7,18,0.8)'; cx.lineWidth = 2; cx.stroke(); cx.fill();
 }
-function not(b: Baglam, satirlar: [string, string?][], x = 215, y = 78, w = 470) {
+export function not(b: Baglam, satirlar: [string, string?][], x = 215, y = 78, w = 470) {
   const cx = b.cx; cx.fillStyle = RENK.zemin; cx.beginPath(); cx.roundRect(x, y, w, 14 + satirlar.length * 17, 8); cx.fill();
   satirlar.forEach(([s, r], i) => yaz(cx, s, x + 12, y + 21 + i * 17, r ?? (i ? RENK.soluk : RENK.metin), 'left', i ? 11 : 12));
 }
-const bos = (b: Baglam) => ({ sol: 205, sag: b.w - 300 });
+export const bos = (b: Baglam) => ({ sol: 205, sag: b.w - 300 });
 
 // ───────────────────────────── kabuk: levhalar ─────────────────────────────
 export function levhaSahnesi(): Sahne {
@@ -193,69 +193,84 @@ export function depremSahnesi(b0: Baglam): Sahne {
 }
 
 // ───────────────────────────── tüneli düşür ─────────────────────────────
-function gOrnek(rkm: number): number {
-  const T = DUNYA_TABLO, r = Math.min(Math.max(rkm / DUNYA_R_KM, 0), 1);
-  // tablo yüzeyden merkeze doğru r/R azalan sırada (ilk satır merkez); r büyüyen sırada
-  let lo = 0, hi = T.length - 1;
-  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m][0] <= r) lo = m; else hi = m; }
-  const a = T[lo], c = T[hi]; const f = c[0] - a[0] < 1e-12 ? 0 : (r - a[0]) / (c[0] - a[0]);
-  return a[6] + (c[6] - a[6]) * f;
+import type { Profil } from './profil.ts';
+import { PROFILLER } from './profil.ts';
+
+/** Profilin g(r) değeri (m/s²); r km cinsinden merkezden uzaklık. */
+function gOf(p: Profil, rkm: number): number {
+  return p.ornekle(Math.min(Math.max(rkm / p.R, 0), 1), 'dis').g ?? 0;
 }
+/** Merkezden geçen tünelde bırakılan topun hareketi: x'' = −g(|x|)·işaret(x). Dönen: yüzeyden merkeze süre ve tam salınım süresi (s). */
+export function dusmeSureleri(p: Profil): { ceyrek: number; donus: number; duzgun: number; g0: number } {
+  const R = p.R * 1000, g0 = gOf(p, p.R);
+  let x = R, v = 0, t = 0, ceyrek = 0;
+  const h = 1;
+  for (let i = 0; i < 40000; i++) {
+    v += -Math.sign(x) * gOf(p, Math.abs(x) / 1000) * h; x += v * h; t += h;
+    if (!ceyrek && x <= 0) { ceyrek = t; break; }
+  }
+  return { ceyrek, donus: ceyrek * 4, duzgun: 2 * Math.PI * Math.sqrt(R / g0), g0 };
+}
+const TUNEL_ADLAR: Partial<Record<string, string>> = { dunya: 'DÜNYA', mars: 'MARS', jupiter: 'JÜPİTER', saturn: 'SATÜRN' };
 export function tunelSahnesi(b0: Baglam, kapat: () => void): Sahne {
-  // topu PREM'in g(r)'siyle bırak: x'' = −g(|x|)·işaret(x). Toplam süreyi önceden hesapla.
-  const R = DUNYA_R_KM * 1000;
-  let x = R, v = 0, ts = 0, dk: number[] = [], donus = 0, ceyrek = 0;
-  const dts = 1;
-  (function hazirla() {
-    let xx = R, vv = 0, tt = 0, once = xx;
-    for (let i = 0; i < 20000; i++) {
-      const g = gOrnek(Math.abs(xx) / 1000), a = -Math.sign(xx) * g;
-      vv += a * dts; xx += vv * dts; tt += dts;
-      if (!ceyrek && xx <= 0) ceyrek = tt;
-      if (!donus && xx < 0 && vv >= 0 && once < 0 + 1e30 && ceyrek) { donus = 2 * tt; break; } // karşı uçta durdu: yarım salınım
-      once = xx;
-    }
-    if (!donus) donus = ceyrek * 4;
-  })();
-  void dk;
-  const g0 = 9.8257, T0 = 2 * Math.PI * Math.sqrt(R / g0);
-  const gmax = Math.max(...DUNYA_TABLO.map((s) => s[6]));
+  const P0 = b0.profil;
+  const R = P0.R * 1000;
+  let x = R, v = 0, ts = 0;
+  const mine = dusmeSureleri(P0);
+  const hepsi = (['dunya', 'mars', 'jupiter', 'saturn'] as const).map((id) => ({ id, ad: PROFILLER[id].ad, ...dusmeSureleri(PROFILLER[id]) }));
+  const gaz = P0.id === 'jupiter' || P0.id === 'saturn';
+  let gmax = 0; for (let i = 0; i <= 200; i++) gmax = Math.max(gmax, gOf(P0, (i / 200) * P0.R));
+  const gTav = Math.ceil(gmax * 1.08 / 2) * 2;
   const kap = document.createElement('button'); kap.className = 'dugme'; kap.type = 'button'; kap.textContent = 'Tüneli kapat';
   kap.addEventListener('click', kapat); b0.dugmeler.append(kap);
+  const dk = (s: number) => (s / 60 >= 100 ? sayiTr(s / 60, 3) : sayiTr(s / 60, 3)) + ' dk';
   return {
     adim(dt) {
-      const hiz = 90; // gerçek saniye başına 90 model saniyesi
-      let kalan = dt * hiz;
-      while (kalan > 0) { const h = Math.min(kalan, 1); const g = gOrnek(Math.abs(x) / 1000); v += -Math.sign(x) * g * h; x += v * h; ts += h; kalan -= h; }
+      let kalan = dt * 90; // gerçek saniye başına 90 model saniyesi
+      while (kalan > 0) { const h = Math.min(kalan, 1); v += -Math.sign(x) * gOf(P0, Math.abs(x) / 1000) * h; x += v * h; ts += h; kalan -= h; }
     },
     ciz(b) {
-      const cx = b.cx, { sol, sag } = bos(b), w = Math.min(640, sag - sol - 10), h = Math.min(400, b.h - 210), px = sol + (sag - sol - w) / 2, py = 76;
-      cx.fillStyle = 'rgba(8,9,26,0.86)'; cx.strokeStyle = 'rgba(127,227,255,0.35)'; cx.beginPath(); cx.roundRect(px, py, w, h, 10); cx.fill(); cx.stroke();
-      cx.fillStyle = RENK.cam; cx.font = HUD; cx.textAlign = 'left'; cx.fillText('TÜNELİ DÜŞÜR · DÜNYA’NIN ORTASINDAN GEÇEN TÜNEL (MODEL: PREM)', px + 12, py + 20);
-      const tx = px + 70, ty0 = py + 44, ty1 = py + h - 24, orta = (ty0 + ty1) / 2, yar = (ty1 - ty0) / 2;
+      const cx = b.cx, { sol, sag } = bos(b), w = Math.min(700, sag - sol - 10), h = Math.min(440, b.h - 215), px = sol + (sag - sol - w) / 2, py = 70;
+      cx.fillStyle = 'rgba(8,9,26,0.88)'; cx.strokeStyle = 'rgba(127,227,255,0.35)'; cx.beginPath(); cx.roundRect(px, py, w, h, 10); cx.fill(); cx.stroke();
+      cx.fillStyle = RENK.cam; cx.font = HUD; cx.textAlign = 'left'; cx.fillText(`TÜNELİ DÜŞÜR · ${TUNEL_ADLAR[P0.id] ?? P0.ad.toUpperCase()}’IN ORTASINDAN GEÇEN TÜNEL (MODEL)`, px + 12, py + 20);
+      const tx = px + 70, ty0 = py + 44, ty1 = py + 44 + 270, orta = (ty0 + ty1) / 2, yar = (ty1 - ty0) / 2;
       cx.strokeStyle = RENK.soluk; cx.lineWidth = 8; cx.beginPath(); cx.moveTo(tx, ty0); cx.lineTo(tx, ty1); cx.stroke();
       cx.strokeStyle = '#0a0a1c'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(tx, ty0); cx.lineTo(tx, ty1); cx.stroke();
       const by = orta - (x / R) * yar;
       cx.fillStyle = RENK.altin; cx.beginPath(); cx.arc(tx, by, 7, 0, 7); cx.fill();
-      for (const [r, ad] of [[3480, 'dış çekirdek'], [1221.5, 'iç çekirdek']] as const) for (const s of [-1, 1]) { const yy = orta - s * (r / DUNYA_R_KM) * yar; cx.strokeStyle = 'rgba(232,236,255,0.3)'; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(tx - 20, yy); cx.lineTo(tx + 20, yy); cx.stroke(); cx.setLineDash([]); if (s < 0) yaz(cx, ad, tx + 28, yy + 3, RENK.soluk, 'left', 10); }
+      for (const k of P0.katmanlar.slice(0, -1)) for (const sg of [-1, 1]) { const yy = orta - sg * k.dis * yar; cx.strokeStyle = 'rgba(232,236,255,0.3)'; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(tx - 20, yy); cx.lineTo(tx + 20, yy); cx.stroke(); cx.setLineDash([]); if (sg < 0) yaz(cx, k.ad, tx + 28, yy + 3, RENK.soluk, 'left', 10); }
       // g(r) grafiği
-      const gx = px + 190, gw = w - 210, gy0 = ty0 + 8, gh = 130;
+      const gx = px + 250, gw = w - 270, gy0 = ty0 + 8, gh = 120;
       cx.strokeStyle = 'rgba(232,236,255,0.25)'; cx.lineWidth = 1; cx.strokeRect(gx, gy0, gw, gh);
-      yaz(cx, 'g (m/s²)', gx, gy0 - 4, RENK.soluk, 'left', 10); yaz(cx, 'merkez', gx, gy0 + gh + 13, RENK.soluk, 'left', 10); yaz(cx, 'yüzey', gx + gw, gy0 + gh + 13, RENK.soluk, 'right', 10);
+      yaz(cx, `g (m/s²), üst sınır ${gTav}`, gx, gy0 - 4, RENK.soluk, 'left', 10); yaz(cx, 'merkez', gx, gy0 + gh + 13, RENK.soluk, 'left', 10); yaz(cx, 'yüzey', gx + gw, gy0 + gh + 13, RENK.soluk, 'right', 10);
       cx.strokeStyle = RENK.cam; cx.lineWidth = 2; cx.beginPath();
-      for (let i = 0; i <= 120; i++) { const r = (i / 120) * DUNYA_R_KM, g = gOrnek(r); const X = gx + (i / 120) * gw, Y = gy0 + gh - (g / 11) * gh; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); } cx.stroke();
-      cx.strokeStyle = RENK.soluk; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(gx, gy0 + gh); cx.lineTo(gx + gw, gy0 + gh - (g0 / 11) * gh); cx.stroke(); cx.setLineDash([]);
-      yaz(cx, 'düz çizgi: yoğunluk her yerde aynı olsaydı', gx + 8, gy0 + gh - 8, RENK.soluk, 'left', 10);
-      const gg = gOrnek(Math.abs(x) / 1000), cxk = gx + (Math.abs(x) / R) * gw;
-      cx.fillStyle = RENK.altin; cx.beginPath(); cx.arc(cxk, gy0 + gh - (gg / 11) * gh, 5, 0, 7); cx.fill();
-      let y = gy0 + gh + 44;
-      yaz(cx, `top: merkezden ${sayiTr(Math.abs(x) / 1000, 4)} km · hız ${sayiTr(Math.abs(v), 3)} m/s · g = ${sayiTr(gg, 3)} m/s²`, gx, y, RENK.metin, 'left', 12); y += 20;
-      yaz(cx, `geçen süre: ${sayiTr(ts / 60, 3)} dk`, gx, y, RENK.altin, 'left', 12); y += 22;
-      yaz(cx, `PREM ile bir tam salınım: ${sayiTr(donus / 60, 3)} dk   (yüzeyden merkeze: ${sayiTr(ceyrek / 60, 3)} dk)`, gx, y, RENK.cam, 'left', 12); y += 16;
-      yaz(cx, `yoğunluğu her yerde aynı alınca: ${sayiTr(T0 / 60, 3)} dk`, gx, y, RENK.soluk, 'left', 12); y += 22;
-      yaz(cx, `g çekirdek–manto sınırında en büyük: ${sayiTr(gmax, 4)} m/s²; yüzeyde ${sayiTr(g0, 3)}.`, gx, y, RENK.metin, 'left', 11); y += 15;
-      yaz(cx, 'Çünkü çekirdek çok yoğun: yüzeyden inerken g önce azalmaz, biraz artar.', gx, y, RENK.soluk, 'left', 11); y += 15;
-      yaz(cx, 'Hava direnci, Dünya’nın dönmesi ve tünel duvarı yok sayıldı.', gx, y, RENK.soluk, 'left', 11);
+      for (let i = 0; i <= 120; i++) { const g = gOf(P0, (i / 120) * P0.R); const X = gx + (i / 120) * gw, Y = gy0 + gh - (g / gTav) * gh; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); } cx.stroke();
+      cx.strokeStyle = RENK.soluk; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(gx, gy0 + gh); cx.lineTo(gx + gw, gy0 + gh - (mine.g0 / gTav) * gh); cx.stroke(); cx.setLineDash([]);
+      yaz(cx, 'kesikli: yoğunluk her yerde aynı olsaydı', gx + 8, gy0 + 14, RENK.soluk, 'left', 10);
+      const gg = gOf(P0, Math.abs(x) / 1000), cxk = gx + (Math.abs(x) / R) * gw;
+      cx.fillStyle = RENK.altin; cx.beginPath(); cx.arc(cxk, gy0 + gh - (gg / gTav) * gh, 5, 0, 7); cx.fill();
+      let y = gy0 + gh + 34;
+      yaz(cx, `top: merkezden ${sayiTr(Math.abs(x) / 1000, 4)} km · hız ${sayiTr(Math.abs(v), 3)} m/s · g = ${sayiTr(gg, 3)} m/s²`, gx, y, RENK.metin, 'left', 12); y += 18;
+      yaz(cx, `geçen süre: ${dk(ts)}`, gx, y, RENK.altin, 'left', 12); y += 18;
+      yaz(cx, `bu cisimde yüzeyden merkeze: ${dk(mine.ceyrek)} · tam salınım: ${dk(mine.donus)}`, gx, y, RENK.cam, 'left', 11); y += 15;
+      yaz(cx, `yoğunluk her yerde aynı alınsaydı tam salınım: ${dk(mine.duzgun)}`, gx, y, RENK.soluk, 'left', 11);
+      // yan yana düşme süreleri
+      let ty = ty1 + 28;
+      yaz(cx, 'AYNI TÜNEL, DÖRT CİSİM · yüzeyden merkeze düşme süresi (modellerden hesap)', px + 12, ty, RENK.cam, 'left', 11); ty += 16;
+      const kol = (w - 24) / hepsi.length;
+      hepsi.forEach((c, i) => {
+        const o = c.id === P0.id;
+        yaz(cx, c.ad, px + 12 + i * kol, ty, o ? RENK.altin : RENK.metin, 'left', 12);
+        yaz(cx, dk(c.ceyrek), px + 12 + i * kol, ty + 15, o ? RENK.altin : RENK.metin, 'left', 12);
+        yaz(cx, `düzgün: ${dk(c.duzgun / 4)}`, px + 12 + i * kol, ty + 29, RENK.soluk, 'left', 10);
+      });
+      ty += 50;
+      if (gaz) {
+        yaz(cx, `${P0.ad} katı değil: bir tünelin duvarı olmaz, top akışkana girer. Basınç megabar mertebesinde, sıcaklık binlerce kelvin.`, px + 12, ty, RENK.gul, 'left', 11); ty += 15;
+        yaz(cx, 'Buradaki g(r) eğrisi yalnız “bu kütle dağılımının çekimi” sorusunun cevabı; gerçek bir düşüş değil.', px + 12, ty, RENK.soluk, 'left', 11);
+      } else {
+        yaz(cx, 'Hava direnci, dönme ve tünel duvarı yok sayıldı. Çekirdek yoğun olduğundan g derinde yüzeydekinden büyük olabilir.', px + 12, ty, RENK.soluk, 'left', 11);
+      }
     },
     yokEt() { kap.remove(); },
   };

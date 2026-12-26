@@ -1,84 +1,110 @@
-// KARŞILAŞTIR: Güneş ve Dünya yan yana. "Aynı boy" (varsayılan): ikisi aynı yarıçapla çizilir, iç yapıları kıyaslanır.
-// "Aynı ölçek": gerçek yarıçap oranı (≈109). Altta T, ρ, P profilleri ortak bir r/R imleciyle okunur.
+// KARŞILAŞTIR: bütün cisimler yan yana. Asıl soru: AYNI BASINÇTA kim neyin içinde?
+// Kaydırıcı bir basınç seçer (logaritmik). Her cisimde o basıncın yaşandığı yarıçap bulunur (P, merkezden yüzeye azalır),
+// orada hangi katmanın olduğu, derinlik, sıcaklık ve yoğunluk okunur. Cismin merkez basıncı seçilenden küçükse oraya hiç inilmez.
+// "Aynı ölçek" düğmesi diskleri gerçek yarıçap oranıyla çizer. Alttaki grafik yoğunluğu basınca göre verir (yatay çizgi yok: dikey çizgi seçilen basınçtır).
 import type { Baglam } from './sahneler.ts';
 import { RENK, type Sahne } from './gunes-sahne.ts';
 import { PROFILLER, type Profil } from './profil.ts';
 import { isinimRengiHex, parlaklik } from './isinim.ts';
-import { basincKiyasi, sayiTr } from './kiyas.ts';
+import { sayiTr } from './kiyas.ts';
 
-const cizgi = { gunes: RENK.altin, dunya: RENK.cam } as const;
+const CIZGI: Record<string, string> = { gunes: '#ffcf6b', dunya: '#7fe3ff', jupiter: '#ff9b6b', saturn: '#e8d28a', mars: '#ff6fd8' };
+/** Madde rengi (malzeme numarasına göre). Güneş'in katmanları sıcaklığın gerçek ışıma renginden boyanır. */
+const MADDE: Record<number, string> = { 4: '#c9b79c', 5: '#d9822b', 6: '#8a4b2d', 7: '#5d5047', 8: '#7a6a8f', 9: '#b9c4d6', 10: '#d8b98a' };
+const LOG_MIN = 5, LOG_MAX = 16.5;
+
 function yaz(cx: CanvasRenderingContext2D, s: string, x: number, y: number, renk = RENK.metin, hiza: CanvasTextAlign = 'left', boy = 12) {
   cx.fillStyle = renk; cx.font = `${boy}px "Space Grotesk", sans-serif`; cx.textAlign = hiza; cx.textBaseline = 'alphabetic'; cx.fillText(s, x, y);
 }
-function halkaRengi(T: number): string {
-  const h = isinimRengiHex(T), n = parseInt(h.slice(1), 16), k = 0.16 + 0.84 * Math.sqrt(parlaklik(T));
-  return `rgb(${Math.round(((n >> 16) & 255) * k)},${Math.round(((n >> 8) & 255) * k)},${Math.round((n & 255) * k)})`;
-}
+function ust(n: number) { return String(n).replace(/-/g, '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]); }
 function bilim(x: number): string {
   const e = Math.floor(Math.log10(x)), m = x / 10 ** e;
-  return `${sayiTr(m, 2)}·10${String(e).replace(/-/g, '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c])}`;
+  return `${sayiTr(m, 2)}·10${ust(e)}`;
+}
+function katmanRengi(p: Profil, i: number): string {
+  const kt = p.katmanlar[i];
+  if (p.id !== 'gunes') return MADDE[kt.malzeme] ?? '#888';
+  const T = p.ornekle((kt.ic + kt.dis) / 2, 'dis').T, h = isinimRengiHex(T), n = parseInt(h.slice(1), 16), k = 0.16 + 0.84 * Math.sqrt(parlaklik(T));
+  return `rgb(${Math.round(((n >> 16) & 255) * k)},${Math.round(((n >> 8) & 255) * k)},${Math.round((n & 255) * k)})`;
+}
+
+/** Basıncın P olduğu r/R. P merkezden yüzeye azalır; merkez basıncı P'den küçükse null, yüzey basıncı P'den büyükse 1. */
+export function basincYaricapi(p: Profil, P: number): number | null {
+  if (p.ornekle(0, 'ic').P < P) return null;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; (p.ornekle(m, 'dis').P > P ? (lo = m) : (hi = m)); }
+  return (lo + hi) / 2;
+}
+export function katmanBul(p: Profil, r: number): number {
+  for (let i = 0; i < p.katmanlar.length; i++) if (r <= p.katmanlar[i].dis + 1e-9) return i;
+  return p.katmanlar.length - 1;
 }
 
 export function karsilastirSahnesi(b0: Baglam): Sahne {
-  let ayniOlcek = false, imlec = 0.5;
+  let ayniOlcek = false, logP = 11;
   const kayd = document.createElement('label'); kayd.style.cssText = 'display:flex;align-items:center;gap:8px;font:11px var(--yazi-hud);color:var(--soluk)';
-  const gir = document.createElement('input'); gir.type = 'range'; gir.min = '0'; gir.max = '1'; gir.step = '0.005'; gir.value = '0.5'; gir.style.width = '110px';
-  const deg = document.createElement('span'); deg.style.minWidth = '58px'; deg.textContent = 'r/R 0,50';
-  kayd.append('İmleç', gir, deg);
+  const gir = document.createElement('input'); gir.type = 'range'; gir.min = String(LOG_MIN); gir.max = String(LOG_MAX); gir.step = '0.02'; gir.value = String(logP); gir.style.width = '170px';
+  gir.setAttribute('aria-label', 'Karşılaştırılacak basınç (logaritmik)');
+  const deg = document.createElement('span'); deg.style.minWidth = '92px';
+  const yazDeg = () => { deg.textContent = `P = ${bilim(10 ** logP)} Pa`; };
+  yazDeg();
+  kayd.append('Basınç', gir, deg);
   const dgm = document.createElement('button'); dgm.type = 'button'; dgm.className = 'dugme'; dgm.textContent = 'Aynı ölçeğe geç';
-  gir.addEventListener('input', () => { imlec = +gir.value; deg.textContent = `r/R ${sayiTr(imlec, 3)}`; b0.istek(); });
+  gir.addEventListener('input', () => { logP = +gir.value; yazDeg(); b0.istek(); });
   dgm.addEventListener('click', () => { ayniOlcek = !ayniOlcek; dgm.textContent = ayniOlcek ? 'Aynı boya geç' : 'Aynı ölçeğe geç'; b0.istek(); });
   b0.dugmeler.append(kayd, dgm);
-  const profiller: Profil[] = [PROFILLER.gunes, PROFILLER.dunya];
-  const N = 160;
-  const egri = profiller.map((p) => Array.from({ length: N + 1 }, (_, i) => { const o = p.ornekle(Math.min(i / N, 0.99999), 'dis'); return [i / N, o.T, o.rho, o.P] as number[]; }));
+  const profiller: Profil[] = [PROFILLER.gunes, PROFILLER.jupiter, PROFILLER.saturn, PROFILLER.dunya, PROFILLER.mars];
+  const Rmax = Math.max(...profiller.map((p) => p.R));
+  // ρ(P) eğrileri: her basınç için o basıncın yarıçapındaki yoğunluk.
+  const NG = 90;
+  const egri = profiller.map((p) => Array.from({ length: NG + 1 }, (_, i) => {
+    const lp = LOG_MIN + ((LOG_MAX - LOG_MIN) * i) / NG, r = basincYaricapi(p, 10 ** lp);
+    return r === null ? null : ([lp, Math.log10(p.ornekle(r, 'dis').rho)] as [number, number]);
+  }));
   return {
     adim() {},
     ciz(b) {
-      const cx = b.cx, sol = 205, sag = b.w - 300;
-      if (sag - sol < 560 || b.h < 460) { yaz(cx, 'Karşılaştırma için daha geniş bir pencere gerekli.', sol + 20, 120, RENK.soluk); return; }
-      cx.fillStyle = RENK.zemin; cx.beginPath(); cx.roundRect(sol, 72, sag - sol, b.h - 190, 10); cx.fill();
-      yaz(cx, ayniOlcek ? 'AYNI ÖLÇEK · GERÇEK YARIÇAP ORANI' : 'AYNI BOY · İÇ YAPILAR KIYASLANIR', sol + 12, 92, RENK.cam, 'left', 11);
-      // diskler
-      const Rd = Math.min(110, (b.h - 330) / 2), cy = 92 + 18 + Rd + 14, x1 = sol + 20 + Rd + 10, x2 = x1 + 2 * Rd + 70;
+      const cx = b.cx, sol = 205, sag = b.w - 300, gen = sag - sol;
+      if (gen < 560 || b.h < 520) { yaz(cx, 'Karşılaştırma için daha geniş bir pencere gerekli.', sol + 20, 120, RENK.soluk); return; }
+      cx.fillStyle = RENK.zemin; cx.beginPath(); cx.roundRect(sol, 72, gen, b.h - 190, 10); cx.fill();
+      const P = 10 ** logP;
+      yaz(cx, `AYNI BASINÇTA (${bilim(P)} Pa) HER CİSİMDE NE VAR · ${ayniOlcek ? 'GERÇEK YARIÇAP ORANI' : 'AYNI BOY'}`, sol + 12, 92, RENK.cam, 'left', 11);
+      const n = profiller.length, kol = (gen - 24) / n, Rd = Math.min(62, kol / 2 - 10), cy = 92 + 16 + Rd + 10;
       profiller.forEach((p, k) => {
-        const x = k ? x2 : x1, rr = ayniOlcek ? (k ? Rd / (PROFILLER.gunes.R / PROFILLER.dunya.R) : Rd) : Rd;
-        for (let i = 0; i < p.katmanlar.length; i++) {
-          const kt = p.katmanlar[i], T = p.ornekle((kt.ic + kt.dis) / 2, 'dis');
-          const Tk = T.Talt && T.Tust ? Math.sqrt(T.Talt * T.Tust) : T.T;
-          cx.fillStyle = halkaRengi(Tk); cx.beginPath(); cx.arc(x, cy, Math.max(rr * kt.dis, 0.8), 0, 7); cx.fill();
-        }
-        cx.strokeStyle = 'rgba(232,236,255,0.3)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, cy, Math.max(rr, 0.8), 0, 7); cx.stroke();
-        for (const kt of p.katmanlar) { cx.beginPath(); cx.arc(x, cy, rr * kt.dis, 0, 7); cx.stroke(); }
-        // imleç halkası
-        cx.strokeStyle = cizgi[p.id]; cx.setLineDash([4, 4]); cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, cy, Math.max(rr * imlec, 0.8), 0, 7); cx.stroke(); cx.setLineDash([]);
-        yaz(cx, p.ad, x, cy + Rd + 20, cizgi[p.id], 'center', 13);
-        if (ayniOlcek && k) { cx.strokeStyle = RENK.soluk; cx.beginPath(); cx.moveTo(x, cy - 10); cx.lineTo(x, cy - 28); cx.stroke(); yaz(cx, 'Dünya (≈109 kat küçük)', x, cy - 34, RENK.soluk, 'center', 11); }
+        const x = sol + 12 + kol * (k + 0.5), rr = ayniOlcek ? Math.max(Rd * (p.R / Rmax), 1.2) : Rd, renk = CIZGI[p.id];
+        for (let i = p.katmanlar.length - 1; i >= 0; i--) { cx.fillStyle = katmanRengi(p, i); cx.beginPath(); cx.arc(x, cy, Math.max(rr * p.katmanlar[i].dis, 0.8), 0, 7); cx.fill(); }
+        cx.strokeStyle = 'rgba(232,236,255,0.3)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, cy, rr, 0, 7); cx.stroke();
+        const r = basincYaricapi(p, P);
+        if (r !== null) { cx.strokeStyle = renk; cx.lineWidth = 2; cx.setLineDash([4, 3]); cx.beginPath(); cx.arc(x, cy, Math.max(rr * r, 0.8), 0, 7); cx.stroke(); cx.setLineDash([]); }
+        yaz(cx, p.ad, x, cy + Rd + 20, renk, 'center', 13);
+        // tablo sütunu
+        let y = cy + Rd + 44;
+        const o = r === null ? null : p.ornekle(r, 'dis');
+        if (!o || r === null) { yaz(cx, 'buraya inmez', x, y, RENK.soluk, 'center', 12); yaz(cx, `merkez P ${bilim(p.ornekle(0, 'ic').P)} Pa`, x, y + 16, RENK.soluk, 'center', 10); return; }
+        const kt = p.katmanlar[katmanBul(p, r)];
+        const sat = (s: string, renk2 = RENK.metin, boy = 11.5) => { yaz(cx, s, x, y, renk2, 'center', boy); y += 16; };
+        sat(kt.ad.replace(/ \(yorum\)/, ''), renk, 12);
+        sat(`derinlik ${sayiTr((1 - r) * p.R, 3)} km`);
+        sat(o.Talt && o.Tust ? `T ${sayiTr(o.Talt, 2)}–${sayiTr(o.Tust, 2)} K` : `T ${sayiTr(o.T, 3)} K`);
+        sat(`ρ ${o.rho >= 1000 ? sayiTr(o.rho / 1000, 3) + ' g/cm³' : sayiTr(o.rho, 3) + ' kg/m³'}`);
+        sat(`${o.Tetiket === 'tahmin' ? '○ T tahmin' : o.Tetiket === 'olculen' ? '● T ölçülen' : '◐ T model'}`, RENK.soluk, 10);
       });
-      // tablo
-      const ty = cy + Rd + 44;
-      const satir = (ad: string, f: (p: Profil) => string, y: number) => { yaz(cx, ad, sol + 14, y, RENK.soluk, 'left', 11); yaz(cx, f(profiller[0]), x1 + Rd * 0.9, y, RENK.altin, 'right', 12); yaz(cx, f(profiller[1]), x2 + Rd * 0.9, y, RENK.cam, 'right', 12); };
-      satir('yarıçap', (p) => `${sayiTr(p.R, 4)} km`, ty);
-      satir('merkez T', (p) => { const o = p.ornekle(0); return o.Talt && o.Tust ? `${sayiTr(o.Talt, 3)}–${sayiTr(o.Tust, 3)} K` : `${bilim(o.T)} K`; }, ty + 17);
-      satir('merkez P', (p) => `${bilim(p.ornekle(0).P)} Pa`, ty + 34);
-      satir('merkez ρ', (p) => `${sayiTr(p.ornekle(0).rho / 1000, 3)} g/cm³`, ty + 51);
-      yaz(cx, `Güneş merkezindeki basınç: ${basincKiyasi(PROFILLER.gunes.ornekle(0).P).metin}`, sol + 14, ty + 74, RENK.soluk, 'left', 11);
-      yaz(cx, 'Halka rengi: o katmanın ortasındaki sıcaklığın gerçek ışıma rengi (10 000 K’da sabitlenir).', sol + 14, ty + 90, RENK.soluk, 'left', 11);
-      // profil grafikleri
-      const gx = x2 + Rd + 40, gw = sag - gx - 16;
-      if (gw > 160) {
-        const ad = ['sıcaklık T (K)', 'yoğunluk ρ (kg/m³)', 'basınç P (Pa)'];
-        for (let g = 0; g < 3; g++) {
-          const gy = 104 + g * 112, gh = 84, col = g + 1;
-          const tum = egri.flatMap((e) => e.map((s) => Math.log10(Math.max(s[col], 1e-6)))), lo = Math.floor(Math.min(...tum.filter((v) => v > -6))), hi = Math.ceil(Math.max(...tum));
-          cx.strokeStyle = 'rgba(232,236,255,0.2)'; cx.lineWidth = 1; cx.strokeRect(gx, gy, gw, gh);
-          yaz(cx, ad[g], gx, gy - 5, RENK.soluk, 'left', 10); yaz(cx, `10${String(hi).replace(/-/g, '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c])}`, gx - 4, gy + 8, RENK.soluk, 'right', 9);
-          egri.forEach((e, k) => { cx.strokeStyle = k ? RENK.cam : RENK.altin; cx.lineWidth = 1.8; cx.beginPath(); e.forEach((s, i) => { const v = Math.log10(Math.max(s[col], 1e-6)), X = gx + s[0] * gw, Y = gy + gh - ((v - lo) / (hi - lo || 1)) * gh; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.stroke(); });
-          cx.strokeStyle = RENK.metin; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(gx + imlec * gw, gy); cx.lineTo(gx + imlec * gw, gy + gh); cx.stroke(); cx.setLineDash([]);
-          const oku = profiller.map((p) => { const o = p.ornekle(Math.min(imlec, 0.99999), 'dis'); return g === 0 ? o.T : g === 1 ? o.rho : o.P; });
-          yaz(cx, bilim(oku[0]), gx + gw, gy + gh + 13, RENK.altin, 'right', 10); yaz(cx, bilim(oku[1]), gx, gy + gh + 13, RENK.cam, 'left', 10);
-        }
-        yaz(cx, 'altın: Güneş, camgöbeği: Dünya · yatay: r/R · ölçek logaritmik', gx, 104 + 3 * 112 - 2, RENK.soluk, 'left', 10);
+      // ρ(P) grafiği
+      const gx = sol + 60, gy = 92 + 16 + Rd * 2 + 160, gw = gen - 90, gh = Math.max(70, b.h - 190 - (gy - 72) - 46);
+      if (gh > 60) {
+        cx.strokeStyle = 'rgba(232,236,255,0.2)'; cx.lineWidth = 1; cx.strokeRect(gx, gy, gw, gh);
+        yaz(cx, 'yoğunluk ρ (kg/m³, log)', gx, gy - 6, RENK.soluk, 'left', 10);
+        const lo = -1, hi = 5;
+        egri.forEach((e, k) => {
+          cx.strokeStyle = CIZGI[profiller[k].id]; cx.lineWidth = 1.8; cx.beginPath(); let basla = true;
+          e.forEach((s) => { if (!s) return; const X = gx + ((s[0] - LOG_MIN) / (LOG_MAX - LOG_MIN)) * gw, Y = gy + gh - ((Math.min(Math.max(s[1], lo), hi) - lo) / (hi - lo)) * gh; basla ? cx.moveTo(X, Y) : cx.lineTo(X, Y); basla = false; });
+          cx.stroke();
+        });
+        for (let e = LOG_MIN; e <= 16; e += 2) { const X = gx + ((e - LOG_MIN) / (LOG_MAX - LOG_MIN)) * gw; yaz(cx, `10${ust(e)}`, X, gy + gh + 13, RENK.soluk, 'center', 9); }
+        for (let e = lo; e <= hi; e += 2) yaz(cx, `10${ust(e)}`, gx - 5, gy + gh - ((e - lo) / (hi - lo)) * gh + 3, RENK.soluk, 'right', 9);
+        const X = gx + ((logP - LOG_MIN) / (LOG_MAX - LOG_MIN)) * gw;
+        cx.strokeStyle = RENK.metin; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(X, gy); cx.lineTo(X, gy + gh); cx.stroke(); cx.setLineDash([]);
+        yaz(cx, 'yatay: basınç (Pa). Her eğri cismin merkez basıncında biter. Dikey çizgi: seçtiğin basınç.', gx, gy + gh + 28, RENK.soluk, 'left', 10);
       }
     },
     yokEt() { kayd.remove(); dgm.remove(); },
