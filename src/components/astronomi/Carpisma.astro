@@ -49,6 +49,7 @@ const kay = [
       {mod !== 'serbest' && <button class="dugme" type="button" data-gaz aria-pressed="false">Gaz</button>}
       <button class="dugme" type="button" data-hesapla>Baştan çalıştır</button>
     </div>
+    {mod === 'gaz' && <p class="tz-kucuk">Pembe: gaz parçacığı. Parlak beyaz: o hücrede karşı galaksiden de gaz var, yani iki diskin gazı üst üste bindi ve sıkıştı. Boncuk gibi kümeler yapışkan parçacık yönteminin kendi ürünü; gerçek gazın yapısı değil.</p>}
     {mod === 'gercek' && <p class="tz-kucuk" data-onayar-kaynak></p>}
   </div>
 </figure>

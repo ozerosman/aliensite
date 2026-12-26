@@ -48,7 +48,7 @@ export async function kur(kok: HTMLElement) {
   // ---------- Durum ----------
   const ayar: KisitliAyar = { ...VARSAYILAN, gaz: { ...VARSAYILAN.gaz! }, egim: [...VARSAYILAN.egim], dugum: [...VARSAYILAN.dugum] };
   Object.assign(ayar, { f: 0.85, rp: 12, egim: [30, 60] as [number, number], sonra: 1500 });
-  if (mod === 'gaz') { ayar.egim = [20, 25]; ayar.dugum = [0, 0]; ayar.rp = 8; }
+  if (mod === 'gaz') { ayar.egim = [20, 25]; ayar.dugum = [0, 0]; ayar.rp = 8; ayar.ng = 4000; }
   const durum = {
     ters: false,
     renk: 'halka' as 'halka' | 'galaksi',
@@ -79,6 +79,7 @@ export async function kur(kok: HTMLElement) {
   const malz = (vs: string, fs: string, ekstra: Record<string, { value: number }> = {}) =>
     new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { dpr: { value: dpr }, guc: { value: 1 }, ...ekstra }, vertexShader: vs, fragmentShader: fs });
   const yildizMalz = malz(V_YILDIZ, F_YILDIZ);
+  yildizMalz.uniforms.guc.value = 1.4;
   const gazMalz = malz(V_GAZ, F_GAZ);
   const isikMalz = malz(V_ISIK, F_ISIK, { boy: { value: 120 } });
   let yildizGeo: THREE.BufferGeometry | null = null, gazGeo: THREE.BufferGeometry | null = null;
@@ -98,7 +99,7 @@ export async function kur(kok: HTMLElement) {
     yildizGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * ny), 3).setUsage(THREE.DynamicDrawUsage));
     yildizGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * ny), 3));
     const boy = new Float32Array(ny);
-    for (let i = 0; i < ny; i++) boy[i] = 5.5 - 2.6 * s.halka[i];
+    for (let i = 0; i < ny; i++) boy[i] = 6.5 - 3 * s.halka[i];
     yildizGeo.setAttribute('boy', new THREE.BufferAttribute(boy, 1));
     yildizPts = new THREE.Points(yildizGeo, yildizMalz);
     yildizPts.frustumCulled = false; yildizPts.renderOrder = 1;
@@ -213,8 +214,8 @@ export async function kur(kok: HTMLElement) {
     kamera.lookAt(0, 0, 0);
     const pxKpc = (tuval.height / dpr) / (2 * durum.mesafe * Math.tan((kamera.fov * DER) / 2));
     isikMalz.uniforms.boy.value = Math.max(30, Math.min(220, 28 * pxKpc));
-    isikMalz.uniforms.guc.value = durum.yildiz ? 0.8 : 0.3;
-    gazMalz.uniforms.guc.value = durum.yildiz ? 1 : 1.6;
+    isikMalz.uniforms.guc.value = durum.yildiz ? 0.5 : 0.2;
+    gazMalz.uniforms.guc.value = durum.yildiz ? 3 : 4;
     // ölçek çubuğu
     const hedefKpc = durum.mesafe > 260 ? 50 : durum.mesafe > 90 ? 20 : 10;
     olcekEl.style.width = `${hedefKpc * pxKpc}px`;

@@ -50,7 +50,7 @@ export function kur(kok: HTMLElement) {
     for (let r = 0; r <= maxR; r += 400) { g.beginPath(); g.moveTo(sol, Y(r)); g.lineTo(w - sag, Y(r)); g.stroke(); g.textAlign = 'right'; g.fillText(`${r}`, sol - 5, Y(r) + 4); }
     g.textAlign = 'center';
     for (let ms = 0; ms <= SURE; ms += 2000) { g.fillText(`${ms / 1000}`, X(ms), h - 8); }
-    g.textAlign = 'left'; g.fillText('kpc', 4, h - 8); g.textAlign = 'right'; g.fillText('milyar yıl', w - sag, h - 8);
+    g.textAlign = 'left'; g.fillText('kpc', 4, h - 8); g.textAlign = 'center'; g.fillText('milyar yıl', X(9000), h - 8);
     // birleşme eşiği
     g.strokeStyle = 'rgba(255,178,122,.7)'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(sol, Y(ESIK)); g.lineTo(w - sag, Y(ESIK)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#ffb27a'; g.textAlign = 'left'; g.fillText(`birleşme eşiği ${ESIK} kpc`, sol + 6, Y(ESIK) - 4);
