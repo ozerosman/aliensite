@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.51.0
+Son güncelleme: 26 Aralık 2026, v0.47.0
 
 ## Sürüm
+- **v0.47.0** Projeler · Dikey iniş roketi: `projeler/dikey-inis-roketi`; hesap `src/scripts/roket/` (testli). Araç ve kart birer dosyayla ekleniyor.
 - **v0.51.0** Astronomi · Galaksiler çarpışınca: `astronomi/galaksiler/carpisma`; hesap `astronomi/carpisma/*` (testli). Fareler ve Antenler'in çizgisi için görüntü bekliyor.
 - **v0.44.0** Kuran · Yolculuk sureleri: Kureyş, Fîl, Âdiyât; panel `SureYolu.astro`, çizim `sure-yol-ciz.ts`, kabartma `sure-yol-kabartma.ts`. Bulunamayan kaynaklar sayfada yazılı.
 - **v0.45.0** Fizik · Suda ufuk: `fizik/analog-kutlecekim/suda-ufuk`; hesap `fizik/analog/suUfku.ts` (testli).
