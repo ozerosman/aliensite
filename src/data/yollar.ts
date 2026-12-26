@@ -11,6 +11,7 @@ export const yollar: Yol[] = [
     { sayfa: 'matematik-tezgahi/karmasik-seriler/karmasik-sayilar', cumle: 'Birim çemberde dönen bir ok; salınım onun bir eksendeki izi.' },
     { sayfa: 'matematik-tezgahi/karmasik-seriler/fourier-serisi', cumle: 'Köşeli dalga bile basit salınımların toplamı.' },
     { sayfa: 'fizik/lazer-ve-optik/kovuk-modlari', cumle: 'Gitar teli gibi: iki ayna arasında yalnız boyuna uyan dalgalar yaşıyor.' },
+    { sayfa: 'fizik/kuantum-mekanigi/cipte-kubit', cumle: 'LC devresinin basamakları eşit; bobinin yerine Josephson eklemi girince eşitlik bozuluyor ve iki basamak ayrılıyor.' },
   ] },
   { id: 'ust-uste', ad: 'Üst üste binme', fikir: 'İki dalga buluşunca toplanır. Bazen büyürler, bazen birbirini söndürürler.', duraklar: [
     { sayfa: 'fizik/dalga-optigi/cift-yarik', cumle: 'İki yarıktan gelen ışık ekranda çizgi çizgi toplanıyor.' },

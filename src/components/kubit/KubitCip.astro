@@ -1,0 +1,90 @@
+---
+// ÇİPTE KÜBİT (v0.48.0): üstten çip, LC ve eklem basamakları, aynı sürücüyle iki devre, kaçak, sıcaklık.
+// Hesap: scripts/kubit/transmon-fizik.ts ve kubit-fizik.ts (testli). Çizim: scripts/kubit/cip.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import './kubit.css';
+import Hud from '../gorsel/Hud.astro';
+---
+
+<figure class="emt tz kb kc" data-kb-cip data-bag>
+  <div class="emt-ust">
+    <div><p class="kb-baslik">Çipte kübit: <em>transmon</em></p><p class="tz-kucuk">Aynı sürücü, iki devre: LC'nin basamakları eşit, eklemli devrenin eşit değil. Kondansatörü ve eklemi ben seçiyorum.</p></div>
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+      <button class="dugme" type="button" data-b="gonder">Darbeyi gönder</button>
+    </div>
+  </div>
+
+  <div class="kb-ust kc-ust">
+    <div class="tz-kutu kc-cipkutu">
+      <header class="tz-baslik"><span class="etiket">ÇİP · ÜSTTEN BAKIŞ</span><span class="tz-kucuk">pedler ve hat aralıkları ölçekli · eklem ölçeksiz</span></header>
+      <canvas class="kb-g kc-cip" data-cip aria-label="Üstten transmon çizimi"></canvas>
+    </div>
+    <div class="tz-kutu kc-enkutu">
+      <header class="tz-baslik"><span class="etiket">BASAMAKLAR</span><span class="tz-kucuk">solda LC, sağda Josephson eklemi</span></header>
+      <canvas class="kb-g kc-en" data-en aria-label="LC ve Josephson eklemli devrenin enerji basamakları"></canvas>
+    </div>
+  </div>
+
+  <p class="emt-cumle" data-cumle></p>
+
+  <div class="kb-orta kc-orta">
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">DEVRE</span></header>
+      <label class="tz-kaydirici"><span>Kondansatör C</span><input type="range" data-g="c" min="40" max="160" step="1" value="85" /><output data-o="c"></output></label>
+      <label class="tz-kaydirici"><span>Eklemin kritik akımı I_c</span><input type="range" data-g="ic" min="8" max="70" step="0.5" value="30" /><output data-o="ic"></output></label>
+      <p class="tz-kucuk" data-devrenot></p>
+      <div class="tz-dugmeler"><button class="dugme" type="button" data-b="varsayilan">Sahnenin değerleri</button></div>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">DARBE</span></header>
+      <label class="tz-kaydirici"><span>Süre (π darbesi)</span><input type="range" data-g="sure" min="0" max="1" step="0.001" value="0.55" /><output data-o="sure"></output></label>
+      <div class="tz-dugmeler">
+        <button class="dugme kb-ana" type="button" data-zarf="gauss" aria-pressed="true">Gauss zarf</button>
+        <button class="dugme" type="button" data-zarf="dik" aria-pressed="false">Dikdörtgen zarf</button>
+      </div>
+      <p class="tz-kucuk" data-darbenot></p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">SICAKLIK</span></header>
+      <label class="tz-kaydirici"><span>T</span><input type="range" data-g="sic" min="0" max="1" step="0.001" value="0.126" /><output data-o="sic"></output></label>
+      <div class="tz-dugmeler">
+        <button class="dugme" type="button" data-t="300">Oda: 300 K</button>
+        <button class="dugme" type="button" data-t="4">4 K</button>
+        <button class="dugme" type="button" data-t="0.02">20 mK</button>
+      </div>
+      <p class="tz-kucuk" data-sicnot></p>
+    </section>
+  </div>
+
+  <div class="kb-alt kc-alt">
+    <section class="tz-kutu kc-pop">
+      <header class="tz-baslik"><span class="etiket">AYNI SÜRÜCÜ</span><span class="tz-kucuk">sol: LC · sağ: transmon</span></header>
+      <canvas class="kb-g kb-g2" data-pop aria-label="LC ve transmon basamak nüfusları"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">NEDEN HIZLI SÜRMÜYORUZ?</span><span class="tz-kucuk">π darbesinde kaçak</span></header>
+      <canvas class="kb-g kb-g2" data-kacak aria-label="Darbe süresine göre kaçak"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">NEDEN SOĞUTUYORUZ?</span><span class="tz-kucuk">tanh(hf/2kT)</span></header>
+      <canvas class="kb-g kb-g2" data-sic aria-label="Sıcaklığa göre denge durumu"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <Hud baslik="Şimdi" nokta="secili" satirlar={[
+        { ad: 'E_C/h', id: 'ec' }, { ad: 'E_J/h', id: 'ej' }, { ad: 'E_J/E_C', id: 'oran', sonuc: true }, { ad: 'L_J', id: 'lj' },
+        { ad: 'f01', id: 'f01' }, { ad: 'f12', id: 'f12' }, { ad: 'α = f12 − f01', id: 'alfa', sonuc: true }, { ad: 'bant ≈ 1/T', id: 'bant' },
+        { ad: 'kaçak (|2⟩ ve üstü)', id: 'kacak', sonuc: true }, { ad: 'LC: ortalama basamak', id: 'lcn' },
+        { ad: 'hf/kT', id: 'hfkt' }, { ad: 'z_eq', id: 'zeq' }, { ad: '|1⟩ payı', id: 'p1' }, { ad: 'LC termal foton', id: 'foton' }]} />
+    </section>
+  </div>
+
+  <p class="tz-kucuk kc-bag">Bobin yerine eklem koyunca ne olduğunu, bobinin kendi sahnesinde eşit basamaklı olarak görebilirsin: <a href="/elektronik/temel-komponentler/bobin">Elektronik · Bobin, LC sahnesi</a>.</p>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-kb-cip]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/kubit/cip')).cipKur(kok))));
+</script>

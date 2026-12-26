@@ -1,0 +1,108 @@
+---
+// TEK KÜBİT · BLOCH KÜRESİ (v0.48.0). Tek 3B sahne ve altında canlı grafikler.
+// Hesap: scripts/kubit/kubit-fizik.ts (testli). Sahne ve grafikler: scripts/kubit/kure.ts.
+// Renk dili (docs/gorsel-dil.md): x kırmızı, y yeşil, z mavi sabit; ok = seçili (camgöbeği); dönme ekseni = rotasyonel (macenta); iz ve sonuç = altın.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import './kubit.css';
+import Hud from '../gorsel/Hud.astro';
+---
+
+<figure class="emt tz kb" data-kb-kure data-bag>
+  <div class="emt-ust">
+    <div><p class="kb-baslik">Tek kübit: <em>Bloch küresi</em></p><p class="tz-kucuk">Ok kübitin durumu. Mikrodalga darbesi onu döndürür; süreyi, gücü, fazı ve frekansı ben seçiyorum.</p></div>
+    <div class="tz-dugmeler">
+      <span class="kb-gorus" role="group" aria-label="Bakış çerçevesi">
+        <button class="dugme" type="button" data-gorus="ic" aria-pressed="true">Birlikte dön</button>
+        <button class="dugme" type="button" data-gorus="dis" aria-pressed="false">Dışarıdan bak</button>
+      </span>
+      <button class="dugme" type="button" data-oynat aria-pressed="true">Duraklat</button>
+      <button class="dugme" type="button" data-b="basa">Başa al</button>
+    </div>
+  </div>
+
+  <div class="kb-ust">
+    <div class="tz-sahne" data-sahne role="img" aria-label="Bloch küresi: kuzey kutbu taban durum |0⟩, güney kutbu uyarılmış durum |1⟩; turkuaz ok kübitin durumu">
+      <div class="kb-kutuplar" aria-hidden="false"><b>Kuzey kutbu = |0⟩ taban durum</b> · <b>Güney kutbu = |1⟩ uyarılmış durum</b></div>
+      <div class="kb-gorus-not" data-gorus-not aria-live="polite"></div>
+    </div>
+    <div class="kb-sag">
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">RABİ SALINIMI</span><span class="tz-kucuk">P(1), süreye göre · kesikli: ayar tam</span></header>
+        <canvas class="tz-grafik kb-g" data-rabi aria-label="Uyarılmış durum olasılığının darbe süresine göre değişimi"></canvas>
+      </section>
+      <section class="tz-kutu">
+        <header class="tz-baslik"><span class="etiket">AYAR HARİTASI</span><span class="tz-kucuk">dikey: süre (ns) · yatay: Δ/2π (MHz) · tıkla: kur</span></header>
+        <canvas class="tz-grafik kb-g" data-chevron aria-label="Darbe süresi ve ayar kaçıklığına göre uyarılmış durum olasılığı haritası"></canvas>
+      </section>
+    </div>
+  </div>
+  <p class="emt-cumle" data-cumle aria-live="polite"></p>
+
+  <div class="kb-orta">
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">DARBE</span></header>
+      <label class="tz-kaydirici"><span>Süre</span><input type="range" data-g="sure" min="1" max="500" step="0.5" value="33" /><output data-o="sure"></output></label>
+      <label class="tz-kaydirici"><span>Güç Ω/2π</span><input type="range" data-g="guc" min="1" max="40" step="0.5" value="15" /><output data-o="guc"></output></label>
+      <label class="tz-kaydirici"><span>Faz φ</span><input type="range" data-g="faz" min="0" max="360" step="1" value="0" /><output data-o="faz"></output></label>
+      <label class="tz-kaydirici"><span>Frekans farkı Δ/2π</span><input type="range" data-g="ayar" min="-40" max="40" step="0.5" value="0" /><output data-o="ayar"></output></label>
+      <div class="tz-dugmeler">
+        <button class="dugme" type="button" data-b="pi">π: yarım tur</button>
+        <button class="dugme" type="button" data-b="pi2">π/2: çeyrek tur</button>
+        <button class="dugme kb-ana" type="button" data-b="darbe">Darbe ver</button>
+      </div>
+      <p class="tz-kucuk">Δ = kübitin frekansı − sürücünün frekansı. Sıfırdan uzaklaştıkça dönme ekseni (sahnede ince çizgi) z'ye yatar.</p>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">BEKLEME VE BOZULMA</span></header>
+      <label class="tz-kaydirici"><span>Bekleme τ</span><input type="range" data-g="tau" min="0" max="1" step="0.001" value="0.751" /><output data-o="tau"></output></label>
+      <label class="tz-kaydirici"><span>T1 (enerji)</span><input type="range" data-g="t1" min="0" max="1" step="0.001" value="0.432" /><output data-o="t1"></output></label>
+      <label class="tz-kaydirici"><span>T2 (faz)</span><input type="range" data-g="t2" min="0" max="1" step="0.001" value="0.744" /><output data-o="t2"></output></label>
+      <label class="tz-kaydirici"><span>Yavaş kayma σ/2π</span><input type="range" data-g="sigma" min="0" max="10" step="0.1" value="3" /><output data-o="sigma"></output></label>
+      <p class="tz-kucuk kb-t2not" data-t2not></p>
+      <div class="tz-dugmeler">
+        <button class="dugme" type="button" data-b="bekle">Bekle τ</button>
+        <button class="dugme" type="button" data-b="ramsey">Ramsey: π/2 · 2τ</button>
+        <button class="dugme kb-ana" type="button" data-b="yanki">Yankı: π/2 · τ · π · τ</button>
+      </div>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">ÖLÇÜM</span></header>
+      <label class="tz-kaydirici"><span>Ölçülen eksen</span>
+        <select data-g="eksen" class="kb-sec"><option value="2">z (okuma bunu ölçer)</option><option value="0">x (önce küreyi döndür)</option><option value="1">y (önce küreyi döndür)</option></select><output></output></label>
+      <div class="tz-dugmeler">
+        <button class="dugme kb-ana" type="button" data-b="olc">Ölç ×1</button>
+        <button class="dugme" type="button" data-b="tekrar">1, 10, 100, 1000 tekrar</button>
+      </div>
+      <p class="tz-kucuk" data-olcnot></p>
+      <div class="kb-seri" data-seri aria-label="Son ölçüm sonuçları"></div>
+    </section>
+  </div>
+
+  <div class="kb-alt">
+    <section class="tz-kutu kb-genis">
+      <header class="tz-baslik"><span class="etiket">ÖLÇÜMÜN BELİRSİZLİĞİ</span><span class="tz-kucuk">çubuk: ±1σ = √(p(1−p)/N) · beyaz: gerçek p</span></header>
+      <canvas class="tz-grafik kb-g kb-g2" data-olc aria-label="1, 10, 100 ve 1000 tekrarlı ölçümün sonuç dağılımları"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">T1 VE T2</span><span class="tz-kucuk">topun x–z kesiti</span></header>
+      <canvas class="tz-grafik kb-g kb-g2" data-bozulma aria-label="Bozulan Bloch topunun x–z kesiti"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <header class="tz-baslik"><span class="etiket">YAVAŞ KAYMA VE YANKI</span><span class="tz-kucuk">üstten bakış, x–y</span></header>
+      <canvas class="tz-grafik kb-g kb-g2" data-yanki aria-label="Frekansı hafifçe farklı kübitlerin yatay düzlemde yelpaze açması"></canvas>
+    </section>
+    <section class="tz-kutu">
+      <Hud baslik="Şimdi" nokta="secili" satirlar={[
+        { ad: 'Ω_eff/2π', id: 'weff' }, { ad: 'en çok P(1)', id: 'pmax', sonuc: true }, { ad: 'eksen eğimi (z\'den)', id: 'egim' },
+        { ad: 'P(1) şimdi', id: 'p1' }, { ad: 'ok uzunluğu |r|', id: 'uz' }, { ad: 'geçen gerçek süre', id: 'tb' },
+        { ad: 'yavaşlatma (dönüş)', id: 'yavd' }, { ad: 'yavaşlatma (darbe)', id: 'yavp' }, { ad: 'T2*', id: 't2y' }]} />
+    </section>
+  </div>
+</figure>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-kb-kure]').forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/kubit/kure')).kureKur(kok))));
+</script>
