@@ -62,3 +62,80 @@
 @media (max-width: 700px) {
   [data-palet='devre'] .yazi { padding: 1.4rem 1rem; background-image: linear-gradient(rgba(206, 220, 255, 0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(206, 220, 255, 0.13) 1px, transparent 1px); background-size: var(--kare) var(--kare); }
 }
+
+/* DEFTER · MATEMATİK (v0.36): Matematik Tezgâhı'nın yazıları ve sahneleri de kareli defterde, ama koyu lacivert:
+   Elektronik'in mavisinden koyu, ki sözlükteki kırmızı (x), yeşil (y), mavi (z) ve altın (sonuç) kalem renkleri okunsun.
+   Sahnenin kareleri (src/scripts/matematik/gorunum.ts) ve yazı sayfasının kareleri aynı: --kare = 26 px. */
+:root[data-dunya='tezgah'] {
+  --defter-zemin: #0b1b46;
+  --defter-soluk: #b9c7ee;
+  --kalem: #f3f6ff;
+  --kare: 26px;
+}
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) {
+  color: var(--kalem);
+  font-family: 'Patrick Hand', var(--yazi-metin, sans-serif);
+  font-size: 1.24rem;
+  line-height: 1.52;
+  letter-spacing: 0.005em;
+  background-color: var(--defter-zemin);
+  background-image:
+    linear-gradient(90deg, transparent 0 42px, rgba(255, 138, 128, 0.45) 42px 43.5px, transparent 43.5px),
+    linear-gradient(rgba(206, 220, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(206, 220, 255, 0.13) 1px, transparent 1px);
+  background-size: 100% 100%, var(--kare) var(--kare), var(--kare) var(--kare);
+  border: 0;
+  border-radius: 3px 10px 10px 3px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 2.2rem 62px 2.6rem;
+  box-shadow: 0 1px 0 #1d3b86 inset, 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) :is(h2, h3, p, li) { color: var(--kalem); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) h2 {
+  font-family: 'Patrick Hand', sans-serif;
+  font-weight: 400;
+  font-size: 1.85rem;
+  letter-spacing: 0;
+  border-top: 0;
+  padding-top: 0.6rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 246, 255, 0.55);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) h2::before { font: inherit; color: var(--vurgu); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) h3 { font-family: 'Patrick Hand', sans-serif; font-weight: 400; font-size: 1.45rem; }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) strong { color: #ffe08a; font-weight: 400; } /* sarı kalem */
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) a { color: #ffe08a; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) .katex { font-size: 1.04em; color: var(--kalem); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) table { font-size: 1.12rem; background: rgba(8, 26, 78, 0.35); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) th { font: inherit; color: #ffe08a; text-transform: none; letter-spacing: 0; }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) blockquote { color: var(--defter-soluk); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) .not { background: rgba(8, 26, 78, 0.45); border-color: rgba(214, 226, 255, 0.35); }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) code { color: #ffe08a; }
+/* Eski araçlar ve anlatılar defter kâğıdı değil: kendi yazı tipi ve renkleri */
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) figure:not(.sahne-arac) {
+  font-family: var(--yazi-metin, 'Inter Variable', sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--metin);
+}
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) figure:not(.sahne-arac) :is(p, li, h2, h3) { color: inherit; }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) figure:not(.sahne-arac) strong { color: inherit; font-weight: 600; }
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) figure:not(.sahne-arac) a { color: var(--vurgu); }
+@media (max-width: 700px) {
+  :root[data-dunya='tezgah'] .yazi:not(.arac-icerik) {
+    padding: 1.4rem 1rem;
+    background-image: linear-gradient(rgba(206, 220, 255, 0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(206, 220, 255, 0.13) 1px, transparent 1px);
+    background-size: var(--kare) var(--kare);
+  }
+}
+/* Sayfanın ilk öğesi sahne ise defter sayfası sahnenin üst kenarından başlar (sahne sayfadan geniş: üstte sayfa kenarı sızmasın) */
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik):has(> .sahne-arac:first-child) {
+  padding-top: 0;
+}
+:root[data-dunya='tezgah'] .yazi:not(.arac-icerik) > .sahne-arac:first-child {
+  margin-top: 0;
+}

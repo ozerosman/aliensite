@@ -7,17 +7,22 @@ etiketler: [limit, süreklilik, epsilon-delta, sıkıştırma teoremi, sıçrama
 ---
 
 import FonksiyonCizici from '@/components/tezgah/FonksiyonCizici.astro';
+import LimitSahnesi from '@/components/matematik/LimitSahnesi.astro';
 import NedenBoyle from '@/components/tezgah/NedenBoyle.astro';
 import Anlati from '@/components/anlati/Anlati.astro';
 import Adim from '@/components/anlati/Adim.astro';
 
-<FonksiyonCizici ornek="sinc" mod="limit" baslik="Limit ve ε–δ" />
+<LimitSahnesi />
 
-$x$ $a$'ya yaklaşırken $f(x)$'in yerleştiği sayıya limit (limit) diyoruz. $f(a)$'nın ne olduğu, hatta tanımlı olup olmadığı bu soruya girmiyor: $\sin x / x$ $0$'da tanımsız (0/0), ama "Yaklaş"a basınca iki noktanın da $1$'e gittiği görülüyor. Grafikteki boş daire bu: eğri orada delik.
+$x$ $a$'ya yaklaşırken $f(x)$'in yerleştiği sayıya limit (limit) diyoruz. $f(a)$'nın ne olduğu, hatta tanımlı olup olmadığı bu soruya girmiyor: $\sin x / x$ $0$'da tanımsız (0/0), ama sahnede iki yandan yaklaşan iki noktanın da $1$'e gittiği görülüyor. Grafikteki boş daire bu: eğri orada delik. Sahne kendiliğinden oynuyor; alttaki noktalarla perdeler arasında gezebilir, **Kendin dene** ile kendi fonksiyonunu yazabilirsin.
 
 $$
 \lim_{x \to a} f(x) = L
 $$
+
+Aynı eğriyi tam araçta da deneyebilirsin: örnek seçici, ε kaydırıcısı ve sonsuzdaki limit burada.
+
+<FonksiyonCizici ornek="sinc" mod="limit" baslik="Tam araç: limit ve ε–δ" />
 
 "Yaklaşmak" ölçülebilir olsun diye ε–δ tanımını kullanıyoruz: $L$'ye ne kadar yakın istersen (ε), $x$'i $a$'ya yeterince yakın tutunca (δ) $f(x)$ o kadar yakında kalıyor. ε kaydırıcısı $L$ etrafındaki yatay bandı daraltıyor, araç bu ε için çalışan en büyük δ'yı bulup dikey bandı çiziyor. ε küçülünce δ da küçülüyor ama sıfır olmuyor: limit bu.
 

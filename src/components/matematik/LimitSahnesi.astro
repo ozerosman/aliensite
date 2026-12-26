@@ -1,0 +1,69 @@
+---
+// LİMİT SAHNESİ (v0.36): sin x / x'in deliğine iki yandan yürüyüş, kameranın deliğe dalışı, sıçrama ve ε–δ oyunu.
+//   <LimitSahnesi />
+// Perde cümleleri ve süreleri burada; koreografi src/scripts/matematik/limitDurum.ts'te.
+import SahneKutusu from './SahneKutusu.astro';
+
+const perdeler = [
+  { ad: 'Delik', sure: 5, metin: "sin x / x, x = 0'da tanımsız: eğride bir delik var." },
+  { ad: 'İki yandan yürüyüş', sure: 6.5, metin: 'İki yandan deliğe yürüyoruz; iki noktanın yüksekliği aynı sayıya doğru gidiyor.' },
+  { ad: 'Dalış', sure: 8, metin: 'Yaklaştıkça kamera deliğe giriyor: iki nokta aynı yüksekliğe çöküyor, o yükseklik limit.' },
+  { ad: "f(0)'ı sen koy", sure: 9, metin: "f(0)'ı istediğin yere koy: limit değişmiyor, hep 1. Delik ancak f(0) = 1 olunca doluyor." },
+  { ad: 'Sıçrama', sure: 8.5, metin: 'Bu eğride iki yandan farklı yere varıyoruz: soldan −1, sağdan +1. Limit yok.' },
+  { ad: 'ε–δ oyunu', sure: 6, metin: "ε bandını sen daralt; sahne her ε için f(x)'i bantta tutan δ'yı buluyor." },
+];
+const ornekler = [
+  ['sin(x)/x', '0', 'sin x / x, x → 0 (delik)'],
+  ['sign(x)', '0', 'işaret fonksiyonu, x → 0 (sıçrama)'],
+  ['1/x', '0', '1 / x, x → 0 (asimptot)'],
+  ['x*sin(1/x)', '0', 'x sin(1/x), x → 0 (salınıyor, sıkışıyor)'],
+  ['(x^2 - 1)/(x - 1)', '1', '(x² − 1)/(x − 1), x → 1 (delik)'],
+  ['x^2', '2', 'x², x → 2 (sürekli)'],
+];
+---
+
+<SahneKutusu id="limit" ad="Limit" perdeler={perdeler} aciklama="sin x / x eğrisi, x = 0'daki delik, iki yandan yaklaşan iki nokta ve ε–δ bantları">
+  <Fragment slot="panel">
+    <label>
+      Hazır örnek
+      <select data-ornek aria-label="Hazır fonksiyon">
+        <option value="">—</option>
+        {ornekler.map(([f, a, ad]) => <option value={`${f}|${a}`}>{ad}</option>)}
+      </select>
+    </label>
+    <label>
+      f(x) =
+      <input type="text" data-f value="sin(x)/x" spellcheck="false" autocomplete="off" aria-label="f(x) ifadesi" />
+    </label>
+    <label>
+      x → a, a =
+      <input type="text" data-a value="0" inputmode="decimal" aria-label="a noktası" />
+    </label>
+    <p class="sahne-hata" data-hata aria-live="polite"></p>
+    <label>
+      Soldan ve sağdan uzaklık d <output data-d-cikti>1,0</output>
+      <input type="range" data-d min="0" max="1000" value="865" aria-label="Noktaların a'ya uzaklığı" />
+    </label>
+    <label>
+      ε <output data-eps-cikti>0,10</output>
+      <input type="range" data-eps min="0" max="1000" value="698" aria-label="ε bandının yarım genişliği" />
+    </label>
+    <p class="sahne-bilgi" data-bilgi aria-live="polite">Bir fonksiyon yaz ya da örnek seç.</p>
+    <button class="sahne-dugme" type="button" data-hikaye>Hikâyeyi başa al</button>
+    <p class="sahne-ipucu">Hikâyede ε bandının sağ ucundaki tutamacı aşağı çekersen band daralır.</p>
+  </Fragment>
+</SahneKutusu>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-sahne="limit"]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/matematik/limit');
+        kur(kok);
+      });
+    });
+  });
+</script>

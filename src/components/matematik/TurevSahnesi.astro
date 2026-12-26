@@ -1,0 +1,67 @@
+---
+// TÜREV SAHNESİ (v0.36): kesen, eğrinin P çevresinde düzleşmesi, |x| köşesi ve türev eğrisinin izi.
+//   <TurevSahnesi />
+// Perde cümleleri ve süreleri burada; koreografi src/scripts/matematik/turevDurum.ts'te.
+import SahneKutusu from './SahneKutusu.astro';
+
+const perdeler = [
+  { ad: 'Kesen', sure: 8, metin: "Eğrinin P'deki eğimi ne? İkinci bir nokta Q alıp P'ye yaklaştırıyoruz; P ile Q'dan geçen doğrunun eğimi değişiyor." },
+  { ad: 'Yakınlaştır', sure: 9, metin: "P'ye yaklaştıkça eğri düzleşiyor ve kesen teğete yapışıyor: türev, o doğrunun eğimi." },
+  { ad: 'Köşe', sure: 9.5, metin: "|x|'in köşesinde yakınlaşmak işe yaramıyor: eğri hiç düzleşmiyor, soldan −1, sağdan +1. Türev yok." },
+  { ad: 'Türev eğrisi', sure: 10.5, metin: "P eğri boyunca kayarken teğetin eğimi alttaki çizgiyi çiziyor: bu çizgi f′(x). P'yi tutup sen de kaydırabilirsin." },
+];
+const ornekler = [
+  ['x^3 - 3*x', '1,2', 'x³ − 3x'],
+  ['abs(x)', '0,3', '|x| (köşe)'],
+  ['sin(x)', '1', 'sin x'],
+  ['e^x', '0', 'eˣ'],
+  ['x^2', '1', 'x²'],
+  ['sqrt(abs(x))', '0,4', '√|x| (sivri uç)'],
+  ['x*sin(1/x)', '0,2', 'x sin(1/x) (0 yakınında)'],
+];
+---
+
+<SahneKutusu id="turev" ad="Türev" perdeler={perdeler} aciklama="Bir eğri, üzerindeki P noktası, P'den geçen kesen doğru ve yakınlaştıkça düzleşen eğri">
+  <Fragment slot="panel">
+    <label>
+      Hazır örnek
+      <select data-ornek aria-label="Hazır fonksiyon">
+        <option value="">—</option>
+        {ornekler.map(([f, x, ad]) => <option value={`${f}|${x}`}>{ad}</option>)}
+      </select>
+    </label>
+    <label>
+      f(x) =
+      <input type="text" data-f value="x^3 - 3*x" spellcheck="false" autocomplete="off" aria-label="f(x) ifadesi" />
+    </label>
+    <label>
+      P noktasının x'i
+      <input type="text" data-x value="1,2" inputmode="decimal" aria-label="P noktasının x değeri" />
+    </label>
+    <p class="sahne-hata" data-hata aria-live="polite"></p>
+    <label>
+      Büyütme <output data-zoom-cikti>×1</output>
+      <input type="range" data-zoom min="0" max="1000" value="143" aria-label="Büyütme" />
+    </label>
+    <label class="sahne-secenek">
+      <input type="checkbox" data-iz />
+      Türev izini göster
+    </label>
+    <p class="sahne-bilgi" data-bilgi aria-live="polite">Bir fonksiyon yaz ya da örnek seç; sahnede sürükleyerek P'yi kaydır.</p>
+    <button class="sahne-dugme" type="button" data-hikaye>Hikâyeyi başa al</button>
+  </Fragment>
+</SahneKutusu>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-sahne="turev"]').forEach((kok) => {
+      yakindaCalistir(kok, async () => {
+        const { kur } = await import('../../scripts/matematik/turev');
+        kur(kok);
+      });
+    });
+  });
+</script>
