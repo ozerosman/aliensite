@@ -93,6 +93,8 @@ const cisimler = CISIMLER.map((c) => ({ id: c.id, ad: c.ad, renk: c.renk, hazir:
   .yl-sahne { position: relative; height: min(80vh, 840px); min-height: 560px; border: 1px solid var(--cizgi); border-radius: 14px; overflow: hidden; background: #0A0A1C; }
   .yl-tuval { position: absolute; inset: 0; }
   .yl-tuval > canvas { touch-action: none; }
+  .yl-tuval > canvas:not(.yl-ust) { transition: opacity 0.4s; }
+  [data-sekme='nereden'] .yl-tuval > canvas:not(.yl-ust), [data-sekme='karsilastir'] .yl-tuval > canvas:not(.yl-ust) { opacity: 0.1; }
   .yl-ust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .yl-orta { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--soluk); font: 13px var(--yazi-hud); }
   .yl-orta[hidden] { display: none; }
@@ -124,7 +126,7 @@ const cisimler = CISIMLER.map((c) => ({ id: c.id, ad: c.ad, renk: c.renk, hazir:
   .yl-kay-dar { flex: 0 1 190px; min-width: 150px; }
   .yl-kay input { flex: 1; min-width: 0; }
   .yl-kay output { min-width: 3.2em; color: #cfd9ee; }
-  .yl-dugmeler { display: contents; }
+  .yl-dugmeler { position: absolute; right: 312px; bottom: 76px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; z-index: 3; max-width: calc(100% - 560px); }
   .yl-kucuk { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
   .yl-araclar .dugme { background: rgba(5, 9, 20, 0.78); }
   .yl-hud { position: absolute; right: 14px; top: 12px; width: 272px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 0.5rem; overflow-y: auto; scrollbar-width: thin; }

@@ -246,3 +246,78 @@ export function yuzeySahnesi(): Sahne {
     yokEt() {},
   };
 }
+
+// ───────────────────────────── helyosismoloji (Nereden biliyoruz) ─────────────────────────────
+/** Ses dalgası ışını: sabit frekans ω; yatay dalga sayısı L = √(l(l+1)). Dönüm noktası: r/c = L/ω. */
+function sesIsini(b: Baglam, l: number, omega: number): { rt: number; yari: number; nok: [number, number][] } {
+  const Rm = b.profil.R * 1000, L = Math.sqrt(l * (l + 1)), p = L / omega;
+  const c = (r: number) => b.profil.ornekle(Math.min(Math.max(r, 1e-4), 0.9999), 'dis').c ?? 1;
+  const f = (r: number) => (r * Rm) / c(r);
+  let lo = 1e-3, hi = 0.9998;
+  if (f(hi) < p) return { rt: hi, yari: 0.001, nok: [] };
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (f(m) < p) lo = m; else hi = m; }
+  const rt = (lo + hi) / 2, n = 160, nok: [number, number][] = [];
+  let th = 0, onceR = rt;
+  for (let i = 1; i <= n; i++) {
+    const ph = (i / n) * (Math.PI / 2), r = rt + (1 - rt) * Math.sin(ph) ** 2, dr = r - onceR, rm = (r + onceR) / 2;
+    const e = (rm * Rm) / c(rm), kok = Math.sqrt(Math.max(e * e - p * p, 1e-9 * p * p));
+    th += (p * dr) / (rm * kok); nok.push([r, th]); onceR = r;
+  }
+  return { rt, yari: th, nok };
+}
+
+export function helioSahnesi(b0: Baglam): Sahne {
+  const kap = document.createElement('label'); kap.style.cssText = 'display:flex;align-items:center;gap:8px;font:11px var(--yazi-hud);color:var(--soluk)';
+  const gir = document.createElement('input'); gir.type = 'range'; gir.min = '0'; gir.max = '1'; gir.step = '0.005'; gir.value = '0.35'; gir.style.width = '110px';
+  const deg = document.createElement('span'); deg.style.minWidth = '48px';
+  kap.append('Derece l', gir, deg); b0.dugmeler.append(kap);
+  const dereceAl = () => Math.max(1, Math.round(10 ** (+gir.value * Math.log10(1500))));
+  const yaz2 = () => { deg.textContent = `l = ${dereceAl()}`; };
+  yaz2(); gir.addEventListener('input', () => { yaz2(); b0.istek(); });
+  const OMEGA = 2 * Math.PI * 3e-3; // 3 mHz: Güneş'te en güçlü beş dakikalık salınım
+  const hazir = [2, 20, 100, 500].map((l) => ({ l, y: sesIsini(b0, l, OMEGA) }));
+  return {
+    adim() {},
+    ciz(b) {
+      const cx = b.cx, sol = 205, sag = b.w - 300, Rs = Math.min((b.h - 210) / 2, (sag - sol) * 0.24), mx = sol + Rs + 24, my = 84 + Rs + 8;
+      cx.fillStyle = '#2a1c0c'; cx.beginPath(); cx.arc(mx, my, Rs, 0, 7); cx.fill();
+      cx.strokeStyle = 'rgba(255,207,107,0.7)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(mx, my, Rs, 0, 7); cx.stroke();
+      cx.setLineDash([4, 4]); cx.strokeStyle = 'rgba(232,236,255,0.5)'; cx.beginPath(); cx.arc(mx, my, Rs * 0.713, 0, 7); cx.stroke(); cx.setLineDash([]);
+      yaz(cx, 'taşınım tabanı 0,713 R', mx, my + Rs * 0.713 + 14, RENK.soluk, 'center', 10);
+      const cizIsin = (y: ReturnType<typeof sesIsini>, renk: string, kal: number) => {
+        if (!y.nok.length) return; const adet = Math.max(1, Math.min(14, Math.round(Math.PI / y.yari))); cx.strokeStyle = renk; cx.lineWidth = kal; cx.globalAlpha = kal > 2 ? 1 : 0.8;
+        for (let k = 0; k < adet; k++) {
+          const a0 = (k * 2 * Math.PI) / adet;
+          cx.beginPath();
+          for (let i = y.nok.length - 1; i >= 0; i--) { const [r, th] = y.nok[i]; const a = a0 - th; const X = mx + r * Rs * Math.sin(a), Y = my - r * Rs * Math.cos(a); i === y.nok.length - 1 ? cx.moveTo(X, Y) : cx.lineTo(X, Y); }
+          for (let i = 0; i < y.nok.length; i++) { const [r, th] = y.nok[i]; const a = a0 + th; cx.lineTo(mx + r * Rs * Math.sin(a), my - r * Rs * Math.cos(a)); }
+          cx.stroke();
+        }
+        cx.globalAlpha = 1;
+      };
+      const ren = [RENK.cam, '#9bd1ff', RENK.altin, '#ffb08a'];
+      hazir.forEach((h, i) => cizIsin(h.y, ren[i], 1.2));
+      const l = dereceAl(), sec = sesIsini(b, l, OMEGA); cizIsin(sec, RENK.gul, 2.6);
+      const tx = mx + Rs + 40, tw = sag - tx; let y = 100;
+      if (tw > 250) {
+        yaz(cx, 'HELYOSİSMOLOJİ · GÜNEŞ’İN İÇİNİ SES DALGALARIYLA DİNLEMEK', tx, y, RENK.cam, 'left', 12); y += 22;
+        yaz(cx, 'Güneş yüzeyi titreşir; bu titreşim içeride dolaşan ses dalgalarının', tx, y, RENK.metin, 'left', 12); y += 16;
+        yaz(cx, 'toplamıdır. Titreşimi yüzeydeki Doppler kaymasından ölçeriz (○ ÖLÇÜLEN).', tx, y, RENK.metin, 'left', 12); y += 24;
+        yaz(cx, 'Her ışın aynı frekansta (3 mHz) farklı derece l için çizildi:', tx, y, RENK.cam, 'left', 12); y += 17;
+        hazir.forEach((h, i) => { yaz(cx, `l = ${h.l}: en derin nokta r = ${sayiTr(h.y.rt, 2)} R`, tx, y, ren[i], 'left', 12); y += 15; });
+        y += 3; yaz(cx, `kaydırıcı l = ${l}: r = ${sayiTr(sec.rt, 2)} R`, tx, y, RENK.gul, 'left', 12); y += 24;
+        yaz(cx, 'Düşük l derine iner, yüksek l yüzeyde kalır. Hangi dalganın hangi', tx, y, RENK.metin, 'left', 11); y += 15;
+        yaz(cx, 'derinliğe indiğini bilince, ses hızının derinlikle değişimi bulunur;', tx, y, RENK.metin, 'left', 11); y += 15;
+        yaz(cx, 'taşınım bölgesinin tabanı (0,713 R) böyle ölçüldü.', tx, y, RENK.metin, 'left', 11); y += 24;
+        yaz(cx, 'Işınlar model hızından (Model S, ○ MODEL) hesaplandı; dalga olarak', tx, y, RENK.soluk, 'left', 11); y += 14;
+        yaz(cx, 'değil, ışın yaklaşımıyla; gerçek titreşim modları ışın değildir.', tx, y, RENK.soluk, 'left', 11); y += 28;
+        yaz(cx, 'ÇEKİRDEĞİ DOĞRUDAN GÖRMEK: NÖTRİNOLAR', tx, y, RENK.cam, 'left', 12); y += 18;
+        yaz(cx, 'Çekirdekte üretilen nötrinolar Güneş’ten engellenmeden çıkar.', tx, y, RENK.metin, 'left', 11); y += 15;
+        yaz(cx, 'Borexino, proton–proton zincirinin nötrinolarını ölçtü', tx, y, RENK.metin, 'left', 11); y += 15;
+        yaz(cx, '(Nature 512, 383, 2014). Çekirdekte füzyon, ışık fotonlarının', tx, y, RENK.metin, 'left', 11); y += 15;
+        yaz(cx, 'binlerce yıl önceki durumunu değil, bugünkünü gösterir (○ ÖLÇÜLEN).', tx, y, RENK.metin, 'left', 11);
+      }
+    },
+    yokEt() { kap.remove(); },
+  };
+}
