@@ -1,0 +1,141 @@
+---
+baslik: Çipte kübit
+ozet: LC devresinin basamakları eşit olduğu için kübit olamıyor. Bobinin yerine Josephson eklemi koyunca eşitlik bozuluyor, iki basamak seçilebiliyor. Çipin üstten görünüşü, darbeyi hızlandırınca olan kaçak ve soğutmanın nedeni de bu sayfada.
+sira: 11
+seviye: ileri
+etiketler: [transmon, Josephson eklemi, LC devresi, kaçak, sıcaklık, kübit]
+onceki: fizik/kuantum-mekanigi/tek-kubit
+---
+
+import KubitCip from '@/components/kubit/KubitCip.astro';
+import Not from '@/components/Not.astro';
+
+## Ne?
+
+Transmon, bir kondansatörle bir Josephson eklemini (Josephson junction) paralel bağlayan süperiletken bir devre. Kübit olarak onun en alttaki iki basamağını, $|0\rangle$ ve $|1\rangle$'i kullanıyorum. Bobinin LC sahnesindeki salınımı bu sayfada da var, ama burada bobinin yerinde bir eklem duruyor.
+
+<KubitCip />
+
+## Sezgi
+
+LC devresinin basamakları eşit aralıklı: $E_m = m\,h f$. Bir darbe $|0\rangle$'dan $|1\rangle$'e geçirmeye yetecek frekanstaysa, $|1\rangle$'den $|2\rangle$'ye de aynı frekansta geçiriyor. Sonuç, basamaklardan birine değil, hepsine yayılmış bir nüfus (Poisson dağılımı). İki seviye ayıramıyorum, yani kübit yok. "Aynı sürücü" paneli bunu gösteriyor: her basamakta soldaki sütun LC'nin nüfusu.
+
+Bobinin yerine eklem koyunca potansiyel parabolden kosinüse dönüyor ve üst basamaklar sıkışıyor. $|1\rangle\to|2\rangle$ geçişi $|0\rangle\to|1\rangle$ geçişinden yaklaşık $|\alpha|$ kadar aşağıda kalıyor. Aynı darbe artık yalnız ilk iki basamağı sürüyor (sağdaki sütunlar).
+
+Bu arada darbeyi kısaltırsam frekansı yayılıyor ($\Delta f \approx 1/T$). Yayılma $|\alpha|$'ya yaklaşınca üçüncü basamak da sürülmeye başlıyor. "Neden daha hızlı sürmüyoruz?" sorusunun cevabı bu: kübit, hızlandıkça kübit olmaktan çıkıyor.
+
+Soğutmanın nedeni de kısa: $hf/k$ yaklaşık 240 mK. Oda sıcaklığında ($kT \gg hf$) iki basamak neredeyse eşit dolu, soğutunca $kT \ll hf$ olup kübit tabana oturuyor.
+
+## Matematik
+
+### 1. Kondansatörün enerjisi
+
+Neden: kondansatöre bir elektron çifti (2e) eklemenin enerjisi, devrenin "kütle" tarafını belirliyor.
+
+$$
+E_C = \frac{e^2}{2C}
+$$
+
+Sahnedeki $C = 85$ fF için $E_C/h \approx 228$ MHz çıkıyor.
+
+### 2. Eklemin enerjisi
+
+Neden: eklem, akım taşırken enerji depolayan doğrusal olmayan bir bobin gibi davranıyor. Kritik akım $I_c$ ile
+
+$$
+E_J = \frac{\hbar I_c}{2e}, \qquad L_J = \frac{\hbar}{2e\,I_c}
+$$
+
+$I_c = 30$ nA için $E_J/h \approx 14{,}9$ GHz ve $L_J \approx 11$ nH.
+
+### 3. LC frekansı
+
+Neden: eklemin küçük salınımlarda bir bobin gibi davrandığını ($L_J$) kullanıp bildiğim LC formülüne dönüyorum:
+
+$$
+f_{LC} = \frac{1}{2\pi\sqrt{L_J C}} = \frac{\sqrt{8 E_J E_C}}{h}
+$$
+
+İki yazış aynı sayı: $\sqrt{8E_JE_C}$, $E_J/E_C = 65$ iken yaklaşık 5,2 GHz. Panelde LC'nin eşit basamağı bu.
+
+### 4. Gerçek basamaklar
+
+Neden: eklemin potansiyeli $-E_J\cos\varphi$, parabol değil; yüklü bölgede yük bazında yazdığım Hamiltonyen'i köşegenleştiriyorum:
+
+$$
+H = 4E_C\,(n - n_g)^2 - E_J\cos\varphi
+$$
+
+Burada $n$ eklemden geçen çift sayısı, $\varphi$ eklem boyunca faz farkı. Bunu yük tabanında $2N+1$ boyutlu bir matris olarak yazıp Jacobi yöntemiyle özdeğerlerini buluyorum. $E_J/E_C = 65$ için $f_{01} \approx 4{,}97$ GHz, $f_{12} \approx 4{,}72$ GHz.
+
+### 5. Basamakların eşitsizliği
+
+Neden: kübiti adreslenebilir yapan ölçü bu:
+
+$$
+\alpha = f_{12} - f_{01} \approx -E_C/h
+$$
+
+(gerçekte $|\alpha|$, $E_C$'den yüzde 10–15 büyük çıkıyor; testte bunu yoklayıp görüyorum.) $f_{01} \approx \sqrt{8E_JE_C} - E_C$ yaklaşığı da yüzde 0,4 içinde tutuyor.
+
+### 6. Aynı sürücüyle iki devre
+
+Neden: sürücünün frekansını $f_{01}$'e kurup her basamağın genliğini dönen çerçevede çözüyorum. Basamak $m$ için $c_m$:
+
+$$
+i\,\dot c_m = \delta_m\,c_m + \tfrac{1}{2}\,\Omega(t)\,\bigl(g_{m-1}\,c_{m-1} + g_m\,c_{m+1}\bigr)
+$$
+
+$\delta_m = 2\pi\,(E_m - m f_d)$ sürücüden sapma, $g_m$ ise yük operatörünün matris elemanlarından geliyor ($g_0 = 1$ alınmış). LC için $g_m = \sqrt{m+1}$ ve $\delta_m = 0$ olduğundan nüfus Poisson dağılıyor; ortalama basamak sayısı $(\text{alan}/2)^2$, $\pi$ darbesi için yaklaşık 2,47. Transmonda $\delta_2 \approx 2\pi\alpha$ sürücüyü $|2\rangle$'dan uzak tutuyor. Denklemi dönen dalga yaklaşımıyla (rotating-wave approximation) ve RK4 ile adım adım çözüyorum. Nüfus paneli transmonu altı, kaçak grafiği dört basamakla hesaplıyor; LC için on iki basamak kullanıyorum.
+
+### 7. Kaçak ve darbe süresi
+
+Neden: alanı $\pi$'de sabit tutarak $T$'yi kısaltıyorum ($\Omega \propto 1/T$). Genlik büyüyor, bant genişliği $1/T$ yayılıyor, $|\alpha|$'ya yaklaşınca $|2\rangle$ sürülüyor. Gauss zarfta kaçak $T$ ile tek düze azalmıyor (kenarlarda salınım var); dikdörtgen zarfta düzgün. İkisini de çiziyorum.
+
+### 8. Sıcaklık
+
+Neden: iki seviyenin termal dengesi Boltzmann dağılımıyla:
+
+$$
+\frac{p_1}{p_0} = e^{-hf/kT} \quad\Longrightarrow\quad z_{eq} = p_0 - p_1 = \tanh\!\left(\frac{hf}{2kT}\right)
+$$
+
+$z_{eq}$ Bloch küresindeki denge okunun $z$ bileşeni: 1 ise ok kuzeyde ($|0\rangle$), 0 ise ekvatorda. Oda sıcaklığında $z_{eq} \approx 0$, 4 K'de 0,03, 20 mK'de ≈ 0,99998 (panelde sayılar canlı). LC için ortalama termal foton sayısı $\bar n = 1/(e^{hf/kT} - 1)$.
+
+<Not>
+**Gerçek çipler buzdolabından sıcak davranıyor.** Jin ve ark. (PRL 114, 240501), bir transmonda $|1\rangle$ payını yaklaşık yüzde 0,1'de doyarken buldu (etkin sıcaklık 35 mK civarında); aynı makale daha önceki raporlarda 50–130 mK çıktığını yazıyor. Başka bir çip için arXiv 1807.11342 ek bölümünde 60–80 mK (taban 20 mK) geçiyor. Bunlar özet ve ikinci elden okumalarım; sayfalara tam girmedim.
+</Not>
+
+## Simülasyon
+
+1. "Aynı sürücü" panelinde karşılaştır: aynı darbede LC'nin nüfusu yayılıyor, transmon iki basamakta kalıyor. "Darbeyi gönder" ile yeniden oynat.
+2. Süreyi 5 ns'ye indir: transmonun sütunlarına bir miktar $|2\rangle$ karışıyor ve "kaçak" kutusunun yüzdesi yükseliyor. Gauss ile dikdörtgen eğrilerini karşılaştır.
+3. $I_c$'yi küçült: $E_J/E_C$ düşüyor, $|\alpha|$ büyüyor ama yük gürültüsü sorunu belirir.
+4. Sıcaklığı 300 K, 4 K ve 20 mK'e çek: denge oku sönük, orta ve tam.
+
+## Değerler ve kaynakları
+
+Sahnedeki varsayılanlar benim seçtiklerim; "tipik" ve "rekor" ayrı sütunda.
+
+| Değer | Tipik | Rekor | Kaynak |
+|---|---|---|---|
+| Kübit frekansı | 4,8 GHz (IBM Heron, ikinci elden okudum) | 1,33 GHz | Bahrami ve ark., arXiv 2612.10217 |
+| T1 | 145 µs (ibm_fez medyanı); 272 µs (ibm_boston medyanı) | 4,58 ms | arXiv 2602.21253 ve 2511.22158 kalibrasyon tabloları; Bahrami özeti |
+| T2 | 103 µs (ibm_fez); 326 µs (ibm_boston) | 4,60 ms (yankı) | aynı |
+| Önceki T1 rekoru | n/a | 1,68 ms | Bland ve ark., Nature 647, 343 |
+| Kübitin etkin sıcaklığı | 35 mK; 60–80 mK | n/a | Jin ve ark., PRL 114, 240501; arXiv 1807.11342 |
+| Buzdolabının tabanı | 10 mK (yüksüz) | 5 mK (üretici iddiası) | arXiv 2605.12285; Oxford Instruments duyurusu |
+| Sahnenin çipi | C = 85 fF, I_c = 30 nA (seçtiğim) | n/a | hesap: f01 = 4,97 GHz, $E_J/E_C$ = 65 |
+
+Rekor kübit 1,33 GHz'de; tipik kübitlerin 5 GHz'ine kıyasla düşük frekansta olması, aynı sıcaklıkta $hf/kT$'yi küçültüyor. Sıcaklık panelinde ikisini yan yana koydum.
+
+## Dikkat
+
+- Çip çizimi şematik: pedlerin ve hat aralıklarının oranı ölçekli, eklem ve meander ölçeksiz. Gerçek çiplerde şekil ve boyutlar kübit başına değişiyor.
+- $C = 85$ fF'yi kendim seçtim; gerçek çipte kapasiteyi pedlerin şekli ve aralığı belirliyor.
+- Kaçak hesabım dönen dalga yaklaşımına dayanıyor; birkaç ns'de bu yaklaşımın kendisi de zayıflıyor. Gerçek çiplerde bunu darbe şekillendirme (DRAG gibi) ile bastırıyorlar; burada yok.
+- Etkin sıcaklık rakamlarını çip çip değişen aralıklar olarak okumak gerekir; tek bir "gerçek sıcaklık" yok.
+
+## Soru
+
+$E_J/E_C$ büyüdükçe neden $|\alpha|$ küçülüyor ve bu darbeyi neden yavaşlatıyor? Kübit frekansı düşük olunca neden soğutma yükü azalıyor?
