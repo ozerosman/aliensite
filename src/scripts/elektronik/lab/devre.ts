@@ -1,0 +1,322 @@
+// LABORATUVAR DEVRESİ (v0.38.0): tahtadaki parçalar ve teller → çözücünün anlayacağı devre.
+// Burada DOM yok. Akış: Masa (parça + tel + alet ayarları) → kur() → Devre + tanılar → osiloskopCoz() → eğriler.
+import { Benzetim, VT, analiz, type Devre, type Eleman, type Tani } from './cozucu.ts';
+import { seritId, ayir } from './kart.ts';
+import { cipBul } from '../led-fizik.ts';
+import * as O from './olcu.ts';
+
+// ------------------------------------------------------------------ veri modeli
+export type Uc = { d: string } | { j: string };
+export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL';
+export interface Parca {
+  id: string; tur: ParcaTur;
+  /** Direnç Ω, kondansatör F, bobin H, pil V, potansiyometre toplam Ω. */
+  deger: number;
+  /** Delik anahtarları. İki bacaklı parçada [a, b]; LED/diyot/elektrolitik/pilde [anot/+, katot/−]; potansiyometrede [1, orta, 3]. */
+  bacak: string[];
+  /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007'. */
+  renk?: string;
+  /** Potansiyometre kaydırıcı konumu 0…1; düğme basılı mı. */
+  poz?: number; basili?: boolean;
+}
+export interface Tel { id: string; a: Uc; b: Uc; renk: string }
+export type Sekil = 'sin' | 'kare' | 'ucgen';
+export interface Uretec { acik: boolean; sekil: Sekil; f: number; vpp: number; ofset: number }
+export interface Kaynak { acik: boolean; v: number; ilim: number }
+export interface Kanal { acik: boolean; vdiv: number; ac: boolean; konum: number }
+export interface Osk {
+  ch1: Kanal; ch2: Kanal; tdiv: number;
+  tetikKaynak: 'ch1' | 'ch2'; tetikSeviye: number; kenar: 'yuk' | 'in';
+  mod: 'yt' | 'xy'; math: boolean;
+}
+export interface Masa { s: 1; parcalar: Parca[]; teller: Tel[]; uretec: Uretec; kaynak: Kaynak; osk: Osk }
+
+export const JAKLAR = ['gen+', 'gen-', 'ps+', 'ps-', 'ch1', 'ch2', 'gnd'] as const;
+
+export const varsayilanAletler = (): Pick<Masa, 'uretec' | 'kaynak' | 'osk'> => ({
+  uretec: { acik: true, sekil: 'kare', f: 100, vpp: 2, ofset: 2 },
+  kaynak: { acik: false, v: 5, ilim: 0.1 },
+  osk: {
+    ch1: { acik: true, vdiv: 1, ac: false, konum: 2 }, ch2: { acik: true, vdiv: 1, ac: false, konum: 2 },
+    tdiv: 100e-6, tetikKaynak: 'ch1', tetikSeviye: 2, kenar: 'yuk', mod: 'yt', math: true,
+  },
+});
+export const bosMasa = (): Masa => ({ s: 1, parcalar: [], teller: [], ...varsayilanAletler() });
+
+// ------------------------------------------------------------------ dalga biçimleri
+export function dalga(sekil: Sekil, f: number, vpp: number, ofset: number): (t: number) => number {
+  const a = vpp / 2;
+  if (sekil === 'sin') return (t) => ofset + a * Math.sin(2 * Math.PI * f * t);
+  if (sekil === 'kare') return (t) => ofset + (((t * f) % 1) < 0.5 ? a : -a);
+  return (t) => { const x = (t * f) % 1; return ofset + a * (x < 0.5 ? 4 * x - 1 : 3 - 4 * x); };
+}
+/** Karedalganın bir sonraki kenarı (t'den kesin sonra). */
+export const kareKenar = (f: number) => (t: number) => (Math.floor(t * f * 2 + 1e-6) + 1) / (2 * f);
+
+// ------------------------------------------------------------------ değer yazma / okuma (mühendislik gösterimi)
+const ON: Record<string, number> = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
+/** "4,7n", "33k", "100 µF", "2.2" gibi yazıyı sayıya çevirir. Başaramazsa null. */
+export function degerOku(s: string): number | null {
+  const m = /^\s*([0-9]+(?:[.,][0-9]+)?)\s*([pnuµmkKMG]?)\s*(?:[FHΩΩohmVvAaFf]*)\s*$/.exec(s.replace('Ω', 'Ω'));
+  if (!m) return null;
+  const x = Number(m[1].replace(',', '.')) * (m[2] ? ON[m[2]] : 1);
+  return Number.isFinite(x) && x > 0 ? x : null;
+}
+export function degerYaz(x: number, birim = ''): string {
+  const k = ['p', 'n', 'µ', 'm', '', 'k', 'M', 'G'];
+  if (x === 0) return `0 ${birim}`;
+  const e = Math.max(-4, Math.min(3, Math.floor(Math.log10(Math.abs(x)) / 3 + 1e-9)));
+  const y = x / Math.pow(10, 3 * e);
+  const s = (Math.round(y * 100) / 100).toString().replace('.', ',');
+  return `${s} ${k[e + 4]}${birim}`;
+}
+/** Seramik kondansatör kodu: 4,7 nF → 472 (iki anlamlı hane + çarpan, pF). */
+export function seramikKod(c: number): string {
+  const pf = c * 1e12;
+  if (pf < 10) return String(Math.round(pf));
+  const e = Math.floor(Math.log10(pf)) - 1;
+  const m = Math.round(pf / Math.pow(10, e));
+  return `${m}${e}`;
+}
+
+// ------------------------------------------------------------------ devre kurma
+const DIYOT: Record<string, { is: number; n: number }> = {
+  '1N4148': { is: 2.52e-9, n: 1.752 },
+  '1N4007': { is: 7.03e-9, n: 1.808 },
+};
+export const ledParam = (renk: string) => {
+  const vf20 = cipBul(renk).vf, n = 2, rs = 5;
+  const vd20 = vf20 - rs * 0.02;
+  return { is: 0.02 / Math.exp(vd20 / (n * VT)), n, rs };
+};
+
+export interface Kurulum {
+  devre: Devre;
+  tani: Tani[];
+  /** Delik ya da jak → çözücü düğümü (0 = toprak); tahtada hiç kullanılmayan şerit için undefined. */
+  dugum: (u: string) => number | undefined;
+  /** Parça kimliği → çözücü elemanlarının indeksleri. */
+  parcaEl: Map<string, number[]>;
+  /** Kaynak elemanlarının indeksleri. */
+  uretecEl: number; kaynakEl: number;
+  prob: { ch1: number; ch2: number; gnd: number };
+  topraksiz: boolean;
+  /** Kullanılan düğümler: düğüm → şerit kimlikleri (bantları boyamak için). */
+  ag: Map<number, { seritler: Set<string>; adlar: Set<string> }>;
+}
+
+class Birlik {
+  p = new Map<string, string>();
+  bul(x: string): string { let r = x; while ((this.p.get(r) ?? r) !== r) r = this.p.get(r)!; if (!this.p.has(x)) this.p.set(x, x); let y = x; while (y !== r) { const n = this.p.get(y)!; this.p.set(y, r); y = n; } return r; }
+  birles(a: string, b: string) { const ra = this.bul(a), rb = this.bul(b); if (ra !== rb) this.p.set(ra, rb); }
+}
+const adUc = (u: Uc) => ('d' in u ? 's:' + seritId(u.d) : 'j:' + u.j);
+
+export function kur(m: Masa): Kurulum {
+  const tani: Tani[] = [];
+  const B = new Birlik();
+  const jakBagli = new Set<string>();
+  for (const t of m.teller) {
+    B.birles(adUc(t.a), adUc(t.b));
+    for (const u of [t.a, t.b]) if ('j' in u) jakBagli.add(u.j);
+  }
+  const bacakAd = (d: string) => 's:' + seritId(d);
+
+  // düğüm numaraları: önce toprak adayı
+  const bagli = (j: string) => jakBagli.has(j);
+  let topraksiz = false;
+  let zeminAd: string | null = null;
+  const adaylar: [string, string][] = [['gnd', 'Osiloskop probunun toprağı'], ['gen-', 'Üretecin eksi ucu'], ['ps-', 'Kaynağın eksi ucu']];
+  for (const [j, ad] of adaylar) {
+    if (bagli(j) && (j !== 'gen-' || m.uretec.acik) && (j !== 'ps-' || m.kaynak.acik)) { zeminAd = B.bul('j:' + j); if (j !== 'gnd') tani.push({ tur: 'uyari', metin: `Prob toprağı bağlı değil; ${ad.toLowerCase()} referans alındı.` }); break; }
+    void ad;
+  }
+  const pil = m.parcalar.find((p) => p.tur === 'PIL');
+  if (!zeminAd && pil) { zeminAd = bacakAd(pil.bacak[1]); tani.push({ tur: 'bilgi', metin: 'Referans olarak pilin eksi ucu alındı.' }); }
+  if (!zeminAd && m.parcalar.length) {
+    // en çok parça bacağı olan şerit
+    const say = new Map<string, number>();
+    for (const p of m.parcalar) for (const b of p.bacak) { const r = B.bul(bacakAd(b)); say.set(r, (say.get(r) ?? 0) + 1); }
+    let eb = 0; for (const [r, k] of say) if (k > eb) { eb = k; zeminAd = r; }
+    topraksiz = true;
+    tani.push({ tur: 'uyari', metin: 'Devrede toprak yok: hiçbir kaynağın eksi ucu ya da prob toprağı tahtaya bağlı değil. En kalabalık düğüm referans alındı.' });
+  }
+  const no = new Map<string, number>();
+  if (zeminAd) no.set(zeminAd, 0);
+  let n = 1;
+  const dn = (ad: string): number => {
+    const r = B.bul(ad);
+    if (!no.has(r)) no.set(r, n++);
+    return no.get(r)!;
+  };
+  if (!zeminAd) n = 1;
+
+  const el: Eleman[] = [];
+  const parcaEl = new Map<string, number[]>();
+  const koy = (e: Eleman, id?: string) => { el.push(e); if (id) { const l = parcaEl.get(id) ?? []; l.push(el.length - 1); parcaEl.set(id, l); } };
+  const ag = new Map<number, { seritler: Set<string>; adlar: Set<string> }>();
+  const nota = (dugum: number, serit: string | null, ad?: string) => { let g = ag.get(dugum); if (!g) ag.set(dugum, (g = { seritler: new Set(), adlar: new Set() })); if (serit) g.seritler.add(serit); if (ad) g.adlar.add(ad); };
+
+  for (const p of m.parcalar) {
+    const b = p.bacak.map((x) => dn(bacakAd(x)));
+    p.bacak.forEach((x, i) => nota(b[i], seritId(x)));
+    const ad = adP(p);
+    if (b.length >= 2 && b[0] === b[1] && p.tur !== 'POT') tani.push({ tur: 'uyari', metin: `${ad}: iki bacağı da aynı düğümde; bu parça devreye hiçbir şey katmıyor.` });
+    switch (p.tur) {
+      case 'R': koy({ t: 'R', a: b[0], b: b[1], r: p.deger }, p.id); break;
+      case 'C': case 'CE': koy({ t: 'C', a: b[0], b: b[1], c: p.deger }, p.id); break;
+      case 'L': koy({ t: 'L', a: b[0], b: b[1], l: p.deger, rs: 0.3 }, p.id); break;
+      case 'LED': koy({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }, p.id); break;
+      case 'D': koy({ t: 'D', a: b[0], b: b[1], ...(DIYOT[p.renk ?? '1N4148'] ?? DIYOT['1N4148']) }, p.id); break;
+      case 'BTN': koy({ t: 'S', a: b[0], b: b[1], kapali: !!p.basili }, p.id); break;
+      case 'POT': {
+        const x = Math.min(1, Math.max(0, p.poz ?? 0.5));
+        koy({ t: 'R', a: b[0], b: b[1], r: Math.max(p.deger * x, 1e-3) }, p.id);
+        koy({ t: 'R', a: b[1], b: b[2], r: Math.max(p.deger * (1 - x), 1e-3) }, p.id);
+        break;
+      }
+      case 'PIL': koy({ t: 'V', a: b[0], b: b[1], f: () => p.deger, rs: 1.7 }, p.id); break;
+    }
+  }
+  // açık uç tanısı: bacağı kendisinden başka hiçbir devre elemanına (parça bacağı, üreteç, kaynak) bağlı olmayan parçalar
+  const say = new Map<string, number>();
+  for (const p of m.parcalar) for (const x of p.bacak) { const r = B.bul(bacakAd(x)); say.set(r, (say.get(r) ?? 0) + 1); }
+  for (const j of ['gen+', 'gen-', 'ps+', 'ps-']) if (bagli(j)) { const r = B.bul('j:' + j); say.set(r, (say.get(r) ?? 0) + 1); }
+  for (const p of m.parcalar) {
+    if (p.tur === 'POT') continue;
+    p.bacak.forEach((x, i) => { if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${i + 1}. bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
+  }
+  // teller: bant renkleri için uçları kaydet
+  for (const t of m.teller) for (const u of [t.a, t.b]) if ('d' in u) nota(dn(adUc(u)), seritId(u.d));
+
+  const jakDugum = (j: string) => dn('j:' + j);
+  let uretecEl = -1, kaynakEl = -1;
+  if (m.uretec.acik && (bagli('gen+') || bagli('gen-'))) {
+    if (!bagli('gen+') || !bagli('gen-')) tani.push({ tur: 'uyari', metin: `Üreteç: ${bagli('gen+') ? 'eksi' : 'kırmızı'} uç bağlı değil, akım yolu kapanmıyor.` });
+    const u = m.uretec;
+    koy({ t: 'V', a: jakDugum('gen+'), b: jakDugum('gen-'), f: dalga(u.sekil, u.f, u.vpp, u.ofset), rs: 50, kenar: u.sekil === 'kare' ? kareKenar(u.f) : undefined });
+    uretecEl = el.length - 1;
+    nota(jakDugum('gen+'), null, 'Vin'); nota(jakDugum('gen-'), null, 'GND');
+  }
+  if (m.kaynak.acik && (bagli('ps+') || bagli('ps-'))) {
+    if (!bagli('ps+') || !bagli('ps-')) tani.push({ tur: 'uyari', metin: `Masa kaynağı: ${bagli('ps+') ? 'eksi' : 'artı'} uç bağlı değil.` });
+    const k = m.kaynak;
+    koy({ t: 'V', a: jakDugum('ps+'), b: jakDugum('ps-'), f: () => k.v, rs: 0.05, ilim: k.ilim });
+    kaynakEl = el.length - 1;
+  }
+  // prob girişleri: ×10 prob, yani 10 MΩ (v0.38.1'de ×1/×10 anahtarı gelecek)
+  const prob = { ch1: -1, ch2: -1, gnd: -1 };
+  if (bagli('gnd')) prob.gnd = jakDugum('gnd'); else if (zeminAd) prob.gnd = 0;
+  for (const ch of ['ch1', 'ch2'] as const) {
+    if (!m.osk[ch].acik) continue;
+    if (!bagli(ch)) { tani.push({ tur: 'bilgi', metin: `${ch.toUpperCase()} probu tahtaya bağlı değil; 0 V okunuyor.` }); continue; }
+    prob[ch] = jakDugum(ch);
+    nota(prob[ch], null, ch.toUpperCase());
+    if (prob[ch] !== 0) koy({ t: 'R', a: prob[ch], b: 0, r: 10e6 });
+  }
+  // tanıtım: çözücünün gördüğü toprak
+  const devre: Devre = { n: Math.max(n, 1), el };
+  if (el.length) tani.push(...analiz(devre));
+  const sorunlu = new Set<string>();
+  const dugum = (u: string) => { const r = B.bul(/^[0-9]/.test(u) ? 's:' + seritId(u) : 'j:' + u); return no.get(r); };
+  void ayir; void sorunlu;
+  return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, topraksiz, ag };
+}
+
+export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
+
+// ------------------------------------------------------------------ osiloskop çözümü
+export interface Iz {
+  t: Float64Array; ch1: Float64Array; ch2: Float64Array; math: Float64Array;
+  /** Pencerenin süresi ve tetik anı (pencere başına göre). */
+  sure: number; tetikSure: number | null;
+  /** Elemanların akımları, eşit aralıklı 64 kare. */
+  kareler: { t: number; v: Float64Array; akim: Float64Array }[];
+  tani: Tani[];
+  yakinsadi: boolean;
+  /** Ölçümler. */
+  olc: { vpp1: number; vpp2: number; f1: number | null; f2: number | null; faz: number | null; tau: O.TauSonuc | null; ort1: number; ort2: number; vppMath: number };
+  kurulum: Kurulum;
+}
+
+const ENFAZLA_ADIM = 250000;
+
+export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
+  const K = kur(m);
+  const tani = [...K.tani];
+  const tdiv = opts.tdiv ?? m.osk.tdiv;
+  const pencere = 10 * tdiv;
+  const bos = new Float64Array(0);
+  const cikti = (extra?: Partial<Iz>): Iz => ({
+    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], tani, yakinsadi: true,
+    olc: { vpp1: 0, vpp2: 0, f1: null, f2: null, faz: null, tau: null, ort1: 0, ort2: 0, vppMath: 0 }, kurulum: K, ...extra,
+  });
+  if (!K.devre.el.length) { tani.push({ tur: 'bilgi', metin: 'Tahtada devre yok.' }); return cikti(); }
+  const S = new Benzetim(K.devre);
+  S.sifirla();
+  const T = m.uretec.acik && K.uretecEl >= 0 ? 1 / Math.max(m.uretec.f, 0.1) : pencere;
+  const onTetik = 2 * tdiv;
+  const hZarif = Math.min(T / 100, pencere / 50);
+  const hIz = Math.min(pencere / 800, T / 60);
+  const kayitSure = 2.5 * T + pencere + onTetik;
+  let hh = hIz;
+  if (kayitSure / hh > ENFAZLA_ADIM) { hh = kayitSure / ENFAZLA_ADIM; tani.push({ tur: 'bilgi', metin: 'Zaman ekseni çok geniş: örnekleme aralığı büyütüldü, hızlı değişimler seyrek görünebilir.' }); }
+  const isinma = Math.max(8 * T, pencere);
+  const t0 = Math.min(isinma, 0.2);
+  let ok = S.kos(0, t0, hZarif);
+  // kayıt
+  const tt: number[] = [], c1: number[] = [], c2: number[] = [];
+  const ref = (v: Float64Array) => (K.prob.gnd >= 0 ? v[K.prob.gnd] : 0);
+  const okuma = (v: Float64Array, d: number) => (d >= 0 ? v[d] - ref(v) : 0);
+  const anlik: { t: number; v: Float64Array; akim: Float64Array }[] = [];
+  ok = S.kos(t0, t0 + kayitSure, hh, (t, s) => {
+    tt.push(t - t0); c1.push(okuma(s.v, K.prob.ch1)); c2.push(okuma(s.v, K.prob.ch2));
+    anlik.push({ t: t - t0, v: Float64Array.from(s.v), akim: Float64Array.from(s.akim) });
+  }) && ok;
+  if (!ok) tani.push({ tur: 'uyari', metin: 'Çözücü bir adımda tam yakınsayamadı; eğriler yaklaşık.' });
+  const tr = Float64Array.from(tt);
+  const kan = (k: 'ch1' | 'ch2') => Float64Array.from(k === 'ch1' ? c1 : c2);
+  const ac = (k: 'ch1' | 'ch2') => m.osk[k].ac;
+  const sinyal = (k: 'ch1' | 'ch2') => { const a = kan(k); if (ac(k)) { const o = O.ortalama(a); for (let i = 0; i < a.length; i++) a[i] -= o; } return a; };
+  void sinyal;
+  // tetik
+  const ts = m.osk.tetikKaynak === 'ch1' ? Float64Array.from(c1) : Float64Array.from(c2);
+  let tTetik: number | null = null;
+  const bas = ts.findIndex((_, i) => tr[i] >= onTetik);
+  const g = O.gecisler(tr, ts, m.osk.tetikSeviye, m.osk.kenar, Math.max(bas, 1));
+  if (g.length) tTetik = g[0];
+  const baslangic = tTetik !== null ? tTetik - onTetik : onTetik * 0 + 0;
+  // pencereyi kes
+  let i0 = 0; while (i0 < tr.length && tr[i0] < baslangic) i0++;
+  let i1 = i0; while (i1 < tr.length && tr[i1] <= baslangic + pencere) i1++;
+  const kes = (a: ArrayLike<number>) => Float64Array.from(Array.prototype.slice.call(a, i0, i1));
+  const tw = Float64Array.from(Array.prototype.slice.call(tr, i0, i1), (x: number) => x - baslangic);
+  let w1 = kes(c1), w2 = kes(c2);
+  if (tTetik === null) tani.push({ tur: 'bilgi', metin: m.osk.tetikSeviye && ts.length ? 'Tetik seviyesi sinyali kesmiyor: ekran serbest akıyor, görüntü kayabilir.' : 'Tetik yok.' });
+  const mw = new Float64Array(w1.length); for (let i = 0; i < mw.length; i++) mw[i] = w1[i] - w2[i];
+  // ölçümler için bütün kayıt (en az bir periyot)
+  const olc = {
+    vpp1: O.vpp(w1), vpp2: O.vpp(w2), vppMath: O.vpp(mw), ort1: O.ortalama(c1), ort2: O.ortalama(c2),
+    f1: O.frekans(tr, ts.length ? Float64Array.from(c1) : tr), f2: O.frekans(tr, Float64Array.from(c2)),
+    faz: m.uretec.sekil === 'sin' ? O.faz(tr, Float64Array.from(c1), Float64Array.from(c2)) : null,
+    tau: O.tau(tw, w1, w2),
+  };
+  if (m.osk.ch1.ac) { const o = O.ortalama(w1); w1 = w1.map((x) => x - o); }
+  if (m.osk.ch2.ac) { const o = O.ortalama(w2); w2 = w2.map((x) => x - o); }
+  // 64 kare (pencere boyunca)
+  const kareler: Iz['kareler'] = [];
+  if (anlik.length) for (let k = 0; k < 64; k++) { const tk = baslangic + (pencere * k) / 63; let j = 0; while (j < anlik.length - 1 && anlik[j].t < tk) j++; kareler.push({ ...anlik[j], t: tk - baslangic }); }
+  return cikti({ t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, olc });
+}
+
+// ------------------------------------------------------------------ elektrolitik ters bağlanma uyarısı
+export function terslikTanisi(m: Masa, K: Kurulum, v: Float64Array): Tani[] {
+  const o: Tani[] = [];
+  for (const p of m.parcalar) {
+    if (p.tur !== 'CE') continue;
+    const a = K.dugum(p.bacak[0]), b = K.dugum(p.bacak[1]);
+    if (a === undefined || b === undefined) continue;
+    if (v[b] - v[a] > 0.5) o.push({ tur: 'uyari', metin: `${adP(p)} (elektrolitik) ters bağlı: eksi bacağı artı bacağından ${(v[b] - v[a]).toFixed(1).replace('.', ',')} V yüksekte. Gerçek parça ısınıp bozulur.` });
+  }
+  return o;
+}

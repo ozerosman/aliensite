@@ -202,6 +202,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'datasheet-okuma', baslik: 'Datasheet Okuma' },
       { id: 'pinler-ve-paketler', baslik: 'Pinler ve Paketler' },
       { id: 'pcb', baslik: 'PCB' },
+      { id: 'laboratuvar', baslik: 'Laboratuvar', aciklama: 'Breadboard, sinyal üreteci, osiloskop' },
     ],
   },
   {
