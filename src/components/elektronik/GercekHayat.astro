@@ -1,0 +1,105 @@
+---
+// GERÇEK HAYATTA (v0.54.0): tanıdık bir cihaz, bağlantı şeması, simge ve bacaklar aynı renkte; en çok dört datasheet satırı.
+// Datasheet değerleri: tipik değerdir, parça adı ve bağlantısıyla yazılır; ulaşılamayanlar "tipik değer" diye işaretlidir.
+interface Props { parca: 'opamp' | 'karsilastirici' | 'ne555' }
+const { parca } = Astro.props;
+
+const R = { giris: 'var(--r-x)', evir: 'var(--r-z)', cikis: 'var(--r-sonuc)', besleme: 'var(--r-kisit)', toprak: 'var(--soluk)', ek: 'var(--r-y)' };
+interface Pin { no: number; ad: string; renk: string }
+const dipX = (no: number) => (no <= 4 ? 668 + (no - 1) * 54 : 668 + (8 - no) * 54);
+const dipY = (no: number) => (no <= 4 ? 200 : 100);
+
+const VERI = {
+  opamp: {
+    cihaz: 'Elektret mikrofonun birkaç milivoltluk sinyalini ses girişine yetecek kadar büyüten ön yükselteç.',
+    ad: 'LM358', kaynak: 'https://www.ti.com/product/LM358', kaynakAd: 'Texas Instruments, LM358 (SLOS068)',
+    pinler: [{ no: 1, ad: '1OUT', renk: R.cikis }, { no: 2, ad: '1IN−', renk: R.evir }, { no: 3, ad: '1IN+', renk: R.giris }, { no: 4, ad: 'GND', renk: R.toprak }, { no: 8, ad: 'V+', renk: R.besleme }] as Pin[],
+    satirlar: [['Kazanç–bant genişliği', '0,7 MHz', 'tipik'], ['Dönüş hızı', '0,3 V/µs', 'tipik, kazanç +1'], ['Giriş ofset gerilimi', '3 mV (en çok 7 mV)', 'tipik'], ['Giriş polarma akımı', '−20 nA (en çok −250 nA)', 'tipik']],
+  },
+  karsilastirici: {
+    cihaz: 'Alacakaranlıkta lambayı açan devre: ışığa bağlı direncin (LDR) gerilimi eşiği geçince çıkış düşer; histerezis, lambanın eşikte titremesini önler.',
+    ad: 'LM393', kaynak: 'https://www.ti.com/product/LM393', kaynakAd: 'Texas Instruments, LM393 (SLCS005)',
+    pinler: [{ no: 1, ad: '1OUT', renk: R.cikis }, { no: 2, ad: '1IN−', renk: R.evir }, { no: 3, ad: '1IN+', renk: R.giris }, { no: 4, ad: 'GND', renk: R.toprak }, { no: 8, ad: 'VCC', renk: R.besleme }] as Pin[],
+    satirlar: [['Düşük çıkış gerilimi', '≈ 0,11–0,15 V (4 mA, en çok 0,4 V)', 'tipik'], ['Çıkış çekme akımı', '≥ 6 mA (VOL = 1,5 V)', 'en az'], ['Çıkış sızıntısı (kapalı)', '0,1 nA (5 V)', 'tipik'], ['Tepki süresi', '1,3 µs', 'tipik, sürüme göre değişir']],
+  },
+  ne555: {
+    cihaz: 'Yanıp sönen LED ya da metronom: kondansatör, üçte bir ile üçte iki arasında dolup boşalır; 555 her eşikte çıkışı çevirir.',
+    ad: 'NE555', kaynak: 'https://www.ti.com/product/NE555', kaynakAd: 'Texas Instruments, NE555 (SLFS022)',
+    pinler: [{ no: 1, ad: 'GND', renk: R.toprak }, { no: 2, ad: 'TRIG', renk: R.evir }, { no: 3, ad: 'OUT', renk: R.cikis }, { no: 4, ad: 'RESET', renk: R.besleme }, { no: 5, ad: 'CONT', renk: R.ek }, { no: 6, ad: 'THRES', renk: R.giris }, { no: 7, ad: 'DISCH', renk: R.ek }, { no: 8, ad: 'VCC', renk: R.besleme }] as Pin[],
+    satirlar: [['Besleme gerilimi', '4,5–16 V', 'önerilen aralık'], ['Eşik / tetik', '2/3 · 1/3 VCC (15 V\'ta 10 V ve 5 V)', 'tipik'], ['Boşaltma ucu, açıkken', '0,15 V (8 mA)', 'tipik, 5 V'], ['Besleme akımı, çıkış düşük', '3 mA (5 V) · 10 mA (15 V)', 'tipik']],
+  },
+} as const;
+const v = VERI[parca];
+const renkVar = (n: number) => (v.pinler.find((p) => p.no === n)?.renk ?? 'var(--cizgi)');
+---
+
+<figure class="gh" data-gercek={parca}>
+  <p class="gh-cihaz">{v.cihaz}</p>
+  <svg viewBox="0 0 900 330" role="img" aria-label={`${v.ad}: bağlantı şeması ve DIP-8 bacakları aynı renkte`}>
+    <style is:inline>
+      .gh text { font: 12px ui-monospace, monospace; fill: var(--metin); }
+      .gh .k { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .gh .sem { stroke: var(--metin); fill: none; stroke-width: 2; stroke-linejoin: round; }
+    </style>
+    {parca !== 'ne555' && (
+      <g>
+        <path class="sem" d="M240 90 L240 210 L360 150 Z" />
+        <text x="246" y="118">+</text><text x="246" y="190">−</text>
+        <path class="k" d="M150 120 L240 120" stroke={R.giris} /><text x="100" y="124" fill={R.giris} style="fill: var(--r-x)">{parca === 'opamp' ? 'mikrofon' : 'LDR bölücü'}</text>
+        <text x="150" y="108" style="fill: var(--r-x)">pin 3 IN+</text>
+        <path class="k" d="M360 150 L470 150" stroke={R.cikis} /><text x="372" y="140" style="fill: var(--r-sonuc)">pin 1 OUT</text>
+        <path class="k" d="M240 180 L200 180 L200 250 L430 250 L430 150" stroke={R.evir} />
+        <text x="448" y="214" style="fill: var(--r-z)">pin 2 IN− {parca === 'opamp' ? '' : '← referans bölücüsü'}</text>
+        {parca === 'opamp' && <g><rect x="290" y="238" width="60" height="24" fill="#070c18" stroke="var(--r-z)" stroke-width="2" /><text x="304" y="255" style="fill: var(--r-z)">Rf</text>
+          <path class="k" d="M200 250 L200 275" stroke={R.evir} /><rect x="188" y="275" width="24" height="40" fill="#070c18" stroke="var(--r-z)" stroke-width="2" /><text x="217" y="300" style="fill: var(--r-z)">Rg → GND</text></g>}
+        <path class="k" d="M300 100 L300 60" stroke={R.besleme} /><text x="308" y="62" style="fill: var(--r-kisit)">pin 8 {parca === 'opamp' ? 'V+' : 'VCC'}</text>
+        <path class="k" d="M300 200 L300 220" stroke={R.toprak} /><text x="308" y="228" style="fill: var(--soluk)">pin 4 GND</text>
+        {parca === 'karsilastirici' && <g><path class="k" d="M430 150 L430 70 L470 70" stroke={R.cikis} /><text x="435" y="62" style="fill: var(--r-sonuc)">Rp çıkışı VCC'ye çeker (açık toplayıcı)</text><path class="k" d="M395 150 L395 40 L190 40 L190 120" stroke={R.cikis} stroke-dasharray="5 4" /><text x="200" y="34" style="fill: var(--r-sonuc)">Rh: çıkıştan IN+'a (histerezis)</text></g>}
+      </g>
+    )}
+    {parca === 'ne555' && (
+      <g>
+        <rect class="sem" x="260" y="60" width="130" height="180" rx="4" />
+        <text x="290" y="154" style="font-size: 18px">NE555</text>
+        {[['8 VCC', 8, 90, 'l'], ['7 DISCH', 7, 130, 'l'], ['6 THRES', 6, 170, 'l'], ['5 CONT', 5, 210, 'l'], ['1 GND', 1, 90, 'r'], ['2 TRIG', 2, 130, 'r'], ['3 OUT', 3, 170, 'r'], ['4 RESET', 4, 210, 'r']].map(([t, no, y, yan]) => (
+          <g>
+            <path class="k" d={yan === 'l' ? `M230 ${y} L260 ${y}` : `M390 ${y} L420 ${y}`} stroke={renkVar(no as number)} />
+            <text x={yan === 'l' ? 150 : 426} y={(y as number) + 4} style={`fill: ${renkVar(no as number)}`}>{t}</text>
+          </g>
+        ))}
+        <path class="k" d="M230 130 L200 130 L200 20 L180 20" stroke={R.ek} /><text x="40" y="24" style="fill: var(--soluk)">Ra: VCC'den pin 7'ye</text>
+        <path class="k" d="M200 130 L200 170 L230 170" stroke={R.giris} /><text x="30" y="150" style="fill: var(--soluk)">Rb: pin 7 ile 6 arası</text>
+        <path class="k" d="M215 170 L215 270 L440 270 L440 130 L420 130" stroke={R.evir} /><text x="226" y="286" style="fill: var(--soluk)">C: pin 6 ve 2 birlikte, toprağa</text>
+        <text x="10" y="215" style="fill: var(--soluk); font-size: 11px">pin 5: 10 nF toprağa · pin 4 VCC'ye</text>
+      </g>
+    )}
+    <!-- DIP-8: bacaklar aynı renkte -->
+    <rect x="650" y="100" width="200" height="100" rx="4" fill="#16181d" stroke="var(--cizgi-parlak)" />
+    <path d="M650 130 A20 20 0 0 1 650 170" fill="#0b0c10" stroke="var(--cizgi-parlak)" />
+    <text x="715" y="154" style="font-size: 15px">{v.ad}</text>
+    {[1, 2, 3, 4, 5, 6, 7, 8].map((no) => {
+      const x = dipX(no), y = dipY(no), p = v.pinler.find((q) => q.no === no);
+      return (
+        <g>
+          <rect x={x - 8} y={no <= 4 ? y : y - 22} width="16" height="22" fill={p ? p.renk : '#444'} opacity={p ? 1 : 0.35} />
+          <text x={x} y={no <= 4 ? y + 38 : y - 30} text-anchor="middle" style={p ? `fill: ${p.renk}` : 'fill: var(--soluk)'}>{no}{p ? ` ${p.ad}` : ''}</text>
+        </g>
+      );
+    })}
+  </svg>
+  <table class="gh-tablo">
+    <caption>Datasheet · <a href={v.kaynak} rel="noopener">{v.kaynakAd}</a></caption>
+    <tbody>{v.satirlar.map(([a, d, n]) => <tr><th scope="row">{a}</th><td>{d}</td><td class="gh-n">{n}</td></tr>)}</tbody>
+  </table>
+</figure>
+
+<style is:global>
+  .gh { margin: 1.4rem 0; }
+  .gh-cihaz { margin: 0 0 0.6rem; }
+  .gh svg { width: 100%; height: auto; max-width: 900px; display: block; background: #070c18; border: 1px solid var(--cizgi); border-radius: 0.5rem; }
+  .gh-tablo { border-collapse: collapse; width: 100%; max-width: 900px; margin-top: 0.6rem; font-size: 0.9rem; }
+  .gh-tablo caption { text-align: left; color: var(--soluk); padding-bottom: 0.3rem; }
+  .gh-tablo th, .gh-tablo td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--cizgi); font-weight: 400; }
+  .gh-tablo th { color: var(--soluk); width: 34%; }
+  .gh-tablo .gh-n { color: var(--soluk); font-size: 0.8rem; }
+</style>
