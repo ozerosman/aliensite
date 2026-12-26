@@ -1,0 +1,29 @@
+---
+// FİZİK'İN SAHNESİ (sahne: 'girisim'), v0.42.0. Gece laboratuvarı: çalışan bir Michelson girişimölçeri.
+// Resim: araclar/girisim-arka/kur.mjs; halkalar: scripts/fizik-girisim.ts.
+import { dosya, yol } from '../../lib/icerik';
+import resim from './resim.json';
+---
+
+<div class="girisim" data-girisim-arka data-resim={JSON.stringify(resim)}>
+  <img src={dosya('fizik/girisim-masasi.webp')} alt="" aria-hidden="true" />
+  <canvas aria-hidden="true"></canvas>
+  <a class="girisim-bilgi" data-bilgi href={yol('fizik/dalga-optigi/girisimolcer')} title="Işının yolu ve halkaların sayısı gerçek; halkaların sıklığı gösterim için seçildi. Tıkla, düzeneği kendin oynat.">&nbsp;</a>
+</div>
+
+<style>
+  .girisim :is(img, canvas) { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  .girisim img { object-fit: cover; object-position: 50% 100%; }
+  .girisim-bilgi { position: fixed; right: 24px; top: 64px; z-index: 6; padding: 3px 8px; border-radius: 6px; background: rgba(6, 8, 20, 0.6); font: 11px var(--yazi-hud); color: var(--soluk); text-decoration: none; }
+  .girisim-bilgi:hover { color: var(--vurgu); }
+  @media (max-width: 900px) { .girisim-bilgi { display: none; } }
+</style>
+
+<script>
+  import { girisimKur } from '../../scripts/fizik-girisim';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const k = document.querySelector<HTMLElement>('[data-girisim-arka]');
+    if (k) girisimKur(k);
+  });
+</script>
