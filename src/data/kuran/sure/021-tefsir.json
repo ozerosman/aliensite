@@ -1,0 +1,53 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  }
+ ],
+ "ayetler": {
+  "33": {
+   "soru": "Hepsi bir felekte “yüzmek” ne demek?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "“Yüzerler”, yani dönerler. İbn Abbas: dönen bir çıkrık gibi, daire çizerek (İngilizce çeviride “spinning wheel”). Gece ve gündüz için: biri karanlığı ve sükûneti, öbürü ışığı ve insanların işini taşır; kimi zaman biri uzar, öbürü kısalır, sonra yer değiştirirler.",
+     "yer": "Enbiyâ 33",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/en/al-anbya/33/tafsirs"
+    }
+   ]
+  }
+ }
+}

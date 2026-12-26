@@ -319,5 +319,14 @@ export async function vahiyKur(kok: HTMLElement) {
   // adres çubuğundan doğrudan olay: #olay=hicret
   const m = /^#olay=([a-z0-9-]+)$/.exec(location.hash);
   if (m) elleSec(m[1]);
+  // adres çubuğundan doğrudan sure: #sure=93 (sure çubuğunu seçer ve görünür yere getirir)
+  const ms = /^#sure=(\d{1,3})$/.exec(location.hash);
+  if (ms) {
+    const cubuk = qa<HTMLElement>('.vh-cubuk').find((x) => Number(x.dataset.no) === Number(ms[1]));
+    if (cubuk) {
+      cubuk.click();
+      cubuk.scrollIntoView({ block: 'center' });
+    }
+  }
   oynaArayuz();
 }

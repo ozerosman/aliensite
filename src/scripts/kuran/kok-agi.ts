@@ -14,7 +14,7 @@ const HIZLI = ['qrA', 'Elm', 'qlm', 'rHm', 'nwr', 'Sbr', '$ms', 'smw'];
 
 export async function kur(kok: HTMLElement): Promise<void> {
   const $ = <T extends HTMLElement>(s: string) => kok.querySelector<T>(s)!;
-  const { sureler, anlam, adresler, donemler } = JSON.parse($('[data-veri]').textContent!) as { sureler: SureB[]; anlam: Record<string, string>; adresler: Record<number, string>; donemler: { ad: string; konum: [number, number]; renk: string }[] };
+  const { sureler, anlam, adresler, hazir, donemler } = JSON.parse($('[data-veri]').textContent!) as { sureler: SureB[]; anlam: Record<string, string>; adresler: Record<number, string>; hazir: Record<number, number[]>; donemler: { ad: string; konum: [number, number]; renk: string }[] };
   const cumle = $('[data-cumle]');
   let ayrildi = false; ayrilirkenYap(() => { ayrildi = true; });
   let ham: HamKok;
@@ -111,7 +111,7 @@ export async function kur(kok: HTMLElement): Promise<void> {
     const p = e('p', '', true); p.className = 'ar';
     al(gs[0].ayet, no, s, ham.bol).forEach((w, i) => { p.append(gs.some((g) => g.kelime === i) ? e('mark', w) : w, ' '); });
     const b = sure.get(s)!, alt = e('p', `${b.ad} ${s}/${no} · ${b.tur === 'mekki' ? 'Mekke' : 'Medine'} · iniş sırası ${b.nuzul}. `), m = e('a', 'Mealleri quran.com’da oku') as HTMLAnchorElement; m.href = `https://quran.com/tr/${s}/${no}`; m.target = '_blank'; m.rel = 'noopener noreferrer'; alt.append(m);
-    if (adresler[s] && (s !== 96 || no <= 5)) { const y = e('a', 'kelime kelime bak') as HTMLAnchorElement; y.href = `${adresler[s]}#ayet-${no}`; alt.append(' · ', y); }
+    if (adresler[s] && hazir[s]?.includes(no)) { const y = e('a', 'kelime kelime bak') as HTMLAnchorElement; y.href = `${adresler[s]}#ayet-${no}`; alt.append(' · ', y); }
     kt.replaceChildren(p, alt); kt.scrollIntoView({ block: 'nearest' });
   }
 

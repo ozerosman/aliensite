@@ -1,0 +1,137 @@
+{
+ "sure": "091",
+ "ad": "Şems",
+ "gun": [
+  612,
+  3,
+  10
+ ],
+ "baslangic": "1",
+ "sahneler": {
+  "1": {
+   "baslik": "Güneş ve kuşluk ışığı",
+   "saat": 8.0,
+   "bak": [
+    100,
+    15
+   ],
+   "fov": 58,
+   "goster": [
+    "gunes"
+   ],
+   "vurgu": "gunes",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     6.2,
+     11
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Güneş doğudan yükselirken ışığı ufuktan göğe yayılır. Kaydırıcı sabahın saatlerini gezdirir.",
+   "takip": "gunes"
+  },
+  "2": {
+   "baslik": "Ay Güneş’in ardından",
+   "saat": 18.1,
+   "bak": [
+    268,
+    12
+   ],
+   "fov": 84,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "vurgu": "ay",
+   "kontrol": {
+    "tur": "gun",
+    "aralik": [
+     8,
+     23
+    ],
+    "ad": "Mart, gün"
+   },
+   "yazi": "Güneş battıktan sonra Ay’ın nerede durduğu günden güne değişir. Kaydırıcıyı yürüt: Ay her gün Güneş’ten biraz daha geç batıyor.",
+   "takip": "ay"
+  },
+  "3": {
+   "baslik": "Gündüz Güneş’i açığa çıkarıyor",
+   "saat": 9.5,
+   "bak": [
+    115,
+    24
+   ],
+   "fov": 82,
+   "goster": [
+    "gunes"
+   ],
+   "vurgu": "gunes",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     6.2,
+     17.5
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Gündüz göğün tamamı aydınlıktır; yıldızlar yerinde durur ama gökyüzünün parlaklığı onları gizler.",
+   "takip": "gunes"
+  },
+  "4": {
+   "baslik": "Gece Güneş’i örtüyor",
+   "saat": 18.5,
+   "bak": [
+    265,
+    14
+   ],
+   "fov": 60,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "vurgu": "gunes",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     17.8,
+     19.8
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Güneş ufkun altına inerken gökyüzü kararır; alacakaranlıkta önce parlak yıldızlar belirir."
+  },
+  "5": {
+   "baslik": "Gök",
+   "saat": 21.0,
+   "bak": [
+    180,
+    40
+   ],
+   "fov": 85,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "yazi": "Gece gökyüzü: yıldızlar, Güneş battıktan iki buçuk saat sonra."
+  },
+  "6": {
+   "baslik": "Yer, ufuk",
+   "saat": 18.8,
+   "bak": [
+    200,
+    4
+   ],
+   "fov": 72,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "yazi": "Alçak bakış: ufuk çizgisi. Gökyüzünün bittiği yer, ufkun çizgisi. (Ufuk örnektir, Mekke’nin gerçek ufku değildir.)"
+  }
+ }
+}

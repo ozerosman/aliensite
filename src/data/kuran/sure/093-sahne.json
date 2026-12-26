@@ -1,0 +1,58 @@
+{
+ "sure": "093",
+ "ad": "Duhâ",
+ "gun": [
+  612,
+  3,
+  10
+ ],
+ "baslangic": "1",
+ "sahneler": {
+  "1": {
+   "baslik": "Kuşluk ışığı",
+   "saat": 8.5,
+   "bak": [
+    100,
+    16
+   ],
+   "fov": 58,
+   "goster": [
+    "gunes"
+   ],
+   "vurgu": "gunes",
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     6.2,
+     11
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Güneş doğup yükselirken ışık ufuktan göğe yayılır.",
+   "takip": "gunes"
+  },
+  "2": {
+   "baslik": "Gece çöküyor",
+   "saat": 19.2,
+   "bak": [
+    270,
+    15
+   ],
+   "fov": 60,
+   "goster": [
+    "gunes",
+    "ay",
+    "yildiz"
+   ],
+   "kontrol": {
+    "tur": "saat",
+    "aralik": [
+     17.5,
+     21
+    ],
+    "ad": "Saat"
+   },
+   "yazi": "Güneş battıktan sonra gökyüzü kararır, yıldızlar açılır."
+  }
+ }
+}

@@ -1,0 +1,306 @@
+{
+ "not": "Kelime karşılıkları sözlük anlamıyla kısa tutuldu; meal değildir.",
+ "okunus": [
+  "Ve’ş-şemsi ve duhâhâ",
+  "Ve’l-kameri izâ telâhâ",
+  "Ve’n-nehâri izâ cellâhâ",
+  "Ve’l-leyli izâ yağşâhâ",
+  "Ve’s-semâi ve mâ benâhâ",
+  "Ve’l-ardı ve mâ tahâhâ",
+  "Ve nefsin ve mâ sevvâhâ",
+  "Fe elhemehâ fücûrahâ ve takvâhâ",
+  "Kad efleha men zekkâhâ",
+  "Ve kad hâbe men dessâhâ",
+  "Kezzebet Semûdü bi-tağvâhâ",
+  "İzi’n-be‘aşe eşkâhâ",
+  "Fe kâle lehüm resûlullâhi nâkate’llâhi ve sukyâhâ",
+  "Fe kezzebûhü fe ‘akarûhâ fe demdeme ‘aleyhim rabbühüm bi-zenbihim fe sevvâhâ",
+  "Ve lâ yehâfu ‘ukbâhâ"
+ ],
+ "kelimeler": [
+  [
+   {
+    "ok": "ve’ş-şemsi",
+    "anlam": "ve Güneş (başta yemin vâvı)"
+   },
+   {
+    "ok": "ve duhâhâ",
+    "anlam": "ve onun kuşluk ışığı"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-kameri",
+    "anlam": "ve Ay (yemin vâvı)"
+   },
+   {
+    "ok": "izâ",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "telâhâ",
+    "anlam": "onu izledi, ardından geldi"
+   }
+  ],
+  [
+   {
+    "ok": "ve’n-nehâri",
+    "anlam": "ve gündüz (yemin vâvı)"
+   },
+   {
+    "ok": "izâ",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "cellâhâ",
+    "anlam": "onu açığa çıkardı, parlak gösterdi"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-leyli",
+    "anlam": "ve gece (yemin vâvı)"
+   },
+   {
+    "ok": "izâ",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "yağşâhâ",
+    "anlam": "onu kapladı, örttü"
+   }
+  ],
+  [
+   {
+    "ok": "ve’s-semâi",
+    "anlam": "ve gök (yemin vâvı)"
+   },
+   {
+    "ok": "ve mâ",
+    "anlam": "ve “mâ” (şey, olan; ya da mastar edatı)"
+   },
+   {
+    "ok": "benâhâ",
+    "anlam": "onu bina etti, kurdu"
+   }
+  ],
+  [
+   {
+    "ok": "ve’l-ardı",
+    "anlam": "ve yer (yemin vâvı)"
+   },
+   {
+    "ok": "ve mâ",
+    "anlam": "ve “mâ”"
+   },
+   {
+    "ok": "tahâhâ",
+    "anlam": "onu yaydı, döşedi"
+   }
+  ],
+  [
+   {
+    "ok": "ve nefsin",
+    "anlam": "ve nefis, can"
+   },
+   {
+    "ok": "ve mâ",
+    "anlam": "ve “mâ”"
+   },
+   {
+    "ok": "sevvâhâ",
+    "anlam": "onu düzgün kıldı, dengeledi"
+   }
+  ],
+  [
+   {
+    "ok": "fe elhemehâ",
+    "anlam": "böylece ona ilham etti"
+   },
+   {
+    "ok": "fücûrehâ",
+    "anlam": "onun fücurunu (ahlâkî sınırı yarıp taşmasını)"
+   },
+   {
+    "ok": "ve takvâhâ",
+    "anlam": "ve onun takvâsını (sakınmasını)"
+   }
+  ],
+  [
+   {
+    "ok": "kad",
+    "anlam": "gerçekten"
+   },
+   {
+    "ok": "eflaha",
+    "anlam": "kurtuluşa erdi"
+   },
+   {
+    "ok": "men",
+    "anlam": "kim"
+   },
+   {
+    "ok": "zekkâhâ",
+    "anlam": "onu arındırdı"
+   }
+  ],
+  [
+   {
+    "ok": "ve kad",
+    "anlam": "ve gerçekten"
+   },
+   {
+    "ok": "hâbe",
+    "anlam": "umduğunu bulamadı, hüsrana uğradı"
+   },
+   {
+    "ok": "men",
+    "anlam": "kim"
+   },
+   {
+    "ok": "dessâhâ",
+    "anlam": "onu gömdü, gizledi"
+   }
+  ],
+  [
+   {
+    "ok": "kezzebet",
+    "anlam": "yalanladı"
+   },
+   {
+    "ok": "Semûdü",
+    "anlam": "Semûd (bir kavmin adı)"
+   },
+   {
+    "ok": "bi-tağvâhâ",
+    "anlam": "kendi taşkınlığı yüzünden"
+   }
+  ],
+  [
+   {
+    "ok": "izi",
+    "anlam": "-dığı zaman"
+   },
+   {
+    "ok": "inbe‘aşe",
+    "anlam": "harekete geçti, ayağa kalktı"
+   },
+   {
+    "ok": "eşkâhâ",
+    "anlam": "onların en bedbahtı"
+   }
+  ],
+  [
+   {
+    "ok": "fe kâle",
+    "anlam": "bunun üzerine dedi"
+   },
+   {
+    "ok": "lehüm",
+    "anlam": "onlara"
+   },
+   {
+    "ok": "resûlü",
+    "anlam": "elçisi"
+   },
+   {
+    "ok": "Allâhi",
+    "anlam": "Allah’ın"
+   },
+   {
+    "ok": "nâkate",
+    "anlam": "dişi devesi"
+   },
+   {
+    "ok": "Allâhi",
+    "anlam": "Allah’ın"
+   },
+   {
+    "ok": "ve sukyâhâ",
+    "anlam": "ve onun su içme hakkı"
+   }
+  ],
+  [
+   {
+    "ok": "fe kezzebûhü",
+    "anlam": "bunun üzerine onu yalanladılar"
+   },
+   {
+    "ok": "fe ‘akarûhâ",
+    "anlam": "sonra onu ‘akrettiler’ (bacağını kesip yaraladılar)"
+   },
+   {
+    "ok": "fe demdeme",
+    "anlam": "bunun üzerine üstlerine çöküp yerle bir etti"
+   },
+   {
+    "ok": "‘aleyhim",
+    "anlam": "onların üzerine"
+   },
+   {
+    "ok": "rabbühüm",
+    "anlam": "Rableri"
+   },
+   {
+    "ok": "bi-zenbihim",
+    "anlam": "günahları yüzünden"
+   },
+   {
+    "ok": "fe sevvâhâ",
+    "anlam": "ve onu düzledi, eşitledi"
+   }
+  ],
+  [
+   {
+    "ok": "ve lâ",
+    "anlam": "ve …-maz"
+   },
+   {
+    "ok": "yehâfu",
+    "anlam": "korkar"
+   },
+   {
+    "ok": "‘ukbâhâ",
+    "anlam": "onun sonu, sonucu"
+   }
+  ]
+ ],
+ "kokler": {
+  "$ms": "güneş",
+  "$qw": "bedbaht olmak, talihsiz olmak",
+  "*nb": "günah; kuyruk, arka",
+  "Alh": "tapınılan, ilah",
+  "ArD": "yer, zemin",
+  "DHw": "güneşin yükselip ışığın yayıldığı kuşluk vakti",
+  "Eqb": "ardından gelmek; sonuç, son",
+  "Eqr": "kesmek, bacağını kesip yaralamak (deve için)",
+  "THw": "yaymak, döşemek",
+  "Tgy": "haddi aşmak, taşkınlık etmek",
+  "bEv": "göndermek; diriltmek; harekete geçirmek",
+  "bny": "bina etmek, kurmak",
+  "dmdm": "üstüne çöküp ezmek, yerle bir etmek",
+  "dsw": "gömmek, gizlemek, içine sokmak",
+  "fjr": "yarmak, patlatmak; ahlâkî sınırı yarıp taşmak",
+  "flH": "yarmak; kurtuluşa ermek, başarmak",
+  "g$w": "örtmek, bürümek",
+  "jlw": "açığa çıkarmak, parlatmak, sıyırıp göstermek",
+  "k*b": "yalanlamak",
+  "lhm": "bir şeyi ansızın kalbe düşürmek, ilham etmek",
+  "lyl": "gece",
+  "nfs": "nefes almak; can, kişinin kendisi",
+  "nhr": "akıp çağlamak (nehir, gündüz); azarlamak",
+  "nwq": "dişi deve",
+  "qmr": "ay (gök cismi)",
+  "qwl": "söylemek",
+  "rbb": "sahip olmak, besleyip yetiştirmek",
+  "rsl": "göndermek; elçi",
+  "smw": "ad; bir görüşe göre yükseklik",
+  "sqy": "sulamak, su vermek",
+  "swy": "düzeltmek, eşit kılmak, dengelemek",
+  "tlw": "ardından gitmek, izlemek; ardı ardına okumak",
+  "wqy": "korumak, sakınmak",
+  "xwf": "korkmak",
+  "xyb": "umduğunu bulamamak, hüsrana uğramak",
+  "zkw": "büyümek, arınmak, temizlenmek"
+ }
+}
