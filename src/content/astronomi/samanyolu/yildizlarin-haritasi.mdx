@@ -1,0 +1,43 @@
+---
+baslik: Yıldızların haritası
+egik: haritası
+sira: 1
+ozet: Gökyüzündeki yıldızları sıcaklıklarına ve parlaklıklarına göre dizince neden dağılmıyorlar da birkaç bölgeye toplanıyorlar?
+seviye: giris
+onceki: astronomi/gokyuzu/takimyildizlari
+etiketler: [yıldız, HR diyagramı, sıcaklık, ışıma gücü, beyaz cüce]
+---
+
+import YildizHaritasi from '@/components/astronomi/YildizHaritasi.astro';
+
+Gökte yıldızlar rastgele serpilmiş gibi duruyor. Her birini iki sayıyla yeniden yerleştir: yüzeyi ne kadar sıcak ve gerçekte ne kadar ışıyor. Düğmeye bas.
+
+<YildizHaritasi />
+
+## Neden bir şerit?
+
+Rastgele olsalardı bütün haritaya yayılırlardı. Oysa çoğu, sol üstten sağ alta inen dar bir şeridin üstünde: **ana kol** (main sequence). Şeridi yıldızın kütlesi çiziyor. Kütle büyüdükçe çekirdek daha çok sıkışıyor, hidrojen daha hızlı yanıyor, yıldız hem ısınıyor hem parlıyor. Güneş de bu şeridin üstünde.
+
+## Köşegen çizgiler ne söylüyor?
+
+Sıcak bir yüzeyin her metrekaresi sıcaklığın dördüncü kuvvetiyle ışır (Stefan–Boltzmann yasası). Yüzey alanı da yarıçapın karesiyle büyür. İkisini çarpıp Güneş'e bölünce sabitler gidiyor:
+
+$$
+\frac{L}{L_G} = \left(\frac{R}{R_G}\right)^2 \left(\frac{T}{T_G}\right)^4
+$$
+
+$L$ ışıma gücü, $R$ yarıçap, $T$ yüzey sıcaklığı; $G$ harfi Güneş'inkiler. Yani haritadaki yer yarıçapı da veriyor. Kesikli çizgilerin her biri aynı boydaki yıldızların yeri.
+
+Betelgeuse'ü seç: Güneş'ten soğuk ama on binlerce kat parlak. Bunun tek yolu çok büyük olması. Sirius B ise tersi: Güneş'ten sıcak ama çok sönük, demek ki küçük. Boyu Dünya kadar. Boylarını haritadaki yerlerinden okuyoruz. Betelgeuse gibi birkaç dev yıldızın çapı ayrıca doğrudan da ölçüldü.
+
+## Gözün kaçırdıkları
+
+**En yakınlar**'a geç. Harita neredeyse tersine dönüyor: devler kayboluyor, sağ alt köşe kırmızı cücelerle doluyor. Yakınımızdaki yıldızların çoğu bunlar ve hiçbirini gözle göremiyoruz.
+
+Gökte gördüğümüz, yıldızların ortalaması değil. Parlak bir yıldız binlerce ışık yılından seçiliyor, sönük biri yanı başımızda olsa bile seçilmiyor. Kutudaki **gözle en fazla** satırı bunu gösteriyor: Rigel ve Proxima'yı karşılaştır.
+
+## Sayılar ne kadar güvenilir?
+
+Sıcaklığı yıldızın renginden, ışıma gücünü görünen parlaklığı ile uzaklığından hesaplıyorum. Aradaki tozun ışığı kızartıp söndürmesini hesaba katmadım; bu yüzden uzaktaki sıcak yıldızlar olduğundan biraz soğuk ve sönük çıkıyor. Betelgeuse gibi çok kırmızı üstdevlerde sıcaklık birkaç yüz kelvin fazla, yarıçap da küçük çıkabiliyor. Birkaç yüz ışık yılından ötedeki uzaklıklar da kabaca biliniyor.
+
+Renkten sıcaklığa ve görünür ışıktan toplam ışığa geçiş Flower (1996) bağıntılarından, Torres (2010) düzeltmesiyle; soğuk cücelerde Pecaut ve Mamajek (2013) tablosundan. Kalan ömür, ışıma gücünün kütlenin 3,5'uncu kuvvetiyle arttığını varsayan kaba bir hesap.
