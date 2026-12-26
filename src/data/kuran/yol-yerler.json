@@ -1,0 +1,52 @@
+[
+ {
+  "id": "sana",
+  "ad": "Sana'a",
+  "enlem": 15.37,
+  "boylam": 44.19,
+  "yaklasik": true,
+  "not": "Koordinat yaklaşık; Sana'a'nın Vahyin 23 yılı haritasında yeri yok, bu yüzden yalnız yolculuk sahnelerinde duruyor."
+ },
+ {
+  "id": "mekke",
+  "ad": "Mekke",
+  "enlem": 21.4225,
+  "boylam": 39.8262,
+  "yaklasik": false
+ },
+ {
+  "id": "medine",
+  "ad": "Medine (Yesrib)",
+  "enlem": 24.4672,
+  "boylam": 39.6111,
+  "yaklasik": false
+ },
+ {
+  "id": "tebuk",
+  "ad": "Tebük",
+  "enlem": 28.3835,
+  "boylam": 36.5662,
+  "yaklasik": false
+ },
+ {
+  "id": "sam",
+  "ad": "Şam",
+  "enlem": 33.5138,
+  "boylam": 36.2765,
+  "yaklasik": false
+ },
+ {
+  "id": "necran",
+  "ad": "Necran",
+  "enlem": 17.4933,
+  "boylam": 44.1277,
+  "yaklasik": false
+ },
+ {
+  "id": "taif",
+  "ad": "Tâif",
+  "enlem": 21.2703,
+  "boylam": 40.4158,
+  "yaklasik": false
+ }
+]

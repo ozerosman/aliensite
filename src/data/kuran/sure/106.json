@@ -1,0 +1,424 @@
+{
+ "sure": 106,
+ "besmele": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+ "kaynak": {
+  "metin": "Tanzil Quran Text (Uthmani, Version 1.1), © 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net. Metin değiştirilemez.",
+  "bicim": "Quranic Arabic Corpus (morphology, version 0.4), © 2011 Kais Dukes, GNU GPL, http://corpus.quran.com. Burada yalnız bu surenin bölütleri ve kök sayıları var."
+ },
+ "ayetler": [
+  {
+   "no": 1,
+   "ar": "لِإِيلَٰفِ قُرَيْشٍ",
+   "kelimeler": [
+    {
+     "ar": "لِإِيلَٰفِ",
+     "bolut": [
+      {
+       "ar": "لِ",
+       "tur": "P",
+       "oz": [
+        "l:P+"
+       ]
+      },
+      {
+       "ar": "إِيلَٰفِ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "VN",
+        "(IV)",
+        "LEM:<ila`f",
+        "ROOT:Alf",
+        "M",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ا ل ف",
+     "kokId": "Alf",
+     "kokSayi": 22
+    },
+    {
+     "ar": "قُرَيْشٍ",
+     "bolut": [
+      {
+       "ar": "قُرَيْشٍ",
+       "tur": "PN",
+       "oz": [
+        "POS:PN",
+        "LEM:qurayo$",
+        "P",
+        "GEN"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ar": "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ",
+   "kelimeler": [
+    {
+     "ar": "إِۦلَٰفِهِمْ",
+     "bolut": [
+      {
+       "ar": "إِ.لَٰفِ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "VN",
+        "(IV)",
+        "LEM:<ila`f",
+        "ROOT:Alf",
+        "M",
+        "GEN"
+       ]
+      },
+      {
+       "ar": "هِمْ",
+       "tur": "PRON",
+       "oz": [
+        "PRON:3MP"
+       ]
+      }
+     ],
+     "kok": "ا ل ف",
+     "kokId": "Alf",
+     "kokSayi": 22
+    },
+    {
+     "ar": "رِحْلَةَ",
+     "bolut": [
+      {
+       "ar": "رِحْلَةَ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:riHolap",
+        "ROOT:rHl",
+        "F",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ر ح ل",
+     "kokId": "rHl",
+     "kokSayi": 4
+    },
+    {
+     "ar": "ٱلشِّتَآءِ",
+     "bolut": [
+      {
+       "ar": "ٱل",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "شِّتَآءِ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:$~itaA^'",
+        "ROOT:$tw",
+        "M",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ش ت و",
+     "kokId": "$tw",
+     "kokSayi": 1
+    },
+    {
+     "ar": "وَٱلصَّيْفِ",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "ٱل",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "صَّيْفِ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:S~ayof",
+        "ROOT:Syf",
+        "M",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ص ي ف",
+     "kokId": "Syf",
+     "kokSayi": 1
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ar": "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ",
+   "kelimeler": [
+    {
+     "ar": "فَلْيَعْبُدُوا۟",
+     "bolut": [
+      {
+       "ar": "فَ",
+       "tur": "CONJ",
+       "oz": [
+        "f:CONJ+"
+       ]
+      },
+      {
+       "ar": "لْ",
+       "tur": "IMPV",
+       "oz": [
+        "l:IMPV+"
+       ]
+      },
+      {
+       "ar": "يَعْبُدُ",
+       "tur": "V",
+       "oz": [
+        "POS:V",
+        "IMPF",
+        "LEM:Eabada",
+        "ROOT:Ebd",
+        "3MP",
+        "MOOD:JUS"
+       ]
+      },
+      {
+       "ar": "وا@",
+       "tur": "PRON",
+       "oz": [
+        "PRON:3MP"
+       ]
+      }
+     ],
+     "kok": "ع ب د",
+     "kokId": "Ebd",
+     "kokSayi": 275
+    },
+    {
+     "ar": "رَبَّ",
+     "bolut": [
+      {
+       "ar": "رَبَّ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:rab~",
+        "ROOT:rbb",
+        "M",
+        "ACC"
+       ]
+      }
+     ],
+     "kok": "ر ب ب",
+     "kokId": "rbb",
+     "kokSayi": 980
+    },
+    {
+     "ar": "هَٰذَا",
+     "bolut": [
+      {
+       "ar": "هَٰذَا",
+       "tur": "DEM",
+       "oz": [
+        "POS:DEM",
+        "LEM:ha`*aA",
+        "MS"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "ٱلْبَيْتِ",
+     "bolut": [
+      {
+       "ar": "ٱلْ",
+       "tur": "DET",
+       "oz": [
+        "Al+"
+       ]
+      },
+      {
+       "ar": "بَيْتِ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:bayot",
+        "ROOT:byt",
+        "M",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ب ي ت",
+     "kokId": "byt",
+     "kokSayi": 73
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ar": "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍ وَءَامَنَهُم مِّنْ خَوْفٍۭ",
+   "kelimeler": [
+    {
+     "ar": "ٱلَّذِىٓ",
+     "bolut": [
+      {
+       "ar": "ٱلَّذِىٓ",
+       "tur": "REL",
+       "oz": [
+        "POS:REL",
+        "LEM:{l~a*iY",
+        "MS"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "أَطْعَمَهُم",
+     "bolut": [
+      {
+       "ar": "أَطْعَمَ",
+       "tur": "V",
+       "oz": [
+        "POS:V",
+        "PERF",
+        "(IV)",
+        "LEM:>aToEama",
+        "ROOT:TEm",
+        "3MS"
+       ]
+      },
+      {
+       "ar": "هُم",
+       "tur": "PRON",
+       "oz": [
+        "PRON:3MP"
+       ]
+      }
+     ],
+     "kok": "ط ع م",
+     "kokId": "TEm",
+     "kokSayi": 48
+    },
+    {
+     "ar": "مِّن",
+     "bolut": [
+      {
+       "ar": "مِّن",
+       "tur": "P",
+       "oz": [
+        "POS:P",
+        "LEM:min"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "جُوعٍ",
+     "bolut": [
+      {
+       "ar": "جُوعٍ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:juwE",
+        "ROOT:jwE",
+        "M",
+        "INDEF",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "ج و ع",
+     "kokId": "jwE",
+     "kokSayi": 5
+    },
+    {
+     "ar": "وَءَامَنَهُم",
+     "bolut": [
+      {
+       "ar": "وَ",
+       "tur": "CONJ",
+       "oz": [
+        "w:CONJ+"
+       ]
+      },
+      {
+       "ar": "ءَامَنَ",
+       "tur": "V",
+       "oz": [
+        "POS:V",
+        "PERF",
+        "(IV)",
+        "LEM:'aAmana",
+        "ROOT:Amn",
+        "3MS"
+       ]
+      },
+      {
+       "ar": "هُم",
+       "tur": "PRON",
+       "oz": [
+        "PRON:3MP"
+       ]
+      }
+     ],
+     "kok": "ا م ن",
+     "kokId": "Amn",
+     "kokSayi": 879
+    },
+    {
+     "ar": "مِّنْ",
+     "bolut": [
+      {
+       "ar": "مِّنْ",
+       "tur": "P",
+       "oz": [
+        "POS:P",
+        "LEM:min"
+       ]
+      }
+     ]
+    },
+    {
+     "ar": "خَوْفٍۭ",
+     "bolut": [
+      {
+       "ar": "خَوْفٍۥ",
+       "tur": "N",
+       "oz": [
+        "POS:N",
+        "LEM:xawof",
+        "ROOT:xwf",
+        "M",
+        "INDEF",
+        "GEN"
+       ]
+      }
+     ],
+     "kok": "خ و ف",
+     "kokId": "xwf",
+     "kokSayi": 124
+    }
+   ]
+  }
+ ]
+}

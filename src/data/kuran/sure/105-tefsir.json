@@ -1,0 +1,105 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  },
+  {
+   "id": "ibnabbas",
+   "ad": "İbn Abbas",
+   "oldugu": 687,
+   "eser": "ona atfedilen rivayetler",
+   "yon": "sahâbî, rivayet"
+  },
+  {
+   "id": "abduh",
+   "ad": "Muhammed Abduh",
+   "oldugu": 1905,
+   "eser": "Tefsîr-i Cüz’i ‘Amme",
+   "yon": "modern, akılcı"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "Ebrehe nereden geçti, nerede durdu?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Sırayla: Has‘am bölgesinde Nufeyl’in kavmi onunla savaşıp yenildi; Ebrehe Nufeyl’i Hicaz yolunu göstermesi için yanına aldı. Tâif’te Sakîf halkı onu yatıştırmak istedi ve rehber olarak Ebû Righâl’i verdi. Mekke yakınında Muğammis’te ordu konakladı; oradan baskın grupları Mekkelilerin develerini aldı. Mekke’de elçi gitti geldi, Kureyş dağlara çekildi. Fil Mekke’ye dönünce çöküyor; Yemen’e, Şam’a ya da doğuya çevrilince kalkıyor. Muhassir bu sayfada geçmiyor; olayın tarihini de vermiyor.",
+     "yer": "Fîl 1–5, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/105/1/tafsirs/en-tafisr-ibn-kathir"
+    }
+   ]
+  },
+  "3": {
+   "soru": "Kuşlar neydi?",
+   "gorusler": [
+    {
+     "kim": "taberi",
+     "gorus": "TDV maddesinden: “ebâbîl”in tekili olup olmadığı tartışılmış; Ahfeş ve Ferrâ tekili olmayan bir çoğul sayıyor, Ferrâ, Taberî ve Râzî farklı tekil biçimlerini anıyor. Taberî’nin kendi metnini açmadım, bu TDV’nin aktarımı.",
+     "yer": "Fîl 3, TDV maddesinden",
+     "kaynak": "TDV İslâm Ansiklopedisi, “Fîl Sûresi” (Mustafa Çağrıcı)",
+     "url": "https://islamansiklopedisi.org.tr/fil-suresi"
+    },
+    {
+     "kim": "razi",
+     "gorus": "TDV maddesinden: rivayetlerde kuşlar denizden gelen, hortumlu ve pençeli, siyah, beyaz ya da yeşil diye anlatılmış; Râzî renk farkını görenlerin farklı görmesine bağlıyor. Râzî’nin kendi metnini açmadım.",
+     "yer": "Fîl 3, TDV maddesinden",
+     "kaynak": "TDV İslâm Ansiklopedisi, “Fîl Sûresi” (Mustafa Çağrıcı)",
+     "url": "https://islamansiklopedisi.org.tr/fil-suresi"
+    },
+    {
+     "kim": "abduh",
+     "gorus": "Abduh kuşları ve taşları mikrop olarak yorumlamış; TDV, kuşları sinek ve sivrisinek gibi mikrop taşıyıcı canlılar diye aktarıyor. Bu, bir müfessirin yorumudur; ayetin bugünün biliminden haber verdiği anlamına gelmez. Kabakçılı makalesi yorumu kabul etmiyor ve tarihsel okumayla bağdaşmadığını savunuyor; Elmalılı’nın itirazının içeriği o makalede yok, Elmalılı’yı açmadım. Abduh’un kendi kitabını da açmadım.",
+     "yer": "Fîl 3; Kabakçılı’dan dn. 21 ve 42, s. 143 ve 145",
+     "kaynak": "Osman Kabakçılı, “Fil Sûresinin Edebi Sanatlar ve İfadeler Bağlamında Tarihselliği ve Evrenselliği”, Kafkas Ü. İlahiyat Fakültesi Dergisi 9/17 (2022), 138–152",
+     "url": "https://dergipark.org.tr/tr/download/article-file/1945346"
+    }
+   ]
+  },
+  "4": {
+   "soru": "Siccîl ne?",
+   "gorusler": [
+    {
+     "kim": "ibnabbas",
+     "gorus": "TDV maddesinden: İbn Abbas’a atfedilen görüşe göre kelime Farsça “seng ü kil” (taş ve kil) kökenli ve pişmiş tuğla gibi sertleşmiş çamuru anlatır. Müfessirler taşları mercimekle nohut arası büyüklükte gösteriyor. Kelimenin kökeni ve anlamı tartışmalı. İbn Abbas’ın kendi metnini açmadım.",
+     "yer": "Fîl 4, TDV maddesinden",
+     "kaynak": "TDV İslâm Ansiklopedisi, “Fîl Sûresi” (Mustafa Çağrıcı)",
+     "url": "https://islamansiklopedisi.org.tr/fil-suresi"
+    }
+   ]
+  }
+ }
+}

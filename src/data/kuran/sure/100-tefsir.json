@@ -1,0 +1,129 @@
+{
+ "mufessirler": [
+  {
+   "id": "taberi",
+   "ad": "Taberî",
+   "oldugu": 923,
+   "eser": "Câmiu’l-Beyân",
+   "yon": "rivayet"
+  },
+  {
+   "id": "zemahseri",
+   "ad": "Zemahşerî",
+   "oldugu": 1144,
+   "eser": "el-Keşşâf",
+   "yon": "dil ve belâgat"
+  },
+  {
+   "id": "razi",
+   "ad": "Fahreddin Râzî",
+   "oldugu": 1210,
+   "eser": "Mefâtîhu’l-Gayb",
+   "yon": "kelam ve felsefe"
+  },
+  {
+   "id": "ibnkesir",
+   "ad": "İbn Kesîr",
+   "oldugu": 1373,
+   "eser": "Tefsîru’l-Kur’âni’l-Azîm",
+   "yon": "rivayet"
+  },
+  {
+   "id": "elmalili",
+   "ad": "Elmalılı Hamdi Yazır",
+   "oldugu": 1942,
+   "eser": "Hak Dini Kur’an Dili",
+   "yon": "Türkçe tefsir"
+  },
+  {
+   "id": "ibnabbas",
+   "ad": "İbn Abbas",
+   "oldugu": 687,
+   "eser": "ona atfedilen rivayetler",
+   "yon": "sahâbî, rivayet"
+  }
+ ],
+ "ayetler": {
+  "1": {
+   "soru": "Koşanlar at mı, deve mi?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Allah, cihat yolunda koşan atlara yemin ediyor; “dabh” atın koşarken çıkardığı soluk sesi. Başka bir anlama sayfada yer verilmiyor.",
+     "yer": "Âdiyât 1–5, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/100/1/tafsirs"
+    },
+    {
+     "kim": "ibnabbas",
+     "gorus": "Âdiyât atlardır. Aynı kaynak, başkalarının deve dediğini de yazıyor; bu, adı verilmeyen kişilere ait bir görüş olarak aktarılıyor.",
+     "yer": "Âdiyât 1; bir sitede alıntılanan Taberî metninden okudum, Taberî’nin kendi kitabını açmadım",
+     "kaynak": "Taberî tefsirinden alıntı (musjidulhaq.com)",
+     "url": "https://musjidulhaq.com/2019/01/03/s100-v001-tafseer-of-ahlus-sunnah-%d8%aa%d9%81%d8%b3%db%8c%d8%b1-%d8%a7%da%be%d9%84-%d8%a7%d9%84%d8%b3%d9%86%db%83/"
+    },
+    {
+     "kim": "ibnabbas",
+     "gorus": "İbn Abbas: koşanlar akşamları yakılan ateşle birlikte gündüz koşan atlardır. Aynı şerhe göre Ali ve İbn Mes‘ûd deve der: Arafat’tan Müzdelife’ye giden develer. Bu rivayet Hâkim’e dayandırılıyor ve Hâkim sahîh demiş; bu notları İşrâku’l-Meânî aktarıyor. Ali’nin itirazı: Bedir’de iki at vardı, âyet Mekkî.",
+     "yer": "Âdiyât 1",
+     "kaynak": "İşrâku’l-Meânî (Syed Iqbal Zaheer), Sûre 100 şerhi; asıl metni değil, bu kitabın aktardığını okudum",
+     "url": "https://www.islamicstudies.info/quran/ishraq-text/100.htm"
+    }
+   ]
+  },
+  "2": {
+   "soru": "Kıvılcım nereden çıkıyor?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Atların toynakları kayalara vurunca kıvılcım saçılıyor.",
+     "yer": "Âdiyât 2, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/100/1/tafsirs"
+    },
+    {
+     "kim": "taberi",
+     "gorus": "İşrâku’l-Meânî’nin aktardığına göre İkrime, Katâde, Atâ ve Dahhâk kıvılcımı toynakların yere vurmasından sayıyor; Taberî’nin (İbn Cerîr) andığı başka bir görüş, gün boyu koştuktan sonra yakılan ateşler. Devede ateş yakma Müzdelife’de anlatılıyor.",
+     "yer": "Âdiyât 2; Taberî’yi bu şerhten okudum, kendi kitabını açmadım",
+     "kaynak": "İşrâku’l-Meânî (Syed Iqbal Zaheer), Sûre 100 şerhi; asıl metni değil, bu kitabın aktardığını okudum",
+     "url": "https://www.islamicstudies.info/quran/ishraq-text/100.htm"
+    }
+   ]
+  },
+  "3": {
+   "soru": "Sabah baskını kimin?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "İbn Abbas, Mücâhid ve Katâde: sabahleyin Allah yolunda baskın yapan atlar.",
+     "yer": "Âdiyât 3, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/100/1/tafsirs"
+    }
+   ]
+  },
+  "4": {
+   "soru": "Toz neyin tozu?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Atların savaş yerinde kaldırdığı toz.",
+     "yer": "Âdiyât 4, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/100/1/tafsirs"
+    }
+   ]
+  },
+  "5": {
+   "soru": "“Cem‘” ne demek?",
+   "gorusler": [
+    {
+     "kim": "ibnkesir",
+     "gorus": "Avfî’nin İbn Abbas, Atâ, İkrime, Katâde ve Dahhâk’tan aktardığına göre: inkârcı düşmanın ortasına dalmak.",
+     "yer": "Âdiyât 5, kısaltılmış tefsir",
+     "kaynak": "İbn Kesîr tefsirinin kısaltılmış (muhtasar) İngilizce çevirisi, quran.com",
+     "url": "https://quran.com/100/1/tafsirs"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,91 @@
+---
+// SURE YOL PANELİ (v0.44): yolculuk surelerinin üstüne yapışan, tam genişlikte yol sahnesi; okunan ayete göre değişir.
+//   <SureYolu sure="106" />      veri: src/data/kuran/sure/<no>-yol.json     çizim: src/scripts/kuran/sure-yol.ts
+// Sahneler koda gömülü değildir. Kıyı çizgisi Natural Earth'ten, sıcaklıklar JMA ClimatView normallerinden (1991–2020), yani bugünün iklimidir.
+interface Props { sure: string }
+const { sure } = Astro.props;
+const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/sure/*-yol.json', { eager: true });
+const veri = dosyalar[`../../data/kuran/sure/${sure}-yol.json`]?.default;
+if (!veri) throw new Error(`SureYolu: ${sure}-yol.json yok.`);
+const harita = veri.tur === 'harita';
+---
+
+<section class="sy" data-sy aria-label={harita ? 'Yol sahnesi' : 'At sahnesi'}>
+  <div class="sy-bar">
+    <p class="sy-baslik" data-sy-baslik aria-live="polite"></p>
+    <details class="sy-detay">
+      <summary>Sahne hakkında</summary>
+      <p class="sy-not">
+        {harita
+          ? 'Kıyı çizgisi Natural Earth’ten. Yol çizgileri şematiktir: şehirleri düz birleştirir, gerçek yol değildir. Akan ışık yönü ve zamanı gösterir; kimseyi temsil etmez. Grafikteki sıcaklıklar JMA ClimatView normalleridir (1991–2020): bugünün iklimidir, 6. ya da 7. yüzyılın sıcaklığı değil; işe yarayan şey, yüksekliğe ve denize göre farkların yönüdür. Güneş yükseklikleri sitenin astronomi hesabından (Meeus) gelir.'
+          : 'Çizim ayetin yorumu değil, bir ağır çekim çizimidir: at yorumuna göre dörtnala yürüyüşü. Kimse çizilmiyor. Ayakların yere basma sırası ve zamanlaması şematiktir; taşın taşa çarpma anı da öyle. Hareket gerçek hızın çok yavaşlatılmış hâlidir.'}
+      </p>
+    </details>
+    <button class="sy-dugme" type="button" data-sy-kucult aria-expanded="true">Küçült</button>
+  </div>
+  <div class="sy-sahne">
+    <canvas data-sy-tuval role="img" aria-label={harita ? 'Yolculuk haritası: okunan ayetin anlattığı yol' : 'Dörtnala koşan at: okunan ayetin sahnesi'}></canvas>
+    <p class="sy-yazi" data-sy-yazi></p>
+    <aside class="sy-yan" data-sy-yan hidden>
+      <h3 data-sy-yan-baslik>Yan yana</h3>
+      <ul data-sy-yanyana></ul>
+    </aside>
+  </div>
+  <div class="sy-alt">
+    <p class="sy-oku" data-sy-oku></p>
+    <div class="sy-kontrol" data-sy-kontrol hidden>
+      <label><span data-sy-kontrol-ad>Mevsim</span> <input type="range" data-sy-aralik min="0" max="1" step="0.01" value="0" /></label>
+      <button class="sy-dugme" type="button" data-sy-oynat aria-pressed="false" hidden>Oynat</button>
+    </div>
+  </div>
+  <script type="application/json" data-sy-veri set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+</section>
+
+<style>
+  .sy {
+    --sy-ust: 56px;
+    position: sticky; top: var(--sy-ust); z-index: 20;
+    width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw); margin-block: 1rem;
+    background: #070b16; border-block: 1px solid var(--cizgi-parlak);
+  }
+  .sy-bar { display: flex; align-items: center; gap: 0.4rem 1.2rem; padding: 0.3rem 1.2rem; font: 600 0.82rem/1.4 var(--yazi-hud); flex-wrap: wrap; }
+  .sy-baslik { margin: 0; margin-right: auto; color: var(--metin); }
+  .sy .sy-detay { position: relative; margin: 0; padding: 0; border: 0; background: none; font-weight: 400; font-size: 0.75rem; }
+  .sy .sy-detay summary { cursor: pointer; padding: 0; margin: 0; border: 0; background: none; font: 400 0.75rem/1.4 var(--yazi-hud); text-transform: none; letter-spacing: 0; color: var(--soluk); }
+  .sy-detay summary:hover { color: var(--vurgu); }
+  .sy-not { position: absolute; right: 0; top: 1.6rem; z-index: 3; width: min(560px, 90vw); margin: 0; padding: 0.7rem 0.9rem; font-size: 0.76rem; line-height: 1.5; color: var(--metin); background: var(--panel-koyu, #070b16); border: 1px solid var(--cizgi-parlak); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+  .sy-sahne { position: relative; height: clamp(330px, 38vh, 420px); }
+  .sy-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.4s; }
+  .sy[data-dinlen] canvas { opacity: 0.4; }
+  .sy-yazi { position: absolute; left: 1.2rem; bottom: 0.5rem; margin: 0; max-width: min(52ch, 36vw); font-size: 0.76rem; line-height: 1.4; color: rgba(236, 240, 250, 0.96); padding: 0.35rem 0.65rem; border-radius: 8px; background: rgba(6, 9, 20, 0.78); pointer-events: none; }
+  .sy-yazi:empty { display: none; }
+  .sy.sy-yanli .sy-yazi { z-index: 2; left: auto; right: 0.6rem; bottom: 0.5rem; max-width: calc(var(--yan-w, 40%) - 1.2rem); }
+  .sy.sy-yanli .sy-yan { padding-bottom: 6rem; }
+  .sy-yan { position: absolute; top: 0; right: 0; bottom: 0; width: min(44%, 540px); overflow-y: auto; padding: 0.6rem 1rem; background: #0b1120; border-left: 1px solid var(--cizgi-parlak); font: 12px/1.5 var(--yazi-hud); color: var(--metin); }
+  .sy-yan[hidden] { display: none; }
+  .sy-yan h3 { margin: 0 0 0.4rem; font: 600 12px/1.3 var(--yazi-hud); text-transform: none; letter-spacing: 0; color: #eef2fb; }
+  .sy-yan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .sy-yan :global(b) { color: var(--vurgu); font-weight: 600; }
+  .sy-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1.2rem; padding: 0.25rem 1.2rem; min-height: 1.8rem; }
+  .sy-oku { margin: 0; font: 11.5px/1.45 var(--yazi-hud); color: var(--soluk); max-width: 100ch; }
+  .sy-kontrol { display: flex; align-items: center; gap: 0.8rem; font: 12px/1 var(--yazi-hud); color: var(--metin); }
+  .sy-kontrol label { display: flex; align-items: center; gap: 0.5rem; }
+  .sy-kontrol input { width: min(34vw, 340px); accent-color: var(--vurgu); }
+  .sy-dugme { font: 600 12px/1 var(--yazi-hud); color: var(--metin); background: transparent; border: 1px solid var(--cizgi-parlak); border-radius: 8px; padding: 0.35rem 0.7rem; cursor: pointer; }
+  .sy-dugme:hover { border-color: var(--vurgu); color: var(--vurgu); }
+  .sy-dugme:focus-visible, .sy-kontrol input:focus-visible, .sy-detay summary:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+  .sy.sy-kucuk .sy-sahne, .sy.sy-kucuk .sy-alt { display: none; }
+  @media (max-width: 700px) {
+    .sy-yan { width: 100%; top: auto; height: auto; max-height: 52%; border-left: 0; border-top: 1px solid var(--cizgi-parlak); }
+    .sy.sy-yanli .sy-yan { padding-bottom: 0.6rem; }
+    .sy.sy-yanli .sy-yazi { left: 0.6rem; right: 0.6rem; top: 0.4rem; bottom: auto; max-width: none; font-size: 0.66rem; }
+    .sy-bar { padding: 0.25rem 0.8rem; }
+    .sy-sahne { height: clamp(220px, 34vh, 320px); }
+    .sy-yazi { max-width: 86vw; font-size: 0.7rem; }
+    .sy-kontrol input { width: 40vw; }
+  }
+</style>
+
+<script>
+  import '../../scripts/kuran/sure-yol';
+</script>

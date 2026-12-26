@@ -96,4 +96,11 @@ export const yollar: Yol[] = [
     { sayfa: 'elektronik/laboratuvar/masa', cumle: 'Devreyi önce breadboard’da kurup osiloskopta görmek.' },
     { sayfa: 'projeler/utuyle-pcb', cumle: 'Yolları ütüyle bakıra geçirip kartı basmak.' },
   ] },
+  { id: 'kervan', ad: 'Kervan yolu', fikir: 'Bir yolu şematik bir çizgi olarak koyuyorum; üstünde yürüyeni değil, yeri, ışığı, ayak sırasını ve tozu gösteriyorum.', duraklar: [
+    { sayfa: 'kuran/sureler/kureys', cumle: 'Kışın güneye, yazın kuzeye giden yol; iki mevsimin sıcaklığı yan yana, müfessirin açıklaması ayrı yerde.' },
+    { sayfa: 'kuran/sureler/fil', cumle: 'Tâif ile Mekke arasında sabit bir çizgi; koordinatını bulamadığım yere nokta koymuyorum.' },
+    { sayfa: 'kuran/sureler/adiyat', cumle: 'Koşan atın ağır çekimi: ayakların yere basma sırası, toz ve taşın taşa çarptığı an.' },
+    { sayfa: 'kuran/vahiy/zulmecaz-panayiri', cumle: 'Panayırda çadırlar, tezgâhlar ve develer; hepsi adsız ve temsilî.' },
+    { sayfa: 'kuran/vahiy/mekke-sokaklari', cumle: 'Yolun vardığı yer: vadi ve dağlar gerçek yükseklikten, her yapı kaynaklı ya da temsilî.' },
+  ] },
 ];
