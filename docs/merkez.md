@@ -3,15 +3,14 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.71.0**. Sıradaki boş numara 0.72.0; açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.72.0**. Sıradaki boş numara 0.73.0; açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
 |---|---|---|
-| #105 | v0.52.0 Diyotlar | 27 Aralık 23.05'te ikinci tur geldi (3B sahneler). **İlk denetlenecek iş.** |
-| #106 | v0.53.0 Transistör | ikinci tur bekleniyor |
+| #106 | v0.53.0 Transistör | ikinci tur bekleniyor; gelince `DiyotSayfa` gibi tek ekrana geçirilir |
 | #109 | v0.54.0 Op-amp, 555 | ikinci tur bekleniyor |
 | #104 | v0.55.0 Röle, motor, servo | ikinci tur bekleniyor |
 | #110 | v0.49.1 Giza | ikinci tur bekleniyor; piramit yüksekliği SRTM'den alınmaz |
@@ -119,3 +118,5 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.69.0 | Kimya, tek bir atomdan tabloya | `ce30bf2` |
 | v0.70.0 | Mağara, yıldızdan yıldıza çizim ve hidrojenin ışığı | `0843b16` |
 | v0.71.0 | Laboratuvar masasına multimetre | `3fb1dca` |
+| v0.52.0 | Beş diyot, tek ekran | `eb64671` |
+| v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | (birleşince yaz) |

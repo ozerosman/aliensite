@@ -29,13 +29,20 @@ export function frekans(t: ArrayLike<number>, v: ArrayLike<number>): number | nu
   return (g.length - 1) / (g[g.length - 1] - g[0]);
 }
 
-/** a'ya göre b'nin faz farkı (derece; b geride kalıyorsa negatif). Aynı frekansta iki sinüs için. */
+/** Orta seviyenin üstünde geçen süre periyodun yarısı mı? Sinüste yarısıdır, doğrultulmuş dalgada değil. */
+function yariYariya(t: ArrayLike<number>, v: ArrayLike<number>, orta: number, yuk: number, T: number): boolean {
+  const iner = gecisler(t, v, orta, 'in').find((x) => x > yuk);
+  return iner === undefined || Math.abs((iner - yuk) / T - 0.5) < 0.05;
+}
+
+/** a'ya göre b'nin faz farkı (derece; b geride kalıyorsa negatif). Aynı frekansta iki sinüs için; biri sinüs değilse null. */
 export function faz(t: ArrayLike<number>, a: ArrayLike<number>, b: ArrayLike<number>): number | null {
   const [la, ha] = aralik(a), [lb, hb] = aralik(b);
   if (ha - la < 1e-9 || hb - lb < 1e-9) return null;
   const ga = gecisler(t, a, (la + ha) / 2, 'yuk'), gb = gecisler(t, b, (lb + hb) / 2, 'yuk');
   if (ga.length < 2 || !gb.length) return null;
   const T = (ga[ga.length - 1] - ga[0]) / (ga.length - 1);
+  if (!yariYariya(t, a, (la + ha) / 2, ga[0], T) || !yariYariya(t, b, (lb + hb) / 2, gb[0], T)) return null;
   let dt = gb[0] - ga[0];
   dt = ((dt % T) + T) % T;
   if (dt > T / 2) dt -= T;
