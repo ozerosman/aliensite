@@ -120,3 +120,38 @@ test('boşta duran kondansatör çözümü bozmaz (düğümleri 0 V’a tutulur)
   const s = new Benzetim(d); s.sifirla();
   for (let i = 1; i <= 20; i++) { const r = s.adim(i * 1e-7, 1e-7, 'tr'); assert.ok(r.yakinsadi); assert.ok(Math.abs(r.v[2] - 2) < 1e-6 && Math.abs(r.v[3]) < 1e-6); }
 });
+
+test('durumAl / durumKoy: RLC + diyot + CC kaynağı geri sarılınca birebir aynı yolu izler', () => {
+  const d: Devre = {
+    n: 4,
+    el: [
+      { t: 'V', a: 1, b: 0, f: (t) => 10 * Math.sin(2 * Math.PI * 1000 * t), rs: 0.05, ilim: 0.08 },
+      { t: 'L', a: 1, b: 2, l: 1e-3, rs: 0.3 },
+      { t: 'D', a: 2, b: 3, is: 1e-12, n: 1.8, rs: 5 },
+      { t: 'C', a: 3, b: 0, c: 10e-6 },
+      { t: 'R', a: 3, b: 0, r: 50 },
+    ],
+  };
+  const s1 = new Benzetim(d); s1.sifirla();
+  const s2 = new Benzetim(d); s2.sifirla();
+  s1.kos(0, 0.3e-3, 1e-6);
+  const anlik = s1.durumAl();
+  assert.ok(s1.adimSayisi >= 300);
+  // s1 ileri gider, sonra geri sarılır; s2 doğrudan o durumdan devam eder
+  const ileri: [number, number, number][] = [];
+  s1.kos(0.3e-3, 1.0e-3, 1e-6, (t, a) => ileri.push([t, a.v[3], a.akim[2]]));
+  s1.kos(1.0e-3, 1.3e-3, 1e-6);
+  s1.durumKoy(anlik);
+  s2.durumKoy(anlik);
+  const geri1: [number, number, number][] = [];
+  const geri2: [number, number, number][] = [];
+  s1.kos(0.3e-3, 1.0e-3, 1e-6, (t, a) => geri1.push([t, a.v[3], a.akim[2]]));
+  s2.kos(0.3e-3, 1.0e-3, 1e-6, (t, a) => geri2.push([t, a.v[3], a.akim[2]]));
+  assert.equal(geri1.length, ileri.length);
+  assert.equal(geri2.length, ileri.length);
+  for (let i = 0; i < ileri.length; i++) {
+    assert.equal(geri1[i][1], geri2[i][1]);
+    assert.equal(geri1[i][2], geri2[i][2]);
+    assert.ok(Math.abs(geri1[i][1] - ileri[i][1]) < 1e-4, `gerilim farkı ${Math.abs(geri1[i][1] - ileri[i][1])}`);
+  }
+});

@@ -238,3 +238,98 @@ test('kayıt ve bağlantı: yeni hazır devreler gidiş-dönüş aynı masayı v
     assert.deepEqual(g2, m, `${id} bağlantı gidiş-dönüş`);
   }
 });
+
+test('olcu.zamanOrtalama: eşit aralıklı olmayan dizide zaman ağırlıklı ortalamayı verir', () => {
+  // İlk 1 ms'de 500 örnek v = 5 V, kalan 999 ms'de 100 örnek v = 0 V → gerçek zaman ortalaması ≈ 5 mV
+  const t: number[] = [], v: number[] = [];
+  for (let i = 0; i <= 500; i++) { t.push((i / 500) * 1e-3); v.push(5); }
+  for (let i = 1; i <= 100; i++) { t.push(1e-3 + (i / 100) * 0.999); v.push(0); }
+  // Örnek sayısı ortalaması ~4,17 V olurdu; zaman ağırlıklı ortalama ~0,005 V olmalı
+  assert.ok(O.ortalama(v) > 4);
+  const z = O.zamanOrtalama(t, v);
+  assert.ok(Math.abs(z - 0.005) < 0.03, `zamanOrtalama=${z}`);
+  // Sabit + sinüs tam periyotta düzensiz adımlarla bile doğru ofset verir
+  const ts: number[] = [], vs: number[] = [];
+  for (let i = 0; i <= 200; i++) {
+    const u = i / 200;
+    const x = u * u; // 0..1 arası karesel, sıkışık adımlar
+    ts.push(x);
+    vs.push(2.5 + 3 * Math.sin(2 * Math.PI * x));
+  }
+  assert.ok(Math.abs(O.zamanOrtalama(ts, vs) - 2.5) < 5e-3, `sinüs zamanOrtalama=${O.zamanOrtalama(ts, vs)}`);
+});
+
+test('iki hızlı osiloskop: sinüs 1 Hz 10 Vpp, tdiv 10 µs adimSayisi < 10 000; tdiv 0,1 s ve 20 ms eğrisi Vpp %0,5 içinde', () => {
+  const sinusDevre = (tdiv: number): Masa => {
+    const m = bosMasa();
+    m.uretec = { acik: true, sekil: 'sin', f: 1, vpp: 10, ofset: 0 };
+    m.osk.tdiv = tdiv;
+    m.osk.tetikSeviye = 0;
+    m.parcalar = [{ id: 'R1', tur: 'R', deger: 1000, bacak: ['7b', '13b'] }];
+    m.teller = [
+      { id: 'w1', a: { j: 'gen+' }, b: { d: '7a' }, renk: 'kirmizi' },
+      { id: 'w2', a: { j: 'gen-' }, b: { d: '13a' }, renk: 'siyah' },
+      { id: 'w3', a: { j: 'ch1' }, b: { d: '7d' }, renk: 'sari' },
+      { id: 'w4', a: { j: 'gnd' }, b: { d: '13d' }, renk: 'siyah' },
+    ];
+    return m;
+  };
+
+  // 1 Hz, 10 Vpp, tdiv = 10 µs
+  const izInce = osiloskopCoz(sinusDevre(10e-6));
+  assert.ok(izInce.yakinsadi);
+  assert.ok(izInce.adimSayisi < 10000, `adimSayisi=${izInce.adimSayisi}`);
+  assert.ok(izInce.t.length >= 700, `ince pencerede örnek sayısı=${izInce.t.length}`);
+  assert.ok(izInce.tetikSure !== null);
+  assert.ok(izInce.olc.f1 !== null);
+  yakin(izInce.olc.f1!, 1, 0.01, '1 Hz frekans');
+
+  // Aynı devre: teorik sinüsle tdiv = 0,1 s (tek hız) ve tdiv = 20 ms (iki hız) farkı < %0,5 Vpp
+  const rEq = 1 / (1 / 1000 + 1 / 10e6);
+  const kazanc = rEq / (rEq + 50);
+  const vpp = 10 * kazanc;
+  for (const tdiv of [0.1, 20e-3]) {
+    const iz = osiloskopCoz(sinusDevre(tdiv));
+    assert.ok(iz.t.length >= 700, `tdiv=${tdiv} örnek=${iz.t.length}`);
+    let enBuyukFark = 0;
+    for (let i = 0; i < iz.t.length; i++) {
+      const bek = (vpp / 2) * Math.sin(2 * Math.PI * (iz.t[i] - 2 * tdiv));
+      enBuyukFark = Math.max(enBuyukFark, Math.abs(iz.ch1[i] - bek));
+    }
+    assert.ok(enBuyukFark < 0.005 * vpp, `tdiv=${tdiv}: fark=${enBuyukFark} (${(enBuyukFark / vpp * 100).toFixed(4)}%)`);
+  }
+});
+
+test('LED akımı (100 Ω seri, sinüs 10 Vpp): 1 Hz ve 50 Hz, tdiv 10 µs–0,5 s arası hep 4,95 mA (%3 içinde)', () => {
+  const ledDevre = (f: number, tdiv: number): Masa => {
+    const m = bosMasa();
+    m.uretec = { acik: true, sekil: 'sin', f, vpp: 10, ofset: 0 };
+    m.osk.tdiv = tdiv;
+    m.osk.tetikSeviye = 0;
+    m.parcalar = [
+      { id: 'R1', tur: 'R', deger: 100, bacak: ['7b', '13b'] },
+      { id: 'D1', tur: 'LED', deger: 1, renk: 'kirmizi', bacak: ['13c', '19c'] },
+    ];
+    m.teller = [
+      { id: 'w1', a: { j: 'gen+' }, b: { d: '7a' }, renk: 'kirmizi' },
+      { id: 'w2', a: { j: 'gen-' }, b: { d: '1T-' }, renk: 'siyah' },
+      { id: 'w3', a: { d: '19a' }, b: { d: '19T-' }, renk: 'siyah' },
+      { id: 'w4', a: { j: 'ch1' }, b: { d: '7d' }, renk: 'sari' },
+      { id: 'w5', a: { j: 'ch2' }, b: { d: '13d' }, renk: 'mavi' },
+      { id: 'w6', a: { j: 'gnd' }, b: { d: '2T-' }, renk: 'siyah' },
+    ];
+    return m;
+  };
+  const tdivler = [10e-6, 100e-6, 1e-3, 5e-3, 20e-3, 100e-3, 500e-3];
+  for (const f of [1, 50]) {
+    for (const tdiv of tdivler) {
+      const iz = osiloskopCoz(ledDevre(f, tdiv));
+      const el = iz.kurulum.parcaEl.get('D1')![0];
+      const ort = iz.ileri.ort[el];
+      yakin(ort, 4.95e-3, 0.03, `f=${f} Hz, tdiv=${tdiv} s`);
+      if (f === 1 && tdiv === 10e-6) {
+        assert.ok(iz.adimSayisi < 10000, `LED 1 Hz 10 µs adimSayisi=${iz.adimSayisi}`);
+      }
+    }
+  }
+});
