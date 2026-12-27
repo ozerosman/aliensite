@@ -52,6 +52,8 @@
   .lb-chip:focus-visible, .lb-mini:focus-visible, .lb-karo:focus-visible, .lb-gov:focus-visible, .lb-renk:focus-visible { outline: 2px solid #7fe0b4; outline-offset: 2px; }
   .lb-kaydir { overflow-x: auto; border-radius: 10px; }
   .lb-sahne { position: relative; min-width: 1120px; container-type: inline-size; background: linear-gradient(#06221b, #03120d); border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* Yüzey sayfasında masa pencereye bütün olarak sığar */
+  .yzy .lb { width: 100%; margin: 0; } .yzy .lb-sahne { width: min(100%, calc((100vh - 372px) * 1600 / 796)); margin-inline: auto; } .yzy .lb-ust { padding-bottom: 0.4rem; } .yzy .lb-tani { height: 4.4em; overflow-y: auto; } .yzy .lb-durum { height: 1.5em; overflow: hidden; }
   .lb-svg { display: block; width: 100%; height: auto; }
   .lb-sabit text, .lb-sabit polyline, .lb-sema text, .lb-ekranlar text, .lb-ekranlar polyline, .lb-ekranlar line { pointer-events: none; }
   .lb-alet { cursor: pointer; }
@@ -131,6 +133,28 @@
   .lb-gov { width: calc(var(--u) * 46); height: calc(var(--u) * 46); min-width: 34px; min-height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3c4a47, #151c1b 70%); border: 2px solid #5f8f7c; position: relative; cursor: ns-resize; touch-action: none; }
   .lb-gov i { position: absolute; inset: 0; transform-origin: 50% 50%; }
   .lb-gov i::after { content: ''; position: absolute; left: 50%; top: 7%; width: 3px; height: 34%; margin-left: -1.5px; background: #7fe0b4; border-radius: 2px; }
+  .lb-mprob { cursor: grab; }
+  .lb-mprob:hover { filter: brightness(1.18); }
+  .lb-mm { box-sizing: border-box; padding: calc(var(--u) * 6) calc(var(--u) * 9) calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 5); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #25584a transparent; font-size: max(12px, calc(var(--u) * 13)); }
+  .lb-mm header { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+  .lb-mm header b { color: #7fe0b4; letter-spacing: 0.08em; font-size: max(12px, calc(var(--u) * 12.5)); }
+  .lb-mm-kipad { color: #93b3a2; font-size: max(12px, calc(var(--u) * 12)); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .lb-mm-lcd { background: #03100c; border: 1px solid #1d4d3d; border-radius: 6px; padding: calc(var(--u) * 6) calc(var(--u) * 7); display: flex; flex-direction: column; gap: 2px; }
+  .lb-mm-deger { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: max(16px, calc(var(--u) * 21)); font-weight: 700; line-height: 1.15; color: #eaf2ea; text-align: right; letter-spacing: 0.02em; }
+  .lb-mm-alt { font-size: max(12px, calc(var(--u) * 12.5)); line-height: 1.2; color: #93b3a2; text-align: right; overflow-wrap: anywhere; }
+  .lb-mm-lcd.lb-mm-sig { border-color: #ff6b5e; background: #1d0908; }
+  .lb-mm-lcd.lb-mm-sig .lb-mm-deger { color: #ff6b5e; }
+  .lb-mm-lcd.lb-mm-sig .lb-mm-alt { color: #ffb3ac; }
+  .lb-mm-lcd.lb-mm-bip { border-color: #3fbf6a; background: #062115; }
+  .lb-mm-lcd.lb-mm-bip .lb-mm-deger, .lb-mm-lcd.lb-mm-bip .lb-mm-alt { color: #7fe0b4; }
+  .lb-mm-lcd.lb-mm-uyari { border-color: #ffc83d; }
+  .lb-mm-lcd.lb-mm-uyari .lb-mm-alt { color: #ffd970; }
+  .lb-mm-kipler { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 4); }
+  .lb-mm-kip { font-size: max(12px, calc(var(--u) * 12.5)); padding: 0.2rem 0.35rem; text-align: center; border-radius: 6px; }
+  .lb-mm-altbar { display: flex; gap: 4px; margin-top: auto; }
+  .lb-mm-sigorta, .lb-mm-cikar { width: 100%; font-size: max(12px, calc(var(--u) * 12.5)); padding: 0.22rem 0.4rem; }
+  .lb-mm-sigorta { border-color: #ff6b5e; color: #ffd1cc; background: #260d0b; font-weight: 600; }
+  .lb-mm-sigorta:hover { border-color: #ff9a90; color: #fff; }
   .lb-durum { margin: 0.5rem 0 0; min-height: 1.3em; font-size: 13px; color: #a9c7b8; }
   .lb-tani { list-style: none; margin: 0.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
   .lb-tani li { padding: 0.15rem 0.5rem 0.15rem 0.7rem; border-left: 3px solid #25584a; color: #cfe3d8; }

@@ -152,7 +152,9 @@ export function yuzeyKur(sar: HTMLElement) {
 
   // ---- Fare, tekerlek, klavye ----
   let tut: { x: number; y: number; d: number; id: number } | null = null;
-  const basla = (e: PointerEvent) => { if (e.button || (e.target as Element).closest('.yzy-ust, .yzy-alt, .yzy-harita') || (odak >= 0 && (e.target as Element).closest('.yzy-ada.odak'))) return; surdu = false; tut = { x: e.screenX, y: e.screenY, d: 0, id: e.pointerId }; };
+  /* Araç, tutulan öğeyi basar basmaz yeniden çizebilir; closest o zaman boş döner. O yüzden olayın yoluna bakılır */
+  const yolda = (e: Event, sec: string) => e.composedPath().some((x) => x instanceof Element && x.matches(sec));
+  const basla = (e: PointerEvent) => { if (e.button || yolda(e, '.yzy-ust, .yzy-alt, .yzy-harita') || (odak >= 0 && yolda(e, '.yzy-ada.odak'))) return; surdu = false; tut = { x: e.screenX, y: e.screenY, d: 0, id: e.pointerId }; };
   const oynat = (e: PointerEvent) => { if (!tut) return; const dx = e.screenX - tut.x, dy = e.screenY - tut.y; tut.d += Math.abs(dx) + Math.abs(dy); tut.x = e.screenX; tut.y = e.screenY; if (tut.d < 5) return; if (!surdu) { surdu = true; yz.setPointerCapture(tut.id); yz.classList.add('suruyor'); if (odak >= 0) odakYaz(-1); } hed.x -= dx / sim.s; hed.y -= dy / sim.s; sim.x -= dx / sim.s; sim.y -= dy / sim.s; sinirla(); };
   const birak = () => { if (!tut) return; tut = null; yz.classList.remove('suruyor'); if (surdu) { setTimeout(() => (surdu = false), 0); if (sim.s > 0.8) { const [i] = enYakin(hed.x, hed.y); git(i); } } };
   const enYakin = (x: number, y: number): [number, number] => { let b = 0, en = Infinity; yerler.forEach((p, i) => { const d = Math.hypot(Math.max(0, Math.abs(p.x - x) - adalar[i].w / 2), Math.max(0, Math.abs(p.y - y) - adalar[i].h / 2)) + 0.001 * Math.hypot(p.x - x, p.y - y); if (d < en) { en = d; b = i; } }); return [b, en]; };

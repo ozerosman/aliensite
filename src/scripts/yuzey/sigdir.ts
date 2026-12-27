@@ -2,7 +2,7 @@
 export interface Sigan { arac?: HTMLElement; /** Sahne tuvalinin boyu kısaltılınca bozulan araç */ kismaz?: boolean; kisik?: HTMLElement; tuval?: HTMLCanvasElement }
 /** Uzun araca yan yana düzen: 1 araç iki sütun, 2 yandaki uzun panel iki sütun. Uygulanamıyorsa false. */
 export function duzen(a: Sigan, m: number): boolean {
-  const n = a.arac!; n.classList.remove('yzy-iki'); n.querySelectorAll('.yzy-panel2, .yzy-govde2').forEach((x) => x.classList.remove('yzy-panel2', 'yzy-govde2')); if (!m) return true; if (n.matches('.vahiy')) return false;
+  const n = a.arac!; n.classList.remove('yzy-iki'); n.querySelectorAll('.yzy-panel2, .yzy-govde2').forEach((x) => x.classList.remove('yzy-panel2', 'yzy-govde2')); if (!m) return true; if (n.matches('.vahiy, .lb')) return false; // bölünmez: tek parça geniş sahne
   if (m === 1) { if (n.children.length < 3) return false; n.classList.add('yzy-iki'); return true; }
   let en: HTMLElement | null = null; for (const g of [n, ...n.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *')]) { if (getComputedStyle(g).display !== 'grid') continue; for (const c of [...g.children] as HTMLElement[]) { const k = [...g.children].filter((x) => x !== c && Math.abs((x as HTMLElement).offsetTop - c.offsetTop) < 8) as HTMLElement[]; if (k.length && c.children.length > 1 && c.offsetHeight > 500 && k.every((x) => x.offsetHeight < c.offsetHeight * 0.8) && (!en || c.offsetHeight > en.offsetHeight)) en = c; } }
   if (!en) return false; en.classList.add('yzy-panel2'); en.parentElement!.classList.add('yzy-govde2'); return true;

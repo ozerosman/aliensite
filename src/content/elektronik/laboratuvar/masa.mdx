@@ -62,6 +62,10 @@ Osiloskop ekranını da aynı sonuçtan çiziyorum: devre önce sıfır durumdan
 **Sınırlar.** Probları ×10 (10 MΩ) kabul ettim; 1 MΩ'luk problar 33 kΩ–100 kΩ devrelerde ölçülen $\tau$'yu yaklaşık %5 saptırıyor. Üreteç 50 Ω çıkış direnci taşıyor. Bobinin sargı direnci, diyodun gövde direnci var; kondansatör ve parçaların tel indüktansı ya da kaçak akımı yok. Breadboard'un şeritleri arasındaki kapasite (yaklaşık birkaç pF) hesaba girmiyor; yüksek frekansta gerçek tahtada fark eder. Çözücü açık uç, kısa devre ve topraksız devrede çökmüyor; ne olduğunu ekranın altında yazıyor.
 </Not>
 
+## Multimetre
+
+Masadaki multimetrenin problarını yuvasından çekip deliğe bırak. **DC V** kademesinde alet 10 MΩ'luk bir direnç gibi davranır; devreye paralel bağlarsın, devreden neredeyse hiç akım çekmez. **DC A** kademesinde içinde yalnız 0,1 Ω var; akımın aletin içinden geçmesi için devreyi açıp araya girmen gerekir. Bu kademede probları doğrudan pilin iki ucuna koyarsan 0,1 Ω pili kısa devre eder ve 0,5 A'lik sigorta atar. **Ω** ve **Bip** kendi küçük kaynağıyla ölçer; o yüzden devrede enerji varken okuma yapmaz.
+
 ## Bu sürümde olmayanlar
 
-Multimetre, sigorta ve LED'in yanması bir sonraki sürümde (v0.38.1) gelecek. Hazır devrelerden düşük geçiren süzgeç, RLC rezonansı ve yarım dalga doğrultucu da onunla birlikte eklenecek. Rafta bobin ve diyot şimdiden var; ama bu sürümün sınavı dört RC devresi.
+LED'in yanması ile hazır devrelerden düşük geçiren süzgeç, RLC rezonansı ve yarım dalga doğrultucu daha eklenmedi. Multimetrenin alternatif gerilim (AC) kademesi de yok.

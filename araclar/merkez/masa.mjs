@@ -1,0 +1,22 @@
+// Laboratuvar masasını gerçek fare sürüklemesiyle dener (multimetre, sigorta, raftan parça). Önizleme 4330'da açık olmalı.
+// Çalıştır: node --experimental-strip-types --no-warnings araclar/merkez/masa.mjs · Görüntüler /tmp/mm0..5.png
+import p from 'puppeteer-core';
+const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const g=await b.newPage(),w=t=>new Promise(r=>setTimeout(r,t)),er=[];g.on('pageerror',e=>er.push('PE '+e.message));g.on('console',m=>['error','warning'].includes(m.type())&&er.push(m.text().slice(0,300)));
+await g.setViewport({width:1440,height:900});await g.goto('http://localhost:4330/elektronik/laboratuvar/masa/');await w(3500);let n=0;const c=async()=>{const k=await g.$('[data-sahne]');await g.screenshot({path:`/tmp/mm${n++}.png`})};
+const sc=()=>g.evaluate(()=>{const m=document.querySelector('.lb-mm');return [m.querySelector('.lb-mm-deger').textContent,m.querySelector('.lb-mm-alt').textContent,[...document.querySelectorAll('.lb-tani li')].slice(0,2).map(x=>x.textContent.slice(0,130)),'tasma',m.scrollHeight-m.clientHeight]});
+// delik yerleri: svg koordinati -> ekran
+const {xy}=await import('../../src/scripts/elektronik/lab/kart.ts');
+const ek=q=>g.evaluate(([x,y])=>{const s=document.querySelector('.lb-svg'),t=new DOMPoint(x,y).matrixTransform(s.getScreenCTM()),o=s.closest('[data-yzy-olcek]');if(!o)return [t.x,t.y];const k=+o.dataset.yzyOlcek,f=o.getBoundingClientRect();return [f.x+(t.x-f.x)*k,f.y+(t.y-f.y)*k]},q);
+const tak=async(uc,d)=>{const yr=await g.evaluate(u=>document.querySelector('[data-laboratuvar]').__lab.masa().mm[u],uc);const a=await ek(yr?xy(yr):uc==='kirmizi'?[924,650]:[1034,650]);const h=await ek(xy(d));await g.mouse.move(...a);await g.mouse.down();await g.mouse.move((a[0]+h[0])/2,(a[1]+h[1])/2,{steps:5});await g.mouse.move(...h,{steps:5});await g.mouse.up();await w(400);};
+const kip=async k=>{await g.evaluate(k=>document.querySelector(`[data-mm-kip=${k}]`).click(),k);await w(400)};
+await c();console.log('bos',await sc());
+await tak('kirmizi','13d');await tak('siyah','21T-');console.log('RC orta DC (2 V bekleniyor)',await sc());await c();
+await kip('ohm');console.log('ohm enerjili',await sc());
+// kendi devrem
+const kur=async(par,tel,ek={})=>{await g.evaluate(([p,t,e])=>{const m=document.querySelector('[data-laboratuvar]').__lab.masa();m.parcalar=p;m.teller=t;m.uretec.acik=false;Object.assign(m.kaynak,e.kaynak??{});},[par,tel,ek]);await kip('V');};
+await kur([{id:'R1',tur:'R',deger:1e6,bacak:['5b','10b']}],[]);await tak('kirmizi','5d');await tak('siyah','10d');await kip('ohm');console.log('1M',await sc());await tak('siyah','15d');console.log('acik',await sc());await kip('bip');await tak('siyah','5e');console.log('bip',await sc());await c();
+await kur([{id:'BT1',tur:'PIL',deger:9,bacak:['5b','10b']}],[]);await tak('kirmizi','5d');await tak('siyah','10d');console.log('pil V',await sc());await kip('A');console.log('pil A',await sc());await c();
+await g.evaluate(()=>document.querySelector('[data-mm-sigorta]').click());await w(400);console.log('sigorta takildi, hala paralel',await sc());
+await kur([{id:'R1',tur:'R',deger:1000,bacak:['5b','10b']}],[{id:'w1',a:{j:'ps+'},b:{d:'3a'},renk:'kirmizi'},{id:'w2',a:{j:'ps-'},b:{d:'10a'},renk:'siyah'}],{kaynak:{acik:true}});await tak('kirmizi','3d');await tak('siyah','5d');await g.evaluate(()=>document.querySelector('[data-mm-sigorta]').click());await kip('A');console.log('5V/1k seri (5 mA)',await sc());await tak('siyah','10e');console.log('kaynaga paralel (100 mA, CC)',await sc());await c();
+await g.evaluate(()=>document.querySelector('[data-mm-cikar]').click());await w(300);console.log('cikar',await sc());
+await g.setViewport({width:1100,height:800});await w(800);await c();console.log('dar',await sc());await g.setViewport({width:1440,height:900});await w(900);await kur([],[]);{const a=await g.evaluate(()=>{const r=document.querySelector('.lb-karo').getBoundingClientRect(),o=document.querySelector('.lb').closest('[data-yzy-olcek]'),k=o?+o.dataset.yzyOlcek:1,f=(o??document.body).getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return o?[f.x+(x-f.x)*k,f.y+(y-f.y)*k]:[x,y]});const h=await ek(xy('12c'));await g.mouse.move(...a);await g.mouse.down();await g.mouse.move(h[0]-60,h[1]-40,{steps:5});await g.mouse.move(...h,{steps:5});await g.mouse.up();await w(400);console.log('raftan parca',await g.evaluate(()=>JSON.stringify(document.querySelector('[data-laboratuvar]').__lab.masa().parcalar)));}console.log([...new Set(er)]);await b.close();
