@@ -7,7 +7,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **Bölüşüm (28 Aralık):** Antigravity'de iş 03 (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları Merkez'in işi.
+- **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları Merkez'in işi.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
@@ -36,7 +36,7 @@ GitHub'da GraphQL kapalı, `gh api repos/...` kullan. Etiket, release ve dal sil
 - Yalnız masaüstü. Site fiziği görmek için, sınav çalışmak için değil.
 - Bilgi aşağı akmaz: sayfa gezilen bir yüzeydir, bilgi nesnenin üstünde, türetme defterde. Her branşın kendi anlatım biçimi olur.
 - **Elektronik:** ortada planlanmış bir devre yok, varılacak yer radyo değil. Parçalar kendi sayfalarında kendi işini yapar; ileride bir yerde birbirine bağlanabilir. Radyo kartı yalnız Direnç, Kondansatör ve Bobin'in bugünkü zemini.
-- **Laboratuvar masası şimdilik yeterli (28 Aralık):** oraya yeni iş açma, önerme; AC kademesi de yok.
+- **Laboratuvar masası şimdilik yeterli (28 Aralık):** oraya yeni iş açma, önerme. 03–06 numaralı masa işleri yazılı duruyor; Osman istemeden sıraya alma.
 - **Kuran:** konu ve ayet temelli, gerçek etkileşim, ayetin altında çeviri, mucize iddiası yok. Peygamberler, Hz. Peygamber'in ailesi, sahabe ve siyerde adı geçenler hiçbir biçimde çizilmez. Kaynak uydurulmaz; Tanzil metni aynen.
 - **Kadim Dünya:** ilk medeniyetler, tufan, antik dinler. Osman kendi yazılarını getirecek; o gelene kadar oraya metin yok, ara sıra hatırlat.
 - **Astrobiyoloji:** metinler Osman'ın kitaplardan getireceklerini bekliyor.
