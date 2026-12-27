@@ -566,3 +566,9 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Yüzeyde araç sürükleme:** küçültülmüş araçta `getScreenCTM` de `olcek.ts` içinde aynı ölçüye çevriliyor. Kamera, basılan öğe o anda yeniden çizilse bile aracın içinden başlamıyor (`composedPath`, `yuzey.ts`). `.lb` sahnesi iki sütuna bölünmez.
 - **Çalışma düzeni:** testi yazılabilen iş Antigravity'ye, görünüş ve son denetim Merkez'e. Antigravity'nin kum havuzunda npm yok; derleme ve tarayıcı denetimi hep Merkez'de.
 - **Kalan:** LED'in yanması, süzgeç, RLC, doğrultucu hazır devreleri, AC kademesi.
+
+## v0.52.0'da yapılanlar (Diyotlar)
+- Sayfa `temel-komponentler/diyot` (`duzen: yuzey`): `DiyotSayfa.astro` tek ekran kabuğu, `DiyotYer` bir parça (sahne + defter). Sekmeler `DiyotYer`'lerden üretilir, sahne ilk açılışta kurulur, gizli sahne çizmez.
+- Sahneler `scripts/elektronik/diyot3b/`, hesap `diyot-fizik.ts` (testli). Enerji tepesi 4 birimi aşınca düşey ölçek küçülür ve yazıda söylenir.
+- Merkez düzeltmeleri: köprüdeki 6 Ω devreye bağlandı, p tarafındaki enerji eğrisi düzeltildi (eğim eklemde en dik), Boz'da gövde ışımıyor, gölgeler canlı, köprü ve TVS simgeleri doğru çizildi.
+- Kalan: gerçek GPU'da ölçülmedi; SMBJ12A ve DB107'nin içine inişte eksenel gövde kullanılıyor (defterde yazıyor).

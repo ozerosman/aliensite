@@ -1,0 +1,153 @@
+---
+baslik: Diyot
+ozet: Akımı tek yönde geçirir. Önce anahtarı kendi elinle açıp kapat, sonra diyot aynı işi yapsın; sonra karttan çipe, çipten elektronların önündeki enerji tepesine yaklaş.
+duzen: yuzey
+seviye: giris
+sira: 6
+simge: diyot
+kod: D1
+etiketler: [diyot, doğrultucu, Zener, Schottky, köprü, TVS, 1N4007, p-n eklemi, Shockley, boşaltılmış bölge, enerji tepesi]
+onceki: elektronik/temel-komponentler/bobin
+---
+
+import DiyotSayfa from '@/components/elektronik/DiyotSayfa.astro';
+import DiyotYer from '@/components/elektronik/DiyotYer.astro';
+import DiyotSimge from '@/components/elektronik/DiyotSimge.astro';
+
+<DiyotSayfa ad="Diyot" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }} onceki={{ ad: 'Bobin ve trafo', url: '/elektronik/temel-komponentler/bobin/' }}>
+
+<DiyotYer mod="redresor" ad="Doğrultucu" parca="1N4007">
+
+Bir el dinamonun krankını çeviriyor; çıkan gerilim ileri geri gidip geliyor ve 6 V'luk bir pili şarj etmen gerekiyor. Anahtarı sen tutuyorsun, sonra yerine bir diyot geçiyor, sonra içine iniyorsun.
+
+### Hesap
+
+Akım $i = (v - V_\text{pil})/R$ ve pile giden yük bunun zamana göre toplamı, $Q = \int i\,dt$. Anahtar kapalıyken dalga pilin altına inerse $i$ negatif olur ve pil kaynağa geri verir; bu yüzden anahtarı yalnız dalga 6 V'un üstündeyken kapalı tutmak gerekiyor. Sahnedeki dalga yavaşlatılmış: bir tur 1 s sürüyor, şebekede 20 ms.
+
+Diyot araya girince $v - V_\text{pil} = iR + V_D(i)$ denklemini çözüyorum. Diyotun iletmesi bir enerji tepesinin alçalmasından geliyor. Tepenin yüksekliği $\Phi_0 - V_j/n$ ($V_j$ eklemin kendi gerilimi, $n$ ideallik katsayısı); enerjisi tepeyi aşan elektronların oranı $e^{-\text{tepe}/V_t}$ ve $V_t = kT/q \approx 0{,}026$ V. Akım bu sayımın kendisi: $I = I_s\left(e^{V_j/(nV_t)} - 1\right)$ (Shockley denklemi). Dışarıdaki gerilim $V = V_j + I R_s$, çünkü gövde direnci $R_s$ büyük akımda gerilimin bir kısmını alıyor.
+
+| Satır | Değer | Kaynak |
+|---|---|---|
+| İleri gerilim $V_F$, 1 A'de | tipik 0,93 V, en çok 1,1 V | [onsemi 1N4001-D](https://www.onsemi.com/download/data-sheet/pdf/1n4001-d.pdf), [Vishay 1N4007](https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf) |
+| Ters akım $I_R$ | 5 µA (25 °C), 50 µA (yüksek sıcaklık) | Vishay |
+| Eklem sığası $C_J$ | 15 pF, 4 V'ta | Vishay |
+| Tek vuruş akım dalgası | 30 A | Vishay |
+| Isıl direnç $R_{\theta JA}$ | 50 °C/W; eklem en çok 150 °C | Vishay |
+
+Eğrinin iki noktasından $n$ ve $I_s$'i uydurdum: 0,60 V'ta 50 µA (tipik ileri eğriden okunan nokta) ve 1 A'de 0,93 V (onsemi tipik). Gövde direncini 0,03 Ω'a (tipik değer) sabitledim: $n$'yi 1,8'e sabitleyince iki nokta eksi bir $R_s$ istiyordu, yani fiziksel olmuyordu; bu yüzden $n$'yi uydurdum ve yaklaşık 1,2 çıktı. $R_s$, çipin boyutları ve katkı yoğunlukları datasheet'te yok; hepsi tipik değer.
+
+### Gerçek hayatta
+
+Düşük frekanslı doğrultmada ve rölenin bobinine ters bağlanan serbest dolaşım (flyback) diyodu olarak karşına çıkıyor. Gövdesindeki çizgili uç katot.
+
+<DiyotSimge mod="redresor" />
+
+</DiyotYer>
+
+<DiyotYer mod="kopru" ad="Köprü" parca="DB107">
+
+Aynı krank, aynı pil; bu sefer dalganın negatif yarısını da pile yollaman gerekiyor. Dört anahtar iki çift halinde çalışıyor, sonra yerlerine dört diyot geçiyor.
+
+### Hesap
+
+Kırmızı çift dalga artıyken akımı doğrudan pile götürüyor, mavi çift dalga eksiyken yönü çevirerek götürüyor: iki yarı da pile aynı yönde giriyor, o yüzden pilin aldığı yük tek anahtarın yaklaşık iki katı. Yanlış anda kapattığında akım pilden kaynağa doğru akıyor ve yükünden düşüyor; iki çifti birden kapattığın süre kaynağı kısa devre ettiğin süre, o sürede pile yük gitmiyor.
+
+Diyotlarla yolda iki diyot arka arkaya olduğu için $|v| - V_\text{pil} = iR + 2V_D(i)$: kayıp tek diyotun iki katı, yaklaşık iki volt. DB107'nin gövdesi dört bacaklı küçük bir blok ve içinde dört ayrı diyot var; sahnede kılıfı açık gösterdim ve içine tek bir yongaya iniyorsun, dört kolun hepsi aynı yapıda. Tepenin sayımı doğrultucudakiyle aynı; fark, çıkışa ulaşan gerilimin iki eklemin toplamı kadar düşmesi. Yonganın boyutları ve katkı yoğunlukları datasheet'te yok; tipik değer.
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Her kolun ileri gerilimi | en çok 1,1 V @ 1 A | [Rectron DB107](https://www.mouser.com/datasheet/2/345/db101_107-32844.pdf) |
+| Eklem sıcaklığı | en çok 150 °C | aynı |
+| Isıl direnç | 40 °C/W (tipik değer: okunabilen sayfada yok) | — |
+
+### Gerçek hayatta
+
+Telefon şarj adaptörünün ve laboratuvar güç kaynağının girişindeki dört bacaklı küçük siyah blok. İki ucu alternatif girişe, biri artı biri eksi çıkışa gidiyor.
+
+<DiyotSimge mod="kopru" />
+
+</DiyotYer>
+
+<DiyotYer mod="zener" ad="Zener" parca="1N4733A">
+
+Kaynak yaklaşık 8 ile 13 V arasında oynuyor, çipin 5,1 V'a ihtiyacı var. Önce seri direncin düğmesini sen çeviriyorsun, sonra çipin yanına ters bağlı bir Zener geçiyor.
+
+### Hesap
+
+Yalnız dirençle: $V_o = V_{in}\,R_y/(R + R_y)$ (yük $R_y = 330\ \Omega$). Kaynak oynadıkça çıkış da oranında oynuyor; düğmeyi sürekli çevirmek zorundasın. Zener'le: seri direnç sabit 100 Ω ve $(V_{in} - V_o)/R = V_o/R_y + I_Z(V_o)$. Bu denklemi her karede ikiye bölerek çözüyorum ($I_Z$ ters yöndeki delinme eğrisi). Delinme 5,1 V yakınında neredeyse dikey olduğu için $V_o$ çok az oynuyor; fazlası Zener'den akıyor.
+
+Bedeli: Zener hiç yük olmasa da akım çekiyor ve harcadığı gücü ısıya çeviriyor. Datasheet sınırı 1 W.
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Zener gerilimi | 5,1 V @ 49 mA | [1N4733A](https://www.farnell.com/datasheets/4744121.pdf) |
+| Dinamik empedans | 7 Ω | aynı |
+| Güç | 1 W | aynı |
+| Isıl direnç; eklem sınırı | 175 °C/W; 200 °C | aynı |
+
+Kaynağın dalgalanması ve çipin 330 Ω'luk yük olarak alınması bu sahneye ait varsayımlar; tipik değer.
+
+### Gerçek hayatta
+
+Mikrodenetleyici kartlarında referans gerilim ve giriş koruması olarak: analog girişe konulan Zener, pini beslemeden yüksek gerilimi toprağa akıtıyor.
+
+<DiyotSimge mod="zener" />
+
+</DiyotYer>
+
+<DiyotYer mod="schottky" ad="Schottky" parca="1N5819">
+
+Diyot ileri yönde 1 A iletirken akımı kesiyorsun ve bunu saniyede yüz bin kez yapman gerekiyor. Isıl kamera görünümünde önce 1N4007 deniyor, sonra yuvaya 1N5819 takılıyor.
+
+### Hesap
+
+Akım sıfıra inip bir süre tersine de akıyor: iletim sırasında eklemde birikmiş yük geri boşalıyor ve her anahtarlamada bu yükün enerjisi ısıya dönüyor. Yük denetimine göre geri kaçan yük $Q_{rr} = I_F\,\tau\,e^{-I_F/(a\tau)} + C_j V_R$ ($a$ akımın iniş hızı; $\tau$ azınlık taşıyıcı ömrü). Anahtarlama kaybı $P_{sw} = Q_{rr} V_R f$, iletim kaybı $P_{ic} = V_F I_F/2$ ve eklem sıcaklığı $T_j = T_a + R_\theta (P_{sw} + P_{ic})$; sıcaklık bu hedefe 1,6 saniyelik bir gecikmeyle yaklaşıyor. İniş hızını frekansa bağladım: akım periyodun %5'inde sıfıra iniyor, yani $a = I_F f / 0{,}05$.
+
+Schottky'de depolanan azınlık yükü yok ($\tau = 0$); geri kaçan tek şey eklemin sığası: $Q_{rr} = C_j V_R$. Aynı frekansta bu yaklaşık bin kat küçük.
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| İleri gerilim | 0,34 V @ 0,1 A; 0,9 V @ 3 A | [onsemi 1N5817-19](https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf) |
+| Ters kaçak | 1 mA (25 °C), 10 mA (100 °C) | aynı |
+| Eklem sığası | 110 pF (tipik) | [Diodes Inc. DS23001](https://mrsdprojects.ri.cmu.edu/2025teamb/wp-content/uploads/sites/84/2025/05/diodes.pdf) |
+| Isıl direnç; eklem sınırı | 80 °C/W; 125 °C | onsemi |
+| 1N4007 azınlık ömrü | 3 µs (tipik değer: Vishay $t_{rr}$ vermiyor) | [Vishay 1N4007](https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf) |
+| 1N4007 ısıl direnç | 50 °C/W (tipik değer); eklem sınırı 150 °C | — |
+
+### Gerçek hayatta
+
+Buck ve boost dönüştürücülerde serbest dolaşım diyodu olarak, güneş paneli bloklama diyodu olarak.
+
+<DiyotSimge mod="schottky" />
+
+</DiyotYer>
+
+<DiyotYer mod="tvs" ad="TVS" parca="SMBJ12A">
+
+Parmaktan konnektöre 100 V'luk, birkaç on mikrosaniyelik bir kıvılcım atlıyor ve darbe çipe yürüyor; çipin sınırı 24 V. Önce hattı toprağa bağlayan anahtarı sen kapatmaya çalışıyorsun, sonra hatta hep bağlı duran bir SMBJ12A devralıyor.
+
+### Hesap
+
+Darbe çift üstel: $v(t) = V_{oc}\,(e^{-t/\tau_2} - e^{-t/\tau_1})/N$, $\tau_1 = 3{,}9\ \mu s$, $\tau_2 = 28\ \mu s$ ($N$ tepeyi 1'e getiriyor; tepe yaklaşık 8 µs'de). Çipin gördüğü gerilim TVS yokken bu darbenin kendisi, yani 100 V. TVS varken kaynağın iç direnci $R_s$ ile TVS'in ters eğrisi birlikte çözülüyor: $(V_{oc}(t) - V)/R_s = I_{TVS}(V)$. $R_s$'yi 100 V'ta TVS'in 30,2 A / 19,9 V noktasına uysun diye seçtim, yani kaynak iç direnci modelden.
+
+Sahne darbeyi yaklaşık 100 000 kat yavaşlatıyor: 1 gerçek saniye 10 µs. Darbenin konnektörden çipe yürüyüşü gerçekte nanosaniyeler sürer; burada darbenin kendi yavaşlığında gösteriliyor. İnsan tepkisi yaklaşık 150 ms, yani 150 000 µs: darbe 90 µs'de bitiyor, bu yüzden anahtarı ancak darbeden önce kapatmış olursan işe yarıyor ve o zaman da hat çalışmıyor.
+
+SMBJ12A'nın gövdesi SMB paketi; içine inerken aynı eksenel gövdeyi kullanıyorum, yani yonganın dışındaki kılıf şeklini gerçek parçayla aynı gösterme iddiam yok.
+
+| Satır | Değer | Kaynak |
+| --- | --- | --- |
+| Çalışma gerilimi (en çok) | 12 V; kaçak 5 µA | [onsemi SMBJ12A](https://www.onsemi.com/pdf/datasheet/smbj12aont3-d.pdf) |
+| Delinme gerilimi | 13,75 V @ 1 mA (tipik) | aynı |
+| Kenetleme | 19,9 V @ 30,2 A | aynı |
+| Tepe darbe gücü | 600 W (10/1000 µs) | aynı |
+| Çip sınırı 24 V; 100 V darbe | sahnenin varsayımı (tipik değer) | — |
+
+### Gerçek hayatta
+
+Dış dünyaya açılan bir hattın girişinde (örneğin USB ya da bir sensör kablosu); çipin yanında, hat ile toprak arasında.
+
+<DiyotSimge mod="tvs" />
+
+</DiyotYer>
+
+</DiyotSayfa>

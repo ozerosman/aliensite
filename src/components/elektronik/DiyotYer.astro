@@ -1,0 +1,10 @@
+---
+// Diyot sayfasında tek bir parça: sahnesi ve defteri. İçine yazılan metin deftere gider.
+import DiyotSahne from './DiyotSahne.astro';
+interface Props { mod: 'redresor' | 'kopru' | 'zener' | 'schottky' | 'tvs'; ad: string; parca: string }
+const { mod, ad, parca } = Astro.props;
+---
+<section class="dy-yer" data-dy-yer={mod} data-ad={ad} data-parca={parca} aria-label={`${ad}, ${parca}`}>
+  <DiyotSahne mod={mod} />
+  <aside class="dy-defter yazi" aria-label={`${ad} defteri`} data-dy-defter><button type="button" class="dy-kapat" data-dy-kapat aria-label="Defteri kapat">×</button><h2>{ad} <small>{parca}</small></h2><slot /></aside>
+</section>
