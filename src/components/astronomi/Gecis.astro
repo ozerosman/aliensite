@@ -1,0 +1,94 @@
+---
+// Yıldız önünden gezegen geçişi. Hesap gecis.ts, sahne gecis-sahne.ts.
+---
+
+<figure class="gg" data-gezegen-gecisi>
+  <div class="gg-ust">
+    <div class="gg-hazir" role="group" aria-label="Hazır gezegenler">
+      <button class="dugme" type="button" data-hazir="dunya" aria-pressed="false">Dünya</button>
+      <button class="dugme" type="button" data-hazir="jupiter" aria-pressed="false">Jüpiter</button>
+      <button class="dugme" type="button" data-hazir="hd209458b" aria-pressed="true">HD 209458 b</button>
+    </div>
+    <label class="gg-ayar">
+      <span>Gezegenin boyu · <output data-cikti="k"></output></span>
+      <input type="range" data-giris="k" min="0" max="1000" step="1" value="800" />
+    </label>
+    <button class="dugme" type="button" data-is="gecir" aria-pressed="false">Geçir</button>
+  </div>
+
+  <canvas class="gg-yildiz" data-yildiz aria-label="Kenar kararmalı yıldız ve önünden sürüklenen gezegen diski"></canvas>
+  <canvas class="gg-egri" data-egri aria-label="Gezegen geçerken yıldız parlaklığının ışık eğrisi"></canvas>
+
+  <p class="gg-sonuc" data-sonuc aria-live="polite"></p>
+</figure>
+
+<style>
+  .gg {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .gg-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .gg-hazir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .gg-ayar {
+    display: grid;
+    gap: 0.1rem;
+    flex: 1 1 200px;
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .gg-ayar output {
+    color: var(--metin);
+  }
+  .gg-ayar input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+    height: 24px;
+  }
+  .gg canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .gg-yildiz {
+    height: clamp(290px, 44vh, 360px);
+    cursor: grab;
+  }
+  .gg-yildiz:active {
+    cursor: grabbing;
+  }
+  .gg-egri {
+    height: 175px;
+  }
+  .gg-sonuc {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.92rem;
+    color: var(--metin);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-gezegen-gecisi]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/gecis-sahne')).kur(kok))),
+  );
+</script>

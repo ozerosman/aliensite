@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.76.0
+Son güncelleme: 28 Aralık 2026, v0.77.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -591,3 +591,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Yıldızlara yolculuk** (iş 08): sayfa `fizik/ozel-gorelilik/yildizlara-yolculuk`, hesap `gorelilik/ivmeli.ts` (testli), çizim `yolculuk.ts`. Altın çizgiler gezginin saatinde eşit süreler. Yakıt, hedeflerin hareketi ve evrenin genişlemesi yok, sayfada yazıyor.
 - **He⁺ ve Li²⁺ tayfı** (iş 09): `iyonNm` (`kimya/atom.ts`). İyon seçilince resim aynı kalır, ölçek Z kat küçülür (hidrojen benzeri orbital 1/Z ile ölçeklenir). 0,3 nm'lik fark şeritte ayırt edilmez, cümlede yazıyor.
 - **Elektron çiftlerinin itişmesi** (iş 10): `kimya/cift-itme.ts`, yalnız hesap ve test; sahnesi yok.
+
+## v0.77.0'da yapılanlar (altı yeni sayfa, işler 11-16, kod Antigravity)
+- **Çift sarkaç** `fizik/klasik-mekanik/cift-sarkac` (`fizik/cift-sarkac.ts`), **çarpışan moleküller** `kimya/carpisan-molekuller` (`kimya/gaz.ts`), **gezegen geçişi** `astronomi/samanyolu/gezegen-gecisi` (`astronomi/gecis.ts`), **Lagrange noktaları** `astronomi/gunes-sistemi/lagrange-noktalari` (`astronomi/lagrange.ts`), **eğim alanı** `matematik-tezgahi/diferansiyel-denklemler/egim-alani` (`tezgah/egimAlani.ts`), **çan eğrisi** `matematik-tezgahi/olasilik/zarlardan-can-egrisi` (`matematik/dagilim.ts`). Hesapların hepsi testli.
+- Merkez: sayfa metinleri yazıldı. Sallanan sarkaç tutulunca öbür top eski açısına sıçramıyor. Gaz kutusunun oranı tuvalle aynı (toplar değmeden çarpışıyor görünüyordu). Sıcaklık ya da eşik değişince çarpışma sayımı baştan başlıyor. Lagrange'da eş yükselti çizgileri görünür oldu.
+- Sınırlar sayfalarda yazıyor: sürtünmesiz sarkaç, iki boyutlu gaz, örnek kenar kararması katsayıları, çember yörünge.

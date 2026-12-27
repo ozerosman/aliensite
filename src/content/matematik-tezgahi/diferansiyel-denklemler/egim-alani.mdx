@@ -1,0 +1,33 @@
+---
+baslik: Eğim alanı
+ozet: Bir diferansiyel denklem her noktada eğimi söyler; bir noktaya tıklayınca çözüm eğrisi bu çizgileri izleyerek akar.
+seviye: giris
+sira: 1
+etiketler: [diferansiyel denklem, eğim alanı, Euler, Runge-Kutta]
+---
+
+import EgimAlani from '@/components/tezgah/EgimAlani.astro';
+
+Denklemi yaz ya da hazır birini seç, düzlemde bir yere tıkla; çözüm eğrisi eğim çizgilerini izleyerek iki yana aksın.
+
+<EgimAlani />
+
+## Denklem ne söylüyor?
+
+Alışılmış denklemde bir sayı arıyorum. Diferansiyel denklemde aradığım şey bir eğri. $y' = f(x, y)$ bana eğrinin kendisini vermiyor, yalnız şunu söylüyor: buradan geçiyorsan eğimin bu olsun. Ekrandaki her küçük çizgi o noktadaki eğim.
+
+Bir yere tıklayınca eğri o noktadan başlıyor ve her yerde çizgilere teğet kalarak ilerliyor. Aynı denklemin sonsuz çözümü var; hangisi olduğunu başladığım yer seçiyor. Bu yüzden diferansiyel denklemin yanında hep bir başlangıç koşulu verilir.
+
+## Bilgisayar bunu nasıl çiziyor?
+
+En basit yol: bulunduğun yerin eğimiyle kısa bir adım at, yeni yerin eğimine bak, bir adım daha. Buna Euler yöntemi deniyor. "Euler ile karşılaştır"ı aç, adımı büyüt: kırık çizgi gerçek eğriden uzaklaşıyor, çünkü eğim adım boyunca değişiyor ama o baştaki eğimle gidiyor.
+
+$-20y$ denklemini seç ve adımı 0,1'in üstüne çıkar. Çözüm hızla sıfıra inmesi gerekirken Euler her adımda sıfırın öbür yanına daha uzağa sıçrıyor. Denklem değil, yöntem patlıyor.
+
+Mavi eğriyi Runge-Kutta ile çiziyorum. Her adımda eğime dört yerde bakıp ağırlıklı ortalamasını alıyor.
+
+## Denenecekler
+
+- `y`: büyüklüğüyle orantılı büyüme. Faiz, bakteri, ters işaretlisi radyoaktif bozunma.
+- `y*(1-y)`: önce büyüme, sonra doyma. 1'in üstünden ve altından başlat, ikisi de 1'e gidiyor.
+- Kutuya `y^2` yaz: eğri sonlu bir $x$'te sonsuza kaçıyor.

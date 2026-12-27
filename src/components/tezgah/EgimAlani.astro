@@ -1,0 +1,130 @@
+---
+// Eğim alanı aracı. Hesap egimAlani.ts, sahne egimAlaniTezgahi.ts.
+import { HAZIR_DENKLEMLER } from '../../scripts/tezgah/egimAlani';
+---
+
+<figure class="ea" data-egim-alani>
+  <div class="ea-ust">
+    <label class="ea-girdi">
+      <span>y′ =</span>
+      <input type="text" data-ifade value="x - y" spellcheck="false" autocomplete="off" aria-label="Diferansiyel denklem sağ tarafı f(x, y)" />
+    </label>
+    <div class="ea-hazir" role="group" aria-label="Hazır denklemler">
+      {HAZIR_DENKLEMLER.map((d) => (
+        <button class="dugme" type="button" data-hazir={d.ifade} aria-pressed={d.ifade === 'x - y' ? 'true' : 'false'}>
+          {d.etiket}
+        </button>
+      ))}
+    </div>
+    <div class="ea-isler">
+      <button class="dugme" type="button" data-is="euler" aria-pressed="false">Euler ile karşılaştır</button>
+      <button class="dugme" type="button" data-is="temizle">Temizle</button>
+    </div>
+  </div>
+
+  <p class="ea-hata" data-hata hidden role="alert"></p>
+
+  <div class="ea-euler" data-euler-satir hidden>
+    <label class="ea-adim">
+      <span>Euler adımı h = <output data-cikti="h">0,25</output></span>
+      <input type="range" data-giris="h" min="0.01" max="1" step="0.01" value="0.25" />
+    </label>
+  </div>
+
+  <canvas class="ea-sahne" data-tuval aria-label="Eğim alanı ve tıklanan noktalardan geçen çözüm eğrileri"></canvas>
+</figure>
+
+<style>
+  .ea {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .ea-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+  }
+  .ea-girdi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.95rem;
+    color: var(--metin);
+  }
+  .ea-girdi input {
+    width: 11.5rem;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 8px;
+    background: var(--zemin);
+    color: var(--metin);
+    font-family: var(--yazi-hud);
+    font-size: 0.95rem;
+  }
+  .ea-hazir,
+  .ea-isler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .ea-isler {
+    margin-left: auto;
+  }
+  .ea-hata {
+    margin: 0;
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--sicak, #f59e0b);
+    color: var(--sicak, #f59e0b);
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+  }
+  .ea-euler {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ea-adim {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    max-width: 380px;
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .ea-adim output {
+    color: var(--metin);
+  }
+  .ea-adim input[type='range'] {
+    flex: 1;
+    accent-color: var(--sicak, var(--vurgu));
+    height: 24px;
+  }
+  .ea-sahne {
+    width: 100%;
+    height: clamp(380px, 56vh, 510px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-egim-alani]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/tezgah/egimAlaniTezgahi')).kur(kok))),
+  );
+</script>

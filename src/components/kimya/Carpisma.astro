@@ -1,0 +1,124 @@
+---
+// Çarpışan moleküller simülasyonu. Hesap gaz.ts, sahne gaz-sahne.ts.
+---
+
+<figure class="gm" data-gaz-carpisma>
+  <div class="gm-ust">
+    <label class="gm-ayar">
+      <span>Sıcaklık T = <output data-cikti="T">1,0</output></span>
+      <input type="range" data-giris="T" min="0.3" max="4" step="0.1" value="1" />
+    </label>
+    <label class="gm-ayar">
+      <span>Eşik Eₐ = <output data-cikti="Ea">3,0</output></span>
+      <input type="range" data-giris="Ea" min="0" max="6" step="0.1" value="3" />
+    </label>
+    <div class="gm-dugmeler">
+      <button class="dugme" type="button" data-is="bastan">Baştan</button>
+      <button class="dugme" type="button" data-is="dur" aria-pressed="false">Dur</button>
+    </div>
+  </div>
+
+  <div class="gm-alan">
+    <canvas class="gm-kutu" data-kutu aria-label="İki boyutlu kutuda çarpışan A ve B molekülleri"></canvas>
+    <div class="gm-grafikler">
+      <canvas class="gm-grafik" data-hiz aria-label="Moleküllerin hız dağılımı ve Maxwell-Boltzmann eğrisi"></canvas>
+      <canvas class="gm-grafik" data-kalan aria-label="Kalan A moleküllerinin zamana göre sayısı"></canvas>
+    </div>
+  </div>
+
+  <p class="gm-sonuc" data-sonuc aria-live="polite"></p>
+</figure>
+
+<style>
+  .gm {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.6rem;
+  }
+  .gm-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.2rem;
+  }
+  .gm-ayar {
+    display: grid;
+    gap: 0.15rem;
+    flex: 1 1 180px;
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .gm-ayar output {
+    color: var(--metin);
+  }
+  .gm-ayar input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+    height: 24px;
+  }
+  .gm-dugmeler {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  .gm-alan {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(240px, 1fr);
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .gm canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .gm-kutu {
+    height: clamp(340px, 52vh, 450px);
+  }
+  .gm-grafikler {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .gm-grafik {
+    height: 100%;
+    min-height: 165px;
+  }
+  .gm-sonuc {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.92rem;
+    color: var(--metin);
+  }
+  @media (max-width: 780px) {
+    .gm-alan {
+      grid-template-columns: 1fr;
+    }
+    .gm-kutu {
+      height: 320px;
+    }
+    .gm-grafikler {
+      grid-template-rows: auto;
+      grid-template-columns: 1fr 1fr;
+    }
+    .gm-grafik {
+      height: 170px;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-gaz-carpisma]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/kimya/gaz-sahne')).kur(kok))),
+  );
+</script>

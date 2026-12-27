@@ -1,0 +1,70 @@
+---
+// Lagrange noktaları sahnesi. Hesap lagrange.ts, sahne lagrange-sahne.ts.
+---
+
+<figure class="lg" data-lagrange>
+  <div class="lg-ust">
+    <div class="lg-grup" role="group" aria-label="Cisim çifti">
+      <button class="dugme" type="button" data-cift="dunya-ay" aria-pressed="true">Dünya–Ay</button>
+      <button class="dugme" type="button" data-cift="gunes-jupiter" aria-pressed="false">Güneş–Jüpiter</button>
+      <button class="dugme" type="button" data-cift="gunes-dunya" aria-pressed="false">Güneş–Dünya (yakın)</button>
+    </div>
+    <div class="lg-grup" role="group" aria-label="Hız ve temizleme">
+      <button class="dugme" type="button" data-hiz="1" aria-pressed="true">1×</button>
+      <button class="dugme" type="button" data-hiz="4" aria-pressed="false">4×</button>
+      <button class="dugme" type="button" data-is="temizle">Temizle</button>
+    </div>
+  </div>
+
+  <canvas class="lg-sahne" data-tuval aria-label="Birlikte dönen çerçevede beş Lagrange noktası, eş yükselti çizgileri ve bırakılan taşların yolları"></canvas>
+
+  <p class="lg-not" data-not aria-live="polite"></p>
+</figure>
+
+<style>
+  .lg {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .lg-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .lg-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .lg-sahne {
+    width: 100%;
+    height: clamp(380px, 56vh, 520px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .lg-not {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-lagrange]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/lagrange-sahne')).kur(kok))),
+  );
+</script>
