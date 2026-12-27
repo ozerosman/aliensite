@@ -57,6 +57,13 @@ export function dogrula(x: unknown): Masa | null {
     tetikKaynak: s.tetikKaynak === 'ch2' ? 'ch2' : 'ch1', tetikSeviye: sayi(s.tetikSeviye, -50, 50, 0), kenar: s.kenar === 'in' ? 'in' : 'yuk',
     mod: s.mod === 'xy' ? 'xy' : 'yt', math: s.math !== false,
   };
+  if (o.mm && typeof o.mm === 'object') {
+    const q = o.mm as Record<string, unknown>;
+    const kip = q.kip === 'A' || q.kip === 'ohm' || q.kip === 'bip' ? q.kip : 'V';
+    const kirmizi = typeof q.kirmizi === 'string' && gecerli(q.kirmizi) ? q.kirmizi : null;
+    const siyah = typeof q.siyah === 'string' && gecerli(q.siyah) ? q.siyah : null;
+    m.mm = { kip, kirmizi, siyah, sigortaAtik: q.sigortaAtik === true };
+  }
   return m;
 }
 

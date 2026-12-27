@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.66.1
+Son güncelleme: 27 Aralık 2026, v0.71.0
 
 ## Sürüm
 - **v0.66.1 · Arı sayfasında iş kullanıcıda.** Arı fareyi izliyor (`fare`), evler/petek/çiçekler onun hareketiyle doluyor, bitince ileri oku parlıyor (`tamam`). Duraklara `ceviri` alanı geldi: yayımlanmış meal değil, kelime karşılıklarından sade Türkçe; Osman okuyup onaylayacak. Yeni konularda da çeviri ve gerçek etkileşim şart. Müzikten doğan sahneler `docs/sahne-fikirleri.md`. Elementropol ve Ekzobahçe sevilmedi, Kuarkipel düşünülüyor.
@@ -558,3 +558,9 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Kuran › Konular › Mağara (Kehf 25-26):** `data/kuran/konu/magara.json`, çizim `scripts/kuran/konu/magara.ts`, hesap `takvim.ts`. Kimse çizilmiyor. Güneş/Ay takvimi bir yorum olarak veriliyor (İbn Kesir); çoğunluğun ve Katâde ile Mutarrif'in okuması defterde yan yana.
 - **Takımyıldızı çizimi:** `cizimSirasi` (gokyuzu.ts) çizgileri tek elden sıralar, `gokyuzu-cizim.ts` ışığı yürütür. Fikir Osman'ın pandemide yaptığı Uçan Balık videosundan.
 - **Hidrojenin tayfı:** `scripts/kimya/tayf.ts`; dalga boyları Rydberg'den, geçişler nd'den 2p'ye ve 2p'den 1s'e. Öbür elementler için ölçülmüş çizgi verisi gerekir, eklenmedi. Fikir Osman'ın hidrojen kartından.
+
+## v0.71.0'da yapılanlar
+- **Laboratuvar › multimetre:** `scripts/elektronik/lab/multimetre.ts` (testli): DC V 10 MΩ, DC A 0,1 Ω + 0,5 A sigorta, Ω ve Bip kendi kaynağıyla. Kodu Antigravity (Gemini) `elektronik-multimetre` dalında yazdı; Merkez tarayıcıda denedi. Üreteç açıkken en çok 0,2 s beklenir; çok yavaş RC'de ortalama oturmamış olabilir.
+- **Yüzeyde araç sürükleme:** küçültülmüş araçta `getScreenCTM` de `olcek.ts` içinde aynı ölçüye çevriliyor. Kamera, basılan öğe o anda yeniden çizilse bile aracın içinden başlamıyor (`composedPath`, `yuzey.ts`). `.lb` sahnesi iki sütuna bölünmez.
+- **Çalışma düzeni:** testi yazılabilen iş Antigravity'ye, görünüş ve son denetim Merkez'e. Antigravity'nin kum havuzunda npm yok; derleme ve tarayıcı denetimi hep Merkez'de.
+- **Kalan:** LED'in yanması, süzgeç, RLC, doğrultucu hazır devreleri, AC kademesi.
