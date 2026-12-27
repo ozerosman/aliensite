@@ -104,7 +104,7 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
     if (ac.cizgi) for (const t of takimlar) {
       const s = t === sec;
       if (s && ozYil !== 0) {
-        c.strokeStyle = RS.secili; c.globalAlpha = 0.28; c.lineWidth = 1.2; c.setLineDash([5, 5]); c.beginPath();
+        c.strokeStyle = RS.secili; c.globalAlpha = 0.65; c.lineWidth = 1.4; c.setLineDash([5, 5]); c.beginPath();
         for (const p of ham.cizgi[t.k]) for (let i = 1; i < p.length; i++) {
           const p1 = ekr(G.carp(M, v0[p[i - 1]])), p2 = ekr(G.carp(M, v0[p[i]]));
           if (!p1 || !p2 || Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) > W) continue;
@@ -174,7 +174,7 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
       c.globalAlpha = 1;
     }
     if (ozYil !== 0) {
-      c.strokeStyle = RS.secili; c.lineWidth = 1.2; c.globalAlpha = 0.28; c.setLineDash([5, 5]); c.beginPath();
+      c.strokeStyle = RS.secili; c.lineWidth = 1.4; c.globalAlpha = 0.65; c.setLineDash([5, 5]); c.beginPath();
       for (const p of ham.cizgi[sec.k]) for (let i = 1; i < p.length; i++) { if (!iy0[p[i - 1]] || !iy0[p[i]]) continue; const a = izd(yr0(p[i - 1])), b = izd(yr0(p[i])); if (a && b) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } }
       c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
@@ -247,6 +247,10 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
       s = { hic: `${sec.tr} buradan hiç doğmuyor.`, kismi: `${sec.tr} buradan bütün olarak görünmüyor; bir kısmı ufkun altında kalıyor.`, hep: `${sec.tr} buradan hiç batmıyor: kutbun etrafında dönüyor.`, dogar: `${sec.tr} buradan doğuyor ve batıyor.` }[g];
       s += a0 <= -89.9 && a1 >= 89.9 ? '' : a1 >= 89.9 ? ` ${en(a0)} enleminin kuzeyindeki her yerden bütünüyle görülebilir.` : a0 <= -89.9 ? ` ${en(a1)} enleminin güneyindeki her yerden bütünüyle görülebilir.` : ` ${en(a0)} ile ${en(a1)} enlemleri arasından bütünüyle görülebilir.`;
       if (secYuk > 0 && gunesY > -6 && !ac.gunessiz) s += ' Şu an ufkun üstünde ama hava aydınlık.';
+    }
+    if (ozTablo && ozYil !== 0) { // enlem ve ışık cümleleri bugünkü gök içindir; kaymışken neyin değiştiğini söyle
+      const kay = (i: number) => Math.acos(Math.min(1, G.nokta(v0[i], Y[i].v))) / D, enc = sec.ys.reduce((a, b) => (kay(b) > kay(a) ? b : a));
+      s = `Kesikli çizgi bugünkü şekil. En çok kayan yıldızı ${yildizAdi(enc)}: ${yilYazisi(ozYil).replace(/ (sonra|önce)$/, '')} içinde ${say(kay(enc), 1)}° yer değiştiriyor.`;
     }
     if (cumle.textContent !== s) cumle.textContent = s;
   }
