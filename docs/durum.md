@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.71.0
+Son güncelleme: 27 Aralık 2026, v0.72.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -572,3 +572,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - Sahneler `scripts/elektronik/diyot3b/`, hesap `diyot-fizik.ts` (testli). Enerji tepesi 4 birimi aşınca düşey ölçek küçülür ve yazıda söylenir.
 - Merkez düzeltmeleri: köprüdeki 6 Ω devreye bağlandı, p tarafındaki enerji eğrisi düzeltildi (eğim eklemde en dik), Boz'da gövde ışımıyor, gölgeler canlı, köprü ve TVS simgeleri doğru çizildi.
 - Kalan: gerçek GPU'da ölçülmedi; SMBJ12A ve DB107'nin içine inişte eksenel gövde kullanılıyor (defterde yazıyor).
+
+## v0.72.0'da yapılanlar
+- **Masaya üç hazır devre:** süzgeç, RLC, doğrultucu (`lab/hazir.ts`; kod Antigravity, iş 01). `HazirDevre` artık parça, tel, üreteç ve osiloskop farkı taşıyor. Tarayıcıda düğmeler denendi.
+- **Faz ölçümü:** iki kanaldan biri sinüs değilse (yarım dalga) faz yazılmıyor (`olcu.ts`).
+- Sırada iş 02 (LED'in ışığı).

@@ -38,12 +38,15 @@ test('hazır RC: düğümler doğru çıkıyor (Vin, VC, toprak), toprak = prob 
 });
 
 test('RC: osiloskopta ölçülen τ = R·C (dört hazır devre, %2 içinde)', () => {
-  for (const h of HAZIRLAR) {
+  const rcler = HAZIRLAR.filter((h) => h.id.startsWith('rc-'));
+  assert.equal(rcler.length, 4);
+  for (const h of rcler) {
     const m = hazirKur(h.id);
     const iz = osiloskopCoz(m);
     assert.ok(iz.tetikSure !== null, `${h.id}: tetik bulundu`);
     assert.ok(iz.olc.tau, `${h.id}: τ ölçülemedi`);
-    yakin(iz.olc.tau!.tau, h.r * h.c, 0.02, h.id);
+    const rc = h.parcalar[0].deger * h.parcalar[1].deger;
+    yakin(iz.olc.tau!.tau, rc, 0.02, h.id);
     // pencere, tetikten önce 2 bölme gösteriyor
     assert.ok(Math.abs(iz.olc.tau!.tKenar - 2 * m.osk.tdiv) < m.osk.tdiv * 0.05, `${h.id}: kenar 2. bölmede`);
     // CH1 kare dalga: 1 V ile 3 V arası, CH2 CH1'den düşük/yüksek olamaz
@@ -136,4 +139,102 @@ test('kayıt: gidiş-dönüş aynı devreyi verir; bozuk veri reddedilir; bağla
   const u = dogrula({ s: 1, parcalar: [{ tur: 'R', deger: Infinity, bacak: ['1a', '2a'], id: '<script>' }], teller: [], uretec: { f: -5, vpp: 1e9 } })!;
   assert.ok(Number.isFinite(u.parcalar[0].deger) && !/[<>]/.test(u.parcalar[0].id));
   assert.ok(u.uretec.f >= 0.1 && u.uretec.vpp <= 20);
+});
+
+test('hazır devreler: yedi devre, paylaşımsız yeni nesneler, 2–5 periyot ve RC dönüşü', () => {
+  assert.deepEqual(
+    HAZIRLAR.map((h) => h.id),
+    ['rc-33k-4n7', 'rc-33k-10n', 'rc-33k-47n', 'rc-100k-47n', 'suzgec', 'rlc', 'dogrultucu'],
+  );
+  const tdiv125 = new Set([1e-6, 2e-6, 5e-6, 10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3]);
+  for (const id of ['suzgec', 'rlc', 'dogrultucu']) {
+    const a = hazirKur(id), b = hazirKur(id);
+    assert.notEqual(a, b);
+    assert.notEqual(a.parcalar, b.parcalar);
+    assert.notEqual(a.parcalar[0], b.parcalar[0]);
+    assert.notEqual(a.parcalar[0].bacak, b.parcalar[0].bacak);
+    assert.notEqual(a.teller, b.teller);
+    assert.notEqual(a.teller[0].a, b.teller[0].a);
+    assert.notEqual(a.uretec, b.uretec);
+    assert.notEqual(a.osk, b.osk);
+    a.parcalar[0].deger = 12345;
+    a.parcalar[0].bacak[0] = '1a';
+    assert.notEqual(b.parcalar[0].deger, 12345);
+    assert.notEqual(b.parcalar[0].bacak[0], '1a');
+    assert.ok(tdiv125.has(b.osk.tdiv), `${id}: tdiv 1-2-5 dizisinde`);
+    const periyot = 10 * b.osk.tdiv * b.uretec.f;
+    assert.ok(periyot >= 2 && periyot <= 5, `${id}: ekranda ${periyot} periyot`);
+    assert.equal(b.uretec.sekil, 'sin');
+    assert.equal(b.uretec.ofset, 0);
+    assert.equal(b.osk.tetikSeviye, 0);
+  }
+  const rc = hazirKur('rc-33k-4n7');
+  assert.equal(rc.uretec.sekil, 'kare');
+  assert.equal(rc.uretec.f, 100);
+  assert.equal(rc.uretec.ofset, 2);
+});
+
+test('hazır süzgeç: 1,6 kHz / 160 Hz / 16 kHz oran ve faz (%3 içinde), tanı boş', () => {
+  const m = hazirKur('suzgec');
+  const iz = osiloskopCoz(m);
+  assert.deepEqual(iz.tani, []);
+  yakin(iz.olc.vpp2 / iz.olc.vpp1, 0.705, 0.03, 'suzgec 1,6 kHz oran');
+  assert.ok(iz.olc.faz !== null);
+  yakin(iz.olc.faz!, -45, 0.03, 'suzgec 1,6 kHz faz');
+
+  const mLo = hazirKur('suzgec');
+  mLo.uretec.f = 160; mLo.osk.tdiv = 2e-3;
+  const izLo = osiloskopCoz(mLo);
+  yakin(izLo.olc.vpp2 / izLo.olc.vpp1, 0.994, 0.03, 'suzgec 160 Hz oran');
+
+  const mHi = hazirKur('suzgec');
+  mHi.uretec.f = 16000; mHi.osk.tdiv = 20e-6;
+  const izHi = osiloskopCoz(mHi);
+  yakin(izHi.olc.vpp2 / izHi.olc.vpp1, 0.099, 0.03, 'suzgec 16 kHz oran');
+});
+
+test('hazır RLC: 15,9 kHz rezonansta giriş 2,69 V ve çıkış 2,65 V, 8 kHz çıkış 0,268 V ve +86°, tanı boş', () => {
+  const m = hazirKur('rlc');
+  const iz = osiloskopCoz(m);
+  assert.deepEqual(iz.tani, []);
+  yakin(iz.olc.vpp1, 2.69, 0.03, 'RLC 15,9 kHz Vpp1');
+  yakin(iz.olc.vpp2, 2.65, 0.03, 'RLC 15,9 kHz Vpp2');
+  assert.ok(iz.olc.faz !== null && Math.abs(iz.olc.faz! - 1) < 1.0, `RLC 15,9 kHz faz=${iz.olc.faz}`);
+
+  const m8 = hazirKur('rlc');
+  m8.uretec.f = 8000; m8.osk.tdiv = 50e-6;
+  const iz8 = osiloskopCoz(m8);
+  yakin(iz8.olc.vpp2, 0.268, 0.03, 'RLC 8 kHz Vpp2');
+  assert.ok(iz8.olc.faz !== null);
+  yakin(iz8.olc.faz!, 86, 0.03, 'RLC 8 kHz faz');
+});
+
+test('hazır doğrultucu: yüksüz 0–4,17 V; 100 µF paralel takılınca 2,95–3,44 V, tanı boş', () => {
+  const m = hazirKur('dogrultucu');
+  const iz = osiloskopCoz(m);
+  assert.deepEqual(iz.tani, []);
+  const [lo, hi] = O.aralik(iz.ch2);
+  assert.ok(Math.abs(lo) < 0.02, `doğrultucu en az=${lo}`);
+  yakin(hi, 4.17, 0.03, 'doğrultucu en çok');
+  assert.equal(iz.olc.faz, null, 'yarım dalganın fazı yazılmaz');
+
+  // 1 kΩ'a paralel 100 µF (13d–19d, artı 13d)
+  const mC = hazirKur('dogrultucu');
+  mC.parcalar.push({ id: 'C1', tur: 'CE', deger: 100e-6, bacak: ['13d', '19d'] });
+  const izC = osiloskopCoz(mC);
+  assert.deepEqual(izC.tani, []);
+  const [loC, hiC] = O.aralik(izC.ch2);
+  yakin(loC, 2.95, 0.03, 'doğrultucu+100µF en az');
+  yakin(hiC, 3.44, 0.03, 'doğrultucu+100µF en çok');
+});
+
+test('kayıt ve bağlantı: yeni hazır devreler gidiş-dönüş aynı masayı verir', async () => {
+  for (const id of ['suzgec', 'rlc', 'dogrultucu']) {
+    const m = hazirKur(id);
+    const g = metindenMasa(metne(m));
+    assert.deepEqual(g, m, `${id} metin gidiş-dönüş`);
+    const link = await baglantiMetni(m);
+    const g2 = await baglantidanMasa(link);
+    assert.deepEqual(g2, m, `${id} bağlantı gidiş-dönüş`);
+  }
 });
