@@ -7,19 +7,24 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 01 | [Masaya üç hazır devre](01-hazir-devreler.md) | `lab-hazir-devreler` | bitti |
 | 02 | [LED akıma göre yansın, fazla akımda bozulsun](02-led-isik.md) | `lab-led-isik` | bitti |
 | 03 | [Multimetreye AC kademesi](03-ac-kademe.md) | `lab-paket-1` | beklemede |
-| 04 | [Osiloskop hesabını hızlandır](04-cozucu-hizi.md) | `lab-cozucu-hizi` | sırada |
+| 04 | [Osiloskop hesabını hızlandır](04-cozucu-hizi.md) | `lab-cozucu-hizi` | denetim bekliyor |
 | 05 | [Rafa Zener ve Schottky](05-zener-schottky.md) | `lab-paket-1` | beklemede |
 | 06 | [İki hazır devre: LED kısma, Zener](06-hazir-led-zener.md) | `lab-paket-1` | beklemede |
 | 07 | [Takımyıldızları zamanla bozulsun](07-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | bitti |
 | 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | bitti |
 | 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | bitti |
 | 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | bitti |
-| 11 | [Fizik: çift sarkaç](11-cift-sarkac.md) | `gece-paketi-1` | sırada |
-| 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | sırada |
-| 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | sırada |
-| 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | sırada |
-| 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | sırada |
-| 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | sırada |
+| 11 | [Fizik: çift sarkaç](11-cift-sarkac.md) | `gece-paketi-1` | denetim bekliyor |
+| 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | denetim bekliyor |
+| 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | denetim bekliyor |
+| 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | denetim bekliyor |
+| 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | denetim bekliyor |
+| 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | denetim bekliyor |
+| 17 | [Fizik: dalga paketi ve tünel](17-dalga-paketi.md) | `gece-paketi-2` | sırada |
+| 18 | [Fizik: iki kübit ve dolanıklık](18-iki-kubit.md) | `gece-paketi-2` | sırada |
+| 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | sırada |
+| 20 | [Kimya: molekülün şekli](20-molekul-sekilleri.md) | `gece-paketi-2` | sırada |
+| 21 | [Fizik: titreşen levha](21-titresen-levha.md) | `gece-paketi-2` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
@@ -39,6 +44,9 @@ Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan i
 - Sahne aracın yarısından çoğunu kaplasın. 1440×900'de araç, menü payıyla birlikte yaklaşık 700 px yüksekliğe sığmalı; kaydırıcıları yana ya da tek sıraya koy.
 - Rengi sayfanın değişkenlerinden al (`--vurgu`, `--metin`, `--soluk`). Fareyle sürükleme `setPointerCapture` ile; yüzeyde ölçeklenmiş tuvalde konumu `getBoundingClientRect` oranıyla çevir.
 - Çizim yalnız bir şey değişince ya da oynarken; `donguKur` kullan. Sayfadan çıkınca dinleyiciler `ayrilirkenYap` ile sökülür.
+
+## İkinci bakış (17'den sonraki işlerde)
+Her işin testi geçince kendi kodunu baştan oku ve şunları ayrı bir commit ile düzelt: kare başına yeni dizi ya da nesne ayrılması, sekme gizliyken ya da hareket kapalıyken süren çizim, uç değerlerde (kaydırıcının iki ucu, boş giriş, çok küçük pencere) bozulan yer, birbirine binen yazı, metindeki kabulün sayfada söylenmemesi. Raporda ne bulduğunu yaz.
 
 ## Kurallar
 - Site dili Türkçe; kod içi adlar ve yorumlar da çevredeki gibi Türkçe. Ondalık virgül: `4,17 V`.
