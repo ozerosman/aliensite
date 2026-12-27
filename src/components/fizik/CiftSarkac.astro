@@ -1,0 +1,80 @@
+---
+// Çift sarkaç simülasyonu. Hesap cift-sarkac.ts, sahne cift-sarkac-sahne.ts.
+---
+
+<figure class="cs" data-cift-sarkac>
+  <div class="cs-ust">
+    <div class="cs-grup" role="group" aria-label="İkisinin farkı">
+      <span class="cs-etiket">İkisinin farkı</span>
+      <button class="dugme" type="button" data-fark="0" aria-pressed="false">0</button>
+      <button class="dugme" type="button" data-fark="0.001" aria-pressed="false">0,001°</button>
+      <button class="dugme" type="button" data-fark="0.1" aria-pressed="true">0,1°</button>
+      <button class="dugme" type="button" data-fark="1" aria-pressed="false">1°</button>
+    </div>
+    <div class="cs-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="birak" aria-pressed="false">Bırak</button>
+      <button class="dugme" type="button" data-is="dur" aria-pressed="true">Dur</button>
+      <button class="dugme" type="button" data-is="bastan">Baştan</button>
+    </div>
+  </div>
+
+  <canvas class="cs-sahne" data-tuval aria-label="Aynı askıdan sallanan iki çift sarkaç ve sönen izleri"></canvas>
+  <canvas class="cs-grafik" data-grafik aria-label="İki sarkaç arasındaki açı farkının zamana göre logaritmik grafiği"></canvas>
+</figure>
+
+<style>
+  .cs {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 75%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .cs-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .cs-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .cs-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+    margin-right: 0.25rem;
+  }
+  .cs canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .cs-sahne {
+    height: clamp(320px, 48vh, 410px);
+    cursor: grab;
+  }
+  .cs-sahne:active {
+    cursor: grabbing;
+  }
+  .cs-grafik {
+    height: 150px;
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-cift-sarkac]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/fizik/cift-sarkac-sahne')).kur(kok))),
+  );
+</script>
