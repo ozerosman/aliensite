@@ -1,0 +1,141 @@
+---
+// İVMELİ YOLCULUK. <Yolculuk />  Hesap ivmeli.ts, çizim yolculuk.ts.
+import '../tezgah/tz.css';
+import '../fizik/emt.css';
+import '../optik/ot.css';
+import './gl.css';
+---
+
+<figure class="emt tz ot gl gl-yol" data-yolculuk data-bag>
+  <div class="emt-ust ot-ust">
+    <div>
+      <p class="ot-baslik">Yıldızlara <em>ivmeli yolculuk</em></p>
+      <p class="tz-kucuk">Roket yolun yarısına kadar sabit ivmeyle hızlanır, ortada dönüp yavaşlar. Uzaklıklar yaklaşıktır.</p>
+    </div>
+  </div>
+
+  <div class="gl-sira" role="group" aria-label="Hedef seçimi">
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-hedef="alfa-centauri" aria-pressed="false">Alfa Centauri (~4,37 iy)</button>
+      <button class="dugme" type="button" data-hedef="vega" aria-pressed="false">Vega (~25 iy)</button>
+      <button class="dugme" type="button" data-hedef="galaksi-merkezi" aria-pressed="true">Galaksinin merkezi (~26 000 iy)</button>
+      <button class="dugme" type="button" data-hedef="andromeda" aria-pressed="false">Andromeda (~2 500 000 iy)</button>
+    </div>
+  </div>
+
+  <div class="tz-sahne gl-yol-sahne">
+    <canvas data-tuval aria-label="Dünya'dan seçilen hedefe uzanan ışık yılı ekseni, dönme noktası ve itiş yönüne göre alev gösteren roket"></canvas>
+  </div>
+
+  <div class="gl-yol-saatler">
+    <div class="gl-yol-saat">
+      <span class="gl-yol-etiket">Gezginin saati</span>
+      <output class="gl-yol-deger" data-gezgin></output>
+      <span class="gl-yol-toplam" data-gezgin-toplam></span>
+    </div>
+    <div class="gl-yol-saat">
+      <span class="gl-yol-etiket">Dünya'nın saati</span>
+      <output class="gl-yol-deger" data-dunya></output>
+      <span class="gl-yol-toplam" data-dunya-toplam></span>
+    </div>
+  </div>
+
+  <div class="gl-yol-hiz" aria-live="polite">
+    <span class="gl-yol-etiket">Anlık hız</span>
+    <output class="gl-yol-hizdeger" data-hiz></output>
+    <span class="gl-yol-gama" data-gama></span>
+  </div>
+
+  <div class="gl-hizsatiri">
+    <output data-tau-yaz></output>
+    <input type="range" data-tau min="0" max="1000" step="1" value="0" aria-label="Gezginin saati (yolculuk boyunca)" />
+  </div>
+
+  <div class="gl-hizsatiri">
+    <output data-ivme-yaz></output>
+    <input type="range" data-ivme min="0.1" max="3" step="0.1" value="1" aria-label="Öz ivme (g cinsinden)" />
+    <div class="gl-isaret"><span>0,1 g</span><span>1 g</span><span>2 g</span><span>3 g</span></div>
+  </div>
+
+  <div class="gl-sira" role="group" aria-label="Yolculuk denetimi">
+    <div class="tz-dugmeler">
+      <button class="dugme" type="button" data-baslat aria-pressed="false">Yola çık</button>
+      <button class="dugme" type="button" data-dur aria-pressed="true">Dur</button>
+    </div>
+    <p class="tz-kucuk gl-yol-not" data-not>Hedef uzaklıkları yaklaşıktır (1 yıl = 365,25 gün, 1 g = 9,80665 m/s²).</p>
+  </div>
+</figure>
+
+<style>
+  .gl-yol-sahne { height: clamp(220px, 34vh, 300px); }
+  .gl-yol-sahne > canvas { width: 100%; height: 100%; display: block; }
+  .gl-yol-saatler {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+  }
+  .gl-yol-saat {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: #070c18;
+  }
+  .gl-yol-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pirinc);
+  }
+  .gl-yol-deger {
+    font-family: var(--yazi-hud);
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    color: #ffe3a6;
+    font-weight: 600;
+  }
+  .gl-yol-toplam {
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+    color: var(--soluk);
+  }
+  .gl-yol-hiz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.8rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    background: #070c18;
+    font-family: var(--yazi-hud);
+  }
+  .gl-yol-hizdeger {
+    font-size: 0.95rem;
+    color: var(--metin);
+    font-weight: 600;
+  }
+  .gl-yol-gama {
+    font-size: 0.82rem;
+    color: var(--soluk);
+    margin-left: auto;
+  }
+  .gl-yol-not { margin: 0; }
+  @media (max-width: 600px) {
+    .gl-yol-saatler { grid-template-columns: 1fr; }
+    .gl-yol-gama { margin-left: 0; }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-yolculuk]')
+      .forEach((kok) => yakindaCalistir(kok, async () => (await import('../../scripts/gorelilik/yolculuk')).kur(kok))),
+  );
+</script>
