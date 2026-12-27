@@ -289,7 +289,8 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   const kayitSure = 2.5 * T + pencere + onTetik;
   let hh = ikiHiz ? hKaba : Math.min(hInce, T / 60);
   if (kayitSure / hh > ENFAZLA_ADIM) { hh = kayitSure / ENFAZLA_ADIM; tani.push({ tur: 'bilgi', metin: 'Zaman ekseni çok geniş: örnekleme aralığı büyütüldü, hızlı değişimler seyrek görünebilir.' }); }
-  const t0 = Math.min(8 * T, 0.2);
+  // uzun pencerede ısınma da uzun: büyük kondansatör dolmadan ölçüm başlamasın
+  const t0 = Math.min(Math.max(8 * T, pencere), 0.2);
   let ok = S.kos(0, t0, hZarif);
 
   const ref = (v: Float64Array) => (K.prob.gnd >= 0 ? v[K.prob.gnd] : 0);

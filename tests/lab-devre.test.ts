@@ -333,3 +333,10 @@ test('LED akımı (100 Ω seri, sinüs 10 Vpp): 1 Hz ve 50 Hz, tdiv 10 µs–0,5
     }
   }
 });
+
+test('ısınma: yüksek frekansta büyük kondansatör dolmadan ölçüm başlamaz', () => {
+  const m = hazirKur('rc-100k-47n');
+  m.uretec.f = 20e3;
+  m.osk.tdiv = 1e-2;
+  yakin(osiloskopCoz(m).olc.ort2, m.uretec.ofset, 0.02, 'ortalama');
+});

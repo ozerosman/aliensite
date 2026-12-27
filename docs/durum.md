@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.77.0
+Son güncelleme: 28 Aralık 2026, v0.77.1
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -596,3 +596,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Çift sarkaç** `fizik/klasik-mekanik/cift-sarkac` (`fizik/cift-sarkac.ts`), **çarpışan moleküller** `kimya/carpisan-molekuller` (`kimya/gaz.ts`), **gezegen geçişi** `astronomi/samanyolu/gezegen-gecisi` (`astronomi/gecis.ts`), **Lagrange noktaları** `astronomi/gunes-sistemi/lagrange-noktalari` (`astronomi/lagrange.ts`), **eğim alanı** `matematik-tezgahi/diferansiyel-denklemler/egim-alani` (`tezgah/egimAlani.ts`), **çan eğrisi** `matematik-tezgahi/olasilik/zarlardan-can-egrisi` (`matematik/dagilim.ts`). Hesapların hepsi testli.
 - Merkez: sayfa metinleri yazıldı. Sallanan sarkaç tutulunca öbür top eski açısına sıçramıyor. Gaz kutusunun oranı tuvalle aynı (toplar değmeden çarpışıyor görünüyordu). Sıcaklık ya da eşik değişince çarpışma sayımı baştan başlıyor. Lagrange'da eş yükselti çizgileri görünür oldu.
 - Sınırlar sayfalarda yazıyor: sürtünmesiz sarkaç, iki boyutlu gaz, örnek kenar kararması katsayıları, çember yörünge.
+
+## v0.77.1'de yapılanlar (iş 04, kod Antigravity)
+- **Osiloskop iki hızda çözüyor** (`osiloskopCoz`, `lab/devre.ts`): pencere yarım periyottan kısaysa bütün kayıt kaba adımla (T/400), yalnız görünen pencere ince adımla çözülür. 600 ayarda eskiyle karşılaştırıldı: toplam 315 s yerine 45 s, en uzunu 10 s yerine 2 s.
+- Merkez: ısınma süresi eskisi gibi pencereden kısa olamaz; kısaltılınca büyük kondansatör dolmadan ölçülüyordu (testi var).
+- Bilinen: LED, bobin ve kondansatör seri bağlıyken 1 Hz karedalgada CH2 ortalaması kaba adımda güvenilir değil (eski kodda da ayara göre değişiyordu).
