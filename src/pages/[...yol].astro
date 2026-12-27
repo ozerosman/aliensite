@@ -164,11 +164,21 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
   )
 }
 
+{/* ---------------- YÜZEY SAYFASI: içerik ekranı kendisi kurar ---------------- */}
+{
+  tur === 'konu' && konu && Icerik && konu.entry.data.duzen === 'yuzey' && (
+    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin aracSayfa>
+      <Icerik />
+    </Base>
+  )
+}
+
 {/* ---------------- KONU SAYFASI ---------------- */}
 {
-  tur === 'konu' && konu && Icerik && (
+  tur === 'konu' && konu && Icerik && konu.entry.data.duzen !== 'yuzey' && (
     <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin aracSayfa={aracUstte}>
-      <div class="sarici dar">
+      <div class="sarici dar" data-yuzey-sar={konu.entry.data.duzen === 'ada' ? '' : undefined}>
+        {konu.entry.data.duzen === 'ada' && <script is:inline data-astro-rerun>{`(function(){try{if(innerWidth>=1000&&localStorage.getItem('uzayli:duzen')!=='duz'){var k=document.documentElement;k.dataset.yuzeyBekle='';setTimeout(function(){delete k.dataset.yuzeyBekle},4000)}}catch(e){}})()`}</script>}
         <header class="sayfa-bas" data-sikisik={aracUstte ? '' : undefined}>
           <nav class="iz">
             <a href={bolum.url}>{bolum.baslik}</a> /{' '}
@@ -281,3 +291,14 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
     </Base>
   )
 }
+
+<script>
+  import { sayfada } from '../scripts/sayfa';
+  import { yuzeyKur } from '../scripts/yuzey/yuzey';
+  sayfada(() => {
+    const k = document.querySelector<HTMLElement>('[data-yuzey-sar]:not([data-hazir])');
+    if (!k) return;
+    k.dataset.hazir = '';
+    yuzeyKur(k);
+  });
+</script>

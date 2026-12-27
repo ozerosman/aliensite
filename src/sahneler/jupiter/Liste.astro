@@ -1,0 +1,83 @@
+---
+// ASTROBİYOLOJİ'NİN BÖLÜM SAYFASI: aşağı akan liste yerine atmosferde iniş. Konular eklendikçe sol altta kendi satırları çıkar.
+import type { Ders, Konu } from '../../lib/icerik';
+import { KATLAR, P_DIP, UST_BAR, yukseklik } from '../../scripts/astrobiyoloji/atmosfer';
+interface Props { dersler: Ders[]; serbest?: Konu[]; tekDers?: boolean }
+const { dersler, serbest = [], tekDers = false } = Astro.props;
+const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
+const ust = yukseklik(UST_BAR), dip = yukseklik(P_DIP), yer = (b: number) => ((ust - yukseklik(b)) / (ust - dip)) * 100;
+const turler = [
+  ['batan', 'Batanlar', 'Işıkla beslenen küçücük canlılar. Sürekli aşağı düşüyorlar, kavrulmadan önce çoğalmak zorundalar.'],
+  ['yuzen', 'Yüzenler', 'Şehir büyüklüğünde canlı balonlar. Ağır gazları dışarı pompalayıp içlerini hafif tutuyorlar.'],
+  ['avci', 'Avcılar', 'Hızlı ve kıvrak. Yüzenlerin peşindeler, hem besinleri hem içlerindeki saf hidrojen için.'],
+  ['lesci', 'Leşçiller', 'En derinde, sıcağın canlıyı parçalamaya başladığı sınırda. Orası sondanın indiği yerden de aşağıda.'],
+] as const;
+---
+
+{
+  tekDers ? (
+    <ul class="jl-konular">{konular.map((k) => <li><a href={k.url}><b>{k.baslik}</b><span>{k.ozet}</span></a></li>)}</ul>
+  ) : (
+    <div class="jl" data-jl data-ust={UST_BAR} data-dip={P_DIP}>
+      <div class="jl-turler" role="group" aria-label="Sagan ve Salpeter'in hayal ettiği canlılar">
+        <p class="jl-not">Sagan ve Salpeter'in 1976'daki hayali. Bunların hiçbiri gözlenmedi.</p>
+        {turler.map(([id, ad, a]) => <button type="button" data-tur={id}><b>{ad}</b><span>{a}</span></button>)}
+      </div>
+      {konular.length > 0 && <ul class="jl-konular">{konular.map((k) => <li><a href={k.url}><b>{k.baslik}</b><span>{k.ozet}</span></a></li>)}</ul>}
+      <div class="jl-inis" role="slider" tabindex="0" aria-label="Atmosferdeki derinlik" aria-orientation="vertical" aria-valuemin={UST_BAR} aria-valuemax={P_DIP} aria-valuenow="1.2" data-inis>
+        <i class="jl-cizgi"></i>
+        {KATLAR.map((k) => <span class="jl-kat" style={`top:${yer(k.bar)}%`}>{k.ad}</span>)}
+        <span class="jl-kat jl-son" style="top:100%">Galileo sondası burada sustu</span>
+        <div class="jl-imlec" data-imlec><b data-bar></b><span data-sic></span></div>
+      </div>
+      <p class="jl-yardim" data-yardim>Tekerlekle bulutların içine in · sürükleyip çevrene bak</p>
+    </div>
+  )
+}
+
+<style is:global>
+  [data-dunya='astrobiyoloji'] .sayfa-bas :is(h1, p) { text-shadow: 0 2px 18px rgba(20, 8, 4, 0.75), 0 0 4px rgba(20, 8, 4, 0.55); } [data-dunya='astrobiyoloji'] .sayfa-bas { position: relative; isolation: isolate; } [data-dunya='astrobiyoloji'] .sayfa-bas::before { content: ''; position: absolute; z-index: -1; left: -160px; top: -90px; width: 980px; height: 340px; pointer-events: none; background: radial-gradient(ellipse at 42% 48%, rgba(38, 16, 8, 0.6), transparent 66%); }
+  [data-dunya='astrobiyoloji'] .sayfa-bas p { color: #fff3e2; text-shadow: 0 0 8px #1a0a05, 0 0 3px #1a0a05; }
+  :root:has([data-jl]) body { overflow: hidden; } :root:has([data-jl]) :is(footer.alt, .hud) { display: none; } :root:has([data-jl]) .sarici { max-width: none; margin: 0; padding-left: 34px; }
+  .jl { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  .jl-turler { position: absolute; left: 34px; right: 250px; bottom: 26px; display: grid; grid-template-columns: repeat(4, minmax(0, 250px)); gap: 4px 26px; align-items: start; pointer-events: auto; }
+  .jl-not { grid-column: 1 / -1; margin: 0 0 0.3rem; font-size: 0.98rem; color: #f6e7d2; text-shadow: 0 0 8px #1a0a05, 0 0 3px #1a0a05; }
+  .jl-turler button { all: unset; box-sizing: border-box; cursor: pointer; padding: 0.55rem 0 0.2rem; border-top: 1px solid rgba(255, 233, 205, 0.45); color: #fff3e2; text-shadow: 0 0 9px #1a0a05, 0 0 3px #1a0a05; transition: border-color 0.2s; }
+  .jl-turler b { display: block; font-size: 1.22rem; font-weight: 600; } .jl-turler span { display: block; font-size: 0.97rem; line-height: 1.42; opacity: 0.94; }
+  .jl-turler button:hover, .jl-turler button[aria-pressed='true'] { border-color: #ffd28a; } .jl-turler button:is(:hover, [aria-pressed='true']) b { color: #ffd28a; } .jl-turler button:focus-visible { outline: 2px solid #ffd28a; outline-offset: 4px; }
+  .jl::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 270px; background: linear-gradient(transparent, rgba(22, 9, 5, 0.62)); }
+  .jl-inis { position: absolute; right: 200px; top: 120px; bottom: 60px; width: 26px; pointer-events: auto; cursor: ns-resize; outline: none; touch-action: none; }
+  .jl-cizgi { position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: linear-gradient(#fff2dc, #ffc37a 25%, #a65a35 60%, #3b1c14); border-radius: 2px; }
+  .jl-kat { position: absolute; left: 30px; width: 165px; transform: translateY(-50%); font-size: 0.93rem; line-height: 1.25; color: #f6e2c8; text-shadow: 0 0 7px #1a0a05, 0 0 3px #1a0a05; } .jl-kat::before { content: ''; position: absolute; left: -21px; top: 50%; width: 13px; border-top: 1px solid #f6e2c8; }
+  .jl-imlec { position: absolute; right: 24px; top: 0; transform: translateY(-50%); white-space: nowrap; text-align: right; padding: 0.35rem 0.8rem; border-radius: 10px; background: rgba(26, 11, 6, 0.72); border: 1px solid #ffd28a; line-height: 1.25; } .jl-imlec::after { content: ''; position: absolute; right: -17px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 12px #ffb44d; }
+  .jl-imlec b { display: block; font-size: 1.25rem; color: #ffe3b4; } .jl-imlec span { font-size: 0.95rem; color: #f4dcc0; } .jl-inis:focus-visible .jl-imlec { outline: 2px solid #fff; }
+  .jl-yardim { position: absolute; left: 0; right: 0; top: 84px; margin: 0; text-align: center; color: #fff3e2; text-shadow: 0 0 8px #1a0a05; transition: opacity 0.6s; } .jl-yardim.git { opacity: 0; }
+  .jl-konular { list-style: none; margin: 0; padding: 0; } .jl .jl-konular { position: absolute; left: 34px; top: 300px; pointer-events: auto; max-width: 420px; } .jl-konular a { display: block; padding: 0.6rem 0; color: #fff3e2; text-decoration: none; text-shadow: 0 0 8px #1a0a05; border-top: 1px solid rgba(255, 233, 205, 0.4); } .jl-konular b { display: block; font-size: 1.15rem; } .jl-konular a:hover b { color: #ffd28a; }
+  @media (max-height: 760px) { .jl-turler span { font-size: 0.9rem; line-height: 1.32; } }
+</style>
+
+<script>
+  import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
+  import { basinc, yukseklik } from '../../scripts/astrobiyoloji/atmosfer';
+  import type { Jupiter } from '../../scripts/astrobiyoloji/jupiter';
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-jl]:not([data-hazir])'); if (!kok) return; kok.dataset.hazir = '';
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => kok.querySelector<T>(s)!, cubuk = $('[data-inis]'), imlec = $('[data-imlec]'), bar = $('[data-bar]'), sic = $('[data-sic]'), yardim = $('[data-yardim]');
+    const ust = yukseklik(+kok.dataset.ust!), dip = yukseklik(+kok.dataset.dip!), sayi = (x: number, n: number) => x.toFixed(n).replace('.', ','); let j: Jupiter | undefined;
+    const iz = new AbortController(), o = { signal: iz.signal }, tus = [...kok.querySelectorAll<HTMLButtonElement>('[data-tur]')], sec = (t?: string) => tus.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tur === t)));
+    const in2 = (km: number) => { j?.in(basinc(Math.max(dip, Math.min(ust, km)))); yardim.classList.add('git'); sec(); };
+    const bagla = () => {
+      j = (document.querySelector('[data-jupiter]') as any)?.__jupiter; if (!j || kok.dataset.bagli) return; kok.dataset.bagli = '';
+      let son = ''; j.dinle((b, K, km) => { const y = `${sayi(b, b < 10 ? 1 : 0)} bar`, s = `${Math.round(K - 273.15)} °C`.replace('-', '−'); imlec.style.top = `${((ust - km) / (ust - dip)) * 100}%`; if (son !== y + s) { son = y + s; bar.textContent = y; sic.textContent = s; cubuk.setAttribute('aria-valuenow', b.toFixed(1)); cubuk.setAttribute('aria-valuetext', `${y}, ${s}`); } });
+    };
+    bagla(); addEventListener('jupiter:hazir', bagla, o);
+    addEventListener('wheel', (e) => { if (!j) return; e.preventDefault(); in2(yukseklik(j.bar()) - e.deltaY * (e.deltaMode ? 1.2 : 0.045)); }, { ...o, passive: false });
+    const surukle = (e: PointerEvent) => { const b = cubuk.getBoundingClientRect(); in2(ust + ((e.clientY - b.top) / b.height) * (dip - ust)); };
+    cubuk.addEventListener('pointerdown', (e) => { cubuk.setPointerCapture(e.pointerId); surukle(e); }); cubuk.addEventListener('pointermove', (e) => { if (cubuk.hasPointerCapture(e.pointerId)) surukle(e); });
+    cubuk.addEventListener('keydown', (e) => { const a = ({ ArrowDown: -3, ArrowUp: 3, PageDown: -15, PageUp: 15 } as Record<string, number>)[e.key]; if (a && j) { e.preventDefault(); in2(yukseklik(j.bar()) + a); } });
+    let x = 0, y = 0, tut = false; addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('a, button, [data-inis], header.ust, input, dialog')) return; tut = true; x = e.clientX; y = e.clientY; }, o); addEventListener('pointerup', () => (tut = false), o); addEventListener('pointercancel', () => (tut = false), o);
+    addEventListener('pointermove', (e) => { if (!tut || !j) return; j.cevir(-(e.clientX - x) * 0.0016, (e.clientY - y) * 0.0014); x = e.clientX; y = e.clientY; yardim.classList.add('git'); }, o);
+    tus.forEach((b) => b.addEventListener('click', () => { j?.bak(b.dataset.tur as any); sec(b.dataset.tur); yardim.classList.add('git'); }));
+    ayrilirkenYap(() => iz.abort());
+  });
+</script>

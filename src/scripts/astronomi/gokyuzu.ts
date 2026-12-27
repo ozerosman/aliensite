@@ -100,3 +100,11 @@ export function yanKamera(orta: V3, ortanca: number, enUzak: number, t: number, 
   const saga = birim(capraz(ileri, yuk));
   return { yer, M: [saga, capraz(saga, ileri), ileri] };
 }
+
+/** Takımyıldızının çizgilerini tek elden çizer: uçtaki yıldızdan başlar, her parça daha önce varılmış bir yıldızdan çıkar (kopuk şekillerde yeni uca geçer). */
+export function cizimSirasi(yollar: number[][]): [number, number][] {
+  const k: [number, number][] = []; for (const p of yollar) for (let i = 1; i < p.length; i++) if (!k.some(([a, b]) => (a === p[i - 1] && b === p[i]) || (a === p[i] && b === p[i - 1]))) k.push([p[i - 1], p[i]]);
+  const derece = (v: number) => k.filter((e) => e.includes(v)).length, sira: [number, number][] = [], vardi: number[] = []; const uc = [...new Set(k.flat())].sort((a, b) => derece(a) - derece(b)); let su = uc[0];
+  while (k.length) { let i = k.findIndex((e) => e.includes(su)); if (i < 0) { su = [...vardi].reverse().find((v) => derece(v)) ?? uc.find((v) => derece(v))!; i = k.findIndex((e) => e.includes(su)); } const [a, b] = k.splice(i, 1)[0], o = a === su ? b : a; sira.push([su, o]); vardi.push(su, o); su = o; }
+  return sira;
+}

@@ -21,6 +21,11 @@ export interface DunyaAyar {
   sahne: string | null;
   /** true ise köşede Sagittarius A* koordinatı durur (uzay dünyaları). */
   koordinat?: boolean;
+  /**
+   * Konu sayfalarının yüzeyi (v0.63): sayfa aşağı akmaz, parçalar düzlemde gezilir. yol: parçaları bağlayan çizginin ve levhaların dili
+   * (styles/yuzey.css). yon 'sol': sağdan sola dizilir. Yazılmazsa 'yorunge'.
+   */
+  yuzey?: { yol: 'iz' | 'isin' | 'takimyildiz' | 'patika' | 'yol' | 'nakis' | 'yorunge'; yon?: 'sol' };
   /** Renk paleti (varsayılan): src/styles/paletler/<palet>.css */
   palet: string;
   /**
@@ -104,6 +109,7 @@ export const dunyalar: DunyaAyar[] = [
     ad: 'Matematik Tezgâhı',
     // v0.51.1: atlas. Bir fonksiyonun yükselti haritası; kaydırınca fonksiyon değişir, fareden en dik çıkış yolu çizilir.
     sahne: 'atlas',
+    yuzey: { yol: 'patika' },
     palet: 'derin-uzay',
     ses: { havalar: [{ id: 'zaman', agirlik: 2 }, { id: 'karanlik' }, { id: 'sarkac' }, { id: 'tezgah' }] },
     paletler: [
@@ -113,21 +119,27 @@ export const dunyalar: DunyaAyar[] = [
     ],
   },
   // Atölye v0.37'de kendi yüzünü aldı: baskı devre (sahne, palet ve src/sahneler/atolye/Liste.astro). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre',
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre', yuzey: { yol: 'iz' },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Laboratuvar (v0.42): Fizik'in dünyası. Gece laboratuvarında çalışan bir Michelson girişimölçeri; kaydırınca ayna kayar, halkalar doğar.
-  { id: 'laboratuvar', ad: 'Fizikâinat', sahne: 'girisim', palet: 'laboratuvar',
+  { id: 'laboratuvar', ad: 'Fizik', sahne: 'girisim', palet: 'laboratuvar', yuzey: { yol: 'isin' },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Rasat (v0.41): Astronomi'nin dünyası. Sahne, konumdaki gerçek gece göğü; gündüz girilirse o akşamın göğü.
-  { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat',
+  { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat', yuzey: { yol: 'takimyildiz' },
     konum: { ad: 'Ankara', enlem: 39.93, boylam: 32.86 },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
+  // Jüpiter (v0.68): Astrobiyoloji'nin dünyası. Bulutların içi; canlılar Sagan ve Salpeter'in 1976'daki hayali.
+  { id: 'astrobiyoloji', ad: 'Astrobiyoloji', sahne: 'jupiter', palet: 'jupiter', yuzey: { yol: 'yorunge' },
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'karanlik' }] } },
+  // Atom (v0.69): Kimya'nın dünyası. Bir orbitalden periyodik tabloya uzaklaşma.
+  { id: 'kimya', ad: 'Kimya', sahne: 'atom', palet: 'atom', yuzey: { yol: 'yorunge' },
+    ses: { havalar: [{ id: 'sarkac', agirlik: 2 }, { id: 'uzay' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
-  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil',
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', yuzey: { yol: 'yol' },
     konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 },
     // Sahnedeki güneş ufkun üstündeyse rüzgâr, altındaysa ateş; taş yapı her vakit
     ses: { havalar: [{ id: 'col', agirlik: 2, vakit: 'gunduz' }, { id: 'ates', agirlik: 2, vakit: 'gece' }, { id: 'tas' }] } },
-  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece',
+  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece', yuzey: { yol: 'nakis', yon: 'sol' },
     ses: { havalar: [{ id: 'ney', agirlik: 2 }, { id: 'seher' }], varsayilan: 'acik' } },
   { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
@@ -158,7 +170,6 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'fizik',
     baslik: 'Fizik',
-    ozAd: { ad: 'Fizikâinat', kok: 'fizik + kâinat' },
     aciklama: 'Ders notları, sezgi, matematik ve simülasyonlar.',
     dunya: 'laboratuvar',
     kapi: true,
@@ -166,12 +177,12 @@ export const bolumler: BolumAyar[] = [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
       { id: 'elektromanyetik-teori', baslik: 'Elektromanyetik Teori' },
       { id: 'ozel-gorelilik', baslik: 'Özel Görelilik', aciklama: 'Işık hızına yaklaşan bir trende ölçülenle görüneni ayırıyorum; ışık saatinden uzay-zaman çizimine ve ikizlere gidiyorum.' },
+      { id: 'genel-gorelilik', baslik: 'Genel Görelilik', aciklama: 'Kütle uzay-zamanı büküyor, ışık da o bükülmüş yoldan geliyor. Kütleyi elimle gezdirip kara deliğe kadar büyütüyorum.' },
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
       { id: 'isin-optigi', baslik: 'Işın optiği', aciklama: 'Kırılma, mercek, görüntü ve teleskop; hepsi üç boyutlu bir optik masada.' },
       { id: 'dalga-optigi', baslik: 'Dalga optiği', aciklama: 'Yarıklar, kırınım ağı ve girişimölçer; ışığın dalga olduğunu gösteren sahneler.' },
       { id: 'analog-kutlecekim', baslik: 'Analog kütleçekim', aciklama: 'Suda ve başka akışkanlarda kara deliğin dalga denklemini kuran düzenekler; kütleçekim yok, yalnız aynı matematik.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
-      // { id: 'genel-gorelilik', baslik: 'Genel Görelilik' },
       { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
       // { id: 'genel-fizik', baslik: 'Genel Fizik (PHYS101–102)' },
     ],
@@ -190,6 +201,18 @@ export const bolumler: BolumAyar[] = [
       { id: 'samanyolu', baslik: 'Yıldızlar ve Samanyolu' },
       { id: 'galaksiler', baslik: 'Galaksiler' },
     ],
+  },
+  {
+    id: 'kimya',
+    baslik: 'Kimya',
+    aciklama: 'Tek bir atomdan başlıyorum. Uzaklaştıkça periyodik tablo çıkıyor.',
+    dunya: 'kimya',
+  },
+  {
+    id: 'astrobiyoloji',
+    baslik: 'Astrobiyoloji',
+    aciklama: 'Dünya’nın dışında yaşam nasıl olurdu? Jüpiter’in bulutlarından başlıyorum.',
+    dunya: 'astrobiyoloji',
   },
   {
     id: 'elektronik',
@@ -257,6 +280,7 @@ export const bolumler: BolumAyar[] = [
     dunya: 'kuran',
     kapi: true,
     dersler: [{ id: 'vahiy', baslik: 'Vahyin 23 yılı', aciklama: 'Dönemin haritası, siyer zaman çizgisi ve surelerin dönemlere yerleşmesi' },
+      { id: 'konular', baslik: 'Konular', aciklama: 'Bir konu, birkaç ayet ve kendi sahnesi. Perdeyi arala, kelimeye dokun, içinde gez' },
       { id: 'sureler', baslik: 'Sureler', aciklama: 'Ayet ayet: kelimeler, kökler ve müfessirlerin cevapları' },
       { id: 'kokler', baslik: 'Kökler', aciklama: 'Bir kökün bütün Kuran’daki yolculuğu: hangi kelimelerde, hangi surelerde, hangi dönemde' }],
   },

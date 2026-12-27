@@ -1,0 +1,67 @@
+---
+// KONU SAHNESİ (v0.66): <KonuSahnesi konu="ari" />. Metin src/data/kuran/konu/<konu>.json, davranış scripts/kuran/konu/sahne.ts.
+// Yeni konu: bir JSON, bir çizim dosyası (CIZIMLER'e satır) ve konular/ altına bir MDX. Betik yoksa bütün duraklar alt alta okunur.
+import '@fontsource/amiri-quran/400.css';
+import { yol } from '../../lib/icerik';
+interface Props { konu: string }
+const { konu } = Astro.props;
+const dosyalar = import.meta.glob<{ default: any }>('../../data/kuran/konu/*.json', { eager: true });
+const v = dosyalar[`../../data/kuran/konu/${konu}.json`]?.default;
+if (!v) throw new Error(`KonuSahnesi: ${konu}.json yok.`);
+---
+<div class="ks" data-konu-sahnesi data-konu={konu} style={`--ks-zemin:${v.tema.zemin};--ks-cizgi:${v.tema.cizgi};--ks-isik:${v.tema.isik};--ks-soluk:${v.tema.soluk}`}>
+  <canvas aria-hidden="true"></canvas>
+  <div class="ks-metin">
+    {v.duraklar.map((d: any, i: number) => (
+      <section class:list={['ks-durak', i === 0 && 'ks-kapi']} data-durak={d.id}>
+        {i === 0 && <h1>{v.ad}</h1>}
+        {d.kelimeler && <p class="ks-ayet-no">{v.sureAd} {d.ayet}</p>}
+        {d.kelimeler && <p class="ks-ar" lang="ar" dir="rtl">{d.kelimeler.map((k: any, j: number) => { const n = d.sec ? Object.entries(d.sec).find(([a]) => Number(a) - (d.id === 'evler' ? 4 : 0) === j) : null; return <><button type="button" data-kelime={k.tr} data-sec={n?.[1]} aria-label={`${k.ar}: ${k.tr}`}>{k.ar}</button>{' '}</>; })}</p>}
+        {d.ceviri && <p class="ks-ceviri">{d.ceviri}</p>}
+        {d.cumle && <p class="ks-cumle">{d.cumle}</p>}
+        {d.dugme && <button type="button" class="ks-basla" data-ks-basla>{d.dugme}</button>}
+      </section>
+    ))}
+  </div>
+  <span class="ks-karsilik" data-ks-karsilik hidden></span>
+  <div class="ks-panel" data-ks-panel></div>
+  <a class="ks-don" href={yol('kuran/konular')}>← Konular</a>
+  <button type="button" class="ks-defter-ac" data-ks-defter-ac>Defter</button>
+  <nav class="ks-gez" aria-label="Duraklar"><button type="button" data-ks-ileri aria-label="Sonraki">←</button><span dir="rtl">{v.duraklar.map((d: any, i: number) => <button type="button" data-ks-git aria-label={`${i + 1}. durak`}></button>)}</span><button type="button" data-ks-geri aria-label="Önceki">→</button></nav>
+  <aside class="ks-defter" data-ks-defter aria-label="Defter">
+    <button type="button" data-dk aria-label="Defteri kapat">×</button>
+    <div>{v.defter.map((y: any) => <article data-yaprak><h2>{y.baslik}</h2>{y.metin.map((m: string) => <p>{m}</p>)}</article>)}</div>
+    <footer><button type="button" data-dg>← Önceki</button><span data-ds></span><button type="button" data-di>Sonraki →</button></footer>
+  </aside>
+</div>
+<style>
+  .ks { background: var(--ks-zemin); color: #efe6d2; }
+  .ks:not([data-canli]) { max-width: 820px; margin: 0 auto; padding: 6rem 1.4rem 3rem; } .ks:not([data-canli]) :is(canvas, .ks-gez, .ks-defter-ac, .ks-basla, footer, [data-dk]) { display: none; }
+  .ks[data-canli] { position: fixed; inset: 0; z-index: 5; overflow: hidden; user-select: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ks[data-canli] .ks-durak { position: absolute; left: 0; right: 0; top: clamp(72px, 10.5vh, 110px); margin: 0 auto; width: min(1080px, 88vw); text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; pointer-events: none; }
+  .ks[data-canli] .ks-durak.acik { opacity: 1; visibility: visible; transition: opacity 0.7s 0.2s; } .ks-durak button { pointer-events: auto; }
+  .ks[data-canli] .ks-kapi { top: 26vh; } h1 { font: italic 400 clamp(3.4rem, 9vh, 5.6rem)/1.1 'Instrument Serif', serif; color: var(--ks-isik); margin: 0 0 0.6rem; }
+  .ks-ayet-no { font: 500 0.95rem var(--yazi-hud); letter-spacing: 0.08em; color: var(--ks-soluk); margin: 0; }
+  .ks-ar { font: 400 clamp(2.1rem, 5.4vh, 3.2rem)/1.95 'Amiri Quran', serif; margin: 0; }
+  .ks-ar button { font: inherit; color: #6f6656; background: none; border: 0; padding: 0 0.05em; cursor: pointer; border-radius: 8px; transition: color 0.6s, text-shadow 0.6s; } .ks:not([data-canli]) .ks-ar button { color: inherit; } .ks-durak.okundu .ks-ar button { color: #f6ecd6; }
+  .ks-ar button[data-sec], .ks-durak.okundu .ks-ar button[data-sec] { color: var(--ks-isik); text-shadow: 0 0 18px color-mix(in srgb, var(--ks-isik) 55%, transparent); } .ks-ar button.kuruldu { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.42em; } .ks-ar button:is(.secili, :focus-visible) { color: var(--ks-isik) !important; transition-delay: 0s !important; outline: none; }
+  .ks-ceviri { font: italic 400 1.75rem/1.35 'Instrument Serif', serif; margin: 0.3rem auto 0; max-width: 54rem; color: #f6ecd6; }
+  .ks-cumle { font-size: 1.16rem; line-height: 1.45; margin: 0.5rem auto 0; max-width: 46rem; color: var(--ks-isik); }
+  .ks-basla { margin-top: 26vh; font: inherit; font-size: 1.1rem; color: var(--ks-zemin); background: var(--ks-isik); border: 0; border-radius: 999px; padding: 0.55rem 1.7rem; cursor: pointer; }
+  .ks-karsilik { position: absolute; transform: translate(-50%, -100%); z-index: 3; background: #1c160dee; border: 1px solid color-mix(in srgb, var(--ks-cizgi) 55%, transparent); color: #f6ecd6; border-radius: 8px; padding: 0.2rem 0.75rem; font-size: 1.05rem; pointer-events: none; white-space: nowrap; }
+  .ks[data-canli] .ks-panel { position: absolute; left: 0; right: 0; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; pointer-events: none; } .ks-panel :global(button) { pointer-events: auto; }
+  .ks-panel :global(.ks-sec) { display: flex; gap: 0.5rem; } .ks-panel :global(.ks-sec button) { font: inherit; font-size: 1.05rem; color: #efe6d2; background: #14100acc; border: 1px solid color-mix(in srgb, var(--ks-cizgi) 45%, transparent); border-radius: 999px; padding: 0.3rem 1.2rem; cursor: pointer; } .ks-panel :global(.ks-sec button[aria-pressed='true']) { background: var(--ks-isik); color: #14100a; } .ks-panel :global(.ks-olcum) { margin: 0; font-size: 1.08rem; color: #f0e2bf; background: #0b0a0acc; border-radius: 8px; padding: 0.1rem 0.8rem; }
+  .ks[data-canli] .ks-don { position: absolute; left: 20px; top: 78px; color: var(--ks-soluk); z-index: 2; } .ks-defter-ac { position: absolute; right: 0; top: 74px; z-index: 2; font: inherit; color: #efe6d2; background: #1c160d; border: 1px solid color-mix(in srgb, var(--ks-cizgi) 45%, transparent); border-right: 0; border-radius: 8px 0 0 8px; padding: 0.3rem 1rem; cursor: pointer; }
+  .ks[data-canli]:not([data-basladi]) :is(.ks-gez, .ks-defter-ac) { opacity: 0; pointer-events: none; }
+  .ks[data-tamam] [data-ks-ileri] { animation: ks-hazir 1.3s ease-in-out infinite; } @keyframes ks-hazir { 50% { text-shadow: 0 0 16px var(--ks-isik), 0 0 30px var(--ks-isik); transform: translateX(-6px); } }
+  .ks-gez { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 1.1rem; transition: opacity 0.6s; } .ks-gez > button { width: 40px; height: 36px; font-size: 1.3rem; color: var(--ks-isik); background: none; border: 0; cursor: pointer; } .ks-gez > button:disabled { opacity: 0.25; } .ks-gez span { display: flex; } .ks-gez span button { width: 24px; height: 24px; background: none; border: 0; cursor: pointer; padding: 0; } .ks-gez span button::before { content: ''; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: var(--ks-soluk); opacity: 0.6; } .ks-gez span button[aria-current='true']::before { background: var(--ks-isik); opacity: 1; box-shadow: 0 0 10px var(--ks-isik); }
+  .ks[data-canli] .ks-defter { position: absolute; right: 0; top: 66px; bottom: 0; width: min(440px, 40vw); z-index: 4; box-sizing: border-box; padding: 1.6rem 1.8rem 1rem; display: flex; flex-direction: column; background: #14100af5; border-left: 1px solid color-mix(in srgb, var(--ks-cizgi) 40%, transparent); transform: translateX(102%); visibility: hidden; transition: transform 0.35s, visibility 0s 0.35s; } .ks[data-canli] .ks-defter.acik { transform: none; visibility: visible; transition: transform 0.35s; }
+  .ks-defter > div { flex: 1; overflow: auto; } .ks-defter h2 { font: italic 400 2rem 'Instrument Serif', serif; color: var(--ks-isik); margin: 0 0 0.8rem; } .ks-defter p { font-size: 1.12rem; line-height: 1.6; margin: 0 0 0.9rem; } .ks-defter footer { display: flex; justify-content: space-between; border-top: 1px solid color-mix(in srgb, var(--ks-cizgi) 30%, transparent); padding-top: 0.6rem; } .ks-defter button { font: inherit; color: var(--ks-isik); background: none; border: 0; cursor: pointer; } [data-dk] { position: absolute; right: 0.8rem; top: 0.6rem; font-size: 1.8rem !important; line-height: 1; }
+  @media (max-width: 760px) { .ks[data-canli] .ks-defter { width: 100%; } }
+</style>
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { konuSahnesiKur } from '../../scripts/kuran/konu/sahne';
+  sayfada(() => { const k = document.querySelector<HTMLElement>('[data-konu-sahnesi]:not([data-canli])'); if (k) konuSahnesiKur(k); });
+</script>

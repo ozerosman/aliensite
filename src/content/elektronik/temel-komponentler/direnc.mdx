@@ -1,6 +1,7 @@
 ---
 baslik: Direnç
-ozet: Karbon filmden varistöre sekiz direnç. Kabuğunu aç, akımın geçtiği yolu gör; renk kodunu iki yönlü oku, ne zaman yanacağına bak.
+ozet: Aynı radyo kartında gez. Renk bantlarını okuyup ışığa doğru direnci tak; sekiz direncin her birine işinin başında yaklaş, içini aç.
+duzen: yuzey
 seviye: giris
 sira: 3
 simge: direnc
@@ -9,71 +10,126 @@ etiketler: [direnç, renk kodu, SMD, potansiyometre, termistör, LDR, varistör,
 onceki: elektronik/temel-komponentler/led
 ---
 
-import Aile from '@/components/elektronik/Aile.astro';
+import Kart from '@/components/elektronik/kart/Kart.astro';
+import Yer from '@/components/elektronik/kart/Yer.astro';
+import Sekme from '@/components/elektronik/kart/Sekme.astro';
+import DirencKutusu from '@/components/elektronik/kart/DirencKutusu.astro';
 import DirencAraci from '@/components/elektronik/DirencAraci.astro';
-import Not from '@/components/Not.astro';
 
-Direnç, akıma karşı koyan parça. Uçlarına $V$ uygularsan içinden $I = V/R$ akar ve harcadığı güç ısıya döner. Devrede akımı sınırlar, gerilimi böler, bazıları da ısıyı ya da ışığı ölçmeye yarar.
+<Kart kart="radyo" ad="Direnç" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }} onceki={{ ad: 'LED', url: '/elektronik/temel-komponentler/led/' }} sonraki={{ ad: 'Kondansatör', url: '/elektronik/temel-komponentler/kondansator/' }}>
 
-<Aile ad="Direnç ailesi" uyeler={['karbon-film', 'metal-film', 'telli', 'smd', 'potansiyometre', 'termistor', 'ldr', 'varistor']} />
+<div class="yz-olay" data-olay data-tur="direnc" data-durum="bos">
+<div data-gor="bos">Radyo prizde ama ışığı yanmıyor: R1'in yeri boş. Kutuda dört direnç var, üstlerinde yalnız renk bantları yazıyor. Hangisini takarsın?</div>
+<div data-gor="bekle">Işık çok parlak… <strong data-rt="i"></strong> akıyor.</div>
+<div data-gor="yandi">LED yandı, direnç de karardı. <strong data-rt="r"></strong> akımı tutamadı: <strong data-rt="i"></strong>, dirençte <strong data-rt="p"></strong>.</div>
+<div data-gor="iyi">Bu oldu. <strong data-rt="r"></strong> ile <strong data-rt="i"></strong> akıyor, dirençte <strong data-rt="p"></strong> harcanıyor.</div>
+<div data-gor="los">Yanıyor ama loş. <strong data-rt="r"></strong> akımı <strong data-rt="i"></strong> yaptı. Kapalı bir radyonun gösterge ışığına bu da yeter, prizi daha az yorar.</div>
+<div data-gor="sonuk">Yanıyor sayılmaz: <strong data-rt="r"></strong> yalnız <strong data-rt="i"></strong> bırakıyor.</div>
+<DirencKutusu />
+<div class="yz-sec" style="margin:0"><button type="button" class="dugme" data-led-yeni>Yeni LED, boş yuva</button> <button type="button" class="dugme" data-git="kod">Bantları nasıl okurum?</button></div>
+</div>
 
-## Aynı malzemeden 100 Ω da 1 MΩ da nasıl çıkıyor?
+<Yer id="kod" genis="orta" ad="Işık" is="akımı kim sınırlıyor?" x={-55} y={-50} ex={-47.5} ey={-50} z={4} r={58} az={-84} yuk={46} tepe={11} alan={6}>
+<Sekme ad="Renk kodu">
+İlk iki bant basamak, üçüncüsü çarpan ($10^n$), dördüncüsü tolerans. Bir banda tıkla, rengini seç. Ya da değeri yaz, bantlar boyansın.
 
-Bir iletkenin direnci boyuyla artar, kesitiyle azalır:
+<DirencAraci mod="kod" />
+</Sekme>
+<Sekme ad="Tak">
+<DirencKutusu />
+
+Priz tarafı 12 V, LED'in üstünde yaklaşık 1,9 V kalıyor. Gerisi R1'e düşüyor:
+
+$$I = \frac{12 - 1{,}9}{R_1}$$
+
+5 mm'lik bir LED yaklaşık 20 mA için yapılıyor. 100 Ω bunun beş katını geçirir. Yanma süresi temsilî.
+</Sekme>
+<Sekme ad="Seri, paralel, bölücü">
+<DirencAraci mod="devre" />
+
+Seri bağlıda tek yol var, akım ortak. Paralelde gerilim ortak, akımlar toplanıyor. Bölücü ise seri devrenin ortasından okumak: $V_{\text{çıkış}} = V\,\dfrac{R_2}{R_1+R_2}$. Çıkışına yük bağlayınca gerilim düşer, o yüzden güç kaynağı yerine kullanılmaz.
+</Sekme>
+</Yer>
+
+<Yer id="r1">
+<Sekme ad="İşi">
+Karbon film. Kartta LED'in akımını sınırlıyor. Aynı boyda bir çubuk 100 Ω da olabiliyor 1 MΩ da, çünkü değeri akımın yolu belirliyor:
 
 $$R = \rho\,\frac{L}{A}$$
 
-$\rho$ malzemenin özdirenci (resistivity), $L$ akımın gittiği yol, $A$ akımın geçtiği kesit. Karbon filmde çubuk hep aynı boyda. Fabrikada filme sarmal bir oluk açılıyor: akım artık çubuk boyunca dümdüz gidemiyor, dar bir şeridin üstünde dolana dolana ilerliyor. $L$ uzuyor, $A$ küçülüyor. Yukarıda "Sarmal kesik"i çektikçe değer ve bantlar bu hesapla birlikte değişiyor.
+$\rho$ malzemenin özdirenci (resistivity), $L$ akımın gittiği yol, $A$ geçtiği kesit. Fabrikada filme sarmal bir oluk açılıyor. Akım çubuk boyunca dümdüz gidemiyor, dar bir şeridin üstünde dolanıyor: $L$ uzuyor, $A$ küçülüyor.
 
-SMD dirençte aynı ayarı lazerle açılan kısa bir oluk yapıyor.
-
-## Renk kodu
-
-Bir banda tıkla, rengini seç. Ya da değeri yaz, bantlar boyansın.
-
-<DirencAraci mod="kod" />
-
-Dört bantta ilk ikisi basamak, üçüncüsü çarpan ($10^n$), dördüncüsü tolerans. Beş bantta basamak sayısı üç. SMD kodunda da aynı mantık var: 472, yani $47 \times 10^2 = 4700\ \Omega$. Küçük değerlerde R ondalık virgülün yerini tutuyor: 4R7 = 4,7 Ω.
-
-## Ne zaman yanar?
-
-$$P = VI = I^2R = \frac{V^2}{R}$$
-
-Üçü de aynı şey; Ohm yasasını yerine koyunca birbirine dönüşüyorlar. Gövde bu gücü havaya veremezse ısınır. Aynı 5 V, 10 kΩ'da fark edilmez, 47 Ω'da ¼ W'lık direnci zorlar.
-
+"İçi" yaprağında "Sarmal kesik"i çek, değer ve bantlar birlikte değişsin. Oradaki parça R1 ile aynı boyda başka bir örnek.
+</Sekme>
+<Sekme ad="Ne zaman yanar?">
 <DirencAraci mod="guc" />
 
-<Not tur="bilgi" baslik="Sıcaklık nereden geliyor?">
-¼ W karbon filmi 70 °C ortamda anma gücünde 155 °C'ye çıkıyor kabul ettim; buradan watt başına 340 °C çıkıyor. Gerçekte bacakların uzunluğu ve karttaki bakır bunu değiştirir. Bir cisim yaklaşık 525 °C'den önce gözle görülür kızarmaz, o yüzden gövde önce kararıyor.
-</Not>
+$P = VI = I^2R = V^2/R$. Gövde bu gücü havaya veremezse ısınır. ¼ W karbon filmi 70 °C ortamda anma gücünde 155 °C'ye çıkıyor kabul ettim, buradan watt başına 340 °C çıkıyor. Gerçekte bacak boyu ve karttaki bakır bunu değiştirir.
+</Sekme>
+</Yer>
 
-## İki direnç yan yana
+<Yer id="r2">
+<Sekme ad="İşi">
+Fiş takıldığı an C1 bomboş, bu yüzden bir anlığına çok büyük akım çeker. R2 yolun üstünde duruyor, o ilk darbeyi yumuşatıyor ve ısıya çeviriyor.
 
-<DirencAraci mod="devre" />
+Film bu ısıya dayanmaz. Seramik çubuğa direnç teli sarılıyor, gövde ısıyı havaya veriyor. Bedeli: sarılı tel aynı zamanda bir bobin. "İçi" yaprağında frekansı yükselt, toplam karşı koymanın arttığını gör; iki ters sarım bunu azaltıyor.
+</Sekme>
+</Yer>
 
-Telin kalınlığı akımı, rengi gerilimi gösteriyor. Seri bağlıda tek yol var, akım ortak:
+<Yer id="mov">
+<Sekme ad="İşi">
+Burası radyonun adaptörü. Yakına yıldırım düşünce ya da büyük bir motor durunca prizde çok kısa, yüzlerce voltluk bir darbe oluşur. Varistör prizin iki ucu arasında bekliyor. Normalde neredeyse hiç akım geçirmiyor, gerilim yükselince bir anda iletip darbeyi üstüne alıyor.
 
-$$R_{\text{seri}} = R_1 + R_2 \qquad \frac{1}{R_{\text{paralel}}} = \frac{1}{R_1} + \frac{1}{R_2} \qquad V_{\text{çıkış}} = V\,\frac{R_2}{R_1+R_2}$$
+İçi çinko oksit tanelerinden. Tanenin kendisi iyi iletiyor, iki tanenin arasındaki sınır yaklaşık 3 V'a kadar durduruyor. Yüzlerce sınır üst üste gelince eşik de yüzlerce volt.
 
-Paralelde gerilim ortak, akımlar toplanıyor; $I = V/R$ olduğu için tersleri toplamak akımları toplamak demek. Bölücü ise seri devrenin ortasından okumak. LDR ya da NTC'yi iki dirençten biri yaparsan ışığı ya da sıcaklığı gerilim olarak okursun.
+"İçi" yaprağında gerilimi 325 V'tan yukarı çek. Her darbede biraz yıpranır, o yüzden sigortayla birlikte kullanılır.
+</Sekme>
+</Yer>
 
-## Hangisi nerede?
+<Yer id="p1">
+<Sekme ad="İşi">
+Radyonun ses düğmesi. Yay biçimli direncin iki ucunda sesin tamamı var, silecek üstünde kayıp istediğin kadarını alıyor. Yani elle ayarlanan bir gerilim bölücü.
 
-| Tür | Güçlü yanı | Dikkat |
-| --- | --- | --- |
-| Karbon film | Ucuz, her yerde | ±%5; sıcaklıkla kayar |
-| Metal film | ±%1, az gürültü | Ölçüm ve ses devreleri için |
-| Telli | Büyük güç | Bobin gibi davranır; yüksek frekansta kullanılmaz |
-| SMD | Küçük, makineyle dizilir | Güç sınırı boyuna bağlı |
-| Potansiyometre | Elle ayar | Silecek aşınır, cızırdar |
-| NTC | Sıcaklık ölçümü, ilk akımı sınırlama | Eğrisi doğru değil, tablo ya da formül ister |
-| PTC | Kendini sıfırlayan sigorta | Soğuyana kadar akımı kesik tutar |
-| LDR | Basit ışık algılama | Yavaş; kadmiyum içerir |
-| Varistör | Ani yüksek gerilimi yutma | Her darbede yıpranır; sigortayla birlikte kullanılır |
+Kulak sesi oranlarla duyuyor. Doğrusal izde düğmenin ilk çeyreğinde ses bir anda yükselir, sonra pek değişmez. Ses düğmelerinde logaritmik iz bu yüzden var; "İçi" yaprağında ikisini karşılaştır.
 
-## Sık yapılan hatalar
+Silecek zamanla aşınır, radyonun düğmesini çevirince gelen cızırtı odur.
+</Sekme>
+</Yer>
 
-- **Gücü unutmak.** Değeri doğru, boyu küçük direnç yanar.
-- **Bölücüyü güç kaynağı sanmak.** Yük bağlayınca çıkış düşer; yukarıda dene.
-- **Direnci devredeyken ölçmek.** Ölçü aleti ona paralel kalan her şeyi de ölçer.
-- **Bantları ters okumak.** Tolerans bandı (altın, gümüş ya da ayrık duran) sağda kalmalı.
+<Yer id="r3">
+<Sekme ad="İşi">
+Metal film, toleransı ±%1. Yanındaki NTC ile seri bağlı, ikisinin ortasındaki gerilim sıcaklığı söylüyor. R3 yanlışsa sıcaklık da yanlış okunur, bu yüzden burada %5'lik karbon film kullanmıyorum.
+
+Isınınca da az değişiyor: "İçi" yaprağında sıcaklığı oynat, kaymanın milyonda kaç olduğuna bak. Karbon film ile arasındaki fark orada görünüyor.
+</Sekme>
+</Yer>
+
+<Yer id="ntc">
+<Sekme ad="İşi">
+Ekrana odanın sıcaklığını yazdıran parça. Yarı iletken oksit ısındıkça daha çok yük taşıyıcısı serbest kalıyor ve direnç düşüyor (NTC, negative temperature coefficient). 10 °C'de ve 30 °C'de okunan değer birbirinden çok uzak, küçük farklar bile ölçülebiliyor.
+
+PTC'de ise belli bir sıcaklıkta direnç birden fırlıyor. Akım artınca ısınıp kendini kısan, soğuyunca eski hâline dönen bir sigorta gibi.
+</Sekme>
+</Yer>
+
+<Yer id="ldr">
+<Sekme ad="İşi">
+Oda kararınca ekranın da kısılması gerekiyor. Işık kadmiyum sülfüre vurunca elektronları serbest bırakıyor, direnç düşüyor. Karanlıkta 1 MΩ'a yakın, masa ışığında birkaç kΩ.
+
+Zikzağın sebebi: akım izin boyunca değil enine geçiyor. İz geniş ve kısa oluyor, karanlıkta bile ölçülebilir akım geçiyor.
+
+Yavaştır, göz kırpma hızındaki ışığı kaçırır. Kadmiyum içerdiği için yeni cihazlarda yerini foto diyot alıyor.
+</Sekme>
+</Yer>
+
+<Yer id="r4">
+<Sekme ad="İşi">
+Çipin bir girişi hiçbir yere bağlı değilse havadan kaptığı gerilimle kendi kendine açılıp kapanır. R4 o girişi 5 V'a hafifçe bağlıyor (pull-up). Düğmeye basınca girişi toprağa çekmek yine kolay, çünkü R4'ten az akım geçiyor.
+
+Bacağı yok, iki ucundan karta lehimleniyor. Değeri lazerle açılan kısa bir olukla ayarlanıyor: "İçi" yaprağında oluğu derinleştir.
+
+472 kodu: $47 \times 10^2 = 4700\ \Omega$. Küçük değerlerde R virgülün yerini tutuyor, 4R7 = 4,7 Ω.
+</Sekme>
+</Yer>
+
+</Kart>

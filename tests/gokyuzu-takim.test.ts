@@ -52,3 +52,13 @@ test('yandan bakış: t = 0’da kamera Güneş’te, bildiğimiz yöne bakıyor
   yakin(Math.hypot(...k.yer), 0, 1e-9); yakin(G.nokta(k.M[2], m), 1, 1e-9); assert.ok(k.M[1][2] > 0.99);
   const y = G.yanKamera(m, 200, 600, 1, 0, 0.3); yakin(G.nokta(y.M[2], m), 0, 1e-9);
 });
+
+test('çizim sırası: 88 şeklin her çizgisi bir kez, her parça varılmış bir yıldızdan çıkar', () => {
+  for (const [k, yollar] of Object.entries(V.cizgi as Record<string, number[][]>)) {
+    const an = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`), hepsi = new Set<string>(); for (const p of yollar) for (let i = 1; i < p.length; i++) hepsi.add(an(p[i - 1], p[i]));
+    const S = G.cizimSirasi(yollar), vardi = new Set<number>(); let kopuk = 0; for (const [a, b] of S) { if (!vardi.has(a)) kopuk++; vardi.add(a).add(b); }
+    assert.equal(S.length, hepsi.size, k); assert.deepEqual(new Set(S.map(([a, b]) => an(a, b))), hepsi, k);
+    // Kopuk parça sayısı kadar yeni başlangıç olur
+    const kume = new Map<number, number>(), bul = (x: number): number => (kume.get(x) === x ? x : bul(kume.get(x)!)); for (const v of vardi) kume.set(v, v); for (const [a, b] of S) kume.set(bul(a), bul(b)); assert.equal(kopuk, [...vardi].filter((v) => bul(v) === v).length, k);
+  }
+});

@@ -19,7 +19,7 @@ const OCAK_X = -76; // taşın ayak ucu, ocakta
 const UCURUM = -9; // uçurumun kenarı (y)
 const YER = { kenar: UCURUM + TAS.bas / 2, orta: 2.2 };
 type Yer = keyof typeof YER;
-const YAMA = { x0: -84.5, x1: -73.5, y0: -11, y1: 5.5, a: 0.075 };
+const YAMA = { x0: -84.5, x1: -73.5, y0: -11, y1: 5.5, a: 0.1 };
 const D_R = 7, CEVRE = 11;
 
 /**
@@ -42,7 +42,7 @@ uniform highp sampler3D gT;
 float g3(vec3 x){return texture(gT,x*.125).g;}
 float fb(vec3 p){return texture(gT,p*.125).r;}`;
 
-function dokulu(m: THREE.MeshStandardMaterial, govde: string, yerel = false) {
+function dokulu(m: THREE.MeshLambertMaterial, govde: string, yerel = false) {
   m.onBeforeCompile = (s) => {
     s.uniforms.gT = { value: (gDoku ??= gurultuDokusu()) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvD=${yerel ? 'position' : `(modelMatrix*${'instanceMatrix_'}vec4(position,1.)).xyz`};`.replace('instanceMatrix_', ''));
@@ -71,9 +71,9 @@ export function gobekliIsKur(kok: HTMLElement) {
   // ---- Gök ve ışık ----
   const gokU = { ust: { value: new THREE.Color('#6d9cc4') }, alt: { value: new THREE.Color('#e6dfc8') }, g: { value: new THREE.Vector3() }, isi: { value: 1 } };
   const gok = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: gokU, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 v;uniform vec3 ust,alt,g;uniform float isi;void main(){vec3 d=normalize(v);float h=clamp(d.z,0.,1.);vec3 c=mix(alt,ust,pow(h,.5));float m=max(0.,dot(d,normalize(g)));c+=isi*vec3(1.,.8,.5)*(.25*pow(m,8.)+.9*smoothstep(.9994,.9998,m));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
-  gok.frustumCulled = false; sahne.add(gok);
+  gok.frustumCulled = false; gok.renderOrder = 9; sahne.add(gok);
   const yarim = new THREE.HemisphereLight(0xcfe0f2, 0x8d7a55, 1.25); yarim.position.set(0, 0, 1); sahne.add(yarim);
-  const gunes = new THREE.DirectionalLight(0xffe9c4, 3.1); gunes.castShadow = true; gunes.shadow.mapSize.set(1536, 1536); gunes.shadow.bias = -0.0006; gunes.shadow.normalBias = 0.03; sahne.add(gunes, gunes.target);
+  const gunes = new THREE.DirectionalLight(0xffe9c4, 3.1); gunes.castShadow = true; gunes.shadow.mapSize.set(1024, 1024); gunes.shadow.bias = -0.0006; gunes.shadow.normalBias = 0.03; sahne.add(gunes, gunes.target);
   const gYon = new THREE.Vector3();
   function gunesKoy(yon: number, yuk: number) { gYon.set(Math.sin(yon * RAD) * Math.cos(yuk * RAD), Math.cos(yon * RAD) * Math.cos(yuk * RAD), Math.sin(yuk * RAD)); gokU.g.value.copy(gYon); }
   function golgeOdak(h: THREE.Vector3, r: number) { gunes.target.position.copy(h); gunes.position.copy(h).addScaledVector(gYon, 90); const c = gunes.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 10; c.far = 190; c.updateProjectionMatrix(); }
@@ -86,10 +86,10 @@ export function gobekliIsKur(kok: HTMLElement) {
   const zem = (x: number, y: number) => tepe(x, y) + ucurum(x, y) + dalga(x, y);
   const yamada = (x: number, y: number, p = 0) => x > YAMA.x0 + p && x < YAMA.x1 - p && y > YAMA.y0 + p && y < YAMA.y1 - p;
   function araziGeo() {
-    // İçeride 60 cm aralık, dışarı doğru büyüyen adımlar
-    const eksen = (a: number, b: number, son: number) => { const o: number[] = []; for (let x = a; x <= b; x += 0.6) o.push(x); for (let x = b, d = 0.8; x < son; d *= 1.17) o.push((x += d)); for (let x = a, d = 0.8; x > -son; d *= 1.17) o.unshift((x -= d)); return o; };
+    // İçeride 1 m aralık, dışarı doğru büyüyen adımlar
+    const eksen = (a: number, b: number, son: number) => { const o: number[] = []; for (let x = a; x <= b; x += 1) o.push(x); for (let x = b, d = 1.4; x < son; d *= 1.25) o.push((x += d)); for (let x = a, d = 1.4; x > -son; d *= 1.25) o.unshift((x -= d)); return o; };
     const ex = eksen(-92, 16, 400), ey = eksen(-20, 14, 380), nx = ex.length - 1, ny = ey.length - 1, k: number[] = [], ix: number[] = [], X = (i: number) => ex[i], Y = (j: number) => ey[j];
-    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = X(i), y = Y(j); k.push(x, y, zem(x, y) - (yamada(x, y, 0.7) ? 5 : 0)); }
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = X(i), y = Y(j); k.push(x, y, zem(x, y) - (yamada(x, y, 1.05) ? 5 : 0)); }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1; ix.push(a, b, c, b, c + 1, c); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
   }
@@ -98,7 +98,7 @@ export function gobekliIsKur(kok: HTMLElement) {
     vec3 kaya=vec3(.62,.54,.4)*(.5+.45*k+.45*i),ot=mix(vec3(.47,.43,.21),vec3(.34,.38,.17),smoothstep(.35,.62,n))*(.62+.45*k+.35*i),top=vec3(.55,.42,.27)*(.7+.35*k+.2*i);
     float ocak=smoothstep(17.,7.,length((y-vec2(-78.,-3.))*vec2(.8,1.))+6.*(k-.45)),yol=smoothstep(4.6,1.6,abs(y.y-(y.x<-58.?-2.:0.))+3.*(k-.4))*smoothstep(-80.,-70.,y.x)*smoothstep(3.,-3.,y.x),halka=smoothstep(8.6,7.9,length(y)+.8*(k-.45));
     vec3 c=mix(ot,kaya,smoothstep(.56,.68,fb(vec3(y*.35,8.))));c=mix(c,top,yol*.75);c=mix(c,kaya,max(ocak,halka));diffuseColor.rgb=c;`;
-  const zeminMal = dokulu(new THREE.MeshStandardMaterial({ roughness: 1 }), ZEMINRENK);
+  const zeminMal = dokulu(new THREE.MeshLambertMaterial(), ZEMINRENK);
   const arazi = new THREE.Mesh(araziGeo(), zeminMal); arazi.receiveShadow = true; sahne.add(arazi);
 
   const dH = Array.from({ length: 4096 }, () => rnd() - 0.5);
@@ -114,7 +114,7 @@ export function gobekliIsKur(kok: HTMLElement) {
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
     yamaGeo.setAttribute('position', new THREE.BufferAttribute(k, 3)); yamaGeo.setIndex(ix); yamaGeo.computeVertexNormals();
   }
-  const yama = new THREE.Mesh(yamaGeo, dokulu(new THREE.MeshStandardMaterial({ roughness: 1 }), ZEMINRENK + 'float dr=smoothstep(-.03,-.2,p.z)*step(-9.01,p.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.81,.69)*(.7+.4*i),dr*.85);'));
+  const yama = new THREE.Mesh(yamaGeo, dokulu(new THREE.MeshLambertMaterial(), ZEMINRENK + 'float dr=smoothstep(-.03,-.2,p.z)*step(-9.01,p.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.81,.69)*(.7+.4*i),dr*.85);'));
   yama.castShadow = yama.receiveShadow = true; sahne.add(yama);
   /** Dünya (x,y) → taşın kendi (boy, en) koordinatı. */
   const tasUv = (x: number, y: number, yer: Yer): [number, number] => [OCAK_X - x, y - YER[yer]];
@@ -127,11 +127,11 @@ export function gobekliIsKur(kok: HTMLElement) {
   // Ot: yelpaze yapraklar, yol, ocak ve halka dışında
   {
     const y = new THREE.BufferGeometry(); const p: number[] = [];
-    for (let i = 0; i < 5; i++) { const a = i * 1.3, e = 0.05 + 0.07 * rnd(), [cx, cy] = [Math.cos(a), Math.sin(a)]; p.push(-0.018 * cy, 0.018 * cx, 0, 0.018 * cy, -0.018 * cx, 0, cx * e * 1.6, cy * e * 1.6, 0.2 + 0.16 * rnd()); }
+    for (let i = 0; i < 4; i++) { const a = i * 1.6, e = 0.05 + 0.07 * rnd(), [cx, cy] = [Math.cos(a), Math.sin(a)]; p.push(-0.018 * cy, 0.018 * cx, 0, 0.018 * cy, -0.018 * cx, 0, cx * e * 1.6, cy * e * 1.6, 0.2 + 0.16 * rnd()); }
     y.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); y.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-    const otMal = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }); // yaprağın iki yüzü de göğe bakıyormuş gibi aydınlanır
+    const otMal = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); // yaprağın iki yüzü de göğe bakıyormuş gibi aydınlanır
     otMal.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
-    const N = 13000, m = new THREE.InstancedMesh(y, otMal, N), o = new THREE.Object3D(), r = new THREE.Color(); let n = 0;
+    const N = 9000, m = new THREE.InstancedMesh(y, otMal, N), o = new THREE.Object3D(), r = new THREE.Color(); let n = 0;
     for (let d = 0; d < N * 5 && n < N; d++) {
       const x = -95 + 125 * rnd(), yy = -38 + 72 * rnd(); if (Math.hypot(x, yy) < 9.5 || Math.hypot((x + 78) * 0.8, yy + 3) < 13 || (Math.abs(yy) < 3.4 && x > -80 && x < 2)) continue;
       if (Math.sin(x * 0.35 + 2 * Math.sin(yy * 0.2)) * Math.sin(yy * 0.4) < -0.25 + 0.5 * (rnd() - 0.5)) continue;
@@ -141,7 +141,7 @@ export function gobekliIsKur(kok: HTMLElement) {
   }
 
   // ---- Taş ----
-  const tasMal = () => dokulu(new THREE.MeshStandardMaterial({ color: 0xd8c9a6, roughness: 0.95 }), KIREC, true);
+  const tasMal = () => dokulu(new THREE.MeshLambertMaterial({ color: 0xd8c9a6 }), KIREC, true);
   function tGeo(o: { boy: number; govde: number; bas: number; basYuk: number; kalin: number }) {
     const b = o.boy - o.basYuk, s = new THREE.Shape(), r = 0.05;
     // (y, z) düzleminde T; x boyunca kalınlık
@@ -152,7 +152,7 @@ export function gobekliIsKur(kok: HTMLElement) {
   }
   const tas = new THREE.Group(); const tasGovde = new THREE.Mesh(tGeo(TAS), tasMal()); tasGovde.castShadow = tasGovde.receiveShadow = true; tas.add(tasGovde); sahne.add(tas);
   // Kızak: iki kütük ve çapraz bağlar (varsayım)
-  const ahsap = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 1 });
+  const ahsap = new THREE.MeshLambertMaterial({ color: 0x6b4a2c });
   const kizak = new THREE.Group(); { const u = new THREE.CylinderGeometry(0.11, 0.13, 6, 10).rotateZ(Math.PI / 2), c = new THREE.CylinderGeometry(0.07, 0.07, 1.7, 8); for (const y of [-0.42, 0.42]) { const m = new THREE.Mesh(u, ahsap); m.position.set(-2.8, y, 0.12); m.castShadow = true; kizak.add(m); } for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(c, ahsap); m.position.set(-0.4 - i * 1.15, 0, 0.27); m.castShadow = true; kizak.add(m); } } sahne.add(kizak);
   /** Taşı koyar: ayak kenarı (x, y, z), yerle açısı (derece), sapma (radyan). */
   function tasKoy(x: number, y: number, z: number, aci: number, sapma = 0) { tas.position.set(x, y, z); tas.rotation.set(0, 0, 0); tas.rotateZ(sapma); tas.rotateY(-(90 - aci) * RAD); tas.updateMatrixWorld(); }
@@ -163,7 +163,7 @@ export function gobekliIsKur(kok: HTMLElement) {
   function kabartmaYuz(y: Yuz, px: number): THREE.Mesh {
     const h = yukseklikHaritasi(y, px); const t = new THREE.CanvasTexture(h); t.anisotropy = 8;
     const u = { yon: { value: new THREE.Vector3(0, 0, 1) }, gercek: { value: 0 } }; kabU.push(u);
-    const m = new THREE.MeshStandardMaterial({ color: 0xd8c9a6, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const m = new THREE.MeshLambertMaterial({ color: 0xd8c9a6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     // Işık yönü yüzün kendi eksenlerinde: x sağ, y yukarı, z dışarı. Gölge, yükseklik haritasında ışığa doğru yürünerek bulunur.
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { gT: { value: (gDoku ??= gurultuDokusu()) }, hrt: { value: t }, boyut: { value: new THREE.Vector2(y.en, y.boy) }, yon: u.yon, gercek: u.gercek });
@@ -190,7 +190,7 @@ export function gobekliIsKur(kok: HTMLElement) {
   const yuzAg: Record<Yuz['id'], THREE.Mesh> = { bati: yuzB, on: yuzO, akbaba: tas43.children[1] as THREE.Mesh };
 
   // ---- Halka: taban, yuva, duvar, çevre taşları, ikinci orta taş ----
-  const kaide = new THREE.Group(); { const m = dokulu(new THREE.MeshStandardMaterial({ color: 0xc4b48f, roughness: 0.95 }), KIREC); const k = (x: number, y: number, a: number, b: number) => { const g = new THREE.Mesh(new THREE.BoxGeometry(a, b, YUVA), m); g.position.set(x, y, YUVA / 2 + 0.03); g.castShadow = g.receiveShadow = true; kaide.add(g); }; for (const cx of [0.25, -3.35]) { k(cx - 0.47, 0, 0.4, 2.1); k(cx + 0.47, 0, 0.4, 2.1); k(cx, 0.85, 0.54, 0.4); k(cx, -0.85, 0.54, 0.4); } } sahne.add(kaide);
+  const kaide = new THREE.Group(); { const m = dokulu(new THREE.MeshLambertMaterial({ color: 0xc4b48f }), KIREC); const k = (x: number, y: number, a: number, b: number) => { const g = new THREE.Mesh(new THREE.BoxGeometry(a, b, YUVA), m); g.position.set(x, y, YUVA / 2 + 0.03); g.castShadow = g.receiveShadow = true; kaide.add(g); }; for (const cx of [0.25, -3.35]) { k(cx - 0.47, 0, 0.4, 2.1); k(cx + 0.47, 0, 0.4, 2.1); k(cx, 0.85, 0.54, 0.4); k(cx, -0.85, 0.54, 0.4); } } sahne.add(kaide);
   const halka = new THREE.Group(); sahne.add(halka);
   {
     const g = tGeo({ boy: 3.5, govde: 0.85, bas: 1.45, basYuk: 0.8, kalin: 0.4 });
@@ -198,13 +198,13 @@ export function gobekliIsKur(kok: HTMLElement) {
     const p = new THREE.Mesh(tGeo(TAS), tasMal()); p.position.set(-3.6, 0, 0.03); p.castShadow = p.receiveShadow = true; p.userData.sira = -1; halka.add(p);
     // Duvar: yığma taş. Kuzey-doğuda bir geçit bırakılır.
     const tk = new THREE.IcosahedronGeometry(0.5, 1); { const p = tk.attributes.position; for (let i = 0; i < p.count; i++) { const b = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.sign(v) * Math.pow(Math.abs(v) * 2, 0.45) * 0.42); p.setXYZ(i, b[0], b[1], b[2]); } tk.computeVertexNormals(); }
-    const N = 1500, w = new THREE.InstancedMesh(tk, dokulu(new THREE.MeshStandardMaterial({ color: 0xc9b98f, roughness: 1 }), 'diffuseColor.rgb*=.8+.4*fb(p*5.);', true), N), o = new THREE.Object3D(), r = new THREE.Color(); let n = 0;
+    const N = 1500, w = new THREE.InstancedMesh(tk, dokulu(new THREE.MeshLambertMaterial({ color: 0xc9b98f }), 'diffuseColor.rgb*=.8+.4*fb(p*5.);', true), N), o = new THREE.Object3D(), r = new THREE.Color(); let n = 0;
     for (let k = 0; k < 9; k++) for (let i = 0; i < 82; i++) for (const s of [0, 1]) { const a = (i + 0.5 * (k % 2) + 0.2 * rnd()) * 2 * Math.PI / 82; if (n >= N) continue; const R = D_R + 0.25 + 0.36 * s; o.position.set(R * Math.cos(a), R * Math.sin(a), 0.1 + k * 0.2); o.rotation.set((rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.12, a + (rnd() - 0.5) * 0.16); o.scale.set(0.45 + 0.1 * rnd(), 0.5 + 0.28 * rnd(), 0.2 + 0.05 * rnd()); o.updateMatrix(); w.setMatrixAt(n, o.matrix); w.setColorAt(n++, r.setHSL(0.1, 0.1 + 0.1 * rnd(), 0.6 + 0.25 * rnd())); }
     w.count = n; w.castShadow = w.receiveShadow = true; w.userData.sira = -2; halka.add(w);
   }
 
   // ---- Taş altına yığılan dolgu ----
-  const YIGIN = 420, yigin = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), dokulu(new THREE.MeshStandardMaterial({ color: 0xbfae88, roughness: 1 }), 'diffuseColor.rgb*=.75+.5*fb(p*4.);', true), YIGIN); yigin.castShadow = yigin.receiveShadow = true; yigin.frustumCulled = false; sahne.add(yigin);
+  const YIGIN = 420, yigin = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), dokulu(new THREE.MeshLambertMaterial({ color: 0xbfae88 }), 'diffuseColor.rgb*=.75+.5*fb(p*4.);', true), YIGIN); yigin.castShadow = yigin.receiveShadow = true; yigin.frustumCulled = false; sahne.add(yigin);
   const yRast = Array.from({ length: YIGIN }, () => [rnd(), rnd(), rnd(), rnd(), rnd()]);
   function yiginYaz(aci: number) {
     // Yatan taşın altındaki kama: taşın alt yüzüne kadar dolu
@@ -216,13 +216,13 @@ export function gobekliIsKur(kok: HTMLElement) {
   // ---- İnsanlar ----
   const KISI = 210; const parca: { m: THREE.InstancedMesh; k: string }[] = [];
   {
-    const ten = new THREE.MeshStandardMaterial({ roughness: 0.85 }), deri = new THREE.MeshStandardMaterial({ roughness: 1 });
-    const kap1 = (r: number, l: number, ust = false) => new THREE.CapsuleGeometry(r, l, 4, 9).rotateX(Math.PI / 2).translate(0, 0, ust ? 0 : -l / 2);
-    const ek = (k: string, g: THREE.BufferGeometry, mal: THREE.Material) => { const m = new THREE.InstancedMesh(g, mal, KISI); m.castShadow = true; m.frustumCulled = false; m.count = 0; sahne.add(m); parca.push({ m, k }); };
-    const gv = new THREE.CylinderGeometry(0.19, 0.145, 0.5, 12).rotateX(Math.PI / 2).scale(0.68, 1, 1).translate(0, 0, 0.27);
-    ek('govde', gv, ten); ek('omuz', new THREE.SphereGeometry(0.19, 12, 8).scale(0.66, 1.05, 0.5).translate(0, 0, 0.5), ten);
-    ek('etek', new THREE.CylinderGeometry(0.16, 0.215, 0.42, 12).rotateX(Math.PI / 2).scale(0.82, 1, 1).translate(0, 0, -0.13), deri);
-    ek('bas', new THREE.SphereGeometry(0.105, 14, 10).scale(1, 0.86, 1.18).translate(0.015, 0, 0.72), ten); ek('sac', new THREE.SphereGeometry(0.115, 12, 8).scale(1, 0.92, 1.02).translate(-0.028, 0, 0.765), deri);
+    const ten = new THREE.MeshLambertMaterial(), deri = new THREE.MeshLambertMaterial();
+    const kap1 = (r: number, l: number, ust = false) => new THREE.CapsuleGeometry(r, l, 2, 5).rotateX(Math.PI / 2).translate(0, 0, ust ? 0 : -l / 2);
+    const ek = (k: string, g: THREE.BufferGeometry, mal: THREE.Material) => { const m = new THREE.InstancedMesh(g, mal, KISI); m.castShadow = /govde|etek|bacak|baldir|bas/.test(k); m.frustumCulled = false; m.count = 0; sahne.add(m); parca.push({ m, k }); };
+    const gv = new THREE.CylinderGeometry(0.19, 0.145, 0.5, 8, 1, true).rotateX(Math.PI / 2).scale(0.68, 1, 1).translate(0, 0, 0.27);
+    ek('govde', gv, ten); ek('omuz', new THREE.SphereGeometry(0.19, 8, 5).scale(0.66, 1.05, 0.5).translate(0, 0, 0.5), ten);
+    ek('etek', new THREE.CylinderGeometry(0.16, 0.215, 0.42, 8, 1, true).rotateX(Math.PI / 2).scale(0.82, 1, 1).translate(0, 0, -0.13), deri);
+    ek('bas', new THREE.SphereGeometry(0.105, 9, 7).scale(1, 0.86, 1.18).translate(0.015, 0, 0.72), ten); ek('sac', new THREE.SphereGeometry(0.115, 8, 5).scale(1, 0.92, 1.02).translate(-0.028, 0, 0.765), deri);
     for (const y of ['L', 'R']) { ek('bacak' + y, kap1(0.066, 0.36), ten); ek('baldir' + y, kap1(0.05, 0.38), ten); ek('kol' + y, kap1(0.046, 0.25), ten); ek('onkol' + y, kap1(0.038, 0.25), ten); }
     const r = new THREE.Color(); for (const { m, k } of parca) for (let i = 0; i < KISI; i++) { const a = Math.sin(i * 12.9 + 1) * 0.5 + 0.5, b = Math.sin(i * 7.7) * 0.5 + 0.5; m.setColorAt(i, k === 'sac' ? r.setHSL(0.07, 0.3, 0.07 + 0.05 * a) : k === 'etek' ? r.setHSL(0.07 + 0.03 * b, 0.35, 0.22 + 0.2 * a) : r.setHSL(0.062, 0.42, 0.3 + 0.13 * a)); }
   }
@@ -250,14 +250,14 @@ export function gobekliIsKur(kok: HTMLElement) {
   const zemUst = (x: number, y: number) => (zem(x, y));
 
   // ---- Halatlar ----
-  const halatMal = new THREE.MeshStandardMaterial({ color: 0x8a6b3f, roughness: 1 }), halatlar = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 6).rotateX(Math.PI / 2), halatMal); m.castShadow = true; m.visible = false; sahne.add(m); return m; });
+  const halatMal = new THREE.MeshLambertMaterial({ color: 0x8a6b3f }), halatlar = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 6).rotateX(Math.PI / 2), halatMal); m.castShadow = true; m.visible = false; sahne.add(m); return m; });
   const halat = (i: number, a: THREE.Vector3, b: THREE.Vector3) => { const m = halatlar[i]; m.visible = true; m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.z = a.distanceTo(b); m.up.set(0, 0, 1); m.lookAt(b); };
 
   // ---- Höyük: zamanla dolan toprak ----
   const hoyukGeo = new THREE.BufferGeometry(); const HN = 90, HR = 26;
   { const k: number[] = [], ix: number[] = []; for (let j = 0; j <= HN; j++) for (let i = 0; i <= HN; i++) k.push((i / HN * 2 - 1) * HR, (j / HN * 2 - 1) * HR, 0); for (let j = 0; j < HN; j++) for (let i = 0; i < HN; i++) { const a = j * (HN + 1) + i; ix.push(a, a + 1, a + HN + 1, a + 1, a + HN + 2, a + HN + 1); } hoyukGeo.setAttribute('position', new THREE.Float32BufferAttribute(k, 3)); hoyukGeo.setIndex(ix); }
   const hoyukU = { ot: { value: 0 } };
-  const hoyukMal = new THREE.MeshStandardMaterial({ roughness: 1 }); dokulu(hoyukMal, 'float k=fb(p*1.4),i=fb(p*7.);vec3 m=vec3(.66,.56,.4)*(.6+.4*k+.4*i),o=mix(vec3(.47,.43,.21),vec3(.35,.38,.17),smoothstep(.35,.62,fb(p*.3)))*(.6+.45*k+.35*i);diffuseColor.rgb=mix(m,o,ot*smoothstep(.2,.5,k+.25*ot));');
+  const hoyukMal = new THREE.MeshLambertMaterial(); dokulu(hoyukMal, 'float k=fb(p*1.4),i=fb(p*7.);vec3 m=vec3(.66,.56,.4)*(.6+.4*k+.4*i),o=mix(vec3(.47,.43,.21),vec3(.35,.38,.17),smoothstep(.35,.62,fb(p*.3)))*(.6+.45*k+.35*i);diffuseColor.rgb=mix(m,o,ot*smoothstep(.2,.5,k+.25*ot));');
   { const eski = hoyukMal.onBeforeCompile; hoyukMal.onBeforeCompile = (s, r) => { eski(s, r); s.uniforms.ot = hoyukU.ot; s.fragmentShader = s.fragmentShader.replace('varying vec3 vD;', 'varying vec3 vD;uniform float ot;'); }; }
   const hoyuk = new THREE.Mesh(hoyukGeo, hoyukMal); hoyuk.castShadow = hoyuk.receiveShadow = true; sahne.add(hoyuk);
   function hoyukYaz(yil: number) {
@@ -480,7 +480,8 @@ export function gobekliIsKur(kok: HTMLElement) {
     if (y) { yerlestir(); panel(); }
     return s;
   }
-  function kare(t: number) { kareId = 0; if (normalKirli) { yamaGeo.computeVertexNormals(); normalKirli = false; renderer.shadowMap.needsUpdate = true; } const dt = Math.min(0.1, (t - son) / 1000); son = t; const s = ilerle(dt); const h = kontrol.update(); renderer.render(sahne, kamera); if (s) { yavas = kar(yavas, dt, 0.06); if (yavas > 0.022 && oran > 0.75) { oran = Math.max(0.75, oran - 0.25); yavas = 0.016; renderer.setPixelRatio(oran); boyutla(); } } if ((s || h) && !denetim && gorunur && !document.hidden) kareId = requestAnimationFrame(kare); }
+  // !kareId denetimi şart: kontrol.update() da kare isteyebilir; ikinci bir istek döngüyü her karede ikiye katlar.
+  function kare(t: number) { kareId = 0; if (normalKirli) { yamaGeo.computeVertexNormals(); normalKirli = false; renderer.shadowMap.needsUpdate = true; } const dt = Math.min(0.1, (t - son) / 1000); son = t; const s = ilerle(dt); const h = kontrol.update(); renderer.render(sahne, kamera); if (s) { yavas = kar(yavas, dt, 0.06); if (yavas > 0.022 && oran > 0.75) { oran = Math.max(0.75, oran - 0.25); yavas = 0.016; renderer.setPixelRatio(oran); boyutla(); } } if ((s || h) && !kareId && !denetim && gorunur && !document.hidden) kareId = requestAnimationFrame(kare); }
   kontrol.addEventListener('change', iste); kontrol.addEventListener('start', () => { kt = null; });
   function boyutla() { const w = kap.clientWidth, h = kap.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); el.style.width = el.style.height = '100%'; kamera.aspect = w / h; kamera.updateProjectionMatrix(); iste(); }
   // Sahne ekranı kaplarken arkadaki gökyüzü çizilmesin

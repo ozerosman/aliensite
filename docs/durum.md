@@ -1,8 +1,16 @@
 # Durum
 
-Son güncelleme: 26 Aralık 2026, v0.61.1
+Son güncelleme: 27 Aralık 2026, v0.66.1
 
 ## Sürüm
+- **v0.66.1 · Arı sayfasında iş kullanıcıda.** Arı fareyi izliyor (`fare`), evler/petek/çiçekler onun hareketiyle doluyor, bitince ileri oku parlıyor (`tamam`). Duraklara `ceviri` alanı geldi: yayımlanmış meal değil, kelime karşılıklarından sade Türkçe; Osman okuyup onaylayacak. Yeni konularda da çeviri ve gerçek etkileşim şart. Müzikten doğan sahneler `docs/sahne-fikirleri.md`. Elementropol ve Ekzobahçe sevilmedi, Kuarkipel düşünülüyor.
+- **v0.66.0 · Kuran › Konular, ilk konu Arı (Nahl 68-69).** Ortak iskelet: `KonuSahnesi.astro`, `scripts/kuran/konu/sahne.ts` (perde, parlayan kelime, duraklar, defter), altın çizgi `kalem.ts`; konu = `data/kuran/konu/<id>.json` + çizim dosyası + MDX. Ayet metni Tanzil dosyasıyla testte karşılaştırılıyor. Fizik'in öz adı kaldırıldı (gâh da sevilmedi). **Osman'ın notları:** her attığını eklemek için atmıyor, örnek; Kadim Dünya ilk medeniyetlere kadar iner, yakın tarih yok; **tufan, tanrılar ve inanç sistemleri için kendi araştırmasını yazıp verecek, HATIRLAT, o vermeden metin yazma**; astrobiyoloji için kitap okuyup bilgi verecek, önce şablon (Sagan'ın Jüpiter atmosferinde süzülen canlıları gibi arka plan); kimyada elementlerin hikâyeleri sonra; bilgi vermeyen arka planlarda fütüristik ve doğa görüntüleri olabilir; sensör sayfası schematikio gibi; Kehf 25 iki takvim; Yaratılış Sütunları; 88 takımyıldızın 3B'si; sonda her şey birbirine bağlı tek sistem.
+- **v0.65.0 · Tezgâh araç sayfaları tek ekran + defter.** `scripts/yuzey/arac-ekran.ts` (yaprak bölme, mod eşleme), sığdırma `sigdir.ts`'e ayrıldı (yüzey de kullanır), `Yardim.astro` balonu ekranda tutar. **Osman'ın yönü (27 Aralık):** bilgi nesnenin üstünde; türetmeler defterde; küçük harita ve Düz yazı kalsın; her branşın kendi anlatım biçimi olsun; yüzey yerine göre küre olabilir. Kadim Dünya tarih anlatmaz: ana akımdan ayrılan konular (tufan, antik dinler, inanç sistemleri, tanrılar, neden böyle düşünmüşler). Kuran ayet ve konu üzerinden, sır aralar gibi; mucize iddiası yok. Kimya: orbitalden periyodik tabloya. Güneş: plazma halkaları. Teleskop: ışıkla içine gir. İnşa edilen evren görünümü (la_vie_opulente).
+- **v0.64.0 · Tek radyo: Direnç, Kondansatör, Bobin.** Yerler tek dosyada: `scripts/elektronik/kart/radyo-yerler.ts` (yeni parça: bir satır + sayfasına `<Yer id>`); o sayfaya ait olmayanlar komşu olarak görünür. Açılış olayları `olaylar.ts` (`data-tur=direnc|istasyon`), hesap `direnc-tak.ts`, `istasyon.ts` (testli), ses `radyo-ses.ts`. Adaptör kartın solunda. Zaman adımı eksiye düşmesin (`Math.max(0, …)`), yoksa kamera NaN olur. Fizik'in öz adı Zerregâh (Fizikâinat sevilmedi). Osman'ın yönü: Kondansatör stili korunacak; Kadim Dünya en zayıf bölüm; Kuran daha esnek ve şık; Kimya ve Astrobiyoloji açılacak.
+- **v0.63.0 · Bütün konu sayfaları yüzey (81 sayfa).** Frontmatter `duzen` varsayılanı artık `ada`; MDX'e dokunmadan `scripts/yuzey/` makaleyi adalara böler (yuzey.ts motor, yerlesim.ts testli dizilim, olcek.ts küçültülmüş araçta fare). Görünüş dünyadan: site.config.ts › `yuzey.yol`, `styles/yuzey.css`. Uzun araç önce sahne tuvalini kısaltır, sonra iki sütun/ikiye bölünmüş panel dener, en son küçülür (alt sınır 0,66). Yeni araçta adaya ad vermek için `data-ad`. `duzen: yazi` eski akış. Sırada: Güncellemeler, ana sayfa ve bölüm listeleri, tezgâh araç sayfaları.
+- **v0.62.0 · Yüzey sayfası (ilk örnek: Kondansatör).** Osman'ın seçtiği yön: sayfa aşağı akmaz, içinde gezilir. Frontmatter `duzen: yuzey`; `components/elektronik/kart/` (Kart, Yer, Sekme), `scripts/elektronik/kart/` (kart-sahne motor, radyo.ts kart verisi, kart-parcalar, lamba.ts testli). İçerik MDX'te, bileşen modelleri değişmeden kullanılıyor. Osman beğenirse sırada Direnç ve Bobin (motorda `AILE_MODELLERI` şimdilik yalnız kondansatör ailesi).
+- **v0.61.3** Elektronik ve Projeler defteri yeşil (`defter.css`, yalnız `devre` paleti); mavi defter Matematik'te kaldı. Aşağı akan sayfa düzenine seçenek aranıyor; "duraklarla ilerleme" önerisi Osman'ı ikna etmedi.
+- **v0.61.2** Göbeklitepe takılması: `kare()` sonunda `!kareId` denetimi yoktu, `kontrol.update()` de kare istediği için döngü her karede ikiye katlanıyordu. Yeni 3B sahnelerde bu denetim şart.
 - **v0.61.1** Göbeklitepe performansı: gürültü 64³ dokuya pişiriliyor, gölge `autoUpdate=false`, çözünürlük yavaşlayınca düşüyor, sahne ekranı kaplarken `data-on-sahne` ile `tapinak` arka planı duruyor (yeni büyük sahneler de bunu kullansın).
 - **v0.61.0 · Göbeklitepe: bir dikilitaş dik.** `GobekliIs.astro`, `gobekli-is.ts` (testli hesap), `gobekli-is-sahne.ts` (3B), `gobekli-kabartma.ts` (yükseklik haritası). Beş iş: kes, çek, dik, ışıkla bul, zaman. Kadim Dünya'nın yeni düzeni bu; sırada Uruk, Taş Tepeler, Yazı ve 60 tabanı.
 - **v0.51.1** Roket arayüzü (gaz yardımcısı `kolBul`, tam ekran, yönerge cümlesi), matematik sahnesi `atlas` (`atlas-harita.ts` testli), köşe etiketleri yalnız ana sayfada. **Odak: Elektronik.** Parça sohbetleri `docs/parca-sohbeti.md`'den çalışır. Kadim Dünya "önce sen yap" düzenine çevriliyor (ilk örnek v0.61.0 Göbeklitepe).
@@ -524,3 +532,29 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Hız:** gölge haritası her kare yerine saniyede 12 kez (`shadowMap.autoUpdate = false`); evler uzakta 360 m'lik parçalarda, ince ayrıntı 320 m'den sonra gizli; zemin gölgelendiricisi yakın ayrıntıyı yalnız yakında hesaplıyor; piksel oranı kare süresine göre 0,75 ile 2 arasında kendini ayarlıyor; akşam ışıkları birlikte açılıyor (görünür ışık sayısı değişince three bütün malzemeleri yeniden derler). Yazılım çiziciyle sokakta kare süresi yaklaşık 2,2 sn'den 0,8 sn'ye indi; gerçek GPU'da ölçülmedi.
 - **Kâbe örtüsü:** kırmızı-beyaz çizgili Yemen kumaşı (ikincil kaynak); boyu ve çizgi genişliği yorum.
 - **Evren Gezgini:** "Eşit sürede eşit alan" düğmesi Güneş seçiliyken (açılış hali) kapalıydı; artık Merkür'e gidip alanları gösteriyor.
+
+## v0.67.0'da yapılanlar (Uzayı bük)
+- Yeni ders `fizik/genel-gorelilik`, sayfa `uzayi-buk` (`duzen: yuzey`). Hesap `src/scripts/gorelilik/bukme.ts` (Schwarzschild ışını, kenar açısı, halka açısı, gölgelendirici tablosu; `tests/bukme.test.ts`), sahne `uzayBuk.ts`, gölgelendirici `uzayBuk.glsl.ts`, bileşen `components/gorelilik/UzayBuk.astro`.
+- Birim: küre yarıçapı 1 (12 km), göz 30. Kütle değişince 1024×2'lik tablo yeniden hesaplanır (birkaç ms); her piksel tablodan okur.
+- İki kütlede sapmalar toplanıyor, yaklaşık; sayfada yazıyor. Gökyüzü uydurma. Gerçek GPU'da akıcılık ölçülmedi.
+
+## v0.68.0'da yapılanlar (Astrobiyoloji şablonu)
+- Yeni dünya ve bölüm `astrobiyoloji`: sahne `src/sahneler/jupiter/Sahne.astro` (çizim `scripts/astrobiyoloji/jupiter.ts`, `jupiter.glsl.ts`), bölüm sayfası `Liste.astro` (iniş göstergesi), palet `jupiter`. Hesap `atmosfer.ts` (Galileo: 166,1 K @ 1 bar, 427,7 K @ 22 bar, 132 km), test `tests/jupiter-atmosfer.test.ts`.
+- Konu yazılmadı: metinleri Osman getirecek. İlk MDX eklendiğinde bölüm sayfasının solunda kendiliğinden satır çıkar.
+- Bulutlar hacim yürüyüşü, canlılar ışın-elipsoit kesişimi; kareler biriktirilir. Yavaş makinede çözünürlük kendiliğinden iner. Gerçek GPU'da ölçülmedi.
+- Derinde pozlama artar (göz karanlığa alışır gibi), su katının altında şimşeğin aydınlattığı bulut tavanı var.
+- Ad kararı yok; menüde Diğer altında.
+
+## v0.68.1 (Jüpiter'in netliği)
+- Bulut karesi düşük çözünürlükte ve piksel altı kaydırmalı çizilir, `BIRIK` onu ekran çözünürlüğünde (en çok 2x) biriktirir; dönüş yeniden izdüşürülür. Uzakta gürültünün mip katı kullanılır. Çözünürlük kare süresine göre iner ve çıkar.
+- Yerelde ekran kartı yok: akıcı kareyi taklit etmek için rAF'a sahte zaman verilir (+20 ms/kare).
+
+## v0.69.0'da yapılanlar (Kimya'nın açılışı)
+- Yeni dünya ve bölüm `kimya`: sahne `src/sahneler/atom/` (`Sahne.astro` çizim, `Liste.astro` bölüm sayfası), palet `atom`. Hesap `scripts/kimya/atom.ts` (dizilim, Slater, hidrojen benzeri radyal, tablo yeri), çizim `tablo.ts` + `atom.glsl.ts`, test `tests/kimya-atom.test.ts`.
+- Tek yakınlaştırma ekseni: 0 atom, 1 tablo. Tablodaki atomlar gerçek oranında (göz arası 21 a0), kabuk kesiti = radyal olasılık. Yakında seçili orbital hacim yürüyüşüyle çizilir; en dış tepesi Slater yarıçapına oturur.
+- Yalnız bir şey değiştiğinde çizer. Konu yazılmadı; ilk MDX eklenince liste sağda çıkar. Ad kararı yok; menüde Diğer altında.
+
+## v0.70.0'da yapılanlar
+- **Kuran › Konular › Mağara (Kehf 25-26):** `data/kuran/konu/magara.json`, çizim `scripts/kuran/konu/magara.ts`, hesap `takvim.ts`. Kimse çizilmiyor. Güneş/Ay takvimi bir yorum olarak veriliyor (İbn Kesir); çoğunluğun ve Katâde ile Mutarrif'in okuması defterde yan yana.
+- **Takımyıldızı çizimi:** `cizimSirasi` (gokyuzu.ts) çizgileri tek elden sıralar, `gokyuzu-cizim.ts` ışığı yürütür. Fikir Osman'ın pandemide yaptığı Uçan Balık videosundan.
+- **Hidrojenin tayfı:** `scripts/kimya/tayf.ts`; dalga boyları Rydberg'den, geçişler nd'den 2p'ye ve 2p'den 1s'e. Öbür elementler için ölçülmüş çizgi verisi gerekir, eklenmedi. Fikir Osman'ın hidrojen kartından.
