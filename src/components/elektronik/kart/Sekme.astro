@@ -1,0 +1,6 @@
+---
+// Yer kartının bir yaprağı. Düz yazı görünümünde alt başlık olur.
+interface Props { ad: string }
+const { ad } = Astro.props;
+---
+<div data-sekme={ad}><h3 class="yz-duz-bas">{ad}</h3><slot /></div>

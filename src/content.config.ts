@@ -21,6 +21,8 @@ const icerik = defineCollection({
     egik: z.string().optional(),
     /** false ise sayfadaki ilk araç ya da anlatı metnin önüne alınmaz (bölümde aracUstte açıksa). */
     aracUstte: z.boolean().optional(),
+    /** 'yuzey': sayfa aşağı akmaz, içerik kendi yüzeyini kurar (ör. components/elektronik/kart/Kart.astro). Başlık, etiket ve bağlantı kutuları basılmaz. */
+    duzen: z.enum(['yazi', 'yuzey']).default('yazi'),
     /** Liste sayfalarında görünen bir cümlelik özet. */
     ozet: z.string().optional(),
     /** Bölüm. Yazmazsan dosyanın bulunduğu ilk klasörden alınır (ör. fizik). */

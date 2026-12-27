@@ -1,6 +1,7 @@
 ---
 baslik: Kondansatör
-ozet: Seramikten süper kondansatöre yedi parça. Kabuğunu aç, içindeki alanı ve yükü izle; üstündeki kodu oku, süzme ve ayırmada ne yaptığına bak.
+ozet: Bir radyo kartında gez. Fişi çek, ışığın neden hemen sönmediğini bul; yedi kondansatörün her birine işinin başında yaklaş, içini aç.
+duzen: yuzey
 seviye: giris
 sira: 4
 simge: kondansator
@@ -9,105 +10,145 @@ etiketler: [kondansatör, seramik, MLCC, elektrolitik, tantal, film, süper kond
 onceki: elektronik/temel-komponentler/direnc
 ---
 
-import Aile from '@/components/elektronik/Aile.astro';
+import Kart from '@/components/elektronik/kart/Kart.astro';
+import Yer from '@/components/elektronik/kart/Yer.astro';
+import Sekme from '@/components/elektronik/kart/Sekme.astro';
 import KondansatorAraci from '@/components/elektronik/KondansatorAraci.astro';
-import Not from '@/components/Not.astro';
 
-Kondansatör, iki iletken levhanın arasında elektrik alanı olarak enerji tutan parça. Uçlarına $V$ uygularsan levhalarda $+Q$ ve $-Q$ yük birikiyor, kapasite bu ikisinin oranı:
+<Kart kart="radyo" ad="Kondansatör" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }} onceki={{ ad: 'Direnç', url: '/elektronik/temel-komponentler/direnc/' }} sonraki={{ ad: 'Bobin ve trafo', url: '/elektronik/temel-komponentler/bobin/' }}>
 
-$$C = \frac{Q}{V} \qquad E_{\text{depo}} = \tfrac{1}{2}\,C\,V^2$$
+<div class="yz-olay" data-olay data-durum="takili">
+<div data-gor="takili">Bu bir radyo kartı. Radyo kapalı, yalnız kırmızı ışığı yanıyor. Fişini çek ve ışığa bak.</div>
+<div data-gor="cekili">Fiş çekildi…</div>
+<div data-gor="soru">Fiş prizde değil ama ışık hemen sönmedi. Onu kim besledi? Noktaların nereden geldiğine bak.</div>
+<div data-gor="sokulu">Kondansatör yokken ışık fişle birlikte gitti.</div>
+<div class="yz-sec" style="margin:0.7rem 0 0"><button type="button" class="dugme birincil" data-fis>Fişi çek</button> <button type="button" class="dugme" data-git="isik">Işığa yaklaş</button></div>
+</div>
 
-Aşağıda yedi tür var. Her birinde kabuğu aç, "Dol ve boşal"a bas: kırmızı noktalar artı yükü, mavi noktalar eksi yükü, sarı çizgiler aradaki alanı, camgöbeği noktalar bacaklardaki akımı gösteriyor.
+<Yer id="isik" ad="Işık" is="kim besliyor?" x={-55} y={-28} ex={-47.5} ey={-50} z={4} r={92} az={-84} yuk={46} tepe={11} alan={9}>
+<Sekme ad="Dene">
+Fişliyken LED'i priz besliyor, bu arada C1 de 12 V'a doluyor. Fişi çekince geriye C1'de biriken yük kalıyor. Işık o yükü harcayarak sönüyor.
 
-<Aile ad="Kondansatör ailesi" uyeler={['seramik-disk', 'mlcc', 'elektrolitik', 'tantal', 'film', 'super', 'ayarli']} />
+<div class="yz-sec"><button type="button" class="dugme birincil" data-fis>Fişi çek</button><label><input type="checkbox" data-sok="c1" /> C1'i sök</label></div>
+<label class="yz-kay">R1 <b></b><input type="range" min="3" max="4.7" step="0.01" value="4" data-lam-r /></label>
+<label class="yz-kay">C1 <b></b><input type="range" min="-4.7" max="-2.66" step="0.001" value="-3.686" data-lam-c /></label>
 
-## Yedisi de aynı formülün peşinde
+C1'in gerilimi <strong data-lv="v"></strong>, ışığın akımı <strong data-lv="i"></strong>. Zaman sabiti RC = <strong data-lv="tau"></strong>; akımın yüzde bire inmesi: <strong data-lv="son"></strong>.
+</Sekme>
+<Sekme ad="Neden yavaş?">
+Kondansatör boşaldıkça gerilimi düşüyor. Gerilim düşünce R1'den geçen akım azalıyor, akım azalınca da kondansatör daha yavaş boşalıyor. Kalan yük ne kadarsa kayıp onunla orantılı, bu yüzden sönme üstel:
 
-Düz levhalı bir kondansatörün kapasitesi:
+$$V(t) = V_{f} + (V_0 - V_f)\,e^{-t/RC}$$
+
+$V_0$ fiş çekildiği andaki gerilim, $V_f \approx 1{,}9$ V LED'in yandığı gerilim. $RC$ büyüdükçe ışık daha uzun kalıyor.
+</Sekme>
+<Sekme ad="Eğrisi">
+<KondansatorAraci mod="rc" />
+</Sekme>
+</Yer>
+
+<Yer id="c1" ad="C1" is="dalgayı düzler" x={-50} y={-6} z={7} r={62} az={-62} yuk={36} tepe={17} alan={8} bilesen="elektrolitik">
+<Sekme ad="İşi">
+Diyotlardan çıkan gerilim saniyede 100 kez sıfıra iniyor. C1 her tepede doluyor, aradaki boşlukta yükü o besliyor. Radyodan uğultu gelmemesi bu parçanın işi.
+
+$$\Delta V \approx \frac{I}{f\,C}$$
+
+$I$ çekilen akım, $f$ saniyedeki tepe sayısı. Çok yük tutması gerektiği için elektrolitik: ince oksit ve dağlanmış geniş folyo.
+</Sekme>
+<Sekme ad="Süzmeyi dene">
+<KondansatorAraci mod="suzme" />
+</Sekme>
+<Sekme ad="Ne öldürür?">
+Bacakların, folyoların ve elektrolitin direnci var (eşdeğer seri direnç, ESR). Dalgalanma akımı bu dirençte ısı yapıyor:
+
+$$P = I_{\text{rms}}^2\,\mathrm{ESR}$$
+
+Çekirdek 10 °C ısındıkça beklenen ömür yarıya iniyor. "İçi" yaprağında dalgalanma akımını artır, ömre bak.
+
+Oksit yalnız artı folyonun üstünde. "Ters bağlı"yı seçince oksit yalıtmıyor, elektrolit ısınıp gaz çıkarıyor ve üstteki vana açılıyor. Olayın hızı temsilî.
+</Sekme>
+</Yer>
+
+<Yer id="c2" ad="C2" is="cızırtıyı yutar" x={-84} y={26} z={5} r={34} az={-60} yuk={26} kot={6.2} tepe={11} alan={6} bilesen="seramik-disk">
+<Sekme ad="İşi">
+Prizden 50 Hz'lik gerilimle birlikte hızlı cızırtılar da geliyor. C2 girişin iki ucu arasında duruyor. Hızlı değişen gerilime kolay yol açıyor, yavaş olanı neredeyse hiç etkilemiyor.
+
+İki yüzü gümüşlü tek bir seramik levha. Bütün kondansatörlerin en sade hâli bu:
 
 $$C = \varepsilon_0\,\varepsilon_r\,\frac{A}{d}$$
 
-$\varepsilon_0$ boşluğun sabiti, $\varepsilon_r$ aradaki malzemenin bağıl geçirgenliği (relative permittivity), $A$ levha alanı, $d$ aralık. Büyük kapasite için üç yol var: $\varepsilon_r$'yi büyütmek, $A$'yı büyütmek, $d$'yi küçültmek. Türlerin farkı bu üçünden hangisini seçtiklerinden geliyor.
-
-| Tür | Hangi kolu çekiyor | Dikkat |
-|---|---|---|
-| Seramik disk | Ucuz, kalın $d$; sınıfa göre $\varepsilon_r$ | Sınıf 2'de kapasite sıcaklık ve gerilimle değişir |
-| MLCC | Yüzlerce katman: $A$ bir (n−1) katı | DC bias ile kapasite düşer, çatlayabilir |
-| Elektrolitik | Dağlanmış folyo $A$, ince oksit $d$ (volt başına ≈ 1,4 nm: 25 V'ta ≈ 35 nm) | Kutuplu, ESR ve sıcaklık ömrü belirler |
-| Tantal | Sinterlenmiş toz: çok büyük $A$ | Kutuplu; ters ya da aşırı gerilim kısa devre yapabilir |
-| Film | Düşük kayıplı dielektrik | Aynı kapasiteye göre büyük |
-| Süper kondansatör | $A$ gramda bin m², $d$ yarım nanometre | Gerilimi 2,7 V civarında sınırlı |
-| Ayarlı | $A$ döndürülerek değişir | Küçük kapasite, hacimli |
-
-## Dolup boşalma: RC zamanı
-
-Kondansatörü bir dirençten doldurunca gerilim anında yerine oturmuyor. Direnç akımı sınırladığı için yük yavaş birikiyor, aralarındaki gerilim farkı küçüldükçe akım da azalıyor:
-
-$$v(t) = V\left(1 - e^{-t/\tau}\right) \qquad \tau = RC$$
-
-$\tau$ (tau, zaman sabiti) gerilimin kaynağın %63'üne ulaşması için geçen süre; $5\tau$ sonunda %99'a gelmiş oluyor. Boşalırken aynı eğri tersine gidiyor: $v(t) = V e^{-t/\tau}$.
-
-<KondansatorAraci mod="rc" />
-
-## Gövdedeki kod
-
-Küçük seramik ve film kondansatörlerde değer, direnç SMD kodu gibi üç haneyle yazılıyor ama birim pikofarad (pF): ilk iki rakam basamak, üçüncüsü $10^n$. 104 yani $10 \times 10^4\ \text{pF} = 100\ \text{nF}$. Sonuna eklenen harf toleransı, başına eklenen iki karakter gerilimi gösterebiliyor (2A104J: 100 V, ±%5).
+$A$ levhanın alanı, $d$ kalınlığı, $\varepsilon_r$ malzemenin bağıl geçirgenliği (relative permittivity). Bu karttaki öteki altı parça bu üçünden birini uca götürüyor.
+</Sekme>
+<Sekme ad="Üstündeki kod">
+İlk iki rakam sayı, üçüncüsü arkasına konacak sıfır, birim pikofarad. Bu disk 1,5 nF, yani üstünde 152 yazar.
 
 <KondansatorAraci mod="kod" />
+</Sekme>
+</Yer>
 
-## ESR: gerçek kondansatörün direnci
+<Yer id="c3" ad="C3" is="5 V'u tutar" x={-10} y={-14} z={1.6} r={19} az={-66} yuk={34} kot={1} tepe={3} alan={6} bilesen="tantal">
+<Sekme ad="İşi">
+U1 gerilimi 5 V'a sabitliyor ama ani akım isteklerine hemen yetişemiyor. O kısa anlarda akımı C3 veriyor.
 
-İdeal kondansatör ısınmaz. Gerçeğinin bacakları, folyoları ve elektroliti bir de seri direnç ekliyor: eşdeğer seri direnç (equivalent series resistance, ESR). Üstünden $I_{\text{rms}}$ akan bir kondansatörde ısı
+Yeri dar, sıcaklıkla fazla oynamasın istiyorum: tantal. Tantal tozu pişirilip delikli bir blok yapılıyor. $A$ büyük, ama levha değil, taneciklerin yüzeyi.
 
-$$P = I_{\text{rms}}^2\,\mathrm{ESR} \qquad \Delta T = P\,R_{\text{th}}$$
+Zayıf yanı: ters ya da fazla gerilimde kısa devre olabilir. Bu yüzden gerilim payı bırakılır.
+</Sekme>
+</Yer>
 
-oluyor; $R_{\text{th}}$ gövdenin ısıl direnci. Elektrolitikte bu ısı doğrudan ömre gidiyor: çekirdek sıcaklığı 10 °C arttıkça beklenen ömür yarıya iniyor. Elektrolitik sekmesinde dalgalanma akımını ve ortam sıcaklığını çekip sağ üstteki eğriyi izle.
+<Yer id="c4" ad="C4" is="çipin dibinde" x={18} y={5} z={1.2} r={17} az={-68} yuk={36} kot={0.92} tepe={3} alan={5} bilesen="mlcc">
+<Sekme ad="İşi">
+U2 her saat vuruşunda birkaç nanosaniyeliğine akım çekiyor. Uzaktaki C1'den gelen akım yol boyunca izin endüktansına takılıyor. C4 çipin besleme ayağının dibinde durduğu için yükü oradan veriyor. Buna ayırma (decoupling) deniyor.
 
-<Not tur="dikkat" baslik="Elektrolitiği ters bağlama">
-Elektrolitik sekmesinde "Ters bağlı"yı seç ve çalıştır. Oksit yalnız anot folyonun üstünde var; ters gerilimde yalıtmıyor, kaçak akım artıyor, elektrolit ısınıp gaz çıkarıyor, kutu şişiyor ve üstteki çentikli vana açılıyor. Süreç çizim için hızlandırılmış ve temsili; gerçekte ne kadar sürdüğü parçaya ve gerilime bağlı.
-</Not>
+Yüzlerce ince katman üst üste: aynı hacimde hem $A$ büyük hem $d$ küçük.
+</Sekme>
+<Sekme ad="Uzaklaştır">
+<div data-uzat="c4">
 
-## DC bias: gerilim uygulayınca kapasite düşüyor
-
-Sınıf 2 seramiklerin (X7R, Y5V) yüksek $\varepsilon_r$ değeri, malzemedeki kutuplanmış küçük bölgelerden (domain) geliyor. Uyguladığın alan bu bölgeleri aynı yöne çeviriyor; hepsi hizalanınca daha fazla kutuplanacak bölge kalmıyor ve etkin $\varepsilon_r$ düşüyor. Çizdiğim model basit bir biçim kullanıyor:
-
-$$\frac{C}{C_0} = \frac{1}{1 + (E/E_0)^2}, \qquad E = \frac{V}{d}$$
-
-$E_0$ kapasitenin yarıya indiği alan; X7R için 4 V/µm, Y5V için 2 V/µm aldım. Bunlar temsili değerler, gerçek eğri parçadan parçaya değişiyor. C0G'de bölge yok, kapasite gerilimle değişmiyor.
-
-MLCC sekmesinde katman kalınlığını incelt, kaynak gerilimini artır: alan $E = V/d$ büyüyor, üstteki dipoller hizalanıyor, sağdaki eğride nokta aşağı kayıyor. Kalın disk ise (0,5 mm) aynı gerilimde alanı küçük tuttuğu için neredeyse etkilenmiyor.
-
-## Devrede: süzme
-
-Şebekeden gelen alternatif gerilim doğrultulunca tepeler arasında sıfıra iniyor. Çıkışa bir kondansatör koyunca tepede dolup aradaki boşlukta yükü besliyor. İki tepe arasındaki sürede yük $I$ akımı çektiği için kondansatör $\Delta Q = I\,\Delta t$ kadar boşalıyor ve gerilim
-
-$$\Delta V \approx \frac{I}{f_{\text{dalga}}\,C}$$
-
-kadar düşüyor. Tam dalga doğrultmada $f_{\text{dalga}}$ şebekenin iki katı, yarım dalgada eşit.
-
-<KondansatorAraci mod="suzme" />
-
-## Devrede: ayırma (decoupling)
-
-Bir entegre durup dururken aniden akım çekince besleme hattının endüktansı gerilimi düşürüyor: $\Delta V = L\,\Delta I/\Delta t$. Kondansatörü entegrenin yanına koymak, ihtiyaç duyulan yükü hattan beklemeden yerinden vermesini sağlıyor. Ama gerçek kondansatörün bacağı ve izi de endüktans (ESL) ekliyor; kabaca 1 nH/mm aldım. Frekans arttıkça kondansatör davranışından bobin davranışına geçiyor:
-
-$$|Z| = \sqrt{\mathrm{ESR}^2 + \left(\omega L - \frac{1}{\omega C}\right)^2} \qquad f_0 = \frac{1}{2\pi\sqrt{L\,C}}$$
-
-Öz rezonansın (self-resonant frequency) üstünde büyük değerli kondansatör işe yaramıyor. Bu yüzden yüksek hızlı devrelerde 100 nF gibi küçük değerli kondansatör, parçaya mümkün olduğunca yakın ve kısa izle bağlanıyor.
+Uzunluğu artır, karttaki C4 çipten uzaklaşsın. İz uzadıkça kondansatör bobin gibi davranmaya başlıyor.
 
 <KondansatorAraci mod="ayirma" />
+</div>
+</Sekme>
+<Sekme ad="Gizli kusuru">
+Üstünde yazan kapasite, gerilim yokken geçerli. X7R ve Y5V seramikte $\varepsilon_r$ küçük kutuplu bölgelerden geliyor. Gerilim onları hizalayınca dönecek bölge kalmıyor, kapasite düşüyor. Buna DC bias deniyor.
 
-<Not tur="bilgi" baslik="Sayılar nereden geliyor?">
-Her sekmenin altındaki kaynak satırı hangi parça tipinin hangi değerleri kullandığını yazıyor. Katman kalınlığı, gözeneklilik, çift katman aralığı ve DC bias eğrisi gibi değerler tipik parça aralıklarından aldığım temsili sayılar; belirli bir üreticinin veri sayfasından değil.
-</Not>
+"İçi" yaprağında gerilimi artır, katmanı incelt: üstteki sarı oklar hizalanıyor ve "kalan kapasite" azalıyor. Eğri temsilî, gerçek oran parçadan parçaya değişir.
+</Sekme>
+</Yer>
 
-## Seçerken
+<Yer id="c5" ad="C5" is="fişsiz saat" x={-14} y={44} z={7} r={66} az={-66} yuk={34} tepe={17} alan={8} bilesen="super">
+<Sekme ad="İşi">
+Işık söndü ama ekrandaki saat hâlâ çalışıyor. Onu C5 besliyor.
 
-| İş | Genelde |
-|---|---|
-| Entegrenin besleme ayağı, yüksek frekans | MLCC (X7R, DC bias'a dikkat) |
-| Zamanlama, filtre, kapasitenin sabit kalması gereken yer | C0G seramik ya da film |
-| Güç kaynağı çıkışı, büyük kapasite | Elektrolitik, ESR ve sıcaklığa göre |
-| Küçük hacimde orta kapasite, kararlı | Tantal (gerilim payı bırak) |
-| Saniyeler süren yedekleme | Süper kondansatör |
-| Radyo ayarı | Ayarlı kondansatör |
+C1'den biraz iri, ama kapasitesi on binlerce kat fazla: yaklaşık 13 F. Saat çipi 1 µA çekse ve gerilim 2,5 V'tan 1,8 V'a inene kadar çalışsa:
+
+$$t = \frac{C\,\Delta V}{I} = \frac{13 \times 0{,}7}{10^{-6}} \approx 9 \times 10^{6}\ \text{s}$$
+
+Yüz günden uzun. Gerçekte kaçak akım saatin çektiğinden büyük olduğu için süre çok daha kısa kalır.
+
+Arada levha yok. Yük, karbonun gözeneklerine yarım nanometre yaklaşan iyonların karşısında birikiyor; $d$ bu kadar küçük olunca gerilim 2,7 V'u geçemiyor.
+</Sekme>
+</Yer>
+
+<Yer id="c6" ad="C6" is="istasyon seçer" x={73} y={27} z={27} r={165} az={-62} yuk={30} kot={26.5} tepe={54} alan={26} bilesen="ayarli">
+<Sekme ad="İşi">
+Radyonun düğmesi bu mile bağlı. Döndürünce levhaların üst üste gelen alanı, yani $A$ değişiyor. Üstteki L1 bobiniyle birlikte tek bir frekansta salınıyor, alıcı da o frekanstaki istasyonu duyuyor:
+
+$$f = \frac{1}{2\pi\sqrt{L\,C}}$$
+
+"İçi" yaprağında rotor açısını çevir. Levhalar ayrıldıkça $C$ küçülüyor, frekans yükseliyor. Yalıtkan hava olduğu için kayıp az, buna karşılık yedi parçanın en irisi ama kapasitesi en küçük olanı.
+</Sekme>
+</Yer>
+
+<Yer id="c7" ad="C7" is="sesi geçirir" x={48} y={-46} z={7} r={54} az={-66} yuk={32} kot={0.9} tepe={16} alan={9} bilesen="film">
+<Sekme ad="İşi">
+Alıcının çıkışında ses, sabit bir gerilimin üstüne binmiş duruyor. Hoparlörü süren yükseltece (U4) yalnız ses gitmeli. C7 yolun üstünde seri: değişen gerilimi geçiriyor, sabit olanı tutuyor.
+
+Ses yolunda kapasitenin gerilimle oynaması bozulma demek. Film kondansatörde yalıtkan plastik, kapasitesi gerilimle neredeyse hiç değişmiyor. Bedeli hacim.
+
+Bir de kendini onarıyor: filmde delik açılınca çevresindeki incecik metal buharlaşıyor ve kısa devre kapanıyor. "İçi" yaprağında "Delik ve temizleme"yi çek.
+</Sekme>
+</Yer>
+
+</Kart>

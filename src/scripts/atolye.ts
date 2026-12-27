@@ -194,7 +194,7 @@ export function atolyeKur(tuval: HTMLCanvasElement): void {
   }
   const durdur = () => { if (kare) cancelAnimationFrame(kare); kare = 0; };
   const uyan = () => {
-    if (animAcik() && !document.hidden && gorunur) { if (!kare) { onceki = 0; kare = requestAnimationFrame(dongu); } }
+    if (animAcik() && !document.hidden && gorunur && !('onSahne' in document.documentElement.dataset)) { if (!kare) { onceki = 0; kare = requestAnimationFrame(dongu); } }
     else { durdur(); ciz(); }
   };
   boyutla();
@@ -202,6 +202,7 @@ export function atolyeKur(tuval: HTMLCanvasElement): void {
   window.addEventListener('resize', boyutla);
   document.addEventListener('visibilitychange', uyan);
   window.addEventListener('uzayli:ayar', uyan);
+  window.addEventListener('uzayli:on-sahne', uyan);
   const g = new IntersectionObserver((e) => { gorunur = e[e.length - 1]?.isIntersecting ?? true; uyan(); });
   g.observe(tuval);
   uyan();
@@ -210,5 +211,6 @@ export function atolyeKur(tuval: HTMLCanvasElement): void {
     window.removeEventListener('resize', boyutla);
     document.removeEventListener('visibilitychange', uyan);
     window.removeEventListener('uzayli:ayar', uyan);
+    window.removeEventListener('uzayli:on-sahne', uyan);
   });
 }
