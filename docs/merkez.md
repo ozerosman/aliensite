@@ -3,11 +3,11 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.73.0**. Sıradaki boş numara 0.74.0; açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.74.0**. Sıradaki boş numara 0.76.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **28 Aralık, ek:** 07 kodlandı, denetim bekliyor. Antigravity'de sırada 08-10 (`fizik-kimya-paket-1`): 1 g ile yolculuk, He⁺/Li²⁺ tayfı, elektron çiftlerinin itişmesi. Denetimden sonra Merkez 08 için sayfa ve görünüş, 10 için sahne yapar. v0.75.0 Kuran'da yeni konuya ayrıldı.
+- **28 Aralık, ek:** 07 yayınlandı (v0.74.0). Osman 04'ü (masadaki donma) de sıraya aldırdı, kendi dalında: `lab-cozucu-hizi`. Antigravity'de sırada 08-10 (`fizik-kimya-paket-1`): 1 g ile yolculuk, He⁺/Li²⁺ tayfı, elektron çiftlerinin itişmesi. Denetimden sonra Merkez 08 için sayfa ve görünüş, 10 için sahne yapar. v0.75.0 Kuran'da yeni konuya ayrıldı.
 - **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 ## Bekleyen PR'lar
@@ -125,3 +125,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.52.0 | Beş diyot, tek ekran | `eb64671` |
 | v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | `865c0ad` |
 | v0.73.0 | LED akıma göre yanıyor | `9643eef` |
+| v0.74.0 | Takımyıldızları zamanla bozuluyor | "v0.74.0" ile başlayan commit |
