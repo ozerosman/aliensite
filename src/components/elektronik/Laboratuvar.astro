@@ -52,6 +52,8 @@
   .lb-chip:focus-visible, .lb-mini:focus-visible, .lb-karo:focus-visible, .lb-gov:focus-visible, .lb-renk:focus-visible { outline: 2px solid #7fe0b4; outline-offset: 2px; }
   .lb-kaydir { overflow-x: auto; border-radius: 10px; }
   .lb-sahne { position: relative; min-width: 1120px; container-type: inline-size; background: linear-gradient(#06221b, #03120d); border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* Yüzey sayfasında masa pencereye bütün olarak sığar */
+  .yzy .lb { width: 100%; margin: 0; } .yzy .lb-sahne { width: min(100%, calc((100vh - 372px) * 1600 / 796)); margin-inline: auto; } .yzy .lb-ust { padding-bottom: 0.4rem; } .yzy .lb-tani { height: 4.4em; overflow-y: auto; } .yzy .lb-durum { height: 1.5em; overflow: hidden; }
   .lb-svg { display: block; width: 100%; height: auto; }
   .lb-sabit text, .lb-sabit polyline, .lb-sema text, .lb-ekranlar text, .lb-ekranlar polyline, .lb-ekranlar line { pointer-events: none; }
   .lb-alet { cursor: pointer; }

@@ -252,7 +252,7 @@ export function multimetreOlc(m: Masa): MultimetreSonuc {
   return bos({
     deger: iProb,
     ekran,
-    alt: kaynakCC ? 'Kaynak akım sınırına dayandı' : `${mm.kirmizi} → ${mm.siyah} · 0,1 Ω`,
+    alt: kaynakCC ? 'Kaynak sınırda' : `${mm.kirmizi} → ${mm.siyah} · 0,1 Ω`,
     tani,
     kaynakCC,
   });
