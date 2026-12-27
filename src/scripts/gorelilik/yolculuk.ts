@@ -60,7 +60,7 @@ export function kur(kok: HTMLElement) {
     c.save();
     c.translate(x, y);
     // burunYon: +1 sağa bakıyor (hızlanma), −1 sola bakıyor (döndü, yavaşlama)
-    if (burunYon < 0) c.scale(-1, 1);
+    c.scale(1.6 * burunYon, 1.6);
 
     if (alevAcik) {
       // Alev hep itişin tersine: burun +x yönündeyse itiş +x, alev −x yönünde
@@ -130,7 +130,7 @@ export function kur(kok: HTMLElement) {
     const xOrta = px(d / 2);
     const xRoket = px(an.x);
 
-    c.font = YAZI_HUD;
+    c.font = YAZI_HUD.replace(/[\d.]+px/, '14px');
     c.textBaseline = 'middle';
 
     // Dönme noktası işareti (d/2)
@@ -164,6 +164,23 @@ export function kur(kok: HTMLElement) {
     c.lineTo(xRoket, yYol);
     c.stroke();
 
+    // Gezginin saatinde eşit süreler: uçlarda sık, ortada seyrek
+    const ara = guzelAdim(oz.gezgin, 20);
+    c.strokeStyle = ALTIN;
+    c.lineWidth = 2;
+    for (let s = ara; s < oz.gezgin; s += ara) {
+      const p = px(durum(s, d, aYil()).x);
+      c.globalAlpha = s <= D.tau ? 1 : 0.4;
+      c.beginPath();
+      c.moveTo(p, yYol - 13);
+      c.lineTo(p, yYol + 13);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    c.textAlign = 'left';
+    c.fillStyle = ALTIN;
+    c.fillText(`Her altın çizgi: gezginin saatinde ${trSayi(ara, ara < 1 ? 1 : 0)} yıl`, sol, 18);
+
     // Dünya ve hedef noktaları
     c.fillStyle = MAVI;
     c.beginPath();
@@ -171,7 +188,7 @@ export function kur(kok: HTMLElement) {
     c.fill();
     c.textAlign = 'left';
     c.fillStyle = '#e7edf8';
-    c.fillText('Dünya', sol, yYol - 22);
+    c.fillText('Dünya', sol, yYol - 30);
 
     c.fillStyle = ALTIN;
     c.beginPath();
@@ -179,9 +196,9 @@ export function kur(kok: HTMLElement) {
     c.fill();
     c.textAlign = 'right';
     c.fillStyle = '#ffe3a6';
-    c.fillText(D.hedef.ad, sag, yYol - 22);
+    c.fillText(D.hedef.ad, sag, yYol - 30);
     c.fillStyle = SOLUK;
-    c.fillText(`≈ ${uzaklikBicim(d)} ışık yılı`, sag, yYol - 37);
+    c.fillText(`≈ ${uzaklikBicim(d)} ışık yılı`, sag, yYol - 49);
 
     // Dönme noktası elması
     c.fillStyle = ALTIN;
@@ -204,8 +221,8 @@ export function kur(kok: HTMLElement) {
     else if (ucus || dongu.oynuyor) durumYazi = an.itis > 0 ? 'Hızlanıyor' : 'Döndü, yavaşlıyor';
     c.textAlign = 'center';
     c.fillStyle = an.itis > 0 ? MAVI : MERCAN;
-    const etiketX = Math.max(sol + 42, Math.min(sag - 42, xRoket));
-    c.fillText(durumYazi, etiketX, yYol + 24);
+    const etiketX = Math.max(sol + 60, Math.min(sag - 60, xRoket));
+    c.fillText(durumYazi, etiketX, yYol + 38);
 
     // Işık yılı ekseni (hedefe göre ölçeklenir)
     c.strokeStyle = SOLUK;
@@ -221,12 +238,12 @@ export function kur(kok: HTMLElement) {
     c.textAlign = 'center';
     for (let v = 0; v <= d + 1e-9; v += adim) {
       const p = px(v);
-      if (v > 0 && Math.abs(sag - p) < 42) continue;
+      if (v > 0 && Math.abs(sag - p) < 90) continue;
       c.beginPath();
       c.moveTo(Math.round(p) + 0.5, yEksen - 4);
       c.lineTo(Math.round(p) + 0.5, yEksen + 4);
       c.stroke();
-      c.fillText(trSayi(v, kesirBasamak), p, yEksen + 16);
+      c.fillText(trSayi(v, kesirBasamak), p, yEksen + 18);
     }
     // Hedef uç işareti
     c.beginPath();
@@ -234,7 +251,7 @@ export function kur(kok: HTMLElement) {
     c.lineTo(Math.round(sag) + 0.5, yEksen + 4);
     c.stroke();
     c.textAlign = 'right';
-    c.fillText(uzaklikBicim(d), sag, yEksen + 16);
+    c.fillText(uzaklikBicim(d), sag, yEksen + 18);
 
     c.textAlign = 'center';
     c.fillStyle = SOLUK;

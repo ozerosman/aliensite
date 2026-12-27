@@ -11,9 +11,9 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 05 | [Rafa Zener ve Schottky](05-zener-schottky.md) | `lab-paket-1` | beklemede |
 | 06 | [İki hazır devre: LED kısma, Zener](06-hazir-led-zener.md) | `lab-paket-1` | beklemede |
 | 07 | [Takımyıldızları zamanla bozulsun](07-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | bitti |
-| 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | sırada |
-| 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | sırada |
-| 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | sırada |
+| 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | bitti |
+| 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | bitti |
+| 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | bitti |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 

@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.74.0
+Son güncelleme: 28 Aralık 2026, v0.76.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -586,3 +586,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 ## v0.74.0'da yapılanlar
 - **Takımyıldızları zamanla kayıyor** (iş 07, kod Antigravity): `scripts/astronomi/oz-hareket.ts` (testli), veri `public/astronomi/gokyuzu-hiz.json` ilk kaydırmada iner. Kaydırıcı −100 000 … +100 000 yıl, iki görünümde de. Yıldızlar düz çizgide sabit hızla gider; çift yıldız dönüşü yok.
 - Merkez: kesikli bugünkü şekil belirginleşti, kaymışken alttaki cümle en çok kayan yıldızı söylüyor, sayfa metni yazıldı.
+
+## v0.76.0'da yapılanlar
+- **Yıldızlara yolculuk** (iş 08): sayfa `fizik/ozel-gorelilik/yildizlara-yolculuk`, hesap `gorelilik/ivmeli.ts` (testli), çizim `yolculuk.ts`. Altın çizgiler gezginin saatinde eşit süreler. Yakıt, hedeflerin hareketi ve evrenin genişlemesi yok, sayfada yazıyor.
+- **He⁺ ve Li²⁺ tayfı** (iş 09): `iyonNm` (`kimya/atom.ts`). İyon seçilince resim aynı kalır, ölçek Z kat küçülür (hidrojen benzeri orbital 1/Z ile ölçeklenir). 0,3 nm'lik fark şeritte ayırt edilmez, cümlede yazıyor.
+- **Elektron çiftlerinin itişmesi** (iş 10): `kimya/cift-itme.ts`, yalnız hesap ve test; sahnesi yok.
