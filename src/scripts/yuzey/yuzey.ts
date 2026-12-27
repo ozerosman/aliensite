@@ -4,13 +4,14 @@ import { ayrilirkenYap } from '../sayfa';
 import { animAcik } from '../ayarlar.js';
 import { yerlestir, kutu, komsu, type Yer } from './yerlesim';
 import { olcekKur, olcekSok } from './olcek';
+import { dene, duzen, genislet, sigdir, type Sigan } from './sigdir';
 
 const TERCIH = 'uzayli:duzen';
 export const duzMu = () => { try { return localStorage.getItem(TERCIH) === 'duz'; } catch { return false; } };
 const tercihYaz = (v: string) => { try { localStorage.setItem(TERCIH, v); } catch { /* saklanamazsa bu sayfalık */ } };
 const kis = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const el = (t: string, s = '', m = '') => { const e = document.createElement(t); if (s) e.className = s; if (m) e.textContent = m; return e; };
-interface Ada { kok: HTMLElement; ic: HTMLElement; levha: HTMLButtonElement; ad: string; tur: 'arac' | 'yazi' | 'cikis'; bolum: number; w: number; h: number; arac?: HTMLElement; /** Sahne tuvalinin boyu kısaltılınca bozulan araç */ kismaz?: boolean; kisik?: HTMLElement; tuval?: HTMLCanvasElement }
+interface Ada extends Sigan { kok: HTMLElement; ic: HTMLElement; levha: HTMLButtonElement; ad: string; tur: 'arac' | 'yazi' | 'cikis'; bolum: number; w: number; h: number; }
 
 export function yuzeyKur(sar: HTMLElement) {
   const kokHtml = document.documentElement, dug = el('button', 'dugme yzy-gec', 'Yüzeyde gez') as HTMLButtonElement;
@@ -77,22 +78,6 @@ export function yuzeyKur(sar: HTMLElement) {
   if (!bolumler[0].p.length && !adalar.length) return;
 
   // ---- Ölç ve yerleştir ----
-  /** Uzun araca yan yana düzen: 1 araç iki sütun, 2 yandaki uzun panel iki sütun. Uygulanamıyorsa false. */
-  function duzen(a: Ada, m: number): boolean {
-    const n = a.arac!; n.classList.remove('yzy-iki'); n.querySelectorAll('.yzy-panel2, .yzy-govde2').forEach((x) => x.classList.remove('yzy-panel2', 'yzy-govde2')); if (!m) return true; if (n.matches('.vahiy')) return false;
-    if (m === 1) { if (n.children.length < 3) return false; n.classList.add('yzy-iki'); return true; }
-    let en: HTMLElement | null = null; for (const g of [n, ...n.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *')]) { if (getComputedStyle(g).display !== 'grid') continue; for (const c of [...g.children] as HTMLElement[]) { const k = [...g.children].filter((x) => x !== c && Math.abs((x as HTMLElement).offsetTop - c.offsetTop) < 8) as HTMLElement[]; if (k.length && c.children.length > 1 && c.offsetHeight > 500 && k.every((x) => x.offsetHeight < c.offsetHeight * 0.8) && (!en || c.offsetHeight > en.offsetHeight)) en = c; } }
-    if (!en) return false; en.classList.add('yzy-panel2'); en.parentElement!.classList.add('yzy-govde2'); return true;
-  }
-  // Uzun araç: önce sahne tuvalinin boyu kısalır (yazılar küçülmesin), yetmezse araç bütünüyle küçülür.
-  const genislet = (a: Ada) => { if (a.kisik) { for (const n of ['height', 'min-height', 'max-height', 'aspect-ratio']) a.kisik.style.removeProperty(n); a.kisik = undefined; } };
-  function tuvalKis(a: Ada, fazla: number) {
-    if (fazla < 8 || a.kismaz || !a.arac) return; const t = [...a.arac.querySelectorAll('canvas')].filter((c) => c.offsetWidth > 420 && c.offsetHeight > 330).sort((x, y) => y.offsetWidth * y.offsetHeight - x.offsetWidth * x.offsetHeight)[0]; if (!t) return;
-    let k: HTMLElement = t; while (k.parentElement && k.parentElement !== a.arac && k.parentElement.offsetHeight <= t.offsetHeight + 6) k = k.parentElement; if (k === t || k.style.height) return;
-    const once = a.arac.offsetHeight; k.style.setProperty('height', `${Math.max(330, k.offsetHeight - fazla)}px`, 'important'); k.style.setProperty('min-height', '0', 'important'); k.style.setProperty('max-height', 'none', 'important'); k.style.setProperty('aspect-ratio', 'auto', 'important'); a.kisik = k; a.tuval = t; if (once - a.arac.offsetHeight < 6) genislet(a);
-  }
-  /** Tuval yeni boya gerçekten uydu mu? Uymadıysa (taşıyor ya da basık) eski boyuna döner. */
-  function dene(a: Ada) { const t = a.tuval, k = a.kisik; if (!t || !k || document.fullscreenElement || !t.offsetHeight) return; const o = t.width / t.height / (t.offsetWidth / t.offsetHeight); if (t.offsetHeight > k.offsetHeight + 4 || Math.abs(o - 1) > 0.07) { a.kismaz = true; genislet(a); yeniden(); } }
   let yerler: Yer[] = [], sinir = { x0: 0, x1: 0, y0: 0, y1: 0 };
   const yon = kokHtml.dataset.yuzeyYon === 'sol';
   function olc() {
@@ -100,12 +85,7 @@ export function yuzeyKur(sar: HTMLElement) {
       if (a.tur === 'arac') {
         a.kok.style.width = `${W()}px`; const kap = a.ic.querySelector<HTMLElement>('.yzy-kap')!, g = a.ic.querySelector<HTMLElement>('.yzy-giris'), yer = H() - (g ? g.offsetHeight + 10 : 0);
         if (a.kok.classList.contains('yzy-tomar')) { kap.style.height = `${yer}px`; } else {
-          kap.style.zoom = kap.style.width = ''; delete kap.dataset.yzyOlcek; genislet(a); duzen(a, 0); tuvalKis(a, kap.offsetHeight - yer);
-          /** Bu düzende araç en çok ne kadar büyük durabilir? Geniş kâğıda çizip küçültmek yan yana daha çok şey sığdırır. */
-          const dene1 = () => { for (let q = 1; q >= 0.66; q -= 0.02) { kap.style.width = q > 0.985 ? '' : `${Math.min(2050, W() / q)}px`; if (kap.offsetHeight * q <= yer + 1) return q; } return 0.66 - Math.max(0, kap.offsetHeight * 0.66 - yer) / 2e3; };
-          let k = dene1(), m = 0; if (k < 0.75) for (const t of [1, 2]) { if (!duzen(a, t)) continue; const q = dene1(); if (q > k + 0.05) { k = q; m = t; } }
-          duzen(a, m); if (m) genislet(a), tuvalKis(a, 0); k = Math.max(0.66, Math.round(k * 100) / 100); kap.style.width = k > 0.985 ? '' : `${Math.min(2050, W() / k)}px`; if (k > 0.985) k = 1;
-          if (k < 1) { kap.dataset.yzyOlcek = String(k); kap.style.zoom = String(k); }
+          sigdir(a, kap, W(), yer);
         }
       } else if (a.tur === 'cikis') a.kok.style.width = `${W()}px`;
       a.kok.style.maxHeight = `${H()}px`; a.w = a.kok.offsetWidth; a.h = Math.min(H(), a.kok.offsetHeight);
@@ -150,7 +130,7 @@ export function yuzeyKur(sar: HTMLElement) {
     if (i >= 0) for (const k of kom) { const j = komsu(yerler, i, k.dx, k.dy); k.b.hidden = j < 0; if (j >= 0) k.b.querySelector('span')!.textContent = kisalt(adalar[j].ad, 30); }
     haritaIsaret();
   }
-  function git(i: number) { if (i < 0) return; hed.x = yerler[i].x; hed.y = yerler[i].y; hed.s = 1; odakYaz(i); clearTimeout(sonOlcu); sonOlcu = window.setTimeout(() => { dene(adalar[i]); const c = adalar[i].ic; if (odak === i && adalar[i].tur === 'arac' && !document.fullscreenElement && c.scrollHeight > c.clientHeight + 6 && !yenilendi.has(i)) { yenilendi.add(i); yeniden(); } }, 1000); if (!animAcik()) Object.assign(sim, hed); iste(); }
+  function git(i: number) { if (i < 0) return; hed.x = yerler[i].x; hed.y = yerler[i].y; hed.s = 1; odakYaz(i); clearTimeout(sonOlcu); sonOlcu = window.setTimeout(() => { dene(adalar[i], yeniden); const c = adalar[i].ic; if (odak === i && adalar[i].tur === 'arac' && !document.fullscreenElement && c.scrollHeight > c.clientHeight + 6 && !yenilendi.has(i)) { yenilendi.add(i); yeniden(); } }, 1000); if (!animAcik()) Object.assign(sim, hed); iste(); }
   function genel() { hed.x = (sinir.x0 + sinir.x1) / 2; hed.s = genelS(); hed.y = (sinir.y0 + sinir.y1) / 2 + 12 / hed.s; odakYaz(-1); if (!animAcik()) Object.assign(sim, hed); iste(); }
   const adim = (dx: number, dy: number) => { if (odak < 0) { hed.x += (dx * 160) / hed.s; hed.y += (dy * 120) / hed.s; sinirla(); } else git(komsu(yerler, odak, dx, dy)); };
   function sinirla() { hed.s = kis(hed.s, genelS() * 0.85, 1); hed.x = kis(hed.x, sinir.x0, sinir.x1); hed.y = kis(hed.y, sinir.y0, sinir.y1); if (!animAcik()) Object.assign(sim, hed); iste(); }
