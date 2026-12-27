@@ -1,6 +1,6 @@
 // LABORATUVAR DEVRESİ (v0.38.0): tahtadaki parçalar ve teller → çözücünün anlayacağı devre.
 // Burada DOM yok. Akış: Masa (parça + tel + alet ayarları) → kur() → Devre + tanılar → osiloskopCoz() → eğriler.
-import { Benzetim, VT, analiz, type Devre, type Eleman, type Tani } from './cozucu.ts';
+import { Benzetim, VT, analiz, type BenzetimDurum, type Devre, type Eleman, type Tani } from './cozucu.ts';
 import { seritId, ayir, gecerli } from './kart.ts';
 import { cipBul } from '../led-fizik.ts';
 import * as O from './olcu.ts';
@@ -254,10 +254,12 @@ export interface Iz {
   sure: number; tetikSure: number | null;
   /** Elemanların akımları, eşit aralıklı 64 kare. */
   kareler: { t: number; v: Float64Array; akim: Float64Array }[];
-  /** Her elemanın ileri akımı (ters yön 0 sayılır): son iki tam periyodun ortalaması ve tepesi. Osiloskop penceresinden bağımsız. */
+  /** Her elemanın ileri akımı (ters yön 0 sayılır): son iki tam periyodun zaman ağırlıklı ortalaması ve tepesi. Osiloskop penceresinden bağımsız. */
   ileri: { ort: Float64Array; tepe: Float64Array };
   tani: Tani[];
   yakinsadi: boolean;
+  /** Çözücünün bu çağrıda attığı toplam adım sayısı. */
+  adimSayisi: number;
   /** Ölçümler. */
   olc: { vpp1: number; vpp2: number; f1: number | null; f2: number | null; faz: number | null; tau: O.TauSonuc | null; ort1: number; ort2: number; vppMath: number };
   kurulum: Kurulum;
@@ -272,7 +274,7 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   const pencere = 10 * tdiv;
   const bos = new Float64Array(0);
   const cikti = (extra?: Partial<Iz>): Iz => ({
-    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], ileri: { ort: bos, tepe: bos }, tani, yakinsadi: true,
+    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], ileri: { ort: bos, tepe: bos }, tani, yakinsadi: true, adimSayisi: 0,
     olc: { vpp1: 0, vpp2: 0, f1: null, f2: null, faz: null, tau: null, ort1: 0, ort2: 0, vppMath: 0 }, kurulum: K, ...extra,
   });
   if (!K.devre.el.length) { tani.push({ tur: 'bilgi', metin: 'Tahtada devre yok.' }); return cikti(); }
@@ -280,61 +282,181 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   S.sifirla();
   const T = m.uretec.acik && K.uretecEl >= 0 ? 1 / Math.max(m.uretec.f, 0.1) : pencere;
   const onTetik = 2 * tdiv;
-  const hZarif = Math.min(T / 100, pencere / 50);
-  const hIz = Math.min(pencere / 800, T / 60);
+  const hZarif = T / 100;
+  const hKaba = T / 400;
+  const hInce = pencere / 800;
+  const ikiHiz = pencere < 0.5 * T;
   const kayitSure = 2.5 * T + pencere + onTetik;
-  let hh = hIz;
+  let hh = ikiHiz ? hKaba : Math.min(hInce, T / 60);
   if (kayitSure / hh > ENFAZLA_ADIM) { hh = kayitSure / ENFAZLA_ADIM; tani.push({ tur: 'bilgi', metin: 'Zaman ekseni çok geniş: örnekleme aralığı büyütüldü, hızlı değişimler seyrek görünebilir.' }); }
-  const isinma = Math.max(8 * T, pencere);
-  const t0 = Math.min(isinma, 0.2);
+  // uzun pencerede ısınma da uzun: büyük kondansatör dolmadan ölçüm başlamasın
+  const t0 = Math.min(Math.max(8 * T, pencere), 0.2);
   let ok = S.kos(0, t0, hZarif);
-  // kayıt
-  const tt: number[] = [], c1: number[] = [], c2: number[] = [];
+
   const ref = (v: Float64Array) => (K.prob.gnd >= 0 ? v[K.prob.gnd] : 0);
   const okuma = (v: Float64Array, d: number) => (d >= 0 ? v[d] - ref(v) : 0);
+
+  // son iki tam periyodun zaman ağırlıklı ileri akım integrali (osiloskop penceresinden bağımsız)
+  const nEl = K.devre.el.length;
+  const ileri = { ort: new Float64Array(nEl), tepe: new Float64Array(nEl) };
+  const tIleriBas = Math.max(0, kayitSure - 2 * T);
+  let ileriSure = 0, onceT = 0;
+  const onceAkim = Float64Array.from(S.sonAkim);
+  const ileriEkle = (tRel: number, akim: Float64Array) => {
+    if (tRel > tIleriBas) {
+      if (onceT >= tIleriBas) {
+        const dt = tRel - onceT;
+        ileriSure += dt;
+        for (let e = 0; e < nEl; e++) {
+          const a0 = onceAkim[e] > 0 ? onceAkim[e] : 0;
+          const a1 = akim[e] > 0 ? akim[e] : 0;
+          ileri.ort[e] += 0.5 * (a0 + a1) * dt;
+          if (a0 > ileri.tepe[e]) ileri.tepe[e] = a0;
+          if (a1 > ileri.tepe[e]) ileri.tepe[e] = a1;
+        }
+      } else {
+        const u = (tIleriBas - onceT) / (tRel - onceT);
+        const dt = tRel - tIleriBas;
+        ileriSure += dt;
+        for (let e = 0; e < nEl; e++) {
+          const mid = onceAkim[e] + (akim[e] - onceAkim[e]) * u;
+          const a0 = mid > 0 ? mid : 0;
+          const a1 = akim[e] > 0 ? akim[e] : 0;
+          ileri.ort[e] += 0.5 * (a0 + a1) * dt;
+          if (a0 > ileri.tepe[e]) ileri.tepe[e] = a0;
+          if (a1 > ileri.tepe[e]) ileri.tepe[e] = a1;
+        }
+      }
+    }
+    onceT = tRel;
+    onceAkim.set(akim);
+  };
+
+  // kayıt (iki hızda: kaba geçiş; tek hızda: bütün kayıt)
+  const tt: number[] = [], c1: number[] = [], c2: number[] = [];
   const anlik: { t: number; v: Float64Array; akim: Float64Array }[] = [];
+  const durumlar: BenzetimDurum[] = [];
+  const durum0 = ikiHiz ? S.durumAl() : null;
   ok = S.kos(t0, t0 + kayitSure, hh, (t, s) => {
-    tt.push(t - t0); c1.push(okuma(s.v, K.prob.ch1)); c2.push(okuma(s.v, K.prob.ch2));
-    anlik.push({ t: t - t0, v: Float64Array.from(s.v), akim: Float64Array.from(s.akim) });
+    const tRel = t - t0;
+    tt.push(tRel); c1.push(okuma(s.v, K.prob.ch1)); c2.push(okuma(s.v, K.prob.ch2));
+    ileriEkle(tRel, s.akim);
+    if (ikiHiz) durumlar.push(S.durumAl());
+    else anlik.push({ t: tRel, v: Float64Array.from(s.v), akim: Float64Array.from(s.akim) });
   }) && ok;
-  if (!ok) tani.push({ tur: 'uyari', metin: 'Çözücü bir adımda tam yakınsayamadı; eğriler yaklaşık.' });
+  if (ileriSure > 0) for (let e = 0; e < nEl; e++) ileri.ort[e] /= ileriSure;
+
   const tr = Float64Array.from(tt);
-  const kan = (k: 'ch1' | 'ch2') => Float64Array.from(k === 'ch1' ? c1 : c2);
-  const ac = (k: 'ch1' | 'ch2') => m.osk[k].ac;
-  const sinyal = (k: 'ch1' | 'ch2') => { const a = kan(k); if (ac(k)) { const o = O.ortalama(a); for (let i = 0; i < a.length; i++) a[i] -= o; } return a; };
-  void sinyal;
-  // tetik
-  const ts = m.osk.tetikKaynak === 'ch1' ? Float64Array.from(c1) : Float64Array.from(c2);
-  let tTetik: number | null = null;
-  const bas = ts.findIndex((_, i) => tr[i] >= onTetik);
-  const g = O.gecisler(tr, ts, m.osk.tetikSeviye, m.osk.kenar, Math.max(bas, 1));
-  if (g.length) tTetik = g[0];
-  const baslangic = tTetik !== null ? tTetik - onTetik : onTetik * 0 + 0;
+  const r1 = Float64Array.from(c1);
+  const r2 = Float64Array.from(c2);
+
+  // tetik (kaba ya da tek geçişte)
+  const seviye = m.osk.tetikSeviye;
+  const kenar = m.osk.kenar;
+  const tetikDugum = m.osk.tetikKaynak === 'ch1' ? K.prob.ch1 : K.prob.ch2;
+  const ts = m.osk.tetikKaynak === 'ch1' ? r1 : r2;
+  const bas = tr.findIndex((x) => x >= onTetik);
+  const g = bas >= 0 ? O.gecisler(tr, ts, seviye, kenar, Math.max(bas, 1)) : [];
+  let tTetik: number | null = g.find((x) => x >= onTetik) ?? (g.length ? g[0] : null);
+
+  // iki hız: yalnız ekranda görünen pencereyi ince adımla yeniden çöz
+  let pt: ArrayLike<number> = tr, p1: ArrayLike<number> = r1, p2: ArrayLike<number> = r2;
+  let pAnlik = anlik;
+  if (ikiHiz && durum0) {
+    // kaba tetik aralığı pencereden çok genişse tetiği daralt
+    if (tTetik !== null && tr.length >= 2) {
+      let k = 0;
+      while (k + 1 < tr.length - 1 && tr[k + 1] < tTetik) k++;
+      let tLo = tr[k], dLo = durumlar[k], vLo = ts[k], tHi = tr[k + 1];
+      let zoomTur = 0;
+      while (tHi - tLo > pencere * 0.25 && zoomTur++ < 10) {
+        const hZoom = (tHi - tLo) / 32;
+        S.durumKoy(dLo);
+        const zt = [tLo], zv = [vLo], zd = [dLo];
+        ok = S.kos(t0 + tLo, t0 + tHi, hZoom, (t, s) => {
+          zt.push(t - t0);
+          zv.push(okuma(s.v, tetikDugum));
+          zd.push(S.durumAl());
+        }) && ok;
+        const gz = O.gecisler(zt, zv, seviye, kenar, 1);
+        if (!gz.length) break;
+        const tc = gz.find((x) => x >= onTetik) ?? gz[0];
+        tTetik = tc;
+        let j = 0;
+        while (j + 1 < zt.length - 1 && zt[j + 1] < tc) j++;
+        tLo = zt[j]; dLo = zd[j]; vLo = zv[j]; tHi = zt[j + 1];
+      }
+    }
+    const marj = 0.08 * pencere;
+    const basKaba = tTetik !== null ? Math.max(0, tTetik - onTetik) : 0;
+    const tInceBas = tTetik !== null ? Math.max(0, basKaba - marj) : 0;
+    const tInceBit = tTetik !== null ? basKaba + pencere + marj : pencere + 2 * hInce;
+    // pencereden az önceki kaba andan geri sar ve geometrik köprüyle ince pencere başına gel
+    let bk = -1;
+    while (bk + 1 < tr.length && tr[bk + 1] <= tInceBas) bk++;
+    let tCur = bk >= 0 ? tr[bk] : 0;
+    S.durumKoy(bk >= 0 ? durumlar[bk] : durum0);
+    while (tInceBas - tCur > 16 * hInce) {
+      const kalan = tInceBas - tCur;
+      const hedef = tCur + kalan * 0.5;
+      const hKopru = Math.max(hInce, kalan / 32);
+      ok = S.kos(t0 + tCur, t0 + hedef, hKopru) && ok;
+      tCur = hedef;
+    }
+    if (tInceBas - tCur > 1e-15) {
+      ok = S.kos(t0 + tCur, t0 + tInceBas, hInce) && ok;
+      tCur = tInceBas;
+    }
+    const ft: number[] = [], fc1: number[] = [], fc2: number[] = [];
+    const fanlik: { t: number; v: Float64Array; akim: Float64Array }[] = [];
+    ok = S.kos(t0 + tCur, t0 + tInceBit, hInce, (t, s) => {
+      const tRel = t - t0;
+      ft.push(tRel); fc1.push(okuma(s.v, K.prob.ch1)); fc2.push(okuma(s.v, K.prob.ch2));
+      fanlik.push({ t: tRel, v: Float64Array.from(s.v), akim: Float64Array.from(s.akim) });
+    }) && ok;
+    // tetik anını ince geçişte tazele
+    if (tTetik !== null && ft.length >= 2) {
+      const fts = m.osk.tetikKaynak === 'ch1' ? fc1 : fc2;
+      const gf = O.gecisler(ft, fts, seviye, kenar, 1);
+      if (gf.length) {
+        let enYakin = gf[0];
+        for (const x of gf) if (Math.abs(x - tTetik) < Math.abs(enYakin - tTetik)) enYakin = x;
+        tTetik = enYakin;
+      }
+    }
+    pt = ft; p1 = fc1; p2 = fc2; pAnlik = fanlik;
+  }
+
+  if (!ok) tani.push({ tur: 'uyari', metin: 'Çözücü bir adımda tam yakınsayamadı; eğriler yaklaşık.' });
+  const baslangic = tTetik !== null ? tTetik - onTetik : 0;
   // pencereyi kes
-  let i0 = 0; while (i0 < tr.length && tr[i0] < baslangic) i0++;
-  let i1 = i0; while (i1 < tr.length && tr[i1] <= baslangic + pencere) i1++;
+  let i0 = 0; while (i0 < pt.length && pt[i0] < baslangic) i0++;
+  let i1 = i0; while (i1 < pt.length && pt[i1] <= baslangic + pencere) i1++;
   const kes = (a: ArrayLike<number>) => Float64Array.from(Array.prototype.slice.call(a, i0, i1));
-  const tw = Float64Array.from(Array.prototype.slice.call(tr, i0, i1), (x: number) => x - baslangic);
-  let w1 = kes(c1), w2 = kes(c2);
+  const tw = Float64Array.from(Array.prototype.slice.call(pt, i0, i1), (x: number) => x - baslangic);
+  let w1 = kes(p1), w2 = kes(p2);
   if (tTetik === null) tani.push({ tur: 'bilgi', metin: m.osk.tetikSeviye && ts.length ? 'Tetik seviyesi sinyali kesmiyor: ekran serbest akıyor, görüntü kayabilir.' : 'Tetik yok.' });
   const mw = new Float64Array(w1.length); for (let i = 0; i < mw.length; i++) mw[i] = w1[i] - w2[i];
-  // ölçümler için bütün kayıt (en az bir periyot)
+  // ölçümler için bütün kayıt (en az bir periyot), zaman ağırlıklı ortalama
   const olc = {
-    vpp1: O.vpp(w1), vpp2: O.vpp(w2), vppMath: O.vpp(mw), ort1: O.ortalama(c1), ort2: O.ortalama(c2),
-    f1: O.frekans(tr, ts.length ? Float64Array.from(c1) : tr), f2: O.frekans(tr, Float64Array.from(c2)),
-    faz: m.uretec.sekil === 'sin' ? O.faz(tr, Float64Array.from(c1), Float64Array.from(c2)) : null,
+    vpp1: O.vpp(w1), vpp2: O.vpp(w2), vppMath: O.vpp(mw), ort1: O.zamanOrtalama(tr, r1), ort2: O.zamanOrtalama(tr, r2),
+    f1: O.frekans(tr, ts.length ? r1 : tr), f2: O.frekans(tr, r2),
+    faz: m.uretec.sekil === 'sin' ? O.faz(tr, r1, r2) : null,
     tau: O.tau(tw, w1, w2),
   };
-  if (m.osk.ch1.ac) { const o = O.ortalama(w1); w1 = w1.map((x) => x - o); }
-  if (m.osk.ch2.ac) { const o = O.ortalama(w2); w2 = w2.map((x) => x - o); }
+  if (m.osk.ch1.ac) { const o = O.zamanOrtalama(tw, w1); w1 = w1.map((x) => x - o); }
+  if (m.osk.ch2.ac) { const o = O.zamanOrtalama(tw, w2); w2 = w2.map((x) => x - o); }
   // 64 kare (pencere boyunca)
   const kareler: Iz['kareler'] = [];
-  if (anlik.length) for (let k = 0; k < 64; k++) { const tk = baslangic + (pencere * k) / 63; let j = 0; while (j < anlik.length - 1 && anlik[j].t < tk) j++; kareler.push({ ...anlik[j], t: tk - baslangic }); }
-  const nEl = K.devre.el.length, ileri = { ort: new Float64Array(nEl), tepe: new Float64Array(nEl) };
-  let say = 0;
-  for (let j = anlik.length - 1; j >= 0 && anlik[j].t > kayitSure - 2 * T; j--, say++) for (let e = 0; e < nEl; e++) { const a = anlik[j].akim[e]; if (a > 0) { ileri.ort[e] += a; if (a > ileri.tepe[e]) ileri.tepe[e] = a; } }
-  if (say) for (let e = 0; e < nEl; e++) ileri.ort[e] /= say;
-  return cikti({ ileri, t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, olc });
+  if (pAnlik.length) {
+    let j = 0;
+    for (let k = 0; k < 64; k++) {
+      const tk = baslangic + (pencere * k) / 63;
+      while (j < pAnlik.length - 1 && pAnlik[j].t < tk) j++;
+      kareler.push({ ...pAnlik[j], t: tk - baslangic });
+    }
+  }
+  return cikti({ ileri, t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, adimSayisi: S.adimSayisi, olc });
 }
 
 // ------------------------------------------------------------------ elektrolitik ters bağlanma uyarısı

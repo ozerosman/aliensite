@@ -8,6 +8,20 @@ export const aralik = (v: ArrayLike<number>): [number, number] => {
 };
 export const vpp = (v: ArrayLike<number>): number => { const [a, b] = aralik(v); return b - a; };
 export const ortalama = (v: ArrayLike<number>): number => { let s = 0; for (let i = 0; i < v.length; i++) s += v[i]; return v.length ? s / v.length : 0; };
+/** Eşit aralıklı olmayan zaman örnekleri için yamuk kuralıyla zaman ağırlıklı ortalama. */
+export function zamanOrtalama(t: ArrayLike<number>, v: ArrayLike<number>): number {
+  const n = Math.min(t.length, v.length);
+  if (n === 0) return 0;
+  if (n === 1) return v[0];
+  let toplam = 0, sure = 0;
+  for (let i = 1; i < n; i++) {
+    const dt = t[i] - t[i - 1];
+    if (dt <= 0) continue;
+    toplam += 0.5 * (v[i - 1] + v[i]) * dt;
+    sure += dt;
+  }
+  return sure > 0 ? toplam / sure : ortalama(v);
+}
 
 /** seviye'yi yukarı (yuk) ya da aşağı (in) geçtiği anlar (doğrusal ara değerle). */
 export function gecisler(t: ArrayLike<number>, v: ArrayLike<number>, seviye: number, kenar: 'yuk' | 'in', baslangic = 0): number[] {

@@ -27,6 +27,13 @@ export const VT = 0.025852;
 const GMIN = 1e-12;
 
 export interface Adim { v: Float64Array; akim: Float64Array; yakinsadi: boolean; cc: boolean[] }
+export interface BenzetimDurum {
+  v: Float64Array;
+  vo: Float64Array;
+  io: Float64Array;
+  vd: Float64Array;
+  mod: boolean[];
+}
 
 interface Ic { e: Eleman; orijinal: number; ek?: number }
 
@@ -57,7 +64,13 @@ export class Benzetim {
   private vd: Float64Array; // diyotların son gerilimi (Newton için)
   private A: Float64Array;
   private B: Float64Array;
+  private ca: Float64Array;
+  private cb: Float64Array;
+  private cx: Float64Array;
+  private vy: Float64Array;
+  private ak: Float64Array;
   yakinsadiSon = true;
+  adimSayisi = 0;
   private yuzer: Uint8Array = new Uint8Array(0);
   sonAkim: Float64Array;
   sonCC: boolean[];
@@ -69,13 +82,18 @@ export class Benzetim {
     this.n = a.n;
     this.ic = a.ic;
     this.v = new Float64Array(this.n);
+    this.vy = new Float64Array(this.n);
     this.vo = new Float64Array(this.ic.length);
     this.io = new Float64Array(this.ic.length);
     this.vd = new Float64Array(this.ic.length);
     this.mod = this.ic.map(() => false);
-    const m = this.n - 1;
+    const m = Math.max(0, this.n - 1);
     this.A = new Float64Array(m * m);
     this.B = new Float64Array(m);
+    this.ca = new Float64Array(m * m);
+    this.cb = new Float64Array(m);
+    this.cx = new Float64Array(m);
+    this.ak = new Float64Array(this.ic.length);
     this.sonAkim = new Float64Array(d.el.length);
     this.sonCC = this.ic.map(() => false);
   }
@@ -87,15 +105,37 @@ export class Benzetim {
     this.vo.fill(0);
     this.vd.fill(0);
     this.mod.fill(false);
+    this.adimSayisi = 0;
     this.ic.forEach((x, k) => {
       if (x.e.t === 'C' && x.e.v0) this.vo[k] = x.e.v0;
     });
   }
 
-  /** Bir adım: t'ye kadar (t = adımın SONU), h adım. mod: 'dc' | 'tr' (yamuk) | 'be' (geri Euler). */
+  /** Çözücünün anlık durumunu kopyalar (geri sarmak için). */
+  durumAl(): BenzetimDurum {
+    return {
+      v: Float64Array.from(this.v),
+      vo: Float64Array.from(this.vo),
+      io: Float64Array.from(this.io),
+      vd: Float64Array.from(this.vd),
+      mod: this.mod.slice(),
+    };
+  }
+
+  /** Daha önce alınan durumu geri yükler. */
+  durumKoy(d: BenzetimDurum): void {
+    this.v.set(d.v);
+    this.vo.set(d.vo);
+    this.io.set(d.io);
+    this.vd.set(d.vd);
+    for (let k = 0; k < this.mod.length; k++) this.mod[k] = d.mod[k];
+  }
+
+  /** Bir adım: t'ye kadar (t = adımın SONU), h adım. mod: 'dc' | 'tr' | 'be' (geri Euler). */
   adim(t: number, h: number, mod: 'dc' | 'tr' | 'be', tDeger = t): Adim {
+    this.adimSayisi++;
     const n = this.n, m = n - 1;
-    const A = this.A, B = this.B;
+    const A = this.A, B = this.B, vy = this.vy;
     const dc = mod === 'dc';
     let yak = true;
     let ccDegisti = true, tur = 0;
@@ -155,7 +195,7 @@ export class Benzetim {
         if (!x) { return { v: this.v, akim: this.sonAkim, yakinsadi: false, cc: this.sonCC }; }
         // yeni düğüm gerilimleri
         let enBuyuk = 0;
-        const vy = new Float64Array(n);
+        vy[0] = 0;
         for (let k = 1; k < n; k++) vy[k] = x[k - 1];
         let diyotVar = false;
         for (let k = 0; k < this.ic.length; k++) {
@@ -170,7 +210,7 @@ export class Benzetim {
         }
         let fark = 0;
         for (let k = 1; k < n; k++) fark = Math.max(fark, Math.abs(vy[k] - this.v[k]) - 1e-6 * Math.abs(vy[k]));
-        this.v = vy;
+        this.v.set(vy);
         if (!diyotVar || (enBuyuk < 1e-9 && fark < 1e-9)) { yak = true; break; }
         if (it === 149) yak = false;
       }
@@ -202,17 +242,15 @@ export class Benzetim {
         if (e.t === 'L') { this.vo[k] = 0; this.io[k] = this.ak[k]; }
       }
     }
-    this.sonCC = this.ic.map((_, k) => this.mod[k]);
+    for (let k = 0; k < this.ic.length; k++) this.sonCC[k] = this.mod[k];
     return { v: this.v, akim: this.sonAkim, yakinsadi: yak, cc: this.sonCC };
   }
 
-  private ak = new Float64Array(0);
   private cckYon(k: number, vs: number): number { void k; return vs >= 0 ? 1 : -1; }
 
   private akimlar(t: number, h: number, mod: 'dc' | 'tr' | 'be', tDeger: number): void {
     void t;
     const dc = mod === 'dc';
-    if (this.ak.length !== this.ic.length) this.ak = new Float64Array(this.ic.length);
     for (let k = 0; k < this.ic.length; k++) {
       const e = this.ic[k].e;
       const vab = this.v[e.a] - this.v[e.b];
@@ -249,8 +287,9 @@ export class Benzetim {
   }
 
   private coz(m: number): Float64Array | null {
-    const A = this.A, B = this.B;
-    const a = Float64Array.from(A), b = Float64Array.from(B);
+    const a = this.ca, b = this.cb, x = this.cx;
+    a.set(this.A);
+    b.set(this.B);
     for (let k = 0; k < m; k++) {
       let p = k, mx = Math.abs(a[k * m + k]);
       for (let i = k + 1; i < m; i++) { const q = Math.abs(a[i * m + k]); if (q > mx) { mx = q; p = i; } }
@@ -267,7 +306,6 @@ export class Benzetim {
         b[i] -= f * b[k];
       }
     }
-    const x = new Float64Array(m);
     for (let i = m - 1; i >= 0; i--) {
       let s = b[i];
       for (let j = i + 1; j < m; j++) s -= a[i * m + j] * x[j];
@@ -320,7 +358,7 @@ export function dcCoz(d: Devre, t = 0): DcSonuc {
   const tani = analiz(d);
   const r = s.adim(t, 1, 'dc');
   if (!r.yakinsadi) tani.push({ tur: 'uyari', metin: 'Newton yöntemi yakınsamadı: diyotlu kısmın gerilimleri tam oturmadı.' });
-  return { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: r.cc };
+  return { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: [...r.cc] };
 }
 
 /** Topraktan (0) hiçbir elemanla ulaşılamayan düğümler: 1 */
