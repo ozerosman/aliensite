@@ -1,6 +1,7 @@
 ---
-baslik: Yıldızın Önünden Geçen Gezegen
+baslik: Yıldızın önünden geçen gezegen
 ozet: Bir gezegen yıldızının önünden geçerken parlaklık çok az düşer; bu küçük çukurdan gezegenin boyu hesaplanır.
+seviye: giris
 sira: 2
 etiketler: [ötegezegen, geçiş, ışık eğrisi, astronomi]
 ---
@@ -10,3 +11,21 @@ import Gecis from '@/components/astronomi/Gecis.astro';
 Gezegeni yıldızın önünden elinle geçir ya da hazır bir gezegen seç; alttaki ışık eğrisindeki çukurdan gezegenin yarıçapı nasıl çıkıyor gör.
 
 <Gecis />
+
+## Çukur ne söylüyor?
+
+Gezegen yıldızın ışığının bir kısmını örtüyor. Örttüğü pay iki dairenin alanlarının oranı:
+
+$$\left(\frac{R_p}{R_*}\right)^2$$
+
+Yani çukurun derinliğinin kareköküyle yıldızın yarıçapını çarpınca gezegenin yarıçapı çıkıyor. Güneş'e uzaktan bakan biri için Jüpiter yüzde birlik bir çukur açıyor, Dünya ise milyonda 84. Dünya'yı seç, eğrinin ölçeğine bak: sahnede en derin yer 84 değil 102 çıkıyor. Nedeni bir sonraki başlıkta.
+
+## Çukurun dibi neden düz değil?
+
+Yıldızın kenarı ortasından sönük. Ortaya bakınca daha derine, daha sıcak gaza bakıyorsun; kenarda bakış çizgisi üstteki serin katmandan geçiyor. Bu yüzden gezegen ortadan geçerken daha parlak bir yeri örtüyor. Karekökle bulduğum yarıçapın gerçeğinden biraz farklı çıkması da bundan. Gökbilimciler eğriye kenar kararmasını da katarak bakıyor.
+
+## Neyi göremiyoruz?
+
+Gezegenin geçişini görmek için yörüngesine neredeyse tam yandan bakmamız gerekiyor. Dünya gibi bir gezegende bunun olasılığı yaklaşık 200'de 1. Yukarı aşağı çekip gezegeni yıldızın dışından geçir: hiçbir şey olmuyor.
+
+Kenar kararmasının katsayıları bu sahne için seçtiğim örnek değerler. HD 209458 b, geçişi ilk görülen ötegezegen; ölçüleri Torres ve arkadaşlarının 2008 çalışmasından. Dünya ile Jüpiter'i Güneş'in tam ortasından geçirdim.

@@ -30,10 +30,12 @@ export function kur(kok: HTMLElement): void {
   const durBtn = kok.querySelector<HTMLButtonElement>('[data-is="dur"]')!;
   const bastanBtn = kok.querySelector<HTMLButtonElement>('[data-is="bastan"]')!;
 
+  // kutu tuvalin oranında: iki yönde ölçek aynı, toplar gerçekten değince çarpışır
+  const kutuEni = () => 78 * Math.min(2.4, Math.max(1, kutuTuval.clientWidth / Math.max(1, kutuTuval.clientHeight)));
   let tohum = 101;
   let gaz = new GazKutusu({
     sayi: 400,
-    genislik: 100,
+    genislik: kutuEni(),
     yukseklik: 78,
     yaricap: 0.9,
     sicaklik: Number(sicInput.value),
@@ -58,14 +60,14 @@ export function kur(kok: HTMLElement): void {
       return;
     }
     const beklenen = Math.round(p.toplam * beklenenGecisOrani(gaz.esik, gaz.sicaklik()));
-    sonucEl.textContent = `Son ${p.toplam} çarpışmanın ${p.gecen}’i eşiği geçti. Beklenen ${beklenen}.`;
+    sonucEl.textContent = `Son ${p.toplam} çarpışmada eşiği geçen: ${p.gecen}. Formülün beklediği: ${beklenen}.`;
   }
 
   function bastanKur() {
     tohum += 1;
     gaz = new GazKutusu({
       sayi: 400,
-      genislik: 100,
+      genislik: kutuEni(),
       yukseklik: 78,
       yaricap: 0.9,
       sicaklik: Number(sicInput.value),
@@ -84,7 +86,7 @@ export function kur(kok: HTMLElement): void {
   function ciz() {
     const r = renkler(kok);
     const renkA = r.vurgu || '#5fe0e0';
-    const renkB = r.sicak || '#ffd08a';
+    const renkB = '#55d4e6';
 
     // 1. Molekül kutusu
     {
@@ -135,6 +137,8 @@ export function kur(kok: HTMLElement): void {
       // Üst köşe sayaç (14px)
       kCtx.save();
       kCtx.font = YAZI;
+      kCtx.fillStyle = 'rgba(4,12,15,0.82)';
+      kCtx.fillRect(4, 5, 150, 24);
       kCtx.fillStyle = r.metin;
       kCtx.textAlign = 'left';
       kCtx.fillText(`A: ${gaz.kalanA}   B: ${gaz.n - gaz.kalanA}`, 10, 22);
@@ -285,12 +289,14 @@ export function kur(kok: HTMLElement): void {
   const sicDegisti = () => {
     etiketleriGuncelle();
     gaz.sicaklikYap(Number(sicInput.value));
+    gaz.pencereSifirla();
     sonucYaz();
     ciz();
   };
   const esikDegisti = () => {
     etiketleriGuncelle();
     gaz.esik = Number(esikInput.value);
+    gaz.pencereSifirla();
     sonucYaz();
     ciz();
   };

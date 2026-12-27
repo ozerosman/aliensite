@@ -14,6 +14,7 @@ import {
 } from './cift-sarkac';
 
 const YAZI = '14px "JetBrains Mono Variable", ui-monospace, monospace';
+const IKINCI = '#7fb2ff'; // ikinci sarkaç: birincinin sıcak renginden ayrılsın
 const EN_COK_IZ = 220;
 const EN_COK_GRAFIK = 600;
 const ORNEK_ARALIGI = 0.05; // s
@@ -27,6 +28,9 @@ function trSayi(x: number, basamak = 1): string {
   const s = x.toFixed(basamak).replace('.', ',');
   return s.startsWith('-') ? '−' + s.slice(1) : s;
 }
+
+/** Takla atınca açı büyür; yazıda −180…180 arası göster. */
+const sar = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)) * RAD_DER;
 
 export function kur(kok: HTMLElement): void {
   const tuval = kok.querySelector<HTMLCanvasElement>('[data-tuval]')!;
@@ -186,12 +190,12 @@ export function kur(kok: HTMLElement): void {
 
     // İzler ve sarkaçlar (B altta yarı saydam, A üstte parlak)
     if (farkDerece > 0) {
-      izCiz(izB, r.sicak || '#f59e0b', 0.45);
+      izCiz(izB, IKINCI, 0.6);
     }
     izCiz(izA, r.vurgu, 0.8);
 
     if (farkDerece > 0) {
-      sarkacCiz(durumB, r.sicak || '#f59e0b', 0.5, r.soluk);
+      sarkacCiz(durumB, IKINCI, 0.75, r.soluk);
     }
     sarkacCiz(durumA, r.vurgu, 1, r.metin);
 
@@ -201,7 +205,7 @@ export function kur(kok: HTMLElement): void {
     ctx.fillStyle = r.soluk;
     ctx.textAlign = 'left';
     ctx.fillText(
-      `θ₁ = ${trSayi(durumA.t1 * RAD_DER, 0)}°  θ₂ = ${trSayi(durumA.t2 * RAD_DER, 0)}°`,
+      `θ₁ = ${trSayi(sar(durumA.t1), 0)}°  θ₂ = ${trSayi(sar(durumA.t2), 0)}°`,
       12,
       22,
     );
@@ -319,6 +323,9 @@ export function kur(kok: HTMLElement): void {
     } else {
       return;
     }
+    // sallanırken tutulursa öbür top da bulunduğu yerde kalsın
+    baslangicT1 = durumA.t1;
+    baslangicT2 = durumA.t2;
     aktifIsaretci = e.pointerId;
     tuval.setPointerCapture(e.pointerId);
     dongu.durdur();

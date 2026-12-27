@@ -109,7 +109,7 @@ function esYukseltiOlustur(
 
   ctx.strokeStyle = cizgiRenk;
   ctx.lineWidth = 1;
-  ctx.globalAlpha = 0.38;
+  ctx.globalAlpha = 0.9;
 
   const dx = (xMax - xMin) / nx;
   const dy = (yMax - yMin) / ny;
@@ -216,7 +216,7 @@ export function kur(kok: HTMLElement): void {
     // Eş yükselti çizgileri önbelleği
     const anahtar = `${cift.id}:${w}:${h}:${r.cizgi}`;
     if (!onbellekTuval || onbellekAnahtar !== anahtar) {
-      onbellekTuval = esYukseltiOlustur(w, h, cift, noktalar, gor, sonOlcek, r.cizgi || '#3a4a6a');
+      onbellekTuval = esYukseltiOlustur(w, h, cift, noktalar, gor, sonOlcek, '#5b74a8');
       onbellekAnahtar = anahtar;
     }
     ctx.drawImage(onbellekTuval, 0, 0, w, h);

@@ -1,6 +1,7 @@
 ---
-baslik: Lagrange Noktaları
+baslik: Lagrange noktaları
 ozet: İki gök cisminin birlikte döndüğü düzlemde beş denge noktası vardır; kiminde bırakılan cisim kalır, kiminden hemen kaçar.
+seviye: orta
 sira: 5
 etiketler: [Lagrange, yörünge, üç cisim, astronomi]
 ---
@@ -10,3 +11,21 @@ import Lagrange from '@/components/astronomi/Lagrange.astro';
 Dünya ile Ay'ın birlikte döndüğü düzlemde beş özel nokta çevresine bir taş bırakıp kalıyor mu yoksa kaçıyor mu izle.
 
 <Lagrange />
+
+## Neden beş nokta?
+
+Dünya ve Ay ortak bir merkezin çevresinde dönüyor. Ben de onlarla birlikte dönüyorum, bu yüzden ikisi ekranda duruyor. Bu dönen çerçevede taşa üç şey etki ediyor: Dünya'nın çekimi, Ay'ın çekimi ve dönmenin dışa savuran etkisi. Üçünün birbirini götürdüğü yalnız beş yer var.
+
+## Kalan ve kaçan
+
+L4'ün hemen yanına bir taş bırak, sonra L1'in yanına. L1'deki taş kısa sürede kaçıyor. L4'teki ise noktanın çevresinde dolanıp duruyor. Garip olan şu: L4 bir çukur değil, tepe. Taş tepeden kaymaya başlayınca dönmenin yana saptıran etkisi (Coriolis) onu geri kıvırıyor.
+
+Bunun için küçük cismin toplam kütlenin yaklaşık yüzde 3,85'inden hafif olması gerekiyor. Ay yüzde 1,2, sınırın altında. Jüpiter'in L4 ve L5 noktalarında binlerce göktaşı birikmiş; adları Truvalılar.
+
+## James Webb nerede?
+
+"Güneş–Dünya (yakın)"ı seç. Teleskop L2'nin çevresinde, Dünya'dan yaklaşık 1,5 milyon kilometre uzakta. Tam noktada durmuyor, çevresinde geniş bir yörüngede dolanıyor. L2 de L1 gibi kaçıran bir nokta olduğu için arada bir motorunu kısa süre çalıştırıp yerini düzeltiyor.
+
+## Neyi basitleştirdim?
+
+İki cismin yörüngesini tam çember saydım ve her şeyi tek düzlemde tuttum. Taşın onlara etkisi yok. Ay için Güneş'in çekimini katmadım; gerçekte Dünya ile Ay'ın L4'ünde taş bu yüzden sonsuza kadar kalmaz.

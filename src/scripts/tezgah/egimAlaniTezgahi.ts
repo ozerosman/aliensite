@@ -179,26 +179,6 @@ export function kur(kok: HTMLElement): void {
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Eksen sayıları (çakışmasız)
-    ctx.fillStyle = r.soluk;
-    const xYaziY = ey > h - 22 ? ey - 8 : ey + 17;
-    ctx.textAlign = 'center';
-    for (let x = Math.ceil(gor.xMin / dx) * dx; x <= gor.xMax + 1e-9; x += dx) {
-      if (Math.abs(x) < dx * 0.25) continue;
-      const p = px(x);
-      if (p < 28 || p > w - 28) continue;
-      ctx.fillText(trSayi(x, basX), p, xYaziY);
-    }
-    const ySagda = ex < 44;
-    ctx.textAlign = ySagda ? 'left' : 'right';
-    const yYaziX = ySagda ? ex + 7 : ex - 7;
-    for (let y = Math.ceil(gor.yMin / dy) * dy; y <= gor.yMax + 1e-9; y += dy) {
-      if (Math.abs(y) < dy * 0.25) continue;
-      const p = py(y);
-      if (p < 22 || p > h - 22) continue;
-      ctx.fillText(trSayi(y, basY), yYaziX, p + 5);
-    }
-
     // 2. Eşit boyda eğim çizgileri
     const sutun = Math.max(14, Math.min(28, Math.round(w / 32)));
     const satir = Math.max(10, Math.min(20, Math.round(h / 32)));
@@ -233,6 +213,29 @@ export function kur(kok: HTMLElement): void {
       }
     }
     ctx.globalAlpha = 1;
+
+    // Eksen sayıları (çakışmasız)
+    ctx.fillStyle = r.metin;
+    ctx.strokeStyle = r.zemin || '#080d18';
+    ctx.lineWidth = 5;
+    const sayiYaz = (t: string, x: number, y: number) => { ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };
+    const xYaziY = ey > h - 22 ? ey - 8 : ey + 17;
+    ctx.textAlign = 'center';
+    for (let x = Math.ceil(gor.xMin / dx) * dx; x <= gor.xMax + 1e-9; x += dx) {
+      if (Math.abs(x) < dx * 0.25) continue;
+      const p = px(x);
+      if (p < 28 || p > w - 28) continue;
+      sayiYaz(trSayi(x, basX), p, xYaziY);
+    }
+    const ySagda = ex < 44;
+    ctx.textAlign = ySagda ? 'left' : 'right';
+    const yYaziX = ySagda ? ex + 7 : ex - 7;
+    for (let y = Math.ceil(gor.yMin / dy) * dy; y <= gor.yMax + 1e-9; y += dy) {
+      if (Math.abs(y) < dy * 0.25) continue;
+      const p = py(y);
+      if (p < 22 || p > h - 22) continue;
+      sayiYaz(trSayi(y, basY), yYaziX, p + 5);
+    }
 
     // 3. Çözüm eğrileri (RK4 ve açıksa Euler)
     for (const e of egriler) {

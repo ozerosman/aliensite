@@ -1,6 +1,7 @@
 ---
-baslik: Zarlardan Çan Eğrisi
+baslik: Zarlardan çan eğrisi
 ozet: Tek zar her sayıya eşit şans verir, ama zarları toplayınca çan eğrisi çıkar; Cauchy dağılımında ise bu kural bozulur.
+seviye: giris
 sira: 1
 etiketler: [olasılık, çan eğrisi, merkezi limit teoremi, Cauchy]
 ---
@@ -10,3 +11,25 @@ import CanEgrisi from '@/components/matematik/CanEgrisi.astro';
 Zar sayısını ve kaynağı seçip atışları biriktir; toplamların nasıl çan eğrisine oturduğunu ve Cauchy dağılımında neden oturmadığını izle.
 
 <CanEgrisi />
+
+## Çan neden çıkıyor?
+
+İki zarda 7'yi veren altı yol var, 2'yi veren yalnız bir. Uçtaki bir toplam için bütün zarların aynı yönde gitmesi gerekiyor, ortadaki toplam içinse yükseklerle düşüklerin birbirini götürmesi yetiyor. Bunun yolu çok daha fazla. Zar sayısı arttıkça bu fark büyüyor ve şekil çana oturuyor.
+
+Hileli zarı seç. Tek zarın dağılımı eğri büğrü, ama 20 zarın toplamı yine çana benziyor. Merkezi limit teoremi (central limit theorem) bunu söylüyor: birbirinden bağımsız, varyansı sonlu çok sayıda şeyi toplarsan, tek tekinin şekli unutuluyor.
+
+## Genişlik
+
+$n$ zarın toplamının ortalaması $n$ ile büyüyor, standart sapması ise $\sqrt{n}$ ile:
+
+$$\text{ortalama} = 3{,}5\,n, \qquad \sigma = \sqrt{\tfrac{35}{12}\,n}$$
+
+Varyanslar toplanıyor, sapmalar değil; karekök buradan. Toplamı $n$'ye bölüp ortalama alınca dağılım $1/\sqrt{n}$ kadar daralıyor. Bir ölçümü 100 kez tekrarlayınca hatanın 10 kat küçülmesi bu.
+
+"Standart sapma" eksenine geçip zar sayısını değiştir: çan yerinde duruyor, şekil ona yaklaşıyor.
+
+## Kuralın tutmadığı yer
+
+Cauchy'yi seç. Burada toplam yerine ortalamayı çiziyorum. Zar sayısını 30 yapsan da şekil daralmıyor. Arada bir o kadar büyük bir sayı geliyor ki bütün ortalamayı tek başına çekiyor. Teoremin "varyansı sonlu" koşulu süs değil.
+
+Bu dağılım fizikte de var: rezonansın tepesi ve bir atom çizgisinin doğal şekli aynı eğri, orada adı Lorentz.

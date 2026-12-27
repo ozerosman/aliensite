@@ -122,7 +122,7 @@ export function kur(kok: HTMLElement): void {
     const isaret = farkYuzde >= 0 ? '+' : '';
     sonucEl.textContent =
       `Düşüşten (${dususMetin}) karekök alınca yarıçap ${trTam(tahminRp)} km, gerçek yarıçap ${trTam(gercekRp)} km ` +
-      `(kenar kararması yüzünden ${isaret}%${trSayi(farkYuzde, 1)} fark).`;
+      (enYakinZ > 1 - k ? '(gezegen yıldızı sıyırıp geçtiği için düşüş boyunu göstermiyor).' : `(fark ${isaret}%${trSayi(farkYuzde, 1)}, yıldızın kenarı ortasından sönük olduğu için).`);
   }
 
   function guncelle() {

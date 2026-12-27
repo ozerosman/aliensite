@@ -14,12 +14,12 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | bitti |
 | 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | bitti |
 | 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | bitti |
-| 11 | [Fizik: çift sarkaç](11-cift-sarkac.md) | `gece-paketi-1` | denetim bekliyor |
-| 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | denetim bekliyor |
-| 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | denetim bekliyor |
-| 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | denetim bekliyor |
-| 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | denetim bekliyor |
-| 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | denetim bekliyor |
+| 11 | [Fizik: çift sarkaç](11-cift-sarkac.md) | `gece-paketi-1` | bitti |
+| 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | bitti |
+| 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | bitti |
+| 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | bitti |
+| 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | bitti |
+| 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | bitti |
 | 17 | [Fizik: dalga paketi ve tünel](17-dalga-paketi.md) | `gece-paketi-2` | sırada |
 | 18 | [Fizik: iki kübit ve dolanıklık](18-iki-kubit.md) | `gece-paketi-2` | sırada |
 | 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | sırada |

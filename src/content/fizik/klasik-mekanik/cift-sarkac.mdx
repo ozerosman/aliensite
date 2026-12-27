@@ -1,6 +1,7 @@
 ---
-baslik: Çift Sarkaç
+baslik: Çift sarkaç
 ozet: Neredeyse aynı bırakılan iki çift sarkaç bir süre birlikte sallanır, sonra bambaşka yollara ayrılır.
+seviye: giris
 sira: 2
 etiketler: [kaos, salınım, klasik mekanik]
 ---
@@ -10,3 +11,19 @@ import CiftSarkac from '@/components/fizik/CiftSarkac.astro';
 Bir sarkacın ucuna bir sarkaç daha asıp topları elinle bırak; iki eş sarkaç arasındaki en küçük fark bile büyük açılarda hızla büyür.
 
 <CiftSarkac />
+
+## Neden ayrılıyorlar?
+
+İki sarkaç da aynı denkleme uyuyor. İçinde rastgele hiçbir şey yok: tıpatıp aynı yerden bırakırsan sonsuza kadar birlikte sallanırlar. "İkisinin farkı"nı 0 yapıp dene.
+
+Ama denklem açıyla düz orantılı değil. Büyük açılarda küçük bir fark kendini besliyor: şimdiki ayrılık biraz sonrakini büyütüyor, o da bir sonrakini. Alttaki grafik logaritmik; orada düz bir tırmanış, farkın eşit sürelerde hep aynı katla büyüdüğü anlamına geliyor. Buna kaos (chaos) deniyor.
+
+Topları küçük bir açıdan bırak. Fark bu kez öyle katlanarak büyümüyor. Aynı sarkaç, küçük salınımda uysal, büyük salınımda kaotik.
+
+## Bunun anlamı
+
+Başlangıcı ne kadar iyi ölçersem ölçeyim bir hata kalıyor. Hatayı on kat küçültmek, öngörebildiğim süreyi on kat uzatmıyor, yalnız sabit bir miktar ekliyor. Hava tahmininin birkaç günden sonra zayıflamasının nedeni de bu tür bir büyüme.
+
+## Burada olmayanlar
+
+Sürtünme yok, çubukların ağırlığı yok. İki top da 1 kg, iki çubuk da 1 m. Hareketi 1 milisaniyelik adımlarla hesaplıyorum; bilgisayarın yuvarlama hatası da bir başlangıç farkı gibi büyüyor. O yüzden uzun süre sonra ekranda gördüğün, denklemin tam çözümü değil, onun bir benzeri.

@@ -196,6 +196,13 @@ export class GazKutusu {
     }
   }
 
+  /** Sıcaklık ya da eşik değişince eski çarpışmalar yeni beklentiyle karışmasın. */
+  pencereSifirla(): void {
+    this.sonIndeks = 0;
+    this.sonDoluluk = 0;
+    this.sonGecenToplam = 0;
+  }
+
   /** Son 1000 (veya daha azsa mevcut) çarpışma istatistiği. */
   sonPencere(): { toplam: number; gecen: number } {
     return { toplam: this.sonDoluluk, gecen: this.sonGecenToplam };

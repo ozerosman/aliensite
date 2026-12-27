@@ -71,7 +71,7 @@ export function kur(kok: HTMLElement): void {
 
   function notGuncelle() {
     if (kaynak === 'cauchy') {
-      notEl.textContent = 'Bu dağılımın varyansı yok; ne kadar çok sayının ortalamasını alırsan al daralmıyor.';
+      notEl.textContent = `Atış: ${trTam(hist.toplamOrnek)} · ` + 'Bu dağılımın varyansı yok; ne kadar çok sayının ortalamasını alırsan al daralmıyor.';
       return;
     }
     const ist = kuramsalIstatistik(kaynak, n)!;

@@ -1,12 +1,31 @@
 ---
-baslik: Çarpışan Moleküller
+baslik: Çarpışan moleküller
 ozet: Sıcaklık arttıkça tepkime neden hızlanır? Kutudaki çarpışmalardan hız dağılımı ve tepkime oranı kendiliğinden çıkar.
+seviye: giris
 sira: 1
 etiketler: [kimya, kinetik, çarpışma, Maxwell-Boltzmann]
 ---
 
 import Carpisma from '@/components/kimya/Carpisma.astro';
 
-Kutudaki iki A molekülü eşik enerjisinin üstünde çarpışınca B'ye dönüşür (tepkimede toplam kinetik enerjinin değişmediği kabul edilir); sıcaklığı ve eşiği oynayarak hızın nasıl değiştiğini izle.
+Kutuda moleküller çarpışıyor. Yeterince sert çarpışan iki A, B'ye dönüşüyor. Sıcaklığı ve eşiği değiştir.
 
 <Carpisma />
+
+## Sıcakta neden hızlanıyor?
+
+Sıcaklığı 1'den 2'ye çıkar. Moleküller ortalama olarak yalnız 1,4 kat hızlanıyor, ama eşiği geçen çarpışmaların oranı 3 eşiğinde yüzde 5'ten yüzde 22'ye fırlıyor. Tepkimeyi ortalama molekül değil, dağılımın sağ ucundaki az sayıdaki hızlı molekül yürütüyor. Isınınca asıl kabaran yer orası.
+
+Eşiği geçen çarpışmaların oranı şu:
+
+$$e^{-E_a/T}$$
+
+$E_a$ eşik, $T$ sıcaklık. Kimyada Arrhenius denklemindeki üstel çarpan bu. Alttaki satırda kutudan sayılanla formülün beklediğini yan yana görüyorsun.
+
+## Hız dağılımı nereden geliyor?
+
+Hiç kimse moleküllere bu eğriyi söylemiyor. Çarpıştıkça enerji alıp veriyorlar ve eğri kendiliğinden oturuyor. Çubuklar kutudaki moleküllerin sayımı, çizgi Maxwell-Boltzmann formülü. Kutuda 400 molekül olduğu için çubuklar çizginin çevresinde oynuyor.
+
+## Neyi basitleştirdim?
+
+Kutu iki boyutlu, moleküller eş diskler. Sıcaklığı ve enerjiyi aynı birimle ölçüyorum (Boltzmann sabiti 1). Tepkimenin enerji alıp vermediğini kabul ettim ve B'nin geri dönmesine izin vermedim. Gerçekte çarpışmanın sertliği yetmez, moleküllerin doğru yönden gelmesi de gerekir.
