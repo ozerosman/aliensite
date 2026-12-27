@@ -7,6 +7,7 @@ import { hudYaz } from '../gorsel/hud';
 import { sozlukRenkleri } from '../gorsel/renkler';
 import { gecisYap, type Gecis } from '../sahne3b/gecis';
 import { ayrilirkenYap } from '../sayfa';
+import { animAcik } from '../ayarlar.js';
 
 const T = 2 * Math.PI, D = Math.PI / 180;
 const YAZI = '"JetBrains Mono Variable", ui-monospace, monospace';
@@ -48,6 +49,9 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
   let yer: Yer = { ...(YERLER.find((y) => y.id === kok.dataset.yer) ?? YERLER[0]) };
   let sec = tBul(kok.dataset.takim!), ms = Date.now(), az = 180, yuk = 30, gor = 100, mod: 'gok' | 'yan' = 'gok', yan = 0, egim = 8, ustunde = -1;
   const ac = { cizgi: true, ad: true, ekliptik: false, gunessiz: false };
+  // Seçilen şekil yıldızdan yıldıza çizilir: cizS saniye (eksi: bakış dönerken bekler), cizSure toplam
+  let cizK: [number, number][] = [], cizU: number[] = [], cizS = 0, cizSure = 1;
+  function cizBasla(bekle = 0) { cizK = G.cizimSirasi(ham.cizgi[sec.k]); let t = 0; cizU = cizK.map(([a, b]) => (t += Math.acos(Math.min(1, G.nokta(Y[a].v, Y[b].v))) + 0.02)); cizSure = Math.min(4.2, 1.2 + 0.32 * cizK.length); cizS = animAcik() ? -bekle : cizSure; }
   let lim = 5.5, oynuyor = false, gorunur = true, kare = 0, son = 0, kirli = true;
   const gecisler = new Set<Gecis>();
   const tv = q<HTMLCanvasElement>('[data-tuval]'), c = tv.getContext('2d')!, ty = q<HTMLCanvasElement>('[data-yil]'), ipucu = q('[data-ipucu]');
@@ -90,9 +94,15 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
     // Yıldızların yeri
     for (let i = 0; i < Y.length; i++) { const p = ekr(G.carp(M, Y[i].v)); ekran[2 * i] = p ? p[0] : NaN; ekran[2 * i + 1] = p ? p[1] : NaN; }
     if (ac.cizgi) for (const t of takimlar) {
-      const s = t === sec; c.strokeStyle = s ? RS.secili : '#7f95c8'; c.globalAlpha = s ? 0.95 : 0.3 * Math.max(0.25, gece); c.lineWidth = s ? 1.9 : 1; c.beginPath();
+      const s = t === sec; c.strokeStyle = s ? RS.secili : '#7f95c8'; c.globalAlpha = s ? 0.34 : 0.3 * Math.max(0.25, gece); c.lineWidth = s ? 1.4 : 1; c.beginPath();
       for (const p of ham.cizgi[t.k]) for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]]; const [x1, y1, x2, y2] = [ekran[2 * a], ekran[2 * a + 1], ekran[2 * b], ekran[2 * b + 1]]; if (x1 + x2 !== x1 + x2 || Math.hypot(x1 - x2, y1 - y2) > W) continue; c.moveTo(x1, y1); c.lineTo(x2, y2); }
       c.stroke(); c.globalAlpha = 1;
+      if (s) { // ışık yürüdüğü yere kadar
+        const top = cizU[cizU.length - 1] ?? 1, v = Math.max(0, Math.min(1, cizS / cizSure)) * top; let uc: [number, number] | null = null; c.beginPath();
+        cizK.forEach(([a, b], i) => { const o = i ? cizU[i - 1] : 0, u = Math.max(0, Math.min(1, (v - o) / (cizU[i] - o))); if (u <= 0) return; const [x1, y1, x2, y2] = [ekran[2 * a], ekran[2 * a + 1], ekran[2 * b], ekran[2 * b + 1]]; if (x1 + x2 !== x1 + x2 || Math.hypot(x1 - x2, y1 - y2) > W) return; uc = [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u]; c.moveTo(x1, y1); c.lineTo(...uc); });
+        c.strokeStyle = RS.secili; c.lineCap = 'round'; for (const [g, a] of [[13, 0.09], [6, 0.2], [2, 1]]) { c.lineWidth = g; c.globalAlpha = a; c.stroke(); }
+        if (uc && v < top) { yildizCiz(uc[0], uc[1], 4, '#ffffff', 1); } c.lineCap = 'butt'; c.globalAlpha = 1;
+      }
     }
     for (let i = 0; i < Y.length; i++) { const y = Y[i]; if (y.kadir > L) break; const x = ekran[2 * i], z = ekran[2 * i + 1]; if (!(x > -9 && x < W + 9 && z > -9 && z < H + 9)) continue; yildizCiz(x, z, boyu(y.kadir, gk), y.renk, Math.min(1, 0.45 + (L - y.kadir) * 0.35)); }
     // Güneş, gezegenler, Ay
@@ -221,11 +231,12 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
     kare = 0;
     for (const g of gecisler) if (!g.ilerle(t)) gecisler.delete(g);
     if (oynuyor) { ms += Math.min(0.05, (t - son) / 1000) * 15 * 60000 * 2; if (ms > Date.UTC(2049, 11, 30)) oynat(false); kirli = true; }
+    if (cizS < cizSure && mod === 'gok') { cizS += Math.min(0.05, Math.max(0, (t - son) / 1000)); kirli = true; }
     son = t;
     if (kirli) { kirli = false; ciz(); }
     uyan();
   }
-  function uyan() { const g = gorunur && !document.hidden && (oynuyor || gecisler.size > 0 || kirli); if (g && !kare) kare = requestAnimationFrame((t) => { if (t - son > 200) son = t; dongu(t); }); else if (!g && kare) { cancelAnimationFrame(kare); kare = 0; } }
+  function uyan() { const g = gorunur && !document.hidden && (oynuyor || gecisler.size > 0 || kirli || (mod === 'gok' && cizS < cizSure)); if (g && !kare) kare = requestAnimationFrame((t) => { if (t - son > 200) son = t; dongu(t); }); else if (!g && kare) { cancelAnimationFrame(kare); kare = 0; } }
   const iste = () => { kirli = true; uyan(); };
   const oynat = (a: boolean) => { oynuyor = a; const b = q('[data-oynat]'); b.textContent = a ? 'Durdur' : 'Oynat'; b.setAttribute('aria-pressed', String(a)); uyan(); };
   const kay = (sure: number, f: (u: number) => void) => { for (const g of gecisler) gecisler.delete(g); gecisler.add(gecisYap(sure, (u) => { f(u); kirli = true; })); uyan(); };
@@ -234,7 +245,7 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
     const v = G.carp(G.gokMatrisi(ms, yer), sec.orta), y1 = Math.max(-60, Math.min(88, G.yukseklik(v))), a1 = G.azimut(v), a0 = az, y0 = yuk, f = ((a1 - a0 + 540) % 360) - 180, g0 = gor, g1 = Math.max(55, Math.min(100, sec.yari * 4.5));
     kay(1, (u) => { az = (a0 + f * u + 360) % 360; yuk = y0 + (y1 - y0) * u; gor = g0 + (g1 - g0) * u; });
   }
-  function secT(k: string, cevir = true) { sec = tBul(k); q<HTMLSelectElement>('[data-takimsec]').value = k; if (mod === 'yan') { yan = 0; yanaGec(); } else if (cevir) don(); iste(); }
+  function secT(k: string, cevir = true) { sec = tBul(k); q<HTMLSelectElement>('[data-takimsec]').value = k; if (mod === 'yan') { yan = 0; yanaGec(); } else if (cevir) don(); cizBasla(cevir && mod === 'gok' ? 0.9 : 0); iste(); }
   const yanaGec = () => { const a = yan > 0.6 ? 0 : yan; kay(3, (u) => { yan = a + (1 - a) * u; }); };
   function modSec(m: 'gok' | 'yan') {
     mod = m; oynat(false);
@@ -302,7 +313,7 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
       const [ax, ay, bx, by] = [ekran[2 * p[i - 1]], ekran[2 * p[i - 1] + 1], ekran[2 * p[i]], ekran[2 * p[i] + 1]], l = (bx - ax) ** 2 + (by - ay) ** 2 || 1, u = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l)), d = Math.hypot(ax + u * (bx - ax) - x, ay + u * (by - ay) - y);
       if (d < en) { en = d; kim = t.k; }
     }
-    if (kim && kim !== sec.k) secT(kim, false);
+    if (kim === sec.k) { cizBasla(); iste(); } else if (kim) secT(kim, false);
   });
   tv.addEventListener('keydown', (e) => { const k: Record<string, [number, number]> = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }, d = k[e.key]; if (!d) return; e.preventDefault(); gecisler.clear(); if (mod === 'yan') yan = Math.max(0, Math.min(1, yan + d[0] / 100)); else { az = (az + d[0] + 360) % 360; yuk = Math.max(-89, Math.min(89, yuk + d[1])); } iste(); });
   ty.addEventListener('click', (e) => { const r = ty.getBoundingClientRect(), u = (e.clientX - r.left - 26) / (r.width - 26), v = (e.clientY - r.top) / (r.height - 14); if (u < 0 || v > 1) return; oynat(false); ms = G.yerelden(yilBas() + Math.floor(u * 365) * G.GUN + (BAS_SAAT + v * SAAT) * 36e5, yer.dilim); don(); iste(); });
@@ -311,6 +322,7 @@ export async function gokyuzuKur(kok: HTMLElement): Promise<void> {
   { let en = 10, t0 = 0; for (let d = 0; d < 1440; d += 10) { const t = ms + d * 60000, M = G.gokMatrisi(t, yer), y = G.yukseklik(G.carp(M, sec.orta)); if (y > en && G.yukseklik(G.carp(M, G.gunesYonu(t))) < -14) { en = y; t0 = t; } } if (t0) ms = t0; }
   if (G.gunesYuk(ms, yer) > -10) { const l = ms + G.dilimFarki(ms, yer.dilim); ms = G.yerelden(Math.floor(l / G.GUN) * G.GUN + 21 * 36e5, yer.dilim); }
   { const v = G.carp(G.gokMatrisi(ms, yer), sec.orta), y = G.yukseklik(v); az = y > 0 ? G.azimut(v) : 180; yuk = y > 0 ? Math.min(60, Math.max(25, y)) : 32; }
+  cizBasla(0.5);
   if (kok.hasAttribute('data-yandan')) modSec('yan');
   const boyut = new ResizeObserver(iste); boyut.observe(tv);
   const goz = new IntersectionObserver((g) => { gorunur = g[g.length - 1].isIntersecting; uyan(); }); goz.observe(kok);

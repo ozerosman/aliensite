@@ -4,9 +4,10 @@ import { ayrilirkenYap } from '../../sayfa';
 import { animAcik } from '../../ayarlar.js';
 import { Kalem, tohum, yumusak } from './kalem';
 import { ariKur } from './ari';
+import { magaraKur } from './magara';
 export interface Olcu { W: number; H: number; s: number; /** Metnin bittiği yer (px) */ ust: number }
 export interface KonuCizimi { durakta(id: string): void; ciz(k: Kalem, o: Olcu, dt: number, gir: number): void; /** Kelimeye bağlı seçim */ sec?(id: string): void; tikla?(x: number, y: number): string | null; ustunde?(x: number, y: number): boolean; /** Farenin yeri: sahnedeki canlı onu izler */ fare?(x: number, y: number): void; /** Bu durakta yapılacak iş bitti mi */ tamam?(): boolean; /** Kelimeye bağlı yer kuruldu mu */ kuruldu?(id: string): boolean; /** Hareket kapalıyken son hâl */ hepsi?(): void }
-const CIZIMLER: Record<string, (kok: HTMLElement, iste: () => void) => KonuCizimi> = { ari: ariKur };
+const CIZIMLER: Record<string, (kok: HTMLElement, iste: () => void) => KonuCizimi> = { ari: ariKur, magara: magaraKur };
 
 export function konuSahnesiKur(kok: HTMLElement) {
   const tuval = kok.querySelector('canvas')!, c = tuval.getContext('2d')!, D = [...kok.querySelectorAll<HTMLElement>('[data-durak]')], noktalar = [...kok.querySelectorAll<HTMLButtonElement>('[data-ks-git]')], geri = kok.querySelector<HTMLButtonElement>('[data-ks-geri]')!, ileri = kok.querySelector<HTMLButtonElement>('[data-ks-ileri]')!;
