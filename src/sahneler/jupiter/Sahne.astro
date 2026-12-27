@@ -1,0 +1,22 @@
+---
+// ASTROBİYOLOJİ'NİN SAHNESİ (sahne: 'jupiter'), v0.68.0. Jüpiter'in bulutlarının içi; canlılar Sagan ve Salpeter'in 1976'daki hayali.
+// Çizim scripts/astrobiyoloji/jupiter.ts. Bölüm sayfasındaki iniş göstergesi Liste.astro'da; ikisi window olayı 'jupiter:hazir' ile buluşur.
+---
+
+<canvas class="jup" data-jupiter aria-hidden="true"></canvas>
+
+<style>
+  .jup { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; background: linear-gradient(#3a4a52, #d9a868 45%, #6b3a22); }
+</style>
+
+<script>
+  import { jupiterKur } from '../../scripts/astrobiyoloji/jupiter';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const t = document.querySelector<HTMLCanvasElement>('[data-jupiter]:not([data-hazir])');
+    if (!t) return;
+    t.dataset.hazir = '';
+    const j = jupiterKur(t);
+    if (j) { (t as any).__jupiter = j; window.dispatchEvent(new Event('jupiter:hazir')); }
+  });
+</script>

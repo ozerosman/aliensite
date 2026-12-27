@@ -128,6 +128,9 @@ export const dunyalar: DunyaAyar[] = [
   { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat', yuzey: { yol: 'takimyildiz' },
     konum: { ad: 'Ankara', enlem: 39.93, boylam: 32.86 },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
+  // Jüpiter (v0.68): Astrobiyoloji'nin dünyası. Bulutların içi; canlılar Sagan ve Salpeter'in 1976'daki hayali.
+  { id: 'astrobiyoloji', ad: 'Astrobiyoloji', sahne: 'jupiter', palet: 'jupiter', yuzey: { yol: 'yorunge' },
+    ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'karanlik' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', yuzey: { yol: 'yol' },
     konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 },
@@ -195,6 +198,12 @@ export const bolumler: BolumAyar[] = [
       { id: 'samanyolu', baslik: 'Yıldızlar ve Samanyolu' },
       { id: 'galaksiler', baslik: 'Galaksiler' },
     ],
+  },
+  {
+    id: 'astrobiyoloji',
+    baslik: 'Astrobiyoloji',
+    aciklama: 'Dünya’nın dışında yaşam nasıl olurdu? Jüpiter’in bulutlarından başlıyorum.',
+    dunya: 'astrobiyoloji',
   },
   {
     id: 'elektronik',
