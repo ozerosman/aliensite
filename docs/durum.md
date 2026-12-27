@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.61.2
+Son güncelleme: 27 Aralık 2026, v0.61.3
 
 ## Sürüm
+- **v0.61.3** Elektronik ve Projeler defteri yeşil (`defter.css`, yalnız `devre` paleti); mavi defter Matematik'te kaldı. Aşağı akan sayfa düzenine seçenek aranıyor; "duraklarla ilerleme" önerisi Osman'ı ikna etmedi.
 - **v0.61.2** Göbeklitepe takılması: `kare()` sonunda `!kareId` denetimi yoktu, `kontrol.update()` de kare istediği için döngü her karede ikiye katlanıyordu. Yeni 3B sahnelerde bu denetim şart.
 - **v0.61.1** Göbeklitepe performansı: gürültü 64³ dokuya pişiriliyor, gölge `autoUpdate=false`, çözünürlük yavaşlayınca düşüyor, sahne ekranı kaplarken `data-on-sahne` ile `tapinak` arka planı duruyor (yeni büyük sahneler de bunu kullansın).
 - **v0.61.0 · Göbeklitepe: bir dikilitaş dik.** `GobekliIs.astro`, `gobekli-is.ts` (testli hesap), `gobekli-is-sahne.ts` (3B), `gobekli-kabartma.ts` (yükseklik haritası). Beş iş: kes, çek, dik, ışıkla bul, zaman. Kadim Dünya'nın yeni düzeni bu; sırada Uruk, Taş Tepeler, Yazı ve 60 tabanı.
