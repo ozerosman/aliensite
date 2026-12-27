@@ -7,7 +7,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **28 Aralık, ek:** 07 (v0.74.0) ve 08-10 (v0.76.0) yayınlandı. Antigravity'de gece işleri: 11-16 (`gece-paketi-1`: çift sarkaç, çarpışan moleküller, gezegen geçişi, Lagrange, eğim alanı, zarlardan çan eğrisi) ve 04 (`lab-cozucu-hizi`). Merkez 2 saat 04.00'te bakar; sayfa metinlerini de o yazar. 10'un (elektron çiftleri) yalnız hesabı hazır; sahnesini Osman isterse Merkez kurar. v0.75.0 Kuran'da yeni konuya ayrıldı.
+- **28 Aralık, ek:** 07 (v0.74.0) ve 08-10 (v0.76.0) yayınlandı. 11-16 (`gece-paketi-1`) ve 04 (`lab-cozucu-hizi`) kodlandı, denetim bekliyor. Antigravity'de gece işleri: 17-21 (`gece-paketi-2`: dalga paketi, iki kübit, birbirine düşen yıldızlar, molekülün şekli, titreşen levha). Merkez 2 saat 04.00'te bakar; sayfa metinlerini de o yazar. 10'un (elektron çiftleri) yalnız hesabı hazır; sahnesini Osman isterse Merkez kurar. v0.75.0 Kuran'da yeni konuya ayrıldı.
 - **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 ## Bekleyen PR'lar
