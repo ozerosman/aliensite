@@ -1,0 +1,263 @@
+{
+ "id": "ari",
+ "sure": 16,
+ "sureAd": "Nahl",
+ "ad": "Arı",
+ "tema": {
+  "zemin": "#07070b",
+  "cizgi": "#e6c27a",
+  "isik": "#ffd98a",
+  "soluk": "#8d8068"
+ },
+ "kaynak": "Tanzil Quran Text (Uthmani, Version 1.1), © 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net. Metin değiştirilemez.",
+ "duraklar": [
+  {
+   "id": "kapi",
+   "cumle": "Karanlıkta küçücük bir ses var.",
+   "dugme": "Perdeyi arala"
+  },
+  {
+   "id": "seslenis",
+   "ayet": 68,
+   "kelimeler": [
+    {
+     "ar": "وَأَوْحَىٰ",
+     "tr": "ve bildirdi"
+    },
+    {
+     "ar": "رَبُّكَ",
+     "tr": "Rabbin"
+    },
+    {
+     "ar": "إِلَى",
+     "tr": "…-e"
+    },
+    {
+     "ar": "ٱلنَّحْلِ",
+     "tr": "bal arısına"
+    }
+   ],
+   "cumle": "Seslenilen bir insan değil. Bir arı."
+  },
+  {
+   "id": "evler",
+   "ayet": 68,
+   "kelimeler": [
+    {
+     "ar": "أَنِ",
+     "tr": "diye: ki"
+    },
+    {
+     "ar": "ٱتَّخِذِى",
+     "tr": "edin (dişil)"
+    },
+    {
+     "ar": "مِنَ",
+     "tr": "…-den"
+    },
+    {
+     "ar": "ٱلْجِبَالِ",
+     "tr": "dağlar"
+    },
+    {
+     "ar": "بُيُوتًا",
+     "tr": "evler"
+    },
+    {
+     "ar": "وَمِنَ",
+     "tr": "ve …-den"
+    },
+    {
+     "ar": "ٱلشَّجَرِ",
+     "tr": "ağaçlar"
+    },
+    {
+     "ar": "وَمِمَّا",
+     "tr": "ve şeylerden ki"
+    },
+    {
+     "ar": "يَعْرِشُونَ",
+     "tr": "kuruyorlar, çatıyorlar"
+    }
+   ],
+   "cumle": "Üç yer sayılıyor. Altın kelimelerden birine dokun, evini oraya kursun.",
+   "sec": {
+    "7": "dag",
+    "10": "agac",
+    "12": "cardak"
+   }
+  },
+  {
+   "id": "petek",
+   "ayet": 68,
+   "kelimeler": [
+    {
+     "ar": "بُيُوتًا",
+     "tr": "evler"
+    }
+   ],
+   "cumle": "Ayet evin biçimini söylemiyor. Sen seç: hepsinde göz aynı büyüklükte, yalnız duvar değişiyor."
+  },
+  {
+   "id": "yollar",
+   "ayet": 69,
+   "kelimeler": [
+    {
+     "ar": "ثُمَّ",
+     "tr": "sonra"
+    },
+    {
+     "ar": "كُلِى",
+     "tr": "ye (dişil)"
+    },
+    {
+     "ar": "مِن",
+     "tr": "…-den"
+    },
+    {
+     "ar": "كُلِّ",
+     "tr": "her"
+    },
+    {
+     "ar": "ٱلثَّمَرَٰتِ",
+     "tr": "ürünler, çiçek ve meyveler"
+    },
+    {
+     "ar": "فَٱسْلُكِى",
+     "tr": "yürü, gir (dişil)"
+    },
+    {
+     "ar": "سُبُلَ",
+     "tr": "yollarına"
+    },
+    {
+     "ar": "رَبِّكِ",
+     "tr": "Rabbinin"
+    },
+    {
+     "ar": "ذُلُلًا",
+     "tr": "boyun eğmiş, kolaylaşmış"
+    }
+   ],
+   "cumle": "Yollar açık. Çiçeklere dokun, arı gitsin."
+  },
+  {
+   "id": "renkler",
+   "ayet": 69,
+   "kelimeler": [
+    {
+     "ar": "يَخْرُجُ",
+     "tr": "çıkar"
+    },
+    {
+     "ar": "مِنۢ",
+     "tr": "…-den"
+    },
+    {
+     "ar": "بُطُونِهَا",
+     "tr": "karınları (onların)"
+    },
+    {
+     "ar": "شَرَابٌ",
+     "tr": "bir içecek"
+    },
+    {
+     "ar": "مُّخْتَلِفٌ",
+     "tr": "çeşit çeşit"
+    },
+    {
+     "ar": "أَلْوَٰنُهُۥ",
+     "tr": "renkleri"
+    },
+    {
+     "ar": "فِيهِ",
+     "tr": "onda vardır"
+    },
+    {
+     "ar": "شِفَآءٌ",
+     "tr": "bir şifa"
+    },
+    {
+     "ar": "لِّلنَّاسِ",
+     "tr": "insanlar için"
+    }
+   ],
+   "cumle": "Gittiğin çiçekler balın rengini belirledi."
+  },
+  {
+   "id": "son",
+   "ayet": 69,
+   "kelimeler": [
+    {
+     "ar": "إِنَّ",
+     "tr": "şüphesiz"
+    },
+    {
+     "ar": "فِى",
+     "tr": "…-de"
+    },
+    {
+     "ar": "ذَٰلِكَ",
+     "tr": "bu"
+    },
+    {
+     "ar": "لَـَٔايَةً",
+     "tr": "elbette bir işaret"
+    },
+    {
+     "ar": "لِّقَوْمٍ",
+     "tr": "bir topluluk için"
+    },
+    {
+     "ar": "يَتَفَكَّرُونَ",
+     "tr": "düşünen"
+    }
+   ],
+   "cumle": "Düşünenler için bir işaret."
+  }
+ ],
+ "defter": [
+  {
+   "baslik": "Bu sayfa nasıl okunur?",
+   "metin": [
+    "Ayetin kendisi en üstte. Altındaki sahne ayetin yorumu değil, onunla birlikte bakmak için çizdiğim bir resim. Kelimeye dokununca Türkçe karşılığı çıkıyor; tam meal koymuyorum."
+   ]
+  },
+  {
+   "baslik": "Neden dişil?",
+   "metin": [
+    "Arıya üç emir veriliyor: ٱتَّخِذِى (edin), كُلِى (ye), فَٱسْلُكِى (yürü). Üçü de Arapçada bir dişiye söylenen biçimde, sondaki ى bunu gösteriyor.",
+    "Arapçada nahl kelimesi hem dişil hem eril kullanılabiliyor, burada dişil gelmiş. Kovanda petek ören ve çiçeğe giden arılar da dişi. İkisini yan yana koyuyorum, birini öbürünün kanıtı saymıyorum."
+   ]
+  },
+  {
+   "baslik": "“Vahyetti” ne demek?",
+   "metin": [
+    "Kelime وَأَوْحَىٰ. Peygamberlere gelen vahiyle aynı kökten. Diyanet'in Kur'an Yolu tefsiri burada ilham etmek diye karşılıyor: arının geçimini sağlayan, içine konmuş beceri. Aynı metin psikolojinin buna içgüdü dediğini de ekliyor."
+   ]
+  },
+  {
+   "baslik": "Altıgen neden kazanıyor?",
+   "metin": [
+    "Boşluksuz ve tek biçimle döşeyebilen üç düzgün çokgen var: üçgen, kare, altıgen. Bir gözün alanı 1 ise çevresi sırayla 4,56, 4,00 ve 3,72.",
+    "Her duvarı iki göz paylaşıyor, o yüzden göz başına düşen duvar bunun yarısı. Altıgende kareye göre yaklaşık %7 daha az balmumu gidiyor.",
+    "Thomas Hales 1999'da daha fazlasını kanıtladı: düzlemi eşit alanlara bölmenin bundan kısa bir yolu yok, eğri duvarlar kullansan bile. Ayet altıgenden söz etmiyor, bu benim yanına koyduğum hesap."
+   ]
+  },
+  {
+   "baslik": "Şifa",
+   "metin": [
+    "فِيهِ شِفَآءٌ لِّلنَّاسِ: “onda insanlar için bir şifa var.” Kelime belirsiz gelmiş: şifanın kendisi değil, bir şifa.",
+    "Balın hangi hastalığa iyi geldiği konusunda buraya bir şey yazmadım, sağlam kaynağını koymadan yazmak istemiyorum. Bir yaşından küçük bebeğe bal verilmez."
+   ]
+  },
+  {
+   "baslik": "Kaynaklar",
+   "metin": [
+    "Arapça metin: Tanzil Project, Uthmani 1.1 (CC BY 3.0), değiştirilmeden. Yazı tipi: Amiri Quran.",
+    "Kelime karşılıkları benim kısa karşılıklarım. Tefsir notu: Kur'an Yolu, cilt 3, s. 416-418 (sorularlaislamiyet.com aktarımı; kitabın kendisini açmadım). Petek: T. C. Hales, The Honeycomb Conjecture, Discrete & Computational Geometry 25 (2001).",
+    "Balların renk sırası genel bir sıralama, gerçek ton yöreye ve yıla göre değişir."
+   ]
+  }
+ ]
+}
