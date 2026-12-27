@@ -13,3 +13,21 @@ const { baslik = 'Yardım' } = Astro.props;
   <summary aria-label={baslik} title={baslik}>?</summary>
   <div class="yardim-ic"><slot /></div>
 </details>
+
+<script>
+  // Balon nerede açılırsa açılsın ekranın içinde kalır: taşan kenardan içeri kayar, altta yer yoksa yukarı açılır.
+  import { gercekKutu } from '../../scripts/yuzey/olcek';
+  const w = window as Window & { __yardim?: boolean };
+  if (!w.__yardim) {
+    w.__yardim = true;
+    document.addEventListener('toggle', (e) => {
+      const d = e.target as HTMLDetailsElement; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains('yardim')) return;
+      const ic = d.querySelector<HTMLElement>('.yardim-ic')!; ic.style.transform = ''; if (!d.open) return;
+      document.querySelectorAll<HTMLDetailsElement>('details.yardim[open]').forEach((o) => o !== d && !o.contains(d) && (o.open = false));
+      const r = gercekKutu(ic), k = r.width / ic.offsetWidth || 1, pay = 12;
+      const x = r.left < pay ? pay - r.left : r.right > innerWidth - pay ? innerWidth - pay - r.right : 0, tasma = r.bottom - (innerHeight - pay), y = tasma > 0 ? -Math.min(r.height + 40 * k, r.top - 70) : 0;
+      if (x || y) ic.style.transform = `translate(${x / k}px, ${y / k}px)`;
+    }, true);
+    document.addEventListener('pointerdown', (e) => document.querySelectorAll<HTMLDetailsElement>('details.yardim[open]').forEach((o) => !o.contains(e.target as Node) && (o.open = false)));
+  }
+</script>

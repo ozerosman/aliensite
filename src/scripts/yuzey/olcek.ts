@@ -4,6 +4,8 @@
 type Kutu = { left: number; top: number };
 let kurulu = false, asil: typeof Element.prototype.getBoundingClientRect, basili: HTMLElement | null = null; const alan: Record<string, PropertyDescriptor> = {};
 const bul = (e: EventTarget | null) => (e instanceof Element ? (e.closest('[data-yzy-olcek]') as HTMLElement | null) : null);
+/** Ekrandaki gerçek yeri (küçültme sayılmış hâli) */
+export const gercekKutu = (e: Element): DOMRect => (kurulu ? asil : Element.prototype.getBoundingClientRect).call(e);
 const cevir = (o: HTMLElement, v: number, eks: keyof Kutu) => { const f = asil.call(o)[eks]; return f + (v - f) / Number(o.dataset.yzyOlcek); };
 export function olcekKur() {
   if (kurulu) return; kurulu = true; asil = Element.prototype.getBoundingClientRect;
