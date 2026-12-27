@@ -5,7 +5,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | No | İş | Dal | Durum |
 |---|---|---|---|
 | 01 | [Masaya üç hazır devre](01-hazir-devreler.md) | `lab-hazir-devreler` | bitti |
-| 02 | [LED akıma göre yansın, fazla akımda bozulsun](02-led-isik.md) | `lab-led-isik` | sırada |
+| 02 | [LED akıma göre yansın, fazla akımda bozulsun](02-led-isik.md) | `lab-led-isik` | bitti |
 
 Durumu yalnız Merkez değiştirir.
 

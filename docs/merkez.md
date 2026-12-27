@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.72.0**. Sıradaki boş numara 0.73.0; açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.73.0**. Sıradaki boş numara 0.74.0; açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -120,3 +120,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.71.0 | Laboratuvar masasına multimetre | `3fb1dca` |
 | v0.52.0 | Beş diyot, tek ekran | `eb64671` |
 | v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | `865c0ad` |
+| v0.73.0 | LED akıma göre yanıyor | "v0.73.0" ile başlayan commit |
