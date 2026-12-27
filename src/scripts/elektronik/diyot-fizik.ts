@@ -86,6 +86,22 @@ export function iki(n1: [number, number], n2: [number, number], n: number, T = 3
   return { is, rs: rsDe(is) };
 }
 
+/**
+ * Rs sabitken, iki tipik ileri noktadan n ve Is'i çıkarır: V − I·Rs = n·Vt·ln(I/Is + 1).
+ * İki nokta iki bilinmeyen belirler; Rs'yi de aynı noktalardan çıkarmak istersen n'yi sabitlemen gerekir (bkz. iki).
+ */
+export function ikiN(n1: [number, number], n2: [number, number], rs: number, T = 300): { n: number; is: number } {
+  const u1 = n1[0] - n1[1] * rs;
+  const u2 = n2[0] - n2[1] * rs;
+  let n = (u2 - u1) / (vt(T) * Math.log(n2[1] / n1[1]));
+  let is = n1[1] / (Math.exp(u1 / (n * vt(T))) - 1);
+  for (let k = 0; k < 30; k++) {
+    n = (u2 - u1) / (vt(T) * (Math.log(n2[1] / is + 1) - Math.log(n1[1] / is + 1)));
+    is = n1[1] / (Math.exp(u1 / (n * vt(T))) - 1);
+  }
+  return { n, is };
+}
+
 /** Ters yönde (V < 0) toplam akım: sızıntı + delinme. İşaret: ters yön negatif. */
 export function tersAkim(v: number, p: DiyotPar): number {
   const vr = -v;
@@ -347,7 +363,7 @@ export const BOZ: Record<DiyotId, Boz> = {
     not: 'Rθ_JA = 50 °C/W ve T_J en çok 150 °C 1N4007 datasheet\'inden; ileri gerilim modelden. Çevre 25 °C.',
   },
   kopru: {
-    x: { ad: 'Sürekli çıkış akımı', birim: 'A', min: 0, max: 4, varsayilan: 1 },
+    x: { ad: 'Sürekli çıkış akımı', birim: 'A', min: 0, max: 6, varsayilan: 1 },
     y: { ad: 'Eklem sıcaklığı', birim: '°C', limit: 150, limitAd: 'T_J en çok 150 °C' },
     y_: (x) => 25 + 40 * (2 * x * gerilimBul(Math.max(x, 1e-9), D1N4007)) / 2,
     sonuc: 'Yoldaki iki diyottan biri 150 °C sınırını aştı; plastik gövde ısıyı dışarı veremedi.',
@@ -392,20 +408,24 @@ function kur(p: Omit<DiyotPar, 'is' | 'rs'> & { is?: number; rs?: number }, ikil
   return { ...p, is, rs };
 }
 
-// 1N4007 (Vishay): VF en çok 1,1 V @ 1 A; n ve Rs tipik
+// 1N4007: tipik ileri eğri. Noktalar: 0,60 V'ta 50 µA (tipik ileri eğrinin okunan noktası) ve 1 A'de 0,93 V (onsemi 1N4007 datasheet'i, tipik).
+// "En çok 1,1 V" satırı bir üst sınır, eğri değil; uydurmada kullanılmıyor. Rs = 0,03 Ω tipik değer (datasheet'te yok).
+// n = 1,8 ile iki nokta Rs'yi eksi çıkarıyordu (−0,13 Ω), fiziksel değil; bu yüzden n ve Is iki noktadan, Rs sabit alınarak çıkarılıyor.
+const IKI_4007 = ikiN([0.6, 50e-6], [0.93, 1], 0.03);
 const D1N4007 = kur({
   id: 'redresor',
-  parca: '1N4007 (Vishay)',
-  baglanti: 'https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf',
-  n: 1.8,
-  rs: 0.04,
+  parca: '1N4007 (Vishay; tipik VF: onsemi)',
+  baglanti: 'https://www.onsemi.com/download/data-sheet/pdf/1n4001-d.pdf',
+  n: IKI_4007.n,
+  is: IKI_4007.is,
+  rs: 0.03,
   phi0: 0,
-  na: 1e24, // 1e18 cm^-3 (tipik)
-  nd: 1e20, // 1e14 cm^-3 (tipik)
+  na: 1e26, // 1e20 cm^-3: yoğun katkılı anot yüzeyi (tipik)
+  nd: 1e20, // 1e14 cm^-3 taban (tipik)
   kacak: { ir: 5e-6, vr: 1000 },
   delinme: { vb: 1100, it: 1e-4, kose: 15, rd: 20 },
-  ileri: [[1.1, 1]],
-  tipik: ['n', 'Rs', 'katkı yoğunlukları', 'delinme eğrisi'],
+  ileri: [[0.93, 1]],
+  tipik: ['Rs', 'katkı yoğunlukları', 'delinme eğrisi', '0,60 V noktası (tipik ileri eğriden okundu)'],
 });
 D1N4007.phi0 = vbi(D1N4007);
 

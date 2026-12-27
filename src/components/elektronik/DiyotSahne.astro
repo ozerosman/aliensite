@@ -1,0 +1,92 @@
+---
+// Diyotun tam genişlikte tek 3B sahnesi: Görev, Parça devralıyor, İçine in ve Boz aynı sahnenin durakları.
+interface Props { mod: 'redresor' | 'kopru' | 'zener' | 'schottky' | 'tvs' }
+const { mod } = Astro.props;
+const duraklar = ['Görev', 'Parça devralıyor', 'İçine in', 'Boz'];
+---
+<div class="ds" data-diyot-sahne={mod}>
+  <div class="ds-kap" data-tamkap>
+    <div class="ds-sahne" data-sahne>
+      <canvas class="ds-kose" data-kose width="300" height="150" aria-label="Küçük yardımcı grafik"></canvas>
+    </div>
+    <nav class="ds-isler" aria-label="Duraklar">
+      {duraklar.map((a, i) => <button type="button" data-durak={i + 1}><i>{i + 1}</i>{a}</button>)}
+    </nav>
+    <button class="ds-tam" type="button" data-tam hidden aria-pressed="false">Tam ekran</button>
+    <div class="ds-panel">
+      <div><h3 data-baslik></h3><p data-gorev></p></div>
+      <div class="ds-kont" data-kont="1">
+        <button class="dugme birincil" type="button" data-basla>Başlat</button>
+        <button class="dugme" type="button" data-tut>Anahtarı bas ve tut</button>
+        <button class="dugme" type="button" data-tut2 hidden>İkinci çift</button>
+        <label data-g-etiketli hidden><span data-g-etiket></span> <input type="range" min="0" max="1" step="0.001" value="0.5" data-g-slider /><b data-g-yaz></b></label>
+        <button class="dugme" type="button" data-ek hidden>Yakala</button>
+        <button class="dugme" type="button" data-devral hidden>Parça devralsın</button>
+      </div>
+      <div class="ds-kont" data-kont="2" hidden>
+        <button class="dugme birincil" type="button" data-tekrar>Çevir</button>
+        <button class="dugme" type="button" data-in hidden>İçine in</button>
+      </div>
+      <div class="ds-kont" data-kont="3" hidden>
+        <label>Yakınlaş <input type="range" min="0" max="1000" step="1" value="0" data-yak aria-label="Yakınlaşma" /></label>
+        <span data-arazi-kont hidden><label>Gerilim <input type="range" min="-6" max="1" step="0.01" value="0" data-gerilim aria-label="Diyot gerilimi" /><b data-gerilim-yaz></b></label></span>
+        <button class="dugme" type="button" data-ileri hidden>İleri</button>
+      </div>
+      <div class="ds-kont" data-kont="4" hidden>
+        <label><span data-boz-etiket>Sürekli akım</span> <input type="range" min="0" max="4" step="0.05" value="1" data-boz-x aria-label="Boz kaydırıcısı" /><b data-boz-yaz></b></label>
+        <button class="dugme" type="button" data-yeni hidden>Yenisini tak</button>
+      </div>
+      <div class="ds-alt"><p><b data-olcu></b> <span data-durum aria-live="polite"></span></p></div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .ds { margin: 0 calc(50% - 50vw + 1.2rem) 1.2rem; }
+  .ds-kap { position: relative; height: min(82vh, 860px); min-height: 560px; border-radius: 14px; overflow: hidden; background: #15171c; }
+  .ds-kap:fullscreen { height: 100vh; border-radius: 0; }
+  .ds-sahne { position: absolute; inset: 0; }
+  .ds-sahne canvas:first-child { display: block; width: 100%; height: 100%; }
+  .ds-kose { position: absolute; right: 14px; bottom: 14px; width: 260px !important; height: 130px !important; border: 1px solid var(--cizgi); border-radius: 10px; }
+  .ds-isler { position: absolute; top: 14px; left: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .ds-isler button, .ds-tam { font: inherit; font-size: 0.9rem; color: var(--metin); background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 999px; padding: 0.3rem 0.8rem 0.3rem 0.4rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; }
+  .ds-isler i { font-style: normal; font-size: 0.8rem; width: 1.45rem; height: 1.45rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--cizgi-parlak); }
+  .ds-isler .bitti i { background: var(--vurgu); color: #fff; }
+  .ds-isler [aria-current='true'] { border-color: var(--vurgu-2); box-shadow: 0 0 0 1px var(--vurgu-2); font-weight: 600; }
+  .ds-isler button:disabled { opacity: 0.45; cursor: default; }
+  .ds-tam { position: absolute; top: 14px; right: 14px; padding: 0.35rem 0.9rem; }
+  .ds-tam[hidden] { display: none; }
+  .ds-panel { position: absolute; left: 14px; bottom: 14px; width: min(560px, calc(100% - 320px)); min-width: 300px; background: var(--panel-koyu); border: 1px solid var(--cizgi); border-radius: 12px; padding: 0.85rem 1.1rem 0.8rem; color: var(--metin); }
+  .ds-panel h3 { margin: 0; font-size: 1.15rem; }
+  .ds-panel p { margin: 0.2rem 0 0; font-size: 1rem; line-height: 1.42; }
+  .ds-kont { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin-top: 0.6rem; }
+  .ds-kont[hidden], .ds-kont [hidden], .ds-alt [hidden] { display: none; }
+  .ds-kont label { display: flex; align-items: center; gap: 0.6rem; }
+  .ds-kont label b { min-width: 4.4rem; }
+  .ds .dugme.birincil { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  .ds .dugme[aria-pressed='true'] { background: color-mix(in srgb, var(--vurgu-2) 20%, transparent); border-color: var(--vurgu-2); }
+  .ds-alt { margin-top: 0.55rem; border-top: 1px solid var(--cizgi); padding-top: 0.45rem; min-height: 2.6rem; }
+  .ds-ac { margin: 0 0 0.7rem; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--panel-koyu); padding: 0.75rem 1.1rem; }
+  .yazi .ds-ac > summary { cursor: pointer; font-family: inherit; font-size: 1.08rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--metin); }
+  .ds-ac[open] > summary { margin-bottom: 0.8rem; }
+  .ds-alt p { font-size: 0.93rem; margin: 0; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-diyot-sahne]:not([data-hazir])').forEach(async (kok) => {
+      kok.dataset.hazir = '';
+      const mod = kok.dataset.diyotSahne;
+      const yukle: Record<string, () => Promise<{ sahneKur: (k: HTMLElement) => unknown }>> = {
+        redresor: () => import('../../scripts/elektronik/diyot3b/redresor').then((x) => ({ sahneKur: x.redresorKur })),
+        kopru: () => import('../../scripts/elektronik/diyot3b/kopru').then((x) => ({ sahneKur: x.kopruKur })),
+        zener: () => import('../../scripts/elektronik/diyot3b/zener').then((x) => ({ sahneKur: x.zenerKur })),
+        schottky: () => import('../../scripts/elektronik/diyot3b/schottky').then((x) => ({ sahneKur: x.schottkyKur })),
+        tvs: () => import('../../scripts/elektronik/diyot3b/tvs').then((x) => ({ sahneKur: x.tvsKur })),
+      };
+      const { sahneKur } = await yukle[mod!]();
+      if (kok.isConnected) sahneKur(kok);
+    });
+  });
+</script>

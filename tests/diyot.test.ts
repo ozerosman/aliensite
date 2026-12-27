@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PARCALAR, akim, gerilimBul, eklemGerilimi, tepe, asanOran, gecisHizi, sayimdanAkim, denemeAkimi, vbi, genislik, vt,
+  ikiN,
+  PARCALAR, iki, akim, gerilimBul, eklemGerilimi, tepe, asanOran, gecisHizi, sayimdanAkim, denemeAkimi, vbi, genislik, vt,
   dalga, gorevSonucu, diyotAkimi, GOREV, rng, poisson, Q_E, tersAkim,
   koprAkimi, koprSonucu, ZGOREV, vinZ, direncCikis, zenerCikis, TOPARLANMA, TOPAR, toparlanma, toparlanmaAkimi,
   TGOREV, darbe, tvsGerilimi, TVS_RS, BOZ,
@@ -12,7 +13,11 @@ const yakin = (a: number, b: number, g: number, ad = '') => assert.ok(Math.abs(a
 
 test('uydurma: datasheet noktalarını tutturuyor', () => {
   const d = PARCALAR.redresor;
-  yakin(gerilimBul(1, d), 1.1, 1e-9, '1N4007 1 A');
+  yakin(gerilimBul(1, d), 0.93, 1e-9, '1N4007 1 A (tipik)');
+  assert.ok(gerilimBul(1, d) < 1.1, 'tipik eğri datasheet en çok 1,1 V sınırının altında');
+  assert.ok(d.rs >= 0, 'Rs eksi olamaz');
+  const ia = akim(0.6, d);
+  assert.ok(Math.abs(ia - 50e-6) / 50e-6 < 1e-3, `1N4007 0,60 V'ta 50 µA: ${ia}`);
   const s = PARCALAR.schottky;
   yakin(gerilimBul(0.1, s), 0.34, 1e-6, '1N5819 0,1 A');
   yakin(gerilimBul(3, s), 0.9, 1e-6, '1N5819 3 A');
@@ -67,7 +72,7 @@ test('tepe hiçbir parçada ileri uçta sıfıra inmiyor (kesim yok)', () => {
 
 test('boşaltılmış bölge: 1N4007 sıfırda ~3 µm, 1000 V terste ~114 µm; ileride daralır', () => {
   const p = PARCALAR.redresor;
-  yakin(vbi(p), 0.714, 0.01);
+  yakin(vbi(p), 0.833, 0.01);
   yakin(genislik(0, p) * 1e6, 3.1, 0.3);
   yakin(genislik(-1000, p) * 1e6, 114, 3);
   assert.ok(genislik(0.5, p) < genislik(0, p) && genislik(-5, p) > genislik(0, p));
@@ -193,4 +198,12 @@ test('boz: sınırı geçen değerler sınırın üstüne çıkıyor, varsayıla
   }
   // Schottky ısıl kaçak: datasheet noktalarından türeyen eşik ~68 °C
   assert.ok(Number.isFinite(BOZ.schottky.y_(60)) && !Number.isFinite(BOZ.schottky.y_(75)));
+});
+
+test('ikiN: iki tipik noktadan n ve Is, Rs sabit; sonuç gerçek aralıkta', () => {
+  const r = ikiN([0.6, 50e-6], [0.93, 1], 0.03);
+  assert.ok(r.n > 1 && r.n < 2, `n makul: ${r.n}`);
+  assert.ok(r.is > 1e-14 && r.is < 1e-6, `Is makul: ${r.is}`);
+  // n = 1,8 sabitlenince Rs eksi çıkıyor: bu yüzden n serbest bırakıldı
+  assert.ok(iki([0.6, 50e-6], [0.93, 1], 1.8).rs < 0);
 });
