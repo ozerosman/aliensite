@@ -119,4 +119,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.70.0 | Mağara, yıldızdan yıldıza çizim ve hidrojenin ışığı | `0843b16` |
 | v0.71.0 | Laboratuvar masasına multimetre | `3fb1dca` |
 | v0.52.0 | Beş diyot, tek ekran | `eb64671` |
-| v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | (birleşince yaz) |
+| v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | `865c0ad` |
