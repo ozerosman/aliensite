@@ -37,7 +37,8 @@
      "tr": "bal arısına"
     }
    ],
-   "cumle": "Seslenilen bir insan değil. Bir arı."
+   "cumle": "Fareyi oynat, arı peşinden gelsin.",
+   "ceviri": "Rabbin bal arısına bildirdi:"
   },
   {
    "id": "evler",
@@ -80,12 +81,13 @@
      "tr": "kuruyorlar, çatıyorlar"
     }
    ],
-   "cumle": "Üç yer sayılıyor. Altın kelimelerden birine dokun, evini oraya kursun.",
+   "cumle": "Arıyı dağa, ağaca ve çardağa götür. Vardığı yere evini kursun.",
    "sec": {
     "7": "dag",
     "10": "agac",
     "12": "cardak"
-   }
+   },
+   "ceviri": "“Dağlarda, ağaçlarda ve insanların kurduğu çardaklarda kendine evler edin."
   },
   {
    "id": "petek",
@@ -96,7 +98,8 @@
      "tr": "evler"
     }
    ],
-   "cumle": "Ayet evin biçimini söylemiyor. Sen seç: hepsinde göz aynı büyüklükte, yalnız duvar değişiyor."
+   "cumle": "Fareyi gezdir, peteği ör. Sonra biçimi değiştirip duvarları karşılaştır.",
+   "ceviri": "evler"
   },
   {
    "id": "yollar",
@@ -139,7 +142,8 @@
      "tr": "boyun eğmiş, kolaylaşmış"
     }
    ],
-   "cumle": "Yollar açık. Çiçeklere dokun, arı gitsin."
+   "cumle": "Arıyı istediğin çiçeklere götür. Balın rengi buradan çıkacak.",
+   "ceviri": "Sonra her üründen ye, Rabbinin sana kolaylaştırdığı yollarda yürü.”"
   },
   {
    "id": "renkler",
@@ -182,7 +186,8 @@
      "tr": "insanlar için"
     }
    ],
-   "cumle": "Gittiğin çiçekler balın rengini belirledi."
+   "cumle": "Bu senin balın.",
+   "ceviri": "Karınlarından renkleri çeşit çeşit bir içecek çıkar; onda insanlar için bir şifa vardır."
   },
   {
    "id": "son",
@@ -213,14 +218,17 @@
      "tr": "düşünen"
     }
    ],
-   "cumle": "Düşünenler için bir işaret."
+   "cumle": "",
+   "ceviri": "Şüphesiz bunda, düşünen bir topluluk için bir işaret vardır."
   }
  ],
  "defter": [
   {
    "baslik": "Bu sayfa nasıl okunur?",
    "metin": [
-    "Ayetin kendisi en üstte. Altındaki sahne ayetin yorumu değil, onunla birlikte bakmak için çizdiğim bir resim. Kelimeye dokununca Türkçe karşılığı çıkıyor; tam meal koymuyorum."
+    "Ayetin kendisi en üstte, altında çevirisi var. Kelimenin üstüne gelince tek tek karşılığı çıkıyor.",
+    "Bu çeviri yayımlanmış bir meal değil, kelimelerin karşılığından kurulan sade bir Türkçe. Mealler arasında küçük farklar var, yanına bir meal koyup karşılaştırmak iyi olur.",
+    "Sahne ayetin yorumu değil, onunla birlikte bakmak için bir resim."
    ]
   },
   {
