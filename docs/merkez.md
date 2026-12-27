@@ -120,4 +120,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.71.0 | Laboratuvar masasına multimetre | `3fb1dca` |
 | v0.52.0 | Beş diyot, tek ekran | `eb64671` |
 | v0.72.0 | Masaya süzgeç, rezonans ve doğrultucu | `865c0ad` |
-| v0.73.0 | LED akıma göre yanıyor | "v0.73.0" ile başlayan commit |
+| v0.73.0 | LED akıma göre yanıyor | `9643eef` |
