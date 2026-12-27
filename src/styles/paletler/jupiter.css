@@ -1,0 +1,16 @@
+/* Jüpiter paleti (v0.68.0): Astrobiyoloji. Amonyak bulutlarının kremi, derin katların pası, altın vurgu. */
+:root[data-palet='jupiter'] {
+  --zemin: #1c0e08;
+  --zemin-2: #2a160d;
+  --panel: rgba(34, 17, 10, 0.8);
+  --panel-koyu: rgba(24, 11, 6, 0.93);
+  --cizgi: rgba(226, 176, 100, 0.2);
+  --cizgi-parlak: rgba(240, 190, 110, 0.55);
+  --metin: #fbeedd;
+  --soluk: #dcc3a8;
+  --vurgu: #ffd28a;
+  --vurgu-2: #9fdce0;
+  --sicak: #ff8f6b;
+  --parilti: 0 0 18px rgba(240, 189, 106, 0.2);
+  color-scheme: dark;
+}

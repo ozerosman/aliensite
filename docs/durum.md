@@ -537,3 +537,10 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - Yeni ders `fizik/genel-gorelilik`, sayfa `uzayi-buk` (`duzen: yuzey`). Hesap `src/scripts/gorelilik/bukme.ts` (Schwarzschild ışını, kenar açısı, halka açısı, gölgelendirici tablosu; `tests/bukme.test.ts`), sahne `uzayBuk.ts`, gölgelendirici `uzayBuk.glsl.ts`, bileşen `components/gorelilik/UzayBuk.astro`.
 - Birim: küre yarıçapı 1 (12 km), göz 30. Kütle değişince 1024×2'lik tablo yeniden hesaplanır (birkaç ms); her piksel tablodan okur.
 - İki kütlede sapmalar toplanıyor, yaklaşık; sayfada yazıyor. Gökyüzü uydurma. Gerçek GPU'da akıcılık ölçülmedi.
+
+## v0.68.0'da yapılanlar (Astrobiyoloji şablonu)
+- Yeni dünya ve bölüm `astrobiyoloji`: sahne `src/sahneler/jupiter/Sahne.astro` (çizim `scripts/astrobiyoloji/jupiter.ts`, `jupiter.glsl.ts`), bölüm sayfası `Liste.astro` (iniş göstergesi), palet `jupiter`. Hesap `atmosfer.ts` (Galileo: 166,1 K @ 1 bar, 427,7 K @ 22 bar, 132 km), test `tests/jupiter-atmosfer.test.ts`.
+- Konu yazılmadı: metinleri Osman getirecek. İlk MDX eklendiğinde bölüm sayfasının solunda kendiliğinden satır çıkar.
+- Bulutlar hacim yürüyüşü, canlılar ışın-elipsoit kesişimi; kareler biriktirilir. Yavaş makinede çözünürlük kendiliğinden iner. Gerçek GPU'da ölçülmedi.
+- Derinde pozlama artar (göz karanlığa alışır gibi), su katının altında şimşeğin aydınlattığı bulut tavanı var.
+- Ad kararı yok; menüde Diğer altında.
