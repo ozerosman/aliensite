@@ -14,6 +14,10 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | bitti |
 | 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | bitti |
 | 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | bitti |
+| 11 | [Fizik: çift sarkaç](11-cift-sarkac.md) | `gece-paketi-1` | sırada |
+| 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | sırada |
+| 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | sırada |
+| 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
@@ -26,6 +30,13 @@ Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan i
 
 ## Dokunma
 `package.json` ve kilit dosyası, `docs/`, `src/content/guncellemeler/`, iş metninde adı geçmeyen sayfalar. Yeni paket ekleme.
+
+## Yeni sayfa açan işlerde
+- MDX'i sen açarsın: `baslik`, `ozet`, `sira`, `etiketler`, bileşen ve **tek** tanıtım cümlesi. Gerisini Merkez yazar.
+- Tuvalde yazı en az 14 px (`YAZI_HUD` 11 px, büyüt), yazılar birbirinin üstüne binmesin, uçtaki sayılar çakışmasın. Aynı sayıyı iki yerde yazma.
+- Sahne aracın yarısından çoğunu kaplasın. 1440×900'de araç, menü payıyla birlikte yaklaşık 700 px yüksekliğe sığmalı; kaydırıcıları yana ya da tek sıraya koy.
+- Rengi sayfanın değişkenlerinden al (`--vurgu`, `--metin`, `--soluk`). Fareyle sürükleme `setPointerCapture` ile; yüzeyde ölçeklenmiş tuvalde konumu `getBoundingClientRect` oranıyla çevir.
+- Çizim yalnız bir şey değişince ya da oynarken; `donguKur` kullan. Sayfadan çıkınca dinleyiciler `ayrilirkenYap` ile sökülür.
 
 ## Kurallar
 - Site dili Türkçe; kod içi adlar ve yorumlar da çevredeki gibi Türkçe. Ondalık virgül: `4,17 V`.
