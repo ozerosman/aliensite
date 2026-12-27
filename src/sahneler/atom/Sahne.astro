@@ -1,0 +1,23 @@
+---
+// KİMYA'NIN SAHNESİ (sahne: 'atom'), v0.69.0. Bir atomun orbitalinden periyodik tabloya. Çizim scripts/kimya/tablo.ts, göstergeler Liste.astro.
+---
+
+<canvas class="atm" data-atom aria-hidden="true"></canvas>
+<canvas class="atm" data-atom-yazi aria-hidden="true"></canvas>
+
+<style>
+  .atm { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  .atm[data-atom] { background: #061014; }
+</style>
+
+<script>
+  import { kimyaKur } from '../../scripts/kimya/tablo';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const t = document.querySelector<HTMLCanvasElement>('[data-atom]:not([data-hazir])');
+    if (!t) return;
+    t.dataset.hazir = '';
+    const k = kimyaKur(t, document.querySelector<HTMLCanvasElement>('[data-atom-yazi]')!);
+    if (k) { (t as any).__kimya = k; window.dispatchEvent(new Event('kimya:hazir')); }
+  });
+</script>

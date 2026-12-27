@@ -1,0 +1,16 @@
+/* Atom paleti (v0.69.0): Kimya. Koyu petrol zemin, s kabuğunun kehribarı, p kabuğunun turkuazı. */
+:root[data-palet='atom'] {
+  --zemin: #061014;
+  --zemin-2: #0b1b20;
+  --panel: rgba(10, 28, 34, 0.82);
+  --panel-koyu: rgba(6, 18, 22, 0.94);
+  --cizgi: rgba(130, 200, 200, 0.2);
+  --cizgi-parlak: rgba(255, 208, 138, 0.55);
+  --metin: #eaf6f5;
+  --soluk: #a9c9c8;
+  --vurgu: #ffd08a;
+  --vurgu-2: #5fe0e0;
+  --sicak: #ff8f6b;
+  --parilti: 0 0 18px rgba(255, 208, 138, 0.2);
+  color-scheme: dark;
+}
