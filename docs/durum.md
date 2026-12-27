@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.73.0
+Son güncelleme: 28 Aralık 2026, v0.74.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -582,3 +582,7 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Masada LED'in ışığı** (iş 02, kod Antigravity): `lab/led-durum.ts` (testli). Parlaklık ortalama ileri akımdan; 30 mA üstü uyarı, 60 mA üstü yanık (kabul). `Parca.yanik` kayıtta ve bağlantıda korunur, yanık LED açık devre.
 - Merkez düzeltmesi: ortalama osiloskop penceresinden değil, son iki tam periyottan (`Iz.ileri`, `devre.ts`); yoksa zaman ayarı LED'i yakıp söndürüyordu.
 - İş kutusunda `lab-paket-1`: AC kademesi, çözücü hızı, Zener ve Schottky, iki hazır devre.
+
+## v0.74.0'da yapılanlar
+- **Takımyıldızları zamanla kayıyor** (iş 07, kod Antigravity): `scripts/astronomi/oz-hareket.ts` (testli), veri `public/astronomi/gokyuzu-hiz.json` ilk kaydırmada iner. Kaydırıcı −100 000 … +100 000 yıl, iki görünümde de. Yıldızlar düz çizgide sabit hızla gider; çift yıldız dönüşü yok.
+- Merkez: kesikli bugünkü şekil belirginleşti, kaymışken alttaki cümle en çok kayan yıldızı söylüyor, sayfa metni yazıldı.
