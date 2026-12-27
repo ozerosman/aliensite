@@ -10,9 +10,12 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 04 | [Osiloskop hesabını hızlandır](04-cozucu-hizi.md) | `lab-paket-1` | beklemede |
 | 05 | [Rafa Zener ve Schottky](05-zener-schottky.md) | `lab-paket-1` | beklemede |
 | 06 | [İki hazır devre: LED kısma, Zener](06-hazir-led-zener.md) | `lab-paket-1` | beklemede |
-| 07 | [Takımyıldızları zamanla bozulsun](07-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | sırada |
+| 07 | [Takımyıldızları zamanla bozulsun](07-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | denetim bekliyor |
+| 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | sırada |
+| 09 | [Kimya: helyumdan bir elektron sök](09-tek-elektronlu-iyonlar.md) | `fizik-kimya-paket-1` | sırada |
+| 10 | [Kimya: elektron çiftleri birbirini itince](10-cift-itmesi.md) | `fizik-kimya-paket-1` | sırada |
 
-Durumu yalnız Merkez değiştirir. "beklemede" olan işe başlama.
+Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
 ## Her işte
 1. `main`'i çek, tabloda yazan adla dal aç (aynı paketin sonraki işlerinde o dalda devam et). O dal uzakta zaten varsa ve iş metninde "ikinci tur" notu yoksa dur, bunu söyle.
