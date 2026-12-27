@@ -1,7 +1,7 @@
 {
   "name": "uzayli-site",
   "type": "module",
-  "version": "0.66.0",
+  "version": "0.66.1",
   "private": true,
   "scripts": {
     "dev": "astro dev",

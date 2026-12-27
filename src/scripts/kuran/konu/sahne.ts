@@ -5,7 +5,7 @@ import { animAcik } from '../../ayarlar.js';
 import { Kalem, tohum, yumusak } from './kalem';
 import { ariKur } from './ari';
 export interface Olcu { W: number; H: number; s: number; /** Metnin bittiği yer (px) */ ust: number }
-export interface KonuCizimi { durakta(id: string): void; ciz(k: Kalem, o: Olcu, dt: number, gir: number): void; /** Kelimeye bağlı seçim */ sec?(id: string): void; tikla?(x: number, y: number): string | null; ustunde?(x: number, y: number): boolean; /** Hareket kapalıyken son hâl */ hepsi?(): void }
+export interface KonuCizimi { durakta(id: string): void; ciz(k: Kalem, o: Olcu, dt: number, gir: number): void; /** Kelimeye bağlı seçim */ sec?(id: string): void; tikla?(x: number, y: number): string | null; ustunde?(x: number, y: number): boolean; /** Farenin yeri: sahnedeki canlı onu izler */ fare?(x: number, y: number): void; /** Bu durakta yapılacak iş bitti mi */ tamam?(): boolean; /** Kelimeye bağlı yer kuruldu mu */ kuruldu?(id: string): boolean; /** Hareket kapalıyken son hâl */ hepsi?(): void }
 const CIZIMLER: Record<string, (kok: HTMLElement, iste: () => void) => KonuCizimi> = { ari: ariKur };
 
 export function konuSahnesiKur(kok: HTMLElement) {
@@ -34,6 +34,7 @@ export function konuSahnesiKur(kok: HTMLElement) {
       if (p < 1) for (const q of [-1, 1]) { const x = o.W / 2 + q * g, gr = c.createLinearGradient(x - 46, 0, x + 46, 0); gr.addColorStop(0, kalem.isik + '00'); gr.addColorStop(0.5, kalem.isik + Math.round(170 * (1 - p)).toString(16).padStart(2, '0')); gr.addColorStop(1, kalem.isik + '00'); c.fillStyle = gr; c.fillRect(x - 46, 0, 92, o.H); }
     }
     if (eski && gecis < 1 && !(n === 1 && perde < 1)) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1 - yumusak(gecis); c.drawImage(eski, 0, 0); c.restore(); } else if (gecis >= 1) eski = null;
+    kok.toggleAttribute('data-tamam', an && n > 0 && n < D.length - 1 && !!cizim.tamam?.()); if (cizim.kuruldu) kok.querySelectorAll<HTMLElement>('[data-sec]').forEach((e) => cizim.kuruldu!(e.dataset.sec!) && e.classList.add('kuruldu'));
     if (an && !kare && !document.hidden) kare = requestAnimationFrame(dongu);
   }
   // Kelimeler: karşılığı ve varsa sahnedeki yeri
@@ -41,6 +42,7 @@ export function konuSahnesiKur(kok: HTMLElement) {
   kok.querySelectorAll<HTMLElement>('[data-kelime]').forEach((e) => { e.addEventListener('mouseenter', () => ac(e)); e.addEventListener('focus', () => ac(e)); e.addEventListener('mouseleave', kapa); e.addEventListener('blur', kapa); e.addEventListener('click', () => { ac(e); if (e.dataset.sec) { cizim.sec?.(e.dataset.sec); e.classList.add('kuruldu'); if (!animAcik()) cizim.hepsi?.(); } }); });
   const yer = (e: MouseEvent): [number, number] => { const q = tuval.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
   tuval.addEventListener('click', (e) => { const s = cizim.tikla?.(...yer(e)); if (s) kok.querySelector(`[data-sec="${s}"]`)?.classList.add('kuruldu'); }); tuval.addEventListener('mousemove', (e) => (tuval.style.cursor = cizim.ustunde?.(...yer(e)) ? 'pointer' : ''));
+  kok.addEventListener('mousemove', (e) => { if (!cizim.fare || (e.target as Element).closest('[data-ks-defter]')) return; cizim.fare(...yer(e)); if (!animAcik()) iste(); });
   noktalar.forEach((b, i) => b.addEventListener('click', () => git(i))); geri.addEventListener('click', () => git(n - 1)); ileri.addEventListener('click', () => git(n + 1)); kok.querySelectorAll('[data-ks-basla]').forEach((b) => b.addEventListener('click', () => git(1)));
   // Defter
   const def = kok.querySelector<HTMLElement>('[data-ks-defter]')!, Y = [...def.querySelectorAll<HTMLElement>('[data-yaprak]')], ds = def.querySelector('[data-ds]')!; let y = 0; const cevir = (i: number) => { y = (i + Y.length) % Y.length; Y.forEach((q, j) => (q.hidden = j !== y)); ds.textContent = `${y + 1} / ${Y.length}`; }, goster = (v: boolean) => { def.classList.toggle('acik', v); def.toggleAttribute('inert', !v); if (v) def.querySelector<HTMLElement>('[data-dk]')!.focus({ preventScroll: true }); }; cevir(0); goster(false);
