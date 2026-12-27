@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.62.0
+Son güncelleme: 27 Aralık 2026, v0.63.0
 
 ## Sürüm
+- **v0.63.0 · Bütün konu sayfaları yüzey (81 sayfa).** Frontmatter `duzen` varsayılanı artık `ada`; MDX'e dokunmadan `scripts/yuzey/` makaleyi adalara böler (yuzey.ts motor, yerlesim.ts testli dizilim, olcek.ts küçültülmüş araçta fare). Görünüş dünyadan: site.config.ts › `yuzey.yol`, `styles/yuzey.css`. Uzun araç önce sahne tuvalini kısaltır, sonra iki sütun/ikiye bölünmüş panel dener, en son küçülür (alt sınır 0,66). Yeni araçta adaya ad vermek için `data-ad`. `duzen: yazi` eski akış. Sırada: Güncellemeler, ana sayfa ve bölüm listeleri, tezgâh araç sayfaları.
 - **v0.62.0 · Yüzey sayfası (ilk örnek: Kondansatör).** Osman'ın seçtiği yön: sayfa aşağı akmaz, içinde gezilir. Frontmatter `duzen: yuzey`; `components/elektronik/kart/` (Kart, Yer, Sekme), `scripts/elektronik/kart/` (kart-sahne motor, radyo.ts kart verisi, kart-parcalar, lamba.ts testli). İçerik MDX'te, bileşen modelleri değişmeden kullanılıyor. Osman beğenirse sırada Direnç ve Bobin (motorda `AILE_MODELLERI` şimdilik yalnız kondansatör ailesi).
 - **v0.61.3** Elektronik ve Projeler defteri yeşil (`defter.css`, yalnız `devre` paleti); mavi defter Matematik'te kaldı. Aşağı akan sayfa düzenine seçenek aranıyor; "duraklarla ilerleme" önerisi Osman'ı ikna etmedi.
 - **v0.61.2** Göbeklitepe takılması: `kare()` sonunda `!kareId` denetimi yoktu, `kontrol.update()` de kare istediği için döngü her karede ikiye katlanıyordu. Yeni 3B sahnelerde bu denetim şart.

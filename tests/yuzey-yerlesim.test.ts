@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { yerlestir, kutu, komsu, type Ada } from '../src/scripts/yuzey/yerlesim.ts';
+const S = { araX: 120, araY: 120, kume: 260, oran: 1.9 };
+const uret = (n: number[]): Ada[] => n.flatMap((k, b) => Array.from({ length: k }, (_, i) => ({ bolum: b, w: i % 2 ? 1180 : 1400, h: 500 + 90 * (i % 4) })));
+const cakisan = (a: Ada[], s = S) => { const y = yerlestir(a, s); for (let i = 0; i < a.length; i++) for (let j = 0; j < i; j++) if (Math.abs(y[i].x - y[j].x) < (a[i].w + a[j].w) / 2 && Math.abs(y[i].y - y[j].y) < (a[i].h + a[j].h) / 2) return [i, j]; return null; };
+test('hiçbir düzende adalar çakışmaz', () => { for (const n of [[1], [2, 1], [1, 1, 1, 1, 1, 1], [5, 1, 3, 2], [11], [2, 2, 1, 4, 1, 1, 3, 1]]) { assert.equal(cakisan(uret(n)), null, n.join()); assert.equal(cakisan(uret(n), { ...S, sagdanSola: true } as typeof S), null); } });
+test('düzlem ortalı ve ince uzun bir şerit değil', () => { const a = uret([2, 1, 3, 1, 2, 2]), k = kutu(a, yerlestir(a, S)); assert.ok(Math.abs(k.x0 + k.x1) < 1e-6 && Math.abs(k.y0 + k.y1) < 1e-6); const o = (k.x1 - k.x0) / (k.y1 - k.y0); assert.ok(o > 0.8 && o < 4, String(o)); });
+test('aynı bölümün devamı aşağıda, sonraki bölüm sağda; Kuran\'da solda', () => { const a = uret([2, 2]), y = yerlestir(a, S), z = yerlestir(a, { ...S, sagdanSola: true }); assert.ok(y[1].y > y[0].y && y[2].x > y[0].x); assert.ok(z[2].x < z[0].x); });
+test('komşu: yön doğru, düzlemde yoksa -1', () => { const y = [{ x: 0, y: 0 }, { x: 10, y: 1 }, { x: 0, y: 9 }]; assert.equal(komsu(y, 0, 1, 0), 1); assert.equal(komsu(y, 0, 0, 1), 2); assert.equal(komsu(y, 0, -1, 0), -1); assert.equal(komsu(y, 1, -1, 0), 0); });
