@@ -1,0 +1,12 @@
+---
+// Dört direnç, yalnız renk bantlarıyla. Tıklanan R1'in yerine takılır (olaylar.ts › direncTak).
+import { SECENEK } from '../../../scripts/elektronik/kart/direnc-tak.ts';
+import { bantBul, degerdenKod } from '../../../scripts/elektronik/direnc-fizik.ts';
+const X = [40, 52, 64, 82];
+---
+<div class="yz-kutu" role="group" aria-label="Kutudaki dirençler">
+  {SECENEK.map((r) => { const b = degerdenKod(r, 4, 5)!.map(bantBul); return (
+    <button type="button" data-tak={r} aria-pressed="false" aria-label={`Bantları ${b.map((x) => x.ad ?? x.id).join(', ')} olan direnç`}>
+      <svg viewBox="0 0 124 34" aria-hidden="true"><path d="M2 17H122" stroke="#b9c0cd" stroke-width="3" /><path d="M30 7q5 0 8 3h48q3-3 8-3 6 0 6 10t-6 10q-5 0-8-3H38q-3 3-8 3-6 0-6-10t6-10z" fill="#d8c08f" />{b.map((x, i) => <rect x={X[i]} y="9.5" width="6" height="15" fill={x.renk} />)}</svg>
+    </button>); })}
+</div>

@@ -1,6 +1,7 @@
 ---
 baslik: Bobin ve trafo
-ozet: Hava çekirdekten trafoya beş parça. Kabuğunu aç, manyetik alanın akımla büyüdüğünü, çekirdeğin doyduğunu, akımı kesince gerilimin fırladığını ve LC devresinin yaylı kütleyle aynı denklemi çözdüğünü gör.
+ozet: Radyoyu aç, sargıyı ferrit çubuğun üstünde kaydırıp istasyonu yakala. Beş bobine işinin başında yaklaş; alanı, doymayı ve LC devresini gör.
+duzen: yuzey
 seviye: giris
 sira: 5
 simge: bobin
@@ -9,83 +10,56 @@ etiketler: [bobin, endüktans, ferrit, toroid, trafo, doyma, B-H eğrisi, flybac
 onceki: elektronik/temel-komponentler/kondansator
 ---
 
-import Aile from '@/components/elektronik/Aile.astro';
+import Kart from '@/components/elektronik/kart/Kart.astro';
+import Yer from '@/components/elektronik/kart/Yer.astro';
+import Sekme from '@/components/elektronik/kart/Sekme.astro';
 import BobinAraci from '@/components/elektronik/BobinAraci.astro';
 import LcYay from '@/components/elektronik/LcYay.astro';
-import Not from '@/components/Not.astro';
 
-Bobin, akım geçince etrafında manyetik alan kuran sargı. Alanın içerdiği akıyı $\lambda$ (sargılara bağlanan toplam akı) ile gösterirsek endüktans (inductance) akının akıma oranı:
+<Kart kart="radyo" ad="Bobin ve trafo" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }} onceki={{ ad: 'Kondansatör', url: '/elektronik/temel-komponentler/kondansator/' }}>
 
-$$L = \frac{\lambda}{i} \qquad v = L\,\frac{di}{dt} \qquad E_{\text{depo}} = \tfrac{1}{2}\,L\,i^2$$
+<div class="yz-olay" data-olay data-tur="istasyon" data-durum="kapali">
+<div data-gor="kapali">Bu radyoda istasyonu iki parça seçiyor: L1 bobini ve C6. C6'ya dokunmuyorum. Radyoyu aç, bakırı çubuğun üstünde kaydır.</div>
+<div data-gor="cizirti">Yalnız cızırtı var. Sargıyı kaydır, <strong data-ist="f"></strong>'ten başka bir yere geç.</div>
+<div data-gor="yakin">Arkadan bir şey geliyor, yaklaştın.</div>
+<div data-gor="buldu">Yakaladın: <strong data-ist="f"></strong>. Sargı bu yerdeyken L1 = <strong data-ist="l"></strong>.</div>
+<div class="yz-sinyal"><i data-ist="guc"></i></div>
+<label class="yz-kay">Sargının yeri <b data-ist="f"></b><input type="range" min="-1" max="1" step="0.005" value="0" data-ist-kay /></label>
+<div class="yz-sec" style="margin:0"><button type="button" class="dugme birincil" data-ist-ac>Radyoyu aç</button> <button type="button" class="dugme" data-git="l1">L1'e yaklaş</button></div>
+</div>
 
-İkinci denklem bobinin davranışını özetliyor: akım değişirse uçlarında gerilim doğuyor, akımı aniden değiştirmeye çalışırsan gerilim sınırsız büyümek ister. Enerji ise alanda duruyor, yani akım büyüdükçe alan da büyüyor.
+<Yer id="l1">
+<Sekme ad="Ayarla">
+Havadaki dalga çubuktan geçerken sargıda küçük bir gerilim oluşturuyor. L1 ile C6 yalnız tek bir frekansta kolayca salınıyor:
 
-Aşağıdaki beş parçada kabuğu aç, "Akımı yükselt"e bas. Sargı üzerindeki noktalar akımı, çizgiler ve onların üstünde akan nabızlar manyetik alanı gösteriyor; akım artınca çizgiler sıklaşıyor ve hızlanıyor.
+$$f = \frac{1}{2\pi\sqrt{L\,C}}$$
 
-<Aile ad="Bobin ailesi" uyeler={['hava-cekirdekli', 'ferrit-cubuk', 'toroid', 'smd-guc', 'trafo']} />
+Sargı ortadayken altında bol ferrit var, $L$ en büyük. Uca kaydıkça $L$ azalıyor, frekans yükseliyor.
 
-## Aynı sargı, farklı çekirdek
+<label class="yz-kay">Sargının yeri <b data-ist="f"></b><input type="range" min="-1" max="1" step="0.005" value="0" data-ist-kay /></label>
+<div class="yz-sinyal"><i data-ist="guc"></i></div>
+<div class="yz-sec"><button type="button" class="dugme" data-ist-ac>Radyoyu aç</button></div>
 
-Sarım sayısı $N$, çekirdek kesiti $A$ ve alan yolunun uzunluğu $\ell$ olan bir bobinde endüktans:
+L1 = <strong data-ist="l"></strong>, sinyal <strong data-ist="s"></strong>. İstasyon ve $L$'nin yerle değişme eğrisi temsilî, rezonans hesabı gerçek.
+</Sekme>
+<Sekme ad="Bobin nedir?">
+Akım geçince etrafında manyetik alan kuran sargı. Alan akımla büyüyor ve enerji onun içinde duruyor:
+
+$$v = L\,\frac{di}{dt} \qquad E = \tfrac12 L\,i^2$$
+
+Akımı değiştirmeye kalkarsan uçlarında gerilim doğuyor. $L$ endüktans (inductance):
 
 $$L = \mu_0\,\mu_{\text{etkin}}\,\frac{N^2 A}{\ell}$$
 
-$\mu_0$ boşluğun geçirgenliği, $\mu_{\text{etkin}}$ (effective permeability) çekirdeğin alanı ne kadar topladığı. Çekirdek biçimi bu sayıyı ve alanın nereye gittiğini belirliyor:
+$N$ sarım sayısı, $A$ kesit, $\ell$ alan yolunun boyu, $\mu_{\text{etkin}}$ çekirdeğin alanı ne kadar topladığı. "İçi" yaprağında çekirdeği hava yap: $L$ yaklaşık yirmi beşte bire düşüyor.
+</Sekme>
+</Yer>
 
-| Tür | Alan yolu | Sonuç |
-|---|---|---|
-| Hava çekirdek | Tamamı havada | Küçük $L$, doymaz, dışarı çok alan taşar |
-| Ferrit çubuk | Çubukta toplanır, uçlardan taşıp havadan döner | $\mu_{\text{etkin}}$ malzemenin $\mu_r$'sinin çok altında (boy/çap oranı belirler) |
-| Toroid | Kapalı halka, alan içeride kalır | Büyük $L$, dışarı çok az alan taşar |
-| SMD güç bobini | Davul makara ve kalkan, kısa yol | Küçük hacim, orta $L$, kalkanlı |
-| Trafo | Kapalı EI çekirdek, iki sargı | Alanın tamamı iki sargıda ortak |
-
-Çubuktaki sekmede "çekirdek" seçeneğini hava yaparsan çubuk çıkıyor: endüktans yaklaşık yirmi beşte bire düşüyor, alan çizgileri de dışarıya geniş halkalar çiziyor.
-
-## Doyma: çekirdeğin de bir sınırı var
-
-Çekirdekte alanı taşıyan malzeme sonsuz akı taşımaz. Manyetik alan şiddeti $H$ (akımla orantılı) arttıkça akı yoğunluğu $B$ başta çizgisel yükselir, sonra düzleşir. Burada bu eğriyi tek bir parametreyle çizdim:
-
-$$B = B_s \tanh\!\left(\frac{H}{H_s}\right) \qquad \lambda = L_0\,I_{\text{sat}}\tanh\!\left(\frac{i}{I_{\text{sat}}}\right)$$
-
-$B_s$ doyma akı yoğunluğu (saturation flux density), $I_{\text{sat}}$ eğrinin dirseğine denk gelen akım, $L_0$ küçük akımdaki endüktans. Gerilim $v = d\lambda/dt = L_d\,di/dt$ olduğu için asıl önemli olan eğrinin eğimi, yani diferansiyel endüktans (differential inductance):
-
-$$L_d = \frac{d\lambda}{di} = L_0\,\operatorname{sech}^2\!\left(\frac{i}{I_{\text{sat}}}\right)$$
-
-$i = I_{\text{sat}}$'ta $L_d$ ilk değerin yaklaşık %42'sine iniyor; $i = 2 I_{\text{sat}}$'ta %7'sine. Sabit gerilim uygularsan akım önce $V t / L_0$ ile doğrusal artıyor, çekirdek doyunca $L_d$ çöküyor ve akım hızla fırlıyor. Bu yüzden anahtarlamalı kaynakta bobin doyarsa akım tepesi kontrolden çıkıyor.
-
-Aracın sol üst grafiğinde çekirdeğin $B$–$H$ eğrisi ve çalışma noktan var. Seçili renkli teğetin eğimi $L_d$ ile orantılı: nokta eğrinin düz kısmına kayarken teğet yatıklaşıyor, sağdaki grafikte $L$ aynı anda düşüyor.
-
-<BobinAraci mod="doyma" />
-
-## Akımı aniden kesmek
-
-Bobin akımı sürdürmek ister. Anahtar açılınca akımın gidecek yolu yoksa $v = L\,di/dt$ gerilimi akımı bir yerden geçirecek kadar büyüyor. Anahtarın ve sargının parazit sığası $C_p$ ile bobin bir LC halkası kuruyor; depolanan enerji $\tfrac12 L I_0^2$ sığaya aktığında tepe gerilim
-
-$$V_{\text{tepe}} \le V_s + \sqrt{V_s^2 + \frac{L\,I_0^2}{C_p}}$$
-
-ile sınırlı. Küçük $C_p$ ve büyük $I_0$ ile yüzlerce volta çıkıyor. Gerçek devrede bu gerilim anahtarda ark yapıyor ya da yarı iletkeni deliyor.
-
-Koruma (serbest dolaşım, flyback) diyotu bobine paralel, ters yönde bağlanıyor. Anahtar kapalıyken iletmiyor. Anahtar açılınca düğüm gerilimi $V_s + V_f$'ye çıkar çıkmaz diyot açılıyor ve akım diyotun içinden dönmeye başlıyor; gerilim orada kalıyor. Enerji $\tfrac12 L I_0^2$ sargı direncinde ve diyotta ısıya dönüşüyor, akım $L/R$ zaman sabitiyle sönüyor.
-
-<BobinAraci mod="kesme" />
-
-## Trafo: iki sargı, tek akı
-
-İki sargı aynı çekirdeği paylaşınca ikisinden de aynı akı $\Phi$ geçiyor. Faraday yasasına göre her sargıda gerilim sarım sayısı çarpı akının değişimi:
-
-$$v_1 = N_1\,\frac{d\Phi}{dt} \qquad v_2 = N_2\,\frac{d\Phi}{dt} \quad\Rightarrow\quad \frac{v_2}{v_1} = \frac{N_2}{N_1}$$
-
-İkincile yük bağlayınca akım $i_2$ akıyor. Ampere yasası gereği çekirdekteki net manyetomotor kuvvet (ampere-sarım) mıknatıslanma akımından geliyor: $N_1 i_1 - N_2 i_2 = N_1 i_m$. İdeale yakın bir trafoda $i_m$ küçük olduğundan akımlar sarım oranıyla ters orantılı oluyor ve güç korunuyor:
-
-$$\frac{i_1}{i_2} \approx \frac{N_2}{N_1} \qquad P_1 = P_2$$
-
-Birincile doğru akım ofseti bindirirsen çekirdeğin çalışma noktası $B$–$H$ eğrisinde yana kayıyor, akının bir yarım periyodu doyma bölgesine giriyor ve mıknatıslanma akımı sivri darbelere dönüşüyor. Aracın en alttaki grafiği ortak akıyı gösteriyor: $\pm\lambda_s$ çizgilerine dayandığında çekirdek doymuş demek.
-
-<BobinAraci mod="trafo" />
-
-## LC devresi: yaylı kütlenin elektrik hali
-
+<Yer id="lc" ad="L1 ile C6" is="yay ve kütle gibi" x={74} y={42} ex={104} ey={44} z={22} r={190} az={-62} yuk={30} tepe={6} alan={6} genis>
+<Sekme ad="Aynı denklem">
+<LcYay />
+</Sekme>
+<Sekme ad="Neden aynı?">
 Bobin ile kondansatörü bağlarsan enerji ikisi arasında gidip geliyor. Kondansatörün yükü $q$ ve bobinin akımı $i = dq/dt$ için:
 
 $$L\,\ddot q + R\,\dot q + \frac{q}{C} = 0 \qquad\qquad m\,\ddot x + b\,\dot x + k\,x = 0$$
@@ -99,19 +73,60 @@ Sahnede iki sistemi ayrı ayrı çözüyorum (dördüncü derece Runge–Kutta, 
 Sahnede soldaki düzenek yaylı kütle, sağdaki LC devresi. İkisini yan yana aynı hizada kurdum ki "yay en uzunken kondansatör dolu, kütle en hızlıyken bobinin alanı en güçlü" doğrudan görünsün. Konum ve yük aynı sıcak renkle, hız ve akım aynı camgöbeği renkle parlıyor. Altındaki şeritler iki yanda da aynı biçimde enerjiyi gösteriyor: sıcak kısım depodaki (yay ya da kondansatör) enerji, camgöbeği kısım hareket enerjisi (kütle ya da bobin), koyu kısım dirençte ısıya giden.
 
 Kütleyi tutup çekebilirsin; çektikçe kondansatör doluyor, bırakınca ikisi birlikte salınmaya başlıyor. $L$'yi artırırsan kütle büyüyor, $C$'yi küçültürsen yay kalınlaşıyor ($k = 1/(C\gamma^2)$). Direnci kritik değere, $R = 2\sqrt{L/C}$, kadar çıkarabilirsin: orada salınım bitiyor ve iki yanda da aynı eğriyle dengeye oturuluyor. Sahnedeki kütle ve yay sabiti gerçek bir parçanın değeri değil, $\gamma$ ölçeğinin sonucu: 10 µF için 1 V'luk yük 5 cm'lik uzamaya karşı geliyor.
+</Sekme>
+</Yer>
 
-<LcYay />
+<Yer id="l2" genis="orta">
+<Sekme ad="İşi">
+Prizden gelen yolda C2'nin yutamadığı hızlı cızırtılar kalıyor. L2 yolun üstünde seri: yavaş akıma dokunmuyor, hızlı değişene karşı koyuyor. C1 ile birlikte bir süzgeç.
 
-<Not tur="bilgi" baslik="Sayılar nereden geliyor?">
-Her sekmenin altındaki kaynak satırı hangi parça tipinin hangi değerleri kullandığını yazıyor. Sarım sayısı, çekirdek boyutları, $\mu_r$, $B_s$ ve doyma akımları tipik parça aralıklarından aldığım temsilî sayılar; belirli bir üreticinin veri sayfasından değil. Ekrandaki akım yükselişi gerçekte 200 µs sürüyor, 6 saniyeye yavaşlatılmış; trafo periyodu 20 ms yerine 2 saniye. Alan çizgilerinin sayısı ve hızı $B$ ile artıyor ama tek tek çizgi sayısı gerçek akı çizgisi sayısı değil, görsel bir ölçek.
-</Not>
+Halka olmasının sebebi: alan çizgileri ferritin içinde kapanıyor, dışarı neredeyse hiç taşmıyor. Kartın öbür ucundaki L1 radyo dinlerken yanında alan saçan bir bobin istemem.
+</Sekme>
+<Sekme ad="Doyma">
+Çekirdek sonsuz alan taşıyamaz. Akım arttıkça $B$ önce doğru orantılı yükseliyor, sonra düzleşiyor:
 
-## Seçerken
+$$B = B_s \tanh\!\left(\frac{H}{H_s}\right) \qquad L_d = \frac{d\lambda}{di} = L_0\,\operatorname{sech}^2\!\left(\frac{i}{I_{\text{sat}}}\right)$$
 
-| İş | Genelde |
-|---|---|
-| Radyo anteni, ayarlı devre | Hava çekirdek ya da ferrit çubuk |
-| Anahtarlamalı kaynakta enerji depolama | Doyma akımı tepe akımın üstünde SMD güç bobini ya da toroid |
-| EMI süzme, ortak mod | Toroid |
-| Şebeke, yalıtım, gerilim çevirme | Trafo (EI ya da toroidal) |
-| Röle, solenoit, motor sargısı | Koruma diyotu ya da snubber (söndürücü) ekle |
+$L_d$ o andaki endüktans, yani eğrinin eğimi. $i = I_{\text{sat}}$'ta %42'ye, iki katında %7'ye iniyor. Bobin bobin olmaktan çıkıyor, akım fırlıyor.
+
+<BobinAraci mod="doyma" />
+</Sekme>
+</Yer>
+
+<Yer id="l3" genis="orta">
+<Sekme ad="İşi">
+U5 beslemeyi saniyede yüz binlerce kez açıp kapatıyor, L3 bu darbeleri düzgün bir akıma çeviriyor. Anahtar açıkken alan büyüyor, kapanınca alan küçülürken akımı bobin sürdürüyor. Gerilim ısıya harcanmadan düşüyor.
+
+Kısa bir ferrit makara, dışında alanı içeride tutan kalkan. Doyma akımı devrenin tepe akımından büyük olmalı.
+</Sekme>
+<Sekme ad="Akımı aniden kes">
+<BobinAraci mod="kesme" />
+
+Bobin akımı sürdürmek ister. Yol kapanınca $v = L\,di/dt$ gerilimi kendine bir yol açana kadar yükseliyor, yüzlerce volta çıkabiliyor. Paralel ve ters bağlı bir diyot (flyback) akıma dönecek yol veriyor, enerji sargıda ve diyotta ısıya dönüyor. Röle ve motor sürerken bu diyot unutulmaz.
+</Sekme>
+</Yer>
+
+<Yer id="l4">
+<Sekme ad="İşi">
+Yükseltecin çıkışında, hoparlöre giden yolun üstünde. Uzun hoparlör kablosu kondansatör gibi davranıp yükselteci kararsız yapabiliyor; L4 yüksek frekansta araya giriyor, sese karışmıyor.
+
+İçi boş, ferrit yok. $L$ küçük kalıyor ama hiç doymuyor: ses ne kadar yüksek olursa olsun endüktansı değişmiyor, sesi bozmuyor. Bedeli, alanın dışarı taşması.
+</Sekme>
+</Yer>
+
+<Yer id="t1" genis="orta">
+<Sekme ad="İşi">
+Adaptörün ağırlığı bu. İki sargı aynı çekirdeği paylaşıyor, ikisinden de aynı akı $\Phi$ geçiyor. Her sarım aynı gerilimi aldığı için gerilimler sarım sayılarıyla orantılı:
+
+$$\frac{v_2}{v_1} = \frac{N_2}{N_1} \qquad \frac{i_1}{i_2} \approx \frac{N_2}{N_1}$$
+
+Gerilim düşerken akım artıyor, güç aynı kalıyor. İki sargı birbirine değmiyor: priz ile radyo arasında tel bağlantısı yok, enerji yalnız alandan geçiyor.
+</Sekme>
+<Sekme ad="Dene">
+<BobinAraci mod="trafo" />
+
+Birincile doğru akım bindirirsen çekirdek bir yarım periyotta doyuyor, akım sivri darbelere dönüşüyor.
+</Sekme>
+</Yer>
+
+</Kart>
