@@ -532,3 +532,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Hız:** gölge haritası her kare yerine saniyede 12 kez (`shadowMap.autoUpdate = false`); evler uzakta 360 m'lik parçalarda, ince ayrıntı 320 m'den sonra gizli; zemin gölgelendiricisi yakın ayrıntıyı yalnız yakında hesaplıyor; piksel oranı kare süresine göre 0,75 ile 2 arasında kendini ayarlıyor; akşam ışıkları birlikte açılıyor (görünür ışık sayısı değişince three bütün malzemeleri yeniden derler). Yazılım çiziciyle sokakta kare süresi yaklaşık 2,2 sn'den 0,8 sn'ye indi; gerçek GPU'da ölçülmedi.
 - **Kâbe örtüsü:** kırmızı-beyaz çizgili Yemen kumaşı (ikincil kaynak); boyu ve çizgi genişliği yorum.
 - **Evren Gezgini:** "Eşit sürede eşit alan" düğmesi Güneş seçiliyken (açılış hali) kapalıydı; artık Merkür'e gidip alanları gösteriyor.
+
+## v0.67.0'da yapılanlar (Uzayı bük)
+- Yeni ders `fizik/genel-gorelilik`, sayfa `uzayi-buk` (`duzen: yuzey`). Hesap `src/scripts/gorelilik/bukme.ts` (Schwarzschild ışını, kenar açısı, halka açısı, gölgelendirici tablosu; `tests/bukme.test.ts`), sahne `uzayBuk.ts`, gölgelendirici `uzayBuk.glsl.ts`, bileşen `components/gorelilik/UzayBuk.astro`.
+- Birim: küre yarıçapı 1 (12 km), göz 30. Kütle değişince 1024×2'lik tablo yeniden hesaplanır (birkaç ms); her piksel tablodan okur.
+- İki kütlede sapmalar toplanıyor, yaklaşık; sayfada yazıyor. Gökyüzü uydurma. Gerçek GPU'da akıcılık ölçülmedi.

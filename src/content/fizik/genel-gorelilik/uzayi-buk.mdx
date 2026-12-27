@@ -1,0 +1,87 @@
+---
+baslik: Uzayı bük
+ozet: Kütleyi tutup gökyüzünde gezdiriyorum; arkasındaki galaksiler yay oluyor, sonra halka. Kütle yetince küre çöküp kara deliğe dönüyor.
+duzen: yuzey
+seviye: orta
+sira: 1
+etiketler: [genel görelilik, kütleçekimsel mercek, Einstein halkası, kara delik, Schwarzschild]
+gerekenAraclar: matematik-tezgahi/koordinat-sistemleri/birim-vektorler
+---
+
+import UzayBuk from '@/components/gorelilik/UzayBuk.astro';
+
+<UzayBuk geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
+
+## Ne görüyorum?
+
+Önümde 12 km yarıçaplı bir küre var, ona 360 km uzaktan bakıyorum. Arkadaki galaksiler sonsuz uzakta. Kürenin yarıçapını sabit tutuyorum, değişen yalnız kütlesi.
+
+Işık her yerde yerel olarak dümdüz gidiyor. Ama kütle uzay-zamanı büktüğü için o "düz" yol uzaktan bakınca eğri. Gözüm bunu bilmiyor: ışık hangi yönden girdiyse galaksiyi orada sanıyor.
+
+## Işığın yolu
+
+Dönmeyen bir kütlenin çevresini Schwarzschild metriği anlatıyor. Tek bir uzunluk bütün işi belirliyor, Schwarzschild yarıçapı:
+
+$$r_s = \frac{2GM}{c^2}$$
+
+Güneş için bu yaklaşık 2,95 km. Kütle iki katına çıkınca $r_s$ de iki katına çıkıyor.
+
+Küresel simetri olduğu için ışın tek bir düzlemde kalıyor. O düzlemde $r$ yerine $u = 1/r$ yazıyorum, çünkü denklem böyle kısalıyor:
+
+$$\frac{d^2u}{d\varphi^2} = -u + \frac{3}{2}\,r_s\,u^2$$
+
+İlk terim düz çizginin kendisi. Kütle yokken yalnız o kalıyor, çözümü $u = \sin\varphi / b$, yani merkezin $b$ kadar yanından geçen bir doğru. İkinci terim genel göreliliğin eklediği: kütleye yaklaştıkça $u$ büyüyor, karesi daha da hızlı büyüyor ve yol içeri kıvrılıyor.
+
+Ekrandaki her nokta için bu denklemi gözden geriye doğru çözüyorum. Yaklaşık formül kullanmıyorum.
+
+## Ne kadar sapıyor?
+
+Kütle hafifse ya da ışık uzaktan geçiyorsa ikinci terim küçük bir düzeltme. Düz yolu onun içine koyup bir kere integre edince toplam sapma çıkıyor:
+
+$$\alpha \approx \frac{2 r_s}{b} = \frac{4GM}{c^2 b}$$
+
+Newton'un kütleçekimiyle ışığı hızlı bir tanecik gibi hesaplarsam bunun yarısını buluyorum. Aradaki iki kat, zamanın yanında uzayın da bükülmesinden geliyor.
+
+## Halka nereden çıkıyor?
+
+Kütle ile galaksi tam aynı doğrultudaysa ışığın soldan mı sağdan mı geçeceğini seçtirecek hiçbir şey yok. Kütlenin her yanından aynı açıyla sapan ışık gözüme geliyor ve bunların hepsi bir çember oluşturuyor.
+
+Göz kütleden $D$ uzakta, galaksi çok daha uzakta olsun. Kütlenin $b$ yanından geçen ışığın bana ulaşması için sapmanın tam baktığım açı kadar olması gerekiyor: $\alpha = \theta$. Küçük açıda $b \approx D\,\theta$, o hâlde
+
+$$\theta = \frac{2 r_s}{D\,\theta} \quad\Rightarrow\quad \theta_E = \sqrt{\frac{2 r_s}{D}}$$
+
+Kütleyi dört katına çıkarınca halka iki katına çıkıyor. Ekranda yazan açı bu yaklaşık formülden gelmiyor, denklemin tam çözümünden geliyor. Kütle büyüdükçe ikisi birbirinden ayrılıyor.
+
+## Kürenin arkasını nasıl görüyorum?
+
+Yüzeyden çıkan ışık da bükülüyor. Arka yüzden yola çıkan bir ışın kürenin kenarını dolanıp bana gelebiliyor. O yüzden kütle arttıkça yüzeydeki çizgilerden daha fazlası öne geçiyor.
+
+Işık çıkarken enerji kaybediyor, rengi kırmızıya kayıyor. Yüzeydeki 9000 kelvinlik ışığı $\sqrt{1 - r_s/R}$ kadar soğumuş görüyorum. Yüzeyin sıcaklığını ve parlak lekelerini ben uydurdum, bu çarpan ise hesaptan geliyor.
+
+## Neden çöküyor?
+
+Küreyi ayakta tutan şey içindeki basınç. Kütleçekimi arttıkça gereken basınç da artıyor. Buchdahl'ın 1959'da gösterdiği sınıra göre, merkezden dışa doğru yoğunluğu artmayan durağan bir küre
+
+$$R > \frac{9}{8}\,r_s$$
+
+olmak zorunda. Bu sınırda merkezde sonsuz basınç gerekiyor. 12 km için sınır yaklaşık 3,6 Güneş kütlesi. Gerçek bir nötron yıldızı daha önce, kabaca 2 ile 2,5 Güneş kütlesi arasında çöküyor, çünkü gerçek madde o kadar sert değil. Ben maddeden bağımsız olan sınırı kullandım.
+
+Çökme sahnesinin süresi temsilî, gerçekte milisaniyenin altında sürüyor.
+
+## Karanlık daire ufuk mu?
+
+Hayır. Merkezin $b$ yanından geçen ışık şundan yakın geçerse geri dönemiyor:
+
+$$b_k = \frac{3\sqrt{3}}{2}\,r_s \approx 2{,}6\,r_s$$
+
+Yani gölge, ufkun yaklaşık 2,6 katı geniş. Bunun sebebi $r = 1{,}5\,r_s$'de ışığın çember çizerek dolanabildiği foton küresi (photon sphere). Yan çizimde kesikli çember o. Gölgenin hemen kenarına bakınca altın çizginin birkaç tur attığını görebiliyorum.
+
+## Burada olmayanlar
+
+- Gökyüzü uydurma, gerçek galaksiler değil.
+- Kütle dönmüyor. Dönen kara delik uzayı da sürüklüyor, gölgesi bir yandan basık oluyor.
+- Kütleyi gezdirirken her anı durağan sayıyorum, hareketin kendi etkisi yok.
+- İki kütlede sapmaları topluyorum. Hafif kütlelerde iyi bir yaklaşım, iki kara delik yan yanayken doğru değil.
+- Büyütülen galaksinin toplam ışığı artıyor ama yüzey parlaklığı değişmiyor, ekranda da öyle.
+
+</UzayBuk>
