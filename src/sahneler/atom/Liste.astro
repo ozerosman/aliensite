@@ -19,7 +19,17 @@ const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
         <div class="ka-sec">
           <p class="ka-et">Orbital</p><div class="ka-dugme" data-orb role="group" aria-label="Orbital"></div>
           <p class="ka-et" data-yon-et>Yön</p><div class="ka-dugme" data-yon role="group" aria-label="Orbitalin yönü"></div>
-          <div data-h hidden><p class="ka-et">Elektronu düşür</p><div class="ka-dugme" role="group" aria-label="Elektronun düşeceği seviyeler">{([[3, 2, '3’ten 2’ye'], [4, 2, '4’ten 2’ye'], [5, 2, '5’ten 2’ye'], [6, 2, '6’dan 2’ye'], [2, 1, '2’den 1’e']] as const).map(([a, b, ad]) => <button type="button" data-ust={a} data-alt={b}>{ad}</button>)}</div><p class="ka-isik" data-isik aria-live="polite">Elektron alt seviyeye düşünce aradaki enerji ışık olarak çıkıyor.</p></div>
+          <div data-h hidden>
+            <div class="ka-dugme" data-iyon role="group" aria-label="Tek elektronlu iyon">
+              <button type="button" data-iz="1" aria-pressed="true">H</button>
+              <button type="button" data-iz="2" aria-pressed="false">He⁺</button>
+              <button type="button" data-iz="3" aria-pressed="false">Li²⁺</button>
+              <button type="button" data-temizle>Temizle</button>
+            </div>
+            <p class="ka-et">Elektronu düşür</p>
+            <div class="ka-dugme" data-gecis role="group" aria-label="Elektronun düşeceği seviyeler">{([[3, 2, '3’ten 2’ye'], [4, 2, '4’ten 2’ye'], [5, 2, '5’ten 2’ye'], [6, 2, '6’dan 2’ye'], [2, 1, '2’den 1’e']] as const).map(([a, b, ad]) => <button type="button" data-ust={a} data-alt={b}>{ad}</button>)}</div>
+            <p class="ka-isik" data-isik aria-live="polite">Elektron alt seviyeye düşünce aradaki enerji ışık olarak çıkıyor.</p>
+          </div>
           <p class="ka-et">Çekirdek</p><div class="ka-dugme" role="group" aria-label="Proton sayısı"><button type="button" data-p="-1">Bir proton eksilt</button><button type="button" data-p="1">Bir proton ekle</button></div>
           <p class="ka-isaret"><i class="a"></i>dalga fonksiyonu artı <i class="e"></i>eksi</p>
           <p class="ka-kes" data-kes hidden>İçindeki katmanlar görünsün diye önden bir dilim kestim.</p>
@@ -60,34 +70,59 @@ const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
 <script>
   import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
   import { A0_PM, ELEMENTLER, HARF, dizilim, fotonEv, yaricap, type Durum, type Kimya } from '../../scripts/kimya/tablo';
+  import { iyonlasmaEv } from '../../scripts/kimya/atom';
   import { tayfKur } from '../../scripts/kimya/tayf';
   const YON = [['s'], ['z', 'x', 'y'], ['z²', 'xz', 'yz', 'x² − y²', 'xy'], ['z³', 'xz²', 'yz²', 'z(x² − y²)', 'xyz', 'x(x² − 3y²)', 'y(3x² − y²)']];
   const SOY: Record<number, [string, number]> = { 2: ['He', 2], 10: ['Ne', 10], 18: ['Ar', 18], 36: ['Kr', 36], 54: ['Xe', 54], 86: ['Rn', 86] };
+  const IYONLAR: Record<number, { ad: string; gecis: readonly (readonly [number, number, string])[] }> = {
+    1: { ad: 'H', gecis: [[3, 2, '3’ten 2’ye'], [4, 2, '4’ten 2’ye'], [5, 2, '5’ten 2’ye'], [6, 2, '6’dan 2’ye'], [2, 1, '2’den 1’e']] },
+    2: { ad: 'He⁺', gecis: [[4, 3, '4’ten 3’e'], [6, 4, '6’dan 4’e'], [7, 4, '7’den 4’e'], [8, 4, '8’den 4’e']] },
+    3: { ad: 'Li²⁺', gecis: [[5, 4, '5’ten 4’e'], [7, 5, '7’den 5’e'], [9, 6, '9’dan 6’ya']] },
+  };
+  const renkAdi = (nm: number) => nm < 380 ? 'morötesi, göz görmez, şeritte de yeri yok' : nm < 445 ? 'mor' : nm < 480 ? 'mavi' : nm < 500 ? 'camgöbeği' : nm < 570 ? 'yeşil' : nm < 600 ? 'sarı' : nm < 625 ? 'turuncu' : nm <= 715 ? 'kırmızı' : 'kızılötesi';
   sayfada(() => {
     const kok = document.querySelector<HTMLElement>('[data-ka]:not([data-hazir])'); if (!kok) return; kok.dataset.hazir = '';
-    const $ = <T extends HTMLElement = HTMLElement>(s: string) => kok.querySelector<T>(s)!, iz = new AbortController(), o = { signal: iz.signal }; let tayf: ReturnType<typeof tayfKur> | undefined, sayac = 0, k: Kimya | undefined, son = '', sonT = false, sonO = '';
-    const yardim = $('[data-yardim]'), git = $('[data-git]'), orb = $('[data-orb]'), yon = $('[data-yon]');
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => kok.querySelector<T>(s)!, iz = new AbortController(), o = { signal: iz.signal }; let tayf: ReturnType<typeof tayfKur> | undefined, sayac = 0, k: Kimya | undefined, son = '', sonT = false, sonO = '', aktifIyon = 1;
+    const yardim = $('[data-yardim]'), git = $('[data-git]'), orb = $('[data-orb]'), yon = $('[data-yon]'), gecisKutu = $('[data-gecis]');
     const kisa = (z: number) => { const g = [86, 54, 36, 18, 10, 2].find((a) => a < z), cek = g ? dizilim(g) : []; return (g ? `[${SOY[g][0]}] ` : '') + dizilim(z).filter((a) => !cek.some((b) => b.n === a.n && b.l === a.l)).map((a) => `${a.n}${HARF[a.l]}<sup>${a.e}</sup>`).join(' '); };
+    const iyonSec = (yeniZ: number) => {
+      if (!IYONLAR[yeniZ]) return;
+      aktifIyon = yeniZ; sayac++;
+      kok.querySelectorAll<HTMLElement>('[data-iz]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.iz! === aktifIyon)));
+      gecisKutu.innerHTML = IYONLAR[aktifIyon].gecis.map(([a, b, ad]) => `<button type="button" data-ust="${a}" data-alt="${b}">${ad}</button>`).join('');
+      tayf?.iyon(aktifIyon);
+      const yazi = $('[data-isik]');
+      if (aktifIyon === 1) yazi.textContent = 'Elektron alt seviyeye düşünce aradaki enerji ışık olarak çıkıyor.';
+      else yazi.textContent = `${IYONLAR[aktifIyon].ad}: son elektronu sökmek ${iyonlasmaEv(aktifIyon).toFixed(2).replace('.', ',')} eV. Düşüş seç, çizgisi şeride insin.`;
+    };
     const yaz = (d: Durum, pm: number) => {
       const tablo = d.u > 0.55, z = tablo && d.ust ? d.ust : d.z, a = `${z},${d.kabuk.n},${d.kabuk.l},${d.m},${tablo}`; kok.toggleAttribute('data-gecis', d.u > 0.12 && d.u < 0.86); document.documentElement.dataset.kimya = tablo ? 'tablo' : d.u > 0.12 ? 'gecis' : 'atom';
       if (tablo !== sonT || !son) { sonT = tablo; kok.toggleAttribute('data-tablo', tablo); git.textContent = tablo ? 'Atoma dön' : 'Tabloya çık'; }
       { const h = d.z === 1 && d.u < 0.12; kok.toggleAttribute('data-hidrojen', h); tayf?.goster(h); }
-      if (a !== son) { son = a; $('[data-h]').hidden = d.z !== 1; const e = ELEMENTLER[z - 1]; $('[data-sembol]').textContent = e.sembol; $('[data-ad]').textContent = e.ad; $('[data-no]').textContent = `${z} proton, ${z} elektron`; $('[data-diz]').innerHTML = kisa(z); $('[data-yar]').textContent = `En dıştaki elektronun en olası uzaklığı yaklaşık ${Math.round(yaricap(z) * A0_PM)} pm`;
+      if (a !== son) { son = a; $('[data-h]').hidden = d.z !== 1; if (d.z !== 1 && aktifIyon !== 1) iyonSec(1); const e = ELEMENTLER[z - 1]; $('[data-sembol]').textContent = e.sembol; $('[data-ad]').textContent = e.ad; $('[data-no]').textContent = `${z} proton, ${z} elektron`; $('[data-diz]').innerHTML = kisa(z); $('[data-yar]').textContent = `En dıştaki elektronun en olası uzaklığı yaklaşık ${Math.round(yaricap(z) * A0_PM)} pm`;
         const q = `${d.z}`; if (q !== sonO) { sonO = q; orb.innerHTML = dizilim(d.z).map((b) => `<button type="button" data-n="${b.n}" data-l="${b.l}">${b.n}${HARF[b.l]}</button>`).join(''); }
         orb.querySelectorAll<HTMLElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n! === d.kabuk.n && +b.dataset.l! === d.kabuk.l))); const Y = YON[d.kabuk.l]; $('[data-kes]').hidden = !(d.kabuk.l === 0 && d.kabuk.n > 1); $('[data-yon-et]').hidden = yon.hidden = Y.length < 2; yon.style.display = Y.length < 2 ? 'none' : ''; if (yon.childElementCount !== Y.length) yon.innerHTML = Y.map((y, i) => `<button type="button" data-m="${i}">${y}</button>`).join(''); yon.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === d.m)));
         ($('[data-p="-1"]') as HTMLButtonElement).disabled = d.z === 1; ($('[data-p="1"]') as HTMLButtonElement).disabled = d.z === 118; }
       const hedef = pm * 130, us = 10 ** Math.floor(Math.log10(hedef)), b = [5, 2, 1].find((x) => x * us <= hedef)! * us; $('[data-cubuk]').style.width = `${b / pm}px`; $('[data-pm]').textContent = b >= 1000 ? `${b / 1000} nm` : `${b} pm`;
       if (tablo) { const goz = Math.min((innerWidth - 60) / 18, (innerHeight - 180) / 9.5), x0 = innerWidth / 2 - 8.5 * goz, y0 = innerHeight / 2 + 28 - 4.25 * goz; kok.style.setProperty('--bx', `${x0 + 1.8 * goz}px`); kok.style.setProperty('--by', `${y0 - 0.35 * goz}px`); kok.style.setProperty('--bw', `${9.6 * goz}px`); }
     };
-    const bagla = () => { k = (document.querySelector('[data-atom]') as any)?.__kimya; if (!k || kok.dataset.bagli) return; kok.dataset.bagli = ''; tayf = tayfKur($<HTMLCanvasElement & HTMLElement>('[data-tayf]'), k); k.dinle(yaz); }; bagla(); addEventListener('kimya:hazir', bagla, o);
-    // Önce uyarılmış orbital görünür, sonra elektron düşer ve ışık şeride iner. Seçilen orbitaller izinli geçiş: nd'den 2p'ye, 2p'den 1s'e
+    const bagla = () => { k = (document.querySelector('[data-atom]') as any)?.__kimya; if (!k || kok.dataset.bagli) return; kok.dataset.bagli = ''; tayf = tayfKur($<HTMLCanvasElement & HTMLElement>('[data-tayf]'), k); tayf.iyon(aktifIyon); k.dinle(yaz); }; bagla(); addEventListener('kimya:hazir', bagla, o);
+    // Önce uyarılmış orbital görünür, sonra elektron düşer ve ışık şeride iner. Seçilen orbitaller izinli geçiş: nd'den 2p'ye, 2p'den 1s'e.
+    // Tek elektronlu iyonlarda (He⁺, Li²⁺) orbital değişmez, yalnız tayf şeridi çalışır.
     const dusur = (u: number, a: number) => {
-      const no = ++sayac, anim = document.documentElement.dataset.anim !== 'kapali', yazi = $('[data-isik]'); k!.uyar(u, u === 2 ? 1 : 2, true); yazi.textContent = `Elektron ${u}. seviyede.`;
-      setTimeout(() => { if (no !== sayac || !k || k.durum().z !== 1) return; const nm = tayf!.birak(u, a); k.uyar(a, a === 1 ? 0 : 1, false); const ev = fotonEv(nm).toFixed(2).replace('.', ','), ad = nm < 380 ? 'morötesi, göz görmez, şeritte de yeri yok' : ({ 3: 'kırmızı', 4: 'camgöbeği', 5: 'mavi-mor', 6: 'mor' } as Record<number, string>)[u]; setTimeout(() => { if (no === sayac) yazi.textContent = `${Math.round(nm)} nm: ${ad}. Işığın enerjisi ${ev} eV.${nm > 380 && tayf!.say() === 4 ? ' Görünen dört çizginin dördü de yandı.' : ''}`; }, anim ? 1200 : 30); }, anim ? 1500 : 30);
+      const no = ++sayac, anim = document.documentElement.dataset.anim !== 'kapali', yazi = $('[data-isik]');
+      if (aktifIyon !== 1) {
+        const z = aktifIyon, nm = tayf!.birak(u, a, z), ev = fotonEv(nm).toFixed(2).replace('.', ','), nmMetin = nm.toFixed(2).replace('.', ',');
+        yazi.textContent = `${IYONLAR[z].ad}: elektron ${u}. seviyeden ${a}. seviyeye düşüyor.`;
+        setTimeout(() => { if (no === sayac) yazi.textContent = `${IYONLAR[z].ad} (${u}→${a}): ${nmMetin} nm, ${renkAdi(nm)}. Işığın enerjisi ${ev} eV.`; }, anim ? 1200 : 30);
+        return;
+      }
+      k!.uyar(u, u === 2 ? 1 : 2, true); yazi.textContent = `Elektron ${u}. seviyede.`;
+      setTimeout(() => { if (no !== sayac || !k || k.durum().z !== 1 || aktifIyon !== 1) return; const nm = tayf!.birak(u, a, 1); k.uyar(a, a === 1 ? 0 : 1, false); const ev = fotonEv(nm).toFixed(2).replace('.', ','), ad = nm < 380 ? 'morötesi, göz görmez, şeritte de yeri yok' : ({ 3: 'kırmızı', 4: 'camgöbeği', 5: 'mavi-mor', 6: 'mor' } as Record<number, string>)[u]; setTimeout(() => { if (no === sayac) yazi.textContent = `${Math.round(nm)} nm: ${ad}. Işığın enerjisi ${ev} eV.${nm > 380 && tayf!.say(1) === 4 ? ' Görünen dört çizginin dördü de yandı.' : ''}`; }, anim ? 1200 : 30); }, anim ? 1500 : 30);
     };
     const ilk = () => yardim.classList.add('git');
     addEventListener('wheel', (e) => { if (!k || (e.target as Element).closest('dialog')) return; e.preventDefault(); k.uzak(e.deltaY * (e.deltaMode ? 0.03 : 0.0011)); ilk(); }, { ...o, passive: false });
-    kok.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button'); if (!b || !k) return; ilk(); const d = b.dataset; if (d.ust) dusur(+d.ust, +d.alt!); else if (d.n) k.orbital(+d.n, +d.l!); else if (d.m) k.yon(+d.m); else if (d.p) k.sec(k.durum().z + +d.p); else if (b === git) k.git(k.durum().u > 0.55 ? 0 : 1); });
+    kok.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button'); if (!b || !k) return; ilk(); const d = b.dataset; if (d.iz) iyonSec(+d.iz); else if ('temizle' in d) { sayac++; tayf?.temizle(); $('[data-isik]').textContent = 'Şerit temizlendi.'; } else if (d.ust) dusur(+d.ust, +d.alt!); else if (d.n) k.orbital(+d.n, +d.l!); else if (d.m) k.yon(+d.m); else if (d.p) k.sec(k.durum().z + +d.p); else if (b === git) k.git(k.durum().u > 0.55 ? 0 : 1); });
     addEventListener('keydown', (e) => { if (!k || (e.target as Element).closest?.('input, dialog, header') || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') k.sec(k.durum().z - 1); else if (e.key === 'ArrowRight') k.sec(k.durum().z + 1); else if (e.key === 'ArrowUp') k.uzak(-0.25); else if (e.key === 'ArrowDown') k.uzak(0.25); else return; e.preventDefault(); ilk(); }, o);
     addEventListener('pointerdown', ilk, o); ayrilirkenYap(() => { iz.abort(); sayac++; tayf?.kapat(); delete document.documentElement.dataset.kimya; });
   });

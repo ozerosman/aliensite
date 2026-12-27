@@ -48,3 +48,29 @@ export const blok = (z: number) => { const [s, t] = yer(z); return t > 7 ? 3 : z
 
 /** Hidrojen: üst seviyeden alta düşen elektronun ışığı (Rydberg, boşlukta, indirgenmiş kütleyle) */
 export const RH = 1.0967758e7, hidrojenNm = (ust: number, alt: number) => 1e9 / (RH * (1 / alt ** 2 - 1 / ust ** 2)), fotonEv = (nm: number) => 1239.84198 / nm;
+
+/** Tek elektronlu iyonlar (H, He⁺, Li²⁺): sonsuz kütleli Rydberg sabiti ve çekirdek kütleleri (u). */
+export const R_SONSUZ = 10_973_731.568; // 1/m
+export const ME_U = 5.48579909e-4; // elektron kütlesi (u)
+export const CEKIRDEK_U: Readonly<Record<number, number>> = {
+  1: 1.007276467, // proton (H)
+  2: 4.001506179, // He-4 çekirdeği (He⁺)
+  3: 7.014357704, // Li-7 çekirdeği (Li²⁺)
+};
+
+/** Çekirdek kütlesiyle düzeltilmiş Rydberg sabiti: R_M = R_∞ / (1 + m_e / M) (1/m). */
+export function iyonRydberg(Z: number): number {
+  const M = CEKIRDEK_U[Z];
+  if (!M) throw new RangeError(`Desteklenmeyen tek elektronlu iyon: Z=${Z}`);
+  return R_SONSUZ / (1 + ME_U / M);
+}
+
+/** Tek elektronlu iyonda ust → alt geçişinin boşluktaki dalga boyu (nm). */
+export function iyonNm(Z: number, ust: number, alt: number): number {
+  return 1e9 / (iyonRydberg(Z) * Z * Z * (1 / alt ** 2 - 1 / ust ** 2));
+}
+
+/** Tek elektronlu iyondan son elektronu sökmek (n = 1 → ∞) için gereken enerji (eV). */
+export function iyonlasmaEv(Z: number): number {
+  return fotonEv(1e9 / (iyonRydberg(Z) * Z * Z));
+}
