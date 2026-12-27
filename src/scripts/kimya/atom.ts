@@ -45,3 +45,6 @@ export function yer(z: number): [number, number] {
   if (p === 0) return [i ? 17 : 0, 0]; if (p < 3) return [i < 2 ? i : i + 10, p]; if (p < 5) return [i, p]; if (i < 2) return [i, p]; if (i < 16) return [i, p + 2.5]; return [i - 14, p];
 }
 export const blok = (z: number) => { const [s, t] = yer(z); return t > 7 ? 3 : z === 2 || s < 2 ? 0 : s < 12 ? 2 : 1; };
+
+/** Hidrojen: üst seviyeden alta düşen elektronun ışığı (Rydberg, boşlukta, indirgenmiş kütleyle) */
+export const RH = 1.0967758e7, hidrojenNm = (ust: number, alt: number) => 1e9 / (RH * (1 / alt ** 2 - 1 / ust ** 2)), fotonEv = (nm: number) => 1239.84198 / nm;

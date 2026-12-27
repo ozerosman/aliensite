@@ -1,0 +1,182 @@
+{
+ "id": "magara",
+ "sure": 18,
+ "sureAd": "Kehf",
+ "ad": "Mağara",
+ "tema": {
+  "zemin": "#08080c",
+  "cizgi": "#e3bd7c",
+  "isik": "#ffd591",
+  "soluk": "#8f8778"
+ },
+ "kaynak": "Tanzil Quran Text (Uthmani, Version 1.1), © 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net. Metin değiştirilemez.",
+ "duraklar": [
+  {
+   "id": "kapi",
+   "cumle": "Bir mağaranın ağzı, dışarıda geçip giden yıllar.",
+   "dugme": "Perdeyi arala"
+  },
+  {
+   "id": "kaldilar",
+   "ayet": 25,
+   "kelimeler": [
+    {
+     "ar": "وَلَبِثُوا۟",
+     "tr": "ve kaldılar"
+    },
+    {
+     "ar": "فِى",
+     "tr": "içinde"
+    },
+    {
+     "ar": "كَهْفِهِمْ",
+     "tr": "mağaralarının"
+    }
+   ],
+   "cumle": "Fareyi gezdir, günler geçsin.",
+   "ceviri": "Mağaralarında kaldılar:"
+  },
+  {
+   "id": "ucyuz",
+   "ayet": 25,
+   "kelimeler": [
+    {
+     "ar": "ثَلَٰثَ",
+     "tr": "üç"
+    },
+    {
+     "ar": "مِا۟ئَةٍ",
+     "tr": "yüz"
+    },
+    {
+     "ar": "سِنِينَ",
+     "tr": "yıllar"
+    }
+   ],
+   "cumle": "Solda Güneş'e göre, sağda Ay'a göre bir çentik atılıyor.",
+   "ceviri": "üç yüz yıl;"
+  },
+  {
+   "id": "dokuz",
+   "ayet": 25,
+   "kelimeler": [
+    {
+     "ar": "وَٱزْدَادُوا۟",
+     "tr": "ve artırdılar"
+    },
+    {
+     "ar": "تِسْعًا",
+     "tr": "dokuz"
+    }
+   ],
+   "cumle": "Ay yılı 11 gün kısa. İlk günü mevsimlerde geriye kayıyor, her tur bir yıl fazla.",
+   "ceviri": "dokuz da artırdılar."
+  },
+  {
+   "id": "bilir",
+   "ayet": 26,
+   "kelimeler": [
+    {
+     "ar": "قُلِ",
+     "tr": "de ki"
+    },
+    {
+     "ar": "ٱللَّهُ",
+     "tr": "Allah"
+    },
+    {
+     "ar": "أَعْلَمُ",
+     "tr": "en iyi bilir"
+    },
+    {
+     "ar": "بِمَا",
+     "tr": "şeyi"
+    },
+    {
+     "ar": "لَبِثُوا۟",
+     "tr": "ne kadar kaldıklarını"
+    }
+   ],
+   "cumle": "",
+   "ceviri": "De ki: “Ne kadar kaldıklarını en iyi Allah bilir."
+  },
+  {
+   "id": "son",
+   "ayet": 26,
+   "kelimeler": [
+    {
+     "ar": "لَهُۥ",
+     "tr": "O'nundur"
+    },
+    {
+     "ar": "غَيْبُ",
+     "tr": "görünmeyeni"
+    },
+    {
+     "ar": "ٱلسَّمَٰوَٰتِ",
+     "tr": "göklerin"
+    },
+    {
+     "ar": "وَٱلْأَرْضِ",
+     "tr": "ve yerin"
+    }
+   ],
+   "cumle": "",
+   "ceviri": "Göklerin ve yerin görünmeyeni O'nundur.”"
+  }
+ ],
+ "defter": [
+  {
+   "baslik": "Bu sayfa nasıl okunur?",
+   "metin": [
+    "Ayetin kendisi en üstte, altında çevirisi var. Kelimenin üstüne gelince tek tek karşılığı çıkıyor.",
+    "Bu çeviri yayımlanmış bir meal değil, kelimelerin karşılığından kurulan sade bir Türkçe. Mealler arasında küçük farklar var, yanına bir meal koyup karşılaştırmak iyi olur.",
+    "Sahne ayetin yorumu değil, onunla birlikte bakmak için bir resim."
+   ]
+  },
+  {
+   "baslik": "300'ü kim söylüyor?",
+   "metin": [
+    "Tefsirlerde iki okuma var. Birincisi: süreyi Allah haber veriyor. İbn Kesir bunu benimsiyor ve tefsircilerin çoğunun böyle düşündüğünü aktarıyor.",
+    "İkincisi: bu, insanların söylediği rakam. Katâde ve Mutarrif'e göre bir önceki ayetlerdeki “üç kişiydiler, beş kişiydiler” diyenlerin sözü sürüyor, 26. ayet de onlara cevap: “Ne kadar kaldıklarını en iyi Allah bilir.” İbn Mesud'un okuyuşunda cümlenin başında “dediler ki” bulunduğu aktarılıyor.",
+    "Bu sahne ikisinden birini seçmiyor."
+   ]
+  },
+  {
+   "baslik": "Neden dokuz ayrı söyleniyor?",
+   "metin": [
+    "Ayet doğrudan “309” demiyor, üç yüz deyip dokuz ekliyor. İbn Kesir bunu takvimle açıklıyor: yüz güneş yılı ile yüz ay yılı arasında yaklaşık üç yıl var, üç yüzde dokuz ediyor.",
+    "Ayetin kendisinde güneş ya da ay kelimesi geçmiyor. Bu, tefsircilerin yaptığı bir açıklama."
+   ]
+  },
+  {
+   "baslik": "Hesap",
+   "metin": [
+    "Güneş yılı 365,2422 gün. Ay yılı 12 kavuşum ayı: 12 × 29,5306 = 354,3671 gün. Aradaki fark 10,875 gün.",
+    "300 güneş yılı 109.572,7 gün eder. Bunu ay yılına bölünce 309,2 çıkıyor. Tam 309 değil, 309 yıl ve yaklaşık iki buçuk ay.",
+    "Fark 32,6 yılda bir tam yıla ulaşıyor. Dokuzuncu tur 293. yılda bitiyor."
+   ]
+  },
+  {
+   "baslik": "Bu bir mucize kanıtı mı?",
+   "metin": [
+    "Böyle okumuyorum. Ay yılının güneş yılından yaklaşık 11 gün kısa olduğu, Kuran'dan yüzyıllar önce Babilli gökbilimcilerin bildiği bir şeydi. Burada yalnız iki sayacın nasıl ayrıldığını gösteriyorum."
+   ]
+  },
+  {
+   "baslik": "Sahnede kim var?",
+   "metin": [
+    "Kimse. Mağaradakileri çizmedim, yalnız mağaranın ağzı, dışarıdaki gök ve duvardaki çentikler var. Çentikler de benim eklediğim bir anlatım, ayette geçmiyor. Mağaranın nerede olduğunu da söylemiyorum, çünkü birden çok yer kendi mağarasının o mağara olduğunu söylüyor."
+   ]
+  },
+  {
+   "baslik": "Kaynaklar",
+   "metin": [
+    "Ayet metni: Tanzil Projesi, Uthmani 1.1, CC BY 3.0, tanzil.net.",
+    "İbn Kesir, Kehf 25-26 tefsiri (Katâde ve Mutarrif'in görüşü de orada).",
+    "Müfti Muhammed Şefi, Maârifü'l-Kur'ân, Kehf 25.",
+    "Diyanet İşleri Başkanlığı, Kur'an Yolu, III, 471-472 (Sorularla İslamiyet'teki alıntısından)."
+   ]
+  }
+ ]
+}

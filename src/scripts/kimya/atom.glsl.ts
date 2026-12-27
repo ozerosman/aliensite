@@ -2,7 +2,7 @@
 export const KOSE = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 export const ATOM = `#version 300 es
-precision highp float; uniform vec2 uRes,uMer,uSec; uniform float uK,uAra,uHac,uBoy,uRmax,uOnem,uKes; uniform int uL,uM; uniform mat3 uDon; uniform sampler2D uKab,uYer,uRad; uniform vec2 uUst; out vec4 cikti;
+precision highp float; uniform vec2 uRes,uMer,uSec; uniform float uK,uAra,uHac,uBoy,uRmax,uOnem,uKes,uKom; uniform int uL,uM; uniform mat3 uDon; uniform sampler2D uKab,uYer,uRad; uniform vec2 uUst; out vec4 cikti;
 const vec3 CS=vec3(1.,.70,.30),CP=vec3(.28,.86,.86),CD=vec3(1.,.40,.50),CF=vec3(.68,.56,1.);
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 // Gerçek küresel harmonikler, en büyük değeri 1 olacak biçimde
@@ -18,7 +18,8 @@ vec4 hacim(vec2 q){ // q: atom merkezinden, uBoy biriminde; göz uzakta (hafif p
 void main(){ vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),w=uMer+(px-uRes*.5)*uK; vec3 C=mix(vec3(.0012,.0032,.0045),vec3(.0042,.0125,.0155),1.-smoothstep(0.,1.1,length((px-uRes*.5)/uRes.y))); 
   vec2 g=w/uAra; vec2 i; float f=0.; i.x=floor(g.x+.5); if(g.y>6.75){ i.y=floor(g.y)+.5; f=1.; } else i.y=floor(g.y+.5);
   float sat=f>.5?i.y-.5:i.y; float z=0.; if(i.x>=0.&&i.x<18.&&sat>=0.&&sat<9.&&(f<.5?sat<7.:i.y>7.)) z=texelFetch(uYer,ivec2(int(i.x),int(sat)),0).r*255.;
-  if(z>.5){ vec2 q=w-i*uAra; float r=length(q); bool sec=distance(i,uSec)<.01; vec4 P=texture(uKab,vec2(sqrt(r/uRmax),(z-.5)/118.)); float top=P.x+P.y+P.z+P.w; vec3 ren=(CS*P.x+CP*P.y+CD*P.z+CF*P.w)/max(top,1e-4); float pr=.185*log(1.+7.*top); vec3 c=pow(ren,vec3(1.7))*pow(pr,1.7)*1.25+vec3(1.)*pow(max(0.,pr-.55),2.)*.5; float son=1.-smoothstep(.40,.5,max(abs(q.x),abs(q.y))/uAra); c*=son*.95; float don=mix(1.,.38,uOnem*(1.-uHac)*(distance(i,uUst)<.01||sec?0.:1.)); if(sec) c*=1.-uHac; else c*=mix(don,.5,uHac); C+=c;
+  if(z>.5){ vec2 q=w-i*uAra; float r=length(q); bool sec=distance(i,uSec)<.01; vec4 P=texture(uKab,vec2(sqrt(r/uRmax),(z-.5)/118.)); float top=P.x+P.y+P.z+P.w; vec3 ren=(CS*P.x+CP*P.y+CD*P.z+CF*P.w)/max(top,1e-4); float pr=.185*log(1.+7.*top); vec3 c=pow(ren,vec3(1.7))*pow(pr,1.7)*1.25+vec3(1.)*pow(max(0.,pr-.55),2.)*.5; float son=1.-smoothstep(.40,.5,max(abs(q.x),abs(q.y))/uAra); c*=son*.95; float don=mix(1.,.38,uOnem*(1.-uHac)*(distance(i,uUst)<.01||sec?0.:1.)); if(sec) c*=1.-uHac; else c*=mix(don,uKom,uHac); C+=c;
     vec2 e=abs(q)/uAra; float kb=max(e.x,e.y),ke=uK/uAra; float cz=smoothstep(ke*1.6,0.,abs(kb-.47)); if(distance(i,uUst)<.01) C+=vec3(.75,.95,.95)*cz*.8*(1.-uHac); else C+=vec3(.35,.55,.58)*cz*.16*(1.-uHac);
-    if(sec&&uHac>.003){ vec4 H=hacim(vec2(q.x,-q.y)/uBoy); C=mix(C,C*(1.-H.a)+H.rgb,uHac); } }
+  }
+  if(uHac>.003){ vec2 q=w-uSec*uAra; if(length(q)<uBoy*1.1){ vec4 H=hacim(vec2(q.x,-q.y)/uBoy); C=mix(C,C*(1.-H.a)+H.rgb,uHac); } }
   C=C/(1.+.22*C); C=pow(C,vec3(1./2.2)); C+=(h1(gl_FragCoord.xy)-.5)/255.; cikti=vec4(C,1.); }`;

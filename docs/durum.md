@@ -553,3 +553,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - Yeni dünya ve bölüm `kimya`: sahne `src/sahneler/atom/` (`Sahne.astro` çizim, `Liste.astro` bölüm sayfası), palet `atom`. Hesap `scripts/kimya/atom.ts` (dizilim, Slater, hidrojen benzeri radyal, tablo yeri), çizim `tablo.ts` + `atom.glsl.ts`, test `tests/kimya-atom.test.ts`.
 - Tek yakınlaştırma ekseni: 0 atom, 1 tablo. Tablodaki atomlar gerçek oranında (göz arası 21 a0), kabuk kesiti = radyal olasılık. Yakında seçili orbital hacim yürüyüşüyle çizilir; en dış tepesi Slater yarıçapına oturur.
 - Yalnız bir şey değiştiğinde çizer. Konu yazılmadı; ilk MDX eklenince liste sağda çıkar. Ad kararı yok; menüde Diğer altında.
+
+## v0.70.0'da yapılanlar
+- **Kuran › Konular › Mağara (Kehf 25-26):** `data/kuran/konu/magara.json`, çizim `scripts/kuran/konu/magara.ts`, hesap `takvim.ts`. Kimse çizilmiyor. Güneş/Ay takvimi bir yorum olarak veriliyor (İbn Kesir); çoğunluğun ve Katâde ile Mutarrif'in okuması defterde yan yana.
+- **Takımyıldızı çizimi:** `cizimSirasi` (gokyuzu.ts) çizgileri tek elden sıralar, `gokyuzu-cizim.ts` ışığı yürütür. Fikir Osman'ın pandemide yaptığı Uçan Balık videosundan.
+- **Hidrojenin tayfı:** `scripts/kimya/tayf.ts`; dalga boyları Rydberg'den, geçişler nd'den 2p'ye ve 2p'den 1s'e. Öbür elementler için ölçülmüş çizgi verisi gerekir, eklenmedi. Fikir Osman'ın hidrojen kartından.
