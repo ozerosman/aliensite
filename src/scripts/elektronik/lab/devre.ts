@@ -254,6 +254,8 @@ export interface Iz {
   sure: number; tetikSure: number | null;
   /** Elemanların akımları, eşit aralıklı 64 kare. */
   kareler: { t: number; v: Float64Array; akim: Float64Array }[];
+  /** Her elemanın ileri akımı (ters yön 0 sayılır): son iki tam periyodun ortalaması ve tepesi. Osiloskop penceresinden bağımsız. */
+  ileri: { ort: Float64Array; tepe: Float64Array };
   tani: Tani[];
   yakinsadi: boolean;
   /** Ölçümler. */
@@ -270,7 +272,7 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   const pencere = 10 * tdiv;
   const bos = new Float64Array(0);
   const cikti = (extra?: Partial<Iz>): Iz => ({
-    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], tani, yakinsadi: true,
+    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], ileri: { ort: bos, tepe: bos }, tani, yakinsadi: true,
     olc: { vpp1: 0, vpp2: 0, f1: null, f2: null, faz: null, tau: null, ort1: 0, ort2: 0, vppMath: 0 }, kurulum: K, ...extra,
   });
   if (!K.devre.el.length) { tani.push({ tur: 'bilgi', metin: 'Tahtada devre yok.' }); return cikti(); }
@@ -328,7 +330,11 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   // 64 kare (pencere boyunca)
   const kareler: Iz['kareler'] = [];
   if (anlik.length) for (let k = 0; k < 64; k++) { const tk = baslangic + (pencere * k) / 63; let j = 0; while (j < anlik.length - 1 && anlik[j].t < tk) j++; kareler.push({ ...anlik[j], t: tk - baslangic }); }
-  return cikti({ t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, olc });
+  const nEl = K.devre.el.length, ileri = { ort: new Float64Array(nEl), tepe: new Float64Array(nEl) };
+  let say = 0;
+  for (let j = anlik.length - 1; j >= 0 && anlik[j].t > kayitSure - 2 * T; j--, say++) for (let e = 0; e < nEl; e++) { const a = anlik[j].akim[e]; if (a > 0) { ileri.ort[e] += a; if (a > ileri.tepe[e]) ileri.tepe[e] = a; } }
+  if (say) for (let e = 0; e < nEl; e++) ileri.ort[e] /= say;
+  return cikti({ ileri, t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, olc });
 }
 
 // ------------------------------------------------------------------ elektrolitik ters bağlanma uyarısı

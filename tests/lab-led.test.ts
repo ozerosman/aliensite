@@ -188,3 +188,21 @@ test('kayıt ve bağlantı: yanik alanı korunur, eski kayıtlar bozulmadan aç�
   assert.equal(eski.parcalar[0].yanik, undefined);
   assert.equal(eski.parcalar[1].yanik, undefined);
 });
+
+test('LED akımı osiloskobun zaman ayarına bağlı değil', () => {
+  const ort = (tdiv: number) => {
+    const m = bosMasa();
+    m.uretec = { ...m.uretec, acik: true, sekil: 'sin', f: 50, vpp: 10, ofset: 0 };
+    m.osk.tdiv = tdiv;
+    m.parcalar = [{ id: 'R1', tur: 'R', deger: 100, bacak: ['7b', '13b'] }, { id: 'D1', tur: 'LED', deger: 1, renk: 'kirmizi', bacak: ['13c', '19c'] }];
+    m.teller = [
+      { id: 'w1', a: { j: 'gen+' }, b: { d: '7a' }, renk: 'kirmizi' },
+      { id: 'w2', a: { j: 'gen-' }, b: { d: '1T-' }, renk: 'siyah' },
+      { id: 'w3', a: { d: '19a' }, b: { d: '19T-' }, renk: 'siyah' },
+    ];
+    return devreLedIleCoz(m).durumlar.get('D1')!.ort;
+  };
+  const r = ort(5e-3);
+  assert.ok(r > 1e-3);
+  for (const t of [1e-3, 2e-2, 1e-1]) yakin(ort(t), r, 0.03, `tdiv ${t}`);
+});

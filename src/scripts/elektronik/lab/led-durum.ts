@@ -1,6 +1,6 @@
 // LED DURUMU VE PARLAKLIK (v0.73.0). Saf hesap; DOM ve Three yok.
 //
-// Göz ortalamayı görür: parlaklık çözülen penceredeki ileri akım örneklerinin ortalamasından hesaplanır
+// Göz ortalamayı görür: parlaklık ileri akımın tam periyotlardaki ortalamasından hesaplanır, osiloskop ayarı onu değiştirmez
 // (ters akım sayılmaz). goreliParlaklik 20 mA'de 1 verir; ekrandaki parlaklık 1'de kesilir ve küçük akımlar
 // seçilebilsin diye 1/2,2 gama üssü alınır.
 //
@@ -57,7 +57,11 @@ export function ledDurumHesapla(
       if (a > tepe) tepe = a;
     }
   }
-  const ort = n > 0 ? toplam / n : 0;
+  return ledDurumAkimdan(n > 0 ? toplam / n : 0, tepe, gorunur);
+}
+
+/** Ortalama ve tepe ileri akımdan durum ve parlaklık. */
+export function ledDurumAkimdan(ort: number, tepe: number, gorunur: boolean): LedDurum {
   if (ort > AKIM_YANMA) {
     return { ort, tepe, parlaklik: 0, durum: 'yanik' };
   }
@@ -83,13 +87,11 @@ export function ledDurumlari(m: Masa, iz: Iz): Map<string, LedDurum> {
       continue;
     }
     const elIdx = iz.kurulum.parcaEl.get(p.id)?.[0];
-    if (elIdx === undefined || !iz.kareler.length) {
+    if (elIdx === undefined || !iz.ileri.ort.length) {
       sonuc.set(p.id, { ort: 0, tepe: 0, parlaklik: 0, durum: 'sonuk' });
       continue;
     }
-    const ornekler = new Float64Array(iz.kareler.length);
-    for (let i = 0; i < iz.kareler.length; i++) ornekler[i] = iz.kareler[i].akim[elIdx] ?? 0;
-    sonuc.set(p.id, ledDurumHesapla(ornekler, { gorunur: cip.gorunur }));
+    sonuc.set(p.id, ledDurumAkimdan(iz.ileri.ort[elIdx], iz.ileri.tepe[elIdx], cip.gorunur));
   }
   return sonuc;
 }

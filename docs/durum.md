@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.72.0
+Son güncelleme: 28 Aralık 2026, v0.73.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -577,3 +577,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Masaya üç hazır devre:** süzgeç, RLC, doğrultucu (`lab/hazir.ts`; kod Antigravity, iş 01). `HazirDevre` artık parça, tel, üreteç ve osiloskop farkı taşıyor. Tarayıcıda düğmeler denendi.
 - **Faz ölçümü:** iki kanaldan biri sinüs değilse (yarım dalga) faz yazılmıyor (`olcu.ts`).
 - Sırada iş 02 (LED'in ışığı).
+
+## v0.73.0'da yapılanlar
+- **Masada LED'in ışığı** (iş 02, kod Antigravity): `lab/led-durum.ts` (testli). Parlaklık ortalama ileri akımdan; 30 mA üstü uyarı, 60 mA üstü yanık (kabul). `Parca.yanik` kayıtta ve bağlantıda korunur, yanık LED açık devre.
+- Merkez düzeltmesi: ortalama osiloskop penceresinden değil, son iki tam periyottan (`Iz.ileri`, `devre.ts`); yoksa zaman ayarı LED'i yakıp söndürüyordu.
+- İş kutusu boş. Kalan aday: AC kademesi.

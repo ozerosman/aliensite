@@ -113,7 +113,9 @@ export function parcaCiz(p: Parca, y: Yer, glow: boolean, ledParlaklik = 0): str
       } else {
         const isik = cip.gorunur && ledParlaklik > 0 ? Math.min(1, ledParlaklik) : 0;
         if (isik > 0) {
-          ledIsik = `<circle class="lab-led-isik" cx="${f(y.cx)}" cy="${f(y.cy)}" r="${(r0 + 8 + 26 * isik).toFixed(1)}" fill="${cip.renk}" fill-opacity="${(0.22 + 0.62 * isik).toFixed(2)}" filter="url(#lb-isik)" pointer-events="none"/>`;
+          const kimlik = `lb-led-${p.id.replace(/[^\w-]/g, '')}`, op = 0.3 + 0.6 * isik;
+          ledIsik = `<radialGradient id="${kimlik}"><stop offset="0.25" stop-color="${cip.renk}" stop-opacity="${op.toFixed(2)}"/><stop offset="0.6" stop-color="${cip.renk}" stop-opacity="${(op * 0.35).toFixed(2)}"/><stop offset="1" stop-color="${cip.renk}" stop-opacity="0"/></radialGradient>` +
+            `<circle class="lab-led-isik" cx="${f(y.cx)}" cy="${f(y.cy)}" r="${(r0 + 14 + 48 * isik).toFixed(1)}" fill="url(#${kimlik})" pointer-events="none"/>`;
         }
         const cekirdek = isik > 0 ? `<circle r="${(4 + 8 * isik).toFixed(1)}" fill="#fff" fill-opacity="${(0.18 + 0.67 * isik).toFixed(2)}"/>` : '';
         // gövde bacak çiftinin ortasında; yassı kenar katot (b1) tarafında
