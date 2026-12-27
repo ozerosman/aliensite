@@ -1,0 +1,70 @@
+---
+// UZAYI BÜK (v0.67.0). Yüzey sayfası: frontmatter'da "duzen: yuzey". İçine yazılan metin sağdaki deftere gider.
+//   <UzayBuk geri={{ ad, url }}> …defter… </UzayBuk>
+// Hesap scripts/gorelilik/bukme.ts, sahne uzayBuk.ts, gölgelendirici uzayBuk.glsl.ts.
+interface Props { geri: { ad: string; url: string } }
+const { geri } = Astro.props;
+// Kaydırıcının altındaki yerler: Güneş kütlesi cinsinden
+const isaretler = [[0.07, 'halka görünür'], [1.4, 'nötron yıldızı'], [3.61, 'çökme']] as const;
+---
+
+<div class="ub" data-uzaybuk>
+  <canvas class="ub-tuval" data-tuval tabindex="0" aria-label="Galaksilerle dolu bir gökyüzü ve önünde sürüklenebilen bir kütle. Ok tuşları kütleyi gezdirir, artı ve eksi kütlesini değiştirir."></canvas>
+  <div class="ub-halka" data-halka hidden></div>
+  <div class="ub-bas"><a href={geri.url}>← {geri.ad}</a><h1>Uzayı <em>bük</em></h1></div>
+  <p class="ub-ipucu" data-ipucu><b>Kütleyi tut</b>, sağ üstündeki sarı galaksinin önüne götür. <b>Tekerlekle</b> büyüt.</p>
+  <div class="ub-sol">
+    <p class="ub-cumle" data-cumle aria-live="polite"></p>
+    <label class="ub-kutle"><span>Kütle <b data-kutle-yaz></b></span>
+      <span class="ub-ray"><input type="range" data-kutle min="0" max="1" step="0.0005" aria-label="Kütle" />{isaretler.map(([m, ad]) => <i data-isaret={m}>{ad}</i>)}</span>
+    </label>
+    <div class="ub-dugmeler">
+      <button type="button" class="dugme" data-izgara aria-pressed="false">Gökyüzü ızgarası</button>
+      <button type="button" class="dugme" data-ikinci aria-pressed="false">İkinci kütle</button>
+      <button type="button" class="dugme" data-bastan>Baştan</button>
+      <button type="button" class="dugme ub-vurgu" data-defter-ac aria-expanded="false" aria-controls="ub-defter">Defter</button>
+    </div>
+    <p class="ub-yaklasik">İki kütlede sapmaları topluyorum. Kütleler hafifken doğru, kara deliklerin yakınında yaklaşık.</p>
+  </div>
+  <figure class="ub-yan"><figcaption>Aynı an, yandan</figcaption><canvas data-yan aria-label="Gözden çıkan ışınların kütlenin yanında bükülen yolu"></canvas><p data-yan-yaz>Fareyi gökyüzünde gezdir: baktığın noktanın ışığı altın çizgiyle geliyor. Kesikli çizgi, gözünün sandığı yol.</p></figure>
+  <aside class="ub-defter yazi" id="ub-defter" data-defter aria-label="Defter"><button type="button" class="ub-kapat" data-defter-kapat aria-label="Defteri kapat">×</button><slot /></aside>
+</div>
+
+<style is:global>
+  :root[data-yuzey], :root[data-yuzey] body { overflow: hidden; height: 100%; }
+  :root[data-yuzey] :is(footer.alt, .hud) { display: none; }
+  .ub:not([data-duz]) { position: fixed; inset: 0; z-index: 5; background: #000; overflow: hidden; }
+  .ub-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  .ub-tuval:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); }
+  .ub-bas { position: absolute; left: 22px; top: 78px; pointer-events: none; text-shadow: 0 1px 10px #000; }
+  .ub-bas a { pointer-events: auto; font-size: 0.95rem; } .ub-bas h1 { margin: 0.1rem 0 0; font-size: 2.3rem; line-height: 1.1; }
+  .ub-ipucu { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); margin: 0; padding: 0.45rem 1rem; border-radius: 999px; background: rgba(4, 7, 18, 0.72); border: 1px solid var(--cizgi); font-size: 1rem; pointer-events: none; transition: opacity 0.6s; white-space: nowrap; }
+  .ub-ipucu b { color: var(--vurgu); } .ub-ipucu.git { opacity: 0; }
+  .ub-sol { isolation: isolate; position: absolute; left: 22px; bottom: 20px; width: min(560px, calc(100vw - 420px)); }
+  .ub-sol::before { content: ''; position: absolute; inset: -60px -90px -20px -22px; z-index: -1; background: radial-gradient(ellipse at 25% 65%, rgba(3, 5, 14, 0.88) 35%, transparent 72%); pointer-events: none; }
+  .ub-cumle { margin: 0 0 0.9rem; font-size: 1.22rem; line-height: 1.4; min-height: 2.8em; display: flex; align-items: flex-end; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
+  .ub-kutle { display: block; font-size: 1rem; text-shadow: 0 0 6px #000; } .ub-kutle b { color: var(--vurgu); font-weight: 500; margin-left: 0.4rem; }
+  .ub-ray { position: relative; display: block; margin: 0.2rem 0 1.7rem; } .ub-ray input { display: block; width: 100%; margin: 0; accent-color: var(--vurgu); }
+  .ub-ray i { position: absolute; top: 1.15rem; transform: translateX(-50%); font-style: normal; font-size: 0.84rem; color: var(--soluk); white-space: nowrap; } .ub-ray i:nth-of-type(2) { transform: translateX(-72%); } .ub-ray i:nth-of-type(2)::before { left: 72% !important; } .ub-ray i::before { content: ''; position: absolute; left: 50%; top: -0.3rem; height: 0.35rem; border-left: 1px solid var(--soluk); }
+  .ub-dugmeler { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ub-dugmeler .dugme { background: rgba(6, 9, 22, 0.78); } .ub-dugmeler [aria-pressed='true'], .ub-vurgu { border-color: var(--vurgu); color: var(--vurgu); }
+  .ub-yaklasik { display: none; margin: 0.6rem 0 0; font-size: 0.92rem; color: var(--soluk); text-shadow: 0 0 6px #000; } .ub[data-iki] .ub-yaklasik { display: block; }
+  .ub-yan { position: absolute; right: 20px; bottom: 20px; width: 360px; margin: 0; padding: 0.6rem 0.8rem 0.7rem; background: rgba(4, 7, 18, 0.8); border: 1px solid var(--cizgi); border-radius: 12px; box-sizing: border-box; transition: opacity 0.3s; }
+  .ub-yan figcaption { font-size: 0.95rem; color: var(--vurgu); margin: 0; } .ub-yan canvas { display: block; width: 100%; height: 180px; } .ub-yan p { margin: 0.2rem 0 0; font-size: 0.95rem; line-height: 1.4; min-height: 4.2em; } .ub-yan p b { color: #ffd27a; font-weight: 500; }
+  .ub-halka { position: absolute; left: 0; top: 0; pointer-events: none; text-align: center; text-shadow: 0 0 8px #000; line-height: 1.25; } .ub-halka[hidden] { display: none; } .ub-halka b { display: block; color: var(--vurgu); font-size: 1.15rem; font-weight: 500; }
+  .ub:not([data-duz]) .ub-defter { position: absolute; right: 0; top: 64px; bottom: 0; width: min(560px, 46vw); box-sizing: border-box; overflow: auto; margin: 0; padding: 1.4rem 1.8rem 2rem; background: rgba(7, 10, 23, 0.96); border-left: 1px solid var(--cizgi-parlak); transform: translateX(102%); visibility: hidden; transition: transform 0.4s, visibility 0s 0.4s; }
+  .ub[data-defter-acik] .ub-defter { transform: none !important; visibility: visible !important; transition: transform 0.4s !important; } .ub[data-defter-acik] .ub-yan { opacity: 0; pointer-events: none; }
+  .ub-defter h2 { margin-top: 1.5rem; font-size: 1.4rem; } .ub-defter > h2:first-of-type { margin-top: 0; }
+  .ub-kapat { position: sticky; float: right; top: 0; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: rgba(7, 10, 23, 0.9); border: 0; cursor: pointer; z-index: 1; }
+  .ub[data-duz] { max-width: 760px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .ub[data-duz] > :is(.ub-tuval, .ub-ipucu, .ub-sol, .ub-yan, .ub-halka), .ub[data-duz] .ub-kapat { display: none; } .ub[data-duz] .ub-bas { position: static; }
+  @media (max-height: 760px) { .ub-yan canvas { height: 140px; } .ub-cumle { font-size: 1.1rem; } }
+  @media (prefers-reduced-motion: reduce) { .ub-defter, .ub-ipucu { transition: none !important; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-uzaybuk]:not([data-hazir])').forEach(async (kok) => {
+    kok.dataset.hazir = '';
+    const { kur } = await import('../../scripts/gorelilik/uzayBuk');
+    if (kok.isConnected && !kur(kok)) kok.setAttribute('data-duz', '');
+  }));
+</script>

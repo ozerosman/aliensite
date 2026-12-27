@@ -171,12 +171,12 @@ export const bolumler: BolumAyar[] = [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
       { id: 'elektromanyetik-teori', baslik: 'Elektromanyetik Teori' },
       { id: 'ozel-gorelilik', baslik: 'Özel Görelilik', aciklama: 'Işık hızına yaklaşan bir trende ölçülenle görüneni ayırıyorum; ışık saatinden uzay-zaman çizimine ve ikizlere gidiyorum.' },
+      { id: 'genel-gorelilik', baslik: 'Genel Görelilik', aciklama: 'Kütle uzay-zamanı büküyor, ışık da o bükülmüş yoldan geliyor. Kütleyi elimle gezdirip kara deliğe kadar büyütüyorum.' },
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
       { id: 'isin-optigi', baslik: 'Işın optiği', aciklama: 'Kırılma, mercek, görüntü ve teleskop; hepsi üç boyutlu bir optik masada.' },
       { id: 'dalga-optigi', baslik: 'Dalga optiği', aciklama: 'Yarıklar, kırınım ağı ve girişimölçer; ışığın dalga olduğunu gösteren sahneler.' },
       { id: 'analog-kutlecekim', baslik: 'Analog kütleçekim', aciklama: 'Suda ve başka akışkanlarda kara deliğin dalga denklemini kuran düzenekler; kütleçekim yok, yalnız aynı matematik.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
-      // { id: 'genel-gorelilik', baslik: 'Genel Görelilik' },
       { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
       // { id: 'genel-fizik', baslik: 'Genel Fizik (PHYS101–102)' },
     ],
