@@ -268,6 +268,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'integraller', baslik: 'İntegraller', aciklama: 'Çok katlı integral, Jakobiyen, çizgi ve yüzey integralleri, Stokes ve diverjans teoremleri' },
       { id: 'lineer-cebir', baslik: 'Lineer cebir', aciklama: 'Matris bir dönüşümdür: determinant, bileşke, ters, Ax = b; özdeğer ve özvektör' },
       { id: 'diferansiyel-denklemler', baslik: 'Diferansiyel denklemler', aciklama: 'Eğim alanı: denklemi yaz, noktayı bırak, eğri kendi yolunu bulsun' },
+      { id: 'olasilik', baslik: 'Olasılık', aciklama: 'Zarları topla, çan eğrisi kendiliğinden çıksın' },
     ],
     ekler: [
       { baslik: 'Araçlar', yol: 'tezgah', aciklama: 'Fonksiyon çizici, karmaşık düzlem, seriler, matris, Fourier, Lagrange çarpanları, alan tezgâhı, koordinat aracı, integral ve alan integrali tezgâhı: tek başına ve tam ekran.' },
