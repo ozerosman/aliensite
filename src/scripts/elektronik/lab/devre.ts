@@ -1,7 +1,7 @@
 // LABORATUVAR DEVRESİ (v0.38.0): tahtadaki parçalar ve teller → çözücünün anlayacağı devre.
 // Burada DOM yok. Akış: Masa (parça + tel + alet ayarları) → kur() → Devre + tanılar → osiloskopCoz() → eğriler.
 import { Benzetim, VT, analiz, type Devre, type Eleman, type Tani } from './cozucu.ts';
-import { seritId, ayir } from './kart.ts';
+import { seritId, ayir, gecerli } from './kart.ts';
 import { cipBul } from '../led-fizik.ts';
 import * as O from './olcu.ts';
 
@@ -29,10 +29,13 @@ export interface Osk {
   tetikKaynak: 'ch1' | 'ch2'; tetikSeviye: number; kenar: 'yuk' | 'in';
   mod: 'yt' | 'xy'; math: boolean;
 }
-export interface Masa { s: 1; parcalar: Parca[]; teller: Tel[]; uretec: Uretec; kaynak: Kaynak; osk: Osk }
+export type MultimetreKip = 'V' | 'A' | 'ohm' | 'bip';
+export interface Multimetre { kip: MultimetreKip; kirmizi: string | null; siyah: string | null; sigortaAtik: boolean }
+export interface Masa { s: 1; parcalar: Parca[]; teller: Tel[]; uretec: Uretec; kaynak: Kaynak; osk: Osk; mm?: Multimetre }
 
 export const JAKLAR = ['gen+', 'gen-', 'ps+', 'ps-', 'ch1', 'ch2', 'gnd'] as const;
 
+export const varsayilanMultimetre = (): Multimetre => ({ kip: 'V', kirmizi: null, siyah: null, sigortaAtik: false });
 export const varsayilanAletler = (): Pick<Masa, 'uretec' | 'kaynak' | 'osk'> => ({
   uretec: { acik: true, sekil: 'kare', f: 100, vpp: 2, ofset: 2 },
   kaynak: { acik: false, v: 5, ilim: 0.1 },
@@ -41,7 +44,7 @@ export const varsayilanAletler = (): Pick<Masa, 'uretec' | 'kaynak' | 'osk'> => 
     tdiv: 100e-6, tetikKaynak: 'ch1', tetikSeviye: 2, kenar: 'yuk', mod: 'yt', math: true,
   },
 });
-export const bosMasa = (): Masa => ({ s: 1, parcalar: [], teller: [], ...varsayilanAletler() });
+export const bosMasa = (): Masa => ({ s: 1, parcalar: [], teller: [], ...varsayilanAletler(), mm: varsayilanMultimetre() });
 
 // ------------------------------------------------------------------ dalga biçimleri
 export function dalga(sekil: Sekil, f: number, vpp: number, ofset: number): (t: number) => number {
@@ -80,7 +83,7 @@ export function seramikKod(c: number): string {
 }
 
 // ------------------------------------------------------------------ devre kurma
-const DIYOT: Record<string, { is: number; n: number }> = {
+export const DIYOT: Record<string, { is: number; n: number }> = {
   '1N4148': { is: 2.52e-9, n: 1.752 },
   '1N4007': { is: 7.03e-9, n: 1.808 },
 };
@@ -100,6 +103,8 @@ export interface Kurulum {
   /** Kaynak elemanlarının indeksleri. */
   uretecEl: number; kaynakEl: number;
   prob: { ch1: number; ch2: number; gnd: number };
+  /** Multimetre aktifse (V: 10 MΩ, A: 0,1 Ω şönt) düğümleri ve eleman indeksi. */
+  mm: { kirmizi: number; siyah: number; el: number } | null;
   topraksiz: boolean;
   /** Kullanılan düğümler: düğüm → şerit kimlikleri (bantları boyamak için). */
   ag: Map<number, { seritler: Set<string>; adlar: Set<string> }>;
@@ -132,7 +137,7 @@ export function kur(m: Masa): Kurulum {
     void ad;
   }
   const pil = m.parcalar.find((p) => p.tur === 'PIL');
-  if (!zeminAd && pil) { zeminAd = bacakAd(pil.bacak[1]); tani.push({ tur: 'bilgi', metin: 'Referans olarak pilin eksi ucu alındı.' }); }
+  if (!zeminAd && pil) { zeminAd = B.bul(bacakAd(pil.bacak[1])); tani.push({ tur: 'bilgi', metin: 'Referans olarak pilin eksi ucu alındı.' }); }
   if (!zeminAd && m.parcalar.length) {
     // en çok parça bacağı olan şerit
     const say = new Map<string, number>();
@@ -178,10 +183,15 @@ export function kur(m: Masa): Kurulum {
       case 'PIL': koy({ t: 'V', a: b[0], b: b[1], f: () => p.deger, rs: 1.7 }, p.id); break;
     }
   }
-  // açık uç tanısı: bacağı kendisinden başka hiçbir devre elemanına (parça bacağı, üreteç, kaynak) bağlı olmayan parçalar
+  const mmAktif = !!(m.mm && m.mm.kirmizi && m.mm.siyah && gecerli(m.mm.kirmizi) && gecerli(m.mm.siyah)
+    && (m.mm.kip === 'V' || (m.mm.kip === 'A' && !m.mm.sigortaAtik)));
+  // açık uç tanısı: bacağı kendisinden başka hiçbir devre elemanına (parça bacağı, üreteç, kaynak, aktif multimetre) bağlı olmayan parçalar
   const say = new Map<string, number>();
   for (const p of m.parcalar) for (const x of p.bacak) { const r = B.bul(bacakAd(x)); say.set(r, (say.get(r) ?? 0) + 1); }
   for (const j of ['gen+', 'gen-', 'ps+', 'ps-']) if (bagli(j)) { const r = B.bul('j:' + j); say.set(r, (say.get(r) ?? 0) + 1); }
+  if (mmAktif && m.mm) {
+    for (const d of [m.mm.kirmizi!, m.mm.siyah!]) { const r = B.bul(bacakAd(d)); say.set(r, (say.get(r) ?? 0) + 1); }
+  }
   for (const p of m.parcalar) {
     if (p.tur === 'POT') continue;
     p.bacak.forEach((x, i) => { if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${i + 1}. bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
@@ -214,13 +224,25 @@ export function kur(m: Masa): Kurulum {
     nota(prob[ch], null, ch.toUpperCase());
     if (prob[ch] !== 0) koy({ t: 'R', a: prob[ch], b: 0, r: 10e6 });
   }
+  // multimetre yükü: gerilimde 10 MΩ iç direnç, akımda (sigorta sağlamsa) 0,1 Ω şönt
+  let mm: Kurulum['mm'] = null;
+  if (mmAktif && m.mm) {
+    const dK = dn(bacakAd(m.mm.kirmizi!));
+    const dS = dn(bacakAd(m.mm.siyah!));
+    let mmEl = -1;
+    if (dK !== dS) {
+      koy({ t: 'R', a: dK, b: dS, r: m.mm.kip === 'V' ? 10e6 : 0.1 });
+      mmEl = el.length - 1;
+    }
+    mm = { kirmizi: dK, siyah: dS, el: mmEl };
+  }
   // tanıtım: çözücünün gördüğü toprak
   const devre: Devre = { n: Math.max(n, 1), el };
   if (el.length) tani.push(...analiz(devre));
   const sorunlu = new Set<string>();
   const dugum = (u: string) => { const r = B.bul(/^[0-9]/.test(u) ? 's:' + seritId(u) : 'j:' + u); return no.get(r); };
   void ayir; void sorunlu;
-  return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, topraksiz, ag };
+  return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, mm, topraksiz, ag };
 }
 
 export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;

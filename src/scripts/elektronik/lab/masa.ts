@@ -4,10 +4,11 @@
 // çizim yalnızca bir şey değişince yapılır, bu yüzden sayfa dışındayken ya da sekme gizliyken iş yapılmaz.
 import { CIPLER, E12 } from '../led-fizik.ts';
 import { dugme, type Dugme } from './dugme.ts';
-import { adP, degerOku, degerYaz, osiloskopCoz, seramikKod, type Iz, type Kurulum, type Masa, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
+import { adP, degerOku, degerYaz, osiloskopCoz, seramikKod, varsayilanMultimetre, type Iz, type Kurulum, type Masa, type Multimetre, type MultimetreKip, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
 import { HAZIRLAR, hazirKur } from './hazir.ts';
 import { BH, BW, BX, KOLON, OLUK_U, P, SATIR_U, SIRALAR, X1, Y0, ayir, enYakinDelik, gecerli, kolonX, seritDelikleri, seritId, tumDelikler, xy } from './kart.ts';
 import { baglantiMetni, baglantidanMasa, dogrula, kaydet, kayitSil, kayitlar, metindenMasa, metne, TEL_RENKLERI } from './kayit.ts';
+import { multimetreOlc, type MultimetreSonuc } from './multimetre.ts';
 import { muhendis } from './olcu.ts';
 import { etiket, kutu, parcaCiz, yerles, type Kutu } from './parca-ciz.ts';
 import { semaCiz } from './sema.ts';
@@ -20,7 +21,15 @@ const TEL_RENK: Record<string, [string, string]> = {
   kirmizi: ['#d9443c', '#8c2520'], siyah: ['#3a4045', '#14181b'], yesil: ['#3fbf6a', '#1f7340'], mavi: ['#3b8fe0', '#1d548f'],
   sari: ['#f0c419', '#9a7d08'], beyaz: ['#ecece6', '#9a9a92'], turuncu: ['#f08a1c', '#98530a'],
 };
-const KUTULAR = { gen: { x: 40, y: 130, w: 210, h: 170 }, ps: { x: 40, y: 660, w: 210, h: 140 }, osk: { x: 530, y: 790, w: 330, h: 100 }, raf: { x: 40, y: 372, w: 210, h: 262 } };
+const KUTULAR = {
+  gen: { x: 40, y: 130, w: 210, h: 170 },
+  ps: { x: 40, y: 660, w: 210, h: 140 },
+  osk: { x: 530, y: 790, w: 330, h: 100 },
+  raf: { x: 40, y: 372, w: 210, h: 262 },
+  mm: { x: 874, y: 634, w: 204, h: 256 },
+};
+const MM_JAK: Record<'kirmizi' | 'siyah', Nk> = { kirmizi: [924, 650], siyah: [1034, 650] };
+const MM_KIPLER: [MultimetreKip, string][] = [['V', 'DC V'], ['A', 'DC A'], ['ohm', 'Ω'], ['bip', 'Bip']];
 const JAK: Record<string, { xy: Nk; ad: string; renk: string; cik: Nk }> = {
   'gen-': { xy: [250, 187], ad: '−', renk: '#41484e', cik: [1, 0] }, 'gen+': { xy: [250, 220], ad: '+', renk: '#e0483f', cik: [1, 0] },
   'ps-': { xy: [250, 744], ad: '−', renk: '#41484e', cik: [1, 0] }, 'ps+': { xy: [250, 700], ad: '+', renk: '#e0483f', cik: [1, 0] },
@@ -64,7 +73,8 @@ type Surukle =
   | { k: 'tasi'; id: string; ref: { c: number; r: number }; ilk: string[]; adim: boolean }
   | { k: 'bacak'; id: string; i: number; ilk: string[] }
   | { k: 'tel-uc'; id: string; u: 'a' | 'b'; ilk: Uc }
-  | { k: 'tel-yeni'; a: Uc; bas: Nk };
+  | { k: 'tel-yeni'; a: Uc; bas: Nk }
+  | { k: 'mm-prob'; uc: 'kirmizi' | 'siyah'; konum: Nk; ilk: string | null };
 
 export function laboratuvarKur(kok: HTMLElement): () => void {
   const sahne = kok.querySelector<HTMLElement>('[data-sahne]')!;
@@ -76,6 +86,9 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
 
   // ------------------------------------------------------------ durum
   let m: Masa = hazirKur(HAZIRLAR[0].id);
+  const mmDurum = (): Multimetre => (m.mm ??= varsayilanMultimetre());
+  let mmSonuc: MultimetreSonuc = multimetreOlc(m);
+  let oncekiSurekli = false;
   let iz: Iz = osiloskopCoz(m);
   let K: Kurulum = iz.kurulum;
   let sec: Sec = null;
@@ -91,7 +104,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   const ileriAl: string[] = [];
 
   // ------------------------------------------------------------ SVG iskeleti
-  const svg = s('svg', { viewBox: `0 ${YU} ${W} ${VH}`, class: 'lb-svg', role: 'img', 'aria-label': 'Laboratuvar masası: breadboard, sinyal üreteci, osiloskop ve devre şeması', 'font-family': 'Inter, system-ui, sans-serif' });
+  const svg = s('svg', { viewBox: `0 ${YU} ${W} ${VH}`, class: 'lb-svg', role: 'img', 'aria-label': 'Laboratuvar masası: breadboard, sinyal üreteci, osiloskop, multimetre ve devre şeması', 'font-family': 'Inter, system-ui, sans-serif' });
   svg.innerHTML = `<defs>
 <linearGradient id="lb-kart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4eedd"/><stop offset="1" stop-color="#e9e1cb"/></linearGradient>
 <linearGradient id="lb-oluk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc6ae"/><stop offset="0.5" stop-color="#e1d9c3"/><stop offset="1" stop-color="#d4cbb3"/></linearGradient>
@@ -105,7 +118,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
 <clipPath id="lb-ekran"><rect x="${EKR.x}" y="${EKR.y}" width="${EKR.w}" height="${EKR.h}"/></clipPath>
 </defs>`;
   const g = (sinif: string) => s('g', { class: sinif }, svg);
-  const gSabit = g('lb-sabit'), gBant = g('lb-bant'), gSerit = g('lb-serit'), gParca = g('lb-parca'), gTel = g('lb-teller'), gEkran = g('lb-ekranlar'), gSema = g('lb-sema');
+  const gSabit = g('lb-sabit'), gBant = g('lb-bant'), gSerit = g('lb-serit'), gParca = g('lb-parca'), gTel = g('lb-teller'), gProb = g('lb-problar'), gEkran = g('lb-ekranlar'), gSema = g('lb-sema');
   sahne.append(svg);
   const kaplama = h('div', { class: 'lb-kaplama' }); sahne.append(kaplama);
 
@@ -169,8 +182,18 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   const semaCerceve = s('rect', { x: 1090, y: 618, width: 470, height: 262, rx: 9, fill: '#0b2a22', stroke: '#25584a', 'stroke-width': 1.4, filter: 'url(#lb-gt)' }, gSabit);
   txt(gSabit, 1106, 641, 'DEVRE ŞEMASI', 12, '#7fe0b4', { 'font-weight': 700, 'letter-spacing': 1.2 });
   const semaIpucu = txt(gSabit, 1500, 641, 'parçanın üstüne gel → tahtada yanar', 10.5, '#6f917f', { 'text-anchor': 'end' });
+  // multimetre gövdesi ve üst prob yuvaları (osk x=530..860 ile şema x=1090..1560 arasında çakışmaz)
+  s('rect', { x: KUTULAR.mm.x, y: KUTULAR.mm.y, width: KUTULAR.mm.w, height: KUTULAR.mm.h, rx: 9, fill: '#0b2a22', stroke: '#25584a', 'stroke-width': 1.4, filter: 'url(#lb-gt)' }, gSabit);
+  s('line', { x1: KUTULAR.mm.x + 10, y1: KUTULAR.mm.y + 32, x2: KUTULAR.mm.x + KUTULAR.mm.w - 10, y2: KUTULAR.mm.y + 32, stroke: '#1d4d3d', 'stroke-width': 1 }, gSabit);
+  txt(gSabit, MM_JAK.kirmizi[0] - 18, MM_JAK.kirmizi[1] + 5, '+', 16, '#e0483f', { 'text-anchor': 'end', 'font-weight': 700 });
+  txt(gSabit, MM_JAK.siyah[0] - 18, MM_JAK.siyah[1] + 5, 'COM', 14.5, '#a9b4ba', { 'text-anchor': 'end', 'font-weight': 700 });
+  for (const uc of ['kirmizi', 'siyah'] as const) {
+    const [jx, jy] = MM_JAK[uc];
+    s('circle', { cx: jx, cy: jy, r: 9.5, fill: '#081e18', stroke: '#5f8f7c', 'stroke-width': 1.2 }, gSabit);
+    s('circle', { cx: jx, cy: jy, r: 5.5, fill: uc === 'kirmizi' ? '#e0483f' : '#41484e', stroke: '#000', 'stroke-opacity': 0.35 }, gSabit);
+  }
 
-  // ------------------------------------------------------------ HTML katmanı: raf, ekran başlığı, düğmeler
+  // ------------------------------------------------------------ HTML katmanı: raf, ekran başlığı, düğmeler, multimetre
   const yer = (el: HTMLElement, x: number, y: number, w: number, hh: number) => { el.style.cssText += yuzde(x, y, w, hh); return el; };
   const raf = h('section', { class: 'lb-raf', 'aria-label': 'Parça rafı' });
   raf.append(h('header', {}, h('b', {}, 'RAF'), h('span', {}, 'sürükle → deliğe tak')));
@@ -189,6 +212,19 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   for (const r of TEL_RENKLERI) telSecici.append(h('button', { type: 'button', class: 'lb-renk', 'data-renk': r, 'aria-label': `${r} tel`, 'aria-pressed': r === renk ? 'true' : 'false', style: `--c:${TEL_RENK[r][0]}` }));
   raf.append(telSecici);
   kaplama.append(yer(raf, KUTULAR.raf.x, KUTULAR.raf.y, KUTULAR.raf.w, KUTULAR.raf.h));
+
+  // multimetre ön yüzü (LCD, kip düğmeleri, sigorta sıfırlama)
+  const mmKutu = h('section', { class: 'lb-mm', 'aria-label': 'Multimetre' });
+  const mmKipAd = h('span', { class: 'lb-mm-kipad' }, 'DC V');
+  const mmEkran = h('div', { class: 'lb-mm-deger', 'aria-live': 'polite' }, '—');
+  const mmAlt = h('div', { class: 'lb-mm-alt', 'aria-live': 'polite' }, 'Probları deliğe sürükle');
+  const mmLcd = h('div', { class: 'lb-mm-lcd' }, mmEkran, mmAlt);
+  const mmKipler = h('div', { class: 'lb-mm-kipler', role: 'group', 'aria-label': 'Multimetre kipi' });
+  for (const [k, ad] of MM_KIPLER) mmKipler.append(h('button', { type: 'button', class: 'lb-chip lb-mm-kip', 'data-mm-kip': k, 'aria-pressed': k === 'V' ? 'true' : 'false' }, ad));
+  const mmSigortaBtn = h('button', { type: 'button', class: 'lb-mini lb-mm-sigorta', 'data-mm-sigorta': '', hidden: '' }, 'Sigortayı değiştir');
+  const mmCikarBtn = h('button', { type: 'button', class: 'lb-mini lb-mm-cikar', 'data-mm-cikar': '', hidden: '' }, 'Probları çıkar');
+  mmKutu.append(h('header', {}, h('b', {}, 'MULTİMETRE'), mmKipAd), mmLcd, mmKipler, h('div', { class: 'lb-mm-altbar' }, mmSigortaBtn, mmCikarBtn));
+  kaplama.append(yer(mmKutu, KUTULAR.mm.x + 2, KUTULAR.mm.y + 34, KUTULAR.mm.w - 4, KUTULAR.mm.h - 36));
 
   const ekranBas = h('div', { class: 'lb-ekranbas' });
   const modDugme = (ad: string, mod: 'yt' | 'xy') => { const b = h('button', { type: 'button', class: 'lb-chip', 'data-mod': mod }, ad); return b; };
@@ -244,10 +280,34 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   const parcaBacak = (p: Parca) => p.bacak.map(xy) as Nk[];
   const parcaKutu = (p: Parca): Kutu => kutu(p, yerles(p, parcaBacak(p)));
   const kayitTamam = (): Masa => m;
+  let sesCtx: AudioContext | null = null;
+  function bipCal() {
+    try {
+      const AC = globalThis.AudioContext || (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      sesCtx ??= new AC();
+      if (sesCtx.state === 'suspended') void sesCtx.resume();
+      const osc = sesCtx.createOscillator(), g0 = sesCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = 2200;
+      g0.gain.setValueAtTime(0.04, sesCtx.currentTime);
+      g0.gain.exponentialRampToValueAtTime(0.0001, sesCtx.currentTime + 0.16);
+      osc.connect(g0).connect(sesCtx.destination);
+      osc.start(); osc.stop(sesCtx.currentTime + 0.17);
+    } catch { /* ses izni yoksa sessiz geç */ }
+  }
+  temizler.push(() => { if (sesCtx) { void sesCtx.close(); sesCtx = null; } });
 
   // ------------------------------------------------------------ çözüm ve çizim
   function coz() {
     const t0 = performance.now();
+    const mm = mmDurum();
+    mmSonuc = multimetreOlc(m);
+    if (mmSonuc.sigortaAtik && !mm.sigortaAtik) {
+      mm.sigortaAtik = true;
+    }
+    const simdiSurekli = mmSonuc.kip === 'bip' && mmSonuc.surekli;
+    if (simdiSurekli && !oncekiSurekli) bipCal();
+    oncekiSurekli = simdiSurekli;
     iz = osiloskopCoz(m); K = iz.kurulum;
     cozZamani = performance.now() - t0;
     tdivOnce = tamDalga ? tdivOnce : m.osk.tdiv;
@@ -256,7 +316,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   let bekleyen = 0;
   function cozSoyle() { if (bekleyen) return; bekleyen = requestAnimationFrame(() => { bekleyen = 0; coz(); }); }
   temizler.push(() => { if (bekleyen) cancelAnimationFrame(bekleyen); });
-  function ciz() { cizBantlar(); cizParcalar(); cizTeller(); cizEkran(); cizSema(); cizAletler(); cizTani(); cizPop(); cizUst(); }
+  function ciz() { cizBantlar(); cizParcalar(); cizTeller(); cizProblar(); cizMultimetre(); cizEkran(); cizSema(); cizAletler(); cizTani(); cizPop(); cizUst(); }
 
   function cizBantlar() {
     gBant.replaceChildren();
@@ -345,6 +405,73 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       s('circle', { cx: x, cy: y, r: 4.6, fill: r1, stroke: '#0008', 'stroke-width': 0.6 }, gr);
       s('circle', { cx: x, cy: y, r: 9, fill: 'transparent', class: 'lb-uc', 'data-u': u }, gr);
     }
+  }
+
+  function cizProblar() {
+    gProb.replaceChildren();
+    const mm = mmDurum();
+    for (const uc of ['siyah', 'kirmizi'] as const) {
+      const [jx, jy] = MM_JAK[uc];
+      const renk0 = uc === 'kirmizi' ? '#e0483f' : '#3a4045';
+      const renk1 = uc === 'kirmizi' ? '#8c2520' : '#14181b';
+      const renkPar = uc === 'kirmizi' ? '#ff7c73' : '#7a848c';
+      const sur = surukle?.k === 'mm-prob' && surukle.uc === uc ? surukle : null;
+      const delik = sur ? delikDahil(sur.konum[0], sur.konum[1]) : mm[uc];
+      const aktif = !!(sur || delik);
+      const [tx, ty]: Nk = delik ? xy(delik) : sur ? sur.konum : [jx, jy];
+      const gr = s('g', {
+        class: 'lb-mprob' + (aktif ? ' lb-mprob-takili' : ''),
+        'data-mprob': uc,
+        role: 'button',
+        'aria-label': `${uc === 'kirmizi' ? 'Kırmızı (+)' : 'Siyah (COM)'} prob${delik ? ` (${delik})` : ' (yuvasında)'}: breadboard deliğine sürükle`,
+      }, gProb);
+
+      if (!aktif) {
+        // Yuvasında park hâlinde prob ucu: tutup sürüklenmeye hazır
+        s('circle', { cx: jx, cy: jy, r: 15, fill: 'transparent' }, gr);
+        s('circle', { cx: jx, cy: jy, r: 7.5, fill: renk0, stroke: renkPar, 'stroke-width': 1.4, filter: 'url(#lb-gt)' }, gr);
+        s('circle', { cx: jx, cy: jy, r: 2.6, fill: '#dfe5e8' }, gr);
+        continue;
+      }
+
+      // Prob gövdesi: kırmızı sola-yukarı, siyah sağa-yukarı açılı ki komşu deliklerde birbirini örtmesin
+      const dx = uc === 'kirmizi' ? -0.52 : 0.52;
+      const dy = -0.854;
+      const nx = tx + dx * 13, ny = ty + dy * 13;
+      const gx = tx + dx * 45, gy = ty + dy * 45;
+      // Esnek kablo: multimetre jakından prob sapının kuyruğuna yumuşak eğri
+      const c1x = jx + (uc === 'kirmizi' ? -28 : 28), c1y = jy - 52;
+      const c2x = gx + (gx - tx) * 0.8, c2y = Math.min(gy + 46, jy - 16);
+      const dYol = `M${f1(jx)},${f1(jy)} C${f1(c1x)},${f1(c1y)} ${f1(c2x)},${f1(c2y)} ${f1(gx)},${f1(gy)}`;
+      s('path', { d: dYol, fill: 'none', stroke: renk1, 'stroke-width': 5.2, 'stroke-linecap': 'round', opacity: 0.9 }, gr);
+      s('path', { d: dYol, fill: 'none', stroke: renk0, 'stroke-width': 3.4, 'stroke-linecap': 'round', opacity: 0.95 }, gr);
+      // Metal iğne ucu ve deliğe temas noktası
+      s('circle', { cx: f1(tx), cy: f1(ty), r: 3.4, fill: '#e8eef0', stroke: '#23282b', 'stroke-width': 0.9 }, gr);
+      s('line', { x1: f1(tx), y1: f1(ty), x2: f1(nx), y2: f1(ny), stroke: '#cfd8dc', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, gr);
+      // Yalıtımlı prob sapı
+      s('line', { x1: f1(nx), y1: f1(ny), x2: f1(gx), y2: f1(gy), stroke: renk1, 'stroke-width': 8.6, 'stroke-linecap': 'round', filter: 'url(#lb-gt)' }, gr);
+      s('line', { x1: f1(nx), y1: f1(ny), x2: f1(gx), y2: f1(gy), stroke: renk0, 'stroke-width': 6.4, 'stroke-linecap': 'round' }, gr);
+      s('line', { x1: f1(nx + dx * 4), y1: f1(ny + dy * 4), x2: f1(nx + dx * 26), y2: f1(ny + dy * 26), stroke: renkPar, 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.7 }, gr);
+      // Rahat yakalama alanı
+      s('circle', { cx: f1(tx), cy: f1(ty), r: 15, fill: 'transparent' }, gr);
+      s('line', { x1: f1(tx), y1: f1(ty), x2: f1(gx), y2: f1(gy), stroke: 'transparent', 'stroke-width': 20 }, gr);
+    }
+  }
+
+  function cizMultimetre() {
+    const mm = mmDurum();
+    const kipEtiket = MM_KIPLER.find(([k]) => k === mm.kip)?.[1] ?? 'DC V';
+    mmKipAd.textContent = kipEtiket;
+    mmEkran.textContent = mmSonuc.ekran;
+    mmAlt.textContent = mmSonuc.alt;
+    mmLcd.classList.toggle('lb-mm-sig', mmSonuc.sigortaAtik && mm.kip === 'A');
+    mmLcd.classList.toggle('lb-mm-bip', mmSonuc.kip === 'bip' && mmSonuc.surekli);
+    mmLcd.classList.toggle('lb-mm-uyari', mmSonuc.enerjili || mmSonuc.kaynakCC);
+    mmKipler.querySelectorAll<HTMLButtonElement>('[data-mm-kip]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.mmKip === mm.kip));
+    });
+    mmSigortaBtn.hidden = !mm.sigortaAtik;
+    mmCikarBtn.hidden = mm.sigortaAtik || (!mm.kirmizi && !mm.siyah);
   }
 
   function cizEkran() {
@@ -437,7 +564,9 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   function cizTani() {
     tanilar.replaceChildren();
     // Açık bacak zaten söylendiyse aynı parçanın düğüm uyarısını yineleme
-    const acik = iz.tani.some((t) => t.metin.includes('açık uç')), l = iz.tani.filter((t) => !(acik && t.metin.startsWith('Düğüm '))).slice(0, 8);
+    const acik = iz.tani.some((t) => t.metin.includes('açık uç'));
+    const tum = [...mmSonuc.tani, ...iz.tani.filter((t) => !(acik && t.metin.startsWith('Düğüm ')))];
+    const l = tum.slice(0, 8);
     if (!l.length) { tanilar.append(h('li', { class: 'lb-iyi' }, m.parcalar.length ? 'Devre kapalı ve sağlam görünüyor; ekran çözücünün sonucunu gösteriyor.' : 'Tahta boş: raftan bir parça sürükle ya da yukarıdan bir hazır devre seç.')); }
     for (const t of l) tanilar.append(h('li', { class: 'lb-' + t.tur }, t.metin));
     const olc = iz.olc, o = m.osk;
@@ -596,12 +725,12 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   for (const hz of HAZIRLAR) ustBar.querySelector('[data-hazirlar]')!.append(h('button', { type: 'button', class: 'lb-chip', 'data-hazir': hz.id, 'aria-pressed': 'false' }, hz.ad));
   dinle(ustBar, 'click', (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return;
-    if (b.dataset.hazir) { kaydirGeri(); m = hazirKur(b.dataset.hazir); tamDalga = false; tdivOnce = m.osk.tdiv; sec = null; panelAc(acikAlet); coz(); durum(`${b.textContent} kuruldu. Her parçayı çıkarıp ne olacağına bak.`); }
+    if (b.dataset.hazir) { const atik = mmDurum().sigortaAtik; kaydirGeri(); m = hazirKur(b.dataset.hazir); mmDurum().sigortaAtik = atik; tamDalga = false; tdivOnce = m.osk.tdiv; sec = null; panelAc(acikAlet); coz(); durum(`${b.textContent} kuruldu. Her parçayı çıkarıp ne olacağına bak.`); }
     else if ('akim' in b.dataset) { akimAcik = !akimAcik; ciz(); }
     else if ('sema' in b.dataset) { semaAcik = !semaAcik; ciz(); }
     else if ('geri' in b.dataset) { const x = geriAl.pop(); if (x) { ileriAl.push(metne(m)); const q = metindenMasa(x); if (q) { m = q; sec = null; coz(); } } }
     else if ('ileri' in b.dataset) { const x = ileriAl.pop(); if (x) { geriAl.push(metne(m)); const q = metindenMasa(x); if (q) { m = q; sec = null; coz(); } } }
-    else if ('temizle' in b.dataset) { kaydirGeri(); m.parcalar = []; m.teller = []; sec = null; coz(); durum('Tahta boşaltıldı. Geri al düğmesi onu geri getirir.'); }
+    else if ('temizle' in b.dataset) { kaydirGeri(); m.parcalar = []; m.teller = []; mmDurum().kirmizi = null; mmDurum().siyah = null; sec = null; coz(); durum('Tahta boşaltıldı. Geri al düğmesi onu geri getirir.'); }
     else if ('kaydet' in b.dataset) kaydetPenceresi();
   });
 
@@ -627,7 +756,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     doldur();
   }
 
-  // ------------------------------------------------------------ olaylar: panel, chipler, ekran
+  // ------------------------------------------------------------ olaylar: panel, chipler, ekran, multimetre
   dinle(kaplama, 'click', (e: MouseEvent) => {
     const t = e.target as HTMLElement;
     const b = t.closest('button'); if (!b) return;
@@ -638,7 +767,15 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       coz(); if (acikAlet === 'osk') panelAc('osk');
     } else if (b.matches('[data-ac-alet]')) panelAc(acikAlet === 'osk' ? null : 'osk');
     else if (b === semaBtn) { semaAcik = !semaAcik; ciz(); }
-    else if (b.matches('[data-renk]')) { renk = (b as HTMLElement).dataset.renk!; telSecici.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.renk === renk))); }
+    else if (b.matches('[data-mm-kip]')) {
+      const kip = (b as HTMLElement).dataset.mmKip as MultimetreKip;
+      const mm = mmDurum();
+      if (mm.kip !== kip) { kaydirGeri(); mm.kip = kip; coz(); }
+    } else if (b.matches('[data-mm-sigorta]')) {
+      kaydirGeri(); mmDurum().sigortaAtik = false; coz(); durum('Multimetre sigortası değiştirildi.');
+    } else if (b.matches('[data-mm-cikar]')) {
+      kaydirGeri(); mmDurum().kirmizi = null; mmDurum().siyah = null; coz(); durum('Multimetre probları yuvasına alındı.');
+    } else if (b.matches('[data-renk]')) { renk = (b as HTMLElement).dataset.renk!; telSecici.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.renk === renk))); }
     else if (b.matches('[data-telrenk]') && sec?.k === 't') { const tt = m.teller.find((q) => q.id === sec!.id); if (tt) { kaydirGeri(); tt.renk = (b as HTMLElement).dataset.telrenk!; ciz(); } }
     else if (b.matches('[data-islem]')) islem((b as HTMLElement).dataset.islem!);
   });
@@ -675,13 +812,17 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   });
 
   // ------------------------------------------------------------ olaylar: tahta
-  function serit(x: number, y: number) {
+  function seritGoster(d: string | null) {
     gSerit.replaceChildren();
-    const d = surukle ? null : delikDahil(x, y);
-    if (!d) { durum(''); return; }
+    if (!d) return;
     const L = seritDelikleri(d).map(xy);
     const xs = L.map((q) => q[0]), ys = L.map((q) => q[1]);
     s('rect', { x: Math.min(...xs) - 10, y: Math.min(...ys) - 10, width: Math.max(...xs) - Math.min(...xs) + 20, height: Math.max(...ys) - Math.min(...ys) + 20, rx: 7, fill: '#7fe0b4', 'fill-opacity': 0.22, stroke: '#2fae7c', 'stroke-opacity': 0.8 }, gSerit);
+  }
+  function serit(x: number, y: number) {
+    const d = surukle ? null : delikDahil(x, y);
+    seritGoster(d);
+    if (!d) { durum(''); return; }
     const dn = K.dugum(d);
     const a = ayir(d)!;
     durum(`${d} · ${a.k.length === 2 ? `${a.k.startsWith('T') ? 'üst' : 'alt'} ray (${a.k.endsWith('+') ? '+' : '−'}): bütün satır bağlı` : `${a.c}. sütun ${a.k <= 'e' ? 'üst' : 'alt'} yarı (${a.k <= 'e' ? 'a–e' : 'f–j'}): beş delik bağlı`}${dn === 0 ? ' · toprak' : dn !== undefined ? '' : ''}`);
@@ -702,6 +843,12 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     if (e.button !== 0) return;
     const hedef = e.target as Element;
     const [x, y] = nokta(e);
+    const mprob = hedef.closest('[data-mprob]')?.getAttribute('data-mprob') as 'kirmizi' | 'siyah' | undefined;
+    if (mprob) {
+      sec = null; kaydirGeri();
+      sureyiBaslat({ k: 'mm-prob', uc: mprob, konum: [x, y], ilk: mmDurum()[mprob] }, e);
+      ciz(); e.preventDefault(); return;
+    }
     const aletGr = hedef.closest('[data-alet]');
     const jak = hedef.closest('[data-jak]')?.getAttribute('data-jak');
     const tel = hedef.closest('[data-tel]');
@@ -764,6 +911,11 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       const u = ucAl(x, y, t.id, sk.u === 'a' ? t.b : t.a);
       if (u) { t[sk.u] = u; } cizTeller();
     } else if (sk.k === 'tel-yeni') { sk.bas = [x, y]; cizTeller(); }
+    else if (sk.k === 'mm-prob') {
+      sk.konum = [x, y];
+      seritGoster(delikDahil(x, y));
+      cizProblar();
+    }
   });
   /** İşaretçinin altındaki boş delik ya da boş jak. */
   function ucAl(x: number, y: number, haric: string, diger: Uc): Uc | null {
@@ -775,6 +927,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   dinle(window, 'pointerup', (e: PointerEvent) => {
     if (!surukle) return;
     const sk = surukle; surukle = null; svg.classList.remove('lb-suruklenir');
+    gSerit.replaceChildren();
     const [x, y] = nokta(e);
     if (sk.k === 'raf') {
       if (hayalet) { kaydirGeri(); const p = hayalet; p.id = gorunenId(p.tur); if (p.tur === 'C') p.renk = seramikKod(p.deger); m.parcalar.push(p); sec = { k: 'p', id: p.id }; durum(`${adP(p)} takıldı.`); }
@@ -794,6 +947,13 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     } else if (sk.k === 'tel-yeni') {
       const u = ucAl(x, y, '', sk.a);
       if (u && JSON.stringify(u) !== JSON.stringify(sk.a)) { kaydirGeri(); const t: Tel = { id: telId(), a: sk.a, b: u, renk }; m.teller.push(t); sec = { k: 't', id: t.id }; durum(`Tel çekildi: ${'d' in sk.a ? sk.a.d : JAK[sk.a.j].ad} → ${'d' in u ? u.d : JAK[u.j].ad}.`); }
+    } else if (sk.k === 'mm-prob') {
+      const d = delikDahil(x, y);
+      const mm = mmDurum();
+      mm[sk.uc] = d;
+      if (mm[sk.uc] === sk.ilk) geriAl.pop();
+      const ad = sk.uc === 'kirmizi' ? 'Kırmızı (+)' : 'Siyah (COM)';
+      durum(d ? `${ad} prob ${d} deliğine takıldı.` : `${ad} prob yuvasına kondu.`);
     }
     coz();
   });
@@ -839,7 +999,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   })();
   kok.dataset.hazir = '1';
   // test ve hata ayıklama için küçük bir kapı (yalnız okuma)
-  (kok as HTMLElement & { __lab?: unknown }).__lab = { masa: () => m, iz: () => iz, cozMs: () => cozZamani, yerGecerli, dogrula, kayitTamam };
+  (kok as HTMLElement & { __lab?: unknown }).__lab = { masa: () => m, iz: () => iz, mm: () => mmSonuc, cozMs: () => cozZamani, yerGecerli, dogrula, kayitTamam };
   return () => { for (const t of temizler.splice(0)) t(); kaplama.replaceChildren(); sahne.replaceChildren(); };
 }
 
