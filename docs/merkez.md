@@ -18,7 +18,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 | #110 | v0.49.1 Giza | ikinci tur bekleniyor; piramit yüksekliği SRTM'den alınmaz |
 
 ## Antigravity akışı
-1. Osman'ın Antigravity'ye yazdığı tek cümle: "main'i çek, docs/isler içindeki sıradaki işi yap."
+1. Osman'ın Antigravity'ye yazdığı tek cümle: "main'i çek, docs/isler/README.md'yi oku, sıradaki işleri yap." İşler paket hâlinde verilir: tek dal, iş başına bir commit; Merkez hepsini bir derleme ve bir tarayıcı turuyla denetler, tek sürüm çıkarır.
 2. Bitince Osman "bak" der. Dalı çek, farkı oku, `araclar/merkez/yeniden.sh`, sonra sayfayı tarayıcıda gerçek fareyle dene, düzelt.
 3. Sürüm numarası, Güncellemeler notu ve `durum.md` Merkez'den; aynı PR'da `docs/isler/README.md` tablosunda işi "bitti", sonrakini "sırada" yap.
 4. Antigravity'nin ortamında npm yok: tür denetimi, derleme ve tarayıcı denetimi yapılmamış sayılır.

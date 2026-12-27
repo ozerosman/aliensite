@@ -1,4 +1,4 @@
-# 03 · Takımyıldızları zamanla bozulsun
+# 07 · Takımyıldızları zamanla bozulsun
 
 **Amaç:** Takımyıldızları sayfasında (`/astronomi/gokyuzu/takimyildizlari/`) bir kaydırıcı olsun: 100 bin yıl öncesinden 100 bin yıl sonrasına. Çekince her yıldız kendi hızıyla kaysın, Büyük Ayı'nın kepçesi gözün önünde bozulsun. Bugünkü şekil arkada silik kalsın.
 

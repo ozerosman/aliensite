@@ -581,4 +581,4 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 ## v0.73.0'da yapılanlar
 - **Masada LED'in ışığı** (iş 02, kod Antigravity): `lab/led-durum.ts` (testli). Parlaklık ortalama ileri akımdan; 30 mA üstü uyarı, 60 mA üstü yanık (kabul). `Parca.yanik` kayıtta ve bağlantıda korunur, yanık LED açık devre.
 - Merkez düzeltmesi: ortalama osiloskop penceresinden değil, son iki tam periyottan (`Iz.ileri`, `devre.ts`); yoksa zaman ayarı LED'i yakıp söndürüyordu.
-- İş kutusu boş. Kalan aday: AC kademesi.
+- İş kutusunda `lab-paket-1`: AC kademesi, çözücü hızı, Zener ve Schottky, iki hazır devre.
