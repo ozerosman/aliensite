@@ -1,0 +1,72 @@
+---
+// YÜZEY SAYFASI: içinde gezilen devre kartı. Sayfanın frontmatter'ında "duzen: yuzey" olmalı.
+//   <Kart kart="radyo" ad="Kondansatör"> <Olay/> <Yer …/> … </Kart>
+// Düz yazı düğmesi aynı içeriği alt alta gösterir (WebGL yoksa zaten öyle açılır).
+interface Props { kart: string; ad: string; geri: { ad: string; url: string }; onceki?: { ad: string; url: string }; sonraki?: { ad: string; url: string } }
+const { kart, ad, geri, onceki, sonraki } = Astro.props;
+---
+<div class="yz" data-yuzey-kart data-kart={kart}>
+  <div class="yz-sahne" data-sahne><div class="yz-etiketler" data-etiketler></div><div class="yz-ipucu" data-ipucu hidden><b></b><span></span></div></div>
+  <div class="yz-bas"><a href={geri.url}>← {geri.ad}</a><h1>{ad}</h1><button type="button" class="dugme yz-don" data-karta>Bütün kart</button><button type="button" class="dugme" data-duz-dugme><span class="yz-a">Düz yazı</span><span class="yz-b">Kartta gez</span></button></div>
+  <slot />
+  <p class="yz-yardim">Sürükle: gez · Tekerlek: yaklaş, uzaklaş · Parçaya tıkla: içine bak · Esc: bütün kart</p>
+  <nav class="yz-komsu">{onceki && <a href={onceki.url}>← {onceki.ad}</a>}{sonraki && <a href={sonraki.url}>{sonraki.ad} →</a>}</nav>
+</div>
+
+<style is:global>
+  :root[data-yuzey], :root[data-yuzey] body { overflow: hidden; height: 100%; }
+  :root[data-yuzey] :is(footer.alt, .hud) { display: none; }
+  .yz-etiketler, .yz-ipucu, .yz-yardim { display: none; }
+  .yz-b, .yz:not([data-duz]) .yz-duz-bas { display: none; }
+  .yz[data-duz] .yz-b { display: inline; } .yz[data-duz] .yz-a, .yz[data-duz] .yz-don, .yz[data-duz] .yz-kapat { display: none; }
+  .yz-cubuk[hidden], [data-sekme][hidden] { display: none; }
+  /* Düz yazı */
+  .yz[data-duz] { max-width: 860px; margin: 0 auto; padding: 6rem 1.2rem 3rem; }
+  .yz[data-duz] .yz-sahne, .yz[data-duz] .yz-cubuk, .yz[data-duz] .yz-olay { display: none; }
+  .yz[data-duz] [data-sekme][hidden] { display: block; }
+  .yz[data-duz] .yz-yer { margin-bottom: 1.4rem; }
+  .yz[data-duz] .yz-bas { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+  /* Yüzey */
+  .yz:not([data-duz]) { position: fixed; inset: 0; z-index: 5; background: var(--zemin); }
+  .yz:not([data-duz]) .yz-sahne { position: absolute; inset: 0; }
+  .yz-sahne canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; outline: none; }
+  .yz:not([data-duz]) .yz-etiketler { display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .yz-etiket { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; font: inherit; text-align: center; color: var(--metin); background: rgba(3, 22, 15, 0.86); border: 1px solid var(--cizgi-parlak); border-radius: 8px; padding: 0.22rem 0.65rem 0.28rem; line-height: 1.2; transition: opacity 0.25s, background 0.15s; }
+  .yz-etiket b { display: block; color: var(--vurgu); font-size: 0.95rem; } .yz-etiket span { font-size: 0.86rem; }
+  .yz-etiket:hover, .yz-etiket:focus-visible { background: #0f4a34; } .yz-etiket.gizli, .yz-etiket.disarida { opacity: 0; pointer-events: none; }
+  .yz:not([data-duz]) .yz-ipucu:not([hidden]) { display: block; position: absolute; left: 0; top: 0; width: 300px; pointer-events: none; z-index: 4; background: rgba(2, 16, 11, 0.95); border: 1px solid var(--cizgi-parlak); border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.95rem; line-height: 1.4; }
+  .yz-ipucu b { display: block; color: var(--vurgu); }
+  .yz:not([data-duz]) .yz-bas { position: absolute; left: 18px; top: 74px; display: flex; align-items: center; gap: 0.8rem; z-index: 3; background: rgba(3, 22, 15, 0.9); border: 1px solid var(--cizgi); border-radius: 10px; padding: 0.3rem 0.4rem 0.3rem 0.8rem; }
+  .yz-bas h1 { font-size: 1.5rem; margin: 0; } .yz-bas a { font-size: 0.92rem; }
+  .yz-don { display: none; } .yz[data-odak]:not([data-duz]) .yz-don { display: inline-flex; }
+  .yz:not([data-duz]) .yz-yardim { display: block; position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-size: 0.9rem; color: var(--soluk); pointer-events: none; text-shadow: 0 1px 4px #000; }
+  .yz[data-odak] .yz-yardim { opacity: 0; }
+  .yz:not([data-duz]) .yz-komsu { position: absolute; right: 18px; bottom: 10px; display: flex; gap: 1.2rem; font-size: 0.92rem; } .yz[data-odak] .yz-komsu { display: none; } .yz[data-duz] .yz-komsu { display: flex; justify-content: space-between; }
+  .yz:not([data-duz]) .yz-yer { position: absolute; right: 16px; top: 74px; bottom: 16px; height: fit-content; max-height: calc(100vh - 90px); width: min(470px, 44vw); box-sizing: border-box; overflow: auto; z-index: 3; margin: 0; padding: 1rem 1.2rem 1.1rem 3.2rem; font-size: 1.16rem; line-height: 1.42; border-radius: 4px 12px 12px 4px; visibility: hidden; opacity: 0; transform: translateX(26px); transition: opacity 0.35s, transform 0.35s, visibility 0s 0.35s; }
+  .yz:not([data-duz]) .yz-yer.acik { visibility: visible; opacity: 1; transform: none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+  .yz-yer header { position: relative; padding-right: 2.4rem; } .yz-yer header h2 { margin: 0; padding: 0; } .yz-yer header h2::before { content: none !important; } .yz-yer header p { margin: 0.35rem 0 0.3rem; color: var(--vurgu); }
+  .yz-kapat { position: absolute; right: -0.3rem; top: -0.3rem; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: none; border: 0; cursor: pointer; }
+  .yz-cubuk { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0 0.7rem; }
+  .yz-sekme { font: inherit; font-size: 1.02rem; color: var(--soluk); background: rgba(3, 26, 17, 0.45); border: 1px solid var(--cizgi); border-radius: 999px; padding: 0.1rem 0.75rem; cursor: pointer; } .yz-sekme[aria-pressed='true'] { color: #10291d; background: var(--vurgu); border-color: var(--vurgu); }
+  .yz-yer p { margin: 0 0 0.6rem; } .yz-yer .katex-display { margin: 0.5rem 0; }
+  .yz-kay { display: block; margin: 0.35rem 0; font-size: 1.05rem; } .yz-kay b { float: right; font-weight: 400; color: #ffe08a; } .yz-kay input { width: 100%; }
+  .yz-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.3rem 0 0.5rem; } .yz-sec span { width: 100%; } .yz [aria-pressed='true'].dugme { border-color: var(--vurgu); color: var(--vurgu); }
+  .yz-not { font-size: 0.98rem; color: var(--soluk); }
+  .yz:not([data-duz]) .yz-yer figure.ka { width: 100%; left: 0; transform: none; margin: 0.4rem 0; padding: 0.6rem 0.7rem; } .yz:not([data-duz]) .yz-yer .ka-iki { grid-template-columns: 1fr; gap: 0.5rem; } .yz:not([data-duz]) .yz-yer .ka-grafik { overflow: visible; } .yz:not([data-duz]) .yz-yer .ka-grafik text { font-size: 17px; } .yz:not([data-duz]) .yz-yer .ka-iki > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0.1rem 0.9rem; } .yz:not([data-duz]) .yz-yer .ka-iki > div:last-child > :is(.hud-kutu, .ka-satir) { grid-column: 1 / -1; } .yz:not([data-duz]) .yz-yer .ka-yaz { display: block !important; min-width: 0; } .yz:not([data-duz]) .yz-yer .ka-yaz input { display: block; width: 100% !important; box-sizing: border-box; margin: 0.2rem 0 0; } .yz:not([data-duz]) .yz-yer .ka-sonuc { font-size: 0.95rem; line-height: 1.4; } .yz:not([data-duz]) .yz-yer .ka-disk { max-height: 130px; width: 100%; }
+  .yz:not([data-duz]) .yz-olay { position: absolute; left: 18px; bottom: 44px; width: min(400px, 40vw); z-index: 3; background: rgba(3, 24, 16, 0.94); border: 1px solid var(--cizgi-parlak); border-radius: 12px; padding: 0.9rem 1.1rem 1rem; font-size: 1.08rem; line-height: 1.45; transition: opacity 0.3s; }
+  .yz[data-odak] .yz-olay { opacity: 0; pointer-events: none; } .yz-olay p { margin: 0 0 0.7rem; } .yz-olay [data-gor] { display: none; } .yz-olay[data-durum='takili'] [data-gor~='takili'], .yz-olay[data-durum='cekili'] [data-gor~='cekili'], .yz-olay[data-durum='soru'] [data-gor~='soru'], .yz-olay[data-durum='sokulu'] [data-gor~='sokulu'] { display: block; }
+  .yz .dugme.birincil { background: var(--vurgu); border-color: var(--vurgu); color: #10291d; }
+</style>
+
+<script>
+  import { sayfada } from '../../../scripts/sayfa';
+  import { webglVar } from '../../../scripts/sahne3b';
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-yuzey-kart]:not([data-hazir])').forEach(async (kok) => {
+      kok.dataset.hazir = '';
+      if (!webglVar()) { kok.setAttribute('data-duz', ''); kok.querySelectorAll('[data-duz-dugme]').forEach((b) => b.remove()); return; }
+      const { kartSahnesiKur } = await import('../../../scripts/elektronik/kart/kart-sahne');
+      if (kok.isConnected) kartSahnesiKur(kok);
+    });
+  });
+</script>

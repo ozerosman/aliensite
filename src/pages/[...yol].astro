@@ -164,9 +164,18 @@ const aracUstte = !!konu && (konu.entry.data.aracUstte ?? bolum.aracUstte ?? fal
   )
 }
 
+{/* ---------------- YÜZEY SAYFASI: içerik ekranı kendisi kurar ---------------- */}
+{
+  tur === 'konu' && konu && Icerik && konu.entry.data.duzen === 'yuzey' && (
+    <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin aracSayfa>
+      <Icerik />
+    </Base>
+  )
+}
+
 {/* ---------------- KONU SAYFASI ---------------- */}
 {
-  tur === 'konu' && konu && Icerik && (
+  tur === 'konu' && konu && Icerik && konu.entry.data.duzen !== 'yuzey' && (
     <Base baslik={konu.baslik} aciklama={konu.ozet} konum={konum} dunya={bolum.dunya} sakin aracSayfa={aracUstte}>
       <div class="sarici dar">
         <header class="sayfa-bas" data-sikisik={aracUstte ? '' : undefined}>

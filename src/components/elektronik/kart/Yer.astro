@@ -1,0 +1,32 @@
+---
+// Yüzeyde bir yer. bilesen verilirse kartın üstüne o bileşenin 3B modeli konur; yaklaşınca açılır ve "İçi" yaprağı kendiliğinden eklenir.
+//   <Yer id="c1" ad="C1" is="süzme" x={-50} y={-6} r={60} bilesen="elektrolitik"> <Sekme ad="…">…</Sekme> </Yer>
+import { bilesenBul } from '../../../scripts/elektronik/bilesenler.ts';
+import Hud from '../../gorsel/Hud.astro';
+interface Props {
+  id: string; ad: string; /** Etiketin ikinci satırı: karttaki işi */ is: string; x: number; y: number;
+  /** Bakış noktasının yüksekliği ve kameranın uzaklığı (mm) */ z?: number; r: number; /** Etiketin ve tıklanan alanın yeri, bakış noktasından ayrıysa */ ex?: number; ey?: number; az?: number; yuk?: number;
+  /** Modelin kart yüzeyinden yüksekliği (mm) ve kendi çevresinde dönüşü (derece) */ kot?: number; don?: number;
+  /** Etiketin duracağı yükseklik ve tıklanan alanın yarıçapı */ tepe?: number; alan?: number;
+  bilesen?: string;
+}
+const { id, ad, is: gorev, bilesen, ...y } = Astro.props;
+const t = bilesen ? bilesenBul(bilesen) : null;
+---
+<section class="yz-yer yazi" data-yer={id} data-ad={ad} data-is={gorev} data-x={y.x} data-y={y.y} data-z={y.z} data-ex={y.ex} data-ey={y.ey} data-r={y.r} data-az={y.az} data-yuk={y.yuk} data-kot={y.kot} data-don={y.don} data-tepe={y.tepe} data-alan={y.alan} data-bilesen={bilesen}>
+  <header><h2>{ad}</h2><p>{t ? t.ad : gorev}</p><button type="button" class="yz-kapat" data-karta aria-label="Karta dön">×</button></header>
+  <div class="yz-cubuk" data-cubuk role="group" aria-label={`${ad} yaprakları`}></div>
+  <div data-ic>
+    <slot />
+    {t && (
+      <div data-sekme="İçi" data-model-ic><h3 class="yz-duz-bas">İçi</h3>
+        {t.parcalar.some((p) => p.acilma) && <label class="yz-kay">Kabuk <b></b><input type="range" min="0" max="1" step="0.01" value="1" data-ac aria-label="Kabuğu aç" /></label>}
+        {(t.secenekler ?? []).map((s) => <div class="yz-sec" role="group" aria-label={s.ad}><span>{s.ad}</span>{s.secenekler.map((o) => <button type="button" class="dugme" data-sec={s.id} data-deger={o.id} aria-pressed={o.id === s.varsayilan ? 'true' : 'false'}>{o.ad}</button>)}</div>)}
+        {(t.kaydiricilar ?? []).map((k) => <label class="yz-kay">{k.ad} <b>{k.yaz(k.varsayilan)}</b><input type="range" data-kay={k.id} min={k.min} max={k.max} step={k.adim} value={k.varsayilan} /></label>)}
+        <Hud baslik={t.calistir.hud.baslik} nokta="sonuc" satirlar={t.calistir.hud.satirlar} />
+        <p class="yz-not">Kırmızı noktalar artı yük, mavi noktalar eksi yük, sarı çizgiler aradaki alan. Fareyi bir parçanın üstüne getirince adı çıkıyor.</p>
+      </div>
+    )}
+    {t?.neden && <div data-sekme="Neden böyle?"><h3 class="yz-duz-bas">Neden böyle?</h3><p>{t.neden}</p><p class="yz-not">{t.kaynak}</p></div>}
+  </div>
+</section>
