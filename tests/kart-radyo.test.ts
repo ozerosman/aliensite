@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as I from '../src/scripts/elektronik/kart/istasyon.ts';
+import * as D from '../src/scripts/elektronik/kart/direnc-tak.ts';
+import { RADYO_YERLERI as Y } from '../src/scripts/elektronik/kart/radyo-yerler.ts';
+import { bilesenBul } from '../src/scripts/elektronik/bilesenler.ts';
+test('sargı ortadayken L en büyük, frekans en küçük; uçlara simetrik', () => { assert.ok(I.endukt(0) > I.endukt(0.5) && I.endukt(0.5) === I.endukt(-0.5)); assert.ok(I.frekans(I.endukt(0)) < I.frekans(I.endukt(1))); });
+test('istasyon çubuğun üstünde bulunabiliyor ve başta duyulmuyor', () => { const u = I.dogruYer(); assert.ok(u > 0.2 && u < 0.95, String(u)); assert.ok(Math.abs(I.sinyal(u) - 1) < 1e-6); assert.ok(I.sinyal(0) < 0.25); });
+test('yarı güç bant genişliği f0/Q', () => { const f0 = 1e6, f = f0 * (1 + 1 / (2 * I.AYAR.Q)); assert.ok(Math.abs(I.yanit(f, f0) - Math.SQRT1_2) < 0.01); });
+test('dört dirençten yalnız 1 kΩ doğru', () => { assert.deepEqual([100, 1e3, 1e4, 1e6].map(D.sonuc), ['yandi', 'iyi', 'los', 'sonuk']); assert.ok(D.yanmaSuresi(0.1) < 1.5 && D.yanmaSuresi(0.01) === Infinity); assert.ok(D.guc(1e3) < 0.25 && D.guc(100) > 0.25); });
+test('radyo yerleri: her bileşen kayıtlı, kart üstündekiler birbirinin üstüne binmiyor', () => { const L = Object.values(Y); for (const y of L) assert.ok(bilesenBul(y.bilesen!)); for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y) > 8, `${L[i].kod} ${L[j].kod}`); });

@@ -8,20 +8,27 @@ import { animAcik } from '../../ayarlar.js';
 import { sozlukRenkleri } from '../../gorsel/renkler';
 import { hudYaz } from '../../gorsel/hud';
 import { bilesenBul } from '../bilesenler.ts';
-import { AILE_MODELLERI } from '../kondansator.aile.ts';
+import { AILE_MODELLERI as KOND } from '../kondansator.aile.ts';
+import { AILE_MODELLERI as BOBIN } from '../bobin.aile.ts';
+import { AILE_MODELLERI as DIRENC } from '../direnc.model.ts';
 import { birimYaz, ondalik } from '../direnc-fizik.ts';
 import type { BilesenModeli, BilesenTanimi } from '../tanim.ts';
 import { RADYO, type KartTanimi, type N } from './radyo.ts';
 import { kartDokusu, parcalariKur } from './kart-parcalar.ts';
+import { RADYO_YERLERI } from './radyo-yerler.ts';
 import * as L from './lamba.ts';
+import { olayKur, type Olay } from './olaylar.ts';
+
+const AILE_MODELLERI = { ...KOND, ...BOBIN, ...DIRENC };
+const YERLER: Record<string, typeof RADYO_YERLERI> = { radyo: RADYO_YERLERI };
 
 const KARTLAR: Record<string, KartTanimi> = { radyo: RADYO };
 const kis = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const RAD = Math.PI / 180;
 /** Büyütülmüş çizimler: parça açılmadan görünmez. */
-const BUYUTME = new Set(['domain', 'tane', 'oksit', 'onarim', 'cift-katman']);
+const BUYUTME = new Set(['domain', 'tane', 'oksit', 'onarim', 'cift-katman', 'boylar']);
 
-interface Yer {
+export interface Yer {
   id: string; el: HTMLElement; etiket: HTMLButtonElement; x: number; y: number; ex: number; ey: number; z: number; r: number; az: number; yuk: number;
   tanim?: BilesenTanimi; model?: BilesenModeli; kok?: THREE.Group; ac: number;
   parcalar: { id: string; o: THREE.Object3D; taban: THREE.Vector3; mal: { m: THREE.Material & { opacity: number }; tam: number }[] }[];
@@ -59,16 +66,25 @@ export function kartSahnesiKur(kok: HTMLElement) {
     const y: Yer = { id: d.yer!, el: e, etiket: b, x: Number(d.x), y: Number(d.y), ex: Number(d.ex ?? d.x), ey: Number(d.ey ?? d.y), z: Number(d.z ?? 0), r: Number(d.r), az: Number(d.az ?? -72), yuk: Number(d.yuk ?? 34), ac: 0, parcalar: [] };
     b.addEventListener('click', () => git(y)); return y;
   });
+  // Komşular: radyonun öteki sayfalara ait parçaları. Yerinde durur, küçük etiketi kendi sayfasına götürür.
+  const komsular = Object.entries(YERLER[kok.dataset.kart!] ?? {}).filter(([id]) => !yerler.some((y) => y.id === id)).map(([id, v]) => {
+    const e = document.createElement('a'); e.className = 'yz-etiket yz-komsu-e'; e.textContent = v.kod; e.href = `../${v.sayfa}/#${id}`; e.title = `${v.ad}: ${v.is}`; etiketKap.append(e); return { id, v, e, kok: null as THREE.Group | null, model: null as BilesenModeli | null };
+  });
+  function komsuKur(q: (typeof komsular)[number]) {
+    const t = bilesenBul(q.v.bilesen!), sec: Record<string, string> = {}; for (const s of t.secenekler ?? []) sec[s.id] = s.varsayilan; for (const s of t.kaydiricilar ?? []) sec[s.id] = String(s.varsayilan);
+    if (q.v.vekil) return; const m = AILE_MODELLERI[q.v.bilesen!](t, { secenekler: sec, aki: sozluk.aki, renkler: sozluk }); q.model = m; q.kok = new THREE.Group(); q.kok.position.set(q.v.x, q.v.y, q.v.kot ?? 0); q.kok.rotation.z = (q.v.don ?? 0) * RAD; q.kok.add(m.kok); m.calistir(false);
+    for (const p of t.parcalar) { const o = m.parcalar.get(p.id)!; if (BUYUTME.has(p.id)) o.visible = false; o.traverse((a) => { if ((a as THREE.Mesh).isMesh) a.castShadow = a.receiveShadow = true; }); } sahne.add(q.kok); onuAc(); golge();
+  }
   function modelKur(y: Yer) {
     const id = y.el.dataset.bilesen; if (!id || y.model) return;
     const t = bilesenBul(id), sec: Record<string, string> = {}; for (const s of t.secenekler ?? []) sec[s.id] = s.varsayilan; for (const s of t.kaydiricilar ?? []) sec[s.id] = String(s.varsayilan);
     y.el.querySelectorAll<HTMLInputElement>('[data-kay]').forEach((e) => (sec[e.dataset.kay!] = e.value));
     const m = AILE_MODELLERI[id](t, { secenekler: sec, aki: sozluk.aki, renkler: sozluk }); y.tanim = t; y.model = m; y.kok = new THREE.Group(); y.kok.position.set(y.x, y.y, Number(y.el.dataset.kot ?? 0)); y.kok.rotation.z = Number(y.el.dataset.don ?? 0) * RAD; y.kok.add(m.kok); sahne.add(y.kok);
     for (const p of t.parcalar) { const n = m.parcalar.get(p.id)!, mal: Yer['parcalar'][0]['mal'] = []; n.traverse((a) => { const q = a as THREE.Mesh; if (!q.isMesh) return; q.castShadow = !BUYUTME.has(p.id); q.receiveShadow = true; q.userData.parca = p.id; for (const x of ([] as THREE.Material[]).concat(q.material)) if (!mal.some((z) => z.m === x)) mal.push({ m: x, tam: x.opacity }); }); y.parcalar.push({ id: p.id, o: n, taban: n.position.clone(), mal }); }
-    m.calistir(false); acUygula(y, 0); hud(y); golge();
+    m.calistir(false); acUygula(y, 0); hud(y); golge(); olayEki?.model?.(y);
   }
   function acUygula(y: Yer, u: number) {
-    y.ac = u; if (!y.tanim) return;
+    y.ac = u; if (!y.tanim) return; if (y.el.dataset.vekil && y.kok) { y.kok.visible = y === odak || u > 0.02; cevre.r1.goster(!y.kok.visible && !lam.bos); cevre.r1.ayak(y.kok.visible); }
     for (const p of y.parcalar) { const a = y.tanim.parcalar.find((t) => t.id === p.id)!.acilma; if (BUYUTME.has(p.id)) p.o.visible = u > 0.35; if (!a) continue; p.o.position.copy(p.taban).addScaledVector(new THREE.Vector3(...a.yon).normalize(), a.mesafe * u); if (a.opaklikAcik !== undefined) for (const m of p.mal) { m.m.opacity = m.tam + (a.opaklikAcik - m.tam) * u; m.m.transparent = u > 0 || m.tam < 1; m.m.depthWrite = m.m.opacity > 0.98; } p.o.traverse((q) => { if ((q as THREE.Mesh).isMesh && a.opaklikAcik !== undefined) q.castShadow = u < 0.5; }); }
     const s = y.el.querySelector<HTMLInputElement>('[data-ac]'); if (s && document.activeElement !== s) s.value = String(u);
   }
@@ -84,14 +100,18 @@ export function kartSahnesiKur(kok: HTMLElement) {
   }
 
   // ---- Kamera: hedef, uzaklık, açı ----
-  const bas = { x: 0, y: -2, z: 0, r: 330, az: -90, yuk: 62 }; const sim = { ...bas }, hed = { ...bas }; let odak: Yer | null = null, elleAc: Yer | null = null, kay = 0, kayH = 0;
-  const genelR = () => { const a = kamera.aspect, h = Math.tan(16 * RAD); return Math.max((k.en * 0.56) / (h * a), (k.boy * 0.6) / h); };
+  // Bütün kart: kart ve bu sayfanın kart dışındaki yerleri (adaptör)
+  const solu = Math.min(-k.en / 2, ...yerler.map((y) => y.x - (y.x < -k.en / 2 ? 34 : 0))), genis = (k.en / 2 - solu) / k.en;
+  const bas = { x: (solu + k.en / 2) / 2, y: -2, z: 0, r: 330, az: -90, yuk: 62 }; const sim = { ...bas }, hed = { ...bas }; let odak: Yer | null = null, elleAc: Yer | null = null, kay = 0, kayH = 0;
+  const genelR = () => { const a = kamera.aspect, h = Math.tan(16 * RAD); return Math.max((k.en * genis * 0.56) / (h * a), (k.boy * 0.6) / h); };
   const yuzde = (e: HTMLElement) => (e.offsetWidth + 28) / Math.max(1, kap.clientWidth);
   function odakla(y: Yer | null) {
     if (odak === y) return; if (odak) { odak.el.classList.remove('acik'); odak.model?.calistir(false); } odak = y; elleAc = null; kok.toggleAttribute('data-odak', !!y); ipucu(null);
     if (y) { modelKur(y); y.el.classList.add('acik'); y.model?.calistir(true); if (!animAcik()) y.model?.adim(0.8); } kayH = y ? yuzde(y.el) / 2 : 0;
-    yerler.forEach((q) => q.etiket.setAttribute('aria-pressed', String(q === y))); golge(); iste();
+    onuAc(); yerler.forEach((q) => q.etiket.setAttribute('aria-pressed', String(q === y))); golge(); iste();
   }
+  /** Yaklaşılan parçanın önünü kapatan komşu, odak bitene kadar çekilir. */
+  function onuAc() { for (const q of komsular) { if (!q.kok) continue; const u = odak ? q.v.x - odak.x : 0, v = odak ? q.v.y - odak.y : 0; q.kok.visible = !odak || Math.hypot(u, v) > odak.r * 0.5 || u * Math.cos(odak.az * RAD) + v * Math.sin(odak.az * RAD) < 4; } }
   function git(y: Yer) { Object.assign(hed, { x: y.x, y: y.y, z: y.z, r: y.r, az: y.az, yuk: y.yuk }); odakla(y); if (!animAcik()) Object.assign(sim, hed); iste(); }
   function karta() { Object.assign(hed, bas, { r: genelR() }); odakla(null); if (!animAcik()) Object.assign(sim, hed); iste(); }
   function kameraYaz() {
@@ -109,21 +129,26 @@ export function kartSahnesiKur(kok: HTMLElement) {
       for (let i = 0; i < 6; i++) { const c = konmus.find(([a, b, m, n]) => ex < a + m + 4 && ex + bw > a - 4 && ey < b + n + 4 && ey + bh > b - 4); if (!c) break; ey = c[1] - bh - 5; }
       konmus.push([ex, ey, bw, bh]); y.etiket.style.transform = `translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px)`; y.etiket.classList.toggle('disarida', ex < -bw || ex > w || ey < ust_ - bh || ey > h);
     }
+    for (const q of komsular) { // komşu etiketi yer bulamazsa çekilir
+      q.e.classList.toggle('gizli', !!odak); if (odak) continue; v3.set(q.v.x, q.v.y, q.v.tepe ?? 8).project(kamera); const bw = q.e.offsetWidth || 34, bh = q.e.offsetHeight || 22, ex = (v3.x * 0.5 + 0.5) * w - bw / 2, ey = (-v3.y * 0.5 + 0.5) * h - bh / 2;
+      const dolu = konmus.some(([a, b, m, n]) => ex < a + m + 3 && ex + bw > a - 3 && ey < b + n + 3 && ey + bh > b - 3); if (!dolu) konmus.push([ex, ey, bw, bh]); q.e.style.transform = `translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px)`; q.e.classList.toggle('disarida', dolu || ex < 0 || ex + bw > w || ey < ust_ || ey + bh > h);
+    }
   }
 
   // ---- Fiş ve ışık ----
-  let takili = true, V: number = L.LAMBA.V0, fisU = 0, cekildi = 0; const olay = kok.querySelector<HTMLElement>('[data-olay]')!;
-  const lam = { R: L.LAMBA.R as number, C: L.LAMBA.C as number, sokulu: false }; const Cc = () => (lam.sokulu ? 0 : lam.C);
+  let olayEki: Olay | null = null, takili = true, V: number = L.LAMBA.V0, fisU = 0, cekildi = 0; const olay = kok.querySelector<HTMLElement>('[data-olay]')!;
+  const lam = { R: L.LAMBA.R as number, C: L.LAMBA.C as number, sokulu: false, /** R1'in yeri boş ya da LED yanık: akım yok */ bos: false, yanik: false };
+  const akimI = () => (lam.bos || lam.yanik ? 0 : L.akim(V, lam.R)); const Cc = () => (lam.sokulu ? 0 : lam.C);
   const fazlar = { giris: 0, isik: 0 }; const NOK = 26;
   const yolKur = (n: N[]) => { const b = [0]; for (let i = 1; i < n.length; i++) b.push(b[i - 1] + Math.hypot(n[i][0] - n[i - 1][0], n[i][1] - n[i - 1][1])); return (s: number, v: THREE.Vector3) => { const u = s * b[b.length - 1]; let i = 1; while (i < b.length - 1 && b[i] < u) i++; const t = (u - b[i - 1]) / (b[i] - b[i - 1] || 1); v.set(n[i - 1][0] + (n[i][0] - n[i - 1][0]) * t, n[i - 1][1] + (n[i][1] - n[i - 1][1]) * t, 0.5); }; };
   const yollar = { giris: yolKur(k.yol.giris), isik: yolKur(k.yol.isik) };
   const nokG = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 10, 8), new THREE.MeshBasicMaterial({ color: sozluk.aki, toneMapped: false }), NOK * 2); nokG.frustumCulled = false; sahne.add(nokG); const mt = new THREE.Matrix4();
  
   function lambaYaz() {
-    const I = L.akim(V, lam.R); cevre.lamba.isik(L.parlaklik(I)); cevre.fis.cek(fisU);
+    const I = akimI(); cevre.lamba.isik(L.parlaklik(I)); cevre.fis.cek(fisU);
     let n = 0; const koy = (f: (s: number, v: THREE.Vector3) => void, faz: number, adet: number) => { for (let i = 0; i < adet; i++) { f((i / adet + faz) % 1, v3); nokG.setMatrixAt(n++, mt.makeTranslation(v3)); } };
     if (takili) koy(yollar.giris, fazlar.giris, 14); if (I > 2e-6) koy(yollar.isik, fazlar.isik, 24); nokG.count = n; nokG.instanceMatrix.needsUpdate = true;
-    const d = new Date(); cevre.saat.yaz(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+    const d = new Date(); cevre.saat.yaz(olayEki?.ekran?.() ?? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
     kok.querySelectorAll<HTMLElement>('[data-lv]').forEach((e) => { const m = e.dataset.lv; e.textContent = m === 'v' ? `${ondalik(V, 1)} V` : m === 'i' ? birimYaz(I, 'A') : m === 'tau' ? (Cc() ? birimYaz(lam.R * lam.C, 's') : '0 s') : m === 'son' ? (Cc() ? birimYaz(L.sonmeSuresi(lam.R, lam.C), 's') : 'hemen') : ''; });
     kok.querySelectorAll<HTMLButtonElement>('[data-fis]').forEach((b) => (b.textContent = takili ? 'Fişi çek' : 'Fişi tak'));
   }
@@ -141,7 +166,7 @@ export function kartSahnesiKur(kok: HTMLElement) {
   const parcaBul = () => { if (!odak?.kok || !odak.tanim) return null; const h = isin.intersectObject(odak.kok, true).find((a) => (a.object as THREE.Mesh).isMesh && a.object.userData.parca && ((a.object as THREE.Mesh).material as THREE.Material).opacity > 0.2); return h ? odak.tanim.parcalar.find((p) => p.id === h.object.userData.parca)! : null; };
   const ip = kok.querySelector<HTMLElement>('[data-ipucu]')!;
   function ipucu(p: { ad: string; cumle: string } | null, e?: PointerEvent) { ip.hidden = !p; if (!p || !e) return; ip.querySelector('b')!.textContent = p.ad; ip.querySelector('span')!.textContent = p.cumle; const r = kap.getBoundingClientRect(); ip.style.transform = `translate(${Math.min(e.clientX - r.left + 18, r.width - 320)}px,${Math.min(e.clientY - r.top + 16, r.height - 130)}px)`; }
-  function sinirla() { hed.r = kis(hed.r, 9, genelR() * 1.12); hed.x = kis(hed.x, -k.en / 2, k.en / 2); hed.y = kis(hed.y, -k.boy / 2, k.boy / 2); hed.yuk = kis(hed.yuk, 8, 88); if (!animAcik()) Object.assign(sim, hed); iste(); }
+  function sinirla() { hed.r = kis(hed.r, 9, genelR() * 1.12); hed.x = kis(hed.x, solu, k.en / 2); hed.y = kis(hed.y, -k.boy / 2, k.boy / 2); hed.yuk = kis(hed.yuk, 8, 88); if (!animAcik()) Object.assign(sim, hed); iste(); }
   el.addEventListener('pointerdown', (e) => { bs = { x: e.clientX, y: e.clientY, d: 0, dn: !!odak || e.button === 2 }; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; ipucu(null); });
   el.addEventListener('pointermove', (e) => {
     if (bs) { const dx = e.clientX - bs.x, dy = e.clientY - bs.y; bs.d += Math.abs(dx) + Math.abs(dy); bs.x = e.clientX; bs.y = e.clientY; if (bs.dn) { hed.az -= dx * 0.35; hed.yuk += dy * 0.25; } else { const m = (2 * sim.r * Math.tan(16 * RAD)) / kap.clientHeight, c = Math.cos(sim.az * RAD), s = Math.sin(sim.az * RAD), f = (dy * m) / Math.max(0.35, Math.sin(sim.yuk * RAD)); hed.x += dx * m * s - f * c; hed.y += -dx * m * c - f * s; } sinirla(); return; }
@@ -171,7 +196,8 @@ export function kartSahnesiKur(kok: HTMLElement) {
     for (const y of yerler) { const h = y === odak ? 1 : 0; if (y.model && y !== elleAc && Math.abs(y.ac - h) > 0.001) { acUygula(y, !animAcik() || Math.abs(y.ac - h) < 0.01 ? h : y.ac + (h - y.ac) * (1 - Math.exp(-dt * 3.4))); s = true; golge(); } }
     if (animAcik()) {
       if (odak?.model) { odak.model.adim(dt); hud(odak); s = true; }
-      const I = L.akim(V, lam.R); V = L.adim(V, dt, takili, lam.R, Cc()); const fh = takili ? 0 : 1; if (Math.abs(fisU - fh) > 0.002) fisU += (fh - fisU) * (1 - Math.exp(-dt * 6)); fazlar.giris = (fazlar.giris + dt * 0.16) % 1; fazlar.isik = (fazlar.isik + dt * 0.13 * Math.min(2.4, Math.pow(I / 1e-3, 0.7))) % 1;
+      const I = akimI(); V = L.adim(V, dt, takili, lam.R, Cc()); const fh = takili ? 0 : 1; if (Math.abs(fisU - fh) > 0.002) fisU += (fh - fisU) * (1 - Math.exp(-dt * 6)); fazlar.giris = (fazlar.giris + dt * 0.16) % 1; fazlar.isik = (fazlar.isik + dt * 0.13 * Math.min(2.4, Math.pow(I / 1e-3, 0.7))) % 1;
+      if (olayEki?.adim?.(dt)) s = true;
       if (!takili) { cekildi += dt; if (cekildi > 1.6 && olay.dataset.durum === 'cekili') olay.dataset.durum = Cc() ? 'soru' : 'sokulu'; }
       lambaYaz(); if (takili || I > 2e-6 || cekildi < 2) s = true;
     }
@@ -179,7 +205,7 @@ export function kartSahnesiKur(kok: HTMLElement) {
   }
   function ciz() { kameraYaz(); etiketYaz(); renderer.render(sahne, kamera); }
   function dongu(t: number) {
-    kare = 0; const dt = Math.min(0.1, (t - son) / 1000); son = t; const s = ilerle(dt); ciz();
+    kare = 0; const dt = Math.min(0.1, Math.max(0, (t - son) / 1000)) /* ağır model kurulurken kare damgası geride kalabiliyor */; son = t; const s = ilerle(dt); ciz();
     yavas += (dt - yavas) * 0.06; if (yavas > 0.024 && oran > 0.75) { oran = Math.max(0.75, oran - 0.25); yavas = 0.016; renderer.setPixelRatio(oran); boyutla(); }
     if (s && !kare && !denetim && !document.hidden) kare = requestAnimationFrame(dongu);
   }
@@ -190,15 +216,18 @@ export function kartSahnesiKur(kok: HTMLElement) {
   const gorun = () => iste(); document.addEventListener('visibilitychange', gorun); window.addEventListener('uzayli:ayar', gorun);
   kok.querySelectorAll('[data-duz-dugme]').forEach((b) => b.addEventListener('click', () => { const d = kok.toggleAttribute('data-duz'); arkaDur(!d); window.scrollTo(0, 0); if (!d) requestAnimationFrame(() => { boyutla(); iste(); }); }));
   arkaDur(true);
+  olayEki = olayKur({ kok, olay, lam, cevre, yerler, yenile: () => { for (const y of yerler) if (y.el.dataset.vekil) acUygula(y, y.ac); lambaYaz(); golge(); iste(); }, ac: (y) => acUygula(y, y.ac) });
 
   logK('[data-lam-r]', (v) => (lam.R = v), (v) => birimYaz(v, 'Ω')); logK('[data-lam-c]', (v) => (lam.C = v), (v) => birimYaz(v, 'F'));
   boyutla(); Object.assign(sim, bas, { r: genelR() }); Object.assign(hed, sim); golge(); lambaYaz(); iste();
   // Modeller birer birer: ilk görüntü beklemesin
-  const sirada = [...yerler]; let zaman = 0; const kurSira = () => { const y = sirada.shift(); if (!y) return; modelKur(y); iste(); zaman = window.setTimeout(kurSira, 30); }; zaman = window.setTimeout(kurSira, 60);
+  const sirada = [...yerler], kSira = [...komsular]; let zaman = 0; const kurSira = () => { const y = sirada.shift(); if (y) modelKur(y); else { const q = kSira.shift(); if (!q) return; komsuKur(q); } iste(); zaman = window.setTimeout(kurSira, 30); }; zaman = window.setTimeout(kurSira, 60);
 
-  (kok as HTMLElement & { __kart?: unknown }).__kart = { atla: (sn: number) => { denetim = true; for (let i = 0; i < sn * 30; i++) ilerle(1 / 30); golge(); ciz(); }, git: (id: string) => git(yerler.find((y) => y.id === id)!), bilgi: () => renderer.info.render };
+  const ilk = yerler.find((y) => y.id === location.hash.slice(1)); if (ilk) git(ilk);
+
+  (kok as HTMLElement & { __kart?: unknown }).__kart = { atla: (sn: number) => { denetim = true; for (let i = 0; i < sn * 30; i++) ilerle(1 / 30); golge(); ciz(); }, git: (id: string) => git(yerler.find((y) => y.id === id)!), bilgi: () => renderer.info.render, kamera: () => ({ sim: { ...sim }, hed: { ...hed }, kay, kayH }) };
   ayrilirkenYap(() => {
     denetim = true; cancelAnimationFrame(kare); clearTimeout(zaman); ro.disconnect(); document.removeEventListener('visibilitychange', gorun); window.removeEventListener('uzayli:ayar', gorun); document.removeEventListener('keydown', tus); arkaDur(false);
-    for (const y of yerler) y.model?.yokEt(); sahne.traverse((a) => { const m = a as THREE.Mesh; m.geometry?.dispose(); for (const x of ([] as THREE.Material[]).concat(m.material ?? [])) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }); ortam.dispose(); renderer.dispose(); el.remove();
+    olayEki?.yokEt?.(); for (const y of yerler) y.model?.yokEt(); for (const q of komsular) q.model?.yokEt(); sahne.traverse((a) => { const m = a as THREE.Mesh; m.geometry?.dispose(); for (const x of ([] as THREE.Material[]).concat(m.material ?? [])) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }); ortam.dispose(); renderer.dispose(); el.remove();
   });
 }

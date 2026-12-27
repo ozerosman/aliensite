@@ -122,7 +122,7 @@ export const dunyalar: DunyaAyar[] = [
   { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre', yuzey: { yol: 'iz' },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Laboratuvar (v0.42): Fizik'in dünyası. Gece laboratuvarında çalışan bir Michelson girişimölçeri; kaydırınca ayna kayar, halkalar doğar.
-  { id: 'laboratuvar', ad: 'Fizikâinat', sahne: 'girisim', palet: 'laboratuvar', yuzey: { yol: 'isin' },
+  { id: 'laboratuvar', ad: 'Zerregâh', sahne: 'girisim', palet: 'laboratuvar', yuzey: { yol: 'isin' },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Rasat (v0.41): Astronomi'nin dünyası. Sahne, konumdaki gerçek gece göğü; gündüz girilirse o akşamın göğü.
   { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat', yuzey: { yol: 'takimyildiz' },
@@ -164,7 +164,7 @@ export const bolumler: BolumAyar[] = [
   {
     id: 'fizik',
     baslik: 'Fizik',
-    ozAd: { ad: 'Fizikâinat', kok: 'fizik + kâinat' },
+    ozAd: { ad: 'Zerregâh', kok: 'zerre + gâh (yer)' },
     aciklama: 'Ders notları, sezgi, matematik ve simülasyonlar.',
     dunya: 'laboratuvar',
     kapi: true,

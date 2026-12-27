@@ -1,5 +1,5 @@
 // KARTIN ÖTEKİ PARÇALARI (Three.js): fiş, diyotlar, regülatör, alıcı çipi, saat, bobin, hoparlör, LED. Gerçek ölçüde, sade.
-// Yalnız kondansatörlerin içi açılıyor; bunlar devrenin geri kalanı görünsün diye var.
+// Yalnız radyo-yerler.ts'teki parçaların içi açılıyor; bunlar devrenin geri kalanı görünsün diye var.
 import * as THREE from 'three';
 import type { KartTanimi, N } from './radyo.ts';
 
@@ -36,8 +36,9 @@ export function kartDokusu(k: KartTanimi, renk: { maske: string; bakir: string; 
 export interface Lamba { isik(p: number): void }
 export interface Saat { yaz(metin: string): void }
 export interface Fis { cek(u: number): void }
+export interface R1 { goster(a: boolean): void; /** Açılan modelin altındaki bacak dirsekleri */ ayak(a: boolean): void; bant(renkler: string[]): void; /** 0 soğuk, 1 kararmış */ yanik(u: number): void }
 
-export function parcalariKur(k: KartTanimi): { kok: THREE.Group; lamba: Lamba; saat: Saat; fis: Fis } {
+export function parcalariKur(k: KartTanimi): { kok: THREE.Group; lamba: Lamba; saat: Saat; fis: Fis; r1: R1 } {
   const g = new THREE.Group();
   const siyah = M('#17191b', 0.55), metal = M('#cfd4dc', 0.28, 1), altin = M('#d9a94f', 0.3, 1), beyaz = M('#e9e7df', 0.6), bakir = M('#b8703c', 0.35, 1);
   const ek = (geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, ust: THREE.Object3D = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; ust.add(o); return o; };
@@ -48,11 +49,16 @@ export function parcalariKur(k: KartTanimi): { kok: THREE.Group; lamba: Lamba; s
   for (const [x, y, r] of k.pedler) ek(new THREE.RingGeometry(r * 0.45, r, 24), altin, x, y, 0.03).castShadow = false;
   // Güç girişi ve fiş
   ek(kutu(13, 10, 10), siyah, -104, 0, 5); ek(sil(3.4, 0.6).rotateZ(0).rotateY(Math.PI / 2), M('#050505', 0.9), -110.6, 0, 5);
-  const fis = new THREE.Group(); { ek(sil(4.6, 15, 4.2).rotateY(Math.PI / 2), M('#22262b', 0.6), -119, 0, 5, fis); ek(sil(2.7, 9).rotateY(Math.PI / 2), metal, -108, 0, 5, fis); tel([V(-126, 0, 5), V(-134, 0, 5), V(-146, -6, 1), V(-164, -8, 0), V(-220, 10, 0)], 1.9, M('#22262b', 0.7), fis); } g.add(fis);
+  const fis = new THREE.Group(); { ek(sil(4.6, 15, 4.2).rotateY(Math.PI / 2), M('#22262b', 0.6), -119, 0, 5, fis); ek(sil(2.7, 9).rotateY(Math.PI / 2), metal, -108, 0, 5, fis); } g.add(fis);
+  const kablo = tel([V(-126, 0, 5), V(-176, 0, 2)], 1.9, M('#22262b', 0.7)); let kabloU = -1;
+  /** Kablo: bir ucu fişte, öbürü adaptörde sabit */
+  const kabloYaz = (u: number) => { if (Math.abs(u - kabloU) < 1e-3) return; kabloU = u; const x = -126 - 26 * u, y = -3 * u; kablo.geometry.dispose(); kablo.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x, y, 5), V(x - 6, y, 4.6), V(-152 - 8 * u, -9 - 11 * u, -3.6), V(-168, -4 - 5 * u, -1), V(-176, 0, 2)], false, 'centripetal'), 48, 1.9, 10); }; kabloYaz(0);
   // Köprü: dört diyot
   for (const [x, y] of [[-76, 11], [-76, 5], [-76, -5], [-76, -11]] as N[]) { ek(sil(1.35, 5.2).rotateY(Math.PI / 2), siyah, x, y, 1.9); ek(sil(1.38, 0.7).rotateY(Math.PI / 2), beyaz, x + 1.7, y, 1.9); tel([V(x - 6, y, 0), V(x - 6, y, 1.6), V(x - 5.4, y, 1.9), V(x + 5.4, y, 1.9), V(x + 6, y, 1.6), V(x + 6, y, 0)], 0.38, metal); }
-  // R1 (10 kΩ: kahve, siyah, turuncu, altın)
-  { const gv = ek(sil(1.15, 6).rotateY(Math.PI / 2), M('#d8c08f', 0.6), -64, -50, 1.7); for (const [i, r] of ['#6b3a1c', '#111', '#e07a1f', '#c9a44a'].entries()) ek(sil(1.19, 0.6).rotateY(Math.PI / 2), M(r, 0.6), -1.9 + i * 1.2, 0, 0, gv); tel([V(-70, -50, 0), V(-70, -50, 1.4), V(-69.4, -50, 1.7), V(-58.6, -50, 1.7), V(-58, -50, 1.4), V(-58, -50, 0)], 0.32, metal); }
+  // R1: bantları değişebilir, sökülebilir (ilk hâli 10 kΩ: kahve, siyah, turuncu, altın)
+  const r1 = new THREE.Group(), r1Bant: THREE.MeshStandardMaterial[] = [], r1Govde = M('#d8c08f', 0.6); g.add(r1);
+  { const gv = ek(sil(1.15, 6).rotateY(Math.PI / 2), r1Govde, -64, -50, 1.7, r1); for (const [i, r] of ['#7a4220', '#15161a', '#f07f1f', '#c9a13b'].entries()) { const m = M(r, 0.6); r1Bant.push(m); ek(sil(1.19, 0.6).rotateY(Math.PI / 2), m, -1.9 + i * 1.2, 0, 0, gv); } tel([V(-70, -50, 0), V(-70, -50, 1.4), V(-69.4, -50, 1.7), V(-58.6, -50, 1.7), V(-58, -50, 1.4), V(-58, -50, 0)], 0.32, metal, r1); }
+  const r1Ayak = new THREE.Group(); r1Ayak.visible = false; g.add(r1Ayak); for (const x of [-70, -58]) ek(sil(0.3, 1.7), metal, x, -50, 0.85, r1Ayak);
   // LED, Ø5
   const ledMal = new THREE.MeshStandardMaterial({ color: '#7a1f12', roughness: 0.18, transparent: true, opacity: 0.86, emissive: '#ff4a1c', emissiveIntensity: 0 });
   ek(sil(2.5, 5.6), ledMal, -47.45, -50, 4.6); ek(new THREE.SphereGeometry(2.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), ledMal, -47.45, -50, 7.4); ek(sil(2.95, 1), ledMal, -47.45, -50, 1.9); for (const x of [-48.7, -46.2]) ek(kutu(0.5, 0.5, 1.6), metal, x, -50, 0.8);
@@ -68,15 +74,20 @@ export function parcalariKur(k: KartTanimi): { kok: THREE.Group; lamba: Lamba; s
   // Ekran
   const et = document.createElement('canvas'); et.width = 512; et.height = 224; const ek_ = et.getContext('2d')!, edoku = new THREE.CanvasTexture(et); edoku.colorSpace = THREE.SRGBColorSpace;
   ek(kutu(24, 12.5, 3), siyah, 25, 44, 1.5); ek(new THREE.PlaneGeometry(21, 9.2), new THREE.MeshStandardMaterial({ map: edoku, roughness: 0.35 }), 25, 44, 3.02).castShadow = false;
-  // Ferrit çubuk ve bobin
-  ek(sil(4, 62).rotateY(Math.PI / 2), M('#3a3733', 0.85), 76, 58, 6); ek(sil(4.7, 24).rotateY(Math.PI / 2), bakir, 72, 58, 6); for (let i = 0; i < 24; i++) ek(new THREE.TorusGeometry(4.7, 0.4, 6, 28).rotateY(Math.PI / 2), bakir, 60.5 + i, 58, 6); for (const x of [48, 104]) ek(kutu(2.4, 11, 9), beyaz, x, 58, 4.5);
+  // Ferrit çubuğun ayakları (çubuk ve sargı modelden gelir), U5 ve yatan parçaların bacak dirsekleri
+  for (const x of [54, 98]) { ek(kutu(2.4, 11, 9), beyaz, x, 58, 4.5); } cip(-9, 29, 3, 3, 3, [0, 2], 1.1);
+  for (const [x, y, z, r] of [[-67, -24, 4.6, 0.5], [-37, -24, 4.6, 0.5], [-5, 59, 1.7, 0.32], [9, 59, 1.7, 0.32]]) ek(sil(r, z), metal, x, y, z / 2);
+  // Adaptörün altı açık kutusu: trafo ve varistör bunun içinde
+  { const kb = M('#1b1f24', 0.7); ek(kutu(98, 82, 1.6), kb, -225, 0, -5.2); for (const [x, y, w, h] of [[-225, 41, 98, 2], [-225, -41, 98, 2], [-274, 0, 2, 84], [-176, 0, 2, 84]]) ek(kutu(w, h, 12), kb, x, y, 0); ek(sil(3.2, 6).rotateY(Math.PI / 2), kb, -174, 0, 2); }
+  tel([V(-275, 0, 1), V(-300, 4, -3), V(-360, 30, -4), V(-460, 20, -4)], 2.6, M('#22262b', 0.7));
   // Hoparlör Ø36
   ek(sil(18, 5), M('#2a2d31', 0.5, 0.5), 86, -51, 2.5); ek(new THREE.TorusGeometry(16, 1.6, 10, 60), M('#101112', 0.8), 86, -51, 5.2); ek(new THREE.CylinderGeometry(15, 5, 3, 48, 1, true).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1f2022', roughness: 0.95, side: THREE.DoubleSide }), 86, -51, 4); ek(new THREE.SphereGeometry(5.4, 32, 10, 0, 7, 0, 1.1).rotateX(Math.PI / 2), M('#3a3d40', 0.7), 86, -51, 0.6);
   let sonYazi = '';
   return {
     kok: g,
     lamba: { isik(p) { ledMal.emissiveIntensity = 3.4 * p; nokta.intensity = 2600 * p * p; hale.material.opacity = 0.95 * p; } },
-    saat: { yaz(m) { if (m === sonYazi) return; sonYazi = m; ek_.fillStyle = '#a9b89a'; ek_.fillRect(0, 0, 512, 224); ek_.fillStyle = '#1b231c'; ek_.font = '600 150px "JetBrains Mono Variable", monospace'; ek_.textAlign = 'center'; ek_.textBaseline = 'middle'; ek_.fillText(m, 256, 120); edoku.needsUpdate = true; } },
-    fis: { cek(u) { fis.position.set(-26 * u, -3 * u, 0); fis.rotation.z = 0.02 * u; } },
+    r1: { goster(a) { r1.visible = a; }, ayak(a) { r1Ayak.visible = a; }, bant(r) { r1Bant.forEach((m, i) => m.color.set(r[i])); }, yanik(u) { r1Govde.color.set('#d8c08f').lerp(new THREE.Color('#1d130c'), u); } },
+    saat: { yaz(m) { if (m === sonYazi) return; sonYazi = m; ek_.fillStyle = '#a9b89a'; ek_.fillRect(0, 0, 512, 224); ek_.fillStyle = '#1b231c'; ek_.font = m.length > 5 ? '600 104px "JetBrains Mono Variable", monospace' : '600 150px "JetBrains Mono Variable", monospace'; ek_.textAlign = 'center'; ek_.textBaseline = 'middle'; ek_.fillText(m, 256, 120); edoku.needsUpdate = true; } },
+    fis: { cek(u) { kabloYaz(u); fis.position.set(-26 * u, -3 * u, 0); fis.rotation.z = 0.02 * u; } },
   };
 }

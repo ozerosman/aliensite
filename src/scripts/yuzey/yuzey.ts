@@ -165,7 +165,7 @@ export function yuzeyKur(sar: HTMLElement) {
     });
   }
   function dongu(t: number) {
-    kare = 0; const dt = Math.min(0.05, (t - son) / 1000), a = 1 - Math.exp(-dt * 6.5); son = t;
+    kare = 0; const dt = Math.min(0.05, Math.max(0, (t - son) / 1000)), a = 1 - Math.exp(-dt * 6.5); son = t;
     const ls = Math.log(hed.s / sim.s); sim.s *= Math.exp(ls * a); sim.x += (hed.x - sim.x) * a; sim.y += (hed.y - sim.y) * a;
     const bitti = Math.abs(ls) < 0.0015 && Math.hypot(hed.x - sim.x, hed.y - sim.y) * sim.s < 0.4; if (bitti) Object.assign(sim, hed); ciz(bitti); if (!bitti && !kare) kare = requestAnimationFrame(dongu);
   }

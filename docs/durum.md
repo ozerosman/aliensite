@@ -1,8 +1,9 @@
 # Durum
 
-Son güncelleme: 27 Aralık 2026, v0.63.0
+Son güncelleme: 27 Aralık 2026, v0.64.0
 
 ## Sürüm
+- **v0.64.0 · Tek radyo: Direnç, Kondansatör, Bobin.** Yerler tek dosyada: `scripts/elektronik/kart/radyo-yerler.ts` (yeni parça: bir satır + sayfasına `<Yer id>`); o sayfaya ait olmayanlar komşu olarak görünür. Açılış olayları `olaylar.ts` (`data-tur=direnc|istasyon`), hesap `direnc-tak.ts`, `istasyon.ts` (testli), ses `radyo-ses.ts`. Adaptör kartın solunda. Zaman adımı eksiye düşmesin (`Math.max(0, …)`), yoksa kamera NaN olur. Fizik'in öz adı Zerregâh (Fizikâinat sevilmedi). Osman'ın yönü: Kondansatör stili korunacak; Kadim Dünya en zayıf bölüm; Kuran daha esnek ve şık; Kimya ve Astrobiyoloji açılacak.
 - **v0.63.0 · Bütün konu sayfaları yüzey (81 sayfa).** Frontmatter `duzen` varsayılanı artık `ada`; MDX'e dokunmadan `scripts/yuzey/` makaleyi adalara böler (yuzey.ts motor, yerlesim.ts testli dizilim, olcek.ts küçültülmüş araçta fare). Görünüş dünyadan: site.config.ts › `yuzey.yol`, `styles/yuzey.css`. Uzun araç önce sahne tuvalini kısaltır, sonra iki sütun/ikiye bölünmüş panel dener, en son küçülür (alt sınır 0,66). Yeni araçta adaya ad vermek için `data-ad`. `duzen: yazi` eski akış. Sırada: Güncellemeler, ana sayfa ve bölüm listeleri, tezgâh araç sayfaları.
 - **v0.62.0 · Yüzey sayfası (ilk örnek: Kondansatör).** Osman'ın seçtiği yön: sayfa aşağı akmaz, içinde gezilir. Frontmatter `duzen: yuzey`; `components/elektronik/kart/` (Kart, Yer, Sekme), `scripts/elektronik/kart/` (kart-sahne motor, radyo.ts kart verisi, kart-parcalar, lamba.ts testli). İçerik MDX'te, bileşen modelleri değişmeden kullanılıyor. Osman beğenirse sırada Direnç ve Bobin (motorda `AILE_MODELLERI` şimdilik yalnız kondansatör ailesi).
 - **v0.61.3** Elektronik ve Projeler defteri yeşil (`defter.css`, yalnız `devre` paleti); mavi defter Matematik'te kaldı. Aşağı akan sayfa düzenine seçenek aranıyor; "duraklarla ilerleme" önerisi Osman'ı ikna etmedi.
