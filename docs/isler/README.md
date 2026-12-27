@@ -18,6 +18,8 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 12 | [Kimya: çarpışan moleküller](12-carpisan-molekuller.md) | `gece-paketi-1` | sırada |
 | 13 | [Astronomi: yıldızın önünden geçen gezegen](13-gezegen-gecisi.md) | `gece-paketi-1` | sırada |
 | 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | sırada |
+| 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | sırada |
+| 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
