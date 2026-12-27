@@ -1,0 +1,47 @@
+---
+baslik: Yıldızlara yolculuk
+egik: yolculuk
+ozet: Hep 1 g ile giden bir rokette galaksinin merkezi 20 yıl uzakta. Dünya'da ise 26 000 yıl geçiyor. İki saat yan yana.
+seviye: orta
+sira: 3
+etiketler: [özel görelilik, ivme, özzaman, Lorentz çarpanı, zaman genişlemesi]
+onceki: fizik/ozel-gorelilik/isik-saati-ve-uzay-zaman
+---
+
+import Yolculuk from '@/components/gorelilik/Yolculuk.astro';
+
+Roketin motoru hiç susmuyor. Yolun yarısına kadar hızlanıyor, orada dönüp kalan yarıda yavaşlıyor. İçindeki kişi yol boyunca kendini Dünya'daki gibi ağır hissediyor.
+
+<Yolculuk />
+
+## Altın çizgiler ne söylüyor?
+
+Yolun altındaki her altın çizgi, gezginin saatinde geçen eşit bir süre. Uçlarda çizgiler sık, ortada seyrek. Gezgin yolun ortasında bir yılda binlerce ışık yılı geçiyor, ama ışığı hiç geçmiyor. Dünya'dan bakınca hızı hep $c$'nin altında; değişen, onun saatinin ne kadar yavaş işlediği.
+
+Alfa Centauri'yi seç, sonra Andromeda'yı. Uzaklık yaklaşık altı yüz bin katına çıkıyor, gezginin yaşlandığı süre yalnız sekiz katına.
+
+## Saatler neden bu kadar ayrılıyor?
+
+Zamanı yıl, uzaklığı ışık yılı ile ölçüyorum; o zaman $c = 1$ oluyor ve $g$ yaklaşık 1,03 çıkıyor.
+
+Gezgin her an kendi yanındaki durgun çerçeveye göre $a$ ivmesiyle hızlanıyor. Hızlar düz toplanmıyor, ama hızlılık (rapidity) düz toplanıyor. Gezginin saatinde her $d\tau$ süresinde hızlılığı $a\,d\tau$ kadar artıyor. $\tau$ süre sonunda hızlılığı $a\tau$, hızı da
+
+$$v = \tanh(a\tau)$$
+
+$\tanh$ hiçbir zaman 1'e varmıyor. Işık hızının aşılmaması buradan geliyor.
+
+Hareketli saat $\gamma$ kat yavaş işliyor, yani Dünya'nın saati gezginin her $d\tau$ süresinde $\gamma\,d\tau$ ilerliyor. Bu hızda $\gamma = \cosh(a\tau)$. Baştan toplayınca (integral):
+
+$$t = \frac{\sinh(a\tau)}{a}, \qquad x = \frac{\cosh(a\tau) - 1}{a}$$
+
+İkincisi yolun kendisi: her $dt$ süresinde $v\,dt$ kadar gidiyor, $v\,\gamma = \sinh(a\tau)$ olduğu için toplamı bu çıkıyor.
+
+$\sinh$ ve $\cosh$ üstel büyüyor. Gezginin saatinde her yıl, gidilen yolu yaklaşık $e$ katına çıkarıyor. Uzaklık bu yüzden logaritmanın içine giriyor. Yolun yarısı $d/2$ için ikinci denklemi $\tau$'ya göre çözüp iki yarıyı topluyorum:
+
+$$\tau = \frac{2}{a}\,\mathrm{arcosh}\!\left(1 + \frac{a d}{2}\right)$$
+
+## Burada olmayanlar
+
+Yakıtı hesaba katmadım. Asıl engel o: yıllarca 1 g veren bir motor bilinmiyor. Bu hızlarda yoldaki tek tek atomlar bile rokete öldürücü bir ışınım gibi çarpar.
+
+Uzaklıklar yaklaşık. Hedefleri duruyor saydım; Andromeda gerçekte bize yaklaşıyor. Evrenin genişlemesini de katmadım, bu uzaklıklarda küçük kalıyor.
