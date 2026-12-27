@@ -2,6 +2,8 @@
 
 Son güncelleme: 27 Aralık 2026, v0.71.0
 
+**Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
+
 ## Sürüm
 - **v0.66.1 · Arı sayfasında iş kullanıcıda.** Arı fareyi izliyor (`fare`), evler/petek/çiçekler onun hareketiyle doluyor, bitince ileri oku parlıyor (`tamam`). Duraklara `ceviri` alanı geldi: yayımlanmış meal değil, kelime karşılıklarından sade Türkçe; Osman okuyup onaylayacak. Yeni konularda da çeviri ve gerçek etkileşim şart. Müzikten doğan sahneler `docs/sahne-fikirleri.md`. Elementropol ve Ekzobahçe sevilmedi, Kuarkipel düşünülüyor.
 - **v0.66.0 · Kuran › Konular, ilk konu Arı (Nahl 68-69).** Ortak iskelet: `KonuSahnesi.astro`, `scripts/kuran/konu/sahne.ts` (perde, parlayan kelime, duraklar, defter), altın çizgi `kalem.ts`; konu = `data/kuran/konu/<id>.json` + çizim dosyası + MDX. Ayet metni Tanzil dosyasıyla testte karşılaştırılıyor. Fizik'in öz adı kaldırıldı (gâh da sevilmedi). **Osman'ın notları:** her attığını eklemek için atmıyor, örnek; Kadim Dünya ilk medeniyetlere kadar iner, yakın tarih yok; **tufan, tanrılar ve inanç sistemleri için kendi araştırmasını yazıp verecek, HATIRLAT, o vermeden metin yazma**; astrobiyoloji için kitap okuyup bilgi verecek, önce şablon (Sagan'ın Jüpiter atmosferinde süzülen canlıları gibi arka plan); kimyada elementlerin hikâyeleri sonra; bilgi vermeyen arka planlarda fütüristik ve doğa görüntüleri olabilir; sensör sayfası schematikio gibi; Kehf 25 iki takvim; Yaratılış Sütunları; 88 takımyıldızın 3B'si; sonda her şey birbirine bağlı tek sistem.
