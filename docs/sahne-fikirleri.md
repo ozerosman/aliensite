@@ -22,4 +22,13 @@ Eşikler: 1.18 (+28 dB, org giriyor), 1.52 (+6), 2.27 (+3), 2.39 (+4), 3.32'de b
 0.16'da bas giriyor; sonra her 16 saniyede bir bas kesilip dönüyor. Kurgu bu kesmelere oturur: PCB baskısı, montaj, tornavida ve kurbağacık, denklemler; kart gösterilirken yollar parlar, Kirchhoff denklemleri geçer; havalanınca katmanlar ve üstüne binen kuvvetler.
 
 ## Elektronik: tek devre
-Eklenen her parça sonunda çalışan tek bir devrenin parçası olur.
+27 Aralık'ta düzeltildi: ortada planlanmış bir devre yok. Parçalar kendi sayfasında durur; ileride bir yerde birbirine bağlanabilir.
+
+## Güneş'in plazma halkaları (acelesi yok, ilk Merkez sohbetinde)
+Örnek: Osman'ın 27 Aralık'ta attığı 19 saniyelik video (bloophauuss). Görülenler:
+- Kamera Güneş'in kenarına çok yakın; yüzey ekranın yarısını kaplıyor, arkası siyah gökyüzü ve yıldızlar.
+- Tek renk: soğuk mavi-beyaz (morötesi görüntü havası). Yüzey lif lif, yer yer parlak etkin bölgeler.
+- Kenarda ince tüy gibi iplikler; üstlerinde yüzlerce telden oluşan kemerler. Bir kemerin iki ayağı da yüzeyde.
+- Bazı teller kopup uzaya açılıyor, bazı yerde plazma perde gibi savruluyor. Hareket yavaş ve akışkan.
+
+Fiziği: teller manyetik alan çizgileri boyunca akan plazma. Kemerin iki ayağı zıt kutuplu iki leke. Başlamadan kısa plan ve onay gerekir.

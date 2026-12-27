@@ -7,7 +7,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları Merkez'in işi.
+- **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
@@ -45,7 +45,7 @@ GitHub'da GraphQL kapalı, `gh api repos/...` kullan. Etiket, release ve dal sil
 - Lazer II beklemede; Instagram çok sonra; baskı devre asitleme fikri kapandı.
 
 ## İstenirse
-Güneş'in plazma halkaları ("başla" bekliyor), yeni Kuran konuları, öbür elementlerin ölçülmüş tayfı, teleskobun içine ışıkla girmek, Jakobiyen, Yaratılış Sütunları, sensör sayfası.
+Yeni Kuran konuları, öbür elementlerin ölçülmüş tayfı, teleskobun içine ışıkla girmek, Jakobiyen, Yaratılış Sütunları, sensör sayfası.
 
 ## Bekleyen release'ler
 Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa not ve hedef commit ile bu sırayla verilir. Notlar `src/content/guncellemeler/`. Yeni sürüm çıkınca buraya satır ekle.
