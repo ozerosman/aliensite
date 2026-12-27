@@ -1,0 +1,76 @@
+---
+// DİYOT SAYFASI: tek ekran. Üstteki sekmeler parçayı, sahnedeki duraklar o parçanın içindeki yolu seçer; yazı yandaki defterde.
+//   Frontmatter'da "duzen: yuzey". <DiyotSayfa ad geri> <DiyotYer mod ad parca> …defter… </DiyotYer> … </DiyotSayfa>
+// Sekmeler DiyotYer'lerden üretilir; bir parçanın sahnesi ilk açılışında kurulur, görünmeyen sahne çizmez.
+interface Yol { ad: string; url: string }
+interface Props { ad: string; geri: Yol; onceki?: Yol }
+const { ad, geri, onceki } = Astro.props;
+---
+<div class="dy" data-diyot-sayfa>
+  <div class="dy-bas"><a href={geri.url}>← {geri.ad}</a><h1>{ad}</h1>{onceki && <a class="dy-onceki" href={onceki.url}>← {onceki.ad}</a>}</div>
+  <nav class="dy-sekmeler" data-dy-sekmeler aria-label="Diyotlar"></nav>
+  <button type="button" class="dugme dy-ac" data-dy-ac aria-expanded="false">Defter</button>
+  <slot />
+</div>
+
+<style is:global>
+  :root[data-yuzey], :root[data-yuzey] body { overflow: hidden; height: 100%; }
+  :root[data-yuzey] :is(footer.alt, body > .hud) { display: none; }
+  .dy:not([data-duz]) { position: fixed; inset: 0; z-index: 5; background: #15171c; overflow: hidden; }
+  .dy:not([data-duz]) .dy-yer { position: absolute; inset: 0; } .dy:not([data-duz]) .dy-yer:not(.acik) { display: none; }
+  .dy:not([data-duz]) :is(.dy-bas, .dy-sekmeler, .dy-ac) { position: absolute; top: 74px; z-index: 3; }
+  .dy:not([data-duz]) .dy-bas { left: 18px; display: flex; align-items: center; gap: 0.8rem; background: rgba(3, 22, 15, 0.9); border: 1px solid var(--cizgi); border-radius: 10px; padding: 0.3rem 0.8rem; }
+  .dy-bas h1 { font-size: 1.4rem; margin: 0; } .dy-bas a { font-size: 0.92rem; } .dy:not([data-duz]) .dy-onceki { display: none; }
+  .dy-sekmeler { left: 50%; transform: translateX(-46%); display: flex; gap: 0.4rem; }
+  .dy-sekmeler button { font: inherit; font-size: 0.98rem; line-height: 1.2; color: var(--metin); background: rgba(3, 22, 15, 0.9); border: 1px solid var(--cizgi); border-radius: 8px; padding: 0.28rem 0.8rem 0.32rem; cursor: pointer; }
+  .dy-sekmeler small { display: block; font-size: 0.82rem; color: var(--soluk); } .dy-sekmeler [aria-current='true'] { border-color: var(--vurgu); } .dy-sekmeler [aria-current='true'] b { color: var(--vurgu); } .dy-sekmeler b { font-weight: 500; }
+  .dy-ac { right: 18px; border-color: var(--vurgu); color: var(--vurgu); background: rgba(3, 22, 15, 0.9); }
+  .dy:not([data-duz]) .dy-defter { position: absolute; right: 0; top: 64px; bottom: 0; z-index: 4; width: min(600px, 48vw); box-sizing: border-box; overflow: auto; margin: 0; padding: 1.3rem 1.6rem 2rem 4rem; border-left: 1px solid var(--cizgi-parlak); transform: translateX(102%); visibility: hidden; transition: transform 0.35s, visibility 0s 0.35s; }
+  .dy[data-defter-acik]:not([data-duz]) .dy-defter { transform: none; visibility: visible; transition: transform 0.35s; }
+  .dy-defter h2 small { font-size: 0.75em; color: var(--soluk); } .dy-defter table { font-size: 0.95rem; }
+  .dy-kapat { position: sticky; float: right; top: 0; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: none; border: 0; cursor: pointer; z-index: 1; }
+  .dy[data-duz] { max-width: 860px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .dy[data-duz] :is(.ds, .dy-sekmeler, .dy-ac, .dy-kapat) { display: none; } .dy[data-duz] .dy-yer { margin-bottom: 1.4rem; }
+  @media (prefers-reduced-motion: reduce) { .dy-defter { transition: none !important; } }
+</style>
+
+<script>
+  import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
+  import { webglVar } from '../../scripts/sahne3b';
+  const YUKLE: Record<string, () => Promise<(k: HTMLElement) => unknown>> = {
+    redresor: () => import('../../scripts/elektronik/diyot3b/redresor').then((x) => x.redresorKur),
+    kopru: () => import('../../scripts/elektronik/diyot3b/kopru').then((x) => x.kopruKur),
+    zener: () => import('../../scripts/elektronik/diyot3b/zener').then((x) => x.zenerKur),
+    schottky: () => import('../../scripts/elektronik/diyot3b/schottky').then((x) => x.schottkyKur),
+    tvs: () => import('../../scripts/elektronik/diyot3b/tvs').then((x) => x.tvsKur),
+  };
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-diyot-sayfa]:not([data-hazir])');
+    if (!kok) return;
+    kok.dataset.hazir = '';
+    if (!webglVar()) { kok.setAttribute('data-duz', ''); return; }
+    const h = document.documentElement; h.toggleAttribute('data-yuzey', true);
+    const yerler = [...kok.querySelectorAll<HTMLElement>('[data-dy-yer]')], sekmeler = kok.querySelector<HTMLElement>('[data-dy-sekmeler]')!, ac = kok.querySelector<HTMLButtonElement>('[data-dy-ac]')!;
+    const defterler = yerler.map((y) => y.querySelector<HTMLElement>('[data-dy-defter]')!);
+    let secili = 0, acik = false;
+    const defter = (v: boolean) => { acik = v; kok.toggleAttribute('data-defter-acik', v); defterler.forEach((d, i) => (d.inert = !v || i !== secili)); ac.setAttribute('aria-expanded', String(v)); };
+    const dugmeler = yerler.map((y, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      const a = document.createElement('b'), p = document.createElement('small'); a.textContent = y.dataset.ad!; p.textContent = y.dataset.parca!; b.append(a, p);
+      b.addEventListener('click', () => sec(i)); sekmeler.append(b); return b;
+    });
+    async function sec(i: number) {
+      secili = i; yerler.forEach((y, j) => y.classList.toggle('acik', j === i)); dugmeler.forEach((b, j) => b.setAttribute('aria-current', String(j === i))); defter(acik);
+      const s = yerler[i].querySelector<HTMLElement>('[data-diyot-sahne]')!;
+      if (s.dataset.hazir !== undefined) return;
+      s.dataset.hazir = '';
+      const kur = await YUKLE[s.dataset.diyotSahne!]();
+      if (s.isConnected) kur(s);
+    }
+    ac.addEventListener('click', () => { defter(!acik); if (acik) defterler[secili].querySelector<HTMLElement>('[data-dy-kapat]')!.focus(); });
+    const kapat = () => { if (acik) { defter(false); ac.focus(); } };
+    kok.querySelectorAll('[data-dy-kapat]').forEach((b) => b.addEventListener('click', kapat));
+    kok.addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
+    ayrilirkenYap(() => h.removeAttribute('data-yuzey'));
+    sec(0);
+  });
+</script>

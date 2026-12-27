@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BOZ, type Boz, type DiyotPar } from '../diyot-fizik';
 import { kesitKur, olcekYaz, yum, kis, kar, tr, DO41, CIP_X, type Diyot, type Motor, type Kesit } from './cekirdek';
 import { Arazi, BIRIM_CM } from './arazi';
+import { animAcik } from '../../ayarlar.js';
 
 export type Durak = 1 | 2 | 3 | 4;
 export interface OrtakAyar {
@@ -18,11 +19,11 @@ export interface OrtakAyar {
   /** düğme, iğne ve kart bölümlerini sahnenin kendi durumuna göre günceller */
   yazDis(): void;
 }
-export const ustlu = (x: number) => { if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return `${tr(x / 10 ** e, 1)}·10^${e}`.replace('^-', '^−'); };
+export const ustlu = (x: number) => { if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return `${tr(x / 10 ** e, 1)}·10${String(e).replace(/[-0-9]/g, (h) => (h === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+h]))}`; };
 
 export class Ortak {
   durak: Durak = 1; u = 0; uOto = 0; vArazi = 0; dScale: number;
-  tj = 25; tjHedef = 25; bozX: number; bozKirik = false; bozZaman = 0;
+  tj = 25; tjHedef = 25; bozX: number; bozKirik = false; bozZaman = 0; tjKir = 0;
   gorevBitti = false; devralBitti = false;
   arazi: Arazi; orbit: OrbitControls; kes: Kesit;
   private araziSar = new THREE.Group();
@@ -55,8 +56,11 @@ export class Ortak {
     this.dumanMal = new THREE.PointsMaterial({ map: dt, size: 1.2, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false, color: 0x9a9aa0 });
     this.duman = new THREE.Points(this.dGeo, this.dumanMal); this.duman.frustumCulled = false; this.duman.visible = false;
     m.sahne.add(this.duman);
-    this.catlak = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.02), new THREE.MeshBasicMaterial({ color: 0x050505 }));
-    this.catlak.position.set(0.05, 0.02, DO41.R * 0.995); this.catlak.visible = false; c.diyot.grup.add(this.catlak);
+    // çatlak: kılıfın yüzeyini dolanan kırık çizgi
+    const cz = [0.02, -0.012, 0.018, -0.006, 0.026, 0.004, -0.014, 0.01].map((dx, i, t) => { const h = -0.9 + (2.1 * i) / (t.length - 1); return new THREE.Vector3(0.03 + dx, DO41.R * Math.sin(h), DO41.R * Math.cos(h)); });
+    const cy = new THREE.CurvePath<THREE.Vector3>(); for (let i = 1; i < cz.length; i++) cy.add(new THREE.LineCurve3(cz[i - 1], cz[i]));
+    this.catlak = new THREE.Mesh(new THREE.TubeGeometry(cy, 56, 0.0045, 6, false), new THREE.MeshStandardMaterial({ color: 0x9a8c7c, roughness: 1 }));
+    this.catlak.visible = false; c.diyot.grup.add(this.catlak);
     // kamera
     this.orbit = new OrbitControls(m.kamera, m.renderer.domElement);
     Object.assign(this.orbit, { enableZoom: false, enablePan: false, enableDamping: false, minPolarAngle: 0.9, maxPolarAngle: 1.75, minAzimuthAngle: -0.7, maxAzimuthAngle: 0.7 });
@@ -65,11 +69,11 @@ export class Ortak {
     // denetimler
     const { yak, gerilim, gerilimY, bozX, bozY, yeni } = this.o;
     gerilim.min = String(c.gerilim[0]); gerilim.max = String(c.gerilim[1]); gerilim.value = String(c.gerilim[2]); this.vArazi = c.gerilim[2];
-    gerilimY.textContent = `${tr(this.vArazi, 2)} V`;
+    gerilimY.textContent = `${tr(this.vArazi, 2).replace('-', '−')} V`;
     const et = c.kok.querySelector('[data-boz-etiket]'); if (et) et.textContent = c.boz.x.ad; bozX.setAttribute('aria-label', c.boz.x.ad);
     bozX.min = String(c.boz.x.min); bozX.max = String(c.boz.x.max); bozX.value = String(this.bozX); bozY.textContent = `${tr(this.bozX, 2)} ${c.boz.x.birim}`;
     yak.addEventListener('input', () => { this.u = Number(yak.value) / 1000; this.uOto = 0; m.iste(); this.yaz(); });
-    gerilim.addEventListener('input', () => { this.vArazi = Number(gerilim.value); gerilimY.textContent = `${tr(this.vArazi, 2)} V`; this.arazi.kur(this.vArazi); m.iste(); this.yaz(); });
+    gerilim.addEventListener('input', () => { this.vArazi = Number(gerilim.value); gerilimY.textContent = `${tr(this.vArazi, 2).replace('-', '−')} V`; this.arazi.kur(this.vArazi); m.iste(); this.yaz(); });
     bozX.addEventListener('input', () => { this.bozX = Number(bozX.value); bozY.textContent = `${tr(this.bozX, 2)} ${c.boz.x.birim}`; this.tjHedef = c.boz.y_(this.bozX); m.iste(); });
     yeni.addEventListener('click', () => { this.bozSifirla(); this.yaz(); m.iste(); });
     this.arazi.kur(this.vArazi);
@@ -87,7 +91,7 @@ export class Ortak {
   git(n: Durak, zorla = false) {
     if (!zorla && this.c.kilit(n)) return;
     this.durak = n;
-    this.orbit.enabled = n <= 2 || n === 4;
+    this.orbit.enabled = n <= 2; this.c.m.golgeCanli = n <= 2; this.c.m.golgeBir = true;
     if (n <= 2) { this.u = 0; this.uOto = 0; this.o.yak.value = '0'; this.orbitSifirla(); this.dScale = this.c.dGorev; this.kes.goster(false); this.kes.duzlem.constant = 1e3; this.araziSar.visible = false; }
     if (n === 3) this.o.yak.value = String(Math.round(this.u * 1000));
     if (n === 4) { this.u = 0; this.kes.goster(false); this.kes.duzlem.constant = 1e3; this.araziSar.visible = false; this.bozSifirla(); }
@@ -95,12 +99,12 @@ export class Ortak {
     this.yaz(); this.c.m.iste();
   }
   /** Kendiliğinden yaklaşma; azaltılmış hareket ayarında kamera akmaz, doğrudan en alta iner (kaydırıcıyla yine ara konumlar görülür) */
-  otoIn() { if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) { this.uAyarla(1); this.c.m.iste(); this.yaz(); } else this.uOto = 1; }
+  otoIn() { if (!animAcik()) { this.uAyarla(1); this.c.m.iste(); this.yaz(); } else this.uOto = 1; }
 
   bozSifirla() {
     this.tj = 25; this.tjHedef = 25; this.bozKirik = false; this.bozZaman = 0; this.bozX = this.c.boz.x.varsayilan; this.o.bozX.value = String(this.bozX);
     this.o.bozY.textContent = `${tr(this.bozX, 2)} ${this.c.boz.x.birim}`;
-    this.dYas.fill(9); this.dPos.fill(0); this.catlak.visible = false; this.duman.visible = false;
+    this.tjKir = 0; for (let i = 0; i < 70; i++) { this.dYas[i] = Math.random() * 3.2; this.dPos[i * 3 + 1] = -1e4; } this.catlak.visible = false; this.duman.visible = false;
     this.c.diyot.govdeMal.emissive.setRGB(0, 0, 0); this.c.diyot.govdeMal.color.setRGB(0.08, 0.08, 0.09);
   }
 
@@ -149,22 +153,23 @@ export class Ortak {
     if (!this.bozKirik) this.tj += (this.tjHedef - this.tj) * Math.min(1, dt / 1.6); else this.tj += (25 - this.tj) * Math.min(1, dt / 8);
     if (!Number.isFinite(this.tj)) this.tj = 400;
     this.bozZaman += dt;
-    const tj = this.tj, k = yum(60, 180, tj);
-    diyot.govdeMal.emissive.setRGB(1.0 * k, 0.28 * k * k, 0.04 * k * k * k);
-    diyot.govdeMal.emissiveIntensity = 0.2 + 1.6 * k;
-    const b = yum(100, 200, tj); diyot.govdeMal.color.setRGB(0.08 + 0.18 * b, 0.08 + 0.08 * b, 0.09);
-    if (!this.bozKirik && tj > boz.y.limit + 25) { this.bozKirik = true; }
+    const tj = this.tj, lim = boz.y.limit;
+    // Bu sıcaklıklarda gövde ışımaz: epoksi önce kahverengiye döner, çatlayınca kömürleşir.
+    const b = yum(lim * 0.8, lim + 25, tj);
+    if (this.bozKirik) diyot.govdeMal.color.setRGB(0.05, 0.035, 0.03); else diyot.govdeMal.color.setRGB(0.08 + 0.16 * b, 0.08 + 0.02 * b, 0.09 - 0.05 * b);
+    if (!this.bozKirik && tj > lim + 25) { this.bozKirik = true; this.tjKir = tj; }
     this.catlak.visible = this.bozKirik;
-    diyot.bacaklar.forEach((l) => (l.material as THREE.MeshStandardMaterial).emissive.setRGB(0.9 * k, 0.4 * k, 0.1 * k));
-    this.duman.visible = tj > 120 || this.bozKirik;
+    const tuten = tj > lim;
+    this.duman.visible = tuten || this.bozKirik;
     const kay = dGrup.position;
     for (let i = 0; i < 70; i++) {
       this.dYas[i] += dt;
-      if (this.dYas[i] > 3.2) { this.dYas[i] = Math.random() * 0.2; this.dPos[i * 3] = kay.x + (Math.random() - 0.5) * 1.2; this.dPos[i * 3 + 1] = kay.y + 0.4 * this.dScale; this.dPos[i * 3 + 2] = (Math.random() - 0.5) * 0.8; }
-      this.dPos[i * 3 + 1] += dt * (0.9 + 0.5 * yum(120, 300, tj)); this.dPos[i * 3] += Math.sin(this.bozZaman * 0.8 + i) * 0.25 * dt;
+      if (this.dYas[i] > 3.2 && !tuten) this.dPos[i * 3 + 1] = -1e4;
+      else if (this.dYas[i] > 3.2) { this.dYas[i] = 0; this.dPos[i * 3] = kay.x + (Math.random() - 0.5) * 1.2; this.dPos[i * 3 + 1] = kay.y + 0.4 * this.dScale; this.dPos[i * 3 + 2] = (Math.random() - 0.5) * 0.8; }
+      this.dPos[i * 3 + 1] += dt * (0.9 + 0.5 * yum(lim, lim * 2, tj)); this.dPos[i * 3] += Math.sin(this.bozZaman * 0.8 + i) * 0.25 * dt;
     }
     (this.dGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-    this.dumanMal.opacity = 0.45 * yum(110, 200, tj);
+    this.dumanMal.opacity = 0.4 * yum(lim * 0.95, lim + 25, Math.max(tj, this.bozKirik ? lim + 10 : 0));
   }
 
   /** 3 ve 4. duraklarda kartın yazıları */
@@ -173,13 +178,13 @@ export class Ortak {
     const { o } = this; const { boz } = this.c;
     if (this.durak === 3) {
       o.baslik.textContent = 'İçine in';
-      o.gorev.textContent = this.c.P.id === 'schottky' ? 'Kamera diyotun kabuğundan içeri giriyor: önce epoksi kesiliyor, sonra silisyum çip, sonunda metal ile n arasındaki bölgenin enerji arazisi.' : 'Kamera diyotun kabuğundan içeri giriyor: önce epoksi kesiliyor, sonra silisyum çip, sonunda p ve n arasındaki bölgenin enerji arazisi.';
+      o.gorev.textContent = this.c.P.id === 'schottky' ? 'Kamera diyotun kabuğundan içeri giriyor: önce epoksi kesiliyor, sonra silisyum çip, sonunda metal (sarı) ile n (mavi) arasındaki bölgenin enerji arazisi.' : 'Kamera diyotun kabuğundan içeri giriyor: önce epoksi kesiliyor, sonra silisyum çip, sonunda p (kırmızı) ile n (mavi) arasındaki bölgenin enerji arazisi.';
       o.araziKont.hidden = this.u < 0.86;
-      o.olcu.textContent = this.u < 0.86 ? `Ölçek: görüş genişliği ≈ ${olcekYaz(this.mesafe(this.u) * 1.45)}` : `V = ${tr(this.vArazi, 2)} V · tepe ${tr(this.arazi.hud.tepe, 2)} eV · boşaltılmış bölge ${tr(this.arazi.hud.w * 1e6, 2)} µm · akım ${ustlu(Math.abs(this.arazi.hud.akim))} A · 1 parlama ≈ ${this.arazi.hud.nPer === 1 ? '1 elektron' : ustlu(this.arazi.hud.nPer) + ' elektron'}`;
+      o.olcu.textContent = this.u < 0.86 ? `Ölçek: görüş genişliği ≈ ${olcekYaz(this.mesafe(this.u) * 1.45)}` : `V = ${tr(this.vArazi, 2).replace('-', '−')} V · tepe ${tr(this.arazi.hud.tepe, 2)} eV · boşaltılmış bölge ${tr(this.arazi.hud.w * 1e6, 2)} µm · akım ${ustlu(Math.abs(this.arazi.hud.akim))} A · 1 parlama ≈ ${this.arazi.hud.nPer === 1 ? '1 elektron' : ustlu(this.arazi.hud.nPer) + ' elektron'}${this.arazi.hud.olcek > 1.02 ? ` · yükseklik ${tr(this.arazi.hud.olcek, 1)} kat küçültüldü` : ''}`;
     } else if (this.durak === 4) {
       o.baslik.textContent = 'Boz';
-      o.gorev.textContent = this.bozKirik ? 'Kılıf çatladı, yonga ısındı, duman çıkıyor. Yenisini takabilirsin.' : `${boz.x.ad} ver: epoksi renk değiştirdiğinde eklem çoktan çok ısınmıştır.`;
-      o.olcu.textContent = `${boz.x.ad} ${tr(this.bozX, 2)} ${boz.x.birim} · ${boz.y.ad.toLowerCase()} ${tr(this.tj, 0)} ${boz.y.birim} (sınır ${boz.y.limit} ${boz.y.birim})`;
+      o.gorev.textContent = this.bozKirik ? 'Yonga sınırını aştı, kılıf kömürleşip çatladı. Yenisini takabilirsin.' : `${boz.x.ad} kaydırıcısını yükselt; epoksi renk değiştirdiğinde eklem sınırına çoktan gelmiştir.`;
+      o.olcu.textContent = `${boz.x.ad} ${tr(this.bozX, 2)} ${boz.x.birim} · ${this.bozKirik ? 'çatladığında ' : ''}${boz.y.ad[0].toLocaleLowerCase('tr-TR') + boz.y.ad.slice(1)} ${tr(this.bozKirik ? this.tjKir : this.tj, 0)} ${boz.y.birim} (sınır ${boz.y.limit} ${boz.y.birim})`;
       o.yeni.hidden = !this.bozKirik;
     }
   }

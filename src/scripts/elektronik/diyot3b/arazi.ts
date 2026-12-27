@@ -7,17 +7,19 @@ import { eklemGerilimiDiyot } from './yardim';
 /** 1 yerel birim = 1,1 µm (cm cinsinden) */
 export const BIRIM_CM = 1.1e-4;
 export const KZ = 2.8; // yerel birim / eV
+const EN_YUKSEK = 4; // yerel birim: tepe bundan yüksekse düşey ölçek küçülür (hud.olcek yazıda söylenir)
 const NX = 130, NY = 14, X0 = -3.2, X1 = 9.6, LY = 3.4;
 const W_REF = (p: DiyotPar) => genislik(0, p);
 
-export interface AraziHud { akim: number; tepe: number; w: number; net: number; nPer: number; v: number }
+export interface AraziHud { akim: number; tepe: number; w: number; net: number; nPer: number; v: number; olcek: number }
 
 export class Arazi {
   grup = new THREE.Group();
   p: DiyotPar;
   /** 0 = kesit yüzü gibi düz, 1 = tam yükselmiş */
   yukselme = 0;
-  hud: AraziHud = { akim: 0, tepe: 0, w: 0, net: 0, nPer: 1, v: 0 };
+  hud: AraziHud = { akim: 0, tepe: 0, w: 0, net: 0, nPer: 1, v: 0, olcek: 1 };
+  private kz = KZ;
   /** (V, I) ölçüm noktaları: sayımdan birikir */
   olcum = new Map<number, number>();
   private yuzey: THREE.Mesh;
@@ -89,7 +91,7 @@ export class Arazi {
     const x = xl * (W_REF(this.p) / 3); // yerel 3 birim = V=0'daki boşaltılmış bölge
     if (x <= -this.xp) return this.hTepe;
     if (x >= this.xn) return 0;
-    if (x < 0) { const u = -x / this.xp; return this.hTepe - this.hTepe * (1 - this.pay) * (1 - u * u); }
+    if (x < 0) { const u = 1 + x / this.xp; return this.hTepe - this.hTepe * (1 - this.pay) * u * u; /* eğim −xp'de sıfır, eklemde en dik */ }
     const u = (this.xn - x) / this.xn;
     return this.hTepe * this.pay * u * u;
   }
@@ -110,12 +112,13 @@ export class Arazi {
     this.xn = this.Wd * this.pay;
     this.xp = this.Wd * (1 - this.pay);
     this.hTepe = tepe(this.vj, p);
+    this.hud.olcek = Math.max(1, (this.hTepe * KZ) / EN_YUKSEK); this.kz = KZ / this.hud.olcek;
     const nxn = NX + 1;
     const col = (this.yuzey.geometry.getAttribute('color') as THREE.BufferAttribute).array as Float32Array;
     const ec = new Float32Array(nxn);
     for (let i = 0; i <= NX; i++) ec[i] = this.Ec(X0 + ((X1 - X0) * i) / NX);
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
-      const xl = X0 + ((X1 - X0) * i) / NX, yl = -LY + (2 * LY * j) / NY, k = (j * nxn + i) * 3, h = ec[i] * KZ;
+      const xl = X0 + ((X1 - X0) * i) / NX, yl = -LY + (2 * LY * j) / NY, k = (j * nxn + i) * 3, h = ec[i] * this.kz;
       this.yPos[k] = xl; this.yPos[k + 1] = yl; this.yPos[k + 2] = h * this.yukselme;
       const c = this.yeniRenk(xl, h);
       col[k] = c[0]; col[k + 1] = c[1]; col[k + 2] = c[2];
@@ -132,7 +135,7 @@ export class Arazi {
     (this.cizgi.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
     // perde: her sütunda dört nokta: ön kenar yüzey, ön taban, arka kenar yüzey, arka taban
     for (let i = 0; i <= NX; i++) {
-      const xl = X0 + ((X1 - X0) * i) / NX, h = ec[i] * KZ * this.yukselme, k = i * 12;
+      const xl = X0 + ((X1 - X0) * i) / NX, h = ec[i] * this.kz * this.yukselme, k = i * 12;
       this.cPos.set([xl, -LY, h, xl, -LY, -1.6, xl, LY, h, xl, LY, -1.6], k);
     }
     (this.perde.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
@@ -177,7 +180,7 @@ export class Arazi {
     const ac = (tur: number, e: number, x: number, d: number) => { for (let i = 0; i < this.N; i++) if (this.btur[i] === 0 && this.bt[i] >= 0 && i >= 90) { this.btur[i] = tur; this.be[i] = e; this.bx[i] = x; this.bd[i] = d; this.bt[i] = 0; this.bz[i] = (r() * 2 - 1) * (LY - 0.35); return; } };
     const tMax = this.hTepe;
     for (let k = 0; k < Math.min(nf, 4); k++) ac(1, tMax + 0.03 + 0.3 * isilEnerji(r), 9.2, -1);
-    for (let k = 0; k < Math.min(ng, 4); k++) ac(2, this.Ec(-3), -3, 1);
+    for (let k = 0; k < Math.min(ng, 4); k++) { const x = -3 + 2 * r(); ac(2, this.Ec(x), x, 1); }
     const SPD = 2.6;
     const T = this.top, d = this.dummy;
     for (let i = 0; i < this.N; i++) {
@@ -203,7 +206,7 @@ export class Arazi {
       }
       const yy = this.btur[i] === 3 ? Math.max(this.Ec(x), e) : this.Ec(x);
       const sc = this.btur[i] === 3 ? 1 + 2.5 * this.bt[i] : 1;
-      d.position.set(x, this.bz[i], (yy * KZ + 0.17) * this.yukselme + (1 - this.yukselme) * 0.17);
+      d.position.set(x, this.bz[i], (yy * this.kz + 0.17) * this.yukselme + (1 - this.yukselme) * 0.17);
       d.scale.setScalar(sc); d.updateMatrix(); T.setMatrixAt(i, d.matrix);
       const c = this.btur[i] === 0 ? this.renkler.arka : this.btur[i] === 1 ? this.renkler.gecen : this.btur[i] === 2 ? this.renkler.geri : this.renkler.son;
       T.setColorAt(i, c);
@@ -220,7 +223,7 @@ export class Arazi {
     g.clearRect(0, 0, w, h);
     g.fillStyle = 'rgba(10,13,20,0.78)'; g.fillRect(0, 0, w, h);
     const p = this.p, x0 = 38, y0 = 20, gw = w - x0 - 10, gh = h - y0 - 22;
-    const xm = ters ? 6 : 1.0, lo = -9, hi = ters ? 1.2 : 0.7;
+    const xm = ters ? (p.id === 'tvs' ? 16 : 6) : 1.0, lo = -9, hi = ters ? 1.2 : 0.7;
     const VX = (u: number) => x0 + (u / xm) * gw;
     const IY = (i: number) => y0 + gh - ((Math.log10(Math.max(i, 1e-12)) - lo) / (hi - lo)) * gh;
     const ak = (u: number) => (ters ? -akim(-u, p) : akim(u, p));
@@ -228,7 +231,7 @@ export class Arazi {
     g.fillStyle = '#aab2c3'; g.font = '11px system-ui, sans-serif';
     g.fillText(ters ? 'I–V, ters yön (log akım)' : 'I–V, ileri yön (log akım)', x0, 13);
     for (const d of [-8, -6, -4, -2, 0]) { g.fillText(d === 0 ? '1 A' : `1e${d}`.replace('-', '−'), 4, IY(10 ** d) + 4); g.beginPath(); g.moveTo(x0, IY(10 ** d)); g.lineTo(x0 + gw, IY(10 ** d)); g.strokeStyle = '#262c39'; g.stroke(); }
-    for (const u of ters ? [0, 2, 4, 6] : [0, 0.5, 1]) g.fillText(`${ters ? '−' : ''}${u.toString().replace('.', ',')} V`, VX(u) - 10, h - 6);
+    for (const u of ters ? [0, 1, 2, 3].map((k) => (k * (xm === 16 ? 15 : 6)) / 3) : [0, 0.5, 1]) g.fillText(`${ters && u ? '−' : ''}${u.toString().replace('.', ',')} V`, VX(u) - 10, h - 6);
     g.beginPath();
     for (let k = 0; k <= 100; k++) { const u = (k / 100) * xm; const i = ak(u); k ? g.lineTo(VX(u), IY(i)) : g.moveTo(VX(u), IY(i)); }
     g.strokeStyle = '#ffb454'; g.lineWidth = 2; g.stroke();

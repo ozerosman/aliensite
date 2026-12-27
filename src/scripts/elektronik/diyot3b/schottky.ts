@@ -81,7 +81,7 @@ export function schottkyKur(kok: HTMLElement) {
     if (d >= 3) return;
     if (d === 1) {
       oge.baslik.textContent = "Frekansı 100 kHz'e çıkar";
-      oge.gorev.textContent = 'Aynı 1 A akımı anahtarlıyorsun; frekansı yükseltirken diyodu kırmızıya boyayıp sınırı aşmadan 100 kHz\'de 3 saniye tut.';
+      oge.gorev.textContent = 'Aynı 1 A akımı anahtarlıyorsun; diyodu 150 °C sınırını aştırmadan frekansı 100 kHz\'e çıkar ve orada 3 saniye tut.';
       oge.olcu.textContent = st.akti ? `Süre ${tr(st.t, 1)} / 12 s · ${tr(st.f / 1e3, 0)} kHz · 1N4007 ${tr(st.T4, 0)} °C (sınır ${LIM.d4}) · 100 kHz'de ${tr(st.tut, 1)} / ${HEDEF_SURE} s` : st.sonuc !== null ? `100 kHz'de en uzun kaldığın süre: ${tr(st.sonuc, 1)} s · en sıcak ${tr(st.tepeT4, 0)} °C` : "Başlat'a bas, kaydırıcıyla frekansı yükselt.";
       oge.basla.hidden = st.akti; oge.basla.textContent = st.sonuc !== null ? 'Yeniden dene' : 'Başlat'; oge.devral.hidden = !o.gorevBitti || st.akti;
     } else {

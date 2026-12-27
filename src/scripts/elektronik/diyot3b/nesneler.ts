@@ -28,7 +28,7 @@ export function dinamoKur(x: number) {
   mik.add(kz, mv, yK, yG);
   const mil = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 5, 16), MAL.gumus()); mil.rotation.x = Math.PI / 2; mil.position.set(0, 1.5, 4.3);
   const krank = new THREE.Group(); krank.position.set(0, 1.5, 6.7);
-  const disk = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.5, 40), MAL.pirinc()); disk.rotation.x = Math.PI / 2;
+  const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.5, 28), MAL.pirinc()); disk.rotation.x = Math.PI / 2;
   const kol = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.5), MAL.pirinc()); kol.position.set(1.6, 0, 0.35);
   const sap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.6, 14), MAL.plastik(0xe6e1d4)); sap.rotation.x = Math.PI / 2; sap.position.set(3.4, 0, 1.0);
   krank.add(disk, kol, sap);
@@ -121,7 +121,8 @@ export function ibreKur(x: number, y: number, yazi: string, enb: number, bant?: 
   const a0 = -Math.PI * 0.84, a1 = -Math.PI * 0.16, ac = (v: number) => a0 + (v / enb) * (a1 - a0);
   if (bant) { k.strokeStyle = '#2fa84f'; k.lineWidth = 14; k.beginPath(); k.arc(cx, cy, R - 20, ac(bant[0]), ac(bant[1])); k.stroke(); }
   k.strokeStyle = '#222'; k.fillStyle = '#222'; k.lineWidth = 3; k.font = '600 26px system-ui, sans-serif'; k.textAlign = 'center';
-  for (let v = 0; v <= enb; v += enb / 8) { const a = ac(v); k.beginPath(); k.moveTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6)); k.lineTo(cx + Math.cos(a) * (R - 34), cy + Math.sin(a) * (R - 34)); k.stroke(); k.fillText(String(Math.round(v)), cx + Math.cos(a) * (R - 62), cy + Math.sin(a) * (R - 62) + 9); }
+  const adim = enb / (enb > 100 ? 6 : 8);
+  for (let v = 0; v <= enb; v += adim) { const a = ac(v); k.beginPath(); k.moveTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6)); k.lineTo(cx + Math.cos(a) * (R - 34), cy + Math.sin(a) * (R - 34)); k.stroke(); k.fillText(String(Math.round(v)), cx + Math.cos(a) * (R - 62), cy + Math.sin(a) * (R - 62) + 9); }
   k.font = '600 30px system-ui, sans-serif'; k.fillText(yazi, cx, 232);
   void aci;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;

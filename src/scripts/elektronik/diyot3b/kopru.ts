@@ -18,7 +18,7 @@ export function kopruKur(kok: HTMLElement) {
 
   const din = dinamoKur(DX); kume.add(din.dinamo, din.el);
   const pil = pilKur(PX, 0); kume.add(pil.pil);
-  const dr = direncKur(PX - 5, -7.5); kume.add(dr);
+  const dr = direncKur(PX - 3.5, -5.5); kume.add(dr);
 
   // tahta
   const tahta = new THREE.Mesh(new THREE.BoxGeometry(23, 0.6, 13), MAL.plastik(0x3b3126)); tahta.position.set(0, -9.0 + 0.0, -0.5); tahta.rotation.x = Math.PI / 2; tahta.position.set(0, 0, -1.2); tahta.scale.set(1, 1, 1);
@@ -49,7 +49,7 @@ export function kopruKur(kok: HTMLElement) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(7, 1.2, 1.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(3, 0.3, 0); hit.userData.cift = k.cift;
     pv.add(kb, tk, hit); g.add(taban, c0, c1, pv); sahne.add(g); return { g, pv, hit, cift: k.cift, a: 1 };
   });
-  const etiket = (t: string, x: number, y: number) => { const e = yaziPano(t, 1.8, 1.0, '#cfd6e4'); e.position.set(x, y, 0.2); kume.add(e); };
+  const etiket = (t: string, x: number, y: number) => { const e = yaziPano(t, 2.6, 1.7, '#cfd6e4'); e.position.set(x, y, 0.2); kume.add(e); };
   etiket('~', AC1 - 1.6, 0); etiket('~', AC2 + 1.6, 0); etiket('+', 0, YU + 2.3); etiket('−', 0, YA - 2.3);
   const yazi1 = yaziPano('kırmızı çift', 5, 0.9, '#ffb08a'); yazi1.position.set(-4.5, 11, 0); kume.add(yazi1);
   const yazi2 = yaziPano('mavi çift', 5, 0.9, '#8fb8ff'); yazi2.position.set(4.5, 11, 0); kume.add(yazi2);
@@ -119,7 +119,7 @@ export function kopruKur(kok: HTMLElement) {
 
   const tut = (c: number, a: boolean) => { basili[c] = a; m.iste(); };
   oge.pills.forEach((b, i) => b.addEventListener('click', () => o.git((i + 1) as Durak)));
-  oge.basla.addEventListener('click', () => { diyotTakili = false; baslat(); });
+  oge.basla.addEventListener('click', () => { diyotTakili = false; baslat(); q('[data-tamkap]').focus({ preventScroll: true }); });
   oge.devral.addEventListener('click', () => o.git(2));
   oge.tekrar.addEventListener('click', () => { diyotTakili = true; baslat(); });
   oge.in.addEventListener('click', () => { o.git(3); o.otoIn(); });

@@ -43,7 +43,7 @@ export function tvsKur(kok: HTMLElement) {
   const taban = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 2.6), MAL.plastik(0x4a2f22)); taban.position.y = -0.8; anahtar.add(taban);
   const c0 = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.9, 12), MAL.pirinc()); c0.position.set(-3.2, 0, 0); const c1 = c0.clone(); c1.position.x = 3.2; anahtar.add(c0, c1);
   const pv = new THREE.Group(); pv.position.set(-3.2, 0.4, 0); const kolu = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.28, 0.7), MAL.pirinc()); kolu.position.x = 3.2; const tk = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), MAL.plastik(0xd6542f)); tk.position.set(6, 0.5, 0); pv.add(kolu, tk); anahtar.add(pv);
-  const ae = yaziPano('hat anahtarı', 5, 0.9, '#ffb08a'); ae.position.set(0, 2.2, 0.3); anahtar.add(ae);
+  const ae = yaziPano('hat anahtarı', 5, 0.9, '#ffb08a'); ae.position.set(0, -1.9, 0.6); anahtar.add(ae);
   // parmak
   const parmak = new THREE.Group();
   const pg = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.0, 11, 24), MAL.plastik(0xe3b79a)); pg.rotation.z = Math.PI / 2; pg.position.x = -5.5;

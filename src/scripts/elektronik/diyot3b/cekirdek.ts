@@ -31,6 +31,10 @@ export interface Motor {
   /** Her karede çağrılır; true dönerse çizilir (bir şey değişti ya da hareket var) */
   kare: ((dt: number) => boolean) | null;
   hareketAz: boolean;
+  /** gölge her çizimde yenilensin (hareketli sahne) */
+  golgeCanli: boolean;
+  /** bir sonraki karede gölgeyi bir kez yenile */
+  golgeBir: boolean;
   gorunur: boolean;
 }
 
@@ -51,7 +55,7 @@ export function motorKur(kok: HTMLElement): Motor {
   sahne.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   sahne.environmentIntensity = 0.85;
   const kamera = new THREE.PerspectiveCamera(40, 1, 0.01, 500);
-  const m: Motor = { renderer, sahne, kamera, kap, iste: () => { kirli = true; ayarla(); }, kare: null, hareketAz: !animAcik(), gorunur: false };
+  const m: Motor = { renderer, sahne, kamera, kap, iste: () => { kirli = true; ayarla(); }, kare: null, hareketAz: !animAcik(), gorunur: false, golgeCanli: true, golgeBir: true };
   let kirli = true;
   let kareId = 0;
   let onceki = 0;
@@ -61,7 +65,7 @@ export function motorKur(kok: HTMLElement): Motor {
     onceki = simdi;
     kareId = calis() ? requestAnimationFrame(kareFn) : 0;
     const degisti = m.kare ? m.kare(dt) : false;
-    if (degisti || kirli) { kirli = false; renderer.render(sahne, kamera); }
+    if (degisti || kirli) { kirli = false; if (m.golgeCanli || m.golgeBir) { renderer.shadowMap.needsUpdate = true; m.golgeBir = false; } renderer.render(sahne, kamera); }
   }
   function ayarla() {
     if (calis() && !kareId) { onceki = performance.now(); kareId = requestAnimationFrame(kareFn); }

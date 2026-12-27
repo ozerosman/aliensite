@@ -44,7 +44,7 @@ export function redresorKur(kok: HTMLElement) {
   mik.add(kz, mv, yK, yG);
   const mil = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 5, 16), MAL.gumus()); mil.rotation.x = Math.PI / 2; mil.position.set(0, 1.5, 4.3);
   const krank = new THREE.Group(); krank.position.set(0, 1.5, 6.7);
-  const disk = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.5, 40), MAL.pirinc()); disk.rotation.x = Math.PI / 2;
+  const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.5, 28), MAL.pirinc()); disk.rotation.x = Math.PI / 2;
   const kol = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.5), MAL.pirinc()); kol.position.set(1.6, 0, 0.35);
   const sap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.6, 14), MAL.plastik(0xe6e1d4)); sap.rotation.x = Math.PI / 2; sap.position.set(3.4, 0, 1.0);
   krank.add(disk, kol, sap);
@@ -97,11 +97,11 @@ export function redresorKur(kok: HTMLElement) {
   vurgu.position.set(3.2, 0.2, 0);
   kolAx.add(kolB, tutKop, tutSap, vurgu);
   anahtar.add(taban, k0, k1, kolAx);
-  const bas = yaziPano('bas ve tut', 4.2, 0.8, '#ffd9a8'); bas.position.set(0, 2.6, 0); anahtar.add(bas);
+  const bas = yaziPano('bas ve tut', 4.2, 0.8, '#ffd9a8'); bas.position.set(0, -1.9, 0.6); anahtar.add(bas);
   govdeKume.add(anahtar);
 
   // ---------------------------------------------------------------- diyot (1N4007 kılıfı, gerçek ölçülerde; sahneye sığsın diye yalnız görev katlarında büyütülür)
-  const diyot = eksenelDiyot();
+  const diyot = eksenelDiyot(undefined, 0.065, 0.6);
   const dGrup = new THREE.Group(); dGrup.add(diyot.grup);
   dGrup.position.set((AX0 + AX1) / 2, AY, 0);
   sahne.add(dGrup);
@@ -153,7 +153,7 @@ export function redresorKur(kok: HTMLElement) {
   };
 
   // ---------------------------------------------------------------- durum
-  const AYAR_GENEL = { hedef: new THREE.Vector3(0, -2.6, 0), mesafe: 48 };
+  const AYAR_GENEL = { hedef: new THREE.Vector3(0, 0.6, 0), mesafe: 55 };
   const kosu = { akti: false, t: 0, ben: 0, ideal: 0, diyot: 0, bitis: false };
   let sonuc: { ben: number; ideal: number; diyot: number } | null = null;
   let gorevSon: { ben: number; ideal: number; diyot: number } | null = null;
@@ -196,8 +196,8 @@ export function redresorKur(kok: HTMLElement) {
     if (d >= 3) return;
     if (d === 1) {
       oge.baslik.textContent = 'Pili şarj et';
-      oge.gorev.textContent = "Kranki bir el çeviriyor, dinamodan gelen gerilim ileri geri gidip geliyor. Anahtarı yalnızca dalga pilin 6 V'unun üstündeyken kapalı tut.";
-      oge.olcu.textContent = kosu.akti ? `Süre ${tr(kosu.t, 1)} / ${GOREV.sure} s · pile giden yük ${tr(kosu.ben, 2)} C` : sonuc ? `Senin pile verdiğin yük: ${tr(sonuc.ben, 2)} C · ideal: ${tr(sonuc.ideal, 2)} C` : "Başlat'a bas, sonra anahtarı basılı tutarak dene.";
+      oge.gorev.textContent = "Krankı bir el çeviriyor, dinamodan gelen gerilim ileri geri gidip geliyor. Anahtarı yalnızca dalga pilin 6 V'unun üstündeyken kapalı tut.";
+      oge.olcu.textContent = kosu.akti ? `Süre ${tr(kosu.t, 1)} / ${GOREV.sure} s · pile giden yük ${tr(kosu.ben, 2)} C` : sonuc ? `Senin pile verdiğin yük: ${tr(sonuc.ben, 2)} C · ideal: ${tr(sonuc.ideal, 2)} C` : "Başlat'a bas, sonra anahtarı fareyle ya da Boşluk tuşuyla basılı tut.";
       oge.basla.hidden = kosu.akti; oge.basla.textContent = sonuc ? 'Yeniden dene' : 'Başlat';
       oge.devral.hidden = !o.gorevBitti || kosu.akti;
     } else {
@@ -212,7 +212,7 @@ export function redresorKur(kok: HTMLElement) {
   // ---------------------------------------------------------------- girdi
   const basBirak = (a: boolean) => { basili = a; m.iste(); };
   oge.pills.forEach((b, i) => b.addEventListener('click', () => o.git((i + 1) as Durak)));
-  oge.basla.addEventListener('click', () => { diyotTakili = false; kosuBaslat(); });
+  oge.basla.addEventListener('click', () => { diyotTakili = false; kosuBaslat(); q('[data-tamkap]').focus({ preventScroll: true }); });
   oge.devral.addEventListener('click', () => o.git(2));
   oge.tekrar.addEventListener('click', () => { diyotTakili = true; kosuBaslat(); });
   oge.in.addEventListener('click', () => { o.git(3); o.otoIn(); });
