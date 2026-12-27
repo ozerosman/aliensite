@@ -6,6 +6,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 |---|---|---|---|
 | 01 | [Masaya üç hazır devre](01-hazir-devreler.md) | `lab-hazir-devreler` | bitti |
 | 02 | [LED akıma göre yansın, fazla akımda bozulsun](02-led-isik.md) | `lab-led-isik` | bitti |
+| 03 | [Takımyıldızları zamanla bozulsun](03-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | sırada |
 
 Durumu yalnız Merkez değiştirir.
 

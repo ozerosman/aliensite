@@ -10,6 +10,11 @@ dışındaki sütunlar atıldı, sayılar yuvarlandı. Bu dosya da aynı lisansl
 Takımyıldızı çizgileri: d3-celestial, Olaf Frohn (https://github.com/ofrohn/d3-celestial), BSD 3-Clause; metni LISANS-d3-celestial.txt.
 Çizgilerin uçları HYG'deki yıldızlarla eşlendi.
 
+gokyuzu-hiz.json
+Yıldızların öz hareketi ve görüş doğrultusu hızı: HYG Database v4.1, astronexus, CC BY-SA 4.0. Değişiklikler: gokyuzu.json'daki 5071 yıldız aynı
+sırayla alındı, sayılar yuvarlandı. Hızı katalogda olmayan yıldızlarda 0 yazıyor. Bu dosya da CC BY-SA 4.0 ile paylaşılır.
+Üretim: araclar/gokyuzu-hiz.py.
+
 derin.json (v0.32.0, derin gökyüzü kataloğu)
   Kaynak: OpenNGC (Mattia Verga), https://github.com/mattiaverga/OpenNGC, lisans CC BY-SA 4.0.
   NGC.csv ve addendum.csv'den süzüldü: Messier cisimleri (M102 OpenNGC'de M101'in kopyası sayıldığından yok) ve
