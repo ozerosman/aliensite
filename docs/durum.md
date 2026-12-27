@@ -548,3 +548,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 ## v0.68.1 (Jüpiter'in netliği)
 - Bulut karesi düşük çözünürlükte ve piksel altı kaydırmalı çizilir, `BIRIK` onu ekran çözünürlüğünde (en çok 2x) biriktirir; dönüş yeniden izdüşürülür. Uzakta gürültünün mip katı kullanılır. Çözünürlük kare süresine göre iner ve çıkar.
 - Yerelde ekran kartı yok: akıcı kareyi taklit etmek için rAF'a sahte zaman verilir (+20 ms/kare).
+
+## v0.69.0'da yapılanlar (Kimya'nın açılışı)
+- Yeni dünya ve bölüm `kimya`: sahne `src/sahneler/atom/` (`Sahne.astro` çizim, `Liste.astro` bölüm sayfası), palet `atom`. Hesap `scripts/kimya/atom.ts` (dizilim, Slater, hidrojen benzeri radyal, tablo yeri), çizim `tablo.ts` + `atom.glsl.ts`, test `tests/kimya-atom.test.ts`.
+- Tek yakınlaştırma ekseni: 0 atom, 1 tablo. Tablodaki atomlar gerçek oranında (göz arası 21 a0), kabuk kesiti = radyal olasılık. Yakında seçili orbital hacim yürüyüşüyle çizilir; en dış tepesi Slater yarıçapına oturur.
+- Yalnız bir şey değiştiğinde çizer. Konu yazılmadı; ilk MDX eklenince liste sağda çıkar. Ad kararı yok; menüde Diğer altında.

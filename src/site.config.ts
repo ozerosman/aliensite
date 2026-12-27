@@ -131,6 +131,9 @@ export const dunyalar: DunyaAyar[] = [
   // Jüpiter (v0.68): Astrobiyoloji'nin dünyası. Bulutların içi; canlılar Sagan ve Salpeter'in 1976'daki hayali.
   { id: 'astrobiyoloji', ad: 'Astrobiyoloji', sahne: 'jupiter', palet: 'jupiter', yuzey: { yol: 'yorunge' },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'karanlik' }] } },
+  // Atom (v0.69): Kimya'nın dünyası. Bir orbitalden periyodik tabloya uzaklaşma.
+  { id: 'kimya', ad: 'Kimya', sahne: 'atom', palet: 'atom', yuzey: { yol: 'yorunge' },
+    ses: { havalar: [{ id: 'sarkac', agirlik: 2 }, { id: 'uzay' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
   { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', yuzey: { yol: 'yol' },
     konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 },
@@ -198,6 +201,12 @@ export const bolumler: BolumAyar[] = [
       { id: 'samanyolu', baslik: 'Yıldızlar ve Samanyolu' },
       { id: 'galaksiler', baslik: 'Galaksiler' },
     ],
+  },
+  {
+    id: 'kimya',
+    baslik: 'Kimya',
+    aciklama: 'Tek bir atomdan başlıyorum. Uzaklaştıkça periyodik tablo çıkıyor.',
+    dunya: 'kimya',
   },
   {
     id: 'astrobiyoloji',
