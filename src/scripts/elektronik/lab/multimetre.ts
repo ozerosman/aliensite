@@ -108,7 +108,7 @@ function direncDevresiKur(m: Masa, kirmizi: string, siyah: string): { devre: Dev
       case 'R': el.push({ t: 'R', a: b[0], b: b[1], r: p.deger }); break;
       case 'C': case 'CE': el.push({ t: 'C', a: b[0], b: b[1], c: p.deger }); break;
       case 'L': el.push({ t: 'L', a: b[0], b: b[1], l: p.deger, rs: 0.3 }); break;
-      case 'LED': el.push({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }); break;
+      case 'LED': if (!p.yanik) el.push({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }); break;
       case 'D': el.push({ t: 'D', a: b[0], b: b[1], ...(DIYOT[p.renk ?? '1N4148'] ?? DIYOT['1N4148']) }); break;
       case 'BTN': el.push({ t: 'S', a: b[0], b: b[1], kapali: !!p.basili }); break;
       case 'POT': {

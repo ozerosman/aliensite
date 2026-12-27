@@ -38,6 +38,7 @@ export function dogrula(x: unknown): Masa | null {
     const p: Parca = { id: yazi(r.id, 8) || `P${m.parcalar.length + 1}`, tur, deger: sayi(r.deger, 1e-12, 1e9, 1), bacak: r.bacak.slice() };
     if (r.renk !== undefined) p.renk = yazi(r.renk, 20);
     if (r.poz !== undefined) p.poz = sayi(r.poz, 0, 1, 0.5);
+    if (tur === 'LED' && r.yanik === true) p.yanik = true;
     m.parcalar.push(p);
   }
   for (const q of o.teller) {

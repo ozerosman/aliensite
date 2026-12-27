@@ -3,11 +3,13 @@
 // Düzen: tek SVG sahne (1600 × 796 birim), üstüne HTML ön paneller ve açılır pencereler. Hareket eden döngü yok:
 // çizim yalnızca bir şey değişince yapılır, bu yüzden sayfa dışındayken ya da sekme gizliyken iş yapılmaz.
 import { CIPLER, E12 } from '../led-fizik.ts';
+import type { Tani } from './cozucu.ts';
 import { dugme, type Dugme } from './dugme.ts';
 import { adP, degerOku, degerYaz, osiloskopCoz, seramikKod, varsayilanMultimetre, type Iz, type Kurulum, type Masa, type Multimetre, type MultimetreKip, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
 import { HAZIRLAR, hazirKur } from './hazir.ts';
 import { BH, BW, BX, KOLON, OLUK_U, P, SATIR_U, SIRALAR, X1, Y0, ayir, enYakinDelik, gecerli, kolonX, seritDelikleri, seritId, tumDelikler, xy } from './kart.ts';
 import { baglantiMetni, baglantidanMasa, dogrula, kaydet, kayitSil, kayitlar, metindenMasa, metne, TEL_RENKLERI } from './kayit.ts';
+import { devreLedIleCoz, type LedDurum } from './led-durum.ts';
 import { multimetreOlc, type MultimetreSonuc } from './multimetre.ts';
 import { muhendis } from './olcu.ts';
 import { etiket, kutu, parcaCiz, yerles, type Kutu } from './parca-ciz.ts';
@@ -91,6 +93,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   let oncekiSurekli = false;
   let iz: Iz = osiloskopCoz(m);
   let K: Kurulum = iz.kurulum;
+  let ledDurum = new Map<string, LedDurum>();
+  let ledTani: Tani[] = [];
   let sec: Sec = null;
   let renk = 'kirmizi';
   let vurgu: string | null = null;
@@ -305,10 +309,16 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     if (mmSonuc.sigortaAtik && !mm.sigortaAtik) {
       mm.sigortaAtik = true;
     }
+    const led = devreLedIleCoz(m);
+    iz = led.iz; K = iz.kurulum;
+    ledDurum = led.durumlar;
+    ledTani = led.tani;
+    if (led.yeniYanan.length) {
+      mmSonuc = multimetreOlc(m);
+    }
     const simdiSurekli = mmSonuc.kip === 'bip' && mmSonuc.surekli;
     if (simdiSurekli && !oncekiSurekli) bipCal();
     oncekiSurekli = simdiSurekli;
-    iz = osiloskopCoz(m); K = iz.kurulum;
     cozZamani = performance.now() - t0;
     tdivOnce = tamDalga ? tdivOnce : m.osk.tdiv;
     ciz();
@@ -343,7 +353,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     for (const p of hepsi) {
       const yy = yerles(p, parcaBacak(p));
       const gr = s('g', { class: 'lb-p' + (hayalet === p ? ' lb-hayalet' : '') + (sec?.k === 'p' && sec.id === p.id ? ' lb-secili' : ''), 'data-parca': p.id }, gParca);
-      gr.innerHTML = parcaCiz(p, yy, vurgu === p.id || (sec?.k === 'p' && sec.id === p.id)) + etiket(p, yy);
+      const parlak = p.tur === 'LED' && hayalet !== p ? (ledDurum.get(p.id)?.parlaklik ?? 0) : 0;
+      gr.innerHTML = parcaCiz(p, yy, vurgu === p.id || (sec?.k === 'p' && sec.id === p.id), parlak) + etiket(p, yy);
       gr.querySelectorAll('.lab-bacak').forEach((c, i) => { c.setAttribute('data-bacak', String(i)); (c as SVGElement).style.cursor = 'grab'; });
       if (akimKare && hayalet !== p) akimOku(gr, p, yy, akimKare);
     }
@@ -565,7 +576,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     tanilar.replaceChildren();
     // Açık bacak zaten söylendiyse aynı parçanın düğüm uyarısını yineleme
     const acik = iz.tani.some((t) => t.metin.includes('açık uç'));
-    const tum = [...mmSonuc.tani, ...iz.tani.filter((t) => !(acik && t.metin.startsWith('Düğüm ')))];
+    const tum = [...ledTani, ...mmSonuc.tani, ...iz.tani.filter((t) => !(acik && t.metin.startsWith('Düğüm ')))];
     const l = tum.slice(0, 8);
     if (!l.length) { tanilar.append(h('li', { class: 'lb-iyi' }, m.parcalar.length ? 'Devre kapalı ve sağlam görünüyor; ekran çözücünün sonucunu gösteriyor.' : 'Tahta boş: raftan bir parça sürükle ya da yukarıdan bir hazır devre seç.')); }
     for (const t of l) tanilar.append(h('li', { class: 'lb-' + t.tur }, t.metin));
@@ -634,10 +645,16 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       }
       if (p.tur === 'LED') {
         const sel = h('select', { 'aria-label': 'LED rengi' });
-        for (const c of CIPLER.filter((x) => x.gorunur)) sel.append(h('option', { value: c.id }, c.ad));
+        for (const c of CIPLER) sel.append(h('option', { value: c.id }, c.gorunur ? c.ad : `${c.ad} (görünmez)`));
         sel.value = p.renk ?? 'kirmizi';
         sel.addEventListener('change', () => { kaydirGeri(); p.renk = sel.value; coz(); });
         pop.append(h('label', {}, 'renk ', sel));
+        const ld = ledDurum.get(p.id);
+        if (p.yanik) {
+          pop.append(h('p', { class: 'lb-not' }, 'Bu LED yanık (açık devre).'));
+        } else if (ld && ld.ort > 0) {
+          pop.append(h('p', { class: 'lb-not' }, `Ortalama ileri akım: ${yazdir(ld.ort, 'A')}`));
+        }
       }
       if (p.tur === 'D') {
         const sel = h('select', { 'aria-label': 'Diyot türü' }, h('option', { value: '1N4148' }, '1N4148 (küçük sinyal)'), h('option', { value: '1N4007' }, '1N4007 (güç)'));
@@ -646,6 +663,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
         pop.append(h('label', {}, 'tür ', sel));
       }
       const bar = h('div', { class: 'lb-satir' });
+      if (p.tur === 'LED' && p.yanik) bar.append(h('button', { type: 'button', class: 'lb-mini lb-yenile', 'data-islem': 'yenile' }, 'Yenisini tak'));
       if (p.tur !== 'POT' && p.tur !== 'BTN') bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'don' }, 'Döndür'));
       if (['LED', 'D', 'CE', 'PIL'].includes(p.tur)) bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'ters' }, 'Ters çevir'));
       if (p.tur === 'BTN') bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'bas' }, p.basili ? 'Bırak' : 'Bas (basılı tut)'));
@@ -787,6 +805,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     if (sec.k === 't') { if (ne === 'sil') { kaydirGeri(); m.teller = m.teller.filter((t) => t.id !== sec!.id); sec = null; coz(); } return; }
     const p = m.parcalar.find((q) => q.id === sec!.id); if (!p) return;
     if (ne === 'sil') { kaydirGeri(); m.parcalar = m.parcalar.filter((q) => q !== p); sec = null; coz(); durum(`${adP(p)} çıkarıldı.`); }
+    else if (ne === 'yenile' && p.tur === 'LED') { kaydirGeri(); delete p.yanik; coz(); durum(`${adP(p)} yenisiyle değiştirildi.`); }
     else if (ne === 'ters') { kaydirGeri(); p.bacak = [p.bacak[1], p.bacak[0]]; coz(); durum(`${adP(p)} ters çevrildi.`); }
     else if (ne === 'don') { const n = dondur(p); if (n) { kaydirGeri(); p.bacak = n; coz(); } else durum('Bu parça burada dönemiyor: yeni yön delik ya da şerit çakışması yaratıyor.'); }
   }
@@ -999,7 +1018,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   })();
   kok.dataset.hazir = '1';
   // test ve hata ayıklama için küçük bir kapı (yalnız okuma)
-  (kok as HTMLElement & { __lab?: unknown }).__lab = { masa: () => m, iz: () => iz, mm: () => mmSonuc, cozMs: () => cozZamani, yerGecerli, dogrula, kayitTamam };
+  (kok as HTMLElement & { __lab?: unknown }).__lab = { masa: () => m, iz: () => iz, mm: () => mmSonuc, led: () => ledDurum, cozMs: () => cozZamani, yerGecerli, dogrula, kayitTamam };
   return () => { for (const t of temizler.splice(0)) t(); kaplama.replaceChildren(); sahne.replaceChildren(); };
 }
 

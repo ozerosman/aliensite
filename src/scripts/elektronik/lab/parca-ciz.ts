@@ -48,7 +48,7 @@ export function etiket(p: Parca, y: Yer): string {
     case 'POT': s = degerYaz(p.deger, 'Ω') + ' · ' + Math.round((p.poz ?? 0.5) * 100) + '%'; break;
     case 'C': case 'CE': s = degerYaz(p.deger, 'F'); break;
     case 'L': s = degerYaz(p.deger, 'H'); break;
-    case 'LED': s = cipBul(p.renk ?? 'kirmizi').ad; break;
+    case 'LED': s = cipBul(p.renk ?? 'kirmizi').ad + (p.yanik ? ' · yanık' : ''); break;
     case 'D': s = p.renk ?? '1N4148'; break;
     case 'PIL': s = `${String(p.deger).replace('.', ',')} V pil`; break;
     case 'BTN': s = 'düğme'; break;
@@ -57,11 +57,11 @@ export function etiket(p: Parca, y: Yer): string {
   return yazi(y.cx, ly, s);
 }
 
-/** Parçayı çizer. glow: seçili / şemadan vurgulanmış. Elektrolitikte b[0] artı, LED'de b[0] anot. */
-export function parcaCiz(p: Parca, y: Yer, glow: boolean): string {
+/** Parçayı çizer. glow: seçili / şemadan vurgulanmış. ledParlaklik: 0…1 LED ışıması. Elektrolitikte b[0] artı, LED'de b[0] anot. */
+export function parcaCiz(p: Parca, y: Yer, glow: boolean, ledParlaklik = 0): string {
   const deg = (y.a * 180) / Math.PI;
   const [b0, b1] = y.b;
-  let ic = '', lead = '';
+  let ic = '', lead = '', ledIsik = '';
   const kok = (govde: string) => `<g transform="translate(${f(y.cx)},${f(y.cy)}) rotate(${f(deg)})">${govde}</g>`;
   switch (p.tur) {
     case 'R': {
@@ -104,10 +104,23 @@ export function parcaCiz(p: Parca, y: Yer, glow: boolean): string {
     case 'LED': {
       const cip = cipBul(p.renk ?? 'kirmizi'), r0 = 22;
       lead = bacakCizgi(b0[0], b0[1], b1[0], b1[1]);
-      // gövde bacak çiftinin ortasında; yassı kenar katot (b1) tarafında
-      ic = kok(`<circle r="${r0 + 3}" fill="${cip.renk}" fill-opacity="0.55" stroke="#222" stroke-opacity="0.5" stroke-width="0.9"/><circle r="${r0 - 1}" fill="${cip.renk}"/>` +
-        `<circle r="${r0 - 1}" fill="url(#lb-camsi)"/><ellipse cx="-7" cy="-9" rx="8" ry="4.5" fill="#fff" fill-opacity="0.5"/>` +
-        `<line x1="${r0 + 2.5}" y1="-12" x2="${r0 + 2.5}" y2="12" stroke="#111" stroke-width="1.4" stroke-opacity="0.7"/>`);
+      if (p.yanik) {
+        // Yanık LED: gövde grileşir, çipin yerinde koyu leke; kıvılcım, duman ya da titreme yok
+        ic = kok(`<circle r="${r0 + 3}" fill="#767b80" fill-opacity="0.65" stroke="#222" stroke-opacity="0.55" stroke-width="0.9"/><circle r="${r0 - 1}" fill="#5e6368"/>` +
+          `<circle r="${r0 - 1}" fill="url(#lb-camsi)"/><circle r="7.5" fill="#1b1817" fill-opacity="0.88"/><circle cx="-1" cy="1" r="4" fill="#0d0b0b"/>` +
+          `<ellipse cx="-7" cy="-9" rx="7" ry="3.8" fill="#fff" fill-opacity="0.22"/>` +
+          `<line x1="${r0 + 2.5}" y1="-12" x2="${r0 + 2.5}" y2="12" stroke="#111" stroke-width="1.4" stroke-opacity="0.7"/>`);
+      } else {
+        const isik = cip.gorunur && ledParlaklik > 0 ? Math.min(1, ledParlaklik) : 0;
+        if (isik > 0) {
+          ledIsik = `<circle class="lab-led-isik" cx="${f(y.cx)}" cy="${f(y.cy)}" r="${(r0 + 8 + 26 * isik).toFixed(1)}" fill="${cip.renk}" fill-opacity="${(0.22 + 0.62 * isik).toFixed(2)}" filter="url(#lb-isik)" pointer-events="none"/>`;
+        }
+        const cekirdek = isik > 0 ? `<circle r="${(4 + 8 * isik).toFixed(1)}" fill="#fff" fill-opacity="${(0.18 + 0.67 * isik).toFixed(2)}"/>` : '';
+        // gövde bacak çiftinin ortasında; yassı kenar katot (b1) tarafında
+        ic = kok(`<circle r="${r0 + 3}" fill="${cip.renk}" fill-opacity="0.55" stroke="#222" stroke-opacity="0.5" stroke-width="0.9"/><circle r="${r0 - 1}" fill="${cip.renk}"/>` +
+          `${cekirdek}<circle r="${r0 - 1}" fill="url(#lb-camsi)"/><ellipse cx="-7" cy="-9" rx="8" ry="4.5" fill="#fff" fill-opacity="0.5"/>` +
+          `<line x1="${r0 + 2.5}" y1="-12" x2="${r0 + 2.5}" y2="12" stroke="#111" stroke-width="1.4" stroke-opacity="0.7"/>`);
+      }
       break;
     }
     case 'BTN': {
@@ -133,7 +146,7 @@ export function parcaCiz(p: Parca, y: Yer, glow: boolean): string {
   const halka = glow ? `<g class="lab-parlak"><circle cx="${f(y.cx)}" cy="${f(y.cy)}" r="${p.tur === 'PIL' ? 46 : 34}" fill="#7fe0b4" fill-opacity="0.38" filter="url(#lb-isik)"/></g>` : '';
   const govde = `<g class="lab-gol" filter="url(#lb-g1)">${lead}${ic}</g>`;
   const ucs = p.tur === 'POT' ? y.b.map((q) => metal(q[0], q[1])).join('') : metal(b0[0], b0[1]) + metal(b1[0], b1[1]);
-  return `${halka}${govde}${ucs}`;
+  return `${halka}${ledIsik}${govde}${ucs}`;
 }
 const f2 = (x: number) => x;
 export { adP };

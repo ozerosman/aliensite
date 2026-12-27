@@ -16,8 +16,8 @@ export interface Parca {
   bacak: string[];
   /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007'. */
   renk?: string;
-  /** Potansiyometre kaydırıcı konumu 0…1; düğme basılı mı. */
-  poz?: number; basili?: boolean;
+  /** Potansiyometre kaydırıcı konumu 0…1; düğme basılı mı; LED yanık mı (kalıcı açık devre). */
+  poz?: number; basili?: boolean; yanik?: boolean;
 }
 export interface Tel { id: string; a: Uc; b: Uc; renk: string }
 export type Sekil = 'sin' | 'kare' | 'ucgen';
@@ -171,7 +171,7 @@ export function kur(m: Masa): Kurulum {
       case 'R': koy({ t: 'R', a: b[0], b: b[1], r: p.deger }, p.id); break;
       case 'C': case 'CE': koy({ t: 'C', a: b[0], b: b[1], c: p.deger }, p.id); break;
       case 'L': koy({ t: 'L', a: b[0], b: b[1], l: p.deger, rs: 0.3 }, p.id); break;
-      case 'LED': koy({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }, p.id); break;
+      case 'LED': if (!p.yanik) koy({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }, p.id); break;
       case 'D': koy({ t: 'D', a: b[0], b: b[1], ...(DIYOT[p.renk ?? '1N4148'] ?? DIYOT['1N4148']) }, p.id); break;
       case 'BTN': koy({ t: 'S', a: b[0], b: b[1], kapali: !!p.basili }, p.id); break;
       case 'POT': {
