@@ -37,6 +37,7 @@ const EGRI_N = 128;
 const KESIKLI = [6, 4];
 const NOKTALI = [2, 4];
 const DUZ: number[] = [];
+const HALKA_KPC = [10, 20, 30];
 
 function trSayi(x: number, basamak = 1): string {
   const s = x.toFixed(basamak).replace('.', ',');
@@ -187,18 +188,20 @@ export function kur(kok: HTMLElement): void {
     gCtx.strokeStyle = 'rgba(148, 175, 210, 0.22)';
     gCtx.lineWidth = 1;
     gCtx.setLineDash(KESIKLI);
-    for (const rKpc of [10, 20, 30]) {
+    for (let i = 0; i < HALKA_KPC.length; i++) {
       gCtx.beginPath();
-      gCtx.arc(cx, cy, rKpc * olcek, 0, Math.PI * 2);
+      gCtx.arc(cx, cy, HALKA_KPC[i] * olcek, 0, Math.PI * 2);
       gCtx.stroke();
     }
     gCtx.setLineDash(DUZ);
 
     gCtx.font = YAZI;
-    gCtx.fillStyle = 'rgba(180, 200, 230, 0.65)';
-    gCtx.textAlign = 'left';
-    gCtx.textBaseline = 'middle';
-    gCtx.fillText('30 kpc', cx + 30 * olcek * 0.72, cy - 30 * olcek * 0.72);
+    if (w >= 220) {
+      gCtx.fillStyle = 'rgba(180, 200, 230, 0.72)';
+      gCtx.textAlign = 'left';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillText('30 kpc', cx + 30 * olcek * 0.72, cy + 30 * olcek * 0.72);
+    }
 
     // Yıldızları çiz (30 kpc dışına kaçanlar sıcak tonda öne çıkar)
     const { n, x, y, r0 } = kume;
@@ -224,13 +227,17 @@ export function kur(kok: HTMLElement): void {
       }
     }
 
-    // Üst bilgi satırı: zaman ölçeği ve geçen süre (≥ 14 px)
+    // Üst bilgi satırı: zaman ölçeği ve geçen süre (≥ 14 px, dar ekranda kısaltılır)
     gCtx.fillStyle = palet.metin || '#edf2fa';
     gCtx.textBaseline = 'top';
     gCtx.textAlign = 'left';
-    gCtx.fillText(`t = ${Math.round(kume.zamanMyr)} Myıl · 1 s = ${MYR_PER_SN} Myıl`, 10, 6);
+    const sureMetin =
+      w >= 410
+        ? `t = ${Math.round(kume.zamanMyr)} Myıl · 1 s = ${MYR_PER_SN} Myıl`
+        : `t = ${Math.round(kume.zamanMyr)} Myıl`;
+    gCtx.fillText(sureMetin, 10, 6);
 
-    if (kacan > 30 && w >= 280) {
+    if (kacan > 30 && w >= 290) {
       gCtx.fillStyle = '#ff9a62';
       gCtx.textAlign = 'right';
       gCtx.fillText(`32 kpc dışı: ${kacan}`, w - 10, 6);
@@ -293,9 +300,11 @@ export function kur(kok: HTMLElement): void {
     eCtx.textAlign = 'left';
     eCtx.textBaseline = 'top';
     eCtx.fillText('v (km/s)', eksen.sol + 4, 6);
-    eCtx.textAlign = 'right';
-    eCtx.fillStyle = palet.soluk;
-    eCtx.fillText('R (kpc)', eksen.sag, 6);
+    if (eksen.sag - eksen.sol >= 145) {
+      eCtx.textAlign = 'right';
+      eCtx.fillStyle = palet.soluk;
+      eCtx.fillText('R (kpc)', eksen.sag, 6);
+    }
 
     // 1) Disk eğrisi (kesikli)
     eCtx.strokeStyle = '#ffd08a';
