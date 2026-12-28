@@ -1,0 +1,207 @@
+---
+// 2B Ising modeli simülasyonu. Hesap ising.ts, sahne ising-sahne.ts.
+---
+
+<figure class="isg" data-ising>
+  <div class="isg-ust">
+    <div class="isg-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-is="yakinlas" aria-pressed="false">Yakınlaş (2×2)</button>
+      <button class="dugme" type="button" data-is="rastgele">Karıştır</button>
+      <button class="dugme" type="button" data-is="hizala">Hepsi ↑</button>
+      <button class="dugme" type="button" data-is="iz-sil">İzleri sil</button>
+    </div>
+    <div class="isg-grup" role="group" aria-label="Adım yöntemi">
+      <span class="isg-etiket">Adım:</span>
+      <button class="dugme" type="button" data-yontem="metropolis" aria-pressed="true">Tek tek</button>
+      <button class="dugme" type="button" data-yontem="wolff" aria-pressed="false">Küme</button>
+    </div>
+    <div class="isg-grup" role="group" aria-label="Fırça yönü">
+      <span class="isg-etiket">Fırça:</span>
+      <button class="dugme" type="button" data-firca="yukari" aria-pressed="true">Yukarı ↑</button>
+      <button class="dugme" type="button" data-firca="asagi" aria-pressed="false">Aşağı ↓</button>
+    </div>
+  </div>
+
+  <div class="isg-alan">
+    <canvas class="isg-izgara" data-tuval="izgara" aria-label="256×256 Ising spin ızgarası"></canvas>
+    <div class="isg-grafikler">
+      <canvas class="isg-grafik" data-tuval="mt" aria-label="Sıcaklığa göre mutlak mıknatıslanma ve Onsager eğrisi"></canvas>
+      <canvas class="isg-grafik" data-tuval="mh" aria-label="Dış alana göre mıknatıslanma ve gecikme halkası"></canvas>
+    </div>
+  </div>
+
+  <div class="isg-kaydiricilar">
+    <div class="isg-kutu">
+      <label class="isg-k">
+        <span>Sıcaklık T</span>
+        <input type="range" data-g="T" min="0.5" max="4.5" step="0.01" value="2.00" />
+        <output data-o="T">2,00</output>
+      </label>
+      <div class="isg-isaretler">
+        <button class="isg-isaret" type="button" data-is="tc" title="Kritik sıcaklık: 2,269">T_c = 2,27</button>
+      </div>
+    </div>
+    <div class="isg-kutu">
+      <label class="isg-k">
+        <span>Dış alan h</span>
+        <input type="range" data-g="h" min="-1.5" max="1.5" step="0.02" value="0" />
+        <output data-o="h">0,00</output>
+      </label>
+      <div class="isg-isaretler">
+        <button class="isg-isaret isg-orta" type="button" data-is="h0" title="Dış alanı sıfırla">h = 0</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="isg-uyari" data-wolff-not hidden>Küme adımı (Wolff) yalnız dış alan sıfırken (h = 0) geçerlidir.</p>
+
+  <p class="isg-not">
+    Kabul: J = k_B = 1, sarmal kenar. Sonlu 256×256 ızgarada geçiş keskin değildir; düz çizgi sonsuz ızgara için Onsager çözümüdür. Sağ tık her zaman aşağı çevirir.
+  </p>
+</figure>
+
+<style>
+  .isg {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .isg-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+  .isg-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .isg-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .isg-alan {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.25fr) minmax(220px, 1fr);
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .isg-izgara {
+    width: 100%;
+    height: clamp(320px, 46vh, 430px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .isg-grafikler {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.55rem;
+    height: clamp(320px, 46vh, 430px);
+  }
+  .isg-grafik {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .isg-kaydiricilar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem 1rem;
+  }
+  .isg-kutu {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .isg-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--soluk);
+  }
+  .isg-k input[type='range'] {
+    width: 100%;
+    min-width: 100px;
+    accent-color: var(--vurgu);
+  }
+  .isg-k output {
+    min-width: 6ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .isg-isaretler {
+    position: relative;
+    height: 1.55rem;
+    margin: 0 3.6rem 0 5.4rem;
+  }
+  .isg-isaret {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+    color: var(--soluk);
+    background: transparent;
+    border: 1px solid var(--cizgi);
+    border-radius: 5px;
+    padding: 0.08rem 0.35rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .isg-isaret:hover {
+    color: var(--metin);
+    border-color: var(--vurgu);
+  }
+  .isg-orta {
+    left: 50%;
+  }
+  .isg-uyari {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--sicak, var(--vurgu));
+  }
+  .isg-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 760px) {
+    .isg-alan {
+      grid-template-columns: 1fr;
+    }
+    .isg-grafikler {
+      height: 340px;
+    }
+    .isg-kaydiricilar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-ising]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/ising-sahne')).kur(kok)),
+      ),
+  );
+</script>

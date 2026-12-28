@@ -184,6 +184,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'analog-kutlecekim', baslik: 'Analog kütleçekim', aciklama: 'Suda ve başka akışkanlarda kara deliğin dalga denklemini kuran düzenekler; kütleçekim yok, yalnız aynı matematik.' },
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
       { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
+      { id: 'istatistik-fizik', baslik: 'İstatistik Fizik', aciklama: 'Çok sayıda parçacığın birlikte verdiği karar' },
       // { id: 'genel-fizik', baslik: 'Genel Fizik (PHYS101–102)' },
     ],
   },
