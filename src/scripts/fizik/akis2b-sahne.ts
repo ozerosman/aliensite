@@ -45,10 +45,10 @@ export function kur(kok: HTMLElement): void {
   };
 
   // Alan tamponları (Worker'dan gelir)
-  let ux = new Float32Array(NX * NY);
-  let uy = new Float32Array(NX * NY);
-  let rho = new Float32Array(NX * NY);
-  let maske = new Uint8Array(NX * NY);
+  let ux: Float32Array<ArrayBufferLike> = new Float32Array(NX * NY);
+  let uy: Float32Array<ArrayBufferLike> = new Float32Array(NX * NY);
+  let rho: Float32Array<ArrayBufferLike> = new Float32Array(NX * NY);
+  let maske: Uint8Array<ArrayBufferLike> = new Uint8Array(NX * NY);
   let sonCd = 0;
   let sonCl = 0;
   let sonFx = 0;
