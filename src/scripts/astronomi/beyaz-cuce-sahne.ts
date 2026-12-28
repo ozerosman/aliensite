@@ -1,6 +1,6 @@
 // Beyaz cüce sahnesi: aynı ölçekte beyaz cüce + Dünya, yarıçap-kütle eğrisi (görelilikli ve
 // "hız sınırı olmasaydı" kesikli eğri), içten dışa yoğunluk ve elektron Fermi hızı kesiti.
-import { animAcik, ayarDegisince } from '../ayarlar.js';
+import { ayarDegisince } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { Eksen, donguKur, renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
@@ -20,6 +20,14 @@ const R_GRAFIK_MAKS = 22000; // km
 const OLCEK_MAKS_KM = 20500; // yıldız-Dünya karşılaştırma sahnesinde sabit ölçek (küçülme net görünsün)
 const KESIKLI = [6, 4];
 const DUZ: number[] = [];
+const UST_RAKAM = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+
+function ustYaz(n: number): string {
+  const s = String(Math.abs(n));
+  let out = n < 0 ? '⁻' : '';
+  for (let i = 0; i < s.length; i++) out += UST_RAKAM[s.charCodeAt(i) - 48] ?? s[i];
+  return out;
+}
 
 function trSayi(x: number, basamak = 2): string {
   const s = x.toFixed(basamak).replace('.', ',');
@@ -89,7 +97,7 @@ export function kur(kok: HTMLElement): void {
   function bilimsel(x: number): string {
     const us = Math.floor(Math.log10(x));
     const katsayi = x / 10 ** us;
-    return `${trSayi(katsayi, 2)} × 10^${us}`;
+    return `${trSayi(katsayi, 2)} × 10${ustYaz(us)}`;
   }
 
   function kutleAyarla(yeniM: number) {
@@ -172,7 +180,7 @@ export function kur(kok: HTMLElement): void {
     const etiketY = Math.min(h - 24, yMerkez + Math.max(rYildiz, rDunya) + 12);
     sCtx.fillText('Beyaz cüce', xYildiz, etiketY);
     sCtx.fillStyle = '#9ec7f5';
-    sCtx.fillText('Dünya (6 371 km)', xDunya, etiketY);
+    sCtx.fillText(w >= 360 ? 'Dünya (6 371 km)' : 'Dünya', xDunya, etiketY);
 
     // Üst sol ölçek bilgisi
     sCtx.textAlign = 'left';
@@ -402,10 +410,10 @@ export function kur(kok: HTMLElement): void {
     kCtx.textAlign = 'left';
     kCtx.fillStyle = palet.sicak || '#ffb86c';
     kCtx.fillText('v/c (elektron)', kEksen.sol + 4, 4);
-    if (kEksen.sag - kEksen.sol >= 180) {
+    if (kEksen.sag - kEksen.sol >= 195) {
       kCtx.textAlign = 'right';
       kCtx.fillStyle = palet.vurgu2 || '#8fa8ff';
-      kCtx.fillText('ρ/ρ_c (yoğunluk)', kEksen.sag, 4);
+      kCtx.fillText('ρ/ρ₀ (yoğunluk)', kEksen.sag, 4);
     }
 
     kCtx.restore();
@@ -459,6 +467,12 @@ export function kur(kok: HTMLElement): void {
     ekleBtn.setAttribute('aria-pressed', 'false');
     dongu.durdur();
   };
+  const ekleKey = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      kutleAyarla(kutle + 0.05);
+    }
+  };
 
   const sifirlaTikla = () => {
     ekleniyor = false;
@@ -471,6 +485,7 @@ export function kur(kok: HTMLElement): void {
   ekleBtn.addEventListener('pointerdown', ekleDown);
   ekleBtn.addEventListener('pointerup', ekleUp);
   ekleBtn.addEventListener('pointercancel', ekleUp);
+  ekleBtn.addEventListener('keydown', ekleKey);
   sifirlaBtn.addEventListener('click', sifirlaTikla);
 
   const paletGuncelle = () => {
@@ -488,13 +503,12 @@ export function kur(kok: HTMLElement): void {
     ekleBtn.removeEventListener('pointerdown', ekleDown);
     ekleBtn.removeEventListener('pointerup', ekleUp);
     ekleBtn.removeEventListener('pointercancel', ekleUp);
+    ekleBtn.removeEventListener('keydown', ekleKey);
     sifirlaBtn.removeEventListener('click', sifirlaTikla);
     window.removeEventListener('resize', yenidenCiz);
     window.removeEventListener('uzayli:palet', paletGuncelle);
     window.removeEventListener('uzayli:ayar', yenidenCiz);
   });
 
-  // Başlangıç
-  void animAcik;
   kutleAyarla(kutle);
 }
