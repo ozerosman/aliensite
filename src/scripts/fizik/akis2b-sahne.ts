@@ -74,14 +74,18 @@ export function kur(kok: HTMLElement): void {
   }
   dumanSifirla();
 
-  // "Üstteki hava alttakine yetişmek zorunda" yanlışını ölçen iki eşzamanlı izleyici
+  // "Üstteki hava alttakine yetişmek zorunda" yanlışını ölçen iki eşzamanlı izleyici (önceden ayrılmış)
+  const YARIS_IZ_MAKS = 180;
+  const yarisUstX = new Float32Array(YARIS_IZ_MAKS);
+  const yarisUstY = new Float32Array(YARIS_IZ_MAKS);
+  const yarisAltX = new Float32Array(YARIS_IZ_MAKS);
+  const yarisAltY = new Float32Array(YARIS_IZ_MAKS);
   const yaris = {
     ustX: 0,
     ustY: 0,
     altX: 0,
     altY: 0,
-    ustIz: [] as [number, number][],
-    altIz: [] as [number, number][],
+    izLen: 0,
     adim: 0,
     ustVaris: -1,
     altVaris: -1,
@@ -94,8 +98,11 @@ export function kur(kok: HTMLElement): void {
     yaris.ustY = Math.min(NY - 5, sekil.cy + 3.5);
     yaris.altX = basX;
     yaris.altY = Math.max(5, sekil.cy - 3.5);
-    yaris.ustIz = [[yaris.ustX, yaris.ustY]];
-    yaris.altIz = [[yaris.altX, yaris.altY]];
+    yarisUstX[0] = yaris.ustX;
+    yarisUstY[0] = yaris.ustY;
+    yarisAltX[0] = yaris.altX;
+    yarisAltY[0] = yaris.altY;
+    yaris.izLen = 1;
     yaris.adim = 0;
     yaris.ustVaris = -1;
     yaris.altVaris = -1;
@@ -103,20 +110,25 @@ export function kur(kok: HTMLElement): void {
   }
   yarisBaslat();
 
-  // Offscreen ImageData (kare başına ayırma yok)
+  // Offscreen ImageData ve grafik ekseni (kare başına ayırma yok)
   const araTuval = document.createElement('canvas');
   araTuval.width = NX;
   araTuval.height = NY;
   const araCtx = araTuval.getContext('2d')!;
   const imgData = araCtx.createImageData(NX, NY);
   const piksel = imgData.data;
+  const grafEks = new Eksen({ x: [0, SERI_N], y: [-2.5, 4.0], bosluk: [18, 12, 24, 44] });
 
   // Web Worker
   const isci = new Worker(new URL('./akis2b-isci.ts', import.meta.url), { type: 'module' });
   let mesgul = false;
+  let sonAdet = 8;
+  let adimBirikim = 0;
   const gonder = (m: IsciGirdi) => isci.postMessage(m);
 
-  function hizOrnekle(x: number, y: number): [number, number] {
+  let ornekVx = 0;
+  let ornekVy = 0;
+  function hizOrnekle(x: number, y: number): void {
     const ix = Math.max(0, Math.min(NX - 2, Math.floor(x)));
     const iy = Math.max(0, Math.min(NY - 2, Math.floor(y)));
     const fx = x - ix;
@@ -125,24 +137,19 @@ export function kur(kok: HTMLElement): void {
     const i10 = i00 + 1;
     const i01 = i00 + NX;
     const i11 = i01 + 1;
-    const vx =
-      ux[i00] * (1 - fx) * (1 - fy) +
-      ux[i10] * fx * (1 - fy) +
-      ux[i01] * (1 - fx) * fy +
-      ux[i11] * fx * fy;
-    const vy =
-      uy[i00] * (1 - fx) * (1 - fy) +
-      uy[i10] * fx * (1 - fy) +
-      uy[i01] * (1 - fx) * fy +
-      uy[i11] * fx * fy;
-    return [vx, vy];
+    const w00 = (1 - fx) * (1 - fy);
+    const w10 = fx * (1 - fy);
+    const w01 = (1 - fx) * fy;
+    const w11 = fx * fy;
+    ornekVx = ux[i00] * w00 + ux[i10] * w10 + ux[i01] * w01 + ux[i11] * w11;
+    ornekVy = uy[i00] * w00 + uy[i10] * w10 + uy[i01] * w01 + uy[i11] * w11;
   }
 
   function dumanIlerlet(adimCarpan: number) {
     for (let i = 0; i < DUMAN_N; i++) {
-      const [vx, vy] = hizOrnekle(dX[i], dY[i]);
-      dX[i] += vx * adimCarpan;
-      dY[i] += vy * adimCarpan;
+      hizOrnekle(dX[i], dY[i]);
+      dX[i] += ornekVx * adimCarpan;
+      dY[i] += ornekVy * adimCarpan;
       const ix = Math.round(dX[i]);
       const iy = Math.round(dY[i]);
       if (
@@ -160,19 +167,22 @@ export function kur(kok: HTMLElement): void {
     if (yarisAcik) {
       for (let k = 0; k < 2; k++) {
         const dtS = adimCarpan * 0.5;
-        const [uvx, uvy] = hizOrnekle(yaris.ustX, yaris.ustY);
-        const [avx, avy] = hizOrnekle(yaris.altX, yaris.altY);
-        yaris.ustX += Math.max(0.01, uvx) * dtS;
-        yaris.ustY = Math.max(2, Math.min(NY - 3, yaris.ustY + uvy * dtS));
-        yaris.altX += Math.max(0.01, avx) * dtS;
-        yaris.altY = Math.max(2, Math.min(NY - 3, yaris.altY + avy * dtS));
+        hizOrnekle(yaris.ustX, yaris.ustY);
+        yaris.ustX += Math.max(0.01, ornekVx) * dtS;
+        yaris.ustY = Math.max(2, Math.min(NY - 3, yaris.ustY + ornekVy * dtS));
+        hizOrnekle(yaris.altX, yaris.altY);
+        yaris.altX += Math.max(0.01, ornekVx) * dtS;
+        yaris.altY = Math.max(2, Math.min(NY - 3, yaris.altY + ornekVy * dtS));
         yaris.adim++;
         if (yaris.ustVaris < 0 && yaris.ustX >= yaris.hedefX) yaris.ustVaris = yaris.adim;
         if (yaris.altVaris < 0 && yaris.altX >= yaris.hedefX) yaris.altVaris = yaris.adim;
       }
-      if (yaris.ustIz.length < 180) {
-        yaris.ustIz.push([yaris.ustX, yaris.ustY]);
-        yaris.altIz.push([yaris.altX, yaris.altY]);
+      if (yaris.izLen < YARIS_IZ_MAKS) {
+        yarisUstX[yaris.izLen] = yaris.ustX;
+        yarisUstY[yaris.izLen] = yaris.ustY;
+        yarisAltX[yaris.izLen] = yaris.altX;
+        yarisAltY[yaris.izLen] = yaris.altY;
+        yaris.izLen++;
       }
       if (yaris.ustX > NX - 6 && yaris.altX > NX - 6) yarisBaslat();
     }
@@ -180,7 +190,6 @@ export function kur(kok: HTMLElement): void {
 
   function alanBoyama() {
     for (let y = 0; y < NY; y++) {
-      // Tuvalde y yukarıdan aşağı artar; fizikte y=0 alt duvar → dikey çevir
       const imgY = NY - 1 - y;
       for (let x = 0; x < NX; x++) {
         const idx = y * NX + x;
@@ -234,7 +243,6 @@ export function kur(kok: HTMLElement): void {
             b = Math.round(34 + 215 * a);
           }
         } else {
-          // Duman görünümü: koyu arka plan + hafif hız izi
           const spd = Math.hypot(ux[idx], uy[idx]) / (U_GIRIS * 2.2);
           r = Math.round(8 + 22 * spd);
           g = Math.round(13 + 30 * spd);
@@ -249,7 +257,7 @@ export function kur(kok: HTMLElement): void {
     araCtx.putImageData(imgData, 0, 0);
   }
 
-  function okCiz(x0: number, y0: number, dx: number, dy: number, renk: string, etiket?: string) {
+  function okCiz(w: number, h: number, x0: number, y0: number, dx: number, dy: number, renk: string, etiket?: string) {
     const boy = Math.hypot(dx, dy);
     if (boy < 3) return;
     ctx.save();
@@ -270,7 +278,9 @@ export function kur(kok: HTMLElement): void {
     if (etiket) {
       ctx.font = YAZI;
       ctx.textAlign = 'left';
-      ctx.fillText(etiket, x0 + dx + 6, y0 + dy + 4);
+      const ex = Math.max(8, Math.min(w - 92, x0 + dx + 6));
+      const ey = Math.max(18, Math.min(h - 8, y0 + dy + 4));
+      ctx.fillText(etiket, ex, ey);
     }
     ctx.restore();
   }
@@ -288,14 +298,12 @@ export function kur(kok: HTMLElement): void {
     const px = (gx: number) => gx * sx;
     const py = (gy: number) => (NY - 1 - gy) * sy;
 
-    // Duman tanecikleri (duman görünümünde belirgin, diğerlerinde hafif akış izi)
     ctx.fillStyle = gorunum === 'duman' ? 'rgba(230, 244, 255, 0.88)' : 'rgba(255, 255, 255, 0.25)';
     const dR = gorunum === 'duman' ? 2.1 : 1.3;
     for (let i = 0; i < DUMAN_N; i++) {
       ctx.fillRect(px(dX[i]) - dR * 0.5, py(dY[i]) - dR * 0.5, dR, dR);
     }
 
-    // "Kaldırma nereden?" — yüzey boyunca basınç farkı okları
     if (basincOklariAcik) {
       ctx.save();
       ctx.lineWidth = 1.6;
@@ -303,7 +311,6 @@ export function kur(kok: HTMLElement): void {
         for (let x = 2; x < NX - 2; x += 2) {
           const idx = y * NX + x;
           if (maske[idx] !== HUCRE_AKISKAN) continue;
-          // Komşu engel var mı?
           let ex = 0;
           let ey = 0;
           if (maske[idx + 1] === HUCRE_ENGEL) ex += 1;
@@ -316,7 +323,6 @@ export function kur(kok: HTMLElement): void {
           const uz = Math.max(-22, Math.min(22, dp));
           const ox = px(x);
           const oy = py(y);
-          // Yüksek basınç yüzeye iter (sıcak renk), düşük basınç yüzeyden çeker (mavi)
           ctx.strokeStyle = uz >= 0 ? '#ff9666' : '#6ec8ff';
           ctx.beginPath();
           ctx.moveTo(ox, oy);
@@ -327,26 +333,22 @@ export function kur(kok: HTMLElement): void {
       ctx.restore();
     }
 
-    // Üst/alt eşzamanlı duman şeridi yarışı
-    if (yarisAcik) {
-      const izCiz = (iz: [number, number][], renk: string) => {
-        if (iz.length < 2) return;
+    if (yarisAcik && yaris.izLen > 1) {
+      const izCiz = (xs: Float32Array, ys: Float32Array, renk: string) => {
         ctx.strokeStyle = renk;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        for (let i = 0; i < iz.length; i++) {
-          const x = px(iz[i][0]);
-          const y = py(iz[i][1]);
+        for (let i = 0; i < yaris.izLen; i++) {
+          const x = px(xs[i]);
+          const y = py(ys[i]);
           i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.stroke();
-        const son = iz[iz.length - 1];
         ctx.fillStyle = renk;
         ctx.beginPath();
-        ctx.arc(px(son[0]), py(son[1]), 4.5, 0, Math.PI * 2);
+        ctx.arc(px(xs[yaris.izLen - 1]), py(ys[yaris.izLen - 1]), 4.5, 0, Math.PI * 2);
         ctx.fill();
       };
-      // Kuyruk bitiş çizgisi
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = 'rgba(255,255,255,0.45)';
       ctx.beginPath();
@@ -354,8 +356,8 @@ export function kur(kok: HTMLElement): void {
       ctx.lineTo(px(yaris.hedefX), h);
       ctx.stroke();
       ctx.setLineDash([]);
-      izCiz(yaris.ustIz, '#7ee8fa');
-      izCiz(yaris.altIz, '#ffd27a');
+      izCiz(yarisUstX, yarisUstY, '#7ee8fa');
+      izCiz(yarisAltX, yarisAltY, '#ffd27a');
 
       if (yaris.ustVaris > 0 && yaris.altVaris > 0) {
         const fark = yaris.altVaris - yaris.ustVaris;
@@ -367,14 +369,13 @@ export function kur(kok: HTMLElement): void {
       }
     }
 
-    // Sürükleme (Cd) ve kaldırma (Cl) okları cismin üstünde
     const mx = px(sekil.cx);
     const my = py(sekil.cy);
     const okOlcek = Math.min(w, h) * 0.14;
     const dUz = Math.max(-70, Math.min(70, sonCd * okOlcek * 0.45));
     const lUz = Math.max(-70, Math.min(70, sonCl * okOlcek * 0.6));
-    okCiz(mx, my, dUz, 0, '#ff8f6b', `Cd ${trSayi(sonCd, 2)}`);
-    okCiz(mx, my, 0, -lUz, '#7ee8fa', `Cl ${trSayi(sonCl, 2)}`);
+    okCiz(w, h, mx, my, dUz, 0, '#ff8f6b', `Cd ${trSayi(sonCd, 2)}`);
+    okCiz(w, h, mx, my, 0, -lUz, '#7ee8fa', `Cl ${trSayi(sonCl, 2)}`);
 
     bilgiEl.textContent = `Re = ${Math.round(re)} · Cd = ${trSayi(sonCd, 2)} · Cl = ${trSayi(sonCl, 2)}`;
   }
@@ -382,9 +383,8 @@ export function kur(kok: HTMLElement): void {
   function grafikCiz() {
     const [w, h] = tuvalHazirla(grafTuval, gCtx);
     if (w < 80 || h < 50) return;
-    const eks = new Eksen({ x: [0, SERI_N], y: [-2.5, 4.0], bosluk: [18, 12, 24, 44] });
-    eks.boyut(w, h);
-    eks.ciz(gCtx, palet, { izgara: true, etiket: true, xAd: 'zaman', yAd: 'C' });
+    grafEks.boyut(w, h);
+    grafEks.ciz(gCtx, palet, { izgara: true, etiket: true, xAd: 'zaman', yAd: 'C' });
 
     const cizSeri = (veri: Float32Array, renk: string) => {
       if (seriDolu < 2) return;
@@ -393,8 +393,8 @@ export function kur(kok: HTMLElement): void {
       gCtx.beginPath();
       for (let i = 0; i < seriDolu; i++) {
         const idx = (seriYaz - seriDolu + i + SERI_N) % SERI_N;
-        const x = eks.px(i);
-        const y = eks.py(Math.max(-2.5, Math.min(4.0, veri[idx])));
+        const x = grafEks.px(i);
+        const y = grafEks.py(Math.max(-2.5, Math.min(4.0, veri[idx])));
         i ? gCtx.lineTo(x, y) : gCtx.moveTo(x, y);
       }
       gCtx.stroke();
@@ -406,8 +406,10 @@ export function kur(kok: HTMLElement): void {
     gCtx.textAlign = 'right';
     gCtx.fillStyle = '#ff8f6b';
     gCtx.fillText('— Cd (sürükleme)', w - 12, 14);
-    gCtx.fillStyle = '#7ee8fa';
-    gCtx.fillText('— Cl (kaldırma)', w - 165, 14);
+    if (w >= 340) {
+      gCtx.fillStyle = '#7ee8fa';
+      gCtx.fillText('— Cl (kaldırma)', w - 165, 14);
+    }
   }
 
   isci.onmessage = (e: MessageEvent<IsciCikti>) => {
@@ -429,7 +431,7 @@ export function kur(kok: HTMLElement): void {
     seriYaz = (seriYaz + 1) % SERI_N;
     if (seriDolu < SERI_N) seriDolu++;
 
-    dumanIlerlet(8);
+    dumanIlerlet(sonAdet);
     mesgul = false;
     sahneCiz();
     grafikCiz();
@@ -606,10 +608,14 @@ export function kur(kok: HTMLElement): void {
       oynaBtn.textContent = oynuyor ? 'Durdur' : 'Oynat';
       oynaBtn.setAttribute('aria-pressed', String(oynuyor));
     },
-    adim: () => {
-      if (!mesgul) {
+    adim: (dt) => {
+      adimBirikim = Math.min(24, adimBirikim + dt * 480);
+      if (!mesgul && adimBirikim >= 1) {
+        const adet = Math.max(1, Math.min(18, Math.floor(adimBirikim)));
+        adimBirikim -= adet;
+        sonAdet = adet;
         mesgul = true;
-        gonder({ tip: 'adim', adet: 8 });
+        gonder({ tip: 'adim', adet });
       }
     },
   });
