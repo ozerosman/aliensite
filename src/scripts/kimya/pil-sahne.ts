@@ -4,7 +4,6 @@ import { animAcik, ayarDegisince } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { Eksen, donguKur, renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
-  FARADAY,
   METALLER,
   metalBilgi,
   pilAdim,
@@ -412,7 +411,6 @@ export function kur(kok: HTMLElement): void {
     const cKat = o.katot === 'sol' ? durum.solDerisim : durum.sagDerisim;
 
     const yari = w * 0.5;
-    const ortaY = h * 0.58;
     const sinirXSol = yari * 0.36;
     const sinirXSag = yari + yari * 0.64;
 
@@ -495,45 +493,72 @@ export function kur(kok: HTMLElement): void {
       yCtx.fill();
     }
 
-    // Başlıklar ve ölçek notu (≥ 14px)
+    // Başlıklar ve ölçek notu (≥ 14px; dar tuvalde kısa yazım)
     yCtx.font = YAZI;
     yCtx.textBaseline = 'top';
     yCtx.fillStyle = palet.metin;
-    yCtx.fillText(`Anot (${mAno.id} → ${mAno.iyonAd} + ${mAno.n}e⁻)`, 10, 8);
-    yCtx.fillText(`Katot (${mKat.iyonAd} + ${mKat.n}e⁻ → ${mKat.id})`, yari + 10, 8);
+    const dar = yari < 235;
+    if (o.gerilimV < 1e-5) {
+      yCtx.fillText(`Sol (${mAno.id} · denge)`, 10, 8);
+      yCtx.fillText(`Sağ (${mKat.id} · denge)`, yari + 10, 8);
+    } else {
+      yCtx.fillText(
+        dar ? `Anot: ${mAno.id} → ${mAno.iyonAd}` : `Anot (${mAno.id} → ${mAno.iyonAd} + ${mAno.n}e⁻)`,
+        10,
+        8,
+      );
+      yCtx.fillText(
+        dar ? `Katot: ${mKat.iyonAd} → ${mKat.id}` : `Katot (${mKat.iyonAd} + ${mKat.n}e⁻ → ${mKat.id})`,
+        yari + 10,
+        8,
+      );
+    }
 
     // Gördüğün her tane kaç gerçek iyon?
     yCtx.textBaseline = 'bottom';
     yCtx.fillStyle = palet.soluk;
     if (etkin) {
-      // Saniyede ~0,75 · 4 · (akım ölçeği) çizilen tane geçer
       const cizilenHiz = Math.max(0.25, 0.75 * taneSayi * (0.45 + 1.8 * o.akimA));
       const gercekIyonSn = o.akimA / (mAno.n * E_ELEKTRON);
       const taneBasina = gercekIyonSn / cizilenHiz;
-      yCtx.fillText(`Yakın bakış: gördüğün her tane ≈ ${bilimsel(taneBasina)} iyon`, 10, h - 4);
+      yCtx.fillText(
+        w < 460
+          ? `1 tane ≈ ${bilimsel(taneBasina)} iyon`
+          : `Yakın bakış: gördüğün her tane ≈ ${bilimsel(taneBasina)} iyon`,
+        10,
+        h - 4,
+      );
     } else {
-      yCtx.fillText('Yakın bakış: akım yok (yüzeyde net geçiş durdu)', 10, h - 4);
+      yCtx.fillText('Yakın bakış: akım yok (net geçiş durdu)', 10, h - 4);
     }
-    void ortaY;
     yCtx.restore();
   }
 
   function cizMerdiven(): void {
     const [w, h] = tuvalHazirla(merdivenTuval, mCtx);
     const o = pilOlc(durum);
-    const ust = 34;
-    const alt = h - 20;
+    const ust = 50;
+    const alt = h - 14;
     const eMin = -2.6;
     const eMax = 1.05;
     const py = (e: number) => alt - ((e - eMin) / (eMax - eMin)) * (alt - ust);
 
-    const eksenX = Math.min(82, w * 0.32);
+    const eksenX = Math.min(72, w * 0.28);
 
     mCtx.save();
     mCtx.font = YAZI;
     mCtx.textBaseline = 'top';
     mCtx.fillStyle = palet.metin;
     mCtx.fillText('Gerilim merdiveni (E°)', 10, 8);
+
+    // Basamak farkı özeti başlığın hemen altında (Mg ile hiç çakışmaz)
+    mCtx.fillStyle = palet.vurgu || '#5fe0e0';
+    const nernstFark = Math.abs(o.gerilimV - o.e0V) > 0.004;
+    mCtx.fillText(
+      nernstFark ? `ΔE°=${trSayi(o.e0V, 2)} V · E=${trSayi(o.gerilimV, 2)} V` : `ΔE° = ${trSayi(o.e0V, 3)} V`,
+      10,
+      26,
+    );
 
     // Dikey omurga ve 0 V çizgisi
     mCtx.strokeStyle = palet.cizgi;
@@ -556,7 +581,7 @@ export function kur(kok: HTMLElement): void {
     const mSag = metalBilgi(durum.sagMetal);
     const y1 = py(mSol.e0);
     const y2 = py(mSag.e0);
-    const okX = eksenX - 24;
+    const okX = Math.max(18, eksenX - 20);
     if (Math.abs(y2 - y1) > 4) {
       mCtx.strokeStyle = palet.vurgu || '#5fe0e0';
       mCtx.lineWidth = 2.5;
@@ -572,8 +597,8 @@ export function kur(kok: HTMLElement): void {
     // 7 metal basamağı (etiket çakışmasını önlemek için küçük itme)
     const konumlar = METALLER.map((m) => ({ m, y: py(m.e0), ey: py(m.e0) }));
     for (let k = konumlar.length - 2; k >= 0; k--) {
-      if (konumlar[k].ey - konumlar[k + 1].ey < 18) {
-        konumlar[k].ey = konumlar[k + 1].ey + 18;
+      if (konumlar[k].ey - konumlar[k + 1].ey < 17) {
+        konumlar[k].ey = Math.min(alt - 4, konumlar[k + 1].ey + 17);
       }
     }
 
@@ -595,17 +620,13 @@ export function kur(kok: HTMLElement): void {
       mCtx.fillText(`${k.m.id} ${vStr}${isaret}`, eksenX + 14, k.ey);
     }
 
-    // Basamak farkı özeti (alt sol)
-    mCtx.textBaseline = 'bottom';
-    mCtx.fillStyle = palet.vurgu || '#5fe0e0';
-    mCtx.fillText(`ΔE° = ${trSayi(o.e0V, 3)} V`, 10, h - 4);
     mCtx.restore();
   }
 
   function cizEgri(): void {
     const [w, h] = tuvalHazirla(egriTuval, eCtx);
     const sonSaat = gecmisSaat[gecmisSaat.length - 1] ?? 0;
-    const xUst = Math.max(12, Math.ceil(sonSaat * 1.15));
+    const xUst = sonSaat > 0 ? Math.max(0.25, sonSaat * 1.15) : 12;
     let yUst = 1.6;
     for (let i = 0; i < gecmisE.length; i++) {
       if (gecmisE[i] > yUst - 0.2) yUst = Math.ceil((gecmisE[i] + 0.3) * 2) / 2;
@@ -637,10 +658,11 @@ export function kur(kok: HTMLElement): void {
     eCtx.fillText('0 V', eEksen.sol - 6, eEksen.alt);
     eCtx.fillText(`${trSayi(yUst, 1)} V`, eEksen.sol - 6, eEksen.ust + 4);
 
-    // X ekseni son saat etiketi
+    // X ekseni son süre etiketi (dakika veya saat)
     eCtx.textAlign = 'right';
     eCtx.textBaseline = 'top';
-    eCtx.fillText(`${trTam(xUst)} sa`, eEksen.sag, eEksen.alt + 4);
+    const xEtiket = xUst < 1 ? `${trTam(xUst * 60)} dk` : `${trSayi(xUst, xUst < 10 ? 1 : 0)} sa`;
+    eCtx.fillText(xEtiket, eEksen.sag, eEksen.alt + 4);
 
     // Eğri çizimi
     if (gecmisSaat.length >= 2) {
@@ -732,6 +754,7 @@ export function kur(kok: HTMLElement): void {
     ciz();
   };
   const onKullan = () => {
+    if (!kullaniliyor && pilOlc(durum).gerilimV < 1e-5) return;
     kullaniliyor = !kullaniliyor;
     bilgileriGuncelle();
   };
@@ -758,7 +781,7 @@ export function kur(kok: HTMLElement): void {
     if (kullaniliyor && durum.kopruTakili && o.akimA > 1e-6) {
       o = pilAdim(durum, adimDt * HIZ_CARPAN);
       const saat = durum.zamanS / 3600;
-      if (saat - sonKayitSaat >= Math.max(0.15, saat * 0.015) || o.gerilimV < 1e-4) {
+      if (saat - sonKayitSaat >= Math.max(0.02, saat * 0.015) || o.gerilimV < 1e-4) {
         gecmisSaat.push(saat);
         gecmisE.push(o.gerilimV);
         sonKayitSaat = saat;
@@ -788,7 +811,6 @@ export function kur(kok: HTMLElement): void {
     ciz();
   });
 
-  void FARADAY;
   bilgileriGuncelle();
   ciz();
 
