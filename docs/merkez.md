@@ -11,6 +11,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 - **Görünüş kararı (29 Aralık):** Osman kart haritasını (yüzey düzeninin "Bütün yüzey" görünümü) sevmedi, elektronikteki kartlara da bakılacak. "Kutu, düğme, kaydırıcı" kalıbında yeni sayfa yayınlanmaz. Yeni düzen `components/sahne/SahneSayfa.astro`: sahne ekranı doldurur, yazı yandaki defterde, haritası yok. İlk örnek `ZarMasasi.astro` (v0.79.0). Her sayfanın görünüşü kendi konusundan gelir; sahneleri ilk Merkez kurar, Antigravity yalnız hesap ve test yazar. 22-39 bu sahneler kurulmadan yayınlanmaz.
+- **22-33:** hesapları denetlendi, sonuç `docs/isler/denetim-22-33.md`. Hangilerinin sayfa olacağını Osman seçer; hepsi yapılmak zorunda değil.
 - **Diyot sayfası:** Osman ne anlattığını anlamadı; açılışı sadeleştirilecek.
 
 ## Bekleyen PR'lar
