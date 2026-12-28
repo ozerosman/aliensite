@@ -258,7 +258,11 @@ export function kur(kok: HTMLElement): void {
     fCtx.font = YAZI;
     fCtx.fillStyle = palet.metin;
     fCtx.textAlign = 'left';
-    fCtx.fillText('(Ωm, ΩΛ) düzlemi — sürükle', fazEksen.sol + 4, 16);
+    fCtx.fillText(
+      Math.abs(evren.w + 1) > 0.02 ? '(Ωm, ΩΛ) — sınırlar w=−1 için' : '(Ωm, ΩΛ) düzlemi — sürükle',
+      fazEksen.sol + 4,
+      16,
+    );
   }
 
   // ——— 2) a(t) ölçek çarpanı eğrisi ———
@@ -315,13 +319,22 @@ export function kur(kok: HTMLElement): void {
     oCtx.fillText('Ölçek çarpanı a(t)', olcekEksen.sol + 4, 16);
   }
 
+  /** Seçili evrenin a(t) tarihçesinden izZaman ∈ [0, 1] için ölçek çarpanı örnekle. */
+  function izgaraOlcegi(): number {
+    if (tarih.a.length < 2) return 1;
+    const f = Math.max(0, Math.min(1, izZaman)) * (tarih.a.length - 1);
+    const i = Math.min(tarih.a.length - 2, Math.floor(f));
+    const u = f - i;
+    const ham = tarih.a[i] * (1 - u) + tarih.a[i + 1] * u;
+    return Math.max(0.32, Math.min(2.3, ham));
+  }
+
   // ——— 3a) Genişleyen ızgara ———
   function izgaraCiz() {
     const [w, h] = tuvalHazirla(altTuval, aCtx);
     if (w < 80 || h < 80) return;
 
-    // a değeri tarihçeden (0,35 .. 2,1 arası yumuşak tarama)
-    const aAn = 0.45 + 1.45 * izZaman;
+    const aAn = izgaraOlcegi();
     const aralik = Math.min(w, h) * 0.14 * aAn;
     const cx = w * 0.5;
     const cy = h * 0.52;
@@ -344,28 +357,33 @@ export function kur(kok: HTMLElement): void {
       aCtx.stroke();
     }
 
-    // Bir komşu galaksiden (merkezden 2 birim sağdaki veya soldaki) merkeze giden ışık dalgası
+    // Bir komşu galaksiden merkeze giden ışık dalgası
     const kaynakIdx = mGal.x <= 0 ? merkezGalaksi + 5 : merkezGalaksi - 5;
     const kGal = izGalaksiler[Math.max(0, Math.min(izGalaksiler.length - 1, kaynakIdx))];
     const x1 = cx + (kGal.x - mGal.x) * aralik;
     const y1 = cy + (kGal.y - mGal.y) * aralik;
-    const zDalga = Math.max(0, aAn / 0.45 - 1);
+    const zDalga = Math.max(0, aAn / 0.35 - 1);
 
-    // Dalga paketi: uzayan dalga boyu ve kırmızıya kayan renk
     aCtx.strokeStyle = kaymaRengi(zDalga);
     aCtx.lineWidth = 2.4;
     aCtx.beginPath();
     const adim = 48;
     const dBoyu = 10 * aAn;
+    const dx = cx - x1;
+    const dy = cy - y1;
+    const boy = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / boy;
+    const ny = dx / boy;
     for (let i = 0; i <= adim; i++) {
       const u = i / adim;
       if (u > isinYayilma) break;
-      const px = x1 + (cx - x1) * u;
-      const py = y1 + (cy - y1) * u;
-      const mes = Math.hypot(px - x1, py - y1);
-      const salinim = Math.sin((mes / Math.max(4, dBoyu)) * Math.PI * 2) * 7 * Math.sin(Math.PI * Math.min(1, u / Math.max(0.05, isinYayilma)));
-      const nx = -(cy - y1) / Math.max(1, Math.hypot(cx - x1, cy - y1));
-      const ny = (cx - x1) / Math.max(1, Math.hypot(cx - x1, cy - y1));
+      const px = x1 + dx * u;
+      const py = y1 + dy * u;
+      const mes = boy * u;
+      const salinim =
+        Math.sin((mes / Math.max(4, dBoyu)) * Math.PI * 2) *
+        7 *
+        Math.sin(Math.PI * Math.min(1, u / Math.max(0.05, isinYayilma)));
       i ? aCtx.lineTo(px + nx * salinim, py + ny * salinim) : aCtx.moveTo(px, py);
     }
     aCtx.stroke();
@@ -393,8 +411,15 @@ export function kur(kok: HTMLElement): void {
     aCtx.font = YAZI_METIN;
     aCtx.fillStyle = 'rgba(232, 240, 255, 0.92)';
     aCtx.textAlign = 'left';
-    aCtx.fillText(`a = ${trSayi(aAn, 2)} · dalga boyu uzaması z = ${trSayi(zDalga, 2)} (herhangi bir galaksiye tıkla → merkez olur)`, 12, 22);
-    altNotEl.textContent = 'Galaksilerin kendi boyu sabit kalır, aralarındaki uzay genişler; ışık yolda uzar ve kızarır. Hangisine tıklarsan merkez orası görünür.';
+    aCtx.fillText(
+      w >= 540
+        ? `a = ${trSayi(aAn, 2)} · dalga boyu uzaması z = ${trSayi(zDalga, 2)} (galaksiye tıkla → merkez)`
+        : `a = ${trSayi(aAn, 2)} · z = ${trSayi(zDalga, 2)}`,
+      12,
+      22,
+    );
+    altNotEl.textContent =
+      'Galaksilerin kendi boyu sabit kalır, aralarındaki uzay seçili a(t) eğrisine göre açılır (çöken evrende geri daralır); ışık yolda uzar ve kızarır. Hangisine tıklarsan merkez orası olur.';
   }
 
   // ——— 3b) Uzay-zaman çizimi (eş-hareketli uzaklık – zaman) ———
@@ -423,7 +448,7 @@ export function kur(kok: HTMLElement): void {
     aCtx.rect(uzEksen.sol, uzEksen.ust, uzEksen.sag - uzEksen.sol, uzEksen.alt - uzEksen.ust);
     aCtx.clip();
 
-    // Boyalı bölge: ışıktan hızlı uzaklaşan (chi > chiHubble) ama geçmiş ışık konisi (chi <= chiKoni) içinde gördüğümüz bölge!
+    // Boyalı bölge: ışıktan hızlı uzaklaşan (chi > chiHubble) ama geçmiş ışık konisi içinde gördüğümüz bölge
     aCtx.fillStyle = 'rgba(255, 190, 95, 0.28)';
     aCtx.beginPath();
     let acik = false;
@@ -444,7 +469,6 @@ export function kur(kok: HTMLElement): void {
       aCtx.fill();
     }
 
-    // Geçmiş ışık konisi
     aCtx.strokeStyle = '#ffd27a';
     aCtx.lineWidth = 2.4;
     aCtx.beginPath();
@@ -455,7 +479,6 @@ export function kur(kok: HTMLElement): void {
     }
     aCtx.stroke();
 
-    // Hubble yarıçapı (v_rec = c)
     aCtx.strokeStyle = '#7ec0ff';
     aCtx.lineWidth = 2;
     aCtx.setLineDash([6, 4]);
@@ -467,7 +490,6 @@ export function kur(kok: HTMLElement): void {
     }
     aCtx.stroke();
 
-    // Olay ufku
     aCtx.strokeStyle = '#f28b78';
     aCtx.setLineDash([2, 4]);
     aCtx.beginPath();
@@ -500,9 +522,9 @@ export function kur(kok: HTMLElement): void {
     const [w, h] = tuvalHazirla(altTuval, aCtx);
     if (w < 80 || h < 80) return;
 
-    const solW = Math.round(w * 0.56);
+    const dar = w < 560;
+    const solW = dar ? w : Math.round(w * 0.56);
     const zMax = 6;
-    // Sol yarı: açısal çap uzaklığı d_A(z) ve açısal boy ∝ 1/d_A(z)
     let dMax = 100;
     const zler: number[] = [];
     const dler: number[] = [];
@@ -530,75 +552,75 @@ export function kur(kok: HTMLElement): void {
     }
     aCtx.stroke();
 
-    // Seçili z noktası
     const dSec = acisalUzaklikMpc(seciliZ, evren);
     if (Number.isFinite(dSec) && dSec > 0) {
       dEksen.nokta(aCtx, seciliZ, dSec, '#8fd0ff', 5.5);
     }
 
-    // Tepe noktası işareti
     const zTepe = acisalUzaklikTepesiZ(evren);
     if (zTepe !== null && zTepe <= zMax) {
       const dT = acisalUzaklikMpc(zTepe, evren);
       if (Number.isFinite(dT)) {
         dEksen.nokta(aCtx, zTepe, dT, '#ff8f6b', 4.5);
+        const tx = dEksen.px(zTepe);
+        const ty = dEksen.py(dT);
         aCtx.font = YAZI_METIN;
         aCtx.fillStyle = '#ff8f6b';
-        aCtx.textAlign = 'left';
-        aCtx.fillText(`en küçük açı z = ${trSayi(zTepe, 2)}`, dEksen.px(zTepe) + 8, dEksen.py(dT) - 6);
+        const solaYasla = tx > solW - 150;
+        aCtx.textAlign = solaYasla ? 'right' : 'left';
+        aCtx.fillText(`en küçük açı z=${trSayi(zTepe, 2)}`, tx + (solaYasla ? -8 : 8), Math.max(20, ty - 8));
       }
     }
 
-    // Sağ yarı: seçili z'de 30 kpc'lik galaksinin gökteki göreceli boyu + Tip Ia uzaklık modülü (bugünkü değerlerden üretilmiş örnek)
-    const sagX = solW + 14;
-    const sagW = w - sagX - 10;
-    const ustH = Math.round(h * 0.44);
+    if (!dar) {
+      const sagX = solW + 14;
+      const sagW = w - sagX - 10;
+      const ustH = Math.round(h * 0.44);
 
-    // Galaksi silüetleri karşılaştırması (z = 0,5 · z_tepe · z = 5)
-    aCtx.font = YAZI_METIN;
-    aCtx.fillStyle = palet.metin;
-    aCtx.textAlign = 'left';
-    aCtx.fillText('Aynı boyda (30 kpc) galaksinin gökteki açısı', sagX, 20);
-    const ornekZ = [0.5, zTepe ?? 1.6, 5.0];
-    const refD = Math.max(100, acisalUzaklikMpc(0.5, evren) || 1200);
-    ornekZ.forEach((zv, idx) => {
-      const d = acisalUzaklikMpc(zv, evren);
-      const gx = sagX + ((idx + 0.5) * sagW) / 3;
-      const gy = 26 + ustH * 0.45;
-      const yaricap = Number.isFinite(d) && d > 0 ? Math.max(6, Math.min(34, 24 * (refD / d))) : 6;
-      aCtx.fillStyle = kaymaRengi(zv);
-      aCtx.beginPath();
-      aCtx.ellipse(gx, gy, yaricap, yaricap * 0.45, -0.25, 0, Math.PI * 2);
-      aCtx.fill();
+      aCtx.font = YAZI_METIN;
+      aCtx.fillStyle = palet.metin;
+      aCtx.textAlign = 'left';
+      aCtx.fillText('Aynı boyda (30 kpc) galaksinin gökteki açısı', sagX, 20);
+      const ornekZ = [0.5, seciliZ, 5.0];
+      const refD = Math.max(100, acisalUzaklikMpc(0.5, evren) || 1200);
+      ornekZ.forEach((zv, idx) => {
+        const d = acisalUzaklikMpc(zv, evren);
+        const gx = sagX + ((idx + 0.5) * sagW) / 3;
+        const gy = 26 + ustH * 0.44;
+        const yaricap = Number.isFinite(d) && d > 0 ? Math.max(6, Math.min(34, 24 * (refD / d))) : 6;
+        aCtx.fillStyle = idx === 1 ? '#8fd0ff' : kaymaRengi(zv);
+        aCtx.beginPath();
+        aCtx.ellipse(gx, gy, yaricap, yaricap * 0.45, -0.25, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.font = YAZI;
+        aCtx.fillStyle = idx === 1 ? '#8fd0ff' : palet.soluk;
+        aCtx.textAlign = 'center';
+        aCtx.fillText(`z=${trSayi(zv, 1)}`, gx, gy + yaricap * 0.45 + 16);
+      });
+
+      const iaEksen = new Eksen({ x: [0, 1.4], y: [35, 46], bosluk: [ustH + 22, 12, 26, sagX + 40] });
+      iaEksen.boyut(w, h);
+      iaEksen.ciz(aCtx, palet, { izgara: false, etiket: true, xAd: 'z', yAd: 'μ' });
+      iaEksen.egri(
+        aCtx,
+        (z) => {
+          if (z <= 0.01) return NaN;
+          const dL = parlaklikUzakligiMpc(z, evren);
+          return Number.isFinite(dL) && dL > 0 ? 5 * Math.log10(dL) + 25 : NaN;
+        },
+        palet.vurgu || '#ffd27a',
+        { n: 120 },
+      );
+      for (const p of tipIa) {
+        iaEksen.nokta(aCtx, p.z, p.mu, '#8fd0ff', 3);
+      }
       aCtx.font = YAZI;
       aCtx.fillStyle = palet.soluk;
-      aCtx.textAlign = 'center';
-      aCtx.fillText(`z=${trSayi(zv, 1)}`, gx, gy + yaricap * 0.45 + 16);
-    });
-
-    // Sağ alt: Tip Ia uzaklık modülü (bugünkü değerlerden üretilmiş örnek)
-    const iaEksen = new Eksen({ x: [0, 1.4], y: [35, 46], bosluk: [ustH + 22, 12, 26, sagX + 40] });
-    iaEksen.boyut(w, h);
-    iaEksen.ciz(aCtx, palet, { izgara: false, etiket: true, xAd: 'z', yAd: 'μ' });
-    iaEksen.egri(
-      aCtx,
-      (z) => {
-        if (z <= 0.01) return NaN;
-        const dL = parlaklikUzakligiMpc(z, evren);
-        return Number.isFinite(dL) && dL > 0 ? 5 * Math.log10(dL) + 25 : NaN;
-      },
-      palet.vurgu || '#ffd27a',
-      { n: 120 },
-    );
-    for (const p of tipIa) {
-      iaEksen.nokta(aCtx, p.z, p.mu, '#8fd0ff', 3);
+      aCtx.textAlign = 'left';
+      aCtx.fillText('Tip Ia (bugünkü değerlerden üretilmiş örnek)', sagX + 4, ustH + 14);
     }
-    aCtx.font = YAZI;
-    aCtx.fillStyle = palet.soluk;
-    aCtx.textAlign = 'left';
-    aCtx.fillText('Tip Ia (bugünkü değerlerden üretilmiş örnek)', sagX + 4, ustH + 14);
 
-    altNotEl.textContent = `Aynı boydaki galaksi z arttıkça önce küçülür, d_A tepesinden sonra gökte yeniden büyür. Tip Ia noktaları gerçek katalog değil, ${PLANCK_2018_KAYNAK} değerlerinden üretilmiş örnektir.`;
+    altNotEl.textContent = `Seçili z = ${trSayi(seciliZ, 2)} (grafiğe tıkla/sürükle). Aynı boydaki galaksi z arttıkça önce küçülür, d_A tepesinden sonra yeniden büyür. Tip Ia noktaları ${PLANCK_2018_KAYNAK} değerlerinden üretilmiş örnektir.`;
   }
 
   function hepsiniCiz() {
@@ -707,10 +729,13 @@ export function kur(kok: HTMLElement): void {
   });
 
   // 4) Alt görünüm sekmeleri
+  let dongu: ReturnType<typeof donguKur> | null = null;
   sekmeBtnler.forEach((b) => {
     b.addEventListener('click', () => {
       sekme = b.dataset.sekme as AltSekme;
       sekmeBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      if (sekme === 'izgara' && animAcik()) dongu?.baslat();
+      else dongu?.durdur();
       hepsiniCiz();
     });
   });
@@ -722,7 +747,7 @@ export function kur(kok: HTMLElement): void {
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     if (sekme === 'izgara' && sadeceTik) {
-      const aAn = 0.45 + 1.45 * izZaman;
+      const aAn = izgaraOlcegi();
       const aralik = Math.min(rect.width, rect.height) * 0.14 * aAn;
       const cx = rect.width * 0.5;
       const cy = rect.height * 0.52;
@@ -743,7 +768,7 @@ export function kur(kok: HTMLElement): void {
         izgaraCiz();
       }
     } else if (sekme === 'galaksi') {
-      const solW = Math.round(rect.width * 0.56);
+      const solW = rect.width < 560 ? rect.width : Math.round(rect.width * 0.56);
       if (px >= 58 && px <= solW - 14) {
         const oran = (px - 58) / Math.max(1, solW - 14 - 58);
         seciliZ = Math.max(0.05, Math.min(6, oran * 6));
@@ -778,19 +803,19 @@ export function kur(kok: HTMLElement): void {
   ro.observe(olcekTuval);
   ro.observe(altTuval);
 
-  const dongu = donguKur({
+  dongu = donguKur({
     eleman: kok,
-    otomatik: animAcik(),
+    otomatik: animAcik() && sekme === 'izgara',
     adim: (dt) => {
       if (sekme !== 'izgara') return;
-      izZaman = (izZaman + dt * 0.14) % 1;
+      izZaman = (izZaman + dt * 0.12) % 1;
       isinYayilma = (isinYayilma + dt * 0.28) % 1;
       izgaraCiz();
     },
   });
 
   ayrilirkenYap(() => {
-    dongu.durdur();
+    dongu?.durdur();
     ro.disconnect();
     window.removeEventListener('uzayli:palet', paletDinle);
   });
