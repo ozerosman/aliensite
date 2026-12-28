@@ -1,26 +1,21 @@
 // ZAR MASASI, hesap (v0.79.0). Yığın, bütün yollar ve fener. Olasılıklar dagilim.ts'te. Çizim yok; testli.
 import { ADIL_ZAR, HILELI_ZAR } from './dagilim.ts';
 
-export const KATLAR = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
-
-/** Sütunlar hâlinde yığın. Bir sütun `sinir` sırayı aşınca her sıra daha çok atışı temsil eder (kat). */
+/** Sütunlar hâlinde yığın. Hiçbir atış silinmez: en yüksek sütun `sinir`i (tam boy zar) aşınca bütün zarlar 1/m boyuna iner
+ *  ve bir sütunda m zar yan yana durur. Böylece aynı yere m² kat atış sığar. */
 export class Yigin {
-  N = 0; kat = 1;
-  readonly sayac: number[]; readonly satir: number[][][]; sinir: number;
-  constructor(sutun: number, sinir = Infinity) { this.sinir = sinir; this.sayac = Array(sutun).fill(0); this.satir = Array.from({ length: sutun }, () => []); }
-  /** Atışı ekler. sira: yeni sıranın yeri ya da −1 (atış var olan sıraya sayıldı). sikisti: kat büyüdü, bütün yığın yenilendi. */
-  ekle(k: number, deger: number[] = []): { sira: number; sikisti: boolean } {
-    this.N++; this.sayac[k]++;
-    const s = this.satir[k];
-    if (Math.round(this.sayac[k] / this.kat) <= s.length) return { sira: -1, sikisti: false };
-    s.push(deger);
-    if (s.length <= this.sinir) return { sira: s.length - 1, sikisti: false };
-    const eski = this.kat;
-    this.kat = KATLAR[KATLAR.indexOf(this.kat) + 1] ?? this.kat * 2;
-    this.satir.forEach((q, i) => { const n = Math.round(this.sayac[i] / this.kat), a = this.kat / eski; const y = Array.from({ length: n }, (_, j) => q[Math.min(q.length - 1, Math.floor(j * a))]); q.length = 0; q.push(...y); });
-    return { sira: -1, sikisti: true };
+  N = 0; m = 1; sinir: number; readonly satir: number[][][];
+  constructor(sutun: number, sinir = Infinity) { this.sinir = sinir; this.satir = Array.from({ length: sutun }, () => []); }
+  /** Atışı ekler. sira: sütundaki yeri; kuculdu: m büyüdü, bütün yığın yeniden dizilecek */
+  ekle(k: number, deger: number[] = []): { sira: number; kuculdu: boolean } {
+    this.N++; const s = this.satir[k], e = this.m; s.push(deger);
+    while (this.boy(s.length) > this.sinir) this.m++;
+    return { sira: s.length - 1, kuculdu: this.m > e };
   }
-  get tepe() { return Math.max(0, ...this.satir.map((s) => s.length)); }
+  /** c atışlık sütunun yüksekliği (tam boy zar) */
+  boy(c: number, m = this.m) { return Math.ceil(c / m) / m; }
+  get sayac() { return this.satir.map((s) => s.length); }
+  get tepe() { return this.boy(Math.max(0, ...this.satir.map((s) => s.length))); }
 }
 
 /** n zarın gelebileceği bütün yollar (6ⁿ), her biri bir kez. */
