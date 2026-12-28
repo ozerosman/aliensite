@@ -1,0 +1,469 @@
+// RÜZGÂR TÜNELİ sahnesi: Web Worker tabanlı D2Q9 LBM akışı, ImageData görünümleri
+// (duman, girdap, hız, basınç), akışla taşınan duman tanecikleri, yüzey basınç okları,
+// üst/alt duman yarışı (eşit geçiş süresi yanlışının ölçümü) ve Cd/Cl zaman grafiği.
+import { animAcik } from '../ayarlar.js';
+import { ayrilirkenYap } from '../sayfa';
+import { Eksen, donguKur, renkler, tuvalHazirla, type Renkler } from '../sim';
+import { HUCRE_AKISKAN, HUCRE_ENGEL } from './akis2b';
+import type { IsciCikti, IsciGirdi, SekilAyar, SekilTuru } from './akis2b-isci';
+
+const YAZI = '14px "JetBrains Mono Variable", ui-monospace, monospace';
+const NX = 240;
+const NY = 104;
+const U_GIRIS = 0.065;
+const SERI_N = 260;
+const DUMAN_N = 480;
+
+export type GorunumTuru = 'duman' | 'girdap' | 'hiz' | 'basinc';
+
+function trSayi(x: number, bas = 2): string {
+  if (!Number.isFinite(x)) return '—';
+  const s = x.toFixed(bas).replace('.', ',');
+  return s.startsWith('-') ? '−' + s.slice(1) : s;
+}
+
+export function kur(kok: HTMLElement): void {
+  const tuval = kok.querySelector<HTMLCanvasElement>('[data-tuval="tunel"]')!;
+  const ctx = tuval.getContext('2d')!;
+  const grafTuval = kok.querySelector<HTMLCanvasElement>('[data-tuval="grafik"]')!;
+  const gCtx = grafTuval.getContext('2d')!;
+  const bilgiEl = kok.querySelector<HTMLElement>('[data-bilgi]')!;
+  const yarisEl = kok.querySelector<HTMLElement>('[data-yaris-yaz]')!;
+
+  let palet: Renkler = renkler(kok);
+  let gorunum: GorunumTuru = 'girdap';
+  let basincOklariAcik = false;
+  let yarisAcik = false;
+  let re = 120;
+
+  const sekil: SekilAyar = {
+    tur: 'kanat',
+    cx: Math.round(NX * 0.28),
+    cy: Math.round(NY * 0.5),
+    boyut: 38,
+    aci: (8 * Math.PI) / 180,
+  };
+
+  // Alan tamponları (Worker'dan gelir)
+  let ux = new Float32Array(NX * NY);
+  let uy = new Float32Array(NX * NY);
+  let rho = new Float32Array(NX * NY);
+  let maske = new Uint8Array(NX * NY);
+  let sonCd = 0;
+  let sonCl = 0;
+  let sonFx = 0;
+  let sonFy = 0;
+
+  // Cd / Cl halka tamponu
+  const cdSeri = new Float32Array(SERI_N);
+  const clSeri = new Float32Array(SERI_N);
+  let seriYaz = 0;
+  let seriDolu = 0;
+
+  // Gerçek akışla taşınan duman tanecikleri (önceden ayrılmış)
+  const dX = new Float32Array(DUMAN_N);
+  const dY = new Float32Array(DUMAN_N);
+  const dSerit = new Uint8Array(DUMAN_N);
+  function dumanSifirla() {
+    for (let i = 0; i < DUMAN_N; i++) {
+      const serit = i % 12;
+      dSerit[i] = serit;
+      dX[i] = 2 + ((i * 19.3) % (NX - 6));
+      dY[i] = 10 + ((NY - 20) * (serit + 0.5)) / 12;
+    }
+  }
+  dumanSifirla();
+
+  // "Üstteki hava alttakine yetişmek zorunda" yanlışını ölçen iki eşzamanlı izleyici
+  const yaris = {
+    ustX: 0,
+    ustY: 0,
+    altX: 0,
+    altY: 0,
+    ustIz: [] as [number, number][],
+    altIz: [] as [number, number][],
+    adim: 0,
+    ustVaris: -1,
+    altVaris: -1,
+    hedefX: 0,
+  };
+
+  function yarisBaslat() {
+    const basX = Math.max(4, sekil.cx - sekil.boyut * 0.65);
+    yaris.ustX = basX;
+    yaris.ustY = Math.min(NY - 5, sekil.cy + 3.5);
+    yaris.altX = basX;
+    yaris.altY = Math.max(5, sekil.cy - 3.5);
+    yaris.ustIz = [[yaris.ustX, yaris.ustY]];
+    yaris.altIz = [[yaris.altX, yaris.altY]];
+    yaris.adim = 0;
+    yaris.ustVaris = -1;
+    yaris.altVaris = -1;
+    yaris.hedefX = Math.min(NX - 10, sekil.cx + sekil.boyut * 0.65);
+  }
+  yarisBaslat();
+
+  // Offscreen ImageData (kare başına ayırma yok)
+  const araTuval = document.createElement('canvas');
+  araTuval.width = NX;
+  araTuval.height = NY;
+  const araCtx = araTuval.getContext('2d')!;
+  const imgData = araCtx.createImageData(NX, NY);
+  const piksel = imgData.data;
+
+  // Web Worker
+  const isci = new Worker(new URL('./akis2b-isci.ts', import.meta.url), { type: 'module' });
+  let mesgul = false;
+  const gonder = (m: IsciGirdi) => isci.postMessage(m);
+
+  function hizOrnekle(x: number, y: number): [number, number] {
+    const ix = Math.max(0, Math.min(NX - 2, Math.floor(x)));
+    const iy = Math.max(0, Math.min(NY - 2, Math.floor(y)));
+    const fx = x - ix;
+    const fy = y - iy;
+    const i00 = iy * NX + ix;
+    const i10 = i00 + 1;
+    const i01 = i00 + NX;
+    const i11 = i01 + 1;
+    const vx =
+      ux[i00] * (1 - fx) * (1 - fy) +
+      ux[i10] * fx * (1 - fy) +
+      ux[i01] * (1 - fx) * fy +
+      ux[i11] * fx * fy;
+    const vy =
+      uy[i00] * (1 - fx) * (1 - fy) +
+      uy[i10] * fx * (1 - fy) +
+      uy[i01] * (1 - fx) * fy +
+      uy[i11] * fx * fy;
+    return [vx, vy];
+  }
+
+  function dumanIlerlet(adimCarpan: number) {
+    for (let i = 0; i < DUMAN_N; i++) {
+      const [vx, vy] = hizOrnekle(dX[i], dY[i]);
+      dX[i] += vx * adimCarpan;
+      dY[i] += vy * adimCarpan;
+      const ix = Math.round(dX[i]);
+      const iy = Math.round(dY[i]);
+      if (
+        dX[i] >= NX - 2 ||
+        dX[i] < 1 ||
+        dY[i] < 1.5 ||
+        dY[i] >= NY - 1.5 ||
+        (ix >= 0 && ix < NX && iy >= 0 && iy < NY && maske[iy * NX + ix] !== HUCRE_AKISKAN)
+      ) {
+        dX[i] = 2 + (i % 7) * 0.4;
+        dY[i] = 10 + ((NY - 20) * (dSerit[i] + 0.5)) / 12;
+      }
+    }
+
+    if (yarisAcik) {
+      for (let k = 0; k < 2; k++) {
+        const dtS = adimCarpan * 0.5;
+        const [uvx, uvy] = hizOrnekle(yaris.ustX, yaris.ustY);
+        const [avx, avy] = hizOrnekle(yaris.altX, yaris.altY);
+        yaris.ustX += Math.max(0.01, uvx) * dtS;
+        yaris.ustY = Math.max(2, Math.min(NY - 3, yaris.ustY + uvy * dtS));
+        yaris.altX += Math.max(0.01, avx) * dtS;
+        yaris.altY = Math.max(2, Math.min(NY - 3, yaris.altY + avy * dtS));
+        yaris.adim++;
+        if (yaris.ustVaris < 0 && yaris.ustX >= yaris.hedefX) yaris.ustVaris = yaris.adim;
+        if (yaris.altVaris < 0 && yaris.altX >= yaris.hedefX) yaris.altVaris = yaris.adim;
+      }
+      if (yaris.ustIz.length < 180) {
+        yaris.ustIz.push([yaris.ustX, yaris.ustY]);
+        yaris.altIz.push([yaris.altX, yaris.altY]);
+      }
+      if (yaris.ustX > NX - 6 && yaris.altX > NX - 6) yarisBaslat();
+    }
+  }
+
+  function alanBoyama() {
+    for (let y = 0; y < NY; y++) {
+      // Tuvalde y yukarıdan aşağı artar; fizikte y=0 alt duvar → dikey çevir
+      const imgY = NY - 1 - y;
+      for (let x = 0; x < NX; x++) {
+        const idx = y * NX + x;
+        const p = (imgY * NX + x) * 4;
+        const m = maske[idx];
+        if (m !== HUCRE_AKISKAN) {
+          piksel[p] = m === HUCRE_ENGEL ? 225 : 42;
+          piksel[p + 1] = m === HUCRE_ENGEL ? 230 : 50;
+          piksel[p + 2] = m === HUCRE_ENGEL ? 240 : 66;
+          piksel[p + 3] = 255;
+          continue;
+        }
+
+        let r = 10;
+        let g = 16;
+        let b = 28;
+        if (gorunum === 'girdap') {
+          const xm = Math.max(0, x - 1);
+          const xp = Math.min(NX - 1, x + 1);
+          const ym = Math.max(0, y - 1);
+          const yp = Math.min(NY - 1, y + 1);
+          const curl = 0.5 * (uy[y * NX + xp] - uy[y * NX + xm] - (ux[yp * NX + x] - ux[ym * NX + x]));
+          const v = Math.max(-1, Math.min(1, curl * 45));
+          if (v >= 0) {
+            r = Math.round(14 + 235 * v);
+            g = Math.round(20 + 135 * v * (1 - 0.3 * v));
+            b = Math.round(36 + 50 * v);
+          } else {
+            const a = -v;
+            r = Math.round(14 + 48 * a);
+            g = Math.round(20 + 160 * a);
+            b = Math.round(36 + 215 * a);
+          }
+        } else if (gorunum === 'hiz') {
+          const spd = Math.hypot(ux[idx], uy[idx]);
+          const s = Math.max(0, Math.min(1, spd / (U_GIRIS * 1.9)));
+          r = Math.round(14 + 235 * Math.pow(s, 1.3));
+          g = Math.round(24 + 195 * Math.sin(s * Math.PI * 0.85));
+          b = Math.round(52 + 185 * (1 - s));
+        } else if (gorunum === 'basinc') {
+          const dp = (rho[idx] - 1) * 95;
+          const v = Math.max(-1, Math.min(1, dp));
+          if (v >= 0) {
+            r = Math.round(20 + 230 * v);
+            g = Math.round(24 + 95 * v);
+            b = Math.round(34 + 30 * (1 - v));
+          } else {
+            const a = -v;
+            r = Math.round(20 + 30 * a);
+            g = Math.round(24 + 145 * a);
+            b = Math.round(34 + 215 * a);
+          }
+        } else {
+          // Duman görünümü: koyu arka plan + hafif hız izi
+          const spd = Math.hypot(ux[idx], uy[idx]) / (U_GIRIS * 2.2);
+          r = Math.round(8 + 22 * spd);
+          g = Math.round(13 + 30 * spd);
+          b = Math.round(24 + 44 * spd);
+        }
+        piksel[p] = r;
+        piksel[p + 1] = g;
+        piksel[p + 2] = b;
+        piksel[p + 3] = 255;
+      }
+    }
+    araCtx.putImageData(imgData, 0, 0);
+  }
+
+  function okCiz(x0: number, y0: number, dx: number, dy: number, renk: string, etiket?: string) {
+    const boy = Math.hypot(dx, dy);
+    if (boy < 3) return;
+    ctx.save();
+    ctx.strokeStyle = renk;
+    ctx.fillStyle = renk;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x0 + dx, y0 + dy);
+    ctx.stroke();
+    const ang = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(x0 + dx, y0 + dy);
+    ctx.lineTo(x0 + dx - 9 * Math.cos(ang - 0.45), y0 + dy - 9 * Math.sin(ang - 0.45));
+    ctx.lineTo(x0 + dx - 9 * Math.cos(ang + 0.45), y0 + dy - 9 * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    if (etiket) {
+      ctx.font = YAZI;
+      ctx.textAlign = 'left';
+      ctx.fillText(etiket, x0 + dx + 6, y0 + dy + 4);
+    }
+    ctx.restore();
+  }
+
+  function sahneCiz() {
+    const [w, h] = tuvalHazirla(tuval, ctx);
+    if (w < 60 || h < 40) return;
+
+    alanBoyama();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(araTuval, 0, 0, w, h);
+
+    const sx = w / NX;
+    const sy = h / NY;
+    const px = (gx: number) => gx * sx;
+    const py = (gy: number) => (NY - 1 - gy) * sy;
+
+    // Duman tanecikleri (duman görünümünde belirgin, diğerlerinde hafif akış izi)
+    ctx.fillStyle = gorunum === 'duman' ? 'rgba(230, 244, 255, 0.88)' : 'rgba(255, 255, 255, 0.25)';
+    const dR = gorunum === 'duman' ? 2.1 : 1.3;
+    for (let i = 0; i < DUMAN_N; i++) {
+      ctx.fillRect(px(dX[i]) - dR * 0.5, py(dY[i]) - dR * 0.5, dR, dR);
+    }
+
+    // "Kaldırma nereden?" — yüzey boyunca basınç farkı okları
+    if (basincOklariAcik) {
+      ctx.save();
+      ctx.lineWidth = 1.6;
+      for (let y = 2; y < NY - 2; y += 2) {
+        for (let x = 2; x < NX - 2; x += 2) {
+          const idx = y * NX + x;
+          if (maske[idx] !== HUCRE_AKISKAN) continue;
+          // Komşu engel var mı?
+          let ex = 0;
+          let ey = 0;
+          if (maske[idx + 1] === HUCRE_ENGEL) ex += 1;
+          if (maske[idx - 1] === HUCRE_ENGEL) ex -= 1;
+          if (maske[idx + NX] === HUCRE_ENGEL) ey += 1;
+          if (maske[idx - NX] === HUCRE_ENGEL) ey -= 1;
+          if (ex === 0 && ey === 0) continue;
+          const n = Math.hypot(ex, ey);
+          const dp = (rho[idx] - 1) * 3200;
+          const uz = Math.max(-22, Math.min(22, dp));
+          const ox = px(x);
+          const oy = py(y);
+          // Yüksek basınç yüzeye iter (sıcak renk), düşük basınç yüzeyden çeker (mavi)
+          ctx.strokeStyle = uz >= 0 ? '#ff9666' : '#6ec8ff';
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ox + (ex / n) * uz, oy - (ey / n) * uz);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Üst/alt eşzamanlı duman şeridi yarışı
+    if (yarisAcik) {
+      const izCiz = (iz: [number, number][], renk: string) => {
+        if (iz.length < 2) return;
+        ctx.strokeStyle = renk;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < iz.length; i++) {
+          const x = px(iz[i][0]);
+          const y = py(iz[i][1]);
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        const son = iz[iz.length - 1];
+        ctx.fillStyle = renk;
+        ctx.beginPath();
+        ctx.arc(px(son[0]), py(son[1]), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      // Kuyruk bitiş çizgisi
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(px(yaris.hedefX), 0);
+      ctx.lineTo(px(yaris.hedefX), h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      izCiz(yaris.ustIz, '#7ee8fa');
+      izCiz(yaris.altIz, '#ffd27a');
+
+      if (yaris.ustVaris > 0 && yaris.altVaris > 0) {
+        const fark = yaris.altVaris - yaris.ustVaris;
+        yarisEl.textContent = `Üst şerit ${yaris.ustVaris}, alt şerit ${yaris.altVaris} adımda kuyruğa vardı (fark ${fark >= 0 ? '+' : '−'}${Math.abs(fark)}): üstteki alttakine yetişmek zorunda değil, daha çabuk geçiyor!`;
+      } else if (yaris.ustVaris > 0) {
+        yarisEl.textContent = `Üst şerit kuyruğu geçti (${yaris.ustVaris} adım); alt şerit hâlâ geride — eşit geçiş süresi açıklaması yanlış!`;
+      } else {
+        yarisEl.textContent = 'İki duman izi burundan aynı anda salındı; kuyruk çizgisine hangisinin önce vardığını izle.';
+      }
+    }
+
+    // Sürükleme (Cd) ve kaldırma (Cl) okları cismin üstünde
+    const mx = px(sekil.cx);
+    const my = py(sekil.cy);
+    const okOlcek = Math.min(w, h) * 0.14;
+    const dUz = Math.max(-70, Math.min(70, sonCd * okOlcek * 0.45));
+    const lUz = Math.max(-70, Math.min(70, sonCl * okOlcek * 0.6));
+    okCiz(mx, my, dUz, 0, '#ff8f6b', `Cd ${trSayi(sonCd, 2)}`);
+    okCiz(mx, my, 0, -lUz, '#7ee8fa', `Cl ${trSayi(sonCl, 2)}`);
+
+    bilgiEl.textContent = `Re = ${Math.round(re)} · Cd = ${trSayi(sonCd, 2)} · Cl = ${trSayi(sonCl, 2)}`;
+  }
+
+  function grafikCiz() {
+    const [w, h] = tuvalHazirla(grafTuval, gCtx);
+    if (w < 80 || h < 50) return;
+    const eks = new Eksen({ x: [0, SERI_N], y: [-2.5, 4.0], bosluk: [18, 12, 24, 44] });
+    eks.boyut(w, h);
+    eks.ciz(gCtx, palet, { izgara: true, etiket: true, xAd: 'zaman', yAd: 'C' });
+
+    const cizSeri = (veri: Float32Array, renk: string) => {
+      if (seriDolu < 2) return;
+      gCtx.strokeStyle = renk;
+      gCtx.lineWidth = 1.9;
+      gCtx.beginPath();
+      for (let i = 0; i < seriDolu; i++) {
+        const idx = (seriYaz - seriDolu + i + SERI_N) % SERI_N;
+        const x = eks.px(i);
+        const y = eks.py(Math.max(-2.5, Math.min(4.0, veri[idx])));
+        i ? gCtx.lineTo(x, y) : gCtx.moveTo(x, y);
+      }
+      gCtx.stroke();
+    };
+    cizSeri(cdSeri, '#ff8f6b');
+    cizSeri(clSeri, '#7ee8fa');
+
+    gCtx.font = YAZI;
+    gCtx.textAlign = 'right';
+    gCtx.fillStyle = '#ff8f6b';
+    gCtx.fillText('— Cd (sürükleme)', w - 12, 14);
+    gCtx.fillStyle = '#7ee8fa';
+    gCtx.fillText('— Cl (kaldırma)', w - 165, 14);
+  }
+
+  isci.onmessage = (e: MessageEvent<IsciCikti>) => {
+    const m = e.data;
+    if (m.tip !== 'kare') return;
+    ux = m.ux;
+    uy = m.uy;
+    rho = m.rho;
+    maske = m.maske;
+    sonCd = m.cd;
+    sonCl = m.cl;
+    sonFx = m.fx;
+    sonFy = m.fy;
+    void sonFx;
+    void sonFy;
+
+    cdSeri[seriYaz] = m.cd;
+    clSeri[seriYaz] = m.cl;
+    seriYaz = (seriYaz + 1) % SERI_N;
+    if (seriDolu < SERI_N) seriDolu++;
+
+    dumanIlerlet(8);
+    mesgul = false;
+    sahneCiz();
+    grafikCiz();
+  };
+
+  // İlk kurulum
+  gonder({ tip: 'kur', nx: NX, ny: NY, re, uGiris: U_GIRIS, sekil });
+
+  const ro = new ResizeObserver(() => {
+    sahneCiz();
+    grafikCiz();
+  });
+  ro.observe(tuval);
+  ro.observe(grafTuval);
+
+  const dongu = donguKur({
+    eleman: kok,
+    otomatik: animAcik(),
+    adim: () => {
+      if (!mesgul) {
+        mesgul = true;
+        gonder({ tip: 'adim', adet: 8 });
+      }
+    },
+  });
+
+  // Etkileşim aşamasında bağlanacak durumlar
+  void gorunum;
+  void basincOklariAcik;
+  void yarisAcik;
+
+  ayrilirkenYap(() => {
+    dongu.durdur();
+    ro.disconnect();
+    isci.terminate();
+  });
+}

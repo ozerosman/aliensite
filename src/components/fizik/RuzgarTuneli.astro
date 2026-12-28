@@ -1,0 +1,168 @@
+---
+// İki boyutlu rüzgâr tüneli (D2Q9 TRT Kafes Boltzmann). Hesap: akis2b.ts, işçi: akis2b-isci.ts, sahne: akis2b-sahne.ts.
+---
+
+<figure class="rt" data-ruzgar-tuneli>
+  <div class="rt-ust">
+    <div class="rt-grup" role="group" aria-label="Hazır şekil veya çizim">
+      <button class="dugme" type="button" data-sekil="silindir" aria-pressed="false">Silindir</button>
+      <button class="dugme" type="button" data-sekil="levha" aria-pressed="false">Levha</button>
+      <button class="dugme" type="button" data-sekil="damla" aria-pressed="false">Damla</button>
+      <button class="dugme" type="button" data-sekil="kanat" aria-pressed="true">Kanat</button>
+      <button class="dugme" type="button" data-sekil="araba" aria-pressed="false">Araba</button>
+      <button class="dugme" type="button" data-sekil="cizim" aria-pressed="false">Çiz / Sil</button>
+    </div>
+    <div class="rt-grup" role="group" aria-label="Görünüm">
+      <button class="dugme" type="button" data-gor="duman" aria-pressed="false">Duman</button>
+      <button class="dugme" type="button" data-gor="girdap" aria-pressed="true">Girdap</button>
+      <button class="dugme" type="button" data-gor="hiz" aria-pressed="false">Hız</button>
+      <button class="dugme" type="button" data-gor="basinc" aria-pressed="false">Basınç</button>
+    </div>
+    <div class="rt-grup" role="group" aria-label="Kaldırma ve denetim">
+      <button class="dugme" type="button" data-kaldirma aria-pressed="false">Kaldırma nereden?</button>
+      <button class="dugme" type="button" data-yaris aria-pressed="false">Üst/alt yarışı</button>
+      <button class="dugme" type="button" data-oyna aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-sifirla>Temizle</button>
+    </div>
+  </div>
+
+  <canvas class="rt-tunel" data-tuval="tunel" aria-label="İki boyutlu rüzgâr tüneli. Cismi tutup taşıyabilir, Shift+sürükle ya da açı kaydırıcısıyla döndürebilir, Çiz kipinde kendi engelini çizebilirsin."></canvas>
+
+  <div class="rt-alt">
+    <div class="rt-kaydiricilar">
+      <label class="rt-k">
+        <span>Reynolds Re</span>
+        <input type="range" data-g="re" min="15" max="300" step="5" value="120" />
+        <output data-o="re">120</output>
+      </label>
+      <label class="rt-k">
+        <span>Hücum / dönüş açısı</span>
+        <input type="range" data-g="aci" min="-30" max="35" step="1" value="8" />
+        <output data-o="aci">8°</output>
+      </label>
+      <p class="rt-bilgi" data-bilgi aria-live="polite">Re = 120 · Cd = 0,00 · Cl = 0,00</p>
+      <p class="rt-yaris" data-yaris-yaz hidden></p>
+    </div>
+    <canvas class="rt-grafik" data-tuval="grafik" aria-label="Sürükleme (Cd) ve kaldırma (Cl) katsayılarının zaman grafiği"></canvas>
+  </div>
+
+  <p class="rt-not">
+    Kabul: iki boyutlu sıkıştırılamaza yakın akış, düşük Reynolds (en çok birkaç yüz). Gerçek uçak ve arabalarda Re milyonlar düzeyindedir; buradaki katsayılar doğrudan onlara taşınmaz.
+  </p>
+</figure>
+
+<style>
+  .rt {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .rt-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.6rem;
+  }
+  .rt-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+  }
+  .rt-grup .dugme {
+    font-size: 0.82rem;
+    padding: 0.26rem 0.54rem;
+  }
+  .rt-grup [aria-pressed='true'] {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .rt-tunel {
+    width: 100%;
+    height: clamp(260px, 42vh, 360px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .rt-tunel:active {
+    cursor: grabbing;
+  }
+  .rt-alt {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .rt-kaydiricilar {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+  .rt-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .rt-k input[type='range'] {
+    width: 100%;
+    min-width: 80px;
+    accent-color: var(--vurgu);
+  }
+  .rt-k output {
+    min-width: 5ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .rt-bilgi,
+  .rt-yaris {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--metin);
+  }
+  .rt-yaris {
+    color: var(--vurgu);
+    font-family: inherit;
+    font-size: 0.84rem;
+  }
+  .rt-grafik {
+    width: 100%;
+    height: 118px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .rt-not {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 820px) {
+    .rt-alt {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-ruzgar-tuneli]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/akis2b-sahne')).kur(kok)),
+      ),
+  );
+</script>

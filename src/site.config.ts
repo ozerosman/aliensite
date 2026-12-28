@@ -185,6 +185,7 @@ export const bolumler: BolumAyar[] = [
       // İleride açılacaklar. Açmak için baştaki // işaretlerini silmen yeterli:
       { id: 'kuantum-mekanigi', baslik: 'Kuantum Mekaniği' },
       { id: 'istatistik-fizik', baslik: 'İstatistik Fizik', aciklama: 'Çok sayıda parçacığın birlikte verdiği karar' },
+      { id: 'akiskanlar', baslik: 'Akışkanlar', aciklama: 'Girdap, sürükleme ve kaldırma; akışın içine kendi şeklimi koyuyorum' },
       // { id: 'genel-fizik', baslik: 'Genel Fizik (PHYS101–102)' },
     ],
   },
