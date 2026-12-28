@@ -1,0 +1,151 @@
+---
+// İki boyutlu Maxwell (FDTD) simülasyonu. Hesap maxwell2b.ts, sahne maxwell2b-sahne.ts.
+---
+
+<figure class="mxw" data-maxwell2b>
+  <div class="mxw-ust">
+    <div class="mxw-grup" role="group" aria-label="Hazır düzenler">
+      <button class="dugme" type="button" data-duzen="tek" aria-pressed="true">Tek anten</button>
+      <button class="dugme" type="button" data-duzen="iki" aria-pressed="false">İki anten</button>
+      <button class="dugme" type="button" data-duzen="cift-yarik" aria-pressed="false">Çift yarık</button>
+      <button class="dugme" type="button" data-duzen="mercek" aria-pressed="false">Cam mercek</button>
+      <button class="dugme" type="button" data-duzen="kilavuz" aria-pressed="false">Dalga kılavuzu</button>
+      <button class="dugme" type="button" data-duzen="kaplama" aria-pressed="false">Kaplama</button>
+    </div>
+    <div class="mxw-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-is="gorunum" aria-pressed="false">Görünüm: Alan (E<sub>z</sub>)</button>
+      <button class="dugme" type="button" data-is="anten-ekle">Anten ekle</button>
+      <button class="dugme" type="button" data-is="darbe">Tek darbe</button>
+      <button class="dugme" type="button" data-is="temizle">Temizle</button>
+    </div>
+  </div>
+
+  <canvas class="mxw-sahne" data-tuval="sahne" aria-label="İki boyutlu elektromanyetik alan sahnesi"></canvas>
+  <canvas class="mxw-prob" data-tuval="prob" aria-label="Ölçüm noktasındaki elektrik alan zaman grafiği"></canvas>
+
+  <div class="mxw-alt-denetim">
+    <div class="mxw-grup" role="group" aria-label="Fırça seçimi">
+      <span class="mxw-etiket">Fırça:</span>
+      <button class="dugme" type="button" data-firca="metal" aria-pressed="true">Metal</button>
+      <button class="dugme" type="button" data-firca="cam" aria-pressed="false">Cam</button>
+      <button class="dugme" type="button" data-firca="sogurucu" aria-pressed="false">Soğurucu</button>
+      <button class="dugme" type="button" data-firca="sil" aria-pressed="false">Sil</button>
+    </div>
+    <div class="mxw-kaydiricilar">
+      <label class="mxw-k">
+        <span>Cam n</span>
+        <input type="range" data-g="n" min="1.1" max="3.0" step="0.05" value="1.60" />
+        <output data-o="n">1,60</output>
+      </label>
+      <label class="mxw-k">
+        <span>Dalga boyu λ</span>
+        <input type="range" data-g="lam" min="14" max="64" step="2" value="24" />
+        <output data-o="lam">24 hücre</output>
+      </label>
+      <label class="mxw-k" data-faz-kutu hidden>
+        <span>Faz farkı</span>
+        <input type="range" data-g="faz" min="-180" max="180" step="5" value="0" />
+        <output data-o="faz">0°</output>
+      </label>
+    </div>
+  </div>
+
+  <p class="mxw-not">
+    Izgara: <strong data-s="izgara">420×220</strong> · Kabul: iki boyut (TM kip, c = 1), tek kutuplanma, cam bütün renklere aynı davranıyor (dağılım yok).
+  </p>
+</figure>
+
+<style>
+  .mxw {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .mxw-ust,
+  .mxw-alt-denetim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+  .mxw-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .mxw-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .mxw-sahne {
+    width: 100%;
+    height: clamp(290px, 42vh, 390px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .mxw-prob {
+    width: 100%;
+    height: 92px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .mxw-kaydiricilar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.95rem;
+    flex: 1 1 320px;
+  }
+  .mxw-k {
+    display: grid;
+    grid-template-columns: auto minmax(80px, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 1 1 180px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .mxw-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .mxw-k output {
+    min-width: 7ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .mxw-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .mxw-not strong {
+    color: var(--metin);
+    font-family: var(--yazi-hud);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-maxwell2b]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/maxwell2b-sahne')).kur(kok)),
+      ),
+  );
+</script>
