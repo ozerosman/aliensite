@@ -1,0 +1,171 @@
+---
+// Parçalanan uydu ve Roche sınırı bileşeni. Hesap roche.ts, sahne roche-sahne.ts.
+---
+
+<figure class="rch" data-roche>
+  <div class="rch-ust">
+    <div class="rch-grup" role="group" aria-label="Hazır gök cisimleri">
+      <button class="dugme" type="button" data-hazir="saturn" aria-pressed="false">Satürn’ün ana halkası</button>
+      <button class="dugme" type="button" data-hazir="ay" aria-pressed="false">Ay bugün</button>
+      <button class="dugme" type="button" data-hazir="phobos" aria-pressed="false">Phobos</button>
+    </div>
+    <div class="rch-grup" role="group" aria-label="Akış denetimi">
+      <button class="dugme" type="button" data-is="dur" aria-pressed="false">Duraklat</button>
+      <button class="dugme" type="button" data-is="bastan">Baştan</button>
+    </div>
+  </div>
+
+  <div class="rch-kaydiricilar">
+    <label class="rch-k">
+      <span>Yörünge uzaklığı d</span>
+      <input type="range" data-g="d" min="1.25" max="5.5" step="0.05" value="1.80" />
+      <output data-o="d">1,80 R</output>
+    </label>
+    <label class="rch-k">
+      <span>Uydu yoğunluğu ρ<sub>m</sub></span>
+      <input type="range" data-g="rho" min="0.25" max="2.5" step="0.01" value="1.00" />
+      <output data-o="rho">1,00 ρ_M</output>
+    </label>
+  </div>
+
+  <div class="rch-olcum">
+    <span>Sıvı sınır: <strong data-s="sivi">2,44 R</strong></span>
+    <span>Katı sınır: <strong data-s="kati">1,26 R</strong></span>
+    <span>Hill içinde: <strong data-s="hill">%100</strong></span>
+    <span>Yutulan: <strong data-s="yut">0</strong></span>
+    <span>Tur: <strong data-s="tur">0,00</strong></span>
+  </div>
+
+  <div class="rch-alan">
+    <canvas
+      class="rch-tuval"
+      data-tuval="uzak"
+      aria-label="Uzak görünüm: gezegen, katı ve sıvı Roche sınırları, yörüngede dağılan uydu"
+    ></canvas>
+    <canvas
+      class="rch-tuval"
+      data-tuval="yakin"
+      aria-label="Yakın görünüm: uyduyla birlikte dönen çerçevede gelgit uzaması ve Hill küresi"
+    ></canvas>
+  </div>
+
+  <p class="rch-bilgi" data-bilgi>
+    Sıvı Roche sınırının içinde: yığın uzayıp iki ucundan yörüngeye dökülür.
+  </p>
+
+  <p class="rch-not">
+    Kabul: gezegen nokta kütle, uydu yalnız öz kütleçekimiyle bir arada duran gevşek yığın (gerçek uyduların kayası kopmaya direnç taşır, bu yığın taşımıyor). Gezegen halkalarının nasıl oluştuğu hâlâ tartışmalı; parçalanmış bir uydu olası açıklamalardan yalnızca biridir.
+  </p>
+</figure>
+
+<style>
+  .rch {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .rch-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+  .rch-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .rch-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 0.45rem 1rem;
+  }
+  .rch-k {
+    display: grid;
+    grid-template-columns: auto minmax(110px, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--soluk);
+  }
+  .rch-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .rch-k output {
+    min-width: 7ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .rch-olcum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .rch-olcum strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .rch-alan {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .rch-tuval {
+    width: 100%;
+    height: clamp(320px, 46vh, 430px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    touch-action: none;
+  }
+  .rch-tuval[data-tuval='uzak'] {
+    cursor: grab;
+  }
+  .rch-tuval[data-tuval='uzak']:active {
+    cursor: grabbing;
+  }
+  .rch-bilgi {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--metin);
+  }
+  .rch-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 760px) {
+    .rch-kaydiricilar,
+    .rch-alan {
+      grid-template-columns: 1fr;
+    }
+    .rch-tuval {
+      height: 300px;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-roche]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/roche-sahne')).kur(kok)),
+      ),
+  );
+</script>
