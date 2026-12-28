@@ -2,7 +2,7 @@
 // fareyle duvar çizme ve paketi değiştirmeyen konum ölçümleri.
 import { animAcik, ayarDegisince } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
-import { donguKur, renkler, tuvalHazirla } from '../sim';
+import { donguKur, renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
   adim,
   bolgeOlasilik,
@@ -12,6 +12,7 @@ import {
   konumOlc,
   paketBaslat,
   potansiyelGuncelle,
+  toplamOlasilik,
   type HazirDuvar,
 } from './dalga-paketi';
 
@@ -25,6 +26,8 @@ const SABIT_DT = 0.025;
 const ZAMAN_HIZI = 2.4; // simülasyon zamanı / gerçek saniye
 const V_TAVAN = 5.0; // tuvalde gösterilen en yüksek potansiyel
 const EN_COK_OLCUM = 600;
+const X_ETIKET_DAR = [-10, 0, 10];
+const X_ETIKET_GENIS = [-15, -10, -5, 0, 5, 10, 15];
 
 // Faz açısı [0, 2π) → HSL renk tablosu (kare başına dize ayrılmasın)
 const FAZ_ADIM = 256;
@@ -41,6 +44,12 @@ function trSayi(x: number, basamak = 2): string {
 function trYuzde(oran: number): string {
   const s = (Math.max(0, Math.min(1, oran)) * 100).toFixed(1).replace('.', ',');
   return '%' + s;
+}
+
+function sinirliSayi(deger: string, min: number, max: number, varsayilan: number): number {
+  const x = Number(deger);
+  if (!Number.isFinite(x)) return varsayilan;
+  return Math.max(min, Math.min(max, x));
 }
 
 export function kur(kok: HTMLElement): void {
@@ -79,11 +88,15 @@ export function kur(kok: HTMLElement): void {
   });
 
   let aktifDuvar: HazirDuvar | 'elle' = 'tek';
-  let k0 = Number(k0Girdi.value);
-  let sigma = Number(sigmaGirdi.value);
-  let v0 = Number(v0Girdi.value);
-  let en = Number(enGirdi.value);
+  let k0 = sinirliSayi(k0Girdi.value, 0, 3, 1.5);
+  let sigma = sinirliSayi(sigmaGirdi.value, 0.5, 3, 1.4);
+  let v0 = sinirliSayi(v0Girdi.value, 0, 4.5, 1.6);
+  let en = sinirliSayi(enGirdi.value, 0.2, 4, 1);
   let birikim = 0;
+
+  // Palet ve bölge sonuç önbellekleri (kare başına nesne ayrılmasın)
+  let palet: Renkler = renkler(kok);
+  const bolgeSonuc = { sol: 0, sag: 0 };
 
   // Ölçüm noktaları (sabit tampon, kare başına dizi ayrılmaz)
   const olcumX = new Float64Array(EN_COK_OLCUM);
@@ -92,10 +105,10 @@ export function kur(kok: HTMLElement): void {
   let olcumYaz = 0;
 
   // Çizim geometrisi (fareyle potansiyel çizimi için önbellek)
-  let cSol = 48;
+  let cSol = 46;
   let cSag = 600;
   let cUst = 28;
-  let cAlt = 300;
+  let cAlt = 290;
   let ciziliyor = false;
   let aktifIsaretci: number | null = null;
   let oncekiIndeks = -1;
@@ -104,7 +117,6 @@ export function kur(kok: HTMLElement): void {
   function baslangicX(): number {
     if (aktifDuvar === 'yay') return -4.5;
     if (aktifDuvar === 'kuyu') return -1.5;
-    // Paketin sol kanadı ekrana sığsın, engelin solunda kalsın
     return Math.max(-11.5, Math.min(-5.5, -(en * 0.5 + 2.8 * sigma + 1.2)));
   }
 
@@ -141,9 +153,9 @@ export function kur(kok: HTMLElement): void {
 
   function sayilariGuncelle() {
     const bol = aktifDuvar === 'tek' ? en * 0.5 : 0;
-    const { sol, sag } = bolgeOlasilik(durum, bol, true);
-    solSayi.textContent = trYuzde(sol);
-    sagSayi.textContent = trYuzde(sag);
+    bolgeOlasilik(durum, bol, true, bolgeSonuc);
+    solSayi.textContent = trYuzde(bolgeSonuc.sol);
+    sagSayi.textContent = trYuzde(bolgeSonuc.sag);
     if (aktifDuvar === 'tek') {
       const E = 0.5 * k0 * k0;
       formulSayi.textContent = trYuzde(gecme(E, v0, en));
@@ -174,6 +186,10 @@ export function kur(kok: HTMLElement): void {
       }
       if (birikim > SABIT_DT * 14) birikim = 0;
       ciz();
+      // Paket ekrandan tamamen çıkıp soğurulduysa boşuna çizmeyi bırak
+      if (toplamOlasilik(durum) < 1e-4) {
+        dongu.durdur();
+      }
     },
     degisince: dugmeDurumu,
   });
@@ -190,12 +206,13 @@ export function kur(kok: HTMLElement): void {
   function ciz() {
     const [w, h] = tuvalHazirla(tuval, ctx);
     if (w < 40 || h < 40) return;
-    const r = renkler(kok);
+    const r = palet;
 
-    cSol = 46;
+    cSol = w < 320 ? 34 : 46;
     cSag = Math.max(cSol + 20, w - 16);
     cUst = 28;
-    cAlt = Math.max(cUst + 30, h - 38);
+    // Alt şerit: [cAlt+4..cAlt+18] ölçüm noktaları, [cAlt+24..cAlt+38] x-ekseni sayıları
+    cAlt = Math.max(cUst + 30, h - 46);
     const alanW = cSag - cSol;
     const alanH = cAlt - cUst;
 
@@ -273,13 +290,18 @@ export function kur(kok: HTMLElement): void {
       if (w >= 340) {
         ctx.fillStyle = r.sicak || r.vurgu;
         ctx.textAlign = 'left';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(`E = ${trSayi(E, 2)}`, cSol + 6, Math.max(cUst + 16, pyE - 3));
+        // Üst köşe başlığıyla çakışmasın: tepedeyse çizginin altına yaz
+        if (pyE - cUst < 22) {
+          ctx.textBaseline = 'top';
+          ctx.fillText(`E = ${trSayi(E, 2)}`, cSol + 6, pyE + 4);
+        } else {
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`E = ${trSayi(E, 2)}`, cSol + 6, pyE - 3);
+        }
       }
     }
 
     // 4) |ψ(x)|² faz rengiyle dolu alan
-    // Ölçek sabit: başlangıç paketinin tepesine göre orantılı, böylece yayılma ve tünel kıyaslanır
     const pOlcek = Math.max(0.45, 0.9 / Math.max(0.5, sigma));
     const sutunW = Math.max(1.5, alanW / (gorunurSon - gorunurBas) + 0.6);
 
@@ -290,7 +312,7 @@ export function kur(kok: HTMLElement): void {
       if (p < 1e-6) continue;
       const yuk = Math.min(alanH * 0.94, (p / pOlcek) * alanH * 0.84);
       const px = xPiksel(x[i]);
-      const faz = Math.atan2(mi, ri); // (−π, π]
+      const faz = Math.atan2(mi, ri);
       const idx = Math.floor(((faz + Math.PI) / (2 * Math.PI)) * FAZ_ADIM) & (FAZ_ADIM - 1);
       ctx.fillStyle = FAZ_RENK[idx];
       ctx.fillRect(px - sutunW * 0.5, cAlt - yuk, sutunW, yuk);
@@ -310,14 +332,14 @@ export function kur(kok: HTMLElement): void {
     }
     ctx.stroke();
 
-    // 5) Ölçüm noktaları (paketi değiştirmeden dağıtımı doldurur)
+    // 5) Ölçüm noktaları (eksen sayılarının üstündeki ayrı şeritte, çakışma yok)
     if (olcumAdet > 0) {
       ctx.fillStyle = r.sicak || r.vurgu;
-      const seritAlt = cAlt + 12;
-      const seritYuk = 14;
+      const seritUst = cAlt + 6;
+      const seritYuk = 12;
       for (let i = 0; i < olcumAdet; i++) {
         const px = xPiksel(olcumX[i]);
-        const py = seritAlt + olcumY[i] * seritYuk;
+        const py = seritUst + olcumY[i] * seritYuk;
         ctx.beginPath();
         ctx.arc(px, py, 2.3, 0, Math.PI * 2);
         ctx.fill();
@@ -327,12 +349,13 @@ export function kur(kok: HTMLElement): void {
     // 6) Eksen etiketleri (en az 14 px, çakışmasız)
     ctx.fillStyle = r.soluk;
     ctx.textBaseline = 'top';
-    const xEtiketler = w < 380 ? [-10, 0, 10] : [-15, -10, -5, 0, 5, 10, 15];
-    for (const xv of xEtiketler) {
+    const xEtiketler = w < 420 ? X_ETIKET_DAR : X_ETIKET_GENIS;
+    for (let j = 0; j < xEtiketler.length; j++) {
+      const xv = xEtiketler[j];
       const px = xPiksel(xv);
-      if (px < cSol + 10 || px > cSag - 10) continue;
+      if (px < cSol + 16 || px > cSag - 16) continue;
       ctx.textAlign = 'center';
-      ctx.fillText(xv < 0 ? '−' + Math.abs(xv) : String(xv), px, cAlt + 6);
+      ctx.fillText(xv < 0 ? '−' + Math.abs(xv) : String(xv), px, cAlt + 24);
     }
 
     // Üst köşe bilgileri
@@ -340,7 +363,7 @@ export function kur(kok: HTMLElement): void {
     ctx.textAlign = 'left';
     ctx.fillStyle = r.soluk;
     ctx.fillText('V(x) · |ψ|²', cSol + 4, 6);
-    if (w >= 420) {
+    if (w >= 440) {
       ctx.textAlign = 'right';
       ctx.fillText('Duvarı fareyle çizebilirsin', cSag, 6);
     }
@@ -373,7 +396,6 @@ export function kur(kok: HTMLElement): void {
       const s = fark === 0 ? 1 : (i - i0) / (i1 - i0);
       const vv = v0Y + s * (v1Y - v0Y);
       durum.v[i] = vv;
-      // Fırçayı hafifçe kalınlaştır ki ince sürüklemede delik kalmasın
       if (fark === 0) {
         if (i - 1 >= durum.gorunurBas) durum.v[i - 1] = Math.max(durum.v[i - 1], vv * 0.85);
         if (i + 1 <= durum.gorunurSon) durum.v[i + 1] = Math.max(durum.v[i + 1], vv * 0.85);
@@ -419,25 +441,25 @@ export function kur(kok: HTMLElement): void {
   tuval.addEventListener('pointercancel', pointerUp);
 
   const k0Degis = () => {
-    k0 = Number(k0Girdi.value);
+    k0 = sinirliSayi(k0Girdi.value, 0, 3, 1.5);
     ciktiGuncelle();
     paketiKur();
     ciz();
   };
   const sigmaDegis = () => {
-    sigma = Number(sigmaGirdi.value);
+    sigma = sinirliSayi(sigmaGirdi.value, 0.5, 3, 1.4);
     ciktiGuncelle();
     paketiKur();
     ciz();
   };
   const v0Degis = () => {
-    v0 = Number(v0Girdi.value);
+    v0 = sinirliSayi(v0Girdi.value, 0, 4.5, 1.6);
     ciktiGuncelle();
     if (aktifDuvar !== 'elle') duvariKur(aktifDuvar);
     ciz();
   };
   const enDegis = () => {
-    en = Number(enGirdi.value);
+    en = sinirliSayi(enGirdi.value, 0.2, 4, 1);
     ciktiGuncelle();
     if (aktifDuvar !== 'elle') duvariKur(aktifDuvar);
     ciz();
@@ -459,9 +481,9 @@ export function kur(kok: HTMLElement): void {
   };
   const olcTikla = () => {
     const xSec = konumOlc(durum, Math.random());
+    if (!Number.isFinite(xSec)) return;
     olcumX[olcumYaz] = xSec;
-    // Deterministik altın oranlı dikey dağıtım, noktalar üst üste binmesin
-    olcumY[olcumYaz] = ((olcumYaz * 0.6180339887) % 1);
+    olcumY[olcumYaz] = (olcumYaz * 0.6180339887) % 1;
     olcumYaz = (olcumYaz + 1) % EN_COK_OLCUM;
     if (olcumAdet < EN_COK_OLCUM) olcumAdet++;
     olcumSayi.textContent = String(olcumAdet);
@@ -492,9 +514,13 @@ export function kur(kok: HTMLElement): void {
     hazirDinleyiciler.push([btn, fn]);
   }
 
+  const paletGuncelle = () => {
+    palet = renkler(kok);
+    ciz();
+  };
   const yenidenCiz = () => ciz();
   window.addEventListener('resize', yenidenCiz);
-  window.addEventListener('uzayli:palet', yenidenCiz);
+  window.addEventListener('uzayli:palet', paletGuncelle);
   ayarDegisince(yenidenCiz);
 
   ayrilirkenYap(() => {
@@ -513,7 +539,7 @@ export function kur(kok: HTMLElement): void {
     duvarSilBtn.removeEventListener('click', duvarSilTikla);
     for (const [b, fn] of hazirDinleyiciler) b.removeEventListener('click', fn);
     window.removeEventListener('resize', yenidenCiz);
-    window.removeEventListener('uzayli:palet', yenidenCiz);
+    window.removeEventListener('uzayli:palet', paletGuncelle);
     window.removeEventListener('uzayli:ayar', yenidenCiz);
   });
 

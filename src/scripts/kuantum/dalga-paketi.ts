@@ -335,11 +335,13 @@ export function toplamOlasilik(d: DalgaPaketiDurum): number {
 /**
  * Bölücü xBol'un solunda ve sağında kalan olasılıkları döndürür.
  * emilenDahil = true ise ekran dışı soğurucu bölgelerde yutulan kısım da ilgili tarafa eklenir.
+ * cikti verilirse yeni nesne ayırmadan onu doldurur.
  */
 export function bolgeOlasilik(
   d: DalgaPaketiDurum,
   xBol = 0,
   emilenDahil = true,
+  cikti: { sol: number; sag: number } = { sol: 0, sag: 0 },
 ): { sol: number; sag: number } {
   const { n, x, dx, re, im } = d;
   let sol = 0;
@@ -355,7 +357,9 @@ export function bolgeOlasilik(
     sol += d.emilenSol;
     sag += d.emilenSag;
   }
-  return { sol, sag };
+  cikti.sol = sol;
+  cikti.sag = sag;
+  return cikti;
 }
 
 /** Konum ortalaması <x> ve genişliği σ = √(<x²> − <x>²). */
@@ -380,7 +384,7 @@ export function konumIstatistik(d: DalgaPaketiDurum): { ortalama: number; genisl
 
 /**
  * |ψ(x)|² dağılımından rastgele bir konum örneği çeker (paketi değiştirmez).
- * u: [0, 1) aralığında tekdüze rastgele sayı.
+ * u: [0, 1) aralığında tekdüze rastgele sayı. Görünür bölgede olasılık kalmadıysa NaN döner.
  */
 export function konumOlc(d: DalgaPaketiDurum, u: number): number {
   const { gorunurBas, gorunurSon, x, re, im } = d;
@@ -388,7 +392,7 @@ export function konumOlc(d: DalgaPaketiDurum, u: number): number {
   for (let i = gorunurBas; i <= gorunurSon; i++) {
     toplam += re[i] * re[i] + im[i] * im[i];
   }
-  if (!(toplam > 0)) return 0;
+  if (!(toplam * d.dx > 1e-6)) return Number.NaN;
   const hedef = Math.max(0, Math.min(1 - 1e-15, u)) * toplam;
   let biriken = 0;
   for (let i = gorunurBas; i <= gorunurSon; i++) {
