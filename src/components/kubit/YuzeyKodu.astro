@@ -1,0 +1,189 @@
+---
+// Gürültülü çipte bilgi saklamak: döndürülmüş yüzey kodu, MWPM eşleştirme, eşik grafiği
+// ve "Neden kopyalamıyorum?" CNOT dolanıklık mini sahnesi.
+---
+
+<figure class="yk" data-yuzey-kodu>
+  <div class="yk-ust">
+    <div class="yk-grup" role="group" aria-label="Kod boyutu d">
+      <span class="yk-etiket">Kod d:</span>
+      <button class="dugme" type="button" data-d="3" aria-pressed="false">3</button>
+      <button class="dugme" type="button" data-d="5" aria-pressed="true">5</button>
+      <button class="dugme" type="button" data-d="7" aria-pressed="false">7</button>
+      <button class="dugme" type="button" data-d="9" aria-pressed="false">9</button>
+    </div>
+    <div class="yk-grup" role="group" aria-label="Kafes denetimleri">
+      <button class="dugme" type="button" data-is="rastgele">Rastgele hata</button>
+      <button class="dugme" type="button" data-is="gizli" aria-pressed="false">Ben onarayım</button>
+      <button class="dugme" type="button" data-is="perde" hidden>Perdeyi aç</button>
+      <button class="dugme" type="button" data-is="zincir" aria-pressed="false">Boydan boya zincir</button>
+      <button class="dugme" type="button" data-is="cozucu" aria-pressed="true">Çözücü çizgisi</button>
+      <button class="dugme" type="button" data-is="temizle">Temizle</button>
+    </div>
+  </div>
+
+  <div class="yk-izgara">
+    <div class="yk-panel">
+      <canvas class="yk-kafes" data-tuval="kafes" aria-label="Döndürülmüş yüzey kodu kafesi"></canvas>
+      <div class="yk-durum-satir" aria-live="polite">
+        <span data-durum>Kübide tıkla, X hatası koy; yanan Z yüzleri sendromu gösterir.</span>
+      </div>
+      <div class="yk-skor-satir" aria-live="polite">
+        <span>Sen kurtardın: <strong data-skor="sen">0/0</strong></span>
+        <span>Aynı hatalarda çözücü: <strong data-skor="cozucu">0/0</strong></span>
+        <span class="yk-lejant">
+          <i class="yk-kutu yk-z"></i> Z yüzü (X hatası yakalar)
+          <i class="yk-kutu yk-x"></i> X yüzü
+        </span>
+      </div>
+    </div>
+
+    <div class="yk-panel">
+      <div class="yk-panel-ust">
+        <span class="yk-etiket">Mantıksal hata – fiziksel hata</span>
+        <div class="yk-grup" role="group" aria-label="Ölçüm kipi">
+          <button class="dugme" type="button" data-kip="2b" aria-pressed="true">Hatasız ölçüm</button>
+          <button class="dugme" type="button" data-kip="3b" aria-pressed="false">Ölçüm hatalı (d tur)</button>
+        </div>
+      </div>
+      <canvas class="yk-grafik" data-tuval="grafik" aria-label="Yüzey kodu eşik grafiği"></canvas>
+      <div class="yk-durum-satir" aria-live="polite">
+        <span data-esik-durum>Eğriler Worker’da hesaplanıyor…</span>
+      </div>
+      <p class="yk-kabul">
+        Kabul: bağımsız hatalar, yalnız bit dönmesi (X). Gerçek çipte kapıların hepsi hata yapar; eşik bu yüzden yaklaşık binde birkaç ile yüzde bir arasındadır.
+      </p>
+    </div>
+  </div>
+
+  <div class="yk-klon">
+    <div class="yk-panel-ust">
+      <span class="yk-etiket">Neden kopyalamıyorum? — CNOT(|ψ⟩ ⊗ |0⟩)</span>
+      <label class="yk-kaydirici">
+        <span>Giriş açısı θ</span>
+        <input type="range" data-klon-aci min="0" max="180" step="5" value="90" />
+        <output data-klon-aci-cikti>90°</output>
+      </label>
+    </div>
+    <canvas class="yk-klon-tuval" data-tuval="klon" aria-label="CNOT çıkışı ile ideal kopya karşılaştırması"></canvas>
+    <div class="yk-durum-satir" aria-live="polite">
+      <span data-klon-bilgi>θ = 90° · Dolanıklık C = 1,00</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .yk {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.7rem;
+  }
+  .yk-ust,
+  .yk-panel-ust,
+  .yk-grup,
+  .yk-skor-satir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+  }
+  .yk-ust,
+  .yk-panel-ust {
+    justify-content: space-between;
+  }
+  .yk-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--soluk);
+  }
+  .yk-izgara {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.75rem;
+  }
+  .yk-panel,
+  .yk-klon {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.65rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--zemin) 98%, transparent);
+  }
+  .yk-kafes {
+    width: 100%;
+    height: 360px;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .yk-grafik {
+    width: 100%;
+    height: 290px;
+    display: block;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .yk-klon-tuval {
+    width: 100%;
+    height: 170px;
+    display: block;
+  }
+  .yk-durum-satir {
+    font-size: 0.88rem;
+    color: var(--yazi);
+    min-height: 1.3em;
+  }
+  .yk-skor-satir {
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .yk-skor-satir strong {
+    color: var(--yazi);
+  }
+  .yk-lejant {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .yk-kutu {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+  }
+  .yk-z {
+    background: rgba(56, 189, 248, 0.45);
+    border: 1px solid rgba(56, 189, 248, 0.9);
+  }
+  .yk-x {
+    background: rgba(245, 158, 11, 0.35);
+    border: 1px solid rgba(245, 158, 11, 0.85);
+  }
+  .yk-kabul {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .yk-kaydirici {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+  import { kur } from '../../scripts/kubit/yuzey-kodu-sahne';
+  import { sayfada } from '../../scripts/sayfa';
+
+  sayfada(() => {
+    document.querySelectorAll<HTMLElement>('[data-yuzey-kodu]').forEach((kok) => kur(kok));
+  });
+</script>
