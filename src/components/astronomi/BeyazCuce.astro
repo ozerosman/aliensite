@@ -1,0 +1,153 @@
+---
+// Beyaz cüce ve Chandrasekhar sınırı simülasyonu. Hesap beyaz-cuce.ts, sahne beyaz-cuce-sahne.ts.
+---
+
+<figure class="byc" data-beyaz-cuce>
+  <div class="byc-ust">
+    <label class="byc-k">
+      <span>Kütle M</span>
+      <input type="range" data-g="M" min="0.1" max="1.45" step="0.005" value="0.60" />
+      <output data-o="M">0,60 M☉</output>
+    </label>
+    <div class="byc-grup" role="group" aria-label="Madde ekleme">
+      <button class="dugme" type="button" data-is="ekle" aria-pressed="false">Madde ekle (basılı tut)</button>
+      <button class="dugme" type="button" data-is="sifirla">Sıfırla</button>
+    </div>
+  </div>
+
+  <div class="byc-olcum">
+    <span>Yarıçap: <strong data-s="R">8 800 km</strong></span>
+    <span>Merkez yoğunluğu: <strong data-s="rho">3,5 × 10^9 kg/m³</strong></span>
+    <span>Merkez elektron hızı: <strong data-s="vc">%75,0 c</strong></span>
+  </div>
+
+  <div class="byc-alan">
+    <canvas class="byc-sahne" data-tuval="sahne" aria-label="Beyaz cüce ve Dünya aynı ölçekte"></canvas>
+    <div class="byc-grafikler">
+      <canvas class="byc-grafik" data-tuval="mr" aria-label="Beyaz cüce yarıçap-kütle eğrisi ve göreliliksiz sınır"></canvas>
+      <canvas class="byc-grafik" data-tuval="kesit" aria-label="Yıldız iç kesiti: yoğunluk ve elektron Fermi hızı"></canvas>
+    </div>
+  </div>
+
+  <p class="byc-sinir" data-sinir hidden>
+    Bu hesap burada bitiyor: elektronlar ışık hızına dayandı, çekimi dengeleyecek basınç kalmadı.
+  </p>
+
+  <p class="byc-not">
+    Kabul: sıfır sıcaklık, dönmeyen yıldız, μ<sub>e</sub> = 2, Newton çekimi (genel görelilik, elektrik etkileri ve sıcaklık yok; gerçek sınır biraz daha düşük). Yıldızın rengi hesaptan çıkmıyor.
+  </p>
+</figure>
+
+<style>
+  .byc {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .byc-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.9rem;
+  }
+  .byc-k {
+    display: grid;
+    grid-template-columns: auto minmax(140px, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+    flex: 1 1 280px;
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--soluk);
+  }
+  .byc-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .byc-k output {
+    min-width: 8ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .byc-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .byc-olcum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .byc-olcum strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .byc-alan {
+    display: grid;
+    grid-template-columns: minmax(250px, 1.1fr) minmax(240px, 1fr);
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .byc-sahne {
+    width: 100%;
+    height: clamp(310px, 45vh, 420px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .byc-grafikler {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.55rem;
+    height: clamp(310px, 45vh, 420px);
+  }
+  .byc-grafik {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .byc-sinir {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--sicak, var(--vurgu));
+    font-weight: 500;
+  }
+  .byc-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 760px) {
+    .byc-alan {
+      grid-template-columns: 1fr;
+    }
+    .byc-grafikler {
+      height: 340px;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-beyaz-cuce]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/beyaz-cuce-sahne')).kur(kok)),
+      ),
+  );
+</script>
