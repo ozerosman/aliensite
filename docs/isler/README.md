@@ -32,6 +32,11 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 26 | [Kimya: kristalin içi ve X ışını](26-kristal.md) | `paket-3` | sırada |
 | 27 | [Kimya: damla damla asit ve baz](27-asit-baz.md) | `paket-3` | sırada |
 | 28 | [Matematik: çizdiğimi çemberler çizsin](28-cemberler.md) | `paket-3` | sırada |
+| 29 | [Fizik: üç cisim ve sekiz çizen yıldızlar](29-uc-cisim.md) | `paket-3` | sırada |
+| 30 | [Fizik: rastgele yürüyüşten ısıya](30-sarhosun-yuruyusu.md) | `paket-3` | sırada |
+| 31 | [Astronomi: parçalanan uydu ve halka](31-roche.md) | `paket-3` | sırada |
+| 32 | [Kimya: elektron neden yürür (pil)](32-pil.md) | `paket-3` | sırada |
+| 33 | [Matematik: kaosun haritası](33-kaosun-haritasi.md) | `paket-3` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
