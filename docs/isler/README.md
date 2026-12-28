@@ -25,6 +25,13 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | bitti |
 | 20 | [Kimya: molekülün şekli](20-molekul-sekilleri.md) | `gece-paketi-2` | bitti |
 | 21 | [Fizik: titreşen levha](21-titresen-levha.md) | `gece-paketi-2` | bitti |
+| 22 | [Fizik: mıknatıs nasıl karar veriyor (Ising)](22-miknatis-ising.md) | `paket-3` | sırada |
+| 23 | [Fizik: ışığı kendin yap (Maxwell)](23-isigi-kendin-yap.md) | `paket-3` | sırada |
+| 24 | [Astronomi: yıldızlar neden bu kadar hızlı (karanlık madde)](24-karanlik-madde.md) | `paket-3` | sırada |
+| 25 | [Astronomi: ağırlaştıkça küçülen yıldız](25-beyaz-cuce.md) | `paket-3` | sırada |
+| 26 | [Kimya: kristalin içi ve X ışını](26-kristal.md) | `paket-3` | sırada |
+| 27 | [Kimya: damla damla asit ve baz](27-asit-baz.md) | `paket-3` | sırada |
+| 28 | [Matematik: çizdiğimi çemberler çizsin](28-cemberler.md) | `paket-3` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
@@ -47,6 +54,15 @@ Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan i
 
 ## İkinci bakış (17'den sonraki işlerde)
 Her işin testi geçince kendi kodunu baştan oku ve şunları ayrı bir commit ile düzelt: kare başına yeni dizi ya da nesne ayrılması, sekme gizliyken ya da hareket kapalıyken süren çizim, uç değerlerde (kaydırıcının iki ucu, boş giriş, çok küçük pencere) bozulan yer, birbirine binen yazı, metindeki kabulün sayfada söylenmemesi. Raporda ne bulduğunu yaz.
+
+Önceki paketlerde Merkez'in düzelttikleri; baştan böyle yaz:
+- **Hız ekrana bağlı olmasın:** kare başına sabit adım atma, geçen süreyi biriktir (`levha-sahne.ts`'teki `zarBirikim`).
+- **Olay izlenebilsin:** gerçek süresi bir saniyeden kısaysa ya da ekranın yetişemeyeceği kadar hızlıysa yavaş çekimle aç, kaç kat olduğunu yaz.
+- **Sık salınımı tek tek çizme:** pikselden sık dalga sahte desen çıkarır, zarfını doldur.
+- **Büyütme şekli bozmasın:** ızgara ya da yüzey kendi üstüne katlanıyorsa büyütme fazladır.
+- **Ayar değişince eski sayım silinsin:** yeni beklenen değerle eski ölçümler yan yana durmasın.
+- **Sayı kutuları içindekini göstersin;** işaretli üç basamak sığmalı.
+- **Sayfanın adı hesaba uysun:** zar hesaplayıp levha deme.
 
 ## Kurallar
 - Site dili Türkçe; kod içi adlar ve yorumlar da çevredeki gibi Türkçe. Ondalık virgül: `4,17 V`.
