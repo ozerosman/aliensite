@@ -1,0 +1,233 @@
+---
+// Elektrokimyasal pil bileşeni. Hesap pil.ts, sahne pil-sahne.ts.
+---
+
+<figure class="pil" data-pil>
+  <div class="pil-ust">
+    <div class="pil-grup" role="group" aria-label="Elektrot metalleri">
+      <label class="pil-sec">
+        <span>Sol kap</span>
+        <select data-m="sol">
+          <option value="Mg">Mg (Magnezyum)</option>
+          <option value="Zn" selected>Zn (Çinko)</option>
+          <option value="Fe">Fe (Demir)</option>
+          <option value="Ni">Ni (Nikel)</option>
+          <option value="Pb">Pb (Kurşun)</option>
+          <option value="Cu">Cu (Bakır)</option>
+          <option value="Ag">Ag (Gümüş)</option>
+        </select>
+      </label>
+      <label class="pil-sec">
+        <span>Sağ kap</span>
+        <select data-m="sag">
+          <option value="Mg">Mg (Magnezyum)</option>
+          <option value="Zn">Zn (Çinko)</option>
+          <option value="Fe">Fe (Demir)</option>
+          <option value="Ni">Ni (Nikel)</option>
+          <option value="Pb">Pb (Kurşun)</option>
+          <option value="Cu" selected>Cu (Bakır)</option>
+          <option value="Ag">Ag (Gümüş)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="pil-grup" role="group" aria-label="Devre ve kullanım">
+      <button class="dugme" type="button" data-is="kopru" aria-pressed="true">Tuz köprüsü: takılı</button>
+      <button class="dugme" type="button" data-is="kullan" aria-pressed="false">Kullan (15 000×)</button>
+      <button class="dugme" type="button" data-is="bastan">Baştan</button>
+    </div>
+  </div>
+
+  <div class="pil-kaydiricilar">
+    <label class="pil-k">
+      <span>Sol derişim</span>
+      <input type="range" data-g="cSol" min="-3" max="0.301" step="0.01" value="0" />
+      <output data-o="cSol">1,00 M</output>
+    </label>
+    <label class="pil-k">
+      <span>Sağ derişim</span>
+      <input type="range" data-g="cSag" min="-3" max="0.301" step="0.01" value="0" />
+      <output data-o="cSag">1,00 M</output>
+    </label>
+  </div>
+
+  <div class="pil-olcum">
+    <span>Gerilim E: <strong data-s="E">1,1037 V</strong></span>
+    <span>Akım I: <strong data-s="I">0,441 A</strong></span>
+    <span>ΔG: <strong data-s="dG">−213,0 kJ/mol</strong></span>
+    <span>Geçen yük: <strong data-s="Q">0,00 Ah</strong></span>
+    <span>Süre: <strong data-s="t">0 dk</strong></span>
+  </div>
+
+  <p class="pil-uyari" data-uyari hidden></p>
+
+  <div class="pil-alan">
+    <div class="pil-sol">
+      <canvas
+        class="pil-tuval pil-hucre"
+        data-tuval="hucre"
+        aria-label="İki kap, tıklanabilir metal çubuklar, tuz köprüsü, dış tel ve ampul"
+      ></canvas>
+      <canvas
+        class="pil-tuval pil-yuzey"
+        data-tuval="yuzey"
+        aria-label="Anot ve katot çubuk yüzeyine yakın bakış"
+      ></canvas>
+    </div>
+    <div class="pil-sag">
+      <canvas
+        class="pil-tuval pil-merdiven"
+        data-tuval="merdiven"
+        aria-label="Yedi metalin standart indirgenme gerilimi merdiveni"
+      ></canvas>
+      <canvas
+        class="pil-tuval pil-egri"
+        data-tuval="egri"
+        aria-label="Kullanım sırasında pil geriliminin zamanla düşüş eğrisi"
+      ></canvas>
+    </div>
+  </div>
+
+  <p class="pil-not">
+    Kabul: 25 °C, etkinlik katsayısı 1, her kap 1 L, dış direnç R = 2,0 Ω; akım çekerken gerilim düşümü yalnız iç dirençten (r = 0,5 Ω) gelir, yüzey kayıpları yok. Magnezyum gerçekte suyla da tepkimeye girer; bu hesapta yok. Çubukların ya da tuz köprüsünün üstüne tıklayarak da değiştirebilirsin.
+  </p>
+</figure>
+
+<style>
+  .pil {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pil-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+  .pil-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .pil-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .pil-sec select {
+    background: var(--zemin);
+    color: var(--metin);
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 6px;
+    padding: 0.25rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+  .pil-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    gap: 0.4rem 1rem;
+  }
+  .pil-k {
+    display: grid;
+    grid-template-columns: auto minmax(100px, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .pil-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .pil-k output {
+    min-width: 7ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .pil-olcum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .pil-olcum strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .pil-uyari {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--sicak, var(--vurgu));
+    font-weight: 500;
+  }
+  .pil-alan {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 0.55rem;
+    height: clamp(390px, 53vh, 470px);
+  }
+  .pil-sol {
+    display: grid;
+    grid-template-rows: 1.55fr 1fr;
+    gap: 0.5rem;
+    min-height: 0;
+  }
+  .pil-sag {
+    display: grid;
+    grid-template-rows: 1.35fr 1fr;
+    gap: 0.5rem;
+    min-height: 0;
+  }
+  .pil-tuval {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .pil-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 820px) {
+    .pil-kaydiricilar,
+    .pil-alan {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    .pil-sol {
+      grid-template-rows: 260px 165px;
+    }
+    .pil-sag {
+      grid-template-rows: 230px 170px;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-pil]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kimya/pil-sahne')).kur(kok)),
+      ),
+  );
+</script>
