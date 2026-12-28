@@ -3,7 +3,6 @@
 //   sendrom ışıkları, MWPM eşleştirme çizgileri, gizli hata / kullanıcı onarımı görünümü
 // - Mantıksal hata – fiziksel hata eşik grafiği (Web Worker'da hesaplanır)
 // - "Neden kopyalamıyorum?" CNOT dolanıklık mini sahnesi (iki-kubit.ts ile)
-import { ayarDegisince } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
@@ -934,19 +933,15 @@ export function kur(kok: HTMLElement): void {
   };
   klonGirdi?.addEventListener('input', onKlonGirdi);
 
-  const temaKapat = ayarDegisince(() => {
+  const onPalet = () => {
     palet = renkler(kok);
     kafesCiz();
     grafikCiz();
     klonCiz();
-  });
+  };
+  window.addEventListener('uzayli:palet', onPalet);
 
-  const ro = new ResizeObserver(() => {
-    palet = renkler(kok);
-    kafesCiz();
-    grafikCiz();
-    klonCiz();
-  });
+  const ro = new ResizeObserver(onPalet);
   ro.observe(kafesTuval);
   ro.observe(grafikTuval);
   ro.observe(klonTuval);
@@ -965,7 +960,7 @@ export function kur(kok: HTMLElement): void {
     grafikTuval.removeEventListener('pointercancel', onGrafikBirak);
     kok.removeEventListener('click', onKokTikla);
     klonGirdi?.removeEventListener('input', onKlonGirdi);
-    temaKapat();
+    window.removeEventListener('uzayli:palet', onPalet);
     ro.disconnect();
     isci.terminate();
   });
