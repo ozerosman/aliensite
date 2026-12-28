@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   feigenbaum,
+  haritaSutunDoldur,
   lyapunov,
   mandelbrotC,
   oturduguYerler,
@@ -80,5 +81,13 @@ describe('Kaosun haritası — lojistik harita (33)', () => {
 
     yakin(mandelbrotC(3.0), -0.75, 1e-12, 'Mandelbrot c(3) = −0,75');
     yakin(mandelbrotC(4.0), -2.0, 1e-12, 'Mandelbrot c(4) = −2');
+  });
+
+  it('r = 4: kaos sıfıra düşmez, sütun dolar, periyot bulunmaz', () => {
+    assert.equal(periyot(4), 0);
+    assert.equal(oturduguYerler(4).length, 0);
+    const sayim = new Uint32Array(100);
+    haritaSutunDoldur(4, 0, 1, sayim, 500, 20000);
+    assert.ok(sayim.every((v) => v > 0), 'r = 4 sütununda boş kutu kalmamalı');
   });
 });

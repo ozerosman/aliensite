@@ -66,8 +66,8 @@ export function kur(kok: HTMLElement): void {
   let fazT = 0; // [0, 1)
 
   // Mevcut şekil ve Fourier katsayıları
-  let orijinalRe = new Float64Array(ORNEK_N);
-  let orijinalIm = new Float64Array(ORNEK_N);
+  let orijinalRe: Float64Array = new Float64Array(ORNEK_N);
+  let orijinalIm: Float64Array = new Float64Array(ORNEK_N);
   let terimler: CemberTerim[] = [];
   const frekansHarita = new Map<number, CemberTerim>();
   const siraHarita = new Map<number, number>();

@@ -400,13 +400,15 @@ export function kur(kok: HTMLElement): void {
   }
 
   // ================================================================ DÖNGÜ
+  // donguKur, degisince'yi kurulurken bir kez çağırır; o anda dongu daha atanmamıştır
+  let hazir = false;
   const dongu = donguKur({
     eleman: kok,
     otomatik: animAcik(),
     degisince: (oynuyor) => {
       oynaBtn.textContent = oynuyor ? 'Durdur' : 'Oynat';
       oynaBtn.setAttribute('aria-pressed', String(oynuyor));
-      sahneCiz();
+      if (hazir) sahneCiz();
     },
     adim: (gecen) => {
       if (document.documentElement.dataset.anim === 'kapali' || durum.carpisti) {
@@ -430,6 +432,7 @@ export function kur(kok: HTMLElement): void {
       hepsiniCiz();
     },
   });
+  hazir = true;
 
   // ================================================================ SÜRÜKLEME
   let aktifPointerId: number | null = null;

@@ -773,40 +773,43 @@ export function kur(kok: HTMLElement): void {
   kullanBtn.addEventListener('click', onKullan);
   bastanBtn.addEventListener('click', onBastan);
 
-  const donguDur = donguKur((dt) => {
-    if (document.hidden || !animAcik() || document.documentElement.dataset.anim === 'kapali') return;
-    const adimDt = Math.min(dt, 0.05);
-    let o = pilOlc(durum);
+  const dongu = donguKur({
+    eleman: kok,
+    adim: (dt) => {
+      if (document.hidden || !animAcik() || document.documentElement.dataset.anim === 'kapali') return;
+      const adimDt = Math.min(dt, 0.05);
+      let o = pilOlc(durum);
 
-    if (kullaniliyor && durum.kopruTakili && o.akimA > 1e-6) {
-      o = pilAdim(durum, adimDt * HIZ_CARPAN);
-      const saat = durum.zamanS / 3600;
-      if (saat - sonKayitSaat >= Math.max(0.02, saat * 0.015) || o.gerilimV < 1e-4) {
-        gecmisSaat.push(saat);
-        gecmisE.push(o.gerilimV);
-        sonKayitSaat = saat;
-        if (gecmisSaat.length > EN_COK_NOKTA) {
-          gecmisSaat = gecmisSaat.filter((_, idx) => idx % 2 === 0 || idx === gecmisSaat.length - 1);
-          gecmisE = gecmisE.filter((_, idx) => idx % 2 === 0 || idx === gecmisE.length - 1);
+      if (kullaniliyor && durum.kopruTakili && o.akimA > 1e-6) {
+        o = pilAdim(durum, adimDt * HIZ_CARPAN);
+        const saat = durum.zamanS / 3600;
+        if (saat - sonKayitSaat >= Math.max(0.02, saat * 0.015) || o.gerilimV < 1e-4) {
+          gecmisSaat.push(saat);
+          gecmisE.push(o.gerilimV);
+          sonKayitSaat = saat;
+          if (gecmisSaat.length > EN_COK_NOKTA) {
+            gecmisSaat = gecmisSaat.filter((_, idx) => idx % 2 === 0 || idx === gecmisSaat.length - 1);
+            gecmisE = gecmisE.filter((_, idx) => idx % 2 === 0 || idx === gecmisE.length - 1);
+          }
         }
+        if (o.gerilimV < 1e-5) {
+          kullaniliyor = false;
+        }
+        bilgileriGuncelle();
       }
-      if (o.gerilimV < 1e-5) {
-        kullaniliyor = false;
-      }
-      bilgileriGuncelle();
-    }
 
-    if (o.akimA > 1e-4) {
-      faz = (faz + adimDt * (0.45 + 1.8 * o.akimA)) % 1000;
-      ciz();
-    } else if (kullaniliyor) {
-      ciz();
-    }
+      if (o.akimA > 1e-4) {
+        faz = (faz + adimDt * (0.45 + 1.8 * o.akimA)) % 1000;
+        ciz();
+      } else if (kullaniliyor) {
+        ciz();
+      }
+    },
   });
 
   const onResize = () => ciz();
   window.addEventListener('resize', onResize);
-  const ayarDur = ayarDegisince(() => {
+  ayarDegisince(() => {
     palet = renkler(kok);
     ciz();
   });
@@ -815,8 +818,7 @@ export function kur(kok: HTMLElement): void {
   ciz();
 
   ayrilirkenYap(() => {
-    donguDur();
-    ayarDur();
+    dongu.durdur();
     window.removeEventListener('resize', onResize);
     hucreTuval.removeEventListener('pointermove', onPointerMove);
     hucreTuval.removeEventListener('pointerleave', onPointerLeave);
