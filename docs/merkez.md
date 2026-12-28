@@ -3,11 +3,11 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.77.1**. Sıradaki boş numara 0.78.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.78.0**. Sıradaki boş numara 0.79.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **28 Aralık, ek:** 07 (v0.74.0) 08-10 (v0.76.0) , 11-16 (v0.77.0) ve 04 (v0.77.1) yayınlandı. Antigravity'de gece işleri: 17-21 (`gece-paketi-2`: dalga paketi, iki kübit, birbirine düşen yıldızlar, molekülün şekli, titreşen levha). Merkez 2 saat 04.00'te bakar; sayfa metinlerini de o yazar. 10'un (elektron çiftleri) yalnız hesabı hazır; sahnesini Osman isterse Merkez kurar. v0.75.0 Kuran'da yeni konuya ayrıldı.
+- **28 Aralık, ek:** 07 (v0.74.0) 08-10 (v0.76.0) , 11-16 (v0.77.0) ve 04 (v0.77.1) yayınlandı. 17-21 (`gece-paketi-2`) v0.78.0'da yayınlandı; 10'un sahnesi 20'de kuruldu. Antigravity'de bekleyen iş yok. v0.75.0 Kuran'da yeni konuya ayrıldı.
 - **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 ## Bekleyen PR'lar
@@ -128,4 +128,5 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.74.0 | Takımyıldızları zamanla bozuluyor | `8d00f99` |
 | v0.76.0 | Yıldızlara yolculuk ve helyumun çizgileri | `c4bc919` |
 | v0.77.0 | Altı yeni sayfa | `b8a969c` |
-| v0.77.1 | Osiloskop düşük frekansta beklemiyor | "v0.77.1" ile başlayan commit |
+| v0.77.1 | Osiloskop düşük frekansta beklemiyor | `986ca09` |
+| v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | "v0.78.0" ile başlayan commit |

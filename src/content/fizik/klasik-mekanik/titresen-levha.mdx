@@ -1,0 +1,39 @@
+---
+baslik: Titreşen zar ve kum
+ozet: Kenarı sabit bir zara dokunup dalgaların dönüşünü izle; belli öz frekanslarda sürekli titretince kum taneleri kıpırdamayan düğüm çizgilerine toplanır.
+seviye: orta
+sira: 3
+etiketler: [klasik mekanik, dalga, rezonans, Chladni, öz frekans]
+---
+
+import Levha from '@/components/fizik/Levha.astro';
+
+Kare ya da daire zarı parmağınla vurup dalgaları izle; öz frekanslardan birinde sürekli titrettiğinde kum tanelerinin kıpırdamayan düğüm çizgilerinde nasıl toplandığını gör.
+
+<Levha />
+
+## Kum neden çizgi çiziyor?
+
+Zarı yanlış bir frekansta titretince dalgalar kenardan dönüp birbirini bozuyor. Belli frekanslarda ise dönen dalga gidenle tam uyuşuyor ve zar büyük büyük titremeye başlıyor. Buna rezonans, o frekanslara öz frekans deniyor. Kaydırıcının altındaki düğmeler bunlar.
+
+Rezonansta bazı çizgiler hiç kıpırdamıyor. Bir yanı yukarı çıkarken öbür yanı aşağı iniyor, arası olduğu yerde kalıyor. Titreyen yere düşen kum sıçrıyor, çizgiye gelen kum kalıyor.
+
+## Hangi frekanslar?
+
+Kenarı 1 olan kare zar için:
+
+$$f_{mn} = \tfrac12\sqrt{m^2+n^2}$$
+
+$m$ ve $n$ yatayda ve düşeyde kaç tümsek olduğu. Telde öz frekanslar 1, 2, 3 diye tam kat gidiyor, zarda gitmiyor. Davulun belli bir notası olmayıp gitarın olması bundan.
+
+## Denenecekler
+
+- (2,2)'yi seç, halkayı tam ortaya sürükle. Zar susuyor: orta nokta bu titreşimin çizgisi üstünde, oradan itince uyanmıyor.
+- (1,2)'yi seç, halkayı köşegen boyunca gezdir. (1,2) ile (2,1) aynı frekansta olduğu için ikisi karışıyor, çizgi eğiliyor.
+- "Sürekli titret"i kapat, zara vur. Dalganın kenardan ters dönüşünü izle.
+
+## Chladni'nin levhasından farkı
+
+Chladni 1787'de kumu metal levhaya serpip kenarına yay sürmüştü. Metal levha kendi sertliğiyle titrer ve kenarı serbesttir; buradaki ise davul derisi gibi gergin, kenarı sabit bir zar. Desenleri bu yüzden onunkilerle aynı değil, çizginin oluşma nedeni aynı.
+
+Kumun hareketini de basitleştirdim: her tane, altındaki titreşimin büyüklüğü kadar rastgele sıçrıyor. Gerçekte havanın da payı var. Daire zarın kenarı küçük karelerden oluştuğu için frekansları yaklaşık.

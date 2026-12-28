@@ -1,0 +1,154 @@
+---
+// Titreşen levha ve Chladni kumu simülasyonu. Hesap levha.ts, sahne levha-sahne.ts.
+---
+
+<figure class="lv" data-levha>
+  <div class="lv-ust">
+    <div class="lv-grup" role="group" aria-label="Zar biçimi">
+      <button class="dugme" type="button" data-sekil="kare" aria-pressed="true">Kare</button>
+      <button class="dugme" type="button" data-sekil="daire" aria-pressed="false">Daire</button>
+    </div>
+    <div class="lv-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="titret" aria-pressed="true">Sürekli titret</button>
+      <button class="dugme" type="button" data-is="kum">Kum serp</button>
+      <button class="dugme" type="button" data-is="sustur">Sustur</button>
+      <button class="dugme" type="button" data-is="ses" aria-pressed="false">Ses: kapalı</button>
+    </div>
+  </div>
+
+  <canvas class="lv-sahne" data-tuval aria-label="Titreşen zar yüzeyi, düğüm çizgilerine toplanan kum taneleri ve sürme noktası"></canvas>
+
+  <div class="lv-frek">
+    <label class="lv-k">
+      <span>Frekans (1 birim = 220 Hz)</span>
+      <input type="range" data-g="frek" min="0.5" max="2.4" step="0.005" value="1.414" />
+      <output data-o="frek">1,414 (311 Hz)</output>
+    </label>
+    <div class="lv-isaretler" data-isaretler aria-label="Öz frekans işaretleri"></div>
+  </div>
+
+  <div class="lv-alt">
+    <p class="lv-not">
+      Izgara: <strong data-s="izgara">129×129</strong> · Kabul: kum taneleri yerel titreşim genliğiyle orantılı rastgele kayar ve düğüm çizgilerinde birikir; daire zar ızgarada merdiven kenarlı yaklaşımdır.
+    </p>
+  </div>
+</figure>
+
+<style>
+  .lv {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .lv-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+  .lv-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .lv-sahne {
+    width: 100%;
+    height: clamp(340px, 50vh, 450px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .lv-frek {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .lv-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--soluk);
+  }
+  .lv-k input[type='range'] {
+    width: 100%;
+    min-width: 120px;
+    accent-color: var(--vurgu);
+  }
+  .lv-k output {
+    min-width: 13ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .lv-isaretler {
+    position: relative;
+    min-height: 3.1rem;
+    margin: 0 0.4rem;
+  }
+  .lv-isaretler :global(.lv-isaret) {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: var(--yazi-hud);
+    font-size: 0.78rem;
+    color: var(--soluk);
+    background: transparent;
+    border: 1px solid var(--cizgi);
+    border-radius: 5px;
+    padding: 0.1rem 0.32rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lv-isaretler :global(.lv-isaret.lv-alt-satir) {
+    top: 1.55rem;
+  }
+  .lv-isaretler :global(.lv-isaret:hover) {
+    color: var(--metin);
+    border-color: var(--vurgu);
+  }
+  @media (max-width: 560px) {
+    .lv-isaretler {
+      position: static;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin: 0;
+    }
+    .lv-isaretler :global(.lv-isaret),
+    .lv-isaretler :global(.lv-isaret.lv-alt-satir) {
+      position: static;
+      transform: none;
+    }
+  }
+  .lv-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .lv-not strong {
+    color: var(--metin);
+    font-family: var(--yazi-hud);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-levha]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/levha-sahne')).kur(kok)),
+      ),
+  );
+</script>

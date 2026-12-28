@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.77.1
+Son güncelleme: 28 Aralık 2026, v0.78.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -601,3 +601,8 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Osiloskop iki hızda çözüyor** (`osiloskopCoz`, `lab/devre.ts`): pencere yarım periyottan kısaysa bütün kayıt kaba adımla (T/400), yalnız görünen pencere ince adımla çözülür. 600 ayarda eskiyle karşılaştırıldı: toplam 315 s yerine 45 s, en uzunu 10 s yerine 2 s.
 - Merkez: ısınma süresi eskisi gibi pencereden kısa olamaz; kısaltılınca büyük kondansatör dolmadan ölçülüyordu (testi var).
 - Bilinen: LED, bobin ve kondansatör seri bağlıyken 1 Hz karedalgada CH2 ortalaması kaba adımda güvenilir değil (eski kodda da ayara göre değişiyordu).
+
+## v0.78.0'da yapılanlar (beş yeni sayfa, işler 17-21, kod Antigravity)
+- **Dalga paketi** `fizik/kuantum-mekanigi/dalga-paketi` (`kuantum/dalga-paketi.ts`), **iki kübit** `fizik/kuantum-mekanigi/iki-kubit` (`kubit/iki-kubit.ts`), **birbirine düşen iki yıldız** `fizik/genel-gorelilik/birbirine-dusen-yildizlar` (`gorelilik/ikili.ts`), **molekülün şekli** `kimya/molekulun-sekli` (`kimya/molekul.ts` + `cift-itme.ts`), **titreşen zar ve kum** `fizik/klasik-mekanik/titresen-levha` (`fizik/levha.ts`). Hesapların hepsi testli.
+- Merkez: metinler yazıldı. Yıldızlarda yavaş çekim eklendi (gerçek hızda ekran yörüngeyi gösteremiyor); uzay-zaman ızgarası katlanmıyor; kesikli çemberler cisimlerin durduğu yer. Zarın hızı ekran yenilemesinden bağımsız. İki engelde "sağa geçen" ikinci engelin arkası.
+- Zar sayfasının adı "Titreşen levha" iken "Titreşen zar ve kum" oldu: hesap gergin zar, Chladni'nin metal levhası değil.
