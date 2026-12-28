@@ -75,6 +75,7 @@ export function kur(kok: HTMLElement): void {
   const sekilEl = kok.querySelector<HTMLElement>('[data-s="sekil"]')!;
   const molekulEl = kok.querySelector<HTMLElement>('[data-s="molekul"]')!;
   const sayacEl = kok.querySelector<HTMLElement>('[data-s="sayac"]')!;
+  const aciKutuEl = kok.querySelector<HTMLElement>('[data-aci-kutu]')!;
   const aciEl = kok.querySelector<HTMLElement>('[data-s="aci"]')!;
 
   const bagEkleBtn = kok.querySelector<HTMLButtonElement>('[data-is="bag"]')!;
@@ -87,42 +88,17 @@ export function kur(kok: HTMLElement): void {
   let oncekiEnerji = Infinity;
   let suruklenenIndeks = -1;
 
-  function sayilariHesapla(): { bag: number; yalniz: number } {
-    let bag = 0;
-    let yalniz = 0;
-    for (let i = 0; i < ciftler.length; i++) {
-      if (ciftler[i].tur === 'bag') bag++;
-      else yalniz++;
-    }
-    return { bag, yalniz };
-  }
+  // Kare başına dizi ayırmamak için yeniden kullanılan tamponlar
+  const agirlikTampon: number[] = [];
+  const noktaTampon: Nokta[] = [];
+  const bagNoktaTampon: Nokta[] = [];
 
-  // Sıralı dizi: bağ noktaları ve ağırlıkları
   function agirlikListesi(): number[] {
-    const out: number[] = new Array(ciftler.length);
+    agirlikTampon.length = ciftler.length;
     for (let i = 0; i < ciftler.length; i++) {
-      out[i] = ciftler[i].tur === 'yalniz' ? q : 1;
+      agirlikTampon[i] = ciftler[i].tur === 'yalniz' ? q : 1;
     }
-    return out;
-  }
-
-  function metinleriGuncelle() {
-    const { bag, yalniz } = sayilariHesapla();
-    qCikti.textContent = trSayi(q, 2);
-    sekilEl.textContent = sekilAdi(bag, yalniz);
-    const m = molekulBul(bag, yalniz);
-    molekulEl.textContent = m ? `${m.formul} (${m.ad})` : '—';
-    sayacEl.textContent = `${bag} bağ · ${yalniz} yalnız çift`;
-    bagEkleBtn.disabled = ciftler.length >= EN_COK_CIFT;
-    yalnizEkleBtn.disabled = ciftler.length >= EN_COK_CIFT;
-
-    // Bağ açısı özeti (WebGL yokken de çalışır)
-    const bagNoktalar: Nokta[] = [];
-    for (let i = 0; i < ciftler.length; i++) {
-      if (ciftler[i].tur === 'bag') bagNoktalar.push(ciftler[i].p);
-    }
-    const temsil = temsilciBagAcisi(bagNoktalar, bagNoktalar.length);
-    aciEl.textContent = temsil ? `${trSayi(temsil.aci, 1)}°` : '—';
+    return agirlikTampon;
   }
 
   // ================================================================ 3B SAHNE (WebGL varsa)
@@ -136,7 +112,6 @@ export function kur(kok: HTMLElement): void {
   let yayPos: Float32Array | null = null;
   let aciEtiketi: ReturnType<typeof etiket> | null = null;
 
-  // Sıfır kare-başı ayırma için çalışma vektörleri
   const Y_EKSEN = new THREE.Vector3(0, 1, 0);
   const vYon = new THREE.Vector3();
   const vA = new THREE.Vector3();
@@ -153,10 +128,12 @@ export function kur(kok: HTMLElement): void {
   let basClientX = 0;
   let basClientY = 0;
   let suruklemeBasladi = false;
-  let tutulanNesneler: THREE.Object3D[] = [];
+  const tutulanNesneler: THREE.Object3D[] = [];
 
   if (webglVar()) {
     uyariEl.hidden = true;
+    // 3B sahnede açı değeri yayın yanında gösterilir; aynı sayıyı altta yineleme
+    aciKutuEl.hidden = true;
     sahne3b = sahneKur(sahneKap, {
       kamera: { konum: [3.7, -3.5, 2.3], hedef: [0, 0, 0], gorusAcisi: 38 },
       yakinlik: [2.4, 11],
@@ -171,21 +148,18 @@ export function kur(kok: HTMLElement): void {
       return m;
     };
 
-    // Merkez atom
     const merkezMesh = new THREE.Mesh(
       ekGeo(new THREE.SphereGeometry(0.42, 32, 24)),
       ekMat(new THREE.MeshStandardMaterial({ color: RENK_MERKEZ, roughness: 0.35, metalness: 0.1 })),
     );
     sahne3b.sahne.add(merkezMesh);
 
-    // En fazla 6 bağ (çubuk + top) havuzu
     const cubukGeo = ekGeo(new THREE.CylinderGeometry(0.085, 0.085, BAG_UZUNLUK, 16));
     cubukGeo.translate(0, BAG_UZUNLUK * 0.5, 0);
     const cubukMat = ekMat(new THREE.MeshStandardMaterial({ color: RENK_CUBUK, roughness: 0.45 }));
     const topGeo = ekGeo(new THREE.SphereGeometry(0.3, 28, 20));
     const topMat = ekMat(new THREE.MeshStandardMaterial({ color: RENK_BAG, roughness: 0.3, metalness: 0.1 }));
 
-    // En fazla 6 yalnız çift (yarı saydam damla) havuzu
     const dGeo = ekGeo(damlaGeometri());
     const dMat = ekMat(
       new THREE.MeshStandardMaterial({
@@ -217,7 +191,6 @@ export function kur(kok: HTMLElement): void {
       yalnizMeshHavuzu.push(damla);
     }
 
-    // İki bağ arası açı yayı
     yayPos = new Float32Array((YAY_N + 1) * 3);
     const yayGeo = ekGeo(new THREE.BufferGeometry());
     yayGeo.setAttribute('position', new THREE.BufferAttribute(yayPos, 3));
@@ -233,13 +206,40 @@ export function kur(kok: HTMLElement): void {
   } else {
     uyariEl.hidden = false;
     sahneKap.hidden = true;
+    aciKutuEl.hidden = false;
+  }
+
+  function metinleriGuncelle() {
+    let bag = 0;
+    let yalniz = 0;
+    bagNoktaTampon.length = 0;
+    for (let i = 0; i < ciftler.length; i++) {
+      if (ciftler[i].tur === 'bag') {
+        bag++;
+        bagNoktaTampon.push(ciftler[i].p);
+      } else {
+        yalniz++;
+      }
+    }
+    qCikti.textContent = trSayi(q, 2);
+    sekilEl.textContent = sekilAdi(bag, yalniz);
+    const m = molekulBul(bag, yalniz);
+    molekulEl.textContent = m ? `${m.formul} (${m.ad})` : '—';
+    sayacEl.textContent = `${bag} bağ · ${yalniz} yalnız çift`;
+    bagEkleBtn.disabled = ciftler.length >= EN_COK_CIFT;
+    yalnizEkleBtn.disabled = ciftler.length >= EN_COK_CIFT;
+
+    if (!sahne3b) {
+      const temsil = temsilciBagAcisi(bagNoktaTampon, bagNoktaTampon.length);
+      aciEl.textContent = temsil ? `${trSayi(temsil.aci, 1)}°` : '—';
+    }
   }
 
   function sahneyiGuncelle() {
     metinleriGuncelle();
     if (!sahne3b) return;
 
-    tutulanNesneler = [];
+    tutulanNesneler.length = 0;
     for (let i = 0; i < EN_COK_CIFT; i++) {
       bagGrupHavuzu[i].visible = false;
       yalnizMeshHavuzu[i].visible = false;
@@ -251,7 +251,9 @@ export function kur(kok: HTMLElement): void {
 
     for (let i = 0; i < ciftler.length; i++) {
       const c = ciftler[i];
-      vYon.set(c.p[0], c.p[1], c.p[2]).normalize();
+      vYon.set(c.p[0], c.p[1], c.p[2]);
+      if (vYon.lengthSq() < 1e-12) vYon.set(0, 1, 0);
+      else vYon.normalize();
       if (c.tur === 'bag') {
         const g = bagGrupHavuzu[i];
         g.visible = true;
@@ -265,7 +267,6 @@ export function kur(kok: HTMLElement): void {
       }
     }
 
-    // İki bağ arası en küçük açıyı bul ve yayı güncelle
     for (let i = 0; i < ciftler.length; i++) {
       if (ciftler[i].tur !== 'bag') continue;
       for (let j = i + 1; j < ciftler.length; j++) {
@@ -283,26 +284,31 @@ export function kur(kok: HTMLElement): void {
       if (ilkBag >= 0 && ikinciBag >= 0) {
         vA.set(ciftler[ilkBag].p[0], ciftler[ilkBag].p[1], ciftler[ilkBag].p[2]).normalize();
         vB.set(ciftler[ikinciBag].p[0], ciftler[ikinciBag].p[1], ciftler[ikinciBag].p[2]).normalize();
-        // 180° karşıt bağlarda yay düzlemi belirsizleşmesin diye yardımcı dik vektör seç
         const dot = Math.max(-1, Math.min(1, vA.dot(vB)));
         const aciRad = Math.acos(dot);
-        for (let k = 0; k <= YAY_N; k++) {
-          const s = k / YAY_N;
-          if (aciRad > Math.PI - 1e-3) {
-            // Doğrusal: vA'ya dik sabit bir yön üzerinden yarım çember çiz
-            vAra.set(0, 0, 1);
-            if (Math.abs(vA.dot(vAra)) > 0.9) vAra.set(1, 0, 0);
-            vAra.crossVectors(vA, vAra).normalize();
-            const th = s * Math.PI;
-            yayPos[k * 3] = (vA.x * Math.cos(th) + vAra.x * Math.sin(th)) * YAY_YARICAP;
-            yayPos[k * 3 + 1] = (vA.y * Math.cos(th) + vAra.y * Math.sin(th)) * YAY_YARICAP;
-            yayPos[k * 3 + 2] = (vA.z * Math.cos(th) + vAra.z * Math.sin(th)) * YAY_YARICAP;
-          } else if (aciRad < 1e-3) {
+
+        if (aciRad > Math.PI - 1e-3) {
+          vAra.set(0, 0, 1);
+          if (Math.abs(vA.dot(vAra)) > 0.9) vAra.set(1, 0, 0);
+          vAra.crossVectors(vA, vAra).normalize();
+          for (let k = 0; k <= YAY_N; k++) {
+            const th = (k / YAY_N) * Math.PI;
+            const ct = Math.cos(th);
+            const st = Math.sin(th);
+            yayPos[k * 3] = (vA.x * ct + vAra.x * st) * YAY_YARICAP;
+            yayPos[k * 3 + 1] = (vA.y * ct + vAra.y * st) * YAY_YARICAP;
+            yayPos[k * 3 + 2] = (vA.z * ct + vAra.z * st) * YAY_YARICAP;
+          }
+        } else if (aciRad < 1e-3) {
+          for (let k = 0; k <= YAY_N; k++) {
             yayPos[k * 3] = vA.x * YAY_YARICAP;
             yayPos[k * 3 + 1] = vA.y * YAY_YARICAP;
             yayPos[k * 3 + 2] = vA.z * YAY_YARICAP;
-          } else {
-            const sinA = Math.sin(aciRad);
+          }
+        } else {
+          const sinA = Math.sin(aciRad);
+          for (let k = 0; k <= YAY_N; k++) {
+            const s = k / YAY_N;
             const wA = Math.sin((1 - s) * aciRad) / sinA;
             const wB = Math.sin(s * aciRad) / sinA;
             yayPos[k * 3] = (wA * vA.x + wB * vB.x) * YAY_YARICAP;
@@ -333,11 +339,11 @@ export function kur(kok: HTMLElement): void {
   // ================================================================ ADIM DÖNGÜSÜ (oturunca durur)
   function birKareAdimla(): boolean {
     if (ciftler.length < 2) return false;
-    const noktalar = ciftler.map((c) => c.p);
+    noktaTampon.length = ciftler.length;
+    for (let i = 0; i < ciftler.length; i++) noktaTampon[i] = ciftler[i].p;
     const w = agirlikListesi();
-    let p = noktalar;
+    let p: Nokta[] = noktaTampon;
 
-    // Sürüklenen top sabit tutulsun, öbürleri kaçışsın
     const sabitP = suruklenenIndeks >= 0 ? ciftler[suruklenenIndeks].p : null;
     for (let k = 0; k < 3; k++) {
       p = adim(p, w, 0.14);
@@ -355,8 +361,8 @@ export function kur(kok: HTMLElement): void {
     oncekiEnerji = yeniE;
     sahneyiGuncelle();
 
-    // Sürükleme yoksa ve enerji oturduysa dur
-    if (suruklenenIndeks < 0 && fark < 1e-7) {
+    // Enerji oturduysa (sürüklerken fare sabit tutulsa bile) çizimi durdur
+    if (fark < 1e-7) {
       return false;
     }
     return true;
@@ -368,7 +374,9 @@ export function kur(kok: HTMLElement): void {
       return;
     }
     const w = agirlikListesi();
-    let p = ciftler.map((c) => c.p);
+    noktaTampon.length = ciftler.length;
+    for (let i = 0; i < ciftler.length; i++) noktaTampon[i] = ciftler[i].p;
+    let p: Nokta[] = noktaTampon;
     let e0 = enerji(p, w);
     for (let i = 0; i < 300; i++) {
       p = adim(p, w, 0.2);
@@ -397,6 +405,11 @@ export function kur(kok: HTMLElement): void {
 
   function gevsetmeyiBaslat() {
     oncekiEnerji = Infinity;
+    if (ciftler.length < 2) {
+      dongu.durdur();
+      sahneyiGuncelle();
+      return;
+    }
     if (document.documentElement.dataset.anim === 'kapali' || !sahne3b) {
       anindaOtur();
     } else {
@@ -458,15 +471,12 @@ export function kur(kok: HTMLElement): void {
     if (e.pointerId !== aktifPointerId || suruklenenIndeks < 0) return;
     if (!suruklemeBasladi && Math.hypot(e.clientX - basClientX, e.clientY - basClientY) > 6) {
       suruklemeBasladi = true;
-      oncekiEnerji = Infinity;
-      if (document.documentElement.dataset.anim !== 'kapali') dongu.baslat();
     }
     if (!suruklemeBasladi) return;
 
     isinGuncelle(e);
     let hedef: THREE.Vector3 | null = isin.ray.intersectSphere(kureHedef, kesimNokta);
     if (!hedef) {
-      // Küre dışına çıktıysa kameraya bakan merkez düzlemle kesiştirip birim küreye oturt
       bakisYonu.copy(sahne3b.kamera.position).normalize();
       duzlem.setFromNormalAndCoplanarPoint(bakisYonu, kureHedef.center);
       hedef = isin.ray.intersectPlane(duzlem, kesimNokta);
@@ -474,10 +484,12 @@ export function kur(kok: HTMLElement): void {
     if (hedef && hedef.lengthSq() > 1e-8) {
       hedef.normalize();
       ciftler[suruklenenIndeks].p = [hedef.x, hedef.y, hedef.z];
+      oncekiEnerji = Infinity;
       if (document.documentElement.dataset.anim === 'kapali') {
         birKareAdimla();
       } else {
         sahneyiGuncelle();
+        if (!dongu.oynuyor) dongu.baslat();
       }
     }
   }
