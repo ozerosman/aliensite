@@ -1,6 +1,6 @@
 ---
 baslik: Diyot
-ozet: Akımı tek yönde geçirir. Önce anahtarı kendi elinle açıp kapat, sonra diyot aynı işi yapsın; sonra karttan çipe, çipten elektronların önündeki enerji tepesine yaklaş.
+ozet: Akımı tek yönde geçirir. Diyotu çevir, lamba sönsün. Sonra aynı işi anahtarla kendin yapmayı dene ve çipin içindeki enerji tepesine kadar in.
 duzen: yuzey
 seviye: giris
 sira: 6
@@ -15,6 +15,30 @@ import DiyotYer from '@/components/elektronik/DiyotYer.astro';
 import DiyotSimge from '@/components/elektronik/DiyotSimge.astro';
 
 <DiyotSayfa ad="Diyot" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }} onceki={{ ad: 'Bobin ve trafo', url: '/elektronik/temel-komponentler/bobin/' }}>
+
+<DiyotYer mod="yon" ad="Ne yapar?" parca="pil, diyot, lamba">
+
+Diyot akımı **tek yöne** geçirir. Hepsi bu.
+
+Gövdesinin bir ucunda bir çizgi var, o uca katot (cathode) deniyor. Çizgili uç pilin eksisine bakıyorsa diyot açık: akım geçiyor, lamba yanıyor. Çizgili uç artıya bakıyorsa kapalı.
+
+Diyotu çevir, lamba sönsün. Şimdi pili de çevir, lamba yeniden yanıyor. Demek ki önemli olan tek başına diyotun ya da pilin yönü değil, ikisinin birbirine göre duruşu.
+
+### Bedava değil
+
+Açıkken bile diyotun üstünde yaklaşık 0,8 V kalıyor, lambaya 9 V'un tamamı ulaşmıyor. Bu gerilim elektronları içerideki enerji tepesinden aşırmaya gidiyor. Tepeyi görmek için yukarıdan bir diyot seçip **İçine in**'e bas.
+
+### Diğer sekmelerde ne var?
+
+- **Doğrultucu:** İleri geri giden akımı tek yöne çeviriyor. Telefon şarj aletinin içindeki ilk iş bu.
+- **Köprü:** Dört diyotla dalganın iki yarısını da kullanıyor.
+- **Zener:** Ters yönde belli bir gerilimde bilerek açılıyor, gerilimi orada tutuyor.
+- **Schottky:** Açılıp kapanması çok daha hızlı.
+- **TVS:** Ani gerilim darbesini üstüne alıp çipi koruyor.
+
+Buradaki parçaları görünsün diye büyüttüm; gerçek 1N4007'nin gövdesi 5 mm. Lambanın direncini 80 Ω ve sabit aldım. Teldeki noktalar akımın yönünü gösteriyor: artıdan eksiye.
+
+</DiyotYer>
 
 <DiyotYer mod="redresor" ad="Doğrultucu" parca="1N4007">
 

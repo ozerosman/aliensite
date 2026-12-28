@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.79.1**. Sıradaki boş numara 0.80.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.80.0**. Sıradaki boş numara 0.81.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -12,7 +12,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 
 - **Görünüş kararı (29 Aralık):** Osman kart haritasını (yüzey düzeninin "Bütün yüzey" görünümü) sevmedi, elektronikteki kartlara da bakılacak. "Kutu, düğme, kaydırıcı" kalıbında yeni sayfa yayınlanmaz. Yeni düzen `components/sahne/SahneSayfa.astro`: sahne ekranı doldurur, yazı yandaki defterde, haritası yok. İlk örnek `ZarMasasi.astro` (v0.79.0). Her sayfanın görünüşü kendi konusundan gelir; sahneleri ilk Merkez kurar, Antigravity yalnız hesap ve test yazar. 22-39 bu sahneler kurulmadan yayınlanmaz.
 - **22-33:** hesapları denetlendi, sonuç `docs/isler/denetim-22-33.md`. Hangilerinin sayfa olacağını Osman seçer; hepsi yapılmak zorunda değil.
-- **Diyot sayfası:** Osman ne anlattığını anlamadı; açılışı sadeleştirilecek.
+- **Elektronik tezgâhı (v0.80.0):** diyotun açılışı, LED ve Pasif ve aktif ortak 3B masada (`scripts/elektronik/tezgah3b/`: `kit.ts` parçalar, `hesap.ts` testli). Elektronikte kart haritası kalmadı. Kart haritası hâlâ fizik, astronomi, kimya, matematik ve kadimdeki sayfaların çoğunda var; sıra onlarda.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
@@ -136,4 +136,5 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | `737ba3a` |
 | v0.78.1 | Kimya'da menü, yıldızlarda yavaş ses | `82a0098` |
 | v0.79.0 | Zarlar masaya indi | `e953320` |
-| v0.79.1 | Hiçbir zar masadan kalkmıyor | (`git log`) |
+| v0.79.1 | Hiçbir zar masadan kalkmıyor | `d3e4d77` |
+| v0.80.0 | Elektronik tezgâhı | (`git log`) |
