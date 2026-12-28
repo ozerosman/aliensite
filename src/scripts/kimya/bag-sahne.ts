@@ -361,19 +361,170 @@ export function kur(kok: HTMLElement): void {
     basamakGuncelle();
   }
 
+  const rGirdi = kok.querySelector<HTMLInputElement>('[data-g="R"]')!;
+  const rCikti = kok.querySelector<HTMLOutputElement>('[data-o="R"]')!;
+  const birlesimBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-birlesim]')];
+  const gorBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-gor]')];
+  const grafikBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-grafik]')];
+  const zetaBtn = kok.querySelector<HTMLButtonElement>('[data-zeta]')!;
+  const birakBtn = kok.querySelector<HTMLButtonElement>('[data-birak]')!;
+  const eBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-e]')];
+
+  function rGuncelle() {
+    rGirdi.value = String(R);
+    rCikti.textContent = `${trSayi(R, 2)} a₀`;
+  }
+
+  let dongu: ReturnType<typeof donguKur> | null = null;
+  function titresimBaslat() {
+    if (!animAcik()) return;
+    titresiyor = true;
+    vR = 0;
+    dongu?.baslat();
+  }
+  function titresimDurdur() {
+    titresiyor = false;
+    vR = 0;
+    dongu?.durdur();
+  }
+
+  // 1) İki çekirdeği sürükle; bırakınca E(R) eğrisinde kayıp titreşir
+  let bulutSurukle = false;
+  const gorZ = 5.4;
+  function buluttanROku(e: PointerEvent) {
+    const rect = bulutTuval.getBoundingClientRect();
+    const xN = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1; // [-1, 1]
+    const yeniR = Math.abs(xN) * gorZ * 2;
+    R = Math.max(R_MIN, Math.min(R_MAKS, yeniR));
+    rGuncelle();
+    bulutCiz();
+    egriCiz();
+  }
+  bulutTuval.addEventListener('pointerdown', (e) => {
+    bulutSurukle = true;
+    titresimDurdur();
+    bulutTuval.setPointerCapture(e.pointerId);
+    buluttanROku(e);
+  });
+  bulutTuval.addEventListener('pointermove', (e) => {
+    if (!bulutSurukle) return;
+    buluttanROku(e);
+  });
+  const bulutBirak = () => {
+    if (!bulutSurukle) return;
+    bulutSurukle = false;
+    titresimBaslat();
+  };
+  bulutTuval.addEventListener('pointerup', bulutBirak);
+  bulutTuval.addEventListener('pointercancel', () => {
+    bulutSurukle = false;
+  });
+
+  // 2) E(R) grafiği üstünde sürükleme
+  let egriSurukle = false;
+  function egridenROku(e: PointerEvent) {
+    const rect = egriTuval.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const eks = grafikKip === 'enerji' ? egriEks : tvEks;
+    R = Math.max(R_MIN, Math.min(R_MAKS, eks.veriX(px)));
+    rGuncelle();
+    bulutCiz();
+    egriCiz();
+  }
+  egriTuval.addEventListener('pointerdown', (e) => {
+    egriSurukle = true;
+    titresimDurdur();
+    egriTuval.setPointerCapture(e.pointerId);
+    egridenROku(e);
+  });
+  egriTuval.addEventListener('pointermove', (e) => {
+    if (!egriSurukle) return;
+    egridenROku(e);
+  });
+  const egriBirak = () => {
+    if (!egriSurukle) return;
+    egriSurukle = false;
+    titresimBaslat();
+  };
+  egriTuval.addEventListener('pointerup', egriBirak);
+  egriTuval.addEventListener('pointercancel', () => {
+    egriSurukle = false;
+  });
+
+  // 3) Kaydırıcı ve düğmeler
+  rGirdi.addEventListener('input', () => {
+    const x = Number(rGirdi.value);
+    if (!Number.isFinite(x)) return;
+    titresimDurdur();
+    R = Math.max(R_MIN, Math.min(R_MAKS, x));
+    rGuncelle();
+    bulutCiz();
+    egriCiz();
+  });
+
+  birlesimBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      karsiBag = b.dataset.birlesim === 'cikar';
+      birlesimBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      hepsiniCiz();
+    });
+  });
+
+  gorBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      gorunum = b.dataset.gor as BulutGorunum;
+      gorBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      bulutCiz();
+    });
+  });
+
+  grafikBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      grafikKip = b.dataset.grafik as GrafikKip;
+      grafikBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      egriCiz();
+    });
+  });
+
+  zetaBtn.addEventListener('click', () => {
+    zetaSerbest = !zetaSerbest;
+    zetaBtn.setAttribute('aria-pressed', String(zetaSerbest));
+    zetaBtn.textContent = zetaSerbest ? 'ζ serbest' : 'ζ = 1 sabit';
+    egrileriKur();
+    hepsiniCiz();
+  });
+
+  birakBtn.addEventListener('click', () => {
+    if (!karsiBag && Math.abs(R - 2.0) < 0.25) {
+      R = 3.2;
+      rGuncelle();
+    }
+    titresimBaslat();
+  });
+
+  eBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      elektronSay = Number(b.dataset.e) || 1;
+      eBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      basamakGuncelle();
+    });
+  });
+
+  const paletDinle = () => hepsiniCiz();
+  window.addEventListener('uzayli:palet', paletDinle);
+
+  rGuncelle();
   hepsiniCiz();
 
   const ro = new ResizeObserver(hepsiniCiz);
   ro.observe(bulutTuval);
   ro.observe(egriTuval);
 
-  const dongu = donguKur({
+  dongu = donguKur({
     eleman: kok,
     otomatik: false,
     adim: (dt) => {
       if (!titresiyor || !animAcik()) return;
-      // Gerçek indirgenmiş kütle μ = m_p/2 (atom birimi); 10¹⁴× yavaş çekim
-      // dt_au = (dt_s / 10¹⁴) / (ATOM_ZAMANI_FS * 1e-15) = dt_s * 10 / ATOM_ZAMANI_FS
       const dtAu = (dt * 1e15) / YAVAS_KATI / ATOM_ZAMANI_FS;
       const altAdim = 12;
       const h = dtAu / altAdim;
@@ -388,27 +539,24 @@ export function kur(kok: HTMLElement): void {
           R = R_MAKS;
           vR = 0;
           titresiyor = false;
+          dongu?.durdur();
           break;
         }
         const a2 = kuvvetR(R) / H2_INDIRGENMIS_KUTLE;
         vR += 0.5 * h * a2;
-        vR *= 0.9995; // hafif görsel sönüm
+        vR *= 0.9995;
       }
+      rGuncelle();
       bulutCiz();
       egriCiz();
     },
   });
 
-  // Referanslar (etkileşim aşamasında bağlanacak)
   void NIST_BAG_TABLOSU;
-  void elektronSay;
-  void grafikKip;
-  void gorunum;
-  void zetaSerbest;
-  void titresiyor;
 
   ayrilirkenYap(() => {
-    dongu.durdur();
+    dongu?.durdur();
     ro.disconnect();
+    window.removeEventListener('uzayli:palet', paletDinle);
   });
 }
