@@ -1,0 +1,135 @@
+---
+// Üç cisim (2–5 cisim) Newton çekimi simülasyonu. Hesap uc-cisim.ts, sahne uc-cisim-sahne.ts.
+---
+
+<figure class="ucc" data-uc-cisim>
+  <div class="ucc-ust">
+    <div class="ucc-grup" role="group" aria-label="Hazır sistemler">
+      <button class="dugme" type="button" data-hazir="sekiz" aria-pressed="true">Sekiz</button>
+      <button class="dugme" type="button" data-hazir="ucgen" aria-pressed="false">Üçgen</button>
+      <button class="dugme" type="button" data-hazir="pisagor" aria-pressed="false">Pisagor</button>
+      <button class="dugme" type="button" data-hazir="ikili-gezegen" aria-pressed="false">İki yıldız + gezegen</button>
+    </div>
+    <div class="ucc-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-is="bastan">Baştan</button>
+      <button class="dugme" type="button" data-is="kopya" aria-pressed="false">Az oynat (10⁻⁶)</button>
+      <button class="dugme" type="button" data-is="ekle">+ Cisim</button>
+      <button class="dugme" type="button" data-is="sil">− Sil</button>
+    </div>
+  </div>
+
+  <canvas class="ucc-sahne" data-tuval="sahne" aria-label="Düzlemde 2 ile 5 cismin Newton kütleçekimi yörüngeleri"></canvas>
+
+  <div class="ucc-fark-kap" data-fark-kap hidden>
+    <canvas class="ucc-fark" data-tuval="fark" aria-label="İki kopya arasındaki konum farkının logaritmik zaman grafiği"></canvas>
+  </div>
+
+  <div class="ucc-denetim">
+    <label class="ucc-k">
+      <span>Hız</span>
+      <input type="range" data-g="hiz" min="0.2" max="4.0" step="0.1" value="1.0" />
+      <output data-o="hiz">1,0×</output>
+    </label>
+    <label class="ucc-k">
+      <span data-s="secili">Cisim 1</span>
+      <input type="range" data-g="kutle" min="0.05" max="6.0" step="0.05" value="1.0" />
+      <output data-o="kutle">1,00</output>
+    </label>
+    <span class="ucc-enerji">Enerji sapması |ΔE|: <strong data-s="dE">&lt; 1e-11</strong></span>
+  </div>
+
+  <p class="ucc-not">
+    Kabul: G = 1, düzlemde nokta kütleler, yumuşatma yok (uyarlanır RK5(4), bağıl hata 10⁻¹⁰). Cisim yarıçapı görsel amaçla kütlenin küp köküyle çizilir.
+  </p>
+</figure>
+
+<style>
+  .ucc {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ucc-ust,
+  .ucc-denetim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.85rem;
+  }
+  .ucc-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ucc-sahne {
+    width: 100%;
+    height: clamp(310px, 46vh, 420px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: grab;
+  }
+  .ucc-fark-kap[hidden] {
+    display: none;
+  }
+  .ucc-fark {
+    width: 100%;
+    height: 108px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .ucc-k {
+    display: grid;
+    grid-template-columns: auto minmax(90px, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 1 1 190px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .ucc-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .ucc-k output {
+    min-width: 5ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .ucc-enerji {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .ucc-enerji strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .ucc-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-uc-cisim]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/uc-cisim-sahne')).kur(kok)),
+      ),
+  );
+</script>
