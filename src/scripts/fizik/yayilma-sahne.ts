@@ -241,8 +241,15 @@ export function kur(kok: HTMLElement): void {
     tCtx.textBaseline = 'top';
     tCtx.textAlign = 'left';
     tCtx.fillStyle = palet.metin;
-    tCtx.fillText(geriSariyor ? 'Tanecikler (GERİ SARILIYOR)' : 'Tanecikler (3 000 yürüyüşçü)', 10, 5);
-    if (w >= 340) {
+    const baslik = geriSariyor
+      ? w >= 380
+        ? 'Tanecikler (GERİ SARILIYOR)'
+        : 'Tanecikler (geri)'
+      : w >= 360
+        ? 'Tanecikler (3 000 yürüyüşçü)'
+        : 'Tanecikler';
+    tCtx.fillText(baslik, 10, 5);
+    if (w >= 260) {
       tCtx.textAlign = 'right';
       tCtx.fillStyle = palet.soluk;
       tCtx.fillText(`adım = ${yur.adimSayisi}`, w - 10, 5);
@@ -297,7 +304,7 @@ export function kur(kok: HTMLElement): void {
     iCtx.textBaseline = 'top';
     iCtx.textAlign = 'left';
     iCtx.fillStyle = palet.metin;
-    iCtx.fillText('Sıcaklık (u_t = D ∇²u)', 10, 5);
+    iCtx.fillText('Sıcaklık (∂u/∂t = D ∇²u)', 10, 5);
     iCtx.restore();
   }
 
@@ -418,6 +425,7 @@ export function kur(kok: HTMLElement): void {
             geriSariyor = false;
             geriBtn.setAttribute('aria-pressed', 'false');
             geriNot.hidden = true;
+            dongu.durdur();
             break;
           }
           if (tekIzSayi > 1) tekIzSayi--;
@@ -441,6 +449,11 @@ export function kur(kok: HTMLElement): void {
   let aktifTuval: HTMLCanvasElement | null = null;
 
   function boyaUygula(e: PointerEvent, tuval: HTMLCanvasElement, kutu: { sol: number; ust: number; boy: number }) {
+    if (geriSariyor) {
+      geriSariyor = false;
+      geriBtn.setAttribute('aria-pressed', 'false');
+      geriNot.hidden = true;
+    }
     const rect = tuval.getBoundingClientRect();
     const px = rect.width > 0 ? ((e.clientX - rect.left) / rect.width) * tuval.clientWidth : 0;
     const py = rect.height > 0 ? ((e.clientY - rect.top) / rect.height) * tuval.clientHeight : 0;
