@@ -183,9 +183,12 @@ export function kur(kok: HTMLElement): void {
     hacimCikti.textContent = `${trSayi(vBaz, 2)} mL`;
 
     if (izKaydet) {
-      // Hızlı kaydırmada atlanan dik dönüm noktasını kaçırmamak için ara noktalar ekle
       const fark = vBaz - eskiV;
-      if (fark > 0.25) {
+      if (fark < 0) {
+        // Hacim geri alınınca eski izi de geri sar ki eğrinin üstünden çapraz çizgi geçmesin
+        while (izSayi > 1 && izV[izSayi - 1] > vBaz + 1e-6) izSayi--;
+        izEkle(vBaz, anlikPh(vBaz));
+      } else if (fark > 0.25) {
         const adimlar = Math.min(24, Math.ceil(fark / 0.25));
         for (let i = 1; i <= adimlar; i++) {
           const vi = eskiV + (fark * i) / adimlar;
@@ -455,7 +458,8 @@ export function kur(kok: HTMLElement): void {
     pCtx.fillStyle = palet.soluk;
     pCtx.textAlign = 'left';
     pCtx.textBaseline = 'bottom';
-    pCtx.fillText(`Tampon gücü: ${trSayi(beta * 1000, 1)} mM/pH`, 10, h - 6);
+    const betaMetin = w >= 240 ? `Tampon gücü: ${trSayi(beta * 1000, 1)} mM/pH` : `β: ${trSayi(beta * 1000, 1)} mM/pH`;
+    pCtx.fillText(betaMetin, 10, h - 6);
     pCtx.restore();
   }
 
@@ -473,8 +477,8 @@ export function kur(kok: HTMLElement): void {
     tCtx.font = YAZI;
 
     const cizKap = (cx: number, baslik: string, altYazi: string, ph: number, renk: RgbRenk) => {
-      const kapGen = Math.min(130, w * 0.26);
-      const kapUst = 54;
+      const kapGen = Math.min(130, w * 0.24);
+      const kapUst = 66;
       const kapAlt = h - 56;
       const kapYuk = kapAlt - kapUst;
       const siviUst = kapAlt - kapYuk * 0.65;
@@ -494,7 +498,7 @@ export function kur(kok: HTMLElement): void {
 
       // Düşen damla varsa iki kaba da aynı anda düşer
       if (damlaIlerleme > 0) {
-        const dy = 28 + (siviUst - 28) * damlaIlerleme;
+        const dy = 44 + (siviUst - 44) * damlaIlerleme;
         tCtx.fillStyle = palet.vurgu || '#66d9ef';
         tCtx.beginPath();
         tCtx.arc(cx, dy, 4, 0, Math.PI * 2);
@@ -502,7 +506,7 @@ export function kur(kok: HTMLElement): void {
       }
 
       // Yanına dikey pH ölçeği çubuğu
-      const barX = cx + kapGen * 0.5 + 16;
+      const barX = cx + kapGen * 0.5 + 14;
       const barYuk = kapYuk;
       const dol = Math.max(0, Math.min(1, ph / 14));
       tCtx.strokeStyle = palet.cizgi;
@@ -514,14 +518,22 @@ export function kur(kok: HTMLElement): void {
       tCtx.fillStyle = palet.metin;
       tCtx.textAlign = 'center';
       tCtx.textBaseline = 'top';
-      tCtx.fillText(baslik, cx, 8);
+      tCtx.fillText(baslik, cx, 32);
       tCtx.fillText(`pH = ${trSayi(ph, 3)}`, cx, kapAlt + 8);
-      tCtx.fillStyle = palet.soluk;
-      tCtx.fillText(altYazi, cx, kapAlt + 28);
+      if (altYazi) {
+        tCtx.fillStyle = palet.soluk;
+        tCtx.fillText(altYazi, cx, kapAlt + 28);
+      }
     };
 
-    cizKap(w * 0.27, 'Tampon (100 mL)', '0,1 M HA + 0,1 M A⁻', phTampon, rTampon);
-    cizKap(w * 0.72, 'Saf su (100 mL)', `Eklenen: ${trSayi(tamponEklenenMl, 1)} mL 1 M NaOH`, phSu, rSu);
+    // Üst ortada ortak eklenen baz miktarı
+    tCtx.fillStyle = palet.soluk;
+    tCtx.textAlign = 'center';
+    tCtx.textBaseline = 'top';
+    tCtx.fillText(`İki kaba da eklenen: ${trSayi(tamponEklenenMl, 1)} mL (1 M NaOH)`, w * 0.5, 6);
+
+    cizKap(w * 0.27, 'Tampon (100 mL)', w >= 420 ? '0,1 M HA + 0,1 M A⁻' : 'HA + A⁻', phTampon, rTampon);
+    cizKap(w * 0.72, 'Saf su (100 mL)', w >= 420 ? 'tampon yok' : '', phSu, rSu);
     tCtx.restore();
   }
 
