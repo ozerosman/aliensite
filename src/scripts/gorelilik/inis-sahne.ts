@@ -1,6 +1,6 @@
 // KARA DELİĞE İNİŞ sahnesi: WebGL2 kara delik ışın izleme, yandan kesit, saatler ve uyarlanır çözünürlük.
 import { donguKur } from '../sim/dongu';
-import { animAcik, ayarDegisince } from '../ayarlar.js';
+import { animAcik } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { karaCisimTablosu } from '../kara-delik-renk.js';
 import {
@@ -182,8 +182,10 @@ export function kur(kok: HTMLElement): boolean {
     uzakSure: 0,
     merkezdeDurdu: false,
     t: 0,
+    seciliYon: [-0.93, 0.25, 0.27] as Vek3,
     seciliIsin: null as IsinSonucu | null,
     ciz: true,
+    saatKirli: true,
   };
 
   const bakMat = new Float32Array(9);
@@ -193,6 +195,7 @@ export function kur(kok: HTMLElement): boolean {
   let sureTop = 0;
   let kareSay = 0;
   let sonYanAnahtar = '';
+  let tekKareId = 0;
 
   const gozlemciNesnesi = (): Gozlemci => ({
     kip: durum.kip,
@@ -228,10 +231,11 @@ export function kur(kok: HTMLElement): boolean {
       mesaj = 'Duran gözlemci. Diskin sana doğru dönen yanı parlak ve mavi, uzaklaşan yanı sönük; arkası üstten ve alttan bükülüp görünüyor.';
     }
     if (cumle.textContent !== mesaj) cumle.textContent = mesaj;
+    durum.saatKirli = false;
   }
 
   function yandanCiz() {
-    const anahtar = `${durum.r.toFixed(2)}|${durum.teta.toFixed(2)}|${durum.kip}|${durum.bukulme}|${durum.seciliIsin?.phi.toFixed(3) ?? ''}|${yan.clientWidth}`;
+    const anahtar = `${durum.r.toFixed(2)}|${durum.teta.toFixed(2)}|${durum.kip}|${durum.bukulme}|${durum.seciliIsin?.phi.toFixed(3) ?? ''}|${yan.clientWidth}|${yan.clientHeight}`;
     if (anahtar === sonYanAnahtar) return;
     sonYanAnahtar = anahtar;
 
@@ -246,9 +250,12 @@ export function kur(kok: HTMLElement): boolean {
     x2.setTransform(dpr, 0, 0, dpr, 0, 0);
     x2.clearRect(0, 0, w, h);
 
-    const olc = Math.min(w, h) / 48;
+    const gRho = durum.r * Math.sin(durum.teta);
+    const gZ = durum.r * Math.cos(durum.teta);
+    const kapsamR = Math.max(DISK_DIS + 3, durum.r * 1.15);
+    const olc = Math.min((w - 24) / (2 * kapsamR), (h - 30) / (2 * Math.max(14, Math.abs(gZ) * 1.4 + 10)));
     const cx = w * 0.5;
-    const cy = h * 0.52;
+    const cy = h * 0.56;
     const X = (rho: number) => cx + rho * olc;
     const Y = (z: number) => cy - z * olc;
 
@@ -279,11 +286,7 @@ export function kur(kok: HTMLElement): boolean {
     x2.fill();
     x2.stroke();
 
-    // Gözlemci konumu (yandan düzlem: gözlemci sağ tarafta +ρ, z)
-    const gRho = durum.r * Math.sin(durum.teta);
-    const gZ = durum.r * Math.cos(durum.teta);
-
-    // Seçili ışının yolu (3B noktaları gözlemci meridyenine + yatay bileşene izdüşür)
+    // Seçili ışının yolu
     if (durum.seciliIsin?.noktalar && durum.seciliIsin.noktalar.length > 1) {
       const cp = Math.cos(durum.phi);
       const sp = Math.sin(durum.phi);
@@ -304,13 +307,13 @@ export function kur(kok: HTMLElement): boolean {
     x2.arc(X(gRho), Y(gZ), 4, 0, Math.PI * 2);
     x2.fill();
 
-    // Etiketler (14 px alt sınırına uygun, üst üste binmeden)
+    // Etiketler (en az 14 px, üst üste binmeden)
     x2.font = '14px "Inter Variable", system-ui, sans-serif';
-    x2.fillStyle = 'rgba(232, 238, 250, 0.8)';
+    x2.fillStyle = 'rgba(232, 238, 250, 0.85)';
     x2.textAlign = 'left';
-    x2.fillText('ufuk (2M)', 8, 18);
+    x2.fillText('ufuk (2M)', 8, 17);
     x2.textAlign = 'right';
-    x2.fillText('disk 6–20M', w - 8, 18);
+    x2.fillText('disk 6–20M', w - 8, 17);
   }
 
   function boyutla() {
@@ -323,7 +326,10 @@ export function kur(kok: HTMLElement): boolean {
     sonYanAnahtar = '';
   }
 
-  const ro = new ResizeObserver(boyutla);
+  const ro = new ResizeObserver(() => {
+    boyutla();
+    iste();
+  });
   ro.observe(tuval);
 
   function kare(dt: number) {
@@ -334,7 +340,6 @@ export function kur(kok: HTMLElement): boolean {
       if (diskDoner) durum.t += dt;
 
       if (hareketli) {
-        // Zaman ölçeği: 1 ekran saniyesi = 2 M öz süre (izlenebilir hız)
         const dTau = dt * 2.0;
         if (durum.kip === 'yorunge') {
           durum.ozSure += dTau;
@@ -342,6 +347,7 @@ export function kur(kok: HTMLElement): boolean {
           durum.uzakSure += dCoordT;
           durum.phi += Math.pow(durum.r, -1.5) * dCoordT;
           durum.ciz = true;
+          durum.saatKirli = true;
         } else if (durum.kip === 'dus') {
           durum.ozSure += dTau;
           const yeniR = Math.pow(
@@ -356,11 +362,13 @@ export function kur(kok: HTMLElement): boolean {
             durum.uzakSure = dususUzakSure(durum.rBaslangic, durum.r);
           }
           durum.ciz = true;
+          durum.saatKirli = true;
         }
       } else if (durum.kip === 'dur' && animAcik()) {
         const dTau = dt * 2.0;
         durum.ozSure += dTau;
         durum.uzakSure += dTau / Math.sqrt(Math.max(1e-6, 1 - 2 / durum.r));
+        durum.saatKirli = true;
       }
 
       // 60 kare/s için çözünürlük uyarlaması; hareket yokken tam çözünürlük
@@ -401,12 +409,23 @@ export function kur(kok: HTMLElement): boolean {
       durum.ciz = false;
     }
 
-    saatVeYaziGuncelle();
+    if (durum.saatKirli) saatVeYaziGuncelle();
     yandanCiz();
   }
 
   const uzaklikKay = $<HTMLInputElement>('[data-uzaklik]');
   const defter = $('[data-defter]');
+
+  let dongu: ReturnType<typeof donguKur> | null = null;
+  function iste() {
+    durum.ciz = true;
+    if (!dongu?.oynuyor && !tekKareId) {
+      tekKareId = requestAnimationFrame(() => {
+        tekKareId = 0;
+        kare(0);
+      });
+    }
+  }
 
   /** Ekran (CSS piksel) → yerel tetrad bakış yönü (d_r, d_θ, d_φ). */
   function pikselYonu(cx: number, cy: number): Vek3 {
@@ -428,6 +447,7 @@ export function kur(kok: HTMLElement): boolean {
   }
 
   function isinSec(dYerel: Vek3) {
+    durum.seciliYon = dYerel;
     const sonuc = isinIzle(gozlemciNesnesi(), dYerel, {
       bukulme: durum.bukulme,
       doppler: durum.doppler,
@@ -447,6 +467,28 @@ export function kur(kok: HTMLElement): boolean {
     yandanCiz();
   }
 
+  function yaricapAyarla(yeniR: number) {
+    if (!Number.isFinite(yeniR)) return;
+    const enKucuk = durum.kip === 'yorunge' ? 3.4 : durum.kip === 'dur' ? 2.2 : MERKEZ_DUR_R;
+    durum.r = Math.max(enKucuk, Math.min(32, yeniR));
+    uzaklikKay.value = String(durum.r);
+    durum.merkezdeDurdu = durum.kip === 'dus' && durum.r <= MERKEZ_DUR_R;
+    if (durum.kip === 'dus') {
+      if (durum.r > durum.rBaslangic) {
+        durum.rBaslangic = durum.r;
+        durum.ozSure = 0;
+        durum.uzakSure = 0;
+      } else {
+        durum.ozSure = dususOzSuresi(durum.rBaslangic, durum.r);
+        durum.uzakSure = dususUzakSure(durum.rBaslangic, durum.r);
+      }
+    }
+    durum.saatKirli = true;
+    sonYanAnahtar = '';
+    saatVeYaziGuncelle();
+    iste();
+  }
+
   function kipAyarla(yeni: GozlemciKipi) {
     durum.kip = yeni;
     durum.merkezdeDurdu = false;
@@ -455,24 +497,22 @@ export function kur(kok: HTMLElement): boolean {
     if (yeni === 'dur') {
       if (durum.r < 2.2) durum.r = 6;
       uzaklikKay.min = '2.2';
-      uzaklikKay.disabled = false;
     } else if (yeni === 'yorunge') {
       if (durum.r < 3.4) durum.r = 6;
       uzaklikKay.min = '3.4';
-      uzaklikKay.disabled = false;
     } else {
       if (durum.r < 2.4) durum.r = 12;
       durum.rBaslangic = durum.r;
       uzaklikKay.min = '0.3';
-      uzaklikKay.disabled = false;
     }
     uzaklikKay.value = String(durum.r);
     kok.querySelectorAll<HTMLButtonElement>('[data-kip]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.kip === yeni));
     });
-    durum.ciz = true;
+    durum.saatKirli = true;
     sonYanAnahtar = '';
     saatVeYaziGuncelle();
+    iste();
   }
 
   function bastan() {
@@ -518,7 +558,7 @@ export function kur(kok: HTMLElement): boolean {
     const duyar = (2 * YARIM_FOV) / Math.max(1, b.height);
     durum.yaw = ((durum.yaw - dx * duyar + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     durum.pitch = Math.max(-1.35, Math.min(1.35, durum.pitch + dy * duyar));
-    durum.ciz = true;
+    iste();
   });
 
   const birak = (e: PointerEvent) => {
@@ -533,28 +573,8 @@ export function kur(kok: HTMLElement): boolean {
     surukle = false;
   });
 
-  // Uzaklık kaydırıcısı
-  uzaklikKay.addEventListener('input', () => {
-    const yeniR = Number(uzaklikKay.value);
-    if (!Number.isFinite(yeniR)) return;
-    durum.r = Math.max(MERKEZ_DUR_R, Math.min(32, yeniR));
-    durum.merkezdeDurdu = durum.r <= MERKEZ_DUR_R;
-    if (durum.kip === 'dus') {
-      if (durum.r > durum.rBaslangic) {
-        durum.rBaslangic = durum.r;
-        durum.ozSure = 0;
-        durum.uzakSure = 0;
-      } else {
-        durum.ozSure = dususOzSuresi(durum.rBaslangic, durum.r);
-        durum.uzakSure = dususUzakSure(durum.rBaslangic, durum.r);
-      }
-    }
-    durum.ciz = true;
-    sonYanAnahtar = '';
-    saatVeYaziGuncelle();
-  });
+  uzaklikKay.addEventListener('input', () => yaricapAyarla(Number(uzaklikKay.value)));
 
-  // Düğmeler
   kok.querySelectorAll<HTMLButtonElement>('[data-kip]').forEach((b) => {
     b.addEventListener('click', () => kipAyarla(b.dataset.kip as GozlemciKipi));
   });
@@ -567,8 +587,8 @@ export function kur(kok: HTMLElement): boolean {
       else if (ad === 'cekim') durum.cekimKaymasi = !durum.cekimKaymasi;
       const acik = ad === 'bukulme' ? durum.bukulme : ad === 'doppler' ? durum.doppler : durum.cekimKaymasi;
       b.setAttribute('aria-pressed', String(acik));
-      durum.ciz = true;
-      sonYanAnahtar = '';
+      isinSec(durum.seciliYon);
+      iste();
     });
   });
 
@@ -584,7 +604,6 @@ export function kur(kok: HTMLElement): boolean {
 
   $('[data-bastan]').addEventListener('click', bastan);
 
-  // Defter çekmecesi
   const defterAyarla = (acik: boolean) => {
     kok.toggleAttribute('data-defter-acik', acik);
     defter.inert = !acik;
@@ -598,52 +617,54 @@ export function kur(kok: HTMLElement): boolean {
     $('[data-defter-ac]').focus();
   });
 
-  // Klavye kısayolları
   tuval.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); durum.yaw -= 0.08; durum.ciz = true; }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); durum.yaw += 0.08; durum.ciz = true; }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); durum.pitch = Math.min(1.35, durum.pitch + 0.06); durum.ciz = true; }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); durum.pitch = Math.max(-1.35, durum.pitch - 0.06); durum.ciz = true; }
-    else if (e.key === '+' || e.key === '=') {
-      durum.r = Math.max(Number(uzaklikKay.min), durum.r - 0.5);
-      uzaklikKay.value = String(durum.r);
-      durum.ciz = true;
-    } else if (e.key === '-') {
-      durum.r = Math.min(32, durum.r + 0.5);
-      uzaklikKay.value = String(durum.r);
-      durum.ciz = true;
-    }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); durum.yaw -= 0.08; iste(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); durum.yaw += 0.08; iste(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); durum.pitch = Math.min(1.35, durum.pitch + 0.06); iste(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); durum.pitch = Math.max(-1.35, durum.pitch - 0.06); iste(); }
+    else if (e.key === '+' || e.key === '=') { yaricapAyarla(durum.r - 0.5); }
+    else if (e.key === '-') { yaricapAyarla(durum.r + 0.5); }
   });
 
   kok.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && kok.hasAttribute('data-defter-acik')) defterAyarla(false);
   });
 
-  // Başlangıç durumu
-  isinSec([-0.93, 0.25, 0.27]);
+  isinSec(durum.seciliYon);
 
   document.documentElement.toggleAttribute('data-yuzey', true);
   boyutla();
   kare(0);
 
-  const dongu = donguKur({ eleman: tuval, adim: (dt) => {
-    kare(dt);
-    if (durum.kip === 'dus' && !surukle) {
-      uzaklikKay.value = String(durum.r);
-    }
-  }, otomatik: true });
-
-  ayarDegisince(() => {
-    if (!animAcik() && olcek < 1) {
-      olcek = 1;
-      boyutla();
-    }
-    durum.ciz = true;
-    dongu.baslat();
+  dongu = donguKur({
+    eleman: tuval,
+    adim: (dt) => {
+      kare(dt);
+      if (durum.kip === 'dus' && !surukle) {
+        uzaklikKay.value = String(durum.r);
+      }
+    },
+    otomatik: animAcik(),
   });
 
+  const ayarDinle = () => {
+    if (!animAcik()) {
+      if (olcek < 1) {
+        olcek = 1;
+        boyutla();
+      }
+      dongu?.durdur();
+      iste();
+    } else {
+      dongu?.baslat();
+    }
+  };
+  window.addEventListener('uzayli:ayar', ayarDinle);
+
   ayrilirkenYap(() => {
-    dongu.durdur();
+    dongu?.durdur();
+    if (tekKareId) cancelAnimationFrame(tekKareId);
+    window.removeEventListener('uzayli:ayar', ayarDinle);
     ro.disconnect();
     document.documentElement.removeAttribute('data-yuzey');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
