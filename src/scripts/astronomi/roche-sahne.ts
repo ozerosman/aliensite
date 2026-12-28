@@ -58,12 +58,13 @@ export function kur(kok: HTMLElement): void {
   const bilgiEl = kok.querySelector<HTMLElement>('[data-bilgi]')!;
 
   let palet: Renkler = renkler(kok);
-  let uzaklik = Number(dGirdi.value) || 2.1;
+  let uzaklik = Number(dGirdi.value) || 1.8;
   // Kaydırıcı uydunun görece yoğunluğunu (ρ_m / ρ_M) verir; formüller ρ_M / ρ_m oranını kullanır
   let uyduYogunluk = Number(rhoGirdi.value) || 1.0;
   let aktifHazir: RocheHazir | null = null;
   let durdu = false;
   let surukleniyor = false;
+  let surukleOlcek = 0;
   let aktifIsaretci: number | null = null;
   let zamanBirikim = 0;
 
@@ -105,7 +106,7 @@ export function kur(kok: HTMLElement): void {
     const rKati = katiRoche(oran, R_GEZEGEN);
 
     dCikti.textContent = `${trSayi(uzaklik, uzaklik >= 10 ? 1 : 2)} R`;
-    rhoCikti.textContent = `${trSayi(uyduYogunluk, 2)} ρ_M`;
+    rhoCikti.textContent = trSayi(uyduYogunluk, 2);
     siviEl.textContent = `${trSayi(rSivi, 2)} R`;
     katiEl.textContent = `${trSayi(rKati, 2)} R`;
 
@@ -132,6 +133,7 @@ export function kur(kok: HTMLElement): void {
   }
 
   function uzakOlcek(w: number, h: number): number {
+    if (surukleniyor && surukleOlcek > 0) return surukleOlcek;
     const rSivi = siviRoche(yogunlukOrani(), R_GEZEGEN);
     const enUzak = Math.max(4.4, uzaklik * 1.25, rSivi * 1.25);
     return (0.45 * Math.min(w, h)) / enUzak;
@@ -159,8 +161,11 @@ export function kur(kok: HTMLElement): void {
     uCtx.arc(cx, cy, rYorPx, 0, Math.PI * 2);
     uCtx.stroke();
 
+    // Gezegen gövdesi (çok uzak ölçekte Roche çemberini örtmesin)
+    const rGezPx = Math.max(2.5, R_GEZEGEN * olcek);
+
     // Sıvı Roche sınırı çemberi
-    const rSiviPx = rSivi * olcek;
+    const rSiviPx = Math.max(rGezPx + 3.5, rSivi * olcek);
     uCtx.strokeStyle = '#e8a848';
     uCtx.globalAlpha = 0.72;
     uCtx.lineWidth = 1.4;
@@ -170,7 +175,7 @@ export function kur(kok: HTMLElement): void {
     uCtx.stroke();
 
     // Katı Roche sınırı çemberi
-    const rKatiPx = rKati * olcek;
+    const rKatiPx = Math.max(rGezPx + 1.5, rKati * olcek);
     uCtx.strokeStyle = '#d96b6b';
     uCtx.globalAlpha = 0.78;
     uCtx.lineWidth = 1.3;
@@ -181,8 +186,6 @@ export function kur(kok: HTMLElement): void {
     uCtx.setLineDash(DUZ);
     uCtx.globalAlpha = 1;
 
-    // Gezegen gövdesi
-    const rGezPx = Math.max(4, R_GEZEGEN * olcek);
     const grad = uCtx.createRadialGradient(
       cx - rGezPx * 0.25,
       cy - rGezPx * 0.25,
@@ -233,7 +236,11 @@ export function kur(kok: HTMLElement): void {
     uCtx.fillText('Uzak görünüm · yörünge', 12, 10);
 
     uCtx.fillStyle = palet.soluk;
-    uCtx.fillText('Uzaklığı ayarlamak için sürükle', 12, 30);
+    uCtx.fillText(
+      olcek < 4 ? 'Çok uzak ölçek · sınırlar merkeze yakın' : 'Uzaklığı ayarlamak için sürükle',
+      12,
+      30,
+    );
 
     // Sol alt çember açıklaması
     uCtx.textBaseline = 'bottom';
@@ -319,24 +326,40 @@ export function kur(kok: HTMLElement): void {
     yCtx.fillText('Yakın görünüm · uyduyla dönen', 12, 10);
 
     yCtx.fillStyle = palet.soluk;
-    yCtx.fillText(`← Gezegen · Hill yarıçapı ${trSayi(rH, 2)} R`, 12, 30);
+    yCtx.fillText(`← Gezegen · Hill ${trSayi(rH, 2)} R`, 12, 30);
 
-    // Sol alt renk anahtarı
+    // Sol alt renk anahtarı (dar ekranda iki satıra geç)
     yCtx.textBaseline = 'bottom';
-    yCtx.fillStyle = icRenk;
-    yCtx.beginPath();
-    yCtx.arc(18, h - 18, 5, 0, Math.PI * 2);
-    yCtx.fill();
-    yCtx.fillStyle = palet.metin;
-    yCtx.fillText('gezegene bakan', 28, h - 10);
+    if (w < 290) {
+      yCtx.fillStyle = icRenk;
+      yCtx.beginPath();
+      yCtx.arc(18, h - 36, 5, 0, Math.PI * 2);
+      yCtx.fill();
+      yCtx.fillStyle = palet.metin;
+      yCtx.fillText('gezegene bakan', 28, h - 28);
 
-    const sagX = Math.max(178, w * 0.52);
-    yCtx.fillStyle = disRenk;
-    yCtx.beginPath();
-    yCtx.arc(sagX, h - 18, 5, 0, Math.PI * 2);
-    yCtx.fill();
-    yCtx.fillStyle = palet.metin;
-    yCtx.fillText('dış yarı', sagX + 10, h - 10);
+      yCtx.fillStyle = disRenk;
+      yCtx.beginPath();
+      yCtx.arc(18, h - 16, 5, 0, Math.PI * 2);
+      yCtx.fill();
+      yCtx.fillStyle = palet.metin;
+      yCtx.fillText('dış yarı', 28, h - 8);
+    } else {
+      yCtx.fillStyle = icRenk;
+      yCtx.beginPath();
+      yCtx.arc(18, h - 18, 5, 0, Math.PI * 2);
+      yCtx.fill();
+      yCtx.fillStyle = palet.metin;
+      yCtx.fillText('gezegene bakan', 28, h - 10);
+
+      const sagX = Math.max(178, w * 0.54);
+      yCtx.fillStyle = disRenk;
+      yCtx.beginPath();
+      yCtx.arc(sagX, h - 18, 5, 0, Math.PI * 2);
+      yCtx.fill();
+      yCtx.fillStyle = palet.metin;
+      yCtx.fillText('dış yarı', sagX + 10, h - 10);
+    }
 
     yCtx.restore();
   }
@@ -351,7 +374,7 @@ export function kur(kok: HTMLElement): void {
     if (rect.width <= 0 || rect.height <= 0) return;
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
-    const olcek = uzakOlcek(rect.width, rect.height);
+    const olcek = surukleOlcek > 0 ? surukleOlcek : uzakOlcek(rect.width, rect.height);
     const r = Math.hypot(px - rect.width * 0.5, py - rect.height * 0.5) / olcek;
     const yeniD = sinirli(Math.round(r * 20) / 20, D_MIN, D_KAYDIRICI_MAKS);
     if (Math.abs(yeniD - uzaklik) >= 0.04) {
@@ -365,6 +388,8 @@ export function kur(kok: HTMLElement): void {
 
   const onPointerDown = (e: PointerEvent) => {
     if (aktifIsaretci !== null) return;
+    const rect = uzakTuval.getBoundingClientRect();
+    surukleOlcek = rect.width > 0 && rect.height > 0 ? uzakOlcek(rect.width, rect.height) : 0;
     aktifIsaretci = e.pointerId;
     surukleniyor = true;
     uzakTuval.setPointerCapture(e.pointerId);
@@ -377,6 +402,7 @@ export function kur(kok: HTMLElement): void {
   const onPointerUp = (e: PointerEvent) => {
     if (e.pointerId !== aktifIsaretci) return;
     surukleniyor = false;
+    surukleOlcek = 0;
     aktifIsaretci = null;
     if (uzakTuval.hasPointerCapture(e.pointerId)) uzakTuval.releasePointerCapture(e.pointerId);
     ciz();
