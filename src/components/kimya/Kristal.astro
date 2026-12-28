@@ -1,0 +1,235 @@
+---
+// Kristal yapısı ve X ışını kırınımı simülasyonu. Hesap kristal.ts, sahne kristal-sahne.ts.
+---
+
+<figure class="krs" data-kristal>
+  <div class="krs-ust">
+    <div class="krs-grup" role="group" aria-label="Kristal yapısı">
+      <button class="dugme" type="button" data-yapi="sc" aria-pressed="false">Basit kübik</button>
+      <button class="dugme" type="button" data-yapi="bcc" aria-pressed="false">bcc (Fe)</button>
+      <button class="dugme" type="button" data-yapi="fcc" aria-pressed="false">fcc (Cu)</button>
+      <button class="dugme" type="button" data-yapi="elmas" aria-pressed="false">Elmas</button>
+      <button class="dugme" type="button" data-yapi="nacl" aria-pressed="true">NaCl</button>
+    </div>
+    <div class="krs-grup" role="group" aria-label="3B görünüm ve oyun">
+      <button class="dugme" type="button" data-gorunum="hucre" aria-pressed="true">Hücre</button>
+      <button class="dugme" type="button" data-gorunum="3x3x3" aria-pressed="false">3×3×3</button>
+      <button class="dugme" type="button" data-gorunum="kureler" aria-pressed="false">Değen küreler</button>
+      <button class="dugme" type="button" data-is="oyun" aria-pressed="false">Hangi kristal?</button>
+    </div>
+  </div>
+
+  <div class="krs-oyun" data-oyun-panel hidden>
+    <label class="krs-oyun-alan">
+      <span>Yapı:</span>
+      <select data-tahmin="yapi">
+        <option value="sc">Basit kübik (sc)</option>
+        <option value="bcc">bcc</option>
+        <option value="fcc">fcc</option>
+        <option value="elmas">Elmas</option>
+        <option value="nacl">NaCl</option>
+      </select>
+    </label>
+    <label class="krs-oyun-alan">
+      <span>a (Å):</span>
+      <input type="text" inputmode="decimal" data-tahmin="a" value="3,60" size="6" />
+    </label>
+    <button class="dugme" type="button" data-is="kontrol">Kontrol et</button>
+    <button class="dugme" type="button" data-is="cevap">Cevabı göster</button>
+    <button class="dugme" type="button" data-is="yeni-soru">Yeni soru</button>
+    <span class="krs-oyun-sonuc" data-oyun-sonuc></span>
+  </div>
+
+  <div class="krs-alan">
+    <div class="krs-3b-kap" data-sahne3b aria-label="Üç boyutlu kristal hücresi">
+      <p class="krs-kaplama" data-webgl-uyari hidden>WebGL kapalı; sağdaki Bragg çizimi ve alttaki toz deseni 2B olarak çalışır.</p>
+      <p class="krs-kaplama" data-oyun-perde hidden>Gizli kristal — alttaki toz deseninden bul.</p>
+    </div>
+    <canvas class="krs-bragg" data-tuval="bragg" aria-label="İki kristal düzlemine gelen X ışınları ve yol farkı"></canvas>
+  </div>
+
+  <canvas class="krs-toz" data-tuval="toz" aria-label="10 ile 100 derece arası toz kırınım deseni"></canvas>
+
+  <div class="krs-denetim">
+    <label class="krs-secim">
+      <span>Düzlem (hkl)</span>
+      <select data-g="hkl"></select>
+    </label>
+    <label class="krs-k">
+      <span>Örgü a</span>
+      <input type="range" data-g="a" min="2.2" max="6.5" step="0.01" value="5.64" />
+      <output data-o="a">5,640 Å</output>
+    </label>
+    <label class="krs-k">
+      <span>Açı 2θ</span>
+      <input type="range" data-g="aci" min="10" max="100" step="0.1" value="31.7" />
+      <output data-o="aci">31,7°</output>
+    </label>
+  </div>
+
+  <p class="krs-not" data-s="ozet"></p>
+  <p class="krs-not">
+    Kabul: λ = 1,5406 Å (Cu Kα1); atomik saçılma çarpanı f sabit ve atom numarasıyla orantılı alındı (açı düşüşü ve ısıl titreşim yok); NaCl doluluğu eş kürelerle hesaplanır.
+  </p>
+</figure>
+
+<style>
+  .krs {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .krs-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+  .krs-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .krs-oyun {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .krs-oyun-alan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .krs-oyun select,
+  .krs-oyun input,
+  .krs-secim select {
+    background: var(--zemin);
+    color: var(--metin);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.2rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+  .krs-oyun input {
+    min-width: 7ch;
+  }
+  .krs-oyun-sonuc {
+    color: var(--metin);
+  }
+  .krs-alan {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 0.6rem;
+  }
+  .krs-3b-kap {
+    position: relative;
+    width: 100%;
+    height: clamp(240px, 34vh, 320px);
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #080d17;
+  }
+  .krs-kaplama {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 1rem;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    background: rgba(8, 13, 23, 0.88);
+    color: var(--metin);
+    font-size: 0.9rem;
+    z-index: 2;
+  }
+  .krs-kaplama[hidden] {
+    display: none;
+  }
+  .krs-bragg {
+    width: 100%;
+    height: clamp(240px, 34vh, 320px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: ew-resize;
+  }
+  .krs-toz {
+    width: 100%;
+    height: 155px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .krs-denetim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.95rem;
+  }
+  .krs-secim {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .krs-k {
+    display: grid;
+    grid-template-columns: auto minmax(90px, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 1 1 200px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .krs-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .krs-k output {
+    min-width: 8ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .krs-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 760px) {
+    .krs-alan {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-kristal]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kimya/kristal-sahne')).kur(kok)),
+      ),
+  );
+</script>
