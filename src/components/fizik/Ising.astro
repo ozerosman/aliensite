@@ -32,32 +32,32 @@
   </div>
 
   <div class="isg-kaydiricilar">
-    <div class="isg-kutu">
-      <label class="isg-k">
-        <span>Sıcaklık T</span>
-        <input type="range" data-g="T" min="0.5" max="4.5" step="0.01" value="2.00" />
-        <output data-o="T">2,00</output>
-      </label>
-      <div class="isg-isaretler">
-        <button class="isg-isaret" type="button" data-is="tc" title="Kritik sıcaklık: 2,269">T_c = 2,27</button>
+    <div class="isg-k">
+      <span>Sıcaklık T</span>
+      <div class="isg-ray">
+        <input type="range" data-g="T" min="0.5" max="4.5" step="0.01" value="2.00" aria-label="Sıcaklık T" />
+        <div class="isg-isaretler">
+          <button class="isg-isaret" type="button" data-is="tc" title="Kritik sıcaklık: 2,269">T<sub>c</sub> = 2,27</button>
+        </div>
       </div>
+      <output data-o="T">2,00</output>
     </div>
-    <div class="isg-kutu">
-      <label class="isg-k">
-        <span>Dış alan h</span>
-        <input type="range" data-g="h" min="-1.5" max="1.5" step="0.02" value="0" />
-        <output data-o="h">0,00</output>
-      </label>
-      <div class="isg-isaretler">
-        <button class="isg-isaret isg-orta" type="button" data-is="h0" title="Dış alanı sıfırla">h = 0</button>
+    <div class="isg-k">
+      <span>Dış alan h</span>
+      <div class="isg-ray">
+        <input type="range" data-g="h" min="-1.5" max="1.5" step="0.02" value="0" aria-label="Dış alan h" />
+        <div class="isg-isaretler">
+          <button class="isg-isaret isg-orta" type="button" data-is="h0" title="Dış alanı sıfırla">h = 0</button>
+        </div>
       </div>
+      <output data-o="h">0,00</output>
     </div>
   </div>
 
   <p class="isg-uyari" data-wolff-not hidden>Küme adımı (Wolff) yalnız dış alan sıfırken (h = 0) geçerlidir.</p>
 
   <p class="isg-not">
-    Kabul: J = k_B = 1, sarmal kenar. Sonlu 256×256 ızgarada geçiş keskin değildir; düz çizgi sonsuz ızgara için Onsager çözümüdür. Sağ tık her zaman aşağı çevirir.
+    Kabul: J = k<sub>B</sub> = 1, sarmal kenar. Sonlu 256×256 ızgarada geçiş keskin değildir; düz çizgi sonsuz ızgara için Onsager çözümüdür. Sağ tık her zaman aşağı çevirir.
   </p>
 </figure>
 
@@ -121,22 +121,26 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.55rem 1rem;
   }
-  .isg-kutu {
-    display: grid;
-    gap: 0.2rem;
-  }
   .isg-k {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    align-items: center;
+    align-items: start;
     gap: 0.55rem;
     font-family: var(--yazi-hud);
     font-size: 0.86rem;
     color: var(--soluk);
   }
-  .isg-k input[type='range'] {
-    width: 100%;
+  .isg-k > span,
+  .isg-k > output {
+    padding-top: 0.15rem;
+  }
+  .isg-ray {
+    display: grid;
+    gap: 0.18rem;
     min-width: 100px;
+  }
+  .isg-ray input[type='range'] {
+    width: 100%;
     accent-color: var(--vurgu);
   }
   .isg-k output {
@@ -148,7 +152,6 @@
   .isg-isaretler {
     position: relative;
     height: 1.55rem;
-    margin: 0 3.6rem 0 5.4rem;
   }
   .isg-isaret {
     position: absolute;

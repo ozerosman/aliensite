@@ -22,13 +22,16 @@ const T_MAX = 4.5;
 const H_MIN = -1.5;
 const H_MAX = 1.5;
 
-// Ekrandan bağımsız hız (saniyedeki tarama / küme sayısı)
+// Ekrandan bağımsız hız (saniyedeki tarama / küme spin bütçesi)
 const METRO_HZ = 24;
-const WOLFF_HZ = 48;
-const EN_COK_ADIM = 4;
+const WOLFF_SPIN_HZ = 18 * L * L;
+const EN_COK_METRO = 4;
+const EN_COK_WOLFF_KUME = 120;
 
 // İz halka tampon boyutları (önceden ayrılır, kare başına yeni dizi yok)
 const IZ_MAKS = 400;
+const KESIKLI = [4, 4];
+const DUZ: number[] = [];
 
 function trSayi(x: number, basamak = 2): string {
   const s = x.toFixed(basamak).replace('.', ',');
@@ -117,8 +120,10 @@ function eksenCiz14(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText(yEtiket, eksen.sol + 6, 4);
-  ctx.textAlign = 'right';
-  ctx.fillText(xEtiket, eksen.sag, 4);
+  if (eksen.sag - eksen.sol >= 70) {
+    ctx.textAlign = 'right';
+    ctx.fillText(xEtiket, eksen.sag, 4);
+  }
   ctx.restore();
 }
 
@@ -227,7 +232,9 @@ export function kur(kok: HTMLElement): void {
 
   // Zaman birikimi
   let adimBirikim = 0;
+  let wolffSpinBirikim = 0;
   let izBirikim = 0;
+  let sonHisterezisT = durum.T;
 
   function izEkleMT(zorla = false) {
     if (Math.abs(durum.h) > 1e-6) return;
@@ -367,13 +374,13 @@ export function kur(kok: HTMLElement): void {
     // T_c düşey kesikli çizgi
     const tcPx = Math.round(mtEksen.px(TC)) + 0.5;
     mtCtx.strokeStyle = palet.soluk;
-    mtCtx.setLineDash([4, 4]);
+    mtCtx.setLineDash(KESIKLI);
     mtCtx.lineWidth = 1;
     mtCtx.beginPath();
     mtCtx.moveTo(tcPx, mtEksen.ust);
     mtCtx.lineTo(tcPx, mtEksen.alt);
     mtCtx.stroke();
-    mtCtx.setLineDash([]);
+    mtCtx.setLineDash(DUZ);
 
     mtCtx.font = YAZI;
     mtCtx.fillStyle = palet.soluk;
@@ -457,17 +464,25 @@ export function kur(kok: HTMLElement): void {
       }
       const alanVar = Math.abs(durum.h) > 1e-6;
       const wolffKullan = yontem === 'wolff' && !alanVar;
-      const hz = wolffKullan ? WOLFF_HZ : METRO_HZ;
-      adimBirikim = Math.min(adimBirikim + gecen * hz, EN_COK_ADIM);
       let isYapildi = false;
-      while (adimBirikim >= 1) {
-        if (wolffKullan) {
-          wolffAdim(durum);
-        } else {
-          metropolisTarama(durum);
+      if (wolffKullan) {
+        // Sıcaklığa göre küme boyu çok değişir: spin bütçesiyle T_c üstünde de canlı kalsın
+        wolffSpinBirikim = Math.min(wolffSpinBirikim + gecen * WOLFF_SPIN_HZ, 2 * durum.n);
+        let kume = 0;
+        while (wolffSpinBirikim > 0 && kume < EN_COK_WOLFF_KUME) {
+          const cevrilen = wolffAdim(durum);
+          if (cevrilen <= 0) break;
+          wolffSpinBirikim -= cevrilen;
+          kume++;
+          isYapildi = true;
         }
-        adimBirikim -= 1;
-        isYapildi = true;
+      } else {
+        adimBirikim = Math.min(adimBirikim + gecen * METRO_HZ, EN_COK_METRO);
+        while (adimBirikim >= 1) {
+          metropolisTarama(durum);
+          adimBirikim -= 1;
+          isYapildi = true;
+        }
       }
       if (isYapildi) {
         izBirikim += gecen;
@@ -526,11 +541,21 @@ export function kur(kok: HTMLElement): void {
   tuval.addEventListener('pointercancel', pointerUp);
   tuval.addEventListener('contextmenu', sagTikEngelle);
 
-  const tDegis = () => {
-    durum.T = sinirliSayi(tGirdi.value, T_MIN, T_MAX, 2.0);
+  function sicaklikAyarla(yeniT: number) {
+    durum.T = yeniT;
+    if (Math.abs(durum.T - sonHisterezisT) > 0.15) {
+      // Farklı sıcaklıktaki eski gecikme halkası yenisiyle karışmasın
+      mhSayi = 0;
+      sonHisterezisT = durum.T;
+      izEkleMH(true);
+    }
     ciktiGuncelle();
     izEkleMT(true);
     hepsiniCiz();
+  }
+
+  const tDegis = () => {
+    sicaklikAyarla(sinirliSayi(tGirdi.value, T_MIN, T_MAX, 2.0));
   };
 
   const hDegis = () => {
@@ -585,11 +610,8 @@ export function kur(kok: HTMLElement): void {
   };
 
   const tcTikla = () => {
-    durum.T = TC;
     tGirdi.value = TC.toFixed(2);
-    ciktiGuncelle();
-    izEkleMT(true);
-    hepsiniCiz();
+    sicaklikAyarla(TC);
   };
 
   const hSifirTikla = () => {
