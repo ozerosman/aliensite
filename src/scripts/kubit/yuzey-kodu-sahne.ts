@@ -3,6 +3,7 @@
 //   sendrom ışıkları, MWPM eşleştirme çizgileri, gizli hata / kullanıcı onarımı görünümü
 // - Mantıksal hata – fiziksel hata eşik grafiği (Web Worker'da hesaplanır)
 // - "Neden kopyalamıyorum?" CNOT dolanıklık mini sahnesi (iki-kubit.ts ile)
+import { ayarDegisince } from '../ayarlar.js';
 import { ayrilirkenYap } from '../sayfa';
 import { renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
@@ -241,22 +242,34 @@ export function kur(kok: HTMLElement): void {
     // Sendrom ve çözücü
     const sendrom = zSendromHesapla(yapi, durum.hata);
     const cozum: CozumSonucu = yuzeyCoz2B(yapi, sendrom, true);
+    const onarimAktif = durum.gizli && !durum.perdeAcik;
+    let kalanSendrom = sendrom;
+    if (onarimAktif) {
+      const birlesik = new Uint8Array(yapi.nVeri);
+      for (let q = 0; q < yapi.nVeri; q++) birlesik[q] = durum.hata[q] ^ durum.kullaniciDuzeltme[q];
+      kalanSendrom = zSendromHesapla(yapi, birlesik);
+    }
 
     // X yüzleri (sıcak kehribar tonu)
     for (const yuz of yapi.xYuzler) {
       yuzSekilCiz(yuz.r, yuz.c, yuz.kubitler, 'rgba(245, 158, 11, 0.14)', 'rgba(245, 158, 11, 0.38)');
     }
 
-    // Z yüzleri (soğuk mavi; yananlar parlak mercan)
+    // Z yüzleri (soğuk mavi; yananlar parlak mercan, onarımda söndürülenler kehribar çizgi)
     for (let i = 0; i < yapi.zYuzler.length; i++) {
       const yuz = yapi.zYuzler[i];
-      const yandi = sendrom[i] === 1;
+      const yandi = onarimAktif ? kalanSendrom[i] === 1 : sendrom[i] === 1;
+      const sonduruldu = onarimAktif && sendrom[i] === 1 && kalanSendrom[i] === 0;
       yuzSekilCiz(
         yuz.r,
         yuz.c,
         yuz.kubitler,
-        yandi ? 'rgba(244, 63, 94, 0.42)' : 'rgba(56, 189, 248, 0.16)',
-        yandi ? '#fb7185' : 'rgba(56, 189, 248, 0.45)',
+        yandi
+          ? 'rgba(244, 63, 94, 0.42)'
+          : sonduruldu
+            ? 'rgba(52, 211, 153, 0.24)'
+            : 'rgba(56, 189, 248, 0.16)',
+        yandi ? '#fb7185' : sonduruldu ? '#34d399' : 'rgba(56, 189, 248, 0.45)',
       );
       if (yandi) {
         const [mx, my] = yuzMerkez(yuz.r, yuz.c);
@@ -607,6 +620,314 @@ export function kur(kok: HTMLElement): void {
     }
   }
 
+  // ---------------------------------------------------------------- etkileşimler
+  const perdeBtn = kok.querySelector<HTMLButtonElement>('[data-is="perde"]');
+  const gizliBtn = kok.querySelector<HTMLButtonElement>('[data-is="gizli"]');
+  const zincirBtn = kok.querySelector<HTMLButtonElement>('[data-is="zincir"]');
+  const cozucuBtn = kok.querySelector<HTMLButtonElement>('[data-is="cozucu"]');
+  const dButonlar = Array.from(kok.querySelectorAll<HTMLButtonElement>('[data-d]'));
+  const kipButonlar = Array.from(kok.querySelectorAll<HTMLButtonElement>('[data-kip]'));
+  const klonGirdi = kok.querySelector<HTMLInputElement>('[data-klon-aci]');
+  const klonCikti = kok.querySelector<HTMLOutputElement>('[data-klon-aci-cikti]');
+
+  let turPuanlandi = false;
+
+  function dugmeDurumGuncelle() {
+    for (const b of dButonlar) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.d) === durum.d));
+    }
+    for (const b of kipButonlar) {
+      b.setAttribute('aria-pressed', String(b.dataset.kip === durum.kip));
+    }
+    if (gizliBtn) gizliBtn.setAttribute('aria-pressed', String(durum.onarimKipi));
+    if (zincirBtn) zincirBtn.setAttribute('aria-pressed', String(durum.zincirGoster));
+    if (cozucuBtn) cozucuBtn.setAttribute('aria-pressed', String(durum.cozucuGoster));
+    if (perdeBtn) {
+      perdeBtn.hidden = !durum.onarimKipi;
+      perdeBtn.textContent = durum.perdeAcik ? 'Yeni gizli hata' : 'Perdeyi aç';
+    }
+  }
+
+  function rastgeleHataUret(gizliOlsun: boolean) {
+    durum.zincirGoster = false;
+    durum.kullaniciDuzeltme.fill(0);
+    const n = durum.yapi.nVeri;
+    const pKullan = gizliOlsun ? Math.max(0.05, Math.min(0.14, durum.seciliP)) : Math.max(0.02, durum.seciliP);
+    let deneme = 0;
+    do {
+      durum.hata.fill(0);
+      for (let q = 0; q < n; q++) {
+        if (Math.random() < pKullan) durum.hata[q] = 1;
+      }
+      deneme++;
+      const s = zSendromHesapla(durum.yapi, durum.hata);
+      let yanan = 0;
+      for (let i = 0; i < s.length; i++) yanan += s[i];
+      if (yanan > 0) break;
+    } while (deneme < 30);
+
+    // Çok düşük p'de hiç sendrom yanmadıysa tek bir rastgele hata koy
+    const sSon = zSendromHesapla(durum.yapi, durum.hata);
+    let yananSon = 0;
+    for (let i = 0; i < sSon.length; i++) yananSon += sSon[i];
+    if (yananSon === 0) {
+      durum.hata[Math.floor(Math.random() * n)] = 1;
+    }
+
+    durum.gizli = gizliOlsun;
+    durum.perdeAcik = !gizliOlsun;
+    turPuanlandi = false;
+    durum.sonucMesaj = gizliOlsun
+      ? 'Gizli hata kondu: yalnız yanan yüzlere bakıp kübitlere tıkla.'
+      : `p = ${trYuzde(pKullan, 1)} ile rastgele X hataları yerleştirildi.`;
+    dugmeDurumGuncelle();
+    kafesCiz();
+  }
+
+  function perdeyiAc() {
+    if (!durum.onarimKipi) return;
+    if (durum.perdeAcik) {
+      rastgeleHataUret(true);
+      return;
+    }
+    durum.perdeAcik = true;
+    const { yapi, d } = durum;
+    const sendrom = zSendromHesapla(yapi, durum.hata);
+    const coz = yuzeyCoz2B(yapi, sendrom, true);
+
+    const kalanKullanici = new Uint8Array(yapi.nVeri);
+    const kalanCozucu = new Uint8Array(yapi.nVeri);
+    for (let q = 0; q < yapi.nVeri; q++) {
+      kalanKullanici[q] = durum.hata[q] ^ durum.kullaniciDuzeltme[q];
+      kalanCozucu[q] = durum.hata[q] ^ coz.duzeltme[q];
+    }
+    const kalanSendrom = zSendromHesapla(yapi, kalanKullanici);
+    let sonmeyen = 0;
+    for (let i = 0; i < kalanSendrom.length; i++) sonmeyen += kalanSendrom[i];
+
+    const senKurtardi = sonmeyen === 0 && !mantiksalHataMi(d, kalanKullanici);
+    const cozKurtardi = !mantiksalHataMi(d, kalanCozucu);
+
+    if (!turPuanlandi) {
+      durum.skorSenToplam++;
+      if (senKurtardi) durum.skorSenKurtardi++;
+      durum.skorCozucuToplam++;
+      if (cozKurtardi) durum.skorCozucuKurtardi++;
+      turPuanlandi = true;
+    }
+
+    if (senKurtardi) {
+      durum.sonucMesaj = 'Perde açıldı: kurtardın!';
+    } else if (sonmeyen > 0) {
+      durum.sonucMesaj = `Perde açıldı: ${sonmeyen} sendrom sönmedi (durum bozuldu).`;
+    } else {
+      durum.sonucMesaj = 'Perde açıldı: sendrom söndü ama mantıksal bit döndü!';
+    }
+    dugmeDurumGuncelle();
+    kafesCiz();
+  }
+
+  function dDegistir(yeniD: number) {
+    if (yeniD === durum.d) return;
+    durum.d = yeniD;
+    durum.yapi = yuzeyKoduKur(yeniD);
+    durum.hata = new Uint8Array(yeniD * yeniD);
+    durum.kullaniciDuzeltme = new Uint8Array(yeniD * yeniD);
+    durum.zincirGoster = false;
+    durum.onarimKipi = false;
+    durum.gizli = false;
+    durum.perdeAcik = true;
+    turPuanlandi = false;
+    // Yeni boyutta ortada küçük bir örnek hata koy
+    const orta = Math.floor((yeniD * yeniD) / 2);
+    durum.hata[orta] = 1;
+    durum.sonucMesaj = `d = ${yeniD} (${yeniD * yeniD} veri kübiti) seçildi.`;
+    dugmeDurumGuncelle();
+    kafesCiz();
+    grafikCiz();
+  }
+
+  function pGuncelleGrafikten(clientX: number) {
+    const rect = grafikTuval.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const sol = 58;
+    const sag = 20;
+    const gw = Math.max(40, rect.width - sol - sag);
+    const pMaks = durum.kip === '2b' ? 0.18 : 0.055;
+    const t = Math.max(0, Math.min(1, (x - sol) / gw));
+    durum.seciliP = Math.round(t * pMaks * 1000) / 1000;
+    grafikCiz();
+
+    // Seçili p'de her d için aradeğerlemeli okuma
+    if (esikDurumEl) {
+      const kaynak = durum.kip === '2b' ? egriler2B : egriler3B;
+      const parcalar: string[] = [];
+      for (const d of [3, 5, 7, 9]) {
+        const eg = kaynak.get(d);
+        if (!eg || eg.pDegerler.length < 2) continue;
+        const ps = eg.pDegerler;
+        const hs = eg.hataOranlari;
+        let val = hs[hs.length - 1];
+        if (durum.seciliP <= ps[0]) {
+          val = (durum.seciliP / ps[0]) * hs[0];
+        } else {
+          for (let i = 0; i < ps.length - 1; i++) {
+            if (durum.seciliP >= ps[i] && durum.seciliP <= ps[i + 1]) {
+              const f = (durum.seciliP - ps[i]) / (ps[i + 1] - ps[i]);
+              val = hs[i] * (1 - f) + hs[i + 1] * f;
+              break;
+            }
+          }
+        }
+        parcalar.push(`d=${d}: ${trYuzde(val, 1)}`);
+      }
+      if (parcalar.length > 0) {
+        esikDurumEl.textContent = `p = ${trYuzde(durum.seciliP, 1)} → ${parcalar.join(' · ')}`;
+      }
+    }
+  }
+
+  // Kafeste kübite tıklama
+  const onKafesTikla = (e: PointerEvent) => {
+    const rect = kafesTuval.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const esik2 = (kafesGeo.adim * 0.44) ** 2;
+    let enYakin = -1;
+    let enMes2 = esik2;
+    for (let q = 0; q < durum.yapi.nVeri; q++) {
+      const [qx, qy] = kubitKonum(q);
+      const d2 = (mx - qx) ** 2 + (my - qy) ** 2;
+      if (d2 < enMes2) {
+        enMes2 = d2;
+        enYakin = q;
+      }
+    }
+    if (enYakin < 0) return;
+
+    if (durum.onarimKipi && !durum.perdeAcik) {
+      durum.kullaniciDuzeltme[enYakin] ^= 1;
+    } else {
+      durum.zincirGoster = false;
+      durum.hata[enYakin] ^= 1;
+      durum.kullaniciDuzeltme.fill(0);
+      durum.sonucMesaj = `Kübit ${enYakin + 1} ${durum.hata[enYakin] ? 'bozuldu (X)' : 'temizlendi'}.`;
+    }
+    dugmeDurumGuncelle();
+    kafesCiz();
+  };
+  kafesTuval.addEventListener('pointerdown', onKafesTikla);
+
+  // Grafik üzerinde p sürükleme
+  let surukleniyorP = false;
+  const onGrafikBas = (e: PointerEvent) => {
+    surukleniyorP = true;
+    grafikTuval.setPointerCapture(e.pointerId);
+    pGuncelleGrafikten(e.clientX);
+  };
+  const onGrafikHareket = (e: PointerEvent) => {
+    if (!surukleniyorP) return;
+    pGuncelleGrafikten(e.clientX);
+  };
+  const onGrafikBirak = (e: PointerEvent) => {
+    if (!surukleniyorP) return;
+    surukleniyorP = false;
+    if (grafikTuval.hasPointerCapture(e.pointerId)) {
+      grafikTuval.releasePointerCapture(e.pointerId);
+    }
+  };
+  grafikTuval.addEventListener('pointerdown', onGrafikBas);
+  grafikTuval.addEventListener('pointermove', onGrafikHareket);
+  grafikTuval.addEventListener('pointerup', onGrafikBirak);
+  grafikTuval.addEventListener('pointercancel', onGrafikBirak);
+
+  // Üst çubuk düğmeleri
+  const onKokTikla = (e: MouseEvent) => {
+    const hedef = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+    if (!hedef) return;
+
+    if (hedef.dataset.d) {
+      dDegistir(Number(hedef.dataset.d));
+      return;
+    }
+
+    if (hedef.dataset.kip === '2b' || hedef.dataset.kip === '3b') {
+      const yeniKip: EslestirmeKipi = hedef.dataset.kip;
+      if (yeniKip !== durum.kip) {
+        durum.kip = yeniKip;
+        durum.seciliP = yeniKip === '2b' ? 0.06 : 0.02;
+        dugmeDurumGuncelle();
+        grafikCiz();
+        isciBaslat(yeniKip);
+      }
+      return;
+    }
+
+    const islem = hedef.dataset.is;
+    if (islem === 'rastgele') {
+      rastgeleHataUret(durum.onarimKipi);
+    } else if (islem === 'gizli') {
+      durum.onarimKipi = !durum.onarimKipi;
+      if (durum.onarimKipi) {
+        rastgeleHataUret(true);
+      } else {
+        durum.gizli = false;
+        durum.perdeAcik = true;
+        durum.kullaniciDuzeltme.fill(0);
+        durum.sonucMesaj = 'Serbest düzenleme kipi: kübitlere tıklayarak X hatası koy.';
+        dugmeDurumGuncelle();
+        kafesCiz();
+      }
+    } else if (islem === 'perde') {
+      perdeyiAc();
+    } else if (islem === 'zincir') {
+      durum.zincirGoster = !durum.zincirGoster;
+      durum.onarimKipi = false;
+      durum.gizli = false;
+      durum.perdeAcik = true;
+      durum.kullaniciDuzeltme.fill(0);
+      durum.hata.fill(0);
+      if (durum.zincirGoster) {
+        const ortaC = Math.floor(durum.d / 2);
+        for (let r = 0; r < durum.d; r++) durum.hata[r * durum.d + ortaC] = 1;
+      }
+      dugmeDurumGuncelle();
+      kafesCiz();
+    } else if (islem === 'cozucu') {
+      durum.cozucuGoster = !durum.cozucuGoster;
+      dugmeDurumGuncelle();
+      kafesCiz();
+    } else if (islem === 'temizle') {
+      durum.hata.fill(0);
+      durum.kullaniciDuzeltme.fill(0);
+      durum.zincirGoster = false;
+      durum.onarimKipi = false;
+      durum.gizli = false;
+      durum.perdeAcik = true;
+      turPuanlandi = false;
+      durum.sonucMesaj = 'Kafes temizlendi.';
+      dugmeDurumGuncelle();
+      kafesCiz();
+    }
+  };
+  kok.addEventListener('click', onKokTikla);
+
+  // "Neden kopyalamıyorum?" açı kaydırıcısı
+  const onKlonGirdi = () => {
+    if (!klonGirdi) return;
+    durum.klonAciDer = Number(klonGirdi.value) || 0;
+    if (klonCikti) klonCikti.textContent = `${durum.klonAciDer}°`;
+    klonCiz();
+  };
+  klonGirdi?.addEventListener('input', onKlonGirdi);
+
+  const temaKapat = ayarDegisince(() => {
+    palet = renkler(kok);
+    kafesCiz();
+    grafikCiz();
+    klonCiz();
+  });
+
   const ro = new ResizeObserver(() => {
     palet = renkler(kok);
     kafesCiz();
@@ -617,12 +938,21 @@ export function kur(kok: HTMLElement): void {
   ro.observe(grafikTuval);
   ro.observe(klonTuval);
 
+  dugmeDurumGuncelle();
   kafesCiz();
   grafikCiz();
   klonCiz();
   isciBaslat('2b');
 
   ayrilirkenYap(() => {
+    kafesTuval.removeEventListener('pointerdown', onKafesTikla);
+    grafikTuval.removeEventListener('pointerdown', onGrafikBas);
+    grafikTuval.removeEventListener('pointermove', onGrafikHareket);
+    grafikTuval.removeEventListener('pointerup', onGrafikBirak);
+    grafikTuval.removeEventListener('pointercancel', onGrafikBirak);
+    kok.removeEventListener('click', onKokTikla);
+    klonGirdi?.removeEventListener('input', onKlonGirdi);
+    temaKapat();
     ro.disconnect();
     isci.terminate();
   });
