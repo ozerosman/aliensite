@@ -15,7 +15,7 @@
 - Kritik $b = 3\sqrt3 = 5{,}196152$. Sapma: b = 6 → 1,719388 · 10 → 0,590396 · 20 → 0,236136 · 100 → 0,041223 rad (±1e-5).
 - Duran gözün gördüğü gölgenin yarı açısı: r = 6 → 45,0000° · 10 → 27,6946° · 30 → 9,6327° (±1e-3).
 - Kenardan bakışta teğet ışınlar: r = 6'da g = 1,41421 ve 0,47140; r = 10'da 1,29424 ve 0,61812. Tam üstten r = 6'da 0,70711.
-- Düşen göz: r = 6'dan ufka öz süre $\frac{\sqrt2}3(6^{3/2} - 2^{3/2}) = 5{,}594951$, merkeze 6,928203. Ufku geçerken görüntüde sıçrama yok (iki yanda komşu değerlerin farkı küçük).
+- Düşen göz: r = 6'dan ufka öz süre $\frac{\sqrt2}3(6^{3/2} - 2^{3/2}) = 5{,}594870$, merkeze 6,928203. Ufku geçerken görüntüde sıçrama yok (iki yanda komşu değerlerin farkı küçük).
 - Shader'daki integral ile TS'deki 30 ışında 1e-3 içinde.
 
 ## Arayüz
