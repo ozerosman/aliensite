@@ -1,18 +1,35 @@
 ---
 baslik: Pasif ve aktif komponentler
-ozet: Pasif komponent neden pasif? Bir parçayı aktif yapan şey ne? Temel komponent ailelerinin haritası.
+ozet: Zayıf bir kaynak lambayı yakamıyor. Araya hangi parçayı koyarsan yanar? Pasif ile aktifin farkı burada.
 seviye: giris
 sira: 1
 simge: transistor
 kod: Q1
 etiketler: [pasif, aktif, komponent, güç kazancı]
+duzen: yuzey
 ileri: [elektronik/temel-komponentler/led]
 ---
 
 import AileKartlari from '@/components/elektronik/AileKartlari.astro';
 import Not from '@/components/Not.astro';
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import Tezgah from '@/components/elektronik/Tezgah.astro';
 
-Elektronik komponentleri iki gruba ayırıyorum: pasif ve aktif. Bu bölümde pasifleri tek tek açıyorum. Önce bu ayrımın neye dayandığına bakıyorum, çünkü kaynaklar her yerde aynı çizgiyi çekmiyor.
+<SahneSayfa ad="Pasif ve aktif" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }}>
+
+<Tezgah slot="sahne" kip="pasif-aktif" aciklama="Zayıf kaynak, ortada bir yuva ve lamba. Öndeki parçalardan biri yuvaya takılıyor; lamba yalnız transistörle yanıyor.">
+  <button type="button" data-parca="tel" aria-pressed="true">Tel</button>
+  <button type="button" data-parca="direnc" aria-pressed="false">Direnç</button>
+  <button type="button" data-parca="kondansator" aria-pressed="false">Kondansatör</button>
+  <button type="button" data-parca="bobin" aria-pressed="false">Bobin</button>
+  <button type="button" data-parca="diyot" aria-pressed="false">Diyot</button>
+  <button type="button" data-parca="transistor" aria-pressed="false">Transistör</button>
+  <a data-git hidden href="/elektronik/temel-komponentler/direnc/">Direnç sayfası →</a>
+</Tezgah>
+
+Masadaki kaynak 3 V veriyor ama iç direnci büyük, lambaya gücü yetmiyor. Araya ne koyarsan koy yanmıyor; ta ki transistörü takana kadar. Transistör kaynağın azıcık akımını kullanıp ayrı duran 9 V pilin yolunu açıyor.
+
+Elektronik komponentleri bu farka göre ikiye ayırıyorum: pasif ve aktif. Kaynaklar her yerde aynı çizgiyi çekmiyor, ben ölçütümü aşağıya yazdım.
 
 ## Ölçüt: güç kazancı ve ayrı besleme
 
@@ -30,8 +47,12 @@ Ayrım bir etiket olmanın ötesinde, parçayı nasıl düşündüğümü belirl
 
 ## Aileler
 
-Aşağıdaki kartlar bu bölümün haritası. Sayfası hazır olan kart bağlantı oluyor, olmayanda hangi sürümde geleceği yazıyor.
+Sayfası hazır olanlar bağlantı, olmayanlarda hangi sürümde geleceği yazıyor.
 
 <AileKartlari />
 
 Transistör, op-amp ve regülatör gibi aktif parçalar bu bölümde yok; onlar "Aktif Komponentler" dersine ait.
+
+Masadaki sayılar: kaynağın iç direncini 2,2 kΩ, lambayı 60 Ω, transistörün akım kazancını 200 aldım. Her şey durulduktan sonraki doğru akım değerleri yazıyor.
+
+</SahneSayfa>

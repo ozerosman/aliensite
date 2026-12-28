@@ -3,20 +3,24 @@ baslik: Laboratuvar masası
 ozet: Breadboard, sinyal üreteci ve iki kanallı osiloskop. Devreyi kendin kur, kabloyu çek; ekrandaki eğrinin her noktası çözücünün hesabından geliyor. RC devresinde τ = R·C'yi ekranda ölç.
 seviye: orta
 sira: 1
+duzen: yuzey
 kod: LAB1
 etiketler: [breadboard, osiloskop, sinyal üreteci, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
 ---
 
 import Laboratuvar from '@/components/elektronik/Laboratuvar.astro';
 import Not from '@/components/Not.astro';
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+
+<SahneSayfa ad="Laboratuvar masası" geri={{ ad: 'Elektronik', url: '/elektronik/' }}>
+
+<Laboratuvar slot="sahne" />
 
 Masada krem renkli yarım boy bir breadboard var; solda sinyal üreteci, altta osiloskobun uçları, sağda ekran duruyor. Açıldığında EE281 5. deneyin ilk devresi kurulu geliyor: 33 kΩ'luk direnç, 4,7 nF'lık kondansatör, üreteçten 100 Hz kare dalga, 1 V ile 3 V arası.
 
-<Laboratuvar />
-
 ## Önce şunları dene
 
-Üstteki dört çipten birini seç; devre tahtaya takılı geliyor. Üç şey var ki ilk bakışta fark etmek zor:
+Üstteki hazır devrelerden birini seç; devre tahtaya takılı geliyor. Üç şey var ki ilk bakışta fark etmek zor:
 
 - Bir deliğin üstüne gel: o deliğin bağlı olduğu şerit yanıyor. Sütunda a–e bir şerit, f–j başka bir şerit; ray ise baştan sona tek parça. Ortadaki oluk iki yarıyı birbirinden ayırıyor.
 - Kırmızımsı bant üretecin çıkışı olan sütunu, sarımsı bant kondansatörün üst ucunu, gri bant toprağı gösteriyor. Aynı renkteki bütün delikler elektrik olarak aynı noktada.
@@ -68,4 +72,6 @@ Masadaki multimetrenin problarını yuvasından çekip deliğe bırak. **DC V** 
 
 ## Bu sürümde olmayanlar
 
-LED'in yanması ile hazır devrelerden düşük geçiren süzgeç, RLC rezonansı ve yarım dalga doğrultucu daha eklenmedi. Multimetrenin alternatif gerilim (AC) kademesi de yok.
+Multimetrenin alternatif gerilim (AC) kademesi yok.
+
+</SahneSayfa>

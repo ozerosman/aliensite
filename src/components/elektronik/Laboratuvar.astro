@@ -53,6 +53,7 @@
   .lb-kaydir { overflow-x: auto; border-radius: 10px; }
   .lb-sahne { position: relative; min-width: 1120px; container-type: inline-size; background: linear-gradient(#06221b, #03120d); border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   /* Yüzey sayfasında masa pencereye bütün olarak sığar */
+  .sp .lb { position: absolute; left: 0; right: 0; top: calc(var(--ust, 74px) + 78px); bottom: 0; transform: none; width: auto; margin: 0; padding: 0.4rem 1.2rem 0.6rem; border: 0; border-radius: 0; background: none; overflow: hidden; } .sp:has(.lb) { background: #04140e; } .sp .lb-sahne { min-width: 0; width: min(100%, calc((100vh - var(--ust, 74px) - 232px) * 1600 / 796)); margin-inline: auto; } .sp .lb-ust { padding-bottom: 0.4rem; } .sp .lb-tani { height: 3.6em; overflow-y: auto; } .sp .lb-durum { height: 1.5em; overflow: hidden; }
   .yzy .lb { width: 100%; margin: 0; } .yzy .lb-sahne { width: min(100%, calc((100vh - 372px) * 1600 / 796)); margin-inline: auto; } .yzy .lb-ust { padding-bottom: 0.4rem; } .yzy .lb-tani { height: 4.4em; overflow-y: auto; } .yzy .lb-durum { height: 1.5em; overflow: hidden; }
   .lb-svg { display: block; width: 100%; height: auto; }
   .lb-sabit text, .lb-sabit polyline, .lb-sema text, .lb-ekranlar text, .lb-ekranlar polyline, .lb-ekranlar line { pointer-events: none; }

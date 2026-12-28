@@ -1,25 +1,35 @@
 ---
 baslik: LED
-ozet: Akım p-n eklemde ışığa dönüşüyor. Kabuğu açıp içine bakıyorum, rengi seçince ileri gerilimin neden değiştiğine ve seri direncin neden şart olduğuna bakıyorum.
+ozet: Akım p-n eklemde ışığa dönüşüyor. Rengi ve direnci masadan seç, gerilimi çevir; dirençsiz bağlarsan LED yanıyor.
 seviye: giris
 sira: 2
 simge: led
 kod: D1
 etiketler: [LED, p-n eklem, ileri gerilim, seri direnç, foton]
+duzen: yuzey
 onceki: elektronik/temel-komponentler/pasif-ve-aktif
 ---
 
 import Goruntuleyici from '@/components/elektronik/Goruntuleyici.astro';
-import LedAraci from '@/components/elektronik/LedAraci.astro';
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import Tezgah from '@/components/elektronik/Tezgah.astro';
 import Not from '@/components/Not.astro';
+
+<SahneSayfa ad="LED" geri={{ ad: 'Temel Komponentler', url: '/elektronik/temel-komponentler/' }}>
+
+<Tezgah slot="sahne" kip="led-masa" aciklama="Kaynak, direnç ve LED. Öndeki sıradan LED rengi ve direnç seçiliyor, kaynağın düğmesi gerilimi değiştiriyor.">
+  <div slot="ust" class="tz-kabuk" data-kabuk hidden><Goruntuleyici bilesen="led" /></div>
+  <button type="button" data-kipsec="devre" aria-pressed="true">Devrede</button>
+  <button type="button" data-kipsec="sira" aria-pressed="false">Hangisi önce yanar?</button>
+  <button type="button" data-kipsec="kabuk" aria-pressed="false">Kabuğu aç</button>
+  <label data-yer="masa">Gerilim <input type="range" data-v min="0" max="12" step="0.05" value="5" aria-label="Kaynak gerilimi" /></label>
+</Tezgah>
 
 LED (ışık yayan diyot, light-emitting diode) içinden akım geçince ışık veren bir diyottur. Gösterge ışığı olarak, uzaktan kumandalarda (kızılötesi), aydınlatmada ve ekranların arka ışığında kullanılıyor. Diyot olduğu için akımı yalnız bir yönde geçirir; ters bağlayınca yanmaz.
 
-<Goruntuleyici bilesen="led" />
-
 ## İçine bakıyorum
 
-Yukarıdaki modelde 5 mm'lik bir LED'in kabuğunu açabiliyorum. Bir parçaya tıklayınca ne işe yaradığı yazıyor. "Çalıştır"a basınca akımın anottan tele, telden çipe gittiğini, ışığın çip üzerindeki eklemde doğduğunu ve çanağın onu öne yansıttığını görüyorum. Sayfayı kaydırmak sahneyi döndürmez; yakınlaşmak için Ctrl (⌘) tuşuyla kaydır ya da tam ekrana geç.
+**Kabuğu aç**'a geçince 5 mm'lik bir LED'in içini açabiliyorum. Bir parçaya tıklayınca ne işe yaradığı yazıyor. "Çalıştır"a basınca akımın anottan tele, telden çipe gittiğini, ışığın çip üzerindeki eklemde doğduğunu ve çanağın onu öne yansıttığını görüyorum.
 
 Uzun bacak anot (artı), kısa bacak katot (eksi). Kabuğun katot tarafındaki düz kesim de katodu gösteriyor. Çipin altındaki çanak katot bacağına bağlı; anotun ucundan çipe ince bir altın tel gidiyor.
 
@@ -43,9 +53,7 @@ Işın izlemem kesit düzleminde, iki boyutlu yapılıyor; üç boyutlu bir LED'
 
 ## Renk ve ileri gerilim
 
-Rengi seçince LED'in çip malzemesi, foton enerjisi ve ileri gerilimi yan yana görünüyor. Grafikte her renk bir nokta; kesikli çizgi $V_f = E/e$ doğrusu. Noktalar çizginin üstünde kalıyor, çünkü $V_f \gtrsim E/e$. Aradaki fark kırmızıda küçük, yeşil-mavi çiplerde (InGaN) büyük ve LED'den LED'e değişiyor; çizgiler datasheet'lerde görülen aralığı gösteriyor.
-
-<LedAraci mod="renk" />
+**Hangisi önce yanar?**'a geç ve gerilimi sıfırdan yavaşça yükselt. Önce göz görmeyen kızılötesi, sonra kırmızı, turuncu, sarı yanıyor; mavi ile mor en sona kalıyor. Fotonun enerjisi büyüdükçe LED'i yakan gerilim de büyüyor: $V_f \gtrsim E/e$. "Yeşil 2" sarıya yakın yeşille aynı adı taşıyor ama malzemesi maviyle aynı (InGaN), o yüzden mavilerle birlikte yanıyor.
 
 Buradan çıkardığım sonuç: kırmızı LED'i 2 V civarında, mavi ya da beyazı 3 V civarında yakıyorum. 3,3 V'luk bir kaynakla kırmızı LED sorunsuz çalışır; beyaz LED'de ise aradaki fark çok küçük kalır ve akım gerilime çok duyarlı olur.
 
@@ -55,9 +63,7 @@ Diyotun akım–gerilim eğrisi üsteldir: $I \propto \exp(V/(nV_T))$. İleri ge
 
 $$R = \frac{V_{\text{kaynak}} - V_f}{I}$$
 
-Hesabı aşağıda canlı yapıyorum. Kaynak gerilimini ve istediğim akımı ayarlıyorum; araç gereken direnci buluyor, bir sonraki standart (E12) değere yuvarlıyor ve o değerle gerçekte ne kadar akım geçeceğini yazıyor. Yuvarlamayı yukarı yapıyorum ki akım hedefin altında kalsın. Direncin harcadığı gücü de $P = I^2 R$ ile hesaplıyorum ve ¼ W'lık bir direncin sınırıyla karşılaştırıyorum.
-
-<LedAraci mod="direnc" />
+Masada bunu dene: önde duran dirençlerden birini tak, gerilimi çevir. Kaynağın geriliminin ne kadarının dirençte, ne kadarının LED'de kaldığı yukarıda yazıyor. Direnç yerine düz teli takarsan akımı sınırlayan bir şey kalmıyor ve LED yanıyor. 60 mA'i yanma sınırı kabul ettim; gerçekte ısı ve süre belirliyor.
 
 ## Datasheet'ten okunacaklar
 
@@ -91,3 +97,5 @@ Hesabı aşağıda canlı yapıyorum. Kaynak gerilimini ve istediğim akımı ay
 - **Paralel LED'leri tek dirençle sürmek.** $V_f$ değerleri aynı olmayınca akım eşit bölünmez. Her LED'e kendi direncini veriyorum.
 
 Kaynak notu: model ve hesaplardaki sayılar 5 mm LED için tipik değerlerdir; belirli bir parçanın datasheet'i yerine geçmez.
+
+</SahneSayfa>

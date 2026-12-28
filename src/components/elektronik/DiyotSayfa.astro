@@ -29,7 +29,7 @@ const { ad, geri, onceki } = Astro.props;
   .dy[data-defter-acik]:not([data-duz]) .dy-defter { transform: none; visibility: visible; transition: transform 0.35s; }
   .dy-defter h2 small { font-size: 0.75em; color: var(--soluk); } .dy-defter table { font-size: 0.95rem; }
   .dy-kapat { position: sticky; float: right; top: 0; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: none; border: 0; cursor: pointer; z-index: 1; }
-  .dy[data-duz] { max-width: 860px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .dy[data-duz] :is(.ds, .dy-sekmeler, .dy-ac, .dy-kapat) { display: none; } .dy[data-duz] .dy-yer { margin-bottom: 1.4rem; }
+  .dy[data-duz] { max-width: 860px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .dy[data-duz] :is(.ds, .tz, .dy-sekmeler, .dy-ac, .dy-kapat) { display: none; } .dy[data-duz] .dy-yer { margin-bottom: 1.4rem; }
   @media (prefers-reduced-motion: reduce) { .dy-defter { transition: none !important; } }
 </style>
 
@@ -37,6 +37,7 @@ const { ad, geri, onceki } = Astro.props;
   import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
   import { webglVar } from '../../scripts/sahne3b';
   const YUKLE: Record<string, () => Promise<(k: HTMLElement) => unknown>> = {
+    yon: () => import('../../scripts/elektronik/tezgah3b/diyot-yon').then((x) => x.diyotYonKur),
     redresor: () => import('../../scripts/elektronik/diyot3b/redresor').then((x) => x.redresorKur),
     kopru: () => import('../../scripts/elektronik/diyot3b/kopru').then((x) => x.kopruKur),
     zener: () => import('../../scripts/elektronik/diyot3b/zener').then((x) => x.zenerKur),
@@ -55,7 +56,7 @@ const { ad, geri, onceki } = Astro.props;
     const defter = (v: boolean) => { acik = v; kok.toggleAttribute('data-defter-acik', v); defterler.forEach((d, i) => (d.inert = !v || i !== secili)); ac.setAttribute('aria-expanded', String(v)); };
     const dugmeler = yerler.map((y, i) => {
       const b = document.createElement('button'); b.type = 'button';
-      const a = document.createElement('b'), p = document.createElement('small'); a.textContent = y.dataset.ad!; p.textContent = y.dataset.parca!; b.append(a, p);
+      const a = document.createElement('b'), p = document.createElement('small'); a.textContent = y.dataset.ad!; p.textContent = y.dataset.parca!; b.append(a, p); b.dataset.mod = y.dataset.dyYer!;
       b.addEventListener('click', () => sec(i)); sekmeler.append(b); return b;
     });
     async function sec(i: number) {
@@ -67,6 +68,7 @@ const { ad, geri, onceki } = Astro.props;
       if (s.isConnected) kur(s);
     }
     ac.addEventListener('click', () => { defter(!acik); if (acik) defterler[secili].querySelector<HTMLElement>('[data-dy-kapat]')!.focus(); });
+    kok.addEventListener('click', (e) => { const g = (e.target as Element).closest<HTMLElement>('[data-dy-git]'); if (g) sec(yerler.findIndex((y) => y.dataset.dyYer === g.dataset.dyGit)); });
     const kapat = () => { if (acik) { defter(false); ac.focus(); } };
     kok.querySelectorAll('[data-dy-kapat]').forEach((b) => b.addEventListener('click', kapat));
     kok.addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
