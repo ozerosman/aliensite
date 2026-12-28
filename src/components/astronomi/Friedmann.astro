@@ -1,0 +1,173 @@
+---
+// Evreni kendin tarif et (Friedmann kozmolojisi). Hesap: friedmann.ts, sahne: friedmann-sahne.ts.
+import { PLANCK_2018_KAYNAK } from '../../scripts/astronomi/kozmoloji';
+---
+
+<figure class="frd" data-friedmann>
+  <div class="frd-ust">
+    <div class="frd-grup" role="group" aria-label="Hazır evrenler">
+      <button class="dugme" type="button" data-hazir="planck" aria-pressed="true">Bizim evren (Planck)</button>
+      <button class="dugme" type="button" data-hazir="madde" aria-pressed="false">Yalnız madde</button>
+      <button class="dugme" type="button" data-hazir="kapali" aria-pressed="false">Çöken (Ωm=2)</button>
+      <button class="dugme" type="button" data-hazir="bos" aria-pressed="false">Boş evren</button>
+      <button class="dugme" type="button" data-hazir="yirtilma" aria-pressed="false">Büyük yırtılma</button>
+    </div>
+    <div class="frd-grup" role="group" aria-label="Alt görünüm">
+      <button class="dugme" type="button" data-sekme="izgara" aria-pressed="true">Genişleyen ızgara</button>
+      <button class="dugme" type="button" data-sekme="uzayzaman" aria-pressed="false">Uzay-zaman</button>
+      <button class="dugme" type="button" data-sekme="galaksi" aria-pressed="false">Aynı boyda galaksi</button>
+    </div>
+  </div>
+
+  <div class="frd-ust-tuvaller">
+    <canvas class="frd-tuval" data-tuval="faz" aria-label="(Ωm, ΩΛ) faz düzlemi: sonsuza genişler, çöker ve patlamasız bölgeler. Noktayı sürükle."></canvas>
+    <canvas class="frd-tuval" data-tuval="olcek" aria-label="Ölçek çarpanı a(t) eğrisi; bugün sabit, geçmiş ve gelecek değişir."></canvas>
+  </div>
+
+  <div class="frd-kaydiricilar">
+    <label class="frd-k">
+      <span>Madde Ω<sub>m</sub></span>
+      <input type="range" data-g="Om" min="0" max="2.6" step="0.01" value="0.315" />
+      <output data-o="Om">0,32</output>
+    </label>
+    <label class="frd-k">
+      <span>Karanlık enerji Ω<sub>Λ</sub></span>
+      <input type="range" data-g="OL" min="-1.2" max="2.6" step="0.01" value="0.685" />
+      <output data-o="OL">0,69</output>
+    </label>
+    <label class="frd-k">
+      <span>Hubble H<sub>0</sub></span>
+      <input type="range" data-g="H0" min="40" max="100" step="0.2" value="67.4" />
+      <output data-o="H0">67,4 km/s/Mpc</output>
+    </label>
+    <label class="frd-k">
+      <span>Durum w</span>
+      <input type="range" data-g="w" min="-1.8" max="-0.3" step="0.05" value="-1" />
+      <output data-o="w">−1,00</output>
+    </label>
+  </div>
+
+  <p class="frd-ozet" data-ozet aria-live="polite"></p>
+
+  <canvas class="frd-alt-tuval" data-tuval="alt" aria-label="Seçili alt görünüm: genişleyen ızgara, uzay-zaman ışık konisi veya aynı boyda galaksi grafiği."></canvas>
+
+  <p class="frd-not" data-alt-not></p>
+  <p class="frd-not frd-kaynak">
+    Ölçülen taban değerlerin kaynağı: {PLANCK_2018_KAYNAK}. Tip Ia noktaları gerçek katalog değil, bugünkü değerlerden üretilmiş örnektir.
+  </p>
+</figure>
+
+<style>
+  .frd {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .frd-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.7rem;
+  }
+  .frd-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .frd-grup .dugme {
+    font-size: 0.84rem;
+    padding: 0.28rem 0.58rem;
+  }
+  .frd-grup [aria-pressed='true'] {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .frd-ust-tuvaller {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .frd-tuval {
+    width: 100%;
+    height: clamp(210px, 28vh, 260px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    touch-action: none;
+  }
+  .frd-alt-tuval {
+    width: 100%;
+    height: clamp(220px, 30vh, 275px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    touch-action: none;
+  }
+  .frd-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem 0.75rem;
+  }
+  .frd-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .frd-k input[type='range'] {
+    width: 100%;
+    min-width: 60px;
+    accent-color: var(--vurgu);
+  }
+  .frd-k output {
+    min-width: 6ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .frd-ozet {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.86rem;
+    color: var(--metin);
+  }
+  .frd-not {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .frd-kaynak {
+    font-size: 0.8rem;
+  }
+  @media (max-width: 960px) {
+    .frd-kaydiricilar {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .frd-ust-tuvaller,
+    .frd-kaydiricilar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-friedmann]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/friedmann-sahne')).kur(kok)),
+      ),
+  );
+</script>
