@@ -13,8 +13,12 @@
       <button class="dugme" type="button" data-is="oynat" aria-pressed="false">Oynat</button>
       <button class="dugme" type="button" data-is="dinle" aria-pressed="false">Dinle</button>
       <label class="kd-onay">
-        <input type="checkbox" data-g="yavas" checked />
-        <span>Yavaş çekim</span>
+        <span>Hız</span>
+        <select data-g="yavas">
+          <option value="0">Gerçek</option>
+          <option value="2" selected>Yavaş</option>
+          <option value="0.7">Çok yavaş</option>
+        </select>
       </label>
       <label class="kd-onay">
         <input type="checkbox" data-g="tiz" />
@@ -51,12 +55,20 @@
       <span>Görüntü: <strong data-s="hiz">—</strong></span>
     </div>
     <p class="kd-not">
-      En düşük mertebe (dört kutuplu) hesap; r = 6GM/c² sınırında durur, birleşmenin kendisi bu hesapta yoktur. 40 Hz altı çoğu hoparlörde duyulmaz; gerekirse 8 kat tiz seçeneğini aç. Ses hep gerçek hızda çalar. Izgaradaki dalga boyu ölçekli değil.
+      En düşük mertebe (dört kutuplu) hesap; r = 6GM/c² sınırında durur, birleşmenin kendisi bu hesapta yoktur. 40 Hz altı çoğu hoparlörde duyulmaz; gerekirse 8 kat tiz seçeneğini aç. Yavaş çekimde ses uzuyor, tizliği aynı kalıyor. Izgaradaki dalga boyu ölçekli değil.
     </p>
   </div>
 </figure>
 
 <style>
+  .kd-onay select {
+    font: inherit;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 6px;
+    padding: 0.2rem 0.4rem;
+  }
   .kd {
     margin: 1.2rem 0;
     padding: 0.85rem;

@@ -74,11 +74,14 @@ export function kur(kok: HTMLElement): void {
   let uzaklikMpc = sinirliSayi(dGirdi.value, 10, 1000, 410);
   let pencere: PencereAyar = pencereHesapla(m1, m2, uzaklikMpc);
   let tGecen = 0;
-  const yavasGirdi = kok.querySelector<HTMLInputElement>('[data-g="yavas"]')!;
-  /** Yavaş çekim: en hızlı anda yörünge saniyede 5 tur görünsün (dalga frekansı bunun iki katı). */
-  const yavasKat = () => (yavasGirdi.checked ? Math.max(1, Math.ceil(pencere.fSon / 10)) : 1);
-  /** Yavaş çekimde en çok 20 saniye izlenecek kadar sondan başlar. */
-  const oynatBasi = () => Math.max(0, pencere.sure - 20 / yavasKat());
+  const yavasGirdi = kok.querySelector<HTMLSelectElement>('[data-g="yavas"]')!;
+  /** Yavaş çekim: seçilen sayı, en hızlı anda ekranda saniyede kaç yörünge turu görüneceği (0: gerçek hız). */
+  const yavasKat = () => {
+    const tur = Number(yavasGirdi.value);
+    return tur > 0 ? Math.max(1, Math.ceil(pencere.fSon / (2 * tur))) : 1;
+  };
+  /** Yavaş çekimde en çok 30 saniye izlenecek kadar sondan başlar. */
+  const oynatBasi = () => Math.max(0, yavasKat() > 1 ? pencere.sure - 30 / yavasKat() : 0);
 
   // Sabit yörünge önbellekleri (kütle değişince hesaplanır)
   let phiSon = 0;
@@ -104,6 +107,7 @@ export function kur(kok: HTMLElement): void {
   let sesCaliyor = false;
   let sesBasZamani = 0;
   let sesBasT = 0;
+  let sesKat = 1;
 
   function dalgayiHazirla() {
     pencere = pencereHesapla(m1, m2, uzaklikMpc);
@@ -164,13 +168,16 @@ export function kur(kok: HTMLElement): void {
     const nyquistSinir = sr * 0.42;
     const { tauBas, tauSon, sure, hSon } = pencere;
     const invHSon = hSon > 0 ? 1 / hSon : 1;
-    const nOrnek = Math.max(128, Math.ceil(sure * sr));
+    // yavaş çekimde ses de uzar; faz aynı katla büyütüldüğü için tizlik değişmez
+    const kat = yavasKat();
+    const basT = oynatBasi();
+    const nOrnek = Math.max(128, Math.ceil((sure - basT) * kat * sr));
     const buf = sesCtx.createBuffer(1, nOrnek, sr);
     const kanal = buf.getChannelData(0);
     const solma = Math.min(Math.floor(sr * 0.015), Math.floor(nOrnek * 0.15));
 
     for (let i = 0; i < nOrnek; i++) {
-      const t = i / sr;
+      const t = basT + i / sr / kat;
       const tau = Math.max(tauSon, tauBas - t);
       const f = frekans(m1, m2, tau);
       const fSes = f * tizCarpan;
@@ -178,7 +185,7 @@ export function kur(kok: HTMLElement): void {
       const tizKoruma =
         fSes > nyquistSinir ? Math.max(0, 1 - (fSes - nyquistSinir) / (sr * 0.06)) : 1;
       const amp = Math.min(1, genlik(m1, m2, f, uzaklikMpc) * invHSon);
-      const ph = (faz(m1, m2, tau) - phiSon) * tizCarpan;
+      const ph = (faz(m1, m2, tau) - phiSon) * tizCarpan * kat;
       let zarf = 1;
       if (i < solma) zarf = 0.5 - 0.5 * Math.cos((Math.PI * i) / solma);
       else if (i > nOrnek - solma) zarf = 0.5 - 0.5 * Math.cos((Math.PI * (nOrnek - i)) / solma);
@@ -195,8 +202,9 @@ export function kur(kok: HTMLElement): void {
     sesKaynak = kaynak;
     sesKazanc = kazanc;
     sesCaliyor = true;
-    sesBasT = 0;
-    tGecen = 0;
+    sesBasT = basT;
+    sesKat = kat;
+    tGecen = basT;
     sesBasZamani = sesCtx.currentTime;
     sesKis(0.15);
 
@@ -237,7 +245,7 @@ export function kur(kok: HTMLElement): void {
         return;
       }
       if (sesCaliyor && sesCtx) {
-        tGecen = Math.min(pencere.sure, sesBasT + (sesCtx.currentTime - sesBasZamani));
+        tGecen = Math.min(pencere.sure, sesBasT + (sesCtx.currentTime - sesBasZamani) / sesKat);
       } else {
         tGecen += dt / yavasKat();
         if (tGecen >= pencere.sure) {
@@ -585,7 +593,8 @@ export function kur(kok: HTMLElement): void {
   };
 
   const yavasDegis = () => {
-    if (!sesCaliyor) tGecen = oynatBasi();
+    sesiDurdur();
+    tGecen = oynatBasi();
     ciktiGuncelle();
     ciz();
   };
