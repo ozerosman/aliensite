@@ -1,0 +1,233 @@
+---
+// İki kübit ve dolanıklık simülasyonu. Hesap iki-kubit.ts, sahne iki-kubit-sahne.ts.
+---
+
+<figure class="ik" data-iki-kubit>
+  <div class="ik-ust">
+    <div class="ik-grup" role="group" aria-label="Hazır devreler">
+      <button class="dugme" type="button" data-hazir="bell" aria-pressed="true">Bell</button>
+      <button class="dugme" type="button" data-hazir="ayrik" aria-pressed="false">Ayrık durum</button>
+      <button class="dugme" type="button" data-hazir="yarim" aria-pressed="false">Yarım dolanık</button>
+    </div>
+    <div class="ik-grup" role="group" aria-label="Devre denetimi">
+      <button class="dugme" type="button" data-is="yurut" aria-pressed="false">Yürüt</button>
+      <button class="dugme" type="button" data-is="temizle">Temizle</button>
+    </div>
+  </div>
+
+  <div class="ik-raf" role="group" aria-label="Kapı rafı (sürükleyip hatta bırak ya da tıkla)">
+    <span class="ik-etiket">Kapılar:</span>
+    <button class="dugme ik-kapi" type="button" data-kapi="H">H</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="X">X</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="Y">Y</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="Z">Z</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="S">S</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="T">T</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="Rx">Rx</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="Ry">Ry</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="Rz">Rz</button>
+    <select class="ik-sec" data-g="aci" aria-label="Dönme kapısı açısı">
+      <option value="30">30°</option>
+      <option value="40">40°</option>
+      <option value="45" selected>45°</option>
+      <option value="60">60°</option>
+      <option value="90">90°</option>
+      <option value="180">180°</option>
+    </select>
+    <button class="dugme ik-kapi" type="button" data-kapi="CNOT12">CNOT 1→2</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="CNOT21">CNOT 2→1</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="CZ">CZ</button>
+    <button class="dugme ik-kapi" type="button" data-kapi="SWAP">SWAP</button>
+  </div>
+
+  <canvas class="ik-devre" data-devre aria-label="İki kübitlik devre şeması ve yürüyen adım çizgisi"></canvas>
+
+  <div class="ik-sahne">
+    <canvas class="ik-kureler" data-kureler aria-label="İki kübitin yan yana indirgenmiş Bloch küreleri"></canvas>
+    <canvas class="ik-cubuklar" data-cubuklar aria-label="Dört taban durumunun olasılık boyu ve faz rengi çubukları"></canvas>
+  </div>
+
+  <div class="ik-olcum">
+    <div class="ik-olcum-ust">
+      <label class="ik-k">
+        <span>1. eksen</span>
+        <input type="range" data-g="a1" min="-180" max="180" step="1" value="0" />
+        <output data-o="a1">0°</output>
+      </label>
+      <label class="ik-k">
+        <span>2. eksen</span>
+        <input type="range" data-g="b1" min="-180" max="180" step="1" value="60" />
+        <output data-o="b1">60°</output>
+      </label>
+      <div class="ik-grup">
+        <button class="dugme" type="button" data-is="olc1">Ölç ×1</button>
+        <button class="dugme" type="button" data-is="olc1000">Ölç ×1000</button>
+      </div>
+    </div>
+    <div class="ik-satir" aria-live="polite">
+      <span>Son: <strong data-s="olcum">—</strong></span>
+      <span>Uyuşma: <strong data-s="uyusma">—</strong></span>
+      <span>Formül: <strong data-s="formul">—</strong></span>
+    </div>
+    <div class="ik-chsh" aria-live="polite">
+      <span class="ik-etiket">CHSH (z–x):</span>
+      <label class="ik-aci">a₁ <input type="number" data-c="a1" min="-180" max="180" step="5" value="0" />°</label>
+      <label class="ik-aci">a₂ <input type="number" data-c="a2" min="-180" max="180" step="5" value="90" />°</label>
+      <label class="ik-aci">b₁ <input type="number" data-c="b1" min="-180" max="180" step="5" value="45" />°</label>
+      <label class="ik-aci">b₂ <input type="number" data-c="b2" min="-180" max="180" step="5" value="-45" />°</label>
+      <span>S = <strong class="ik-s" data-s="chsh">2,828</strong></span>
+      <span>En büyük: <strong data-s="chsh-max">2,828</strong></span>
+      <span class="ik-sinir">Klasik sınır ≤ 2</span>
+    </div>
+    <p class="ik-not">
+      Ölçüm sonucu tek başına rastgele, bu yüzden bununla haber gönderilemez. Eksen açıları z–x düzleminde z ekseninden ölçülür.
+    </p>
+  </div>
+</figure>
+
+<style>
+  .ik {
+    margin: 1.2rem 0;
+    padding: 0.8rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ik-ust,
+  .ik-raf,
+  .ik-olcum-ust,
+  .ik-satir,
+  .ik-chsh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+  }
+  .ik-ust {
+    justify-content: space-between;
+  }
+  .ik-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .ik-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .ik-kapi {
+    cursor: grab;
+    padding: 0.25rem 0.55rem;
+    font-family: var(--yazi-hud);
+  }
+  .ik-kapi:active {
+    cursor: grabbing;
+  }
+  .ik-sec {
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.2rem 0.4rem;
+  }
+  .ik canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .ik-devre {
+    height: 112px;
+    cursor: pointer;
+  }
+  .ik-sahne {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ik-kureler {
+    height: clamp(230px, 34vh, 290px);
+    cursor: grab;
+  }
+  .ik-kureler:active {
+    cursor: grabbing;
+  }
+  .ik-cubuklar {
+    height: 98px;
+  }
+  .ik-olcum {
+    display: grid;
+    gap: 0.35rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .ik-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1 1 170px;
+  }
+  .ik-k input[type='range'] {
+    width: 100%;
+    min-width: 70px;
+    accent-color: var(--vurgu);
+  }
+  .ik-k output {
+    min-width: 4ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .ik-satir strong,
+  .ik-chsh strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .ik-s[data-asim='evet'] {
+    color: var(--sicak, var(--vurgu));
+  }
+  .ik-aci {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .ik-aci input {
+    width: 4.2ch;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 1px solid var(--cizgi);
+    border-radius: 5px;
+    padding: 0.1rem 0.25rem;
+    text-align: right;
+  }
+  .ik-sinir {
+    color: var(--soluk);
+  }
+  .ik-not {
+    margin: 0;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-iki-kubit]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kubit/iki-kubit-sahne')).kur(kok)),
+      ),
+  );
+</script>
