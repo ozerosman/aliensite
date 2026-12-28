@@ -1,0 +1,135 @@
+---
+// Düzlemde karmaşık Fourier çemberleri (episikller). Hesap cemberler.ts, sahne cemberler-sahne.ts.
+---
+
+<figure class="cmb" data-cemberler>
+  <div class="cmb-ust">
+    <div class="cmb-grup" role="group" aria-label="Hazır şekiller">
+      <button class="dugme" type="button" data-hazir="kare" aria-pressed="true">Kare</button>
+      <button class="dugme" type="button" data-hazir="yildiz" aria-pressed="false">Yıldız</button>
+      <button class="dugme" type="button" data-hazir="kalp" aria-pressed="false">Kalp</button>
+      <button class="dugme" type="button" data-hazir="harf" aria-pressed="false">F harfi</button>
+    </div>
+    <div class="cmb-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-is="yakin" aria-pressed="false">Yakından bak</button>
+      <button class="dugme" type="button" data-is="sifirla">Katsayıları geri al</button>
+    </div>
+  </div>
+
+  <canvas class="cmb-sahne" data-tuval="sahne" aria-label="Dönen çemberler ve serbest çizim tuvali"></canvas>
+
+  <div class="cmb-denetim">
+    <label class="cmb-k">
+      <span>Çember sayısı</span>
+      <input type="range" data-g="M" min="0" max="1000" step="1" value="607" />
+      <output data-o="M">25</output>
+    </label>
+    <label class="cmb-k">
+      <span>Tur süresi</span>
+      <input type="range" data-g="sure" min="2" max="24" step="1" value="9" />
+      <output data-o="sure">9 s</output>
+    </label>
+    <div class="cmb-olcum">
+      <span>Hata (RMS): <strong data-s="hata">0,0000</strong></span>
+      <span>Alan: <strong data-s="alan">4,00</strong></span>
+    </div>
+  </div>
+
+  <canvas class="cmb-spek" data-tuval="spektrum" aria-label="Karmaşık Fourier katsayıları spektrumu: tıkla aç/kapa, kolu sürükle"></canvas>
+
+  <p class="cmb-not">
+    Not: Sürekli kapalı eğride köşelerdeki yumuşama ve hafif titreme Gibbs sıçraması değil, yüksek frekanslar kesilince köşenin yuvarlanmasıdır. Eğri yay uzunluğuna göre 1024 noktaya örneklenir.
+  </p>
+</figure>
+
+<style>
+  .cmb {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cmb-ust,
+  .cmb-denetim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.85rem;
+  }
+  .cmb-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .cmb-sahne {
+    width: 100%;
+    height: clamp(300px, 44vh, 410px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .cmb-spek {
+    width: 100%;
+    height: 136px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .cmb-k {
+    display: grid;
+    grid-template-columns: auto minmax(90px, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 1 1 190px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .cmb-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .cmb-k output {
+    min-width: 5ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .cmb-olcum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .cmb-olcum strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .cmb-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-cemberler]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/matematik/cemberler-sahne')).kur(kok)),
+      ),
+  );
+</script>
