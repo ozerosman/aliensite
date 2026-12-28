@@ -435,6 +435,160 @@ export function kur(kok: HTMLElement): void {
     grafikCiz();
   };
 
+  const sekilBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-sekil]')];
+  const gorBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-gor]')];
+  const kaldirmaBtn = kok.querySelector<HTMLButtonElement>('[data-kaldirma]')!;
+  const yarisBtn = kok.querySelector<HTMLButtonElement>('[data-yaris]')!;
+  const oynaBtn = kok.querySelector<HTMLButtonElement>('[data-oyna]')!;
+  const sifirlaBtn = kok.querySelector<HTMLButtonElement>('[data-sifirla]')!;
+  const reGirdi = kok.querySelector<HTMLInputElement>('[data-g="re"]')!;
+  const reCikti = kok.querySelector<HTMLOutputElement>('[data-o="re"]')!;
+  const aciGirdi = kok.querySelector<HTMLInputElement>('[data-g="aci"]')!;
+  const aciCikti = kok.querySelector<HTMLOutputElement>('[data-o="aci"]')!;
+
+  function seriSifirla() {
+    cdSeri.fill(0);
+    clSeri.fill(0);
+    seriYaz = 0;
+    seriDolu = 0;
+  }
+
+  function hucreKonumu(e: PointerEvent): [number, number] {
+    const r = tuval.getBoundingClientRect();
+    const gx = ((e.clientX - r.left) / Math.max(1, r.width)) * NX;
+    const gy = NY - 1 - ((e.clientY - r.top) / Math.max(1, r.height)) * NY;
+    return [Math.max(3, Math.min(NX - 4, gx)), Math.max(2, Math.min(NY - 3, gy))];
+  }
+
+  function sekilGonder() {
+    gonder({ tip: 'sekil', sekil: { ...sekil } });
+    if (yarisAcik) yarisBaslat();
+  }
+
+  // Şekil düğmeleri
+  sekilBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      const tur = b.dataset.sekil as SekilTuru;
+      sekil.tur = tur;
+      sekilBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      tuval.style.cursor = tur === 'cizim' ? 'crosshair' : 'grab';
+      seriSifirla();
+      if (tur === 'silindir') {
+        sekil.boyut = 22;
+      } else if (tur === 'levha') {
+        sekil.boyut = 30;
+      } else if (tur === 'damla') {
+        sekil.boyut = 36;
+      } else if (tur === 'kanat') {
+        sekil.boyut = 38;
+      } else if (tur === 'araba') {
+        sekil.boyut = 44;
+      }
+      if (tur !== 'cizim') {
+        sekilGonder();
+      }
+    });
+  });
+
+  // Görünüm düğmeleri
+  gorBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      gorunum = b.dataset.gor as GorunumTuru;
+      gorBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      sahneCiz();
+    });
+  });
+
+  // "Kaldırma nereden?" basınç okları
+  kaldirmaBtn.addEventListener('click', () => {
+    basincOklariAcik = !basincOklariAcik;
+    kaldirmaBtn.setAttribute('aria-pressed', String(basincOklariAcik));
+    sahneCiz();
+  });
+
+  // Üst/alt duman yarışı
+  yarisBtn.addEventListener('click', () => {
+    yarisAcik = !yarisAcik;
+    yarisBtn.setAttribute('aria-pressed', String(yarisAcik));
+    yarisEl.hidden = !yarisAcik;
+    if (yarisAcik) yarisBaslat();
+    sahneCiz();
+  });
+
+  // Reynolds kaydırıcısı
+  reGirdi.addEventListener('input', () => {
+    const v = Number(reGirdi.value);
+    if (!Number.isFinite(v)) return;
+    re = Math.max(15, Math.min(300, v));
+    reCikti.textContent = String(Math.round(re));
+    seriSifirla();
+    gonder({ tip: 're', re });
+  });
+
+  // Hücum / dönüş açısı kaydırıcısı
+  aciGirdi.addEventListener('input', () => {
+    const deg = Number(aciGirdi.value);
+    if (!Number.isFinite(deg)) return;
+    const cl = Math.max(-30, Math.min(35, deg));
+    sekil.aci = (cl * Math.PI) / 180;
+    aciCikti.textContent = `${Math.round(cl)}°`;
+    if (sekil.tur !== 'cizim') {
+      seriSifirla();
+      sekilGonder();
+    }
+  });
+
+  // Fareyle taşı, döndür (Shift+sürükle) ya da çiz/sil
+  let islem: 'yok' | 'tasi' | 'dondur' | 'ciz' = 'yok';
+  let sonFirca: [number, number] = [0, 0];
+  let silMod = false;
+  let ofsetX = 0;
+  let ofsetY = 0;
+
+  tuval.addEventListener('contextmenu', (e) => e.preventDefault());
+  tuval.addEventListener('pointerdown', (e) => {
+    const [gx, gy] = hucreKonumu(e);
+    tuval.setPointerCapture(e.pointerId);
+    if (sekil.tur === 'cizim') {
+      islem = 'ciz';
+      silMod = e.button === 2 || e.shiftKey;
+      sonFirca = [gx, gy];
+      gonder({ tip: 'firca', x0: gx, y0: gy, x1: gx, y1: gy, r: 3.2, sil: silMod });
+    } else if (e.shiftKey) {
+      islem = 'dondur';
+    } else {
+      islem = 'tasi';
+      ofsetX = sekil.cx - gx;
+      ofsetY = sekil.cy - gy;
+    }
+  });
+
+  tuval.addEventListener('pointermove', (e) => {
+    if (islem === 'yok') return;
+    const [gx, gy] = hucreKonumu(e);
+    if (islem === 'ciz') {
+      gonder({ tip: 'firca', x0: sonFirca[0], y0: sonFirca[1], x1: gx, y1: gy, r: 3.2, sil: silMod });
+      sonFirca = [gx, gy];
+    } else if (islem === 'tasi') {
+      sekil.cx = Math.max(18, Math.min(NX - 36, gx + ofsetX));
+      sekil.cy = Math.max(14, Math.min(NY - 14, gy + ofsetY));
+      sekilGonder();
+    } else if (islem === 'dondur') {
+      const a = Math.atan2(sekil.cy - gy, gx - sekil.cx);
+      const deg = Math.max(-30, Math.min(35, (a * 180) / Math.PI));
+      sekil.aci = (deg * Math.PI) / 180;
+      aciGirdi.value = String(Math.round(deg));
+      aciCikti.textContent = `${Math.round(deg)}°`;
+      sekilGonder();
+    }
+  });
+
+  const birak = () => {
+    islem = 'yok';
+  };
+  tuval.addEventListener('pointerup', birak);
+  tuval.addEventListener('pointercancel', birak);
+
   // İlk kurulum
   gonder({ tip: 'kur', nx: NX, ny: NY, re, uGiris: U_GIRIS, sekil });
 
@@ -448,6 +602,10 @@ export function kur(kok: HTMLElement): void {
   const dongu = donguKur({
     eleman: kok,
     otomatik: animAcik(),
+    degisince: (oynuyor) => {
+      oynaBtn.textContent = oynuyor ? 'Durdur' : 'Oynat';
+      oynaBtn.setAttribute('aria-pressed', String(oynuyor));
+    },
     adim: () => {
       if (!mesgul) {
         mesgul = true;
@@ -456,14 +614,28 @@ export function kur(kok: HTMLElement): void {
     },
   });
 
-  // Etkileşim aşamasında bağlanacak durumlar
-  void gorunum;
-  void basincOklariAcik;
-  void yarisAcik;
+  oynaBtn.addEventListener('click', () => dongu.degistir());
+  sifirlaBtn.addEventListener('click', () => {
+    seriSifirla();
+    dumanSifirla();
+    if (sekil.tur === 'cizim') {
+      gonder({ tip: 'temizle' });
+    } else {
+      gonder({ tip: 'sifirla' });
+    }
+    if (yarisAcik) yarisBaslat();
+  });
+
+  const paletDinle = () => {
+    palet = renkler(kok);
+    grafikCiz();
+  };
+  window.addEventListener('uzayli:palet', paletDinle);
 
   ayrilirkenYap(() => {
     dongu.durdur();
     ro.disconnect();
+    window.removeEventListener('uzayli:palet', paletDinle);
     isci.terminate();
   });
 }
