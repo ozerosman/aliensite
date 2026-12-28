@@ -1,0 +1,162 @@
+---
+// Birbirine düşen iki yıldız ve kütleçekim dalgası simülasyonu.
+// Hesap ikili.ts, sahne ve ses ikili-sahne.ts.
+---
+
+<figure class="kd" data-ikili-yildiz>
+  <div class="kd-ust">
+    <div class="kd-grup" role="group" aria-label="Hazır çiftler">
+      <button class="dugme" type="button" data-hazir="bh" aria-pressed="true">36 + 29 M☉</button>
+      <button class="dugme" type="button" data-hazir="ns" aria-pressed="false">1,4 + 1,4 M☉</button>
+    </div>
+    <div class="kd-grup" role="group" aria-label="Oynatma ve ses">
+      <button class="dugme" type="button" data-is="oynat" aria-pressed="false">Oynat</button>
+      <button class="dugme" type="button" data-is="dinle" aria-pressed="false">Dinle</button>
+      <label class="kd-onay">
+        <input type="checkbox" data-g="tiz" />
+        <span>8 kat tiz</span>
+      </label>
+    </div>
+  </div>
+
+  <canvas class="kd-sahne" data-sahne aria-label="Birbirine düşen iki cismin yörüngesi ve iki kollu sarmal kütleçekim dalgası"></canvas>
+  <canvas class="kd-dalga" data-dalga aria-label="Kütleçekim dalgası genliği h(t) ve frekans grafiği"></canvas>
+
+  <div class="kd-kaydiricilar">
+    <label class="kd-k">
+      <span>1. kütle</span>
+      <input type="range" data-g="m1" min="1" max="80" step="0.2" value="36" />
+      <output data-o="m1">36,0 M☉</output>
+    </label>
+    <label class="kd-k">
+      <span>2. kütle</span>
+      <input type="range" data-g="m2" min="1" max="80" step="0.2" value="29" />
+      <output data-o="m2">29,0 M☉</output>
+    </label>
+    <label class="kd-k">
+      <span>Uzaklık</span>
+      <input type="range" data-g="d" min="10" max="1000" step="10" value="410" />
+      <output data-o="d">410 Mpc</output>
+    </label>
+  </div>
+
+  <div class="kd-alt">
+    <div class="kd-sayilar" aria-live="polite">
+      <span>Cıvıltı kütlesi M_c: <strong data-s="mc">28,10 M☉</strong></span>
+      <span>Frekans: <strong data-s="f">—</strong></span>
+      <span>Genlik h: <strong data-s="h">—</strong></span>
+      <span>Zaman: <strong data-s="hiz">—</strong></span>
+    </div>
+    <p class="kd-not">
+      En düşük mertebe (dört kutuplu) hesap; r = 6GM/c² sınırında durur, birleşmenin kendisi bu hesapta yoktur. 40 Hz altı çoğu hoparlörde duyulmaz; gerekirse 8 kat tiz seçeneğini aç.
+    </p>
+  </div>
+</figure>
+
+<style>
+  .kd {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .kd-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+  .kd-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .kd-onay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+    cursor: pointer;
+  }
+  .kd-onay input {
+    accent-color: var(--vurgu);
+  }
+  .kd canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .kd-sahne {
+    height: clamp(270px, 40vh, 350px);
+  }
+  .kd-dalga {
+    height: 145px;
+    cursor: ew-resize;
+  }
+  .kd-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.45rem 0.9rem;
+  }
+  .kd-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .kd-k input[type='range'] {
+    width: 100%;
+    min-width: 70px;
+    accent-color: var(--vurgu);
+  }
+  .kd-k output {
+    min-width: 6.2ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .kd-alt {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .kd-sayilar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .kd-sayilar strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .kd-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-ikili-yildiz]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/gorelilik/ikili-sahne')).kur(kok)),
+      ),
+  );
+</script>
