@@ -9,9 +9,7 @@ import {
   ATOM_ZAMANI_FS,
   H2_INDIRGENMIS_KUTLE,
   HARTREE_EV,
-  NIST_BAG_TABLOSU,
   enIyiZeta,
-  lcaoDalga,
   lcaoHesap,
   molekulBasamagi,
   pOrbitalOrtustur,
@@ -44,7 +42,7 @@ export function kur(kok: HTMLElement): void {
 
   let palet: Renkler = renkler(kok);
   let R = 2.0;
-  let vR = 0; // dR/dt (atom birimi: a₀ / a.u. zaman)
+  let vR = 0;
   let titresiyor = false;
   let karsiBag = false;
   let zetaSerbest = true;
@@ -52,7 +50,6 @@ export function kur(kok: HTMLElement): void {
   let grafikKip: GrafikKip = 'enerji';
   let elektronSay = 1;
 
-  // Önceden hesaplanmış E(R), T(R), V(R) eğrileri ve seçili noktalarda tam çözüm
   const EGRI_N = 120;
   const egriR = new Float64Array(EGRI_N);
   const egriEp = new Float64Array(EGRI_N);
@@ -73,10 +70,8 @@ export function kur(kok: HTMLElement): void {
   }
   egrileriKur();
 
-  // Tam çözüm referans noktası (R = 2,0'da)
   const tamRef = tamCozumH2Arti(2.0, 44, 62);
 
-  // Offscreen bulut ImageData (kare başına ayırma yok)
   const araTuval = document.createElement('canvas');
   araTuval.width = BULUT_W;
   araTuval.height = BULUT_H;
@@ -91,7 +86,6 @@ export function kur(kok: HTMLElement): void {
     return zetaSerbest ? enIyiZeta(R) : lcaoHesap(R, 1);
   }
 
-  /** E(R) sayısal kuvveti F = -dE/dR (Ha / a₀). */
   function kuvvetR(r: number): number {
     const h = 0.01;
     const a = zetaSerbest ? enIyiZeta(Math.max(R_MIN * 0.8, r - h)) : lcaoHesap(Math.max(R_MIN * 0.8, r - h), 1);
@@ -107,26 +101,29 @@ export function kur(kok: HTMLElement): void {
 
     const sonuc = anlikHesap();
     const zeta = sonuc.zeta;
-    const gorZ = 5.4; // ±5,4 a₀ yatay kapsam
+    const gorZ = 5.4;
     const gorRho = gorZ * (BULUT_H / BULUT_W);
+    const yariR = 0.5 * R;
+    const norm1s = Math.sqrt((zeta * zeta * zeta) / Math.PI);
+    const norm1 = Math.sqrt(1 / Math.PI);
+    const bol = Math.sqrt(Math.max(1e-12, 2 * (karsiBag ? 1 - sonuc.S : 1 + sonuc.S)));
 
     for (let py = 0; py < BULUT_H; py++) {
       const rho = ((py / (BULUT_H - 1)) * 2 - 1) * gorRho;
-      const absRho = Math.abs(rho);
+      const rho2 = rho * rho;
       for (let px = 0; px < BULUT_W; px++) {
         const z = ((px / (BULUT_W - 1)) * 2 - 1) * gorZ;
         const p = (py * BULUT_W + px) * 4;
+        const za = z + yariR;
+        const zb = z - yariR;
+        const ra = Math.sqrt(rho2 + za * za);
+        const rb = Math.sqrt(rho2 + zb * zb);
 
         let r = 8;
         let g = 12;
         let b = 22;
 
         if (gorunum === 'p2') {
-          // 2p_z (σ) veya 2p_x (π): karsiBag=false → σ (uç uca), karsiBag=true → π (yan yana)
-          const za = z + 0.5 * R;
-          const zb = z - 0.5 * R;
-          const ra = Math.hypot(absRho, za);
-          const rb = Math.hypot(absRho, zb);
           const val = !karsiBag
             ? za * Math.exp(-0.5 * ra) - zb * Math.exp(-0.5 * rb)
             : rho * (Math.exp(-0.5 * ra) + Math.exp(-0.5 * rb));
@@ -142,14 +139,17 @@ export function kur(kok: HTMLElement): void {
             b = Math.round(30 + 220 * a);
           }
         } else {
-          const d = lcaoDalga(absRho, z, R, zeta, karsiBag);
+          const phiA = norm1s * Math.exp(-zeta * ra);
+          const phiB = norm1s * Math.exp(-zeta * rb);
+          const psi = (karsiBag ? phiA - phiB : phiA + phiB) / bol;
+          const yog = psi * psi;
           if (gorunum === 'yogunluk') {
-            const s = Math.min(1, Math.pow(d.yogunluk * 6.5, 0.52));
+            const s = Math.min(1, Math.pow(yog * 6.5, 0.52));
             r = Math.round(9 + 115 * s + 130 * s * s);
             g = Math.round(13 + 178 * s + 55 * s * s);
             b = Math.round(24 + 225 * Math.pow(s, 0.85));
           } else if (gorunum === 'dalga') {
-            const s = Math.max(-1, Math.min(1, d.psi * 2.1));
+            const s = Math.max(-1, Math.min(1, psi * 2.1));
             if (s >= 0) {
               r = Math.round(10 + 235 * s);
               g = Math.round(16 + 155 * s);
@@ -161,8 +161,10 @@ export function kur(kok: HTMLElement): void {
               b = Math.round(28 + 222 * a);
             }
           } else {
-            // Fark: molekül yoğunluğu eksi iki ayrı atom (artış altın/turuncu, azalış mavi)
-            const s = Math.max(-1, Math.min(1, d.fark * 18));
+            const a1 = norm1 * Math.exp(-ra);
+            const a2 = norm1 * Math.exp(-rb);
+            const fark = yog - 0.5 * (a1 * a1 + a2 * a2);
+            const s = Math.max(-1, Math.min(1, fark * 18));
             if (s >= 0) {
               r = Math.round(12 + 238 * s);
               g = Math.round(16 + 165 * s);
@@ -227,16 +229,20 @@ export function kur(kok: HTMLElement): void {
     bCtx.textAlign = 'left';
     const ustMetin =
       gorunum === 'p2'
-        ? `2p ${karsiBag ? 'π (yan yana)' : 'σ (uç uca)'} örtüşmesi: S = ${trSayi(
+        ? `2p ${karsiBag ? 'π' : 'σ'} örtüşmesi: S = ${trSayi(
             karsiBag ? pOrbitalOrtustur(R, 1, 36, 48).pi : pOrbitalOrtustur(R, 1, 36, 48).sigma,
             3,
           )}`
-        : `R = ${trSayi(R, 2)} a₀ (${trSayi(R * A0_PM, 1)} pm) · ${karsiBag ? 'Çıkar (karşı-bağ)' : 'Topla (bağlayıcı)'} · çekirdeği sürükle`;
+        : w >= 480
+          ? `R = ${trSayi(R, 2)} a₀ (${trSayi(R * A0_PM, 1)} pm) · ${karsiBag ? 'Çıkar' : 'Topla'} · sürükle`
+          : `R = ${trSayi(R, 2)} a₀ · ${karsiBag ? 'Çıkar' : 'Topla'}`;
     bCtx.fillText(ustMetin, 12, 22);
 
-    bCtx.textAlign = 'right';
-    bCtx.fillStyle = 'rgba(210, 224, 248, 0.8)';
-    bCtx.fillText('10¹⁴× yavaş çekim', w - 12, 22);
+    if (w >= 430) {
+      bCtx.textAlign = 'right';
+      bCtx.fillStyle = 'rgba(210, 224, 248, 0.8)';
+      bCtx.fillText('10¹⁴× yavaş', w - 12, 22);
+    }
 
     const eGuncel = karsiBag ? sonuc.EEksi : sonuc.EArti;
     const tGuncel = karsiBag ? sonuc.TEksi : sonuc.TArti;
@@ -544,15 +550,17 @@ export function kur(kok: HTMLElement): void {
         }
         const a2 = kuvvetR(R) / H2_INDIRGENMIS_KUTLE;
         vR += 0.5 * h * a2;
-        vR *= 0.9995;
+        vR *= 0.9994;
+      }
+      if (Math.abs(vR) < 1e-5 && Math.abs(kuvvetR(R)) < 2e-4) {
+        titresiyor = false;
+        dongu?.durdur();
       }
       rGuncelle();
       bulutCiz();
       egriCiz();
     },
   });
-
-  void NIST_BAG_TABLOSU;
 
   ayrilirkenYap(() => {
     dongu?.durdur();
