@@ -1,0 +1,172 @@
+---
+// Galaksi dönme eğrisi ve karanlık madde simülasyonu. Hesap donme-egrisi.ts, sahne donme-egrisi-sahne.ts.
+---
+
+<figure class="dne" data-donme-egrisi>
+  <div class="dne-ust">
+    <div class="dne-grup" role="group" aria-label="Kütleçekim modeli">
+      <button class="dugme" type="button" data-model="hale" aria-pressed="true">Karanlık madde</button>
+      <button class="dugme" type="button" data-model="mond" aria-pressed="false">Kütleçekimi değiştir (MOND)</button>
+    </div>
+    <div class="dne-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="hale-ac" aria-pressed="true">Karanlık madde: açık</button>
+      <button class="dugme" type="button" data-is="yenile">Yıldızları yenile</button>
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+    </div>
+    <div class="dne-uyum">Ortalama sapma: <strong data-s="sapma">0,0 km/s</strong></div>
+  </div>
+
+  <div class="dne-alan">
+    <canvas class="dne-tuval" data-tuval="galaksi" aria-label="Üstten galaksi ve 3000 yıldızın yörüngesi"></canvas>
+    <canvas class="dne-tuval" data-tuval="egri" aria-label="Galaksi dönme eğrisi: disk, hale, toplam ve örnek ölçüm noktaları"></canvas>
+  </div>
+
+  <div class="dne-kaydiricilar">
+    <label class="dne-k">
+      <span>Disk kütlesi M</span>
+      <input type="range" data-g="M" min="1" max="12" step="0.2" value="5.0" />
+      <output data-o="M">5,0 × 10¹⁰ M☉</output>
+    </label>
+    <label class="dne-k">
+      <span>Disk boyu R<sub>d</sub></span>
+      <input type="range" data-g="Rd" min="1.5" max="6" step="0.1" value="3.0" />
+      <output data-o="Rd">3,0 kpc</output>
+    </label>
+    <label class="dne-k">
+      <span>Hale hızı v<sub>∞</sub></span>
+      <input type="range" data-g="vInf" min="0" max="280" step="5" value="200" />
+      <output data-o="vInf">200 km/s</output>
+    </label>
+    <label class="dne-k">
+      <span>Çekirdek r<sub>c</sub></span>
+      <input type="range" data-g="rc" min="1" max="15" step="0.5" value="5.0" />
+      <output data-o="rc">5,0 kpc</output>
+    </label>
+  </div>
+
+  <div class="dne-kutle">
+    <div class="dne-cubuk" data-pay-kap aria-hidden="true">
+      <div class="dne-pay-disk" data-pay="disk"></div>
+      <div class="dne-pay-hale" data-pay="hale"></div>
+    </div>
+    <p class="dne-not" data-s="kutle"></p>
+  </div>
+
+  <p class="dne-not">
+    Noktalar <strong>örnek galaksi, gerçek ölçüm değil</strong> (başlangıç hızları bu eğriden alınır). Kabul: yıldızlar birbirini çekmez, yalnız seçili merkezi alanda döner.
+  </p>
+</figure>
+
+<style>
+  .dne {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .dne-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+  .dne-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .dne-uyum {
+    font-family: var(--yazi-hud);
+    font-size: 0.88rem;
+    color: var(--soluk);
+  }
+  .dne-uyum strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .dne-alan {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .dne-tuval {
+    width: 100%;
+    height: clamp(300px, 44vh, 410px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .dne-kaydiricilar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 1rem;
+  }
+  .dne-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .dne-k input[type='range'] {
+    width: 100%;
+    min-width: 90px;
+    accent-color: var(--vurgu);
+  }
+  .dne-k output {
+    min-width: 13ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .dne-kutle {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .dne-cubuk {
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--cizgi);
+  }
+  .dne-pay-disk {
+    background: #ffd08a;
+  }
+  .dne-pay-hale {
+    background: var(--vurgu-2, #8fa8ff);
+  }
+  .dne-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .dne-not strong {
+    color: var(--metin);
+  }
+  @media (max-width: 760px) {
+    .dne-alan,
+    .dne-kaydiricilar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-donme-egrisi]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/astronomi/donme-egrisi-sahne')).kur(kok)),
+      ),
+  );
+</script>
