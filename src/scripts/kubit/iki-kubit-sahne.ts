@@ -29,6 +29,14 @@ const YAZI = '14px "JetBrains Mono Variable", ui-monospace, monospace';
 const YAZI_KAPI = 'bold 14px "JetBrains Mono Variable", ui-monospace, monospace';
 const TABAN_AD = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'] as const;
 const EN_COK_KAPI = 12;
+const KESIK_YOK: number[] = [];
+const KESIK_ARKA = [3, 4];
+const KESIK_ONIZ = [4, 4];
+const EKSENLER: ReadonlyArray<[number, number, number, string]> = [
+  [1, 0, 0, 'x'],
+  [0, 1, 0, 'y'],
+  [0, 0, 1, ''],
+];
 
 // Faz rengi tablosu (kare başına dize ayrılmasın)
 const FAZ_ADIM = 256;
@@ -111,31 +119,31 @@ export function kur(kok: HTMLElement): void {
 
   let palet: Renkler = renkler(kok);
   let devre: DevreAdimi[] = HAZIR_DEVRELER.bell.map((x) => ({ ...x }));
-  let imlec = devre.length; // 0..devre.length
+  let imlec = devre.length;
   let aktifDurum: IkiKubitDurum = devreCalistir(devre, imlec);
   let r1: V3 = indirgenmis(aktifDurum, 1);
   let r2: V3 = indirgenmis(aktifDurum, 2);
   let conc = dolaniklik(aktifDurum);
 
-  // Ölçüm sayaçları
   const rng = tohumluRng(202618);
   let toplamOlcum = 0;
   let uyusanOlcum = 0;
   let sonTek = '—';
 
-  // Bloch küresi kamera açısı (sürükleyerek çevir)
   let bakisYaw = -0.62;
   let bakisPitch = 0.34;
   let kureSurukleId: number | null = null;
   let kureSonX = 0;
   let kureSonY = 0;
 
-  // Devre geometri ve sürükleme durumu
   let telSol = 52;
   let telSag = 600;
   let telY1 = 40;
   let telY2 = 88;
   let sutunAdim = 64;
+
+  // Sürükleme önizlemesi için yeniden kullanılan nesne
+  const onizlemeKapi: DevreAdimi = { tur: 'H', kubit: 1 };
 
   interface SurukleDurum {
     kaynak: 'raf' | 'devre' | 'imlec';
@@ -153,6 +161,12 @@ export function kur(kok: HTMLElement): void {
   }
   let surukle: SurukleDurum | null = null;
   let yurumeSayac = 0;
+
+  function hazirSecimiTemizle() {
+    for (let i = 0; i < hazirBtnler.length; i++) {
+      hazirBtnler[i].setAttribute('aria-pressed', 'false');
+    }
+  }
 
   function olcumSifirla() {
     toplamOlcum = 0;
@@ -200,7 +214,6 @@ export function kur(kok: HTMLElement): void {
     chshMaxEl.textContent = trSayi(sMax, 3);
   }
 
-  // Adım çizgisini yürütme döngüsü
   const dongu = donguKur({
     eleman: kok,
     otomatik: false,
@@ -233,17 +246,26 @@ export function kur(kok: HTMLElement): void {
     telY1 = Math.round(h * 0.34);
     telY2 = Math.round(h * 0.74);
     const slotSayisi = Math.max(4, devre.length + 1);
-    sutunAdim = Math.max(42, Math.min(76, (telSag - telSol - 20) / slotSayisi));
+    sutunAdim = Math.max(32, Math.min(76, (telSag - telSol - 20) / slotSayisi));
   }
 
   function sutunX(i: number): number {
-    return telSol + 34 + i * sutunAdim;
+    return telSol + 30 + i * sutunAdim;
   }
 
   function imlecX(pos: number): number {
     if (pos <= 0) return telSol + 8;
     if (pos >= devre.length) return Math.min(telSag - 8, sutunX(devre.length - 1) + sutunAdim * 0.52);
     return 0.5 * (sutunX(pos - 1) + sutunX(pos));
+  }
+
+  function carpiCiz(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, cy - 7);
+    ctx.lineTo(cx + 7, cy + 7);
+    ctx.moveTo(cx + 7, cy - 7);
+    ctx.lineTo(cx - 7, cy + 7);
+    ctx.stroke();
   }
 
   function kapiCiz(
@@ -255,7 +277,7 @@ export function kur(kok: HTMLElement): void {
   ) {
     ctx.save();
     if (soluk) ctx.globalAlpha = 0.5;
-    const kutuW = Math.min(48, sutunAdim - 10);
+    const kutuW = Math.min(48, Math.max(26, sutunAdim - 8));
     const kutuH = 28;
 
     if (a.tur === 'CNOT12' || a.tur === 'CNOT21') {
@@ -268,13 +290,11 @@ export function kur(kok: HTMLElement): void {
       ctx.lineTo(cx, hY);
       ctx.stroke();
 
-      // Kontrol noktası
       ctx.fillStyle = r.vurgu;
       ctx.beginPath();
       ctx.arc(cx, kY, 5.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hedef ⊕
       ctx.fillStyle = r.zemin;
       ctx.beginPath();
       ctx.arc(cx, hY, 12, 0, Math.PI * 2);
@@ -305,18 +325,12 @@ export function kur(kok: HTMLElement): void {
       ctx.moveTo(cx, telY1);
       ctx.lineTo(cx, telY2);
       ctx.stroke();
-      for (const y of [telY1, telY2]) {
-        ctx.beginPath();
-        ctx.moveTo(cx - 7, y - 7);
-        ctx.lineTo(cx + 7, y + 7);
-        ctx.moveTo(cx + 7, y - 7);
-        ctx.lineTo(cx - 7, y + 7);
-        ctx.stroke();
-      }
+      carpiCiz(ctx, cx, telY1);
+      carpiCiz(ctx, cx, telY2);
     } else {
       const cy = a.kubit === 1 ? telY1 : telY2;
       const etiket = kapiEtiketi(a);
-      const gen = Math.max(kutuW, etiket.length > 3 ? 54 : 34);
+      const gen = Math.max(kutuW, etiket.length > 3 ? Math.min(58, sutunAdim - 4) : 30);
       ctx.fillStyle = r.zemin;
       ctx.strokeStyle = r.vurgu;
       ctx.lineWidth = 1.8;
@@ -342,7 +356,6 @@ export function kur(kok: HTMLElement): void {
     dCtx.save();
     dCtx.font = YAZI;
 
-    // İki kübit hattı
     dCtx.strokeStyle = r.cizgi;
     dCtx.lineWidth = 1.6;
     dCtx.beginPath();
@@ -352,14 +365,12 @@ export function kur(kok: HTMLElement): void {
     dCtx.lineTo(telSag, telY2);
     dCtx.stroke();
 
-    // Sol etiketler
     dCtx.fillStyle = r.metin;
     dCtx.textAlign = 'right';
     dCtx.textBaseline = 'middle';
     dCtx.fillText('1 |0⟩', telSol - 8, telY1);
     dCtx.fillText('2 |0⟩', telSol - 8, telY2);
 
-    // Kapılar
     for (let i = 0; i < devre.length; i++) {
       if (surukle && surukle.kaynak === 'devre' && surukle.hareketEtti && surukle.eskiIndeks === i) {
         continue;
@@ -369,23 +380,23 @@ export function kur(kok: HTMLElement): void {
       kapiCiz(dCtx, devre[i], cx, r, i >= imlec);
     }
 
-    // Sürüklenen kapının bırakma önizlemesi
     if (surukle && surukle.kaynak !== 'imlec' && surukle.tuvalIcinde && surukle.hareketEtti) {
       const hedefX = sutunX(Math.min(EN_COK_KAPI - 1, surukle.hedefSutun));
       dCtx.save();
       dCtx.strokeStyle = r.sicak || r.vurgu;
-      dCtx.setLineDash([4, 4]);
+      dCtx.setLineDash(KESIK_ONIZ);
       dCtx.lineWidth = 1.4;
       dCtx.beginPath();
       dCtx.moveTo(hedefX, 14);
       dCtx.lineTo(hedefX, h - 10);
       dCtx.stroke();
       dCtx.restore();
-      const onizleme: DevreAdimi = { ...surukle.kapi, kubit: surukle.hedefKubit };
-      kapiCiz(dCtx, onizleme, Math.max(telSol + 16, Math.min(telSag - 16, surukle.x)), r, false);
+      onizlemeKapi.tur = surukle.kapi.tur;
+      onizlemeKapi.kubit = surukle.hedefKubit;
+      onizlemeKapi.aci = surukle.kapi.aci;
+      kapiCiz(dCtx, onizlemeKapi, Math.max(telSol + 16, Math.min(telSag - 16, surukle.x)), r, false);
     }
 
-    // Yürüyen adım çizgisi (imleç)
     const ix = Math.round(imlecX(imlec)) + 0.5;
     dCtx.strokeStyle = r.sicak || r.vurgu;
     dCtx.lineWidth = 2.2;
@@ -394,7 +405,6 @@ export function kur(kok: HTMLElement): void {
     dCtx.lineTo(ix, h - 8);
     dCtx.stroke();
 
-    // Üstte tutamaç üçgeni
     dCtx.fillStyle = r.sicak || r.vurgu;
     dCtx.beginPath();
     dCtx.moveTo(ix - 6, 4);
@@ -403,7 +413,6 @@ export function kur(kok: HTMLElement): void {
     dCtx.closePath();
     dCtx.fill();
 
-    // Sağ üst ipucu
     if (w >= 480) {
       dCtx.fillStyle = r.soluk;
       dCtx.textAlign = 'right';
@@ -414,19 +423,15 @@ export function kur(kok: HTMLElement): void {
   }
 
   // ================================================================ 2) BLOCH KÜRELERİ
-  // 3B → 2B izdüşüm tamponu (sıfır ayırma)
   const proj = { x: 0, y: 0, z: 0 };
   function izdusum(vx: number, vy: number, vz: number, cx: number, cy: number, R: number) {
-    // Fizik: z yukarı, x sağ-öne, y sola-öne; yaw z etrafında, pitch eğim
     const cyaw = Math.cos(bakisYaw);
     const syaw = Math.sin(bakisYaw);
     const cp = Math.cos(bakisPitch);
     const sp = Math.sin(bakisPitch);
-    // Önce z etrafında döndür (ekranda x sağa = y*cyaw - x*syaw gibi doğal Bloch açısı)
     const x1 = -vx * syaw + vy * cyaw;
     const y1 = vx * cyaw + vy * syaw;
     const z1 = vz;
-    // Sonra pitch uygula
     const sy = z1 * cp - y1 * sp;
     const depth = y1 * cp + z1 * sp;
     proj.x = cx + x1 * R;
@@ -446,10 +451,9 @@ export function kur(kok: HTMLElement): void {
     ctx.save();
     ctx.strokeStyle = renk;
     ctx.lineWidth = 1.1;
-    // Arka ve ön parçaları iki geçişte çiz
     for (let on = 0; on < 2; on++) {
       ctx.globalAlpha = on === 1 ? opak : opak * 0.35;
-      ctx.setLineDash(on === 1 ? [] : [3, 4]);
+      ctx.setLineDash(on === 1 ? KESIK_YOK : KESIK_ARKA);
       ctx.beginPath();
       let acik = false;
       for (let i = 0; i <= CEMBER_N; i++) {
@@ -480,12 +484,12 @@ export function kur(kok: HTMLElement): void {
     R: number,
     vec: V3,
     baslik: string,
+    h: number,
     r: Renkler,
   ) {
     ctx.save();
     ctx.font = YAZI;
 
-    // Dış çember ve hafif dolgu
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = r.vurgu;
@@ -497,20 +501,13 @@ export function kur(kok: HTMLElement): void {
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Ekvator ve meridyen halkaları
     cemberCiz(ctx, cx, cy, R, 'xy', r.soluk, 0.55);
     cemberCiz(ctx, cx, cy, R, 'xz', r.soluk, 0.35);
     cemberCiz(ctx, cx, cy, R, 'yz', r.soluk, 0.25);
 
-    // Eksen çizgileri (x, y, z)
-    const eksenler: ReadonlyArray<[number, number, number, string]> = [
-      [1, 0, 0, 'x'],
-      [0, 1, 0, 'y'],
-      [0, 0, 1, ''],
-    ];
     ctx.lineWidth = 1;
-    for (let i = 0; i < eksenler.length; i++) {
-      const [ex, ey, ez, ad] = eksenler[i];
+    for (let i = 0; i < EKSENLER.length; i++) {
+      const [ex, ey, ez, ad] = EKSENLER[i];
       izdusum(-ex, -ey, -ez, cx, cy, R);
       const sx0 = proj.x;
       const sy0 = proj.y;
@@ -532,7 +529,6 @@ export function kur(kok: HTMLElement): void {
     }
     ctx.globalAlpha = 1;
 
-    // Kutup noktaları ve |0⟩, |1⟩ etiketleri
     izdusum(0, 0, 1, cx, cy, R);
     ctx.fillStyle = r.metin;
     ctx.beginPath();
@@ -550,9 +546,7 @@ export function kur(kok: HTMLElement): void {
     ctx.textBaseline = 'top';
     ctx.fillText('|1⟩', proj.x, proj.y + 6);
 
-    // İndirgenmiş Bloch oku
     const boy = Math.hypot(vec[0], vec[1], vec[2]);
-    // Merkez referans noktası
     ctx.fillStyle = r.soluk;
     ctx.beginPath();
     ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
@@ -570,7 +564,6 @@ export function kur(kok: HTMLElement): void {
       ctx.lineTo(ux, uy);
       ctx.stroke();
 
-      // Ok ucu
       const ang = Math.atan2(uy - cy, ux - cx);
       const uc = Math.min(11, Math.max(5, boy * 11));
       ctx.beginPath();
@@ -580,7 +573,6 @@ export function kur(kok: HTMLElement): void {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Tam dolanık: ok sıfıra indi, merkezde halka göster
       ctx.strokeStyle = r.sicak || r.vurgu;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -588,11 +580,11 @@ export function kur(kok: HTMLElement): void {
       ctx.stroke();
     }
 
-    // Küre altı özet: başlık ve ok boyu
     ctx.fillStyle = r.metin;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(`${baslik} · |r| = ${trSayi(boy, 2)}`, cx, cy + R + 24);
+    const altY = Math.min(h - 18, cy + R + 24);
+    ctx.fillText(`${baslik} · |r|=${trSayi(boy, 2)}`, cx, altY);
     ctx.restore();
   }
 
@@ -601,17 +593,17 @@ export function kur(kok: HTMLElement): void {
     if (w < 60 || h < 60) return;
     const r = palet;
 
-    const ustPay = 28;
+    const ustPay = 30;
     const altPay = 46;
-    const R = Math.max(36, Math.min((w * 0.25) - 24, (h - ustPay - altPay) * 0.48));
+    const R = Math.max(30, Math.min(w * 0.23 - 18, (h - ustPay - altPay) * 0.46));
     const cy = ustPay + (h - ustPay - altPay) * 0.5;
     const cx1 = w * 0.26;
     const cx2 = w * 0.74;
+    const dar = w < 420;
 
-    tekKureCiz(kCtx, cx1, cy, R, r1, '1. kübit', r);
-    tekKureCiz(kCtx, cx2, cy, R, r2, '2. kübit', r);
+    tekKureCiz(kCtx, cx1, cy, R, r1, dar ? 'K1' : '1. kübit', h, r);
+    tekKureCiz(kCtx, cx2, cy, R, r2, dar ? 'K2' : '2. kübit', h, r);
 
-    // Üst ortada dolanıklık bilgisi
     kCtx.save();
     kCtx.font = YAZI;
     kCtx.textAlign = 'center';
@@ -638,7 +630,6 @@ export function kur(kok: HTMLElement): void {
     cCtx.save();
     cCtx.font = YAZI;
 
-    // Taban çizgisi
     cCtx.strokeStyle = r.cizgi;
     cCtx.lineWidth = 1;
     cCtx.beginPath();
@@ -660,13 +651,11 @@ export function kur(kok: HTMLElement): void {
         cCtx.fillRect(cx - barW * 0.5, alt - bh, barW, bh);
       }
 
-      // Olasılık yüzdesi üstte
       cCtx.fillStyle = prob > 1e-4 ? r.metin : r.soluk;
       cCtx.textAlign = 'center';
       cCtx.textBaseline = 'bottom';
       cCtx.fillText(trYuzde(prob), cx, Math.max(ust - 2, alt - bh - 4));
 
-      // Taban etiketi altta
       cCtx.fillStyle = r.soluk;
       cCtx.textBaseline = 'top';
       cCtx.fillText(TABAN_AD[i], cx, alt + 5);
@@ -692,7 +681,7 @@ export function kur(kok: HTMLElement): void {
   }
 
   function hedefHesapla(x: number, y: number, maksSutun: number): { sutun: number; kubit: KubitNo } {
-    const s = Math.round((x - (telSol + 34)) / Math.max(1, sutunAdim));
+    const s = Math.round((x - (telSol + 30)) / Math.max(1, sutunAdim));
     const sutun = Math.max(0, Math.min(maksSutun, s));
     const kubit: KubitNo = Math.abs(y - telY1) <= Math.abs(y - telY2) ? 1 : 2;
     return { sutun, kubit };
@@ -810,11 +799,9 @@ export function kur(kok: HTMLElement): void {
 
     if (s.kaynak === 'devre') {
       if (!s.hareketEtti) {
-        // Tıklama: kapıyı sil
         devre.splice(s.eskiIndeks, 1);
         imlec = Math.min(imlec, devre.length);
       } else {
-        // Sürükleme: yeni yere taşı
         devre.splice(s.eskiIndeks, 1);
         const yeni: DevreAdimi = ciftKapiMi(s.kapi.tur)
           ? { ...s.kapi }
@@ -822,6 +809,7 @@ export function kur(kok: HTMLElement): void {
         const hedef = Math.max(0, Math.min(devre.length, s.hedefSutun));
         devre.splice(hedef, 0, yeni);
       }
+      hazirSecimiTemizle();
       durumuYenile(true);
     }
   }
@@ -875,11 +863,12 @@ export function kur(kok: HTMLElement): void {
       const idx = Math.max(0, Math.min(devre.length, s.hedefSutun));
       devre.splice(idx, 0, yeni);
       imlec = devre.length;
+      hazirSecimiTemizle();
       durumuYenile(true);
     } else if (!s.hareketEtti) {
-      // Dokunma/tıklama kısayolu: sona ekle
       devre.push({ ...s.kapi });
       imlec = devre.length;
+      hazirSecimiTemizle();
       durumuYenile(true);
     } else {
       devreCiz();
@@ -989,6 +978,7 @@ export function kur(kok: HTMLElement): void {
     dongu.durdur();
     devre = [];
     imlec = 0;
+    hazirSecimiTemizle();
     durumuYenile(true);
   };
 
