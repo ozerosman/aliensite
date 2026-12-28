@@ -1,0 +1,196 @@
+---
+// Damla damla asit ve baz titrasyonu simülasyonu. Hesap asit-baz.ts, sahne asit-baz-sahne.ts.
+---
+
+<figure class="asb" data-asit-baz>
+  <div class="asb-ust">
+    <div class="asb-grup" role="group" aria-label="Çalışma kipi">
+      <button class="dugme" type="button" data-mod="titrasyon" aria-pressed="true">Titrasyon</button>
+      <button class="dugme" type="button" data-mod="tampon" aria-pressed="false">Tampon mu su mu?</button>
+      <button class="dugme" type="button" data-mod="bilinmeyen" aria-pressed="false">Bilinmeyen</button>
+    </div>
+    <div class="asb-grup" role="group" aria-label="Asit seçimi">
+      <button class="dugme" type="button" data-asit="hcl" aria-pressed="false">HCl</button>
+      <button class="dugme" type="button" data-asit="asetik" aria-pressed="true">Asetik</button>
+      <button class="dugme" type="button" data-asit="fosforik" aria-pressed="false">Fosforik</button>
+    </div>
+    <label class="asb-secim">
+      <span>Gösterge:</span>
+      <select data-g="gosterge">
+        <option value="fenolftalein">Fenolftalein (pK 9,4)</option>
+        <option value="metil-oranj">Metil oranj (pK 3,5)</option>
+        <option value="bromtimol">Bromtimol mavisi (pK 7,1)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="asb-bilinmeyen" data-bilinmeyen-panel hidden>
+    <label class="asb-bil-alan">
+      <span>Tahmin derişim (M):</span>
+      <input type="text" inputmode="decimal" data-tahmin="c" value="0,100" size="6" />
+    </label>
+    <button class="dugme" type="button" data-is="kontrol">Kontrol et</button>
+    <button class="dugme" type="button" data-is="cevap">Cevabı göster</button>
+    <button class="dugme" type="button" data-is="yeni-soru">Yeni soru</button>
+    <span class="asb-bil-sonuc" data-bilinmeyen-sonuc></span>
+  </div>
+
+  <div class="asb-uc" data-alan="uc">
+    <canvas class="asb-tuval" data-tuval="kap" aria-label="Büret ve göstergeli asit kabı"></canvas>
+    <canvas class="asb-tuval" data-tuval="egri" aria-label="Eklenen baz hacmine göre pH eğrisi"></canvas>
+    <canvas class="asb-tuval" data-tuval="pay" aria-label="Asit türlerinin mol kesri çubukları ve tampon gücü"></canvas>
+  </div>
+
+  <div class="asb-tampon-alan" data-alan="tampon" hidden>
+    <canvas class="asb-tampon-tuval" data-tuval="tampon" aria-label="Tampon çözelti ve saf su yan yana karşılaştırma"></canvas>
+  </div>
+
+  <div class="asb-denetim" data-denetim="titrasyon">
+    <div class="asb-grup">
+      <button class="dugme" type="button" data-is="damla">Damla (+0,05 mL)</button>
+      <button class="dugme" type="button" data-is="akit" aria-pressed="false">Akıt (basılı tut)</button>
+      <button class="dugme" type="button" data-is="tam-egri" aria-pressed="false">Tam eğri</button>
+      <button class="dugme" type="button" data-is="sifirla">Sıfırla</button>
+    </div>
+    <label class="asb-k">
+      <span>NaOH</span>
+      <input type="range" data-g="hacim" min="0" max="50" step="0.05" value="0" />
+      <output data-o="hacim">0,00 mL</output>
+    </label>
+  </div>
+
+  <div class="asb-denetim" data-denetim="tampon" hidden>
+    <div class="asb-grup">
+      <button class="dugme" type="button" data-is="t-01">İkisine +0,1 mL (1 M NaOH)</button>
+      <button class="dugme" type="button" data-is="t-1">İkisine +1,0 mL (1 M NaOH)</button>
+      <button class="dugme" type="button" data-is="t-sifirla">Sıfırla</button>
+    </div>
+  </div>
+
+  <p class="asb-not">
+    Kabul: 25 °C, K<sub>w</sub> = 10<sup>−14</sup>, etkinlik katsayısı 1 (tam yük dengesi; 25 mL 0,1 M asit, 0,1 M NaOH). Yatay bant göstergenin renk dönüş aralığıdır (pK ± 1).
+  </p>
+</figure>
+
+<style>
+  .asb {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .asb-ust,
+  .asb-denetim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+  .asb-denetim[hidden],
+  .asb-uc[hidden],
+  .asb-tampon-alan[hidden],
+  .asb-bilinmeyen[hidden] {
+    display: none;
+  }
+  .asb-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .asb-secim,
+  .asb-bil-alan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .asb-secim select,
+  .asb-bilinmeyen input {
+    background: var(--zemin);
+    color: var(--metin);
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    padding: 0.2rem 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+  .asb-bilinmeyen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+  }
+  .asb-bil-sonuc {
+    color: var(--metin);
+  }
+  .asb-uc {
+    display: grid;
+    grid-template-columns: 0.85fr 1.35fr 0.95fr;
+    gap: 0.55rem;
+  }
+  .asb-tuval,
+  .asb-tampon-tuval {
+    width: 100%;
+    height: clamp(290px, 44vh, 390px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .asb-k {
+    display: grid;
+    grid-template-columns: auto minmax(110px, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 220px;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .asb-k input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+  }
+  .asb-k output {
+    min-width: 8ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .asb-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 860px) {
+    .asb-uc {
+      grid-template-columns: 1fr;
+    }
+    .asb-tuval {
+      height: 240px;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-asit-baz]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kimya/asit-baz-sahne')).kur(kok)),
+      ),
+  );
+</script>
