@@ -134,4 +134,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.77.1 | Osiloskop düşük frekansta beklemiyor | `986ca09` |
 | v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | `737ba3a` |
 | v0.78.1 | Kimya'da menü, yıldızlarda yavaş ses | `82a0098` |
-| v0.79.0 | Zarlar masaya indi | (`git log`) |
+| v0.79.0 | Zarlar masaya indi | `e953320` |
