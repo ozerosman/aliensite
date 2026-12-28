@@ -610,6 +610,166 @@ export function kur(kok: HTMLElement): void {
     else galaksiBoyCiz();
   }
 
+  const omGirdi = kok.querySelector<HTMLInputElement>('[data-g="Om"]')!;
+  const omCikti = kok.querySelector<HTMLOutputElement>('[data-o="Om"]')!;
+  const olGirdi = kok.querySelector<HTMLInputElement>('[data-g="OL"]')!;
+  const olCikti = kok.querySelector<HTMLOutputElement>('[data-o="OL"]')!;
+  const h0Girdi = kok.querySelector<HTMLInputElement>('[data-g="H0"]')!;
+  const h0Cikti = kok.querySelector<HTMLOutputElement>('[data-o="H0"]')!;
+  const wGirdi = kok.querySelector<HTMLInputElement>('[data-g="w"]')!;
+  const wCikti = kok.querySelector<HTMLOutputElement>('[data-o="w"]')!;
+  const hazirBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-hazir]')];
+  const sekmeBtnler = [...kok.querySelectorAll<HTMLButtonElement>('[data-sekme]')];
+
+  function kaydiriciGuncelle() {
+    omGirdi.value = String(evren.Om);
+    omCikti.textContent = trSayi(evren.Om, 2);
+    olGirdi.value = String(evren.OL);
+    olCikti.textContent = trSayi(evren.OL, 2);
+    h0Girdi.value = String(evren.H0);
+    h0Cikti.textContent = `${trSayi(evren.H0, 1)}`;
+    wGirdi.value = String(evren.w);
+    wCikti.textContent = trSayi(evren.w, 2);
+  }
+
+  function evrenDegisti(hazirAd: string | null = null) {
+    hazirBtnler.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hazir === hazirAd)));
+    kaydiriciGuncelle();
+    yenidenHesapla();
+    hepsiniCiz();
+  }
+
+  // 1) Faz düzleminde nokta sürükleme (setPointerCapture + getBoundingClientRect)
+  let fazSurukle = false;
+  function fazdanAl(e: PointerEvent) {
+    const rect = fazTuval.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const om = Math.max(OM_MIN, Math.min(OM_MAKS, fazEksen.veriX(px)));
+    const ol = Math.max(OL_MIN, Math.min(OL_MAKS, fazEksen.veriY(py)));
+    evren.Om = Math.round(om * 100) / 100;
+    evren.OL = Math.round(ol * 100) / 100;
+    evrenDegisti(null);
+  }
+  fazTuval.addEventListener('pointerdown', (e) => {
+    fazSurukle = true;
+    fazTuval.setPointerCapture(e.pointerId);
+    fazdanAl(e);
+  });
+  fazTuval.addEventListener('pointermove', (e) => {
+    if (!fazSurukle) return;
+    fazdanAl(e);
+  });
+  const fazBirak = () => {
+    fazSurukle = false;
+  };
+  fazTuval.addEventListener('pointerup', fazBirak);
+  fazTuval.addEventListener('pointercancel', fazBirak);
+
+  // 2) Kaydırıcılar
+  const sayiOku = (el: HTMLInputElement, min: number, max: number, vars: number) => {
+    const x = Number(el.value);
+    return Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : vars;
+  };
+  omGirdi.addEventListener('input', () => {
+    evren.Om = sayiOku(omGirdi, OM_MIN, OM_MAKS, VARSAYILAN_EVREN.Om);
+    evrenDegisti(null);
+  });
+  olGirdi.addEventListener('input', () => {
+    evren.OL = sayiOku(olGirdi, OL_MIN, OL_MAKS, VARSAYILAN_EVREN.OL);
+    evrenDegisti(null);
+  });
+  h0Girdi.addEventListener('input', () => {
+    evren.H0 = sayiOku(h0Girdi, 40, 100, VARSAYILAN_EVREN.H0);
+    evrenDegisti(null);
+  });
+  wGirdi.addEventListener('input', () => {
+    evren.w = sayiOku(wGirdi, -1.8, -0.3, -1);
+    evrenDegisti(null);
+  });
+
+  // 3) Hazır evren düğmeleri
+  const HAZIRLAR: Record<string, EvrenTarifi> = {
+    planck: { ...VARSAYILAN_EVREN },
+    madde: { H0: 70, Om: 1, Or: 0, OL: 0, w: -1 },
+    kapali: { H0: 70, Om: 2, Or: 0, OL: 0, w: -1 },
+    bos: { H0: 70, Om: 0, Or: 0, OL: 0, w: -1 },
+    yirtilma: { H0: 67.4, Om: 0.315, Or: 9.2e-5, OL: 0.6849, w: -1.5 },
+  };
+  hazirBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      const ad = b.dataset.hazir!;
+      const hedef = HAZIRLAR[ad];
+      if (!hedef) return;
+      Object.assign(evren, hedef);
+      evrenDegisti(ad);
+    });
+  });
+
+  // 4) Alt görünüm sekmeleri
+  sekmeBtnler.forEach((b) => {
+    b.addEventListener('click', () => {
+      sekme = b.dataset.sekme as AltSekme;
+      sekmeBtnler.forEach((d) => d.setAttribute('aria-pressed', String(d === b)));
+      hepsiniCiz();
+    });
+  });
+
+  // 5) Alt tuval etkileşimi: ızgarada galaksiye tıklayınca merkez değişir; galaksi boyunda z seçilir
+  let altSurukle = false;
+  function altEtkilesim(e: PointerEvent, sadeceTik: boolean) {
+    const rect = altTuval.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (sekme === 'izgara' && sadeceTik) {
+      const aAn = 0.45 + 1.45 * izZaman;
+      const aralik = Math.min(rect.width, rect.height) * 0.14 * aAn;
+      const cx = rect.width * 0.5;
+      const cy = rect.height * 0.52;
+      const mGal = izGalaksiler[merkezGalaksi];
+      let enYakin = merkezGalaksi;
+      let enKucuk = Infinity;
+      for (let i = 0; i < izGalaksiler.length; i++) {
+        const gx = cx + (izGalaksiler[i].x - mGal.x) * aralik;
+        const gy = cy + (izGalaksiler[i].y - mGal.y) * aralik;
+        const d = Math.hypot(px - gx, py - gy);
+        if (d < enKucuk) {
+          enKucuk = d;
+          enYakin = i;
+        }
+      }
+      if (enKucuk < Math.max(36, aralik * 0.6)) {
+        merkezGalaksi = enYakin;
+        izgaraCiz();
+      }
+    } else if (sekme === 'galaksi') {
+      const solW = Math.round(rect.width * 0.56);
+      if (px >= 58 && px <= solW - 14) {
+        const oran = (px - 58) / Math.max(1, solW - 14 - 58);
+        seciliZ = Math.max(0.05, Math.min(6, oran * 6));
+        galaksiBoyCiz();
+      }
+    }
+  }
+  altTuval.addEventListener('pointerdown', (e) => {
+    altSurukle = true;
+    altTuval.setPointerCapture(e.pointerId);
+    altEtkilesim(e, true);
+  });
+  altTuval.addEventListener('pointermove', (e) => {
+    if (!altSurukle) return;
+    altEtkilesim(e, false);
+  });
+  const altBirak = () => {
+    altSurukle = false;
+  };
+  altTuval.addEventListener('pointerup', altBirak);
+  altTuval.addEventListener('pointercancel', altBirak);
+
+  const paletDinle = () => hepsiniCiz();
+  window.addEventListener('uzayli:palet', paletDinle);
+
+  kaydiriciGuncelle();
   yenidenHesapla();
   hepsiniCiz();
 
@@ -629,12 +789,9 @@ export function kur(kok: HTMLElement): void {
     },
   });
 
-  // Etkileşim aşamasında kullanılacak durum yardımcıları
-  void merkezGalaksi;
-  void seciliZ;
-
   ayrilirkenYap(() => {
     dongu.durdur();
     ro.disconnect();
+    window.removeEventListener('uzayli:palet', paletDinle);
   });
 }
