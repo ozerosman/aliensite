@@ -1,0 +1,113 @@
+---
+// Rastgele yürüyüşten ısı denklemine simülasyonu. Hesap yayilma.ts, sahne yayilma-sahne.ts.
+---
+
+<figure class="yyl" data-yayilma>
+  <div class="yyl-ust">
+    <div class="yyl-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="oyna" aria-pressed="true">Durdur</button>
+      <button class="dugme" type="button" data-is="tek">Bir daha (tek iz)</button>
+      <button class="dugme" type="button" data-is="geri" aria-pressed="false">Filmi geri sar</button>
+      <button class="dugme" type="button" data-is="sifirla">Sıfırla</button>
+    </div>
+    <div class="yyl-grup" role="group" aria-label="Fırça seçimi">
+      <span class="yyl-etiket">Fırça:</span>
+      <button class="dugme" type="button" data-firca="duvar" aria-pressed="true">Yalıtkan duvar</button>
+      <button class="dugme" type="button" data-firca="sicak" aria-pressed="false">Sıcak</button>
+      <button class="dugme" type="button" data-firca="soguk" aria-pressed="false">Soğuk</button>
+      <button class="dugme" type="button" data-firca="sil" aria-pressed="false">Sil</button>
+    </div>
+  </div>
+
+  <p class="yyl-geri" data-geri-not hidden>
+    Film tersten akıyor: tek yeşil tanecikte fark anlaşılmıyor, ama kalabalığın dağılmış buluttan merkeze geri toplanması hemen göze batıyor.
+  </p>
+
+  <div class="yyl-alan">
+    <canvas class="yyl-kare" data-tuval="tanecik" aria-label="3000 rastgele yürüyüşçü ve bir taneciğin parlak izi"></canvas>
+    <canvas class="yyl-kare" data-tuval="isi" aria-label="İki boyutlu ısı denklemi sıcaklık haritası"></canvas>
+  </div>
+
+  <canvas class="yyl-grafik" data-tuval="grafik" aria-label="Kalabalığın genişliği ve kuramsal karekök 2Dt eğrisi"></canvas>
+
+  <p class="yyl-not">
+    Kabul: birimler seçilmiş (hücre = 1, adım = 1, D = 0,25), gerçek malzeme verisi değil; yalıtkan duvarlar ve dış kenarlar tam yansıtıcıdır.
+  </p>
+</figure>
+
+<style>
+  .yyl {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .yyl-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+  .yyl-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .yyl-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .yyl-geri {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--sicak, var(--vurgu));
+  }
+  .yyl-alan {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .yyl-kare {
+    width: 100%;
+    height: clamp(270px, 40vh, 360px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .yyl-grafik {
+    width: 100%;
+    height: 132px;
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+  }
+  .yyl-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 760px) {
+    .yyl-alan {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-yayilma]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/yayilma-sahne')).kur(kok)),
+      ),
+  );
+</script>
