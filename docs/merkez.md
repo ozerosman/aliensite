@@ -7,7 +7,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
-- **28 Aralık, ek:** 07 (v0.74.0) 08-10 (v0.76.0) , 11-16 (v0.77.0) ve 04 (v0.77.1) yayınlandı. 17-21 (`gece-paketi-2`) v0.78.0'da yayınlandı; 10'un sahnesi 20'de kuruldu. Antigravity'de bekleyen iş yok. v0.75.0 Kuran'da yeni konuya ayrıldı.
+- **28 Aralık, ek:** 07 (v0.74.0) 08-10 (v0.76.0) , 11-16 (v0.77.0) ve 04 (v0.77.1) yayınlandı. 17-21 (`gece-paketi-2`) v0.78.0'da yayınlandı; 10'un sahnesi 20'de kuruldu. Antigravity'de sırada: 22-28 (`paket-3`: Ising, Maxwell 2B, karanlık madde, beyaz cüce, kristal, asit-baz, çizen çemberler). Metinleri Merkez yazar; hepsi tek sürümde ya da ikiye bölünerek yayınlanır. v0.75.0 Kuran'da yeni konuya ayrıldı.
 - **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
 
 ## Bekleyen PR'lar
@@ -130,4 +130,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.77.0 | Altı yeni sayfa | `b8a969c` |
 | v0.77.1 | Osiloskop düşük frekansta beklemiyor | `986ca09` |
 | v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | `737ba3a` |
-| v0.78.1 | Kimya'da menü, yıldızlarda yavaş ses | "v0.78.1" ile başlayan commit |
+| v0.78.1 | Kimya'da menü, yıldızlarda yavaş ses | `82a0098` |
