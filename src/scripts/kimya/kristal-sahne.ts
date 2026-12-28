@@ -174,6 +174,7 @@ export function kur(kok: HTMLElement): void {
   let kristalGrup: THREE.Group | null = null;
   const eskiGeo: THREE.BufferGeometry[] = [];
   const eskiMat: THREE.Material[] = [];
+  const eskiInst: THREE.InstancedMesh[] = [];
 
   if (webglVar()) {
     sahneUyari.hidden = true;
@@ -190,8 +191,10 @@ export function kur(kok: HTMLElement): void {
   function ucBGrupTemizle() {
     if (!kristalGrup) return;
     while (kristalGrup.children.length > 0) kristalGrup.remove(kristalGrup.children[0]);
+    for (const inst of eskiInst) inst.dispose();
     for (const g of eskiGeo) g.dispose();
     for (const m of eskiMat) m.dispose();
+    eskiInst.length = 0;
     eskiGeo.length = 0;
     eskiMat.length = 0;
   }
@@ -240,8 +243,11 @@ export function kur(kok: HTMLElement): void {
           }
         }
       }
-      sahne3b.kamera.position.setLength(Math.max(5.5, sahne3b.kamera.position.length()));
+      sahne3b.kamera.position.setLength(Math.max(6.2, sahne3b.kamera.position.length()));
     } else {
+      if (sahne3b.kamera.position.length() > 5.0) {
+        sahne3b.kamera.position.setLength(3.8);
+      }
       const ekleEgerYok = (liste: [number, number, number][], x: number, y: number, z: number) => {
         if (!liste.some((q) => Math.abs(q[0] - x) < 1e-4 && Math.abs(q[1] - y) < 1e-4 && Math.abs(q[2] - z) < 1e-4)) {
           liste.push([x, y, z]);
@@ -269,6 +275,7 @@ export function kur(kok: HTMLElement): void {
         m4.makeTranslation(konumlar0[i][0], konumlar0[i][1], konumlar0[i][2]);
         inst0.setMatrixAt(i, m4);
       }
+      eskiInst.push(inst0);
       kristalGrup.add(inst0);
     }
     if (konumlar1.length > 0) {
@@ -277,6 +284,7 @@ export function kur(kok: HTMLElement): void {
         m4.makeTranslation(konumlar1[i][0], konumlar1[i][1], konumlar1[i][2]);
         inst1.setMatrixAt(i, m4);
       }
+      eskiInst.push(inst1);
       kristalGrup.add(inst1);
     }
 
@@ -494,15 +502,19 @@ export function kur(kok: HTMLElement): void {
     bCtx.textAlign = 'left';
     bCtx.textBaseline = 'bottom';
     bCtx.fillStyle = braggUyum ? '#7cf5b6' : palet.soluk;
-    bCtx.fillText(
+    const altMetin =
       oyunAktif && !oyunAciklandi
-        ? 'Toz desenindeki piklere tıklayıp d değerlerini ölç'
+        ? w >= 380
+          ? 'Toz desenindeki piklere tıklayıp d değerlerini ölç'
+          : 'Piklere tıklayıp d ölç'
         : braggUyum
-          ? `Tam kat (${yakinTam}λ): dalgalar birleşti`
-          : 'Açıyı çevirip 2d sinθ = nλ katını yakala',
-      10,
-      h - 6,
-    );
+          ? w >= 380
+            ? `Tam kat (${yakinTam}λ): dalgalar birleşti`
+            : `Tam kat (${yakinTam}λ)`
+          : w >= 380
+            ? 'Açıyı çevirip 2d sinθ = nλ katını yakala'
+            : '2d sinθ = nλ katını yakala';
+    bCtx.fillText(altMetin, 10, h - 6);
 
     bCtx.restore();
   }
@@ -765,6 +777,11 @@ export function kur(kok: HTMLElement): void {
     yenileHepsi(true);
   }
 
+  function oyunKontrolEsitle() {
+    aGirdi.value = aSabiti.toFixed(3);
+    for (const b of yapiBtnler) b.setAttribute('aria-pressed', String(b.dataset.yapi === yapi));
+  }
+
   const oyunTikla = () => {
     oyunAktif = !oyunAktif;
     oyunBtn.setAttribute('aria-pressed', String(oyunAktif));
@@ -777,6 +794,7 @@ export function kur(kok: HTMLElement): void {
     } else {
       oyunAciklandi = false;
       oyunSonucEl.textContent = '';
+      oyunKontrolEsitle();
       yenileHepsi(true);
     }
   };
@@ -795,6 +813,7 @@ export function kur(kok: HTMLElement): void {
       oyunAciklandi = true;
       yapi = hedef.yapi;
       aSabiti = hedef.a;
+      oyunKontrolEsitle();
       oyunSonucEl.textContent = `Doğru! ${hedef.ad}, a = ${trSayi(hedef.a, 4)} Å (fark %${trSayi(sapmaYuzde, 1)}).`;
       yenileHepsi(true);
     } else {
@@ -808,6 +827,7 @@ export function kur(kok: HTMLElement): void {
     oyunAciklandi = true;
     yapi = hedef.yapi;
     aSabiti = hedef.a;
+    oyunKontrolEsitle();
     oyunSonucEl.textContent = `Cevap: ${hedef.ad}, a = ${trSayi(hedef.a, 4)} Å.`;
     yenileHepsi(true);
   };
