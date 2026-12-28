@@ -1,0 +1,51 @@
+---
+// SAHNE SAYFASI: sayfa doğrudan sahneyle açılır, sahne ekranı doldurur; yazı yandan açılan defterdedir. Kart haritası yoktur.
+//   Frontmatter'da "duzen: yuzey". <SahneSayfa ad geri={{ad,url}}> <Sahne slot="sahne" /> …defterin yazısı… </SahneSayfa>
+//   Sahne bileşeni kendi görünüşünü getirir; bu dosya yalnız yer açar. --ust: üst çubukların altı (px).
+interface Props { ad: string; geri: { ad: string; url: string } }
+const { ad, geri } = Astro.props;
+---
+<div class="sp" data-sahne-sayfa>
+  <div class="sp-sahne"><slot name="sahne" /></div>
+  <div class="sp-bas"><a href={geri.url}>← {geri.ad}</a><h1>{ad}</h1></div>
+  <button type="button" class="sp-ac" data-sp-ac aria-expanded="false">Defter</button>
+  <aside class="sp-defter yazi" data-sp-defter aria-label={`${ad} defteri`}><button type="button" class="sp-kapat" data-sp-kapat aria-label="Defteri kapat">×</button><slot /></aside>
+</div>
+
+<style is:global>
+  :root[data-yuzey], :root[data-yuzey] body { overflow: hidden; height: 100%; }
+  :root[data-yuzey] :is(footer.alt, body > .hud) { display: none; }
+  .sp { --sp-renk: var(--vurgu); --defter-en: min(560px, 44vw); }
+  .sp:not([data-duz]) { position: fixed; inset: 0; z-index: 5; background: #0b0908; overflow: hidden; }
+  .sp:not([data-duz]) .sp-sahne { position: absolute; inset: 0; }
+  .sp[data-defter-acik]:not([data-duz]) .sp-sahne { right: var(--defter-en); }
+  .sp:not([data-duz]) .sp-bas { position: absolute; left: 26px; top: calc(var(--ust, 74px) + 10px); z-index: 3; pointer-events: none; }
+  .sp-bas a { font-size: 0.95rem; color: var(--sp-renk); pointer-events: auto; } .sp-bas h1 { font-size: 1.9rem; margin: 0.1rem 0 0; text-shadow: 0 2px 12px #000a; }
+  .sp-ac { position: absolute; right: 26px; top: calc(var(--ust, 74px) + 14px); z-index: 3; font: inherit; font-size: 1rem; color: var(--sp-renk); background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0.2rem 0.1rem; cursor: pointer; }
+  .sp[data-defter-acik] .sp-ac { visibility: hidden; }
+  .sp:not([data-duz]) .sp-defter { position: absolute; right: 0; top: calc(var(--ust, 74px) - 4px); bottom: 0; z-index: 4; width: var(--defter-en); box-sizing: border-box; overflow: auto; margin: 0; padding: 1.2rem 1.6rem 2.5rem 4rem; transform: translateX(102%); visibility: hidden; transition: transform 0.35s, visibility 0s 0.35s; }
+  .sp[data-defter-acik]:not([data-duz]) .sp-defter { transform: none; visibility: visible; transition: transform 0.35s; }
+  .sp-kapat { position: sticky; float: right; top: 0; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: none; border: 0; cursor: pointer; z-index: 1; }
+  .sp[data-duz] { max-width: 860px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .sp[data-duz] :is(.sp-sahne, .sp-ac, .sp-kapat) { display: none; }
+  :root[data-anim='kapali'] .sp-defter { transition: none !important; }
+</style>
+
+<script>
+  import { sayfada, ayrilirkenYap } from '../../scripts/sayfa';
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-sahne-sayfa]:not([data-hazir])');
+    if (!kok) return;
+    kok.dataset.hazir = '';
+    const c = document.createElement('canvas');
+    if (!(c.getContext('webgl2') || c.getContext('webgl'))) { kok.setAttribute('data-duz', ''); return; }
+    const h = document.documentElement; h.toggleAttribute('data-yuzey', true);
+    const ust = Math.max(60, ...[...document.querySelectorAll('body > header, body > nav')].map((e) => { const q = e.getBoundingClientRect(); return q.top < 20 && q.height < 220 ? q.bottom : 0; }));
+    kok.style.setProperty('--ust', `${Math.round(ust)}px`);
+    const ac = kok.querySelector<HTMLButtonElement>('[data-sp-ac]')!, d = kok.querySelector<HTMLElement>('[data-sp-defter]')!, k = kok.querySelector<HTMLButtonElement>('[data-sp-kapat]')!;
+    const defter = (v: boolean) => { kok.toggleAttribute('data-defter-acik', v); d.inert = !v; ac.setAttribute('aria-expanded', String(v)); (v ? k : ac).focus({ preventScroll: true }); };
+    d.inert = true;
+    ac.addEventListener('click', () => defter(true)); k.addEventListener('click', () => defter(false));
+    kok.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !d.inert) defter(false); });
+    ayrilirkenYap(() => h.removeAttribute('data-yuzey'));
+  });
+</script>

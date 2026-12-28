@@ -1,35 +1,49 @@
 ---
 baslik: Zarlardan çan eğrisi
-ozet: Tek zar her sayıya eşit şans verir, ama zarları toplayınca çan eğrisi çıkar; Cauchy dağılımında ise bu kural bozulur.
+ozet: Zarları masaya at, toplamına göre üst üste dizilsinler. Çan eğrisi o yığından çıkıyor. Yanındaki fenerde ise hiç çıkmıyor.
+duzen: yuzey
 seviye: giris
 sira: 1
 etiketler: [olasılık, çan eğrisi, merkezi limit teoremi, Cauchy]
 ---
 
-import CanEgrisi from '@/components/matematik/CanEgrisi.astro';
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import ZarMasasi from '@/components/matematik/ZarMasasi.astro';
 
-Zar sayısını ve kaynağı seçip atışları biriktir; toplamların nasıl çan eğrisine oturduğunu ve Cauchy dağılımında neden oturmadığını izle.
+<SahneSayfa ad="Zarlardan çan eğrisi" geri={{ ad: 'Matematik Tezgâhı', url: '/matematik-tezgahi/' }}>
 
-<CanEgrisi />
+<ZarMasasi slot="sahne" />
 
 ## Çan neden çıkıyor?
 
-İki zarda 7'yi veren altı yol var, 2'yi veren yalnız bir. Uçtaki bir toplam için bütün zarların aynı yönde gitmesi gerekiyor, ortadaki toplam içinse yükseklerle düşüklerin birbirini götürmesi yetiyor. Bunun yolu çok daha fazla. Zar sayısı arttıkça bu fark büyüyor ve şekil çana oturuyor.
+İki zarla **Bütün yolları diz**'e bas. 36 yolun hepsi masaya bir kez iniyor. 7'yi veren altı yol var, 2'yi veren yalnız bir. Uçtaki bir toplam için bütün zarların aynı yönde gitmesi gerekiyor; ortadaki için yükseklerle düşüklerin birbirini götürmesi yetiyor. Bunun yolu daha fazla. Zar sayısı arttıkça fark büyüyor ve yığın çana benziyor.
 
-Hileli zarı seç. Tek zarın dağılımı eğri büğrü, ama 20 zarın toplamı yine çana benziyor. Merkezi limit teoremi (central limit theorem) bunu söylüyor: birbirinden bağımsız, varyansı sonlu çok sayıda şeyi toplarsan, tek tekinin şekli unutuluyor.
+Masada olan da bu yolların rastgele seçilmesi. Az atınca yığın çarpık duruyor, attıkça pirinç tele yaklaşıyor.
+
+## Zar hileliyse?
+
+Kırmızı zar altıyı yarı yarıya getiriyor. Tek zarla atınca yığının altı tarafı kule gibi yükseliyor. On kırmızı zarın toplamı ise yine çana benziyor, yalnız sağa kaymış. Merkezi limit teoremi (central limit theorem) bunu söylüyor: birbirinden bağımsız, varyansı sonlu çok sayıda şeyi toplarsan tek tekinin şekli unutuluyor.
 
 ## Genişlik
 
-$n$ zarın toplamının ortalaması $n$ ile büyüyor, standart sapması ise $\sqrt{n}$ ile:
+$n$ zarın toplamının ortalaması $n$ ile büyüyor, standart sapması $\sqrt{n}$ ile:
 
 $$\text{ortalama} = 3{,}5\,n, \qquad \sigma = \sqrt{\tfrac{35}{12}\,n}$$
 
-Varyanslar toplanıyor, sapmalar değil; karekök buradan. Toplamı $n$'ye bölüp ortalama alınca dağılım $1/\sqrt{n}$ kadar daralıyor. Bir ölçümü 100 kez tekrarlayınca hatanın 10 kat küçülmesi bu.
+Varyanslar toplanıyor, sapmalar değil; karekök buradan geliyor. Toplamı $n$'ye bölüp ortalama alınca dağılım $1/\sqrt{n}$ kadar daralıyor. Bir ölçümü 100 kez tekrarlayınca hatanın 10 kat küçülmesi bu.
 
-"Standart sapma" eksenine geçip zar sayısını değiştir: çan yerinde duruyor, şekil ona yaklaşıyor.
+## Kuralın tutmadığı yer: fener
 
-## Kuralın tutmadığı yer
+**Fener**'e geç. Çizginin 10 cm gerisinde duruyor ve her seferinde rastgele bir yöne yanıyor; bütün açıların şansı eşit. Işığın çizgiye vurduğu yer
 
-Cauchy'yi seç. Burada toplam yerine ortalamayı çiziyorum. Zar sayısını 30 yapsan da şekil daralmıyor. Arada bir o kadar büyük bir sayı geliyor ki bütün ortalamayı tek başına çekiyor. Teoremin "varyansı sonlu" koşulu süs değil.
+$$x = d\,\tan\theta$$
 
-Bu dağılım fizikte de var: rezonansın tepesi ve bir atom çizgisinin doğal şekli aynı eğri, orada adı Lorentz.
+Açı 90°'ye yaklaşınca tanjant patlıyor ve ışık metrelerce öteye gidiyor. Bu yüzden ortalama almak işe yaramıyor: 30 ışığın ortalamasını alsan da yığın tek ışığınkiyle aynı genişlikte kalıyor. Arada bir öyle uzağa giden bir ışık geliyor ki bütün ortalamayı tek başına çekiyor. Teoremdeki "varyansı sonlu" koşulu burada bozuluyor.
+
+Bu dağılımın adı Cauchy. Fizikte de var: rezonansın tepesi ve bir atom çizgisinin doğal şekli aynı eğri, orada adı Lorentz.
+
+## Masada neyi basitleştirdim?
+
+Zarın kaç geleceğini bilgisayarın rastgele sayısı seçiyor. Yuvarlanma, o yüz üste gelecek biçimde canlandırılıyor; zarı nasıl fırlattığın sonucu değiştirmiyor. Yığın büyüyünce bir sıra birden çok atışı temsil ediyor, kaç olduğu yukarıda yazıyor.
+
+</SahneSayfa>
