@@ -117,7 +117,7 @@ export function kur(kok: HTMLElement): void {
     lamCikti.textContent = `${Math.round(dalgaBoyu)} hücre`;
     fazCikti.textContent = `${Math.round(fazFarki)}°`;
     fazKutu.hidden = aktifDuzen !== 'iki';
-    gorunumBtn.textContent = ortalamaMod ? 'Görünüm: Ortalama (E²)' : 'Görünüm: Alan (E_z)';
+    gorunumBtn.textContent = ortalamaMod ? 'Görünüm: Ortalama' : 'Görünüm: Anlık alan';
     gorunumBtn.setAttribute('aria-pressed', String(ortalamaMod));
   }
 
@@ -239,67 +239,71 @@ export function kur(kok: HTMLElement): void {
 
   function dokuyuDoldur() {
     const { nx, ny, ez, ortEz2, malzeme, eps, katman } = durum;
-    const n = nx * ny;
-    for (let idx = 0; idx < n; idx++) {
-      const p4 = idx << 2;
-      const mat = malzeme[idx];
-      if (mat === MALZEME_METAL) {
-        piksel[p4] = 152;
-        piksel[p4 + 1] = 166;
-        piksel[p4 + 2] = 184;
-        piksel[p4 + 3] = 255;
-        continue;
-      }
+    const xSag = nx - katman;
+    const yAlt = ny - katman;
 
-      let rC = 14;
-      let gC = 20;
-      let bC = 30;
-
-      if (mat === MALZEME_CAM) {
-        const tint = Math.min(1, (Math.sqrt(eps[idx]) - 1) / 2);
-        rC += 18 + tint * 18;
-        gC += 34 + tint * 30;
-        bC += 52 + tint * 44;
-      } else if (mat === MALZEME_SOGURUCU) {
-        rC = 28;
-        gC = 20;
-        bC = 26;
-      }
-
-      if (ortalamaMod) {
-        const s = Math.sqrt(ortEz2[idx]) * 4.2;
-        const a = s / (1 + s);
-        rC += a * 240;
-        gC += a * 185;
-        bC += a * 70;
-      } else {
-        const v = ez[idx] * 2.8;
-        const h = v / (1 + Math.abs(v));
-        if (h >= 0) {
-          rC += h * 235;
-          gC += h * 130;
-          bC += h * 35;
-        } else {
-          const e = -h;
-          rC += e * 24;
-          gC += e * 155;
-          bC += e * 235;
+    for (let y = 0; y < ny; y++) {
+      const satir = y * nx;
+      const kenarY = y < katman || y >= yAlt;
+      for (let x = 0; x < nx; x++) {
+        const idx = satir + x;
+        const p4 = idx << 2;
+        const mat = malzeme[idx];
+        if (mat === MALZEME_METAL) {
+          piksel[p4] = 152;
+          piksel[p4 + 1] = 166;
+          piksel[p4 + 2] = 184;
+          piksel[p4 + 3] = 255;
+          continue;
         }
-      }
 
-      // Kenar PML bölgesini hafifçe karart ki soğurucu sınır sezilsin
-      const y = (idx / nx) | 0;
-      const x = idx - y * nx;
-      if (x < katman || x >= nx - katman || y < katman || y >= ny - katman) {
-        rC *= 0.78;
-        gC *= 0.78;
-        bC *= 0.78;
-      }
+        let rC = 14;
+        let gC = 20;
+        let bC = 30;
 
-      piksel[p4] = Math.min(255, Math.max(0, rC | 0));
-      piksel[p4 + 1] = Math.min(255, Math.max(0, gC | 0));
-      piksel[p4 + 2] = Math.min(255, Math.max(0, bC | 0));
-      piksel[p4 + 3] = 255;
+        if (mat === MALZEME_CAM) {
+          const tint = Math.min(1, (eps[idx] - 1) * 0.14);
+          rC += 18 + tint * 18;
+          gC += 34 + tint * 30;
+          bC += 52 + tint * 44;
+        } else if (mat === MALZEME_SOGURUCU) {
+          rC = 28;
+          gC = 20;
+          bC = 26;
+        }
+
+        if (ortalamaMod) {
+          const s = Math.sqrt(ortEz2[idx]) * 4.2;
+          const a = s / (1 + s);
+          rC += a * 240;
+          gC += a * 185;
+          bC += a * 70;
+        } else {
+          const v = ez[idx] * 2.8;
+          const h = v / (1 + Math.abs(v));
+          if (h >= 0) {
+            rC += h * 235;
+            gC += h * 130;
+            bC += h * 35;
+          } else {
+            const e = -h;
+            rC += e * 24;
+            gC += e * 155;
+            bC += e * 235;
+          }
+        }
+
+        if (kenarY || x < katman || x >= xSag) {
+          rC *= 0.78;
+          gC *= 0.78;
+          bC *= 0.78;
+        }
+
+        piksel[p4] = Math.min(255, Math.max(0, rC | 0));
+        piksel[p4 + 1] = Math.min(255, Math.max(0, gC | 0));
+        piksel[p4 + 2] = Math.min(255, Math.max(0, bC | 0));
+        piksel[p4 + 3] = 255;
+      }
     }
     araCtx.putImageData(imgData, 0, 0);
   }
@@ -391,8 +395,8 @@ export function kur(kok: HTMLElement): void {
     ctx.textBaseline = 'top';
     ctx.fillStyle = palet.metin;
     ctx.textAlign = 'left';
-    ctx.fillText(ortalamaMod ? 'Zaman ortalaması <E_z²>' : 'Elektrik alanı E_z', 10, 5);
-    if (w >= 460) {
+    ctx.fillText(ortalamaMod ? 'Zaman ortalaması ⟨Ez²⟩' : 'Elektrik alanı Ez', 10, 5);
+    if (w >= 480) {
       ctx.fillStyle = palet.soluk;
       ctx.textAlign = 'right';
       ctx.fillText('Çiz: fırça · Halkaları sürükle: anten / ölçüm noktası', w - 10, 5);
@@ -403,7 +407,7 @@ export function kur(kok: HTMLElement): void {
   function probCiz() {
     const [w, h] = tuvalHazirla(probTuval, probCtx);
     if (w < 80 || h < 50) return;
-    const sol = 46;
+    const sol = 60;
     const sag = w - 12;
     const ust = 22;
     const alt = h - 10;
@@ -428,7 +432,7 @@ export function kur(kok: HTMLElement): void {
       if (a > tepe) tepe = a;
     }
 
-    // E_z(t) eğrisi
+    // Ez(t) eğrisi
     if (probDolu > 1) {
       probCtx.strokeStyle = '#7cf5b6';
       probCtx.lineWidth = 1.8;
@@ -447,15 +451,15 @@ export function kur(kok: HTMLElement): void {
     probCtx.fillStyle = palet.soluk;
     probCtx.textAlign = 'right';
     probCtx.textBaseline = 'middle';
-    probCtx.fillText(`+${trSayi(tepe, 2)}`, sol - 5, ust + 6);
-    probCtx.fillText('0', sol - 5, midY);
-    probCtx.fillText(`−${trSayi(tepe, 2)}`, sol - 5, alt - 6);
+    probCtx.fillText(`+${trSayi(tepe, 2)}`, sol - 6, ust + 6);
+    probCtx.fillText('0', sol - 6, midY);
+    probCtx.fillText(`−${trSayi(tepe, 2)}`, sol - 6, alt - 6);
 
     probCtx.fillStyle = palet.metin;
     probCtx.textAlign = 'left';
     probCtx.textBaseline = 'top';
     const son = probDolu > 0 ? probTampon[(probYaz - 1 + PROB_N) % PROB_N] : 0;
-    probCtx.fillText(`Ölçüm noktası E_z(t) = ${trSayi(son, 3)}`, sol + 4, 3);
+    probCtx.fillText(`Ölçüm noktası Ez(t) = ${trSayi(son, 3)}`, sol + 4, 3);
     probCtx.restore();
   }
 
@@ -572,8 +576,10 @@ export function kur(kok: HTMLElement): void {
       }
       if (bulunan >= 0) {
         surukleme = { tur: 'anten', idx: bulunan };
+        durum.ortEz2.fill(0);
       } else if (icinde) {
         surukleme = { tur: 'firca' };
+        durum.ortEz2.fill(0);
         fircaUygula(u, v);
       } else {
         return;
