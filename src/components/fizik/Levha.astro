@@ -91,7 +91,7 @@
   }
   .lv-isaretler {
     position: relative;
-    height: 1.85rem;
+    min-height: 3.1rem;
     margin: 0 0.4rem;
   }
   .lv-isaretler :global(.lv-isaret) {
@@ -108,9 +108,27 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  .lv-isaretler :global(.lv-isaret.lv-alt-satir) {
+    top: 1.55rem;
+  }
   .lv-isaretler :global(.lv-isaret:hover) {
     color: var(--metin);
     border-color: var(--vurgu);
+  }
+  @media (max-width: 560px) {
+    .lv-isaretler {
+      position: static;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin: 0;
+    }
+    .lv-isaretler :global(.lv-isaret),
+    .lv-isaretler :global(.lv-isaret.lv-alt-satir) {
+      position: static;
+      transform: none;
+    }
   }
   .lv-not {
     margin: 0;

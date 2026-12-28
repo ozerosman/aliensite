@@ -119,7 +119,7 @@ export function kur(kok: HTMLElement): void {
     if (sesCtx.state === 'suspended') void sesCtx.resume();
     if (sesOsc && sesKazanc) {
       const hedefHz = itme.frekans * SES_TABAN_HZ;
-      const hedefKazanc = surekliTitret ? 0.11 : 0.0;
+      const hedefKazanc = surekliTitret && !document.hidden ? 0.11 : 0.0;
       sesOsc.frequency.setTargetAtTime(hedefHz, sesCtx.currentTime, 0.03);
       sesKazanc.gain.setTargetAtTime(hedefKazanc, sesCtx.currentTime, 0.04);
     }
@@ -140,7 +140,7 @@ export function kur(kok: HTMLElement): void {
     frekCikti.textContent = `${trSayi(itme.frekans, 3)} (${Math.round(hz)} Hz)`;
   }
 
-  // Öz frekans işaretlerini kaydırıcının altında kur (kare / daireye göre güncellenir)
+  // Öz frekans işaretlerini kaydırıcının altında kur (yakın modlar ikinci satıra kayar, çakışmaz)
   const isaretDinleyiciler: Array<[HTMLButtonElement, () => void]> = [];
   function isaretleriKur() {
     for (const [b, fn] of isaretDinleyiciler) b.removeEventListener('click', fn);
@@ -148,12 +148,18 @@ export function kur(kok: HTMLElement): void {
     isaretKap.replaceChildren();
 
     const liste = durum.sekil === 'kare' ? KARE_MODLAR : DAIRE_MODLAR;
+    let sonUstOran = -100;
     for (const m of liste) {
       if (m.f < F_MIN || m.f > F_MAX) continue;
       const oran = ((m.f - F_MIN) / (F_MAX - F_MIN)) * 100;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lv-isaret';
+      if (oran - sonUstOran < 11) {
+        btn.classList.add('lv-alt-satir');
+      } else {
+        sonUstOran = oran;
+      }
       btn.style.left = `${oran.toFixed(2)}%`;
       btn.title = `${m.ad}: ${trSayi(m.f, 3)}`;
       btn.textContent = m.ad;
@@ -175,7 +181,6 @@ export function kur(kok: HTMLElement): void {
 
   function dokuyuDoldur() {
     const { n, u, maske } = durum;
-    // Görsel yükseklik ölçeği: hem hafif vurma hem güçlü rezonans belirgin görünsün
     const olcek = durum.tepeGenlik > 0.25 ? 1.5 / Math.min(2.2, durum.tepeGenlik) : 3.2;
 
     for (let j = 0; j < n; j++) {
@@ -188,7 +193,6 @@ export function kur(kok: HTMLElement): void {
 
         if (maske[idx] === 0) {
           if (durum.sekil === 'daire') {
-            // Daire dışında saydam, tam kenarda ince çerçeve
             const kenar =
               (i > 0 && maske[idx - 1] === 1) ||
               (i < n - 1 && maske[idx + 1] === 1) ||
@@ -203,7 +207,6 @@ export function kur(kok: HTMLElement): void {
               piksel[p4 + 3] = 0;
             }
           } else {
-            // Kare kenar çerçevesi
             piksel[p4] = 95;
             piksel[p4 + 1] = 112;
             piksel[p4 + 2] = 135;
@@ -214,13 +217,13 @@ export function kur(kok: HTMLElement): void {
 
         const iSol = i > 0 ? i - 1 : i;
         const iSag = i < n - 1 ? i + 1 : i;
-        const h = Math.tanh(u[idx] * olcek);
+        const ham = u[idx] * olcek;
+        // Hızlı yumuşak doyma (Math.tanh yerine kare başına ~5× hızlı)
+        const h = ham / (1 + Math.abs(ham));
         const gx = (u[satir + iSag] - u[satir + iSol]) * olcek * 2.4;
         const gy = (u[jAlt + i] - u[jUst + i]) * olcek * 2.4;
-        // Üst-soldan gelen yumuşak yönlü ışıkla kabartma gölgesi
         const golge = Math.max(0.55, Math.min(1.45, 1.0 - gx * 0.42 - gy * 0.48));
 
-        // Taban levha rengi koyu lacivert-gri; artı yükseklik sıcak altın/mercan, eksi serin camgöbeği
         let rC = 28;
         let gC = 36;
         let bC = 48;
@@ -253,7 +256,6 @@ export function kur(kok: HTMLElement): void {
     const yanPay = 20;
     const maksGen = Math.max(80, w - 2 * yanPay);
     const maksYuk = Math.max(80, h - ustPay - altPay);
-    // Hafif eğik üstten görünüm: yükseklik ≈ 0,84 × genişlik
     pGen = Math.min(maksGen, maksYuk / 0.84);
     pYuk = pGen * 0.84;
     pSol = Math.round((w - pGen) * 0.5);
@@ -264,7 +266,6 @@ export function kur(kok: HTMLElement): void {
     ctx.save();
     ctx.font = YAZI;
 
-    // Hafif eğik duruşu vurgulayan alt levha kalınlığı ve gölgesi
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     if (durum.sekil === 'daire') {
       ctx.beginPath();
@@ -274,10 +275,8 @@ export function kur(kok: HTMLElement): void {
       ctx.fillRect(pSol + 4, pUst + pYuk, pGen, 9);
     }
 
-    // ImageData dokusunu hafif eğik alana çiz
     ctx.drawImage(araTuval, pSol, pUst, pGen, pYuk);
 
-    // 6000 kum tanesi (düğüm çizgilerinde birikir)
     ctx.fillStyle = '#f6ead0';
     const { kumSayisi, kumX, kumY } = durum;
     for (let k = 0; k < kumSayisi; k++) {
@@ -286,7 +285,6 @@ export function kur(kok: HTMLElement): void {
       ctx.fillRect(px - 0.8, py - 0.8, 1.7, 1.7);
     }
 
-    // Sürekli titretme noktası (sürüklenebilir halka)
     const sx = pSol + itme.x * pGen;
     const sy = pUst + itme.y * pYuk;
     ctx.strokeStyle = surekliTitret ? r.sicak || '#ffd08a' : r.soluk;
@@ -299,14 +297,17 @@ export function kur(kok: HTMLElement): void {
     ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Üst köşe bilgileri (en az 14 px)
+    // Üst köşe bilgileri (genişliğe göre kısalt, birbirine binmesin)
     ctx.fillStyle = r.soluk;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
     ctx.fillText(durum.sekil === 'kare' ? 'Kare zar' : 'Daire zar (yaklaşık)', 12, 6);
-    if (w >= 430) {
+    if (w >= 660) {
       ctx.textAlign = 'right';
       ctx.fillText('Tıkla/sürükle: vur · Halkayı sürükle: titretme noktası', w - 12, 6);
+    } else if (w >= 430) {
+      ctx.textAlign = 'right';
+      ctx.fillText('Tıkla: vur · Halkayı sürükle', w - 12, 6);
     }
 
     ctx.restore();
@@ -331,7 +332,6 @@ export function kur(kok: HTMLElement): void {
       ciz();
       const sureMs = performance.now() - bas;
 
-      // 60 kare/s hedefi: 20 kare ortalaması 13 ms'yi aşarsa 129 → 97'ye düş
       if (durum.n > 97) {
         kareSureToplam += sureMs;
         kareSayac++;
@@ -347,7 +347,6 @@ export function kur(kok: HTMLElement): void {
         }
       }
 
-      // Sürekli titretme kapalı ve dalga tamamen söndüyse boşuna çizme
       if (!surekliTitret && durum.tepeGenlik < 1e-5) {
         dongu.durdur();
       }
@@ -355,55 +354,63 @@ export function kur(kok: HTMLElement): void {
   });
 
   // ================================================================ ETKİLEŞİM
-  function tuvalKoord(e: PointerEvent): { u: number; v: number; px: number; py: number } {
+  function surmeKonumKoy(u: number, v: number) {
+    if (durum.sekil === 'daire') {
+      const dx0 = u - 0.5;
+      const dy0 = v - 0.5;
+      const r = Math.hypot(dx0, dy0);
+      if (r > 0.44) {
+        itme.x = 0.5 + (dx0 / r) * 0.44;
+        itme.y = 0.5 + (dy0 / r) * 0.44;
+        return;
+      }
+    }
+    itme.x = u;
+    itme.y = v;
+  }
+
+  function tuvalKoord(e: PointerEvent): { u: number; v: number; px: number; py: number; icinde: boolean } {
     const rect = tuval.getBoundingClientRect();
     const px = rect.width > 0 ? ((e.clientX - rect.left) / rect.width) * tuval.clientWidth : 0;
     const py = rect.height > 0 ? ((e.clientY - rect.top) / rect.height) * tuval.clientHeight : 0;
-    const u = Math.max(0.04, Math.min(0.96, (px - pSol) / Math.max(1, pGen)));
-    const v = Math.max(0.04, Math.min(0.96, (py - pUst) / Math.max(1, pYuk)));
-    return { u, v, px, py };
+    const hamU = (px - pSol) / Math.max(1, pGen);
+    const hamV = (py - pUst) / Math.max(1, pYuk);
+    const icinde =
+      durum.sekil === 'daire'
+        ? Math.hypot(hamU - 0.5, hamV - 0.5) <= 0.5
+        : hamU >= 0 && hamU <= 1 && hamV >= 0 && hamV <= 1;
+    const u = Math.max(0.04, Math.min(0.96, hamU));
+    const v = Math.max(0.04, Math.min(0.96, hamV));
+    return { u, v, px, py, icinde };
   }
 
   function pointerDown(e: PointerEvent) {
     if (aktifPointerId !== null) return;
-    aktifPointerId = e.pointerId;
-    tuval.setPointerCapture(e.pointerId);
-    const { u, v, px, py } = tuvalKoord(e);
+    const { u, v, px, py, icinde } = tuvalKoord(e);
     const sx = pSol + itme.x * pGen;
     const sy = pUst + itme.y * pYuk;
 
     if (Math.hypot(px - sx, py - sy) < 18) {
       modSurukle = 'surme';
-      itme.x = u;
-      itme.y = v;
-    } else {
+      surmeKonumKoy(u, v);
+    } else if (icinde) {
       modSurukle = 'vur';
       vur(durum, u, v, 0.75, 0.045);
+    } else {
+      return;
     }
+    aktifPointerId = e.pointerId;
+    tuval.setPointerCapture(e.pointerId);
     if (document.documentElement.dataset.anim !== 'kapali') dongu.baslat();
     ciz();
   }
 
   function pointerMove(e: PointerEvent) {
     if (e.pointerId !== aktifPointerId) return;
-    const { u, v } = tuvalKoord(e);
+    const { u, v, icinde } = tuvalKoord(e);
     if (modSurukle === 'surme') {
-      if (durum.sekil === 'daire') {
-        const dx0 = u - 0.5;
-        const dy0 = v - 0.5;
-        const r = Math.hypot(dx0, dy0);
-        if (r > 0.44) {
-          itme.x = 0.5 + (dx0 / r) * 0.44;
-          itme.y = 0.5 + (dy0 / r) * 0.44;
-        } else {
-          itme.x = u;
-          itme.y = v;
-        }
-      } else {
-        itme.x = u;
-        itme.y = v;
-      }
-    } else {
+      surmeKonumKoy(u, v);
+    } else if (icinde) {
       vur(durum, u, v, 0.35, 0.04);
     }
     ciz();
@@ -470,7 +477,6 @@ export function kur(kok: HTMLElement): void {
       maskeKur(durum, yeniSekil);
       sustur(durum);
       kumSerp(durum);
-      // Daire modunda sürme noktası içeride kalsın
       if (yeniSekil === 'daire') {
         const dx0 = itme.x - 0.5;
         const dy0 = itme.y - 0.5;
@@ -489,11 +495,13 @@ export function kur(kok: HTMLElement): void {
     sekilDinleyiciler.push([btn, fn]);
   }
 
+  const gorunurlukDegis = () => sesiGuncelle();
   const paletGuncelle = () => {
     palet = renkler(kok);
     ciz();
   };
   const yenidenCiz = () => ciz();
+  document.addEventListener('visibilitychange', gorunurlukDegis);
   window.addEventListener('resize', yenidenCiz);
   window.addEventListener('uzayli:palet', paletGuncelle);
   ayarDegisince(yenidenCiz);
@@ -518,6 +526,7 @@ export function kur(kok: HTMLElement): void {
       void sesCtx.close().catch(() => {});
       sesCtx = null;
     }
+    document.removeEventListener('visibilitychange', gorunurlukDegis);
     tuval.removeEventListener('pointerdown', pointerDown);
     tuval.removeEventListener('pointermove', pointerMove);
     tuval.removeEventListener('pointerup', pointerUp);
