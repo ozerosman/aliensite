@@ -330,7 +330,7 @@ export function kur(kok: HTMLElement): void {
     } else {
       const cy = a.kubit === 1 ? telY1 : telY2;
       const etiket = kapiEtiketi(a);
-      const gen = Math.max(kutuW, etiket.length > 3 ? Math.min(58, sutunAdim - 4) : 30);
+      const gen = Math.max(kutuW, etiket.length > 3 ? Math.min(72, sutunAdim - 4) : 30);
       ctx.fillStyle = r.zemin;
       ctx.strokeStyle = r.vurgu;
       ctx.lineWidth = 1.8;
@@ -584,7 +584,7 @@ export function kur(kok: HTMLElement): void {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     const altY = Math.min(h - 18, cy + R + 24);
-    ctx.fillText(`${baslik} · |r|=${trSayi(boy, 2)}`, cx, altY);
+    ctx.fillText(`${baslik} · okun boyu ${trSayi(boy, 2)}`, cx, altY);
     ctx.restore();
   }
 

@@ -1,7 +1,8 @@
 ---
 baslik: İki kübit ve dolanıklık
 ozet: İki kübitlik devreni kapılarla kur; dolanıklık arttıkça iki Bloch okunun nasıl kısaldığını ve ölçümlerin nasıl birbirine bağlandığını gör.
-sira: 4
+seviye: ileri
+sira: 12
 etiketler: [kuantum, kübit, dolanıklık, Bell, CHSH]
 ---
 
@@ -10,3 +11,29 @@ import IkiKubit from '@/components/kubit/IkiKubit.astro';
 Kapıları raflardan hatlara sürükleyip kendi iki kübitlik devreni kur; dolanıklıkla kısalan Bloch oklarını ve CHSH sınırının aşılışını doğrudan ölç.
 
 <IkiKubit />
+
+## Neden dört sayı?
+
+Tek kübitin iki basamağı var. İki kübitin dört: 00, 01, 10, 11. Durumu yazmak için dört karmaşık genlik gerekiyor. Alttaki çubukların boyu olasılık, rengi faz.
+
+"Ayrık durum"u seç. İki ok da kürenin yüzeyine kadar uzanıyor: her kübitin kendi durumu var, ikisini ayrı ayrı anlatabiliyorum.
+
+"Bell"i seç. Okların ikisi de sıfıra iniyor. İkisi hakkında birlikte her şeyi biliyorum, ama teker teker hiçbir şey söyleyemiyorum. Birini ölçersem yarı yarıya rastgele çıkıyor. Dolanıklık (entanglement) bu.
+
+$$C = 2\,|c_{00}c_{11} - c_{01}c_{10}|$$
+
+$C$ sıfırsa durum ayrılabiliyor, birse tam dolanık. "Yarım dolanık"ta oklar kısalıyor ama yok olmuyor.
+
+## Birbirine bağlı sonuçlar
+
+Bell durumunda iki eksenin açısını eşit yap ve 1000 kez ölç: sonuçlar hep aynı çıkıyor. Bunda şaşılacak bir şey yok; bir çift eldiveni iki kutuya koysam da öyle olurdu.
+
+Asıl fark açılar değişince çıkıyor. Sonuçlar baştan belliyse, dört açıyla yapılan CHSH toplamı hiçbir düzenle 2'yi geçemiyor. Kuantum ise $2\sqrt{2} \approx 2{,}83$ veriyor. Deneyler de 2'nin üstünde buldu; 2022 Nobel Fizik Ödülü bu deneylere verildi. Eldiven açıklaması böyle eleniyor.
+
+## Haber gönderilir mi?
+
+Gönderilemez. Ben kendi kübitime ne yaparsam yapayım, senin tarafındaki sonuçlar yarı yarıya kalıyor. Bağ ancak iki listeyi yan yana koyunca görünüyor, onun için de listelerin olağan bir yoldan gelmesi gerekiyor.
+
+## Burada olmayanlar
+
+Kapılar ve ölçümler hatasız, kübitler çevresinden tamamen yalıtılmış. Gerçek bir çipte ikisi de böyle değil.

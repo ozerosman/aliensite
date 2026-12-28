@@ -25,7 +25,9 @@ const YAZI = '14px "JetBrains Mono Variable", ui-monospace, monospace';
 const SES_TABAN_HZ = 220; // 1 birim frekans = 220 Hz
 const F_MIN = 0.5;
 const F_MAX = 2.4;
-const ADIM_KARE_BASINA = 6; // her animasyon karesinde PDE adımı
+const HIZ = 1.4; // zar zamanı / gerçek saniye
+const KUM_HZ = 60; // kum adımı / saniye
+const EN_COK_ADIM = 24;
 
 function trSayi(x: number, basamak = 2): string {
   const s = x.toFixed(basamak).replace('.', ',');
@@ -84,6 +86,8 @@ export function kur(kok: HTMLElement): void {
   araTamponKur(durum.n);
 
   // 60 kare/s hedefi için kare süresi ölçümü
+  let zarBirikim = 0;
+  let kumBirikim = 0;
   let kareSureToplam = 0;
   let kareSayac = 0;
 
@@ -316,18 +320,23 @@ export function kur(kok: HTMLElement): void {
   const dongu = donguKur({
     eleman: kok,
     otomatik: animAcik(),
-    adim: () => {
+    adim: (gecen) => {
       if (document.documentElement.dataset.anim === 'kapali') {
         dongu.durdur();
         return;
       }
       const bas = performance.now();
       const aktifItme = surekliTitret ? itme : null;
-      for (let s = 0; s < ADIM_KARE_BASINA; s++) {
+      // Ekran 60 da olsa 144 Hz de olsa zar aynı hızda titresin
+      zarBirikim = Math.min(zarBirikim + gecen * HIZ, EN_COK_ADIM * durum.dt);
+      while (zarBirikim >= durum.dt) {
         adim(durum, aktifItme);
+        zarBirikim -= durum.dt;
       }
-      if (durum.tepeGenlik > 1e-4) {
-        kumAdim(durum, 0.02);
+      kumBirikim = Math.min(kumBirikim + gecen * KUM_HZ, 4);
+      while (kumBirikim >= 1) {
+        if (durum.tepeGenlik > 1e-4) kumAdim(durum, 0.02);
+        kumBirikim -= 1;
       }
       ciz();
       const sureMs = performance.now() - bas;

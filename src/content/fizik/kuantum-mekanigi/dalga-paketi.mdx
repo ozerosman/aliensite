@@ -1,6 +1,7 @@
 ---
 baslik: Dalga paketi ve tünel
 ozet: Bir kuantum dalga paketini kendi çizdiğin engele fırlat; bir kısmı geri dönerken bir kısmı duvarın öbür yanına geçer.
+seviye: orta
 sira: 3
 etiketler: [kuantum, dalga paketi, tünelleme, Schrödinger]
 ---
@@ -10,3 +11,30 @@ import DalgaPaketi from '@/components/kuantum/DalgaPaketi.astro';
 Bir dalga paketini hazır ya da fareyle çizdiğin engele fırlat; faz rengiyle dalganın engelden nasıl bölünüp öbür yana geçtiğini izle.
 
 <DalgaPaketi />
+
+## Ne görüyorum?
+
+Dolu alanın yüksekliği $|\psi|^2$, yani parçacığı orada bulma olasılığı. Rengi dalganın fazı. Kesikli çizgi paketin enerjisi, gri şekil duvar.
+
+Klasik bir top için hesap kısa: enerjisi duvardan azsa geri döner, çoksa geçer. Kuantumda ikisi de olmuyor. Dalga duvarın içinde birden kesilmiyor, üstel olarak sönüyor. Duvar yeterince inceyse öbür yüzünde hâlâ sıfırdan büyük ve oradan yoluna devam ediyor. Buna tünelleme (tunneling) deniyor.
+
+Engelin enini 1'den 2'ye çıkar, geçen kısmın ne kadar düştüğüne bak. Geçme olasılığı kalınlıkla üstel azalıyor. Taramalı tünelleme mikroskobu bu duyarlılığı kullanıyor: iğne yüzeye bir atom boyu yaklaşınca akım kat kat artıyor.
+
+## Parçacık ikiye mi bölündü?
+
+Hayır. Dalga bölünüyor, parçacık değil. "Ölç"e bastıkça her seferinde tek bir nokta çıkıyor, ya solda ya sağda. Çok kez basınca noktalar dalganın şeklini dolduruyor.
+
+## Formül neden tam tutmuyor?
+
+Yanda yazan formül tek bir enerjisi olan, sonsuz uzun bir dalga için. Benim paketim sonlu, bu yüzden içinde farklı hızlar var ve her biri duvardan farklı oranda geçiyor. Genişliği σ'yı büyüt: hızlar birbirine yaklaşıyor, iki sayı da birbirine yaklaşıyor. Konumu daraltınca hızın dağılması, belirsizlik ilkesinin kendisi.
+
+## Denenecekler
+
+- Hızı artırıp enerjiyi duvarın üstüne çıkar. Yine de bir kısmı geri dönüyor.
+- "Basamak"ı seç, enerji çizgisi basamağın üstüne çıkana kadar hızı artır. Klasik top yavaşlayıp devam ederdi, dalganın bir kısmı yansıyor.
+- "Yay"da paket bir sarkaç gibi gidip geliyor.
+- Fareyle kendi duvarını çiz.
+
+## Burada olmayanlar
+
+Tek boyut ve tek parçacık var. Birimleri $\hbar = m = 1$ olacak şekilde seçtim. Ekranın dışına çıkan dalgayı yutan bir bölge koydum, yoksa kenardan geri dönerdi.

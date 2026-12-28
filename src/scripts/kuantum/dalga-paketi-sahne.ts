@@ -152,7 +152,8 @@ export function kur(kok: HTMLElement): void {
   }
 
   function sayilariGuncelle() {
-    const bol = aktifDuvar === 'tek' ? en * 0.5 : 0;
+    // iki engelde "geçen", ikinci engelin arkasında kalan demek (merkez = en/2 + 1,4)
+    const bol = aktifDuvar === 'tek' ? en * 0.5 : aktifDuvar === 'iki' ? en + 1.4 : 0;
     bolgeOlasilik(durum, bol, true, bolgeSonuc);
     solSayi.textContent = trYuzde(bolgeSonuc.sol);
     sagSayi.textContent = trYuzde(bolgeSonuc.sag);

@@ -20,7 +20,7 @@ import {
 
 const YAZI = '14px "JetBrains Mono Variable", ui-monospace, monospace';
 const DALGA_N = 1400;
-const IZGARA_N = 17; // 17×17 uzay-zaman ızgarası
+const IZGARA_N = 27; // 27×27 uzay-zaman ızgarası
 const KESIK_ISCO = [4, 4];
 const KESIK_YOK: number[] = [];
 
@@ -74,6 +74,11 @@ export function kur(kok: HTMLElement): void {
   let uzaklikMpc = sinirliSayi(dGirdi.value, 10, 1000, 410);
   let pencere: PencereAyar = pencereHesapla(m1, m2, uzaklikMpc);
   let tGecen = 0;
+  const yavasGirdi = kok.querySelector<HTMLInputElement>('[data-g="yavas"]')!;
+  /** Yavaş çekim: en hızlı anda yörünge saniyede 5 tur görünsün (dalga frekansı bunun iki katı). */
+  const yavasKat = () => (yavasGirdi.checked ? Math.max(1, Math.ceil(pencere.fSon / 10)) : 1);
+  /** Yavaş çekimde en çok 20 saniye izlenecek kadar sondan başlar. */
+  const oynatBasi = () => Math.max(0, pencere.sure - 20 / yavasKat());
 
   // Sabit yörünge önbellekleri (kütle değişince hesaplanır)
   let phiSon = 0;
@@ -218,11 +223,9 @@ export function kur(kok: HTMLElement): void {
     m2Cikti.textContent = `${trSayi(m2, 1)} M☉`;
     dCikti.textContent = `${Math.round(uzaklikMpc)} Mpc`;
     mcEl.textContent = `${trSayi(civiltiKutlesi(m1, m2), 2)} M☉`;
-    const etiket =
-      pencere.sure >= 4.99
-        ? '1× (son 5,00 s)'
-        : `1× (gerçek süre, ${trSayi(pencere.sure, 2)} s)`;
-    hizEl.textContent = etiket;
+    const k = yavasKat();
+    const sureYazi = pencere.sure >= 4.99 ? 'eğride son 5 saniye' : `eğride ${trSayi(pencere.sure, 2)} saniye`;
+    hizEl.textContent = `${k > 1 ? `${k} kat yavaş` : 'gerçek hız'}, ${sureYazi}`;
   }
 
   const dongu = donguKur({
@@ -236,7 +239,7 @@ export function kur(kok: HTMLElement): void {
       if (sesCaliyor && sesCtx) {
         tGecen = Math.min(pencere.sure, sesBasT + (sesCtx.currentTime - sesBasZamani));
       } else {
-        tGecen += dt;
+        tGecen += dt / yavasKat();
         if (tGecen >= pencere.sure) {
           tGecen = pencere.sure;
           dongu.durdur();
@@ -290,7 +293,10 @@ export function kur(kok: HTMLElement): void {
     sCtx.setLineDash(KESIK_ISCO);
     sCtx.lineWidth = 1.2;
     sCtx.beginPath();
-    sCtx.arc(cx1, cy, pxIsco, 0, Math.PI * 2);
+    // her cismin hesabın bittiği andaki çemberi (aralık r, cisimler ortak merkezden r·m/M uzakta)
+    sCtx.arc(cx1, cy, pxIsco * (m2 / M), 0, Math.PI * 2);
+    sCtx.moveTo(cx1 + pxIsco * (m1 / M), cy);
+    sCtx.arc(cx1, cy, pxIsco * (m1 / M), 0, Math.PI * 2);
     sCtx.stroke();
     sCtx.setLineDash(KESIK_YOK);
     sCtx.globalAlpha = 1;
@@ -338,18 +344,17 @@ export function kur(kok: HTMLElement): void {
     sCtx.fillStyle = r.soluk;
     sCtx.textAlign = 'left';
     sCtx.textBaseline = 'top';
-    sCtx.fillText(solW < 235 ? 'Yörünge · 6GM/c²' : 'Yörünge (kesikli: 6GM/c²)', 10, 8);
+    sCtx.fillText(solW < 235 ? 'Yörünge' : 'Yörünge · kesikli: hesabın bittiği yer', 10, 8);
     sCtx.textBaseline = 'bottom';
     sCtx.fillText(`r = ${trSayi(rSimdi / 1000, 0)} km`, 10, h - 8);
 
     // SAĞ: İKİ KOLLU SARMAL IZGARA
-    const gAmp = 0.14;
+    const gAmp = 0.045; // daha büyüğünde ızgara kendi üstüne katlanıyor
     const anlikOran = pencere.hSon > 0 ? Math.min(1, hSimdi / pencere.hSon) : 0;
     const buyutme = pencere.hSon > 0 ? gAmp / pencere.hSon : 0;
     const fOran = Math.max(0.25, f / Math.max(1, pencere.fSon));
     const kDalga = 4.2 + 8.5 * Math.pow(fOran, 0.7);
-    const adim = (2 * yari2) / (IZGARA_N - 1);
-
+  
     for (let j = 0; j < IZGARA_N; j++) {
       const ny = -1 + (2 * j) / (IZGARA_N - 1);
       for (let i = 0; i < IZGARA_N; i++) {
@@ -396,7 +401,7 @@ export function kur(kok: HTMLElement): void {
     sCtx.stroke();
     sCtx.globalAlpha = 1;
 
-    const miniR = Math.max(3, adim * 0.28);
+    const miniR = 4;
     sCtx.fillStyle = r.metin;
     sCtx.beginPath();
     sCtx.arc(cx2 + miniR * ca, cy + miniR * sa, 2.5, 0, Math.PI * 2);
@@ -436,7 +441,7 @@ export function kur(kok: HTMLElement): void {
     dCtx.lineTo(gSag, Math.round(ortaY) + 0.5);
     dCtx.stroke();
 
-    // Çok sık salınımlı hafif çiftlerde zarfı da hafifçe doldur ki dalga pürüzlü görünmesin
+    // Salınımlar pikselden sıksa tek tek çizilemez (sahte desen çıkar): yalnız zarfı doldur
     if (yogunDalga) {
       dCtx.beginPath();
       for (let i = 0; i < DALGA_N; i++) {
@@ -451,13 +456,13 @@ export function kur(kok: HTMLElement): void {
       }
       dCtx.closePath();
       dCtx.fillStyle = r.vurgu;
-      dCtx.globalAlpha = 0.25;
+      dCtx.globalAlpha = 0.6;
       dCtx.fill();
       dCtx.globalAlpha = 1;
     }
 
     dCtx.strokeStyle = r.vurgu;
-    dCtx.lineWidth = yogunDalga ? 1.1 : 1.5;
+    dCtx.lineWidth = 1.5;
     dCtx.beginPath();
     for (let i = 0; i < DALGA_N; i++) {
       const px = gSol + (i / (DALGA_N - 1)) * alanW;
@@ -465,7 +470,7 @@ export function kur(kok: HTMLElement): void {
       if (i === 0) dCtx.moveTo(px, py);
       else dCtx.lineTo(px, py);
     }
-    dCtx.stroke();
+    if (!yogunDalga) dCtx.stroke();
 
     const oran = Math.max(0, Math.min(1, tGecen / pencere.sure));
     const ix = Math.round(gSol + oran * alanW) + 0.5;
@@ -493,7 +498,7 @@ export function kur(kok: HTMLElement): void {
     dCtx.textAlign = 'left';
     dCtx.fillText(`−${trSayi(pencere.sure, 2)} s`, gSol, alt + 4);
     dCtx.textAlign = 'right';
-    dCtx.fillText('ISCO (0 s)', gSag, alt + 4);
+    dCtx.fillText('r = 6GM/c²', gSag, alt + 4);
 
     dCtx.restore();
   }
@@ -550,8 +555,8 @@ export function kur(kok: HTMLElement): void {
     m2 = sinirliSayi(m2Girdi.value, 1, 80, 29);
     uzaklikMpc = sinirliSayi(dGirdi.value, 10, 1000, 410);
     hazirSecimiTemizle();
-    tGecen = 0;
     dalgayiHazirla();
+    tGecen = oynatBasi();
     ciktiGuncelle();
     ciz();
   };
@@ -566,7 +571,7 @@ export function kur(kok: HTMLElement): void {
       sesiDurdur();
       dongu.durdur();
     } else {
-      if (tGecen >= pencere.sure - 1e-4) tGecen = 0;
+      if (tGecen >= pencere.sure - 1e-4) tGecen = oynatBasi();
       dongu.baslat();
     }
   };
@@ -579,6 +584,12 @@ export function kur(kok: HTMLElement): void {
     }
   };
 
+  const yavasDegis = () => {
+    if (!sesCaliyor) tGecen = oynatBasi();
+    ciktiGuncelle();
+    ciz();
+  };
+  yavasGirdi.addEventListener('change', yavasDegis);
   oynatBtn.addEventListener('click', oynatTikla);
   dinleBtn.addEventListener('click', dinleTikla);
 
@@ -600,8 +611,8 @@ export function kur(kok: HTMLElement): void {
       m2Girdi.value = String(m2);
       dGirdi.value = String(uzaklikMpc);
       for (const b of hazirBtnler) b.setAttribute('aria-pressed', String(b === btn));
-      tGecen = 0;
       dalgayiHazirla();
+      tGecen = oynatBasi();
       ciktiGuncelle();
       ciz();
       if (document.documentElement.dataset.anim !== 'kapali') dongu.baslat();
@@ -633,6 +644,7 @@ export function kur(kok: HTMLElement): void {
     m1Girdi.removeEventListener('input', parametreDegis);
     m2Girdi.removeEventListener('input', parametreDegis);
     dGirdi.removeEventListener('input', parametreDegis);
+    yavasGirdi.removeEventListener('change', yavasDegis);
     oynatBtn.removeEventListener('click', oynatTikla);
     dinleBtn.removeEventListener('click', dinleTikla);
     for (const [b, fn] of hazirDinleyiciler) b.removeEventListener('click', fn);

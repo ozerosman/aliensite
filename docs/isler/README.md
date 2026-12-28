@@ -20,11 +20,11 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 14 | [Astronomi: Lagrange noktaları](14-lagrange.md) | `gece-paketi-1` | bitti |
 | 15 | [Matematik: diferansiyel denklem, eğim alanı](15-egim-alani.md) | `gece-paketi-1` | bitti |
 | 16 | [Matematik: zarlardan çan eğrisi](16-zar-ve-can-egrisi.md) | `gece-paketi-1` | bitti |
-| 17 | [Fizik: dalga paketi ve tünel](17-dalga-paketi.md) | `gece-paketi-2` | sırada |
-| 18 | [Fizik: iki kübit ve dolanıklık](18-iki-kubit.md) | `gece-paketi-2` | sırada |
-| 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | sırada |
-| 20 | [Kimya: molekülün şekli](20-molekul-sekilleri.md) | `gece-paketi-2` | sırada |
-| 21 | [Fizik: titreşen levha](21-titresen-levha.md) | `gece-paketi-2` | sırada |
+| 17 | [Fizik: dalga paketi ve tünel](17-dalga-paketi.md) | `gece-paketi-2` | bitti |
+| 18 | [Fizik: iki kübit ve dolanıklık](18-iki-kubit.md) | `gece-paketi-2` | bitti |
+| 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | bitti |
+| 20 | [Kimya: molekülün şekli](20-molekul-sekilleri.md) | `gece-paketi-2` | bitti |
+| 21 | [Fizik: titreşen levha](21-titresen-levha.md) | `gece-paketi-2` | bitti |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 

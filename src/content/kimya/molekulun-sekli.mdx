@@ -1,6 +1,7 @@
 ---
 baslik: Molekülün şekli
 ozet: Merkez atoma bağ ve yalnız elektron çiftleri ekle; birbirlerini iterek nasıl üç boyutlu geometrilere oturduklarını gör.
+seviye: giris
 sira: 2
 etiketler: [kimya, VSEPR, molekül geometrisi, elektron çifti]
 ---
@@ -10,3 +11,24 @@ import Molekul from '@/components/kimya/Molekul.astro';
 Merkez atoma bağ ve ortaklanmamış elektron çiftleri ekle, topları sürükleyip bırak; elektron çiftlerinin birbirini iterek suya neden bükük biçim verdiğini üç boyutta izle.
 
 <Molekul />
+
+## Su neden bükük?
+
+Oksijenin çevresinde iki değil dört elektron çifti var. İkisi hidrojenlere bağlanıyor, ikisi yalnız kalıyor. Dördü de eksi yüklü ve birbirinden olabildiğince uzaklaşıyor; bunun yolu dörtyüzlü (tetrahedron). Yalnız çiftler atom taşımadığı için molekülün adını yalnız bağlar belirliyor: geriye bükük bir şekil kalıyor.
+
+CO₂'yi seç. Karbonun çevresinde yalnız çift yok, iki bağ karşı karşıya duruyor. Suyun iki ucu elektrikçe farklı, CO₂'ninkiler birbirini götürüyor. Suyun tuzu çözmesinin arkasında bu şekil var.
+
+## Açı neden 109,5 derece değil?
+
+CH₄, NH₃ ve H₂O'yu sırayla seç. Üçünde de dört çift var, ama açı giderek daralıyor. Yalnız çift çekirdeğe daha yakın ve daha yaygın duruyor, bağ çiftlerini biraz daha güçlü itiyor. Kaydırıcıyla bu gücü 1'e indir, üçünün de açısı eşitleniyor.
+
+Ölçülen açılar metanda 109,5°, amonyakta yaklaşık 107°, suda 104,5°. Sahnedeki sayılar sırayı doğru veriyor ama tam değeri vermiyor.
+
+## Denenecekler
+
+- Beş ya da altı çift tak, birini yalnız yap. Nereye oturduğuna bak.
+- Bir topu tutup çek. Öbürleri kaçışıyor, bırakınca dönüyor.
+
+## Neyi basitleştirdim?
+
+Elektron çiftlerini bir küre üstünde birbirini iten noktalar saydım. Buna VSEPR yaklaşımı deniyor; şekli çoğu küçük molekülde doğru söylüyor, nedenini tam açıklamıyor. Asıl neden elektronların kuantum davranışı. Çift ve üçlü bağları tek çubukla gösterdim, topların boyları da gerçek atomlarınki değil.
