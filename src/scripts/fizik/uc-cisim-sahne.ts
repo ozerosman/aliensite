@@ -22,6 +22,8 @@ const IZ_MAKS = 240;
 const FARK_MAKS = 400;
 const SAPMA = 1e-6;
 const CISIM_RENK = ['#ffd08a', '#66d9ef', '#ff7aa2', '#7cf5b6', '#bba6ff'];
+const FARK_Y_ISARET = [-6, -3, 0];
+const FARK_Y_ETIKET = ['10⁻⁶', '10⁻³', '1'];
 
 function trSayi(x: number, basamak = 2): string {
   const s = x.toFixed(basamak).replace('.', ',');
@@ -155,7 +157,7 @@ export function kur(kok: HTMLElement): void {
 
   function enerjiBilgiYaz() {
     const dE = Math.abs(enerji(durum) - durum.e0);
-    enerjiSapmaEl.textContent = dE < 1e-11 ? '< 1e-11' : dE.toExponential(1).replace('.', ',');
+    enerjiSapmaEl.textContent = dE < 1e-11 ? '< 10⁻¹¹' : dE.toExponential(1).replace('.', ',');
   }
 
   function denetimGuncelle() {
@@ -322,11 +324,12 @@ export function kur(kok: HTMLElement): void {
     if (durum.carpisti) {
       sCtx.textAlign = 'right';
       sCtx.fillStyle = '#ff7aa2';
-      sCtx.fillText('Çarpıştılar (adım < 10⁻⁹)', w - 10, 6);
+      sCtx.fillText(w >= 320 ? 'Çarpıştılar (adım < 10⁻⁹)' : 'Çarpıştılar', w - 10, 6);
     } else if (yavasCarpan < 0.92) {
       sCtx.textAlign = 'right';
       sCtx.fillStyle = palet.sicak || '#ffb86c';
-      sCtx.fillText(`Yakın geçiş — ${trSayi(1 / yavasCarpan, 1)}× yavaşlatıldı`, w - 10, 6);
+      const kat = trSayi(1 / yavasCarpan, 1);
+      sCtx.fillText(w >= 380 ? `Yakın geçiş — ${kat}× yavaşlatıldı` : `${kat}× yavaş`, w - 10, 6);
     } else if (w >= 440) {
       sCtx.textAlign = 'right';
       sCtx.fillStyle = palet.soluk || '#9eb0c8';
@@ -356,8 +359,8 @@ export function kur(kok: HTMLElement): void {
     fCtx.font = YAZI;
     fCtx.lineWidth = 1;
 
-    for (const lv of [-6, -3, 0]) {
-      const y = Math.round(py(lv)) + 0.5;
+    for (let i = 0; i < FARK_Y_ISARET.length; i++) {
+      const y = Math.round(py(FARK_Y_ISARET[i])) + 0.5;
       fCtx.strokeStyle = palet.cizgi;
       fCtx.globalAlpha = 0.45;
       fCtx.beginPath();
@@ -368,7 +371,7 @@ export function kur(kok: HTMLElement): void {
       fCtx.fillStyle = palet.soluk;
       fCtx.textAlign = 'right';
       fCtx.textBaseline = 'middle';
-      fCtx.fillText(lv === 0 ? '1' : `10^${lv}`, sol - 6, y);
+      fCtx.fillText(FARK_Y_ETIKET[i], sol - 6, y);
     }
 
     if (farkSayi > 1) {
@@ -387,7 +390,7 @@ export function kur(kok: HTMLElement): void {
     fCtx.fillStyle = palet.metin;
     fCtx.textAlign = 'left';
     fCtx.textBaseline = 'top';
-    fCtx.fillText('Kopya farkı (log₁₀ Δr · başlangıç 10⁻⁶)', sol + 4, 2);
+    fCtx.fillText(w >= 380 ? 'Kopya farkı (log₁₀ Δr · başlangıç 10⁻⁶)' : 'Kopya farkı (log₁₀ Δr)', sol + 4, 2);
     fCtx.restore();
   }
 
@@ -487,8 +490,23 @@ export function kur(kok: HTMLElement): void {
     const [wx, wy] = pikseldenDunya(px, py);
     const o = surukleIdx << 2;
     if (surukleMod === 'cisim') {
-      durum.y[o] = wx;
-      durum.y[o + 1] = wy;
+      // Başka bir cismin tam üstüne (sıfır uzaklığa) binmesini önle
+      let nx = wx;
+      let ny = wy;
+      for (let i = 0; i < durum.n; i++) {
+        if (i === surukleIdx) continue;
+        const oi = i << 2;
+        const dx = nx - durum.y[oi];
+        const dy = ny - durum.y[oi + 1];
+        const r = Math.hypot(dx, dy);
+        if (r < 0.04) {
+          const aci = r > 1e-6 ? Math.atan2(dy, dx) : 0;
+          nx = durum.y[oi] + 0.04 * Math.cos(aci);
+          ny = durum.y[oi + 1] + 0.04 * Math.sin(aci);
+        }
+      }
+      durum.y[o] = nx;
+      durum.y[o + 1] = ny;
     } else {
       durum.y[o + 2] = (wx - durum.y[o]) / 0.55;
       durum.y[o + 3] = (wy - durum.y[o + 1]) / 0.55;
