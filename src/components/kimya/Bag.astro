@@ -1,0 +1,184 @@
+---
+// İki atom neden birleşir (H₂⁺ kimyasal bağı). Hesap: bag.ts, sahne: bag-sahne.ts.
+import { NIST_BAG_TABLOSU } from '../../scripts/kimya/bag';
+---
+
+<figure class="kbg" data-kimyasal-bag>
+  <div class="kbg-ust">
+    <div class="kbg-grup" role="group" aria-label="Dalga birleşimi">
+      <button class="dugme" type="button" data-birlesim="topla" aria-pressed="true">Topla (bağlayıcı)</button>
+      <button class="dugme" type="button" data-birlesim="cikar" aria-pressed="false">Çıkar (karşı-bağ)</button>
+    </div>
+    <div class="kbg-grup" role="group" aria-label="Bulut görünümü">
+      <button class="dugme" type="button" data-gor="yogunluk" aria-pressed="true">|ψ|² yoğunluk</button>
+      <button class="dugme" type="button" data-gor="dalga" aria-pressed="false">±ψ dalga</button>
+      <button class="dugme" type="button" data-gor="fark" aria-pressed="false">Fark</button>
+      <button class="dugme" type="button" data-gor="p2" aria-pressed="false">2p (σ / π)</button>
+    </div>
+    <div class="kbg-grup" role="group" aria-label="Grafik ve model">
+      <button class="dugme" type="button" data-grafik="enerji" aria-pressed="true">E(R)</button>
+      <button class="dugme" type="button" data-grafik="tv" aria-pressed="false">Kinetik / Potansiyel</button>
+      <button class="dugme" type="button" data-zeta aria-pressed="true">ζ serbest</button>
+      <button class="dugme" type="button" data-birak>Bırak (titreşsin)</button>
+    </div>
+  </div>
+
+  <div class="kbg-alan">
+    <canvas class="kbg-bulut" data-tuval="bulut" aria-label="İki proton çevresindeki elektron bulutu; protonları sürükleyip bırakabilirsin."></canvas>
+    <canvas class="kbg-egri" data-tuval="egri" aria-label="Bağ enerjisi E(R) veya kinetik ve potansiyel enerji grafiği"></canvas>
+  </div>
+
+  <div class="kbg-alt">
+    <label class="kbg-k">
+      <span>Uzaklık R</span>
+      <input type="range" data-g="R" min="0.65" max="7" step="0.02" value="2" />
+      <output data-o="R">2,00 a₀</output>
+    </label>
+    <div class="kbg-basamak-kutu">
+      <span class="kbg-etiket">Enerji basamakları (1–4 e⁻):</span>
+      <div class="kbg-grup" role="group" aria-label="Elektron sayısı">
+        <button class="dugme" type="button" data-e="1" aria-pressed="true">1 · H₂⁺</button>
+        <button class="dugme" type="button" data-e="2" aria-pressed="false">2 · H₂</button>
+        <button class="dugme" type="button" data-e="3" aria-pressed="false">3 · He₂⁺</button>
+        <button class="dugme" type="button" data-e="4" aria-pressed="false">4 · He₂</button>
+      </div>
+      <div class="kbg-basamak-ozet" data-basamak aria-live="polite"></div>
+    </div>
+  </div>
+
+  <p class="kbg-bilgi" data-bilgi aria-live="polite"></p>
+
+  <div class="kbg-notlar">
+    <p class="kbg-not">
+      Tek elektron hesabı yalnız <b>H₂⁺</b> için geçerlidir; H₂, He₂⁺ ve He₂ basamaklarında elektronlar arası itişme katılmamıştır.
+    </p>
+    <p class="kbg-not">
+      Ölçülen bağ uzunlukları ({NIST_BAG_TABLOSU[0].kaynak}): {NIST_BAG_TABLOSU.map((x) => `${x.molekul} ${x.pm.toFixed(1).replace('.', ',')} pm`).join(' · ')}.
+    </p>
+  </div>
+</figure>
+
+<style>
+  .kbg {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .kbg-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.6rem;
+  }
+  .kbg-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+  }
+  .kbg-grup .dugme {
+    font-size: 0.82rem;
+    padding: 0.26rem 0.54rem;
+  }
+  .kbg-grup [aria-pressed='true'] {
+    border-color: var(--vurgu);
+    color: var(--vurgu);
+  }
+  .kbg-alan {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 0.55rem;
+  }
+  .kbg-bulut,
+  .kbg-egri {
+    width: 100%;
+    height: clamp(230px, 34vh, 305px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    touch-action: none;
+  }
+  .kbg-bulut {
+    cursor: ew-resize;
+  }
+  .kbg-alt {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 0.5rem 0.9rem;
+    align-items: center;
+  }
+  .kbg-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .kbg-k input[type='range'] {
+    width: 100%;
+    min-width: 80px;
+    accent-color: var(--vurgu);
+  }
+  .kbg-k output {
+    min-width: 7ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .kbg-basamak-kutu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+  }
+  .kbg-etiket {
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  .kbg-basamak-ozet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.7rem;
+    font-size: 0.84rem;
+    color: var(--metin);
+  }
+  .kbg-bilgi {
+    margin: 0;
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--metin);
+  }
+  .kbg-notlar {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .kbg-not {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+  @media (max-width: 820px) {
+    .kbg-alan,
+    .kbg-alt {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-kimyasal-bag]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kimya/bag-sahne')).kur(kok)),
+      ),
+  );
+</script>
