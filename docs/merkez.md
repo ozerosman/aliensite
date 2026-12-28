@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.78.0**. Sıradaki boş numara 0.79.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.78.1**. Sıradaki boş numara 0.79.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -129,4 +129,5 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.76.0 | Yıldızlara yolculuk ve helyumun çizgileri | `c4bc919` |
 | v0.77.0 | Altı yeni sayfa | `b8a969c` |
 | v0.77.1 | Osiloskop düşük frekansta beklemiyor | `986ca09` |
-| v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | "v0.78.0" ile başlayan commit |
+| v0.78.0 | Tünel, dolanıklık ve düşen yıldızlar | `737ba3a` |
+| v0.78.1 | Kimya'da menü, yıldızlarda yavaş ses | "v0.78.1" ile başlayan commit |

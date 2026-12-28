@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.78.0
+Son güncelleme: 28 Aralık 2026, v0.78.1
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -606,3 +606,7 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 - **Dalga paketi** `fizik/kuantum-mekanigi/dalga-paketi` (`kuantum/dalga-paketi.ts`), **iki kübit** `fizik/kuantum-mekanigi/iki-kubit` (`kubit/iki-kubit.ts`), **birbirine düşen iki yıldız** `fizik/genel-gorelilik/birbirine-dusen-yildizlar` (`gorelilik/ikili.ts`), **molekülün şekli** `kimya/molekulun-sekli` (`kimya/molekul.ts` + `cift-itme.ts`), **titreşen zar ve kum** `fizik/klasik-mekanik/titresen-levha` (`fizik/levha.ts`). Hesapların hepsi testli.
 - Merkez: metinler yazıldı. Yıldızlarda yavaş çekim eklendi (gerçek hızda ekran yörüngeyi gösteremiyor); uzay-zaman ızgarası katlanmıyor; kesikli çemberler cisimlerin durduğu yer. Zarın hızı ekran yenilemesinden bağımsız. İki engelde "sağa geçen" ikinci engelin arkası.
 - Zar sayfasının adı "Titreşen levha" iken "Titreşen zar ve kum" oldu: hesap gergin zar, Chladni'nin metal levhası değil.
+
+## v0.78.1'de yapılanlar
+- **Kimya giriş sayfası** (`sahneler/atom/Liste.astro`): sağda menü (element arama, "Bu sahnede", "Sayfalar"). Sayfalar içerikten üretilir; tablo görünümünde menü üst şeride iner.
+- **Birbirine düşen iki yıldız:** hız seçimi (gerçek, yavaş, çok yavaş). Yavaş çekimde ses görüntüyle birlikte uzar, faz aynı katla büyütüldüğü için frekans değişmez; en çok 30 s sürer, uzun gelirse sondan başlar.

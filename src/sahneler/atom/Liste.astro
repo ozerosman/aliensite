@@ -37,7 +37,17 @@ const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
         </div>
       </section>
       <p class="ka-lejant" data-lejant><span style="--r:#ffc26a">s</span><span style="--r:#5fe0e0">p</span><span style="--r:#ff7f8c">d</span><span style="--r:#bba6ff">f</span> elektronları. Atomların hepsi aynı ölçekte, halkalar elektron kabukları.</p>
-      {konular.length > 0 && <ul class="ka-konular">{konular.map((k) => <li><a href={k.url}><b>{k.baslik}</b><span>{k.ozet}</span></a></li>)}</ul>}
+      <nav class="ka-menu" aria-label="Kimya'da neler var">
+        <label class="ka-ara"><span>Element ara</span><input type="search" list="ka-elementler" placeholder="Karbon, C ya da 6" autocomplete="off" data-ara /></label>
+        <datalist id="ka-elementler"></datalist>
+        <p class="ka-yok" data-yok aria-live="polite"></p>
+        <div class="ka-menu-ic">
+          <p class="ka-et">Bu sahnede</p>
+          <button type="button" class="ka-satir" data-yer="isik"><b>Hidrojenin ışığı</b><span>Elektronu düşür, rengini gör. He⁺ ve Li²⁺ de burada.</span></button>
+          <button type="button" class="ka-satir" data-yer="tablo"><b>Periyodik tablo</b><span>118 atom, aynı ölçekte yan yana.</span></button>
+        </div>
+        {konular.length > 0 && <div class="ka-sayfalar"><p class="ka-et">Sayfalar</p>{konular.map((k) => <a class="ka-satir" href={k.url}><b>{k.baslik} →</b><span>{k.ozet}</span></a>)}</div>}
+      </nav>
       <div class="ka-olcek"><i data-cubuk></i><span data-pm></span></div>
       <button type="button" class="ka-git" data-git></button>
       <p class="ka-yardim" data-yardim>Tekerlekle uzaklaş · sürükleyip atomu çevir</p>
@@ -64,7 +74,11 @@ const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
   .ka-lejant { position: absolute; left: 34px; bottom: 26px; font-size: 1rem; opacity: 0; transition: opacity 0.3s; } .ka[data-tablo] .ka-lejant { opacity: 1; } .ka-lejant span { color: var(--r); font-weight: 700; margin-right: 12px; } .ka-lejant span::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 3px solid var(--r); margin-right: 6px; vertical-align: -2px; }
   .ka-olcek { position: absolute; right: 34px; bottom: 30px; text-align: center; font-size: 0.98rem; } .ka-olcek i { display: block; height: 7px; border: 2px solid #eaf6f5; border-top: 0; margin-bottom: 4px; }
   .ka-git { position: absolute; right: 34px; top: 84px; } .ka-yardim { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; transition: opacity 0.6s; } .ka-yardim.git { opacity: 0; }
-  .ka-konular { list-style: none; margin: 0; padding: 0; } .ka .ka-konular { position: absolute; right: 34px; top: 150px; width: 300px; pointer-events: auto; transition: opacity 0.3s; } .ka[data-tablo] .ka-konular { opacity: 0; pointer-events: none; } .ka-konular a { display: block; padding: 0.6rem 0; color: inherit; text-decoration: none; border-top: 1px solid rgba(140, 200, 200, 0.35); } .ka-konular b { display: block; font-size: 1.12rem; }
+  .ka-menu { position: absolute; right: 34px; top: 128px; bottom: 96px; width: 310px; overflow-y: auto; scrollbar-width: thin; pointer-events: auto; }
+  .ka-ara { display: grid; gap: 4px; font-size: 0.95rem; color: #a9c9c8; } .ka-ara input { font: inherit; font-size: 1rem; color: #eaf6f5; background: rgba(10, 30, 36, 0.9); border: 1px solid rgba(140, 200, 200, 0.5); border-radius: 8px; padding: 0.4rem 0.7rem; width: 100%; } .ka-ara input:focus-visible { outline: 2px solid #ffd08a; outline-offset: 1px; } .ka-yok { font-size: 0.95rem; color: #ffd08a; } .ka-yok:empty { display: none; }
+  .ka .ka-satir { display: block; width: 100%; text-align: left; margin-top: 7px; padding: 0.5rem 0.75rem; color: inherit; text-decoration: none; background: rgba(10, 30, 36, 0.86); border: 1px solid rgba(140, 200, 200, 0.35); border-radius: 8px; font-size: 0.95rem; line-height: 1.4; } .ka-satir b { display: block; font-size: 1.05rem; } .ka-satir span { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #c3dcdb; } .ka-satir:hover { border-color: #ffd08a; } .ka-satir:focus-visible { outline: 2px solid #ffd08a; outline-offset: -2px; }
+  .ka[data-tablo] .ka-menu { left: 250px; right: 170px; top: 62px; bottom: auto; width: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; overflow: visible; } .ka[data-tablo] :is(.ka-menu-ic, .ka-sayfalar .ka-et, .ka-satir span) { display: none; } .ka[data-tablo] .ka-sayfalar { display: flex; gap: 8px; order: -1; margin-right: auto; } .ka[data-tablo] .ka-satir { margin: 0; padding: 0.25rem 0.7rem; white-space: nowrap; } .ka[data-tablo] .ka-satir b { font-size: 0.97rem; font-weight: 500; } .ka[data-tablo] .ka-ara { display: flex; align-items: center; gap: 8px; white-space: nowrap; } .ka[data-tablo] .ka-ara input { width: 190px; padding: 0.2rem 0.6rem; }
+  .ka-konular { list-style: none; margin: 0; padding: 0; } .ka-konular a { display: block; padding: 0.6rem 0; color: inherit; text-decoration: none; border-top: 1px solid rgba(140, 200, 200, 0.35); } .ka-konular b { display: block; font-size: 1.12rem; }
   @media (max-height: 780px) { .ka-bilgi { top: 205px; } .ka-ad b { font-size: 3.6rem; } .ka-et, .ka-isaret { margin-top: 0.55rem !important; } }
 </style>
 
@@ -123,9 +137,14 @@ const konular = [...dersler.flatMap((d) => d.konular), ...serbest];
       k!.uyar(u, u === 2 ? 1 : 2, true); yazi.textContent = `Elektron ${u}. seviyede.`;
       setTimeout(() => { if (no !== sayac || !k || k.durum().z !== 1 || aktifIyon !== 1) return; const nm = tayf!.birak(u, a, 1); k.uyar(a, a === 1 ? 0 : 1, false); const ev = fotonEv(nm).toFixed(2).replace('.', ','), ad = nm < 380 ? 'morötesi, göz görmez, şeritte de yeri yok' : ({ 3: 'kırmızı', 4: 'camgöbeği', 5: 'mavi-mor', 6: 'mor' } as Record<number, string>)[u]; setTimeout(() => { if (no === sayac) yazi.textContent = `${Math.round(nm)} nm: ${ad}. Işığın enerjisi ${ev} eV.${nm > 380 && tayf!.say(1) === 4 ? ' Görünen dört çizginin dördü de yandı.' : ''}`; }, anim ? 1200 : 30); }, anim ? 1500 : 30);
     };
+    const ara = $<HTMLInputElement>('[data-ara]'), yok = $('[data-yok]'); $('#ka-elementler').replaceChildren(...ELEMENTLER.map((e) => new Option(e.sembol, e.ad)));
+    const duz = (s: string) => s.trim().toLocaleLowerCase('tr');
+    const bul = (s: string) => { const q = duz(s); if (!q) return 0; if (/^\d+$/.test(q)) return +q <= ELEMENTLER.length ? +q : 0; const tam = ELEMENTLER.findIndex((e) => duz(e.ad) === q || e.sembol.toLowerCase() === s.trim().toLowerCase()); return (tam >= 0 ? tam : ELEMENTLER.findIndex((e) => duz(e.ad).startsWith(q))) + 1; };
+    const git2 = () => { if (!k || !ara.value.trim()) return; const z = bul(ara.value); yok.textContent = z ? '' : 'Bu adla bir element bulamadım.'; if (!z) return; ilk(); k.sec(z); k.git(0); ara.value = ''; ara.blur(); };
+    ara.addEventListener('change', git2, o); ara.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); git2(); } }, o); ara.addEventListener('input', () => { yok.textContent = ''; }, o);
     const ilk = () => yardim.classList.add('git');
     addEventListener('wheel', (e) => { if (!k || (e.target as Element).closest('dialog')) return; e.preventDefault(); k.uzak(e.deltaY * (e.deltaMode ? 0.03 : 0.0011)); ilk(); }, { ...o, passive: false });
-    kok.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button'); if (!b || !k) return; ilk(); const d = b.dataset; if (d.iz) iyonSec(+d.iz); else if ('temizle' in d) { sayac++; tayf?.temizle(); $('[data-isik]').textContent = 'Şerit temizlendi.'; } else if (d.ust) dusur(+d.ust, +d.alt!); else if (d.n) k.orbital(+d.n, +d.l!); else if (d.m) k.yon(+d.m); else if (d.p) k.sec(k.durum().z + +d.p); else if (b === git) k.git(k.durum().u > 0.55 ? 0 : 1); });
+    kok.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button'); if (!b || !k) return; ilk(); const d = b.dataset; if (d.yer) { if (d.yer === 'isik') { k.sec(1); k.git(0); } else k.git(1); } else if (d.iz) iyonSec(+d.iz); else if ('temizle' in d) { sayac++; tayf?.temizle(); $('[data-isik]').textContent = 'Şerit temizlendi.'; } else if (d.ust) dusur(+d.ust, +d.alt!); else if (d.n) k.orbital(+d.n, +d.l!); else if (d.m) k.yon(+d.m); else if (d.p) k.sec(k.durum().z + +d.p); else if (b === git) k.git(k.durum().u > 0.55 ? 0 : 1); });
     addEventListener('keydown', (e) => { if (!k || (e.target as Element).closest?.('input, dialog, header') || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') k.sec(k.durum().z - 1); else if (e.key === 'ArrowRight') k.sec(k.durum().z + 1); else if (e.key === 'ArrowUp') k.uzak(-0.25); else if (e.key === 'ArrowDown') k.uzak(0.25); else return; e.preventDefault(); ilk(); }, o);
     addEventListener('pointerdown', ilk, o); ayrilirkenYap(() => { iz.abort(); sayac++; tayf?.kapat(); delete document.documentElement.dataset.kimya; });
   });
