@@ -5,7 +5,6 @@ import { ayrilirkenYap } from '../sayfa';
 import { donguKur, renkler, tuvalHazirla, type Renkler } from '../sim';
 import {
   alan,
-  hataKapalilarla,
   hazirSekil,
   katsayilar,
   yayOrnekle,
@@ -71,9 +70,13 @@ export function kur(kok: HTMLElement): void {
   let orijinalIm = new Float64Array(ORNEK_N);
   let terimler: CemberTerim[] = [];
   const frekansHarita = new Map<number, CemberTerim>();
+  const siraHarita = new Map<number, number>();
+  const origReHarita = new Map<number, number>();
+  const origImHarita = new Map<number, number>();
   const kapaliFrekans = new Set<number>();
-  // Kullanıcı spektrumdan el ile değiştirdiyse o frekansı da daima aktif say
-  const elIleDegisen = new Set<number>();
+  // Kullanıcı spektrumdan el ile değiştirdiyse ya da açtıysa o frekansı da aktif say
+  const elIleAcik = new Set<number>();
+  const aktifTerimler: CemberTerim[] = [];
 
   // Önceden ayrılmış yeniden çizim tamponları (kare başına ayırma yok)
   const egriX = new Float32Array(EGRI_ADIM + 1);
@@ -89,18 +92,33 @@ export function kur(kok: HTMLElement): void {
 
   function etkinMi(terim: CemberTerim, sira: number): boolean {
     if (kapaliFrekans.has(terim.n)) return false;
-    return sira < cemberSayisi || elIleDegisen.has(terim.n);
+    return sira < cemberSayisi || elIleAcik.has(terim.n);
   }
 
   function kapaliEgriyiGuncelle() {
-    const N = terimler.length;
+    aktifTerimler.length = 0;
+    let kareHata = 0;
+    for (let i = 0; i < terimler.length; i++) {
+      const tr = terimler[i];
+      const oRe = origReHarita.get(tr.n) ?? tr.re;
+      const oIm = origImHarita.get(tr.n) ?? tr.im;
+      if (etkinMi(tr, i)) {
+        aktifTerimler.push(tr);
+        const dr = tr.re - oRe;
+        const di = tr.im - oIm;
+        kareHata += dr * dr + di * di;
+      } else {
+        kareHata += oRe * oRe + oIm * oIm;
+      }
+    }
+
+    const A = aktifTerimler.length;
     for (let k = 0; k <= EGRI_ADIM; k++) {
       const ikiPiT = (2 * Math.PI * k) / EGRI_ADIM;
       let x = 0;
       let y = 0;
-      for (let i = 0; i < N; i++) {
-        const tr = terimler[i];
-        if (!etkinMi(tr, i)) continue;
+      for (let i = 0; i < A; i++) {
+        const tr = aktifTerimler[i];
         const aci = ikiPiT * tr.n;
         const cs = Math.cos(aci);
         const sn = Math.sin(aci);
@@ -111,10 +129,29 @@ export function kur(kok: HTMLElement): void {
       egriY[k] = y;
     }
 
-    const rms = hataKapalilarla(terimler, cemberSayisi, kapaliFrekans);
-    const a = alan(terimler);
+    const rms = Math.sqrt(Math.max(0, kareHata));
+    const a = alan(aktifTerimler);
     hataEl.textContent = trSayi(rms, 4);
     alanEl.textContent = trSayi(Math.abs(a), 2);
+  }
+
+  function katsayiHaritalariniKur() {
+    frekansHarita.clear();
+    siraHarita.clear();
+    origReHarita.clear();
+    origImHarita.clear();
+    let maksG = 0.05;
+    for (let i = 0; i < terimler.length; i++) {
+      const tr = terimler[i];
+      frekansHarita.set(tr.n, tr);
+      siraHarita.set(tr.n, i);
+      origReHarita.set(tr.n, tr.re);
+      origImHarita.set(tr.n, tr.im);
+      if (tr.n !== 0 && Math.abs(tr.n) <= SPEKTRUM_YARI && tr.genlik > maksG) {
+        maksG = tr.genlik;
+      }
+    }
+    spektrumOlcek = maksG * 1.15;
   }
 
   function sekilYukle(noktalar: readonly Nokta2B[]) {
@@ -122,18 +159,9 @@ export function kur(kok: HTMLElement): void {
     orijinalRe = re;
     orijinalIm = im;
     terimler = katsayilar(re, im);
-    frekansHarita.clear();
-    let maksG = 0.05;
-    for (let i = 0; i < terimler.length; i++) {
-      const tr = terimler[i];
-      frekansHarita.set(tr.n, tr);
-      if (tr.n !== 0 && Math.abs(tr.n) <= SPEKTRUM_YARI && tr.genlik > maksG) {
-        maksG = tr.genlik;
-      }
-    }
-    spektrumOlcek = maksG * 1.15;
+    katsayiHaritalariniKur();
     kapaliFrekans.clear();
-    elIleDegisen.clear();
+    elIleAcik.clear();
     fazT = 0;
     kapaliEgriyiGuncelle();
     hepsiniCiz();
@@ -153,13 +181,13 @@ export function kur(kok: HTMLElement): void {
     sahneMerkezY = h * 0.52;
     sahneOlcek = Math.min(w, h - 28) * 0.36;
 
-    // 1) Anlık uç noktayı hesapla (kamera yakınlaşması için)
+    // 1) Anlık uç noktayı hesapla (yalnız aktif terimler üzerinden)
     let tipX = 0;
     let tipY = 0;
     const ikiPiT = 2 * Math.PI * fazT;
-    for (let i = 0; i < terimler.length; i++) {
-      const tr = terimler[i];
-      if (!etkinMi(tr, i)) continue;
+    const A = aktifTerimler.length;
+    for (let i = 0; i < A; i++) {
+      const tr = aktifTerimler[i];
       const aci = ikiPiT * tr.n;
       tipX += tr.re * Math.cos(aci) - tr.im * Math.sin(aci);
       tipY += tr.re * Math.sin(aci) + tr.im * Math.cos(aci);
@@ -247,9 +275,8 @@ export function kur(kok: HTMLElement): void {
       // 4) Dönen çemberler ve kolları
       let cx = 0;
       let cy = 0;
-      for (let i = 0; i < terimler.length; i++) {
-        const tr = terimler[i];
-        if (!etkinMi(tr, i)) continue;
+      for (let i = 0; i < A; i++) {
+        const tr = aktifTerimler[i];
         const aci = ikiPiT * tr.n;
         const dx = tr.re * Math.cos(aci) - tr.im * Math.sin(aci);
         const dy = tr.re * Math.sin(aci) + tr.im * Math.cos(aci);
@@ -339,12 +366,11 @@ export function kur(kok: HTMLElement): void {
     pCtx.stroke();
     pCtx.globalAlpha = 1;
 
-    // Sıra indeksini bulmak için hızlı lookup
     for (let k = 0; k < SUTUN_SAY; k++) {
       const n = k - SPEKTRUM_YARI;
       const tr = frekansHarita.get(n);
       if (!tr) continue;
-      const sira = terimler.indexOf(tr);
+      const sira = siraHarita.get(n) ?? terimler.length;
       const acik = etkinMi(tr, sira);
       const cx = spSol + (k + 0.5) * adim;
       const oran = Math.min(1, tr.genlik / spektrumOlcek);
@@ -518,7 +544,7 @@ export function kur(kok: HTMLElement): void {
     tr.re = yeniGenlik * Math.cos(yeniFaz);
     tr.im = yeniGenlik * Math.sin(yeniFaz);
     kapaliFrekans.delete(spekHedefN);
-    elIleDegisen.add(spekHedefN);
+    elIleAcik.add(spekHedefN);
 
     kapaliEgriyiGuncelle();
     hepsiniCiz();
@@ -529,12 +555,15 @@ export function kur(kok: HTMLElement): void {
     spekPointerId = null;
     if (spekTuval.hasPointerCapture(e.pointerId)) spekTuval.releasePointerCapture(e.pointerId);
     if (!spekSuruklendi) {
-      // Sütuna kısa tıklama: o çemberi aç/kapa
-      if (kapaliFrekans.has(spekHedefN)) {
-        kapaliFrekans.delete(spekHedefN);
-        elIleDegisen.add(spekHedefN);
-      } else {
+      // Sütuna kısa tıklama: mevcut açık/kapalı durumunu tersine çevir
+      const tr = frekansHarita.get(spekHedefN);
+      const sira = siraHarita.get(spekHedefN) ?? terimler.length;
+      if (tr && etkinMi(tr, sira)) {
         kapaliFrekans.add(spekHedefN);
+        elIleAcik.delete(spekHedefN);
+      } else {
+        kapaliFrekans.delete(spekHedefN);
+        elIleAcik.add(spekHedefN);
       }
       kapaliEgriyiGuncelle();
       hepsiniCiz();
@@ -564,10 +593,9 @@ export function kur(kok: HTMLElement): void {
   const sifirlaTikla = () => {
     // Orijinal şekilden katsayıları yeniden hesapla (spektrum düzenlemelerini geri al)
     terimler = katsayilar(orijinalRe, orijinalIm);
-    frekansHarita.clear();
-    for (const tr of terimler) frekansHarita.set(tr.n, tr);
+    katsayiHaritalariniKur();
     kapaliFrekans.clear();
-    elIleDegisen.clear();
+    elIleAcik.clear();
     fazT = 0;
     kapaliEgriyiGuncelle();
     hepsiniCiz();
