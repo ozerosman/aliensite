@@ -1,0 +1,148 @@
+---
+// Dalga paketi ve tünel simülasyonu. Hesap dalga-paketi.ts, sahne dalga-paketi-sahne.ts.
+---
+
+<figure class="dp" data-dalga-paketi>
+  <div class="dp-ust">
+    <div class="dp-grup" role="group" aria-label="Hazır duvarlar">
+      <button class="dugme" type="button" data-duvar="tek" aria-pressed="true">Tek engel</button>
+      <button class="dugme" type="button" data-duvar="iki" aria-pressed="false">İki engel</button>
+      <button class="dugme" type="button" data-duvar="basamak" aria-pressed="false">Basamak</button>
+      <button class="dugme" type="button" data-duvar="kuyu" aria-pressed="false">Kuyu</button>
+      <button class="dugme" type="button" data-duvar="yay" aria-pressed="false">Yay</button>
+      <button class="dugme" type="button" data-is="duvar-sil">Duvarı sil</button>
+    </div>
+    <div class="dp-grup" role="group" aria-label="Denetim">
+      <button class="dugme" type="button" data-is="firlat" aria-pressed="false">Fırlat</button>
+      <button class="dugme" type="button" data-is="dur" aria-pressed="true">Dur</button>
+      <button class="dugme" type="button" data-is="olc">Ölç (<span data-s="olcum">0</span>)</button>
+    </div>
+  </div>
+
+  <canvas class="dp-sahne" data-tuval aria-label="Dalga paketi olasılık yoğunluğu, faz rengi ve potansiyel engeli"></canvas>
+
+  <div class="dp-kaydiricilar">
+    <label class="dp-k">
+      <span>Hız k₀</span>
+      <input type="range" data-g="k0" min="0" max="3" step="0.05" value="1.5" />
+      <output data-o="k0">1,50</output>
+    </label>
+    <label class="dp-k">
+      <span>Genişlik σ</span>
+      <input type="range" data-g="sigma" min="0.5" max="3" step="0.05" value="1.4" />
+      <output data-o="sigma">1,40</output>
+    </label>
+    <label class="dp-k">
+      <span>Engel yüksekliği V₀</span>
+      <input type="range" data-g="v0" min="0" max="4.5" step="0.05" value="1.6" />
+      <output data-o="v0">1,60</output>
+    </label>
+    <label class="dp-k">
+      <span>Engel eni a</span>
+      <input type="range" data-g="en" min="0.2" max="4" step="0.05" value="1" />
+      <output data-o="en">1,00</output>
+    </label>
+  </div>
+
+  <div class="dp-alt">
+    <div class="dp-sayilar" aria-live="polite">
+      <span>Solda kalan: <strong data-s="sol">%100,0</strong></span>
+      <span>Sağa geçen: <strong data-s="sag">%0,0</strong></span>
+      <span>Düzlem dalga formülü: <strong data-s="formul">—</strong></span>
+    </div>
+    <p class="dp-not">
+      Her ölçüm aynı paketten yeni bir deney gibi tek bir yer seçer, paketi değiştirmez. Kabul: ħ = m = 1; ekranın dışında yansımayı önleyen yumuşak soğurucu bölge var.
+    </p>
+  </div>
+</figure>
+
+<style>
+  .dp {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.6rem;
+  }
+  .dp-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.8rem;
+  }
+  .dp-grup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .dp-sahne {
+    width: 100%;
+    height: clamp(320px, 48vh, 420px);
+    display: block;
+    border: 1px solid var(--cizgi);
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  .dp-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.45rem 0.9rem;
+  }
+  .dp-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+  .dp-k input[type='range'] {
+    width: 100%;
+    min-width: 70px;
+    accent-color: var(--vurgu);
+  }
+  .dp-k output {
+    min-width: 3.1ch;
+    text-align: right;
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-alt {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .dp-sayilar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.3rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.9rem;
+    color: var(--soluk);
+  }
+  .dp-sayilar strong {
+    color: var(--metin);
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-not {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { yakindaCalistir } from '../../scripts/yakinda';
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() =>
+    document
+      .querySelectorAll<HTMLElement>('[data-dalga-paketi]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kuantum/dalga-paketi-sahne')).kur(kok)),
+      ),
+  );
+</script>
