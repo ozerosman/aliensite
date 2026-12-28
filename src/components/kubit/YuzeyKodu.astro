@@ -180,10 +180,14 @@
 </style>
 
 <script>
-  import { kur } from '../../scripts/kubit/yuzey-kodu-sahne';
   import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
 
   sayfada(() => {
-    document.querySelectorAll<HTMLElement>('[data-yuzey-kodu]').forEach((kok) => kur(kok));
+    document
+      .querySelectorAll<HTMLElement>('[data-yuzey-kodu]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/kubit/yuzey-kodu-sahne')).kur(kok)),
+      );
   });
 </script>

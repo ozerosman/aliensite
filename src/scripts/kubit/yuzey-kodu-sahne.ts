@@ -153,7 +153,7 @@ export function kur(kok: HTMLElement): void {
   function kafesOlc(): void {
     const [w, h] = tuvalHazirla(kafesTuval, kCtx);
     const kenar = Math.min(w, h);
-    const pay = Math.max(44, kenar * 0.14);
+    const pay = durum.d >= 7 ? Math.max(36, kenar * 0.115) : Math.max(44, kenar * 0.14);
     const adim = (kenar - 2 * pay) / Math.max(1, durum.d - 1);
     const x0 = (w - adim * (durum.d - 1)) * 0.5;
     const y0 = (h - adim * (durum.d - 1)) * 0.5;
@@ -167,7 +167,8 @@ export function kur(kok: HTMLElement): void {
   }
 
   function yuzMerkez(r: number, c: number): [number, number] {
-    const { x0, y0, adim, d } = { ...kafesGeo, d: durum.d };
+    const { x0, y0, adim } = kafesGeo;
+    const d = durum.d;
     // Kenar ikililerinde yarım daireyi hafifçe dışarı çek
     const mx =
       c < 0 ? x0 - adim * 0.28 : c >= d - 1 ? x0 + (d - 1) * adim + adim * 0.28 : x0 + (c + 0.5) * adim;
@@ -177,7 +178,8 @@ export function kur(kok: HTMLElement): void {
   }
 
   function yuzSekilCiz(r: number, c: number, kubitler: number[], dolgu: string, cizgi: string) {
-    const { x0, y0, adim, d } = { ...kafesGeo, d: durum.d };
+    const { x0, y0, adim } = kafesGeo;
+    const d = durum.d;
     kCtx.beginPath();
     if (kubitler.length === 4) {
       kCtx.rect(x0 + c * adim, y0 + r * adim, adim, adim);
@@ -365,8 +367,13 @@ export function kur(kok: HTMLElement): void {
       if (durum.zincirGoster && yananAdet === 0) {
         durumEl.textContent =
           `Boydan boya X zinciri (${d} kübit): her Z yüzüne çift kez dokunduğu için 0 sendrom yanıyor ama Z_L döndü!`;
-      } else if (durum.gizli && !durum.perdeAcik) {
-        durumEl.textContent = `Gizli hata · ${yananAdet} Z yüzü yanıyor · Düzeltmek için kübitlere tıkla, sonra "Perdeyi aç"a bas.`;
+      } else if (onarimAktif) {
+        let kalanYanan = 0;
+        for (let i = 0; i < kalanSendrom.length; i++) kalanYanan += kalanSendrom[i];
+        durumEl.textContent =
+          kalanYanan === 0
+            ? 'Gizli hata · Tüm sendromlar söndü! "Perdeyi aç" ile sonucu gör.'
+            : `Gizli hata · ${kalanYanan}/${yananAdet} Z yüzü hâlâ yanıyor · Kübitlere tıklayıp söndür, sonra "Perdeyi aç"a bas.`;
       } else {
         const kalan = new Uint8Array(yapi.nVeri);
         for (let q = 0; q < yapi.nVeri; q++) kalan[q] = durum.hata[q] ^ cozum.duzeltme[q];
@@ -472,7 +479,7 @@ export function kur(kok: HTMLElement): void {
     }
     gCtx.textAlign = 'center';
     gCtx.textBaseline = 'top';
-    const xAdim = durum.kip === '2b' ? 0.03 : 0.01;
+    const xAdim = durum.kip === '2b' ? (gw < 250 ? 0.06 : 0.03) : gw < 250 ? 0.02 : 0.01;
     for (let x = 0; x <= pMaks + 1e-6; x += xAdim) {
       gCtx.fillText(trYuzde(x, 0), px(x), h - alt + 6);
     }
@@ -490,12 +497,13 @@ export function kur(kok: HTMLElement): void {
     gCtx.font = YAZI;
     gCtx.textAlign = 'left';
     gCtx.textBaseline = 'middle';
+    const lejAdim = gw < 260 ? 50 : 58;
     for (const d of ds) {
       gCtx.fillStyle = D_RENK[d];
       gCtx.fillRect(lx, ly - 5, 12, 10);
       gCtx.fillStyle = palet.metin;
       gCtx.fillText(`d=${d}`, lx + 16, ly);
-      lx += 58;
+      lx += lejAdim;
     }
 
     if (hesapSuruyor && kaynak.size === 0) {
@@ -531,7 +539,7 @@ export function kur(kok: HTMLElement): void {
     const cnotOlas = [0, 1, 2, 3].map((i) => dSon.re[i] ** 2 + dSon.im[i] ** 2);
     const etiketler = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
 
-    const solPay = 18;
+    const solPay = 14;
     const ustPay = 30;
     const altPay = 34;
     const ortaX = w * 0.52;
@@ -542,12 +550,16 @@ export function kur(kok: HTMLElement): void {
     cCtx.fillStyle = palet.metin;
     cCtx.textAlign = 'left';
     cCtx.textBaseline = 'top';
-    cCtx.fillText('CNOT çıkışı (dolu) vs kopya olsaydı (çerçeve)', solPay, 6);
+    cCtx.fillText(
+      w < 460 ? 'CNOT (dolu) · Kopya (kesikli)' : 'CNOT çıkışı (dolu) vs kopya olsaydı (çerçeve)',
+      solPay,
+      6,
+    );
 
-    const grupW = (ortaX - solPay - 16) / 4;
+    const grupW = (ortaX - solPay - 12) / 4;
     for (let i = 0; i < 4; i++) {
-      const gx = solPay + i * grupW + 6;
-      const bw = Math.max(16, grupW - 14);
+      const gx = solPay + i * grupW + 4;
+      const bw = Math.max(12, grupW - 10);
       const yTaban = ustPay + barAlaniH;
 
       // CNOT dolu çubuk
@@ -572,11 +584,12 @@ export function kur(kok: HTMLElement): void {
     }
 
     // Sağ yarı: indirgenmiş tek-kübit ok boyları ve dolanıklık C
-    const sagX = ortaX + 16;
-    const r = Math.min(34, (w - sagX - 24) * 0.22, barAlaniH * 0.42);
+    const sagBas = ortaX + 10;
+    const sagGen = Math.max(80, w - sagBas - 10);
+    const r = Math.max(16, Math.min(34, sagGen * 0.2, barAlaniH * 0.42));
     const cy = ustPay + barAlaniH * 0.52;
-    const cx1 = sagX + r + 8;
-    const cx2 = sagX + r * 3 + 30;
+    const cx1 = sagBas + sagGen * 0.27;
+    const cx2 = sagBas + sagGen * 0.73;
 
     for (const [cx, vec, ad] of [
       [cx1, b1, '1. kübit'],
