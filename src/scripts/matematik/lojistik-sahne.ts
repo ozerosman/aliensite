@@ -179,11 +179,20 @@ export function kur(kok: HTMLElement): void {
     cEl.textContent = trSayi(mandelbrotC(aktifR), 4);
     geriBtn.disabled = gecmis.length === 0;
     sinirEl.hidden = !sinirUlasildi;
+    for (const btn of noktaBtnler) {
+      const val = Number(btn.dataset.r);
+      btn.setAttribute('aria-pressed', String(Number.isFinite(val) && Math.abs(val - aktifR) < 1e-4));
+    }
   }
 
   function haritaSifirla(): void {
-    const w = Math.max(120, Math.round(haritaTuval.clientWidth));
-    const h = Math.max(120, Math.round(haritaTuval.clientHeight));
+    const w = Math.round(haritaTuval.clientWidth);
+    const h = Math.round(haritaTuval.clientHeight);
+    if (w <= 0 || h <= 0) {
+      haritaW = 0;
+      haritaH = 0;
+      return;
+    }
     haritaW = w;
     haritaH = h;
     haritaOff = document.createElement('canvas');
@@ -199,13 +208,15 @@ export function kur(kok: HTMLElement): void {
     cizLyapunov();
   }
 
-  function haritaParcaIsle(adet: number): boolean {
-    if (!haritaImg || !haritaOffCtx || sonrakiSutun >= haritaW) return false;
+  function haritaParcaIsle(maksSutun: number): boolean {
+    if (!haritaImg || !haritaOffCtx || haritaW <= 0 || sonrakiSutun >= haritaW) return false;
     const [vr, vg, vb] = hexRgb(palet.vurgu || '#5fe0e0', [95, 224, 224]);
     const b = buyutmeOrani();
     const xSpan = Math.max(1e-13, gor.xMax - gor.xMin);
     const isinma = Math.min(2500, Math.round(350 + 220 * Math.log10(Math.max(1, b))));
     const ornek = Math.min(14000, Math.round(700 / Math.max(0.05, Math.min(1, xSpan))));
+    // Kare başına toplam yineleme bütçesini sınırlayarak derin yakınlaştırmada da akıcı kal
+    const adet = Math.max(4, Math.min(maksSutun, Math.floor(200000 / Math.max(1, isinma + ornek))));
     const data = haritaImg.data;
     const w = haritaW;
     const h = haritaH;
@@ -243,7 +254,10 @@ export function kur(kok: HTMLElement): void {
 
   function cizHarita(): void {
     const [w, h] = tuvalHazirla(haritaTuval, hCtx);
-    if (Math.round(w) !== haritaW || Math.round(h) !== haritaH) {
+    const rw = Math.round(w);
+    const rh = Math.round(h);
+    if (rw <= 0 || rh <= 0) return;
+    if (rw !== haritaW || rh !== haritaH) {
       haritaSifirla();
       return;
     }
@@ -477,10 +491,12 @@ export function kur(kok: HTMLElement): void {
     dCtx.stroke();
     dCtx.globalAlpha = 1;
 
+    const aktifSesAdim = sesAcik && sesDizi.length > 0 ? sesIndeks % (n + 1) : -1;
     for (let i = 0; i <= n; i++) {
-      dCtx.fillStyle = i === 0 ? '#e8a848' : palet.vurgu || '#5fe0e0';
+      const caliyor = i === aktifSesAdim;
+      dCtx.fillStyle = caliyor || i === 0 ? '#e8a848' : palet.vurgu || '#5fe0e0';
       dCtx.beginPath();
-      dCtx.arc(px(i), py(yor[i]), i === 0 ? 3.5 : 2.2, 0, Math.PI * 2);
+      dCtx.arc(px(i), py(yor[i]), caliyor ? 4.5 : i === 0 ? 3.5 : 2.2, 0, Math.PI * 2);
       dCtx.fill();
     }
 
@@ -819,7 +835,13 @@ export function kur(kok: HTMLElement): void {
   for (const btn of noktaBtnler) {
     const fn = () => {
       const val = Number(btn.dataset.r);
-      if (Number.isFinite(val)) rSec(val);
+      if (!Number.isFinite(val)) return;
+      if (val < gor.rMin || val > gor.rMax) {
+        aktifR = val;
+        gorunumUygula({ rMin: BAS_R_MIN, rMax: BAS_R_MAX, xMin: BAS_X_MIN, xMax: BAS_X_MAX }, true);
+      } else {
+        rSec(val);
+      }
     };
     btn.addEventListener('click', fn);
     noktaTemizle.push(() => btn.removeEventListener('click', fn));
@@ -844,6 +866,7 @@ export function kur(kok: HTMLElement): void {
         sesBirikim -= 0.145;
         notaCal(sesDizi[sesIndeks % sesDizi.length]);
         sesIndeks = (sesIndeks + 1) % sesDizi.length;
+        cizDizi();
       }
     }
   });
