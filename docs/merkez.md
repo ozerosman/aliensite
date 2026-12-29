@@ -144,4 +144,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.80.0 | Elektronik tezgâhı | `99c046f` |
 | v0.81.0 | Transistör | `fd150a0` |
 | v0.82.0 | Masada transistör | `5baf444` |
-| v0.83.0 | 3B laboratuvar masası, ilk adım | (birleşince) |
+| v0.83.0 | 3B laboratuvar masası, ilk adım | `c338713` |
