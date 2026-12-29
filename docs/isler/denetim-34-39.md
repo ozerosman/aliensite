@@ -9,7 +9,7 @@ Merkez 2, `paket-4` dalı. Yalnız hesap, testler ve tür hataları; görünüş
 | 36 · Rüzgâr tüneli | gövde doğru, çıkış kenarı patlıyordu | çıkış koşulu, kısa testin penceresi |
 | 37 · Kimyasal bağ | doğru | yok |
 | 38 · Hata düzeltme | doğru | yok |
-| 39 · Ufuktan ışıma | doğru, bir testi yanlış şeyi ölçüyordu | K = 0,3 testi |
+| 39 · Ufuktan ışıma | doğru, bir testi yanlış şeyi ölçüyordu, sahnesi süreyi kısa alıyor | K = 0,3 testi |
 
 ## 34 · Kara deliğe iniş
 - Sapma, gölge, frekans kayması, öz süre iş metniyle tutuyor. Diskin yaklaşan yanı gerçekten parlak yan (ışın izleyiciyle g = 1,307 ve 0,595).
@@ -63,14 +63,27 @@ Bağımsız kıyas: PyMatching ve NetworkX, yüzler iş metninden ayrıca kuruld
 - **Eşik:** d = 5 ve 9 eğrileri 0,103'te değil, yaklaşık 0,0945'te kesişiyor (iki programda da); 3B'de yaklaşık 0,0275. 0,103 ve 0,029 sonsuz büyük kodun değeri. İş metninin aralığında ama 2B testi sınıra yakın: p = 0,093'te iki eğri yalnız 0,0016 ayrı, 20 000 denemenin gürültüsü 0,003. Test tohum sabit olduğu için geçiyor; tohum değişirse kalabilir.
 - **Sahne için:** grafik çizgisi "eşik ≈ %10,3" diyor, eğriler %9,5 civarında kesişiyor; "çok büyük kodlarda %10,3" yazılmalı. Worker d = 9'da 1600 (2B) ve 450 (3B) deneme yapıyor, kesişim bu sayıyla gürültüde kalıyor.
 
-## 39 · Ufuktan ışıma (yalnız hesap ve testler; worker, sahne, sayfa yok)
-- Beş satır tutuyor; dördünü iki kat sık ızgara ve yarım adımla da koştum, en büyük fark 1e-4. Norm korunuyor.
-- Benzetim ile formül arasındaki küçük fark fizik: dağınım paketin ortalama frekansını 0,05'ten 0,0503'e kaydırıyor. Formül gerçek frekansta alınınca κ = 0,1 ve 0,2'de (ω₀ = 0,05) uyum çok daha iyi: 0,04818 / 0,04815 ve 0,26871 / 0,26818. κ = 0,3'te 0,54968 / 0,54795. ω₀ = 0,02 satırı iyileşmiyor (0,40028 / 0,38749).
-- **K = 0,3 testi yanlış şeyi ölçüyordu:** süre 1000'de paket ufka varmamış oluyor, bulunan 0,0045 "sapma" değil, yarım kalmış koşu. Süre 3000'de 0,1846, 4000'de 0,1870. Gerçek frekansta formül 0,396; yani sapma gerçek, sayısı farklı. Test düzeltildi.
-- **Sahne için:** K küçüldükçe süre uzamalı (K = 0,6'da da 1000 yetmiyor: 0,246, 1500'de 0,278). Ölçüm noktaları ω₀'a değil paketin gerçek frekansına konmalı; yoksa küçük K'da eğriden sapma olduğundan farklı görünür.
+## 39 · Ufuktan ışıma
+Denetim sürerken sahnesi de geldi (`6eefb15`); tür hatası yok, site derleniyor. Sahneden yalnız worker'ın hesabı nasıl çağırdığına bakıldı.
+
+- Beş satır tutuyor; dördünü iki kat sık ızgara ve yarım adımla da koştum, en büyük fark 1e-4. Norm korunuyor. Worker'ın kaba adımı (0,22) beş satırda da aynı sayıyı veriyor.
+- Benzetim ile formül arasındaki küçük fark fizik: dağınım paketin ortalama frekansını 0,05'ten 0,0503'e kaydırıyor. Formül gerçek frekansta alınınca (ω₀ = 0,05) κ = 0,1'de 0,04818 / 0,04815, κ = 0,2'de 0,26871 / 0,26818, κ = 0,3'te 0,54968 / 0,54795.
+- **İş metnindeki tablonun ilk satırı erken kesilmiş:** κ = 0,1, ω₀ = 0,02 için 0,38749 süre 1100'ün değeri; paket geniş olduğundan daha oturmuyor. Süre 1500 ve sonrasında 0,40026–0,40028, gerçek frekansta formül de 0,40028. Test tablodaki süreyle doğru, değiştirilmedi.
+- **K = 0,3 testi yanlış şeyi ölçüyordu:** süre 1000'de paket ufka varmamış oluyor, bulunan 0,0045 "sapma" değil, yarım kalmış koşu. Süre 3000'de 0,1846, 4000'de 0,1870. Gerçek frekansta formül 0,396; sapma gerçek, sayısı farklı. Test düzeltildi.
+- **Sahnede hata:** worker süreyi hep 1000–1100 alıyor, K ve ω₀ kaydırıcısına bakmıyor. κ = 0,2, ω₀ = 0,05'te sahnenin göstereceği ve oturmuş değer:
+
+| K | sahnede | oturmuş |
+|---|---|---|
+| 1,5 | 0,268 | 0,268 |
+| 0,6 | 0,246 | 0,278 |
+| 0,45 | 0,126 | 0,265 |
+| 0,3 | 0,004 | yaklaşık 0,187 |
+
+- Küçük ω₀'da da aynı: κ = 0,3, ω₀ = 0,02'de 1,73 yerine 1,92. K ≥ 0,6 ve bütün ω₀ için süre 1500 yetiyor, K = 0,45'te 2000, K = 0,3'te 4000 gerekiyor. Sahnedeki zaman ekseni de bu süreyi kullandığı için düzeltmeyi sahneyi kurana bırakıyorum.
+- Ölçüm noktaları grafikte ω₀'a konuyor; küçük K'da paketin gerçek frekansına (ω = −0,6k + F(k)) konmalı, yoksa ısıl eğriden sapma yanlış görünür.
 
 ## Bakılmayanlar
-- Sahnelerin hiçbiri tarayıcıda açılmadı, worker'lar tarayıcıda çalıştırılmadı.
+- Sahnelerin hiçbiri tarayıcıda açılmadı, worker'lar tarayıcıda çalıştırılmadı. 39'un sahne dosyası baştan sona okunmadı.
 - 36: D = 20'den ince ızgara, Re > 300.
 - 38: d = 7 için bağımsız eşik kıyası.
 - Bütün test takımı bu makinede yaklaşık 7 dakika sürüyor (denetimden önce 4,5); ağırlık 36, 38 ve 39'da.
