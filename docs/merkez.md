@@ -148,4 +148,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.83.1 | 3B masa dönüyor | `d61809d` |
 | v0.84.0 | Büyük tahta, düğme türleri | `113dbd5` |
 | v0.85.0 | Laboratuvar tamam | `34d702e` |
-| v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | (birleşince) |
+| v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | `c0c8304` |
