@@ -151,4 +151,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | `c0c8304` |
 | v0.87.0 | Her bacağın durumu | `d73157f` |
 | v0.88.0 | Akan şema | `64d43bc` |
-| v0.89.0 | Güneş'in halkaları | (birleşince) |
+| v0.89.0 | Güneş'in halkaları | `99ca2d8` |
