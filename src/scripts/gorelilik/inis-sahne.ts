@@ -199,7 +199,7 @@ export function kur(kok: HTMLElement): boolean {
     seritler.setAttribute('aria-valuetext', `Senin saatin ${sure(tau * birimSn())}, arkadaşının saati ${tO > HIS ? 'sonsuza gidiyor' : sure(tO * birimSn())}`); seritler.setAttribute('aria-valuenow', tau.toFixed(1));
   }
   function gozler() {
-    const g = gGiden(r), gb = gGelen(r), gecti = tau >= TAU_UFUK, w = W / 2, h = H - BANT, s = birimSn(), y = (v: number) => `yüzde ${Math.round(v * 100)}`;
+    const g = gGiden(r), gb = gGelen(r), gecti = tau >= TAU_UFUK, w = W / 2, h = H - BANT, s = birimSn(), y = (v: number) => `%${Math.round(v * 100)}`;
     const k1 = tuvalAc(dBen, 62, 62), k2 = tuvalAc(dO, 62, 62); yuz(k1, 31, 31, 28, tau, MAVI); yuz(k2, 31, 31, 28, gecti ? null : tO, SARI);
     $('[data-t-ben]').textContent = sure(tau * s); $('[data-t-o]').textContent = gecti ? 'sonsuz' : tO > 1e4 ? 'çok sonra' : sure(tO * s);
     // Arkadaşımın gördüğü ben: gölgenin önünde, benim saatimle
@@ -230,7 +230,7 @@ export function kur(kok: HTMLElement): boolean {
     if (kip === 'dus') return gozler();
     const mt = m87 ? M87_GUNES_KUTLESI : 1; ben.style.top = `${oran(r) * 100}%`; benYaz.textContent = mesafe(r * GUNES_RG_KM * mt);
     ben.setAttribute('aria-valuenow', r.toFixed(2)); ben.setAttribute('aria-valuetext', `${benYaz.textContent}, ${sayiTr(r / 2, 2)} ufuk yarıçapı`);
-    const s = engel || (kip === 'yorunge' ? (r < DISK_IC ? 'Bu yörünge kararsız: en küçük itişte ya düşersin ya savrulursun. Gaz da bu yüzden burada durmuyor.' : `Kendi hızınla yörüngedesin, ışık hızının yüzde ${Math.round(100 / Math.sqrt(r - 2))} kadarı. Gittiğin yön parlıyor.`)
+    const s = engel || (kip === 'yorunge' ? (r < DISK_IC ? 'Bu yörünge kararsız: en küçük itişte ya düşersin ya savrulursun. Gaz da bu yüzden burada durmuyor.' : `Kendi hızınla yörüngedesin, ışık hızının %${Math.round(100 / Math.sqrt(r - 2))} kadarı. Gittiğin yön parlıyor.`)
       : r < 3 ? 'Işığın döndüğü yerin içindesin. Karanlık, gökyüzünün yarısından fazlasını kapladı.' : r < DISK_IC ? 'Diskin iç kenarını geçtin. Burada durmak için motorun durmadan yanması gerekiyor.' : 'Diskin sana doğru dönen yanı parlak. Deliğin üstündeki kemer, diskin arkada kalan parçası; ışığı bükülüp sana geliyor.');
     if (cumle.dataset.s !== s) { cumle.dataset.s = s; cumle.innerHTML = s; }
     kadran(); olcegiYaz();
@@ -253,7 +253,7 @@ export function kur(kok: HTMLElement): boolean {
     isin = isinIzle({ kip, r, teta, phi }, pikselYonu(cx, cy), { bukulme: acik.bukulme, doppler: acik.doppler, cekimKaymasi: acik.cekim, noktali: true });
     const b = kok.getBoundingClientRect(); nisan.style.transform = `translate(${cx - b.left}px, ${cy - b.top}px)`; nisan.hidden = yanK.hidden = false;
     const f = Math.round(Math.abs(isin.g - 1) * 100), tur = isin.phi / D > 200 ? ' Işık deliğin çevresini dolanıp gelmiş.' : '';
-    yanY.textContent = isin.son === 'disk' ? `Bu ışık diskten çıkmış, frekansı yüzde ${f} ${isin.g > 1 ? 'arttı: maviye kaydı' : 'düştü: kırmızıya kaydı'}.${tur}` : isin.son === 'gok' ? `Bu ışık arkadaki gökyüzünden geliyor.${tur}` : 'Buradan ışık gelmiyor. Yolu geriye izleyince ufka çıkıyor.';
+    yanY.textContent = isin.son === 'disk' ? `Bu ışık diskten çıkmış, frekansı %${f} ${isin.g > 1 ? 'arttı: maviye kaydı' : 'düştü: kırmızıya kaydı'}.${tur}` : isin.son === 'gok' ? `Bu ışık arkadaki gökyüzünden geliyor.${tur}` : 'Buradan ışık gelmiyor. Yolu geriye izleyince ufka çıkıyor.';
     yandan();
   }
   const isinKapat = () => { isin = null; nisan.hidden = yanK.hidden = true; };
