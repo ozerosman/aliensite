@@ -1,0 +1,46 @@
+---
+// GÜNEŞ'İN PLAZMA HALKALARI (v0.89.0). Yüzey sayfası; içine yazılan metin sağdaki deftere gider.
+// Hesap scripts/astronomi/plazma/alan.ts, sahne sahne.ts, gölgelendiriciler golge.glsl.ts.
+interface Props { geri: { ad: string; url: string } }
+const { geri } = Astro.props;
+---
+
+<div class="ph" data-plazma>
+  <canvas class="ph-tuval" data-tuval tabindex="0" aria-label="Güneş'in kenarı ve lekelerden çıkan plazma halkaları. Ok tuşları çevresinde döndürür, artı ve eksi yaklaştırır, Enter yeni bir leke çifti doğurur."></canvas>
+  <div class="ph-bas"><a href={geri.url}>← {geri.ad}</a><h1>Güneş'in <em>halkaları</em></h1></div>
+  <p class="ph-ipucu" data-ipucu>Koyu <b>lekelerden birini tut</b>, sürükle. Boş yüzeye <b>çift tıkla</b>, yeni bir çift doğsun.</p>
+  <span class="ph-kutup" data-kutup hidden></span>
+  <div class="ph-alt"><p class="ph-cumle" data-cumle></p><p class="ph-dunya"><span class="ph-top"><i data-dunya></i></span>Dünya, lekelerle aynı ölçekte</p></div>
+  <nav class="ph-sag"><button type="button" data-bastan>Baştan</button><button type="button" data-defter-ac aria-expanded="false" aria-controls="ph-defter">Defter</button></nav>
+  <aside class="ph-defter yazi" id="ph-defter" data-defter aria-label="Defter"><button type="button" class="ph-kapat" data-defter-kapat aria-label="Defteri kapat">×</button><slot /></aside>
+</div>
+
+<style is:global>
+  :root[data-yuzey], :root[data-yuzey] body { overflow: hidden; height: 100%; }
+  :root[data-yuzey] :is(footer.alt, .hud) { display: none; }
+  .ph { --buz: #bcd8ff; }
+  .ph:not([data-duz]) { position: fixed; inset: 0; z-index: 5; background: #000; overflow: hidden; }
+  .ph-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; } .ph-tuval:focus-visible { box-shadow: inset 0 0 0 2px var(--buz); }
+  .ph-bas { position: absolute; left: 22px; top: 78px; pointer-events: none; text-shadow: 0 1px 10px #000; } .ph-bas a { pointer-events: auto; font-size: 0.95rem; color: var(--buz); } .ph-bas h1 { margin: 0.1rem 0 0; font-size: 2.3rem; line-height: 1.1; } .ph-bas em { color: var(--buz); }
+  .ph-ipucu { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); margin: 0; font-size: 1.05rem; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; transition: opacity 0.6s; } .ph-ipucu b { color: var(--buz); } .ph-ipucu.git { opacity: 0; }
+  .ph-kutup { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 0.95rem; color: #fff; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; } .ph-kutup[hidden] { display: none; }
+  .ph-alt { position: absolute; left: 0; bottom: 0; padding: 60px 120px 18px 24px; pointer-events: none; background: radial-gradient(ellipse at 0% 100%, rgba(2, 5, 14, 0.9) 30%, transparent 72%); }
+  .ph-cumle { margin: 0; max-width: 34rem; font-size: 1.15rem; line-height: 1.4; text-shadow: 0 0 6px #000; } .ph-cumle b { color: var(--buz); }
+  .ph-dunya { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0 0; font-size: 0.95rem; color: var(--soluk); } .ph-top { display: grid; place-items: center; min-width: 14px; min-height: 14px; } .ph-top i { display: block; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9fd0ff, #2f6fb5 60%, #16365c); }
+  .ph-sag { position: absolute; right: 26px; bottom: 22px; display: flex; gap: 1.4rem; } .ph-sag button { padding: 0.3rem 0; border: 0; border-bottom: 1px solid rgba(188, 216, 255, 0.5); background: none; color: #fff; font: inherit; font-size: 1.05rem; cursor: pointer; text-shadow: 0 0 6px #000, 0 0 3px #000; } .ph-sag button:is(:hover, :focus-visible) { color: var(--buz); border-color: var(--buz); }
+  .ph:not([data-duz]) .ph-defter { position: absolute; right: 0; top: 64px; bottom: 0; width: min(560px, 46vw); box-sizing: border-box; overflow: auto; margin: 0; padding: 1.4rem 1.8rem 2rem; background: rgba(4, 9, 22, 0.96); border-left: 1px solid rgba(188, 216, 255, 0.25); transform: translateX(102%); visibility: hidden; transition: transform 0.4s, visibility 0s 0.4s; z-index: 2; }
+  .ph[data-defter-acik] .ph-defter { transform: none !important; visibility: visible !important; transition: transform 0.4s !important; }
+  .ph-defter h2 { margin-top: 1.5rem; font-size: 1.4rem; } .ph-defter > h2:first-of-type { margin-top: 0; }
+  .ph-kapat { position: sticky; float: right; top: 0; width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; color: var(--metin); background: rgba(4, 9, 22, 0.9); border: 0; cursor: pointer; z-index: 1; }
+  .ph[data-duz] { max-width: 760px; margin: 0 auto; padding: 6rem 1.2rem 3rem; } .ph[data-duz] > :is(.ph-tuval, .ph-ipucu, .ph-alt, .ph-sag), .ph[data-duz] .ph-kapat { display: none; } .ph[data-duz] .ph-bas { position: static; }
+  @media (prefers-reduced-motion: reduce) { .ph-defter, .ph-ipucu { transition: none !important; } }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-plazma]:not([data-hazir])').forEach(async (kok) => {
+    kok.dataset.hazir = '';
+    const { kur } = await import('../../scripts/astronomi/plazma/sahne');
+    if (kok.isConnected && !kur(kok)) kok.setAttribute('data-duz', '');
+  }));
+</script>
