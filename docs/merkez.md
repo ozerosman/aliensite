@@ -149,4 +149,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.84.0 | Büyük tahta, düğme türleri | `113dbd5` |
 | v0.85.0 | Laboratuvar tamam | `34d702e` |
 | v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | `c0c8304` |
-| v0.87.0 | Her bacağın durumu | (birleşince) |
+| v0.87.0 | Her bacağın durumu | `d73157f` |
