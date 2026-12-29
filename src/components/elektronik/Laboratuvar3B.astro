@@ -12,8 +12,9 @@
       <select data-hazirlar aria-label="Hazır devre"></select>
       <button type="button" data-geri disabled>Geri al</button><button type="button" data-ileri disabled>İleri al</button>
       <button type="button" data-akim aria-pressed="false">Akım yolu</button><button type="button" data-ust aria-pressed="false">Üstten bak</button><button type="button" data-basa>Başa dön</button>
+      <span class="m3-cevir" role="group" aria-label="Masayı çevir"><button type="button" data-cevir="1" aria-label="Sola çevir" title="Basılı tut (Q)">↺</button> çevir <button type="button" data-cevir="-1" aria-label="Sağa çevir" title="Basılı tut (E)">↻</button></span>
       <span class="m3-renkler" data-renkler role="group" aria-label="Yeni telin rengi">tel </span>
-      <span class="m3-yardim">Boş yerden sürükle: gez · Tekerlek: yaklaş · Sağ tuş: çevir</span>
+      <span class="m3-yardim">Masadan sürükle: çevir · Tahtadan: kaydır · Tekerlek: yaklaş</span>
     </div>
     <div class="m3-raf" data-raf role="group" aria-label="Parça rafı"></div>
   </div>
@@ -26,9 +27,10 @@
   .m3-soz { position: absolute; left: 0; right: 0; top: calc(var(--ust, 74px) + 14px); margin: 0; padding: 0 19rem; text-align: center; font-size: 1.12rem; line-height: 1.45; text-shadow: 0 1px 10px #000, 0 0 3px #000; pointer-events: none; min-height: 3.3rem; }
   .sp[data-defter-acik] .m3-soz { padding: 4.4rem 1rem 0; visibility: hidden; } .sp[data-defter-acik] .m3-yardim { display: none; }
   .m3-alt { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.55rem 20px 0.7rem; background: #100f0eeb; border-top: 1px solid #ffffff1c; }
-  .m3 :is(button, select, input) { font: inherit; } .m3-ara { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.15rem; font-size: 0.95rem; }
+  .m3 :is(button, select, input) { font: inherit; } .m3-ara { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.95rem; font-size: 0.93rem; }
   .m3-ara select, .m3-kart select, .m3-kart input[type='text'] { background: #26231f; color: #f3f1e6; border: 1px solid #6d6350; border-radius: 5px; padding: 0.28rem 0.5rem; } .m3-ara select { border-color: var(--r); }
   .m3-ara button:not(.m3-renk) { background: none; border: 0; border-bottom: 1.5px solid transparent; color: inherit; padding: 0.25rem 0.1rem; cursor: pointer; } .m3-ara button:not(.m3-renk):hover { border-color: #fff6; } .m3-ara button:disabled { opacity: 0.4; cursor: default; } .m3-ara [aria-pressed='true']:not(.m3-renk) { color: var(--r); border-color: var(--r) !important; }
+  .m3-cevir { display: inline-flex; align-items: center; gap: 0.35rem; } .m3-ara .m3-cevir button { font-size: 1.35rem; line-height: 1; padding: 0.1rem 0.35rem; touch-action: none; user-select: none; }
   .m3-yardim { margin-left: auto; color: #b9b19c; font-size: 0.86rem; }
   .m3-raf { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.45rem; } .m3-karo { flex: 1 1 0; min-width: 0; max-width: 104px; display: flex; flex-direction: column; align-items: center; background: none; border: 1px solid transparent; border-radius: 7px; color: #ded8c6; font-size: 0.82rem !important; padding: 0 0.1rem 0.15rem; cursor: grab; touch-action: none; } .m3-karo:hover { background: #ffffff12; border-color: #ffffff2e; } .m3-karo img { width: 100%; max-height: 58px; object-fit: contain; pointer-events: none; }
   .m3 :is(button, select, input, canvas):focus-visible { outline: 2px solid var(--r); outline-offset: 1px; } .m3 canvas:focus-visible { outline: none; }
