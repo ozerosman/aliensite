@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 30 Aralık 2026, v0.92.0
+Son güncelleme: 30 Aralık 2026, v0.93.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.93.0 · Zaman neden yavaşlar.** Kara deliğe iniş artık sekiz adımlık anlatım: ışık saati, giden saat, akan uzay, yerinde durmak, git-bekle-dön, ufuk, son görüntü, serbest sahne. `gorelilik/zaman-anlatim.ts` + `zaman-hesap.ts`, bileşen `ZamanAnlatimi.astro`; akan uzay son adım. Ders: ekranda aynı anda tek olay, her adım öncekinin üstüne.
 - **v0.92.0 · Akan uzay.** Kara deliğe iniş üçüncü kez kuruldu: Painlevé–Gullstrand akışı, ışık küreleri, tıklayınca ışık, zaman ekseni ve ışık konisi. Hesap `gorelilik/akan-uzay.ts`, sahne `akan-sahne.ts`; gerçekçi görüntü `inis-goz.ts` ile küçük pencerede. Eski `inis-sahne.ts` ve `Inis.astro` silindi. Osman'ın ölçüsü: yazı değil görüntü anlatsın.
 - **v0.91.1 · Yüzdeler rakamla.** Osman v0.91.0'ı da basit buldu, "bir şey anlatmıyor" dedi; sahne yeniden düşünülüyor.
 - **v0.91.0 · İki saat, bir düşüş.** Kara deliğe iniş zamana göre baştan kuruldu: ikiye bölünmüş ekran, iki zaman şeridi, aralarında ışıklar. Hesap `gorelilik/inis-zaman.ts`. Sırada (onaylı plan): git-bekle-dön, sonra ışık konisi.
