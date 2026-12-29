@@ -37,12 +37,13 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 31 | [Astronomi: parçalanan uydu ve halka](31-roche.md) | `paket-3` | denetim bekliyor |
 | 32 | [Kimya: elektron neden yürür (pil)](32-pil.md) | `paket-3` | denetim bekliyor |
 | 33 | [Matematik: kaosun haritası](33-kaosun-haritasi.md) | `paket-3` | denetim bekliyor |
-| 34 | [Genel görelilik: kara deliğe iniş](34-kara-delige-inis.md) | `paket-4` | sırada |
-| 35 | [Astronomi: evreni kendin tarif et](35-evrenin-tarifi.md) | `paket-4` | sırada |
-| 36 | [Fizik: rüzgâr tüneli](36-ruzgar-tuneli.md) | `paket-4` | sırada |
-| 37 | [Kimya: iki atom neden birleşir](37-bag.md) | `paket-4` | sırada |
-| 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | sırada |
-| 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | sırada |
+| 34 | [Genel görelilik: kara deliğe iniş](34-kara-delige-inis.md) | `paket-4` | denetim bekliyor |
+| 35 | [Astronomi: evreni kendin tarif et](35-evrenin-tarifi.md) | `paket-4` | denetim bekliyor |
+| 36 | [Fizik: rüzgâr tüneli](36-ruzgar-tuneli.md) | `paket-4` | denetim bekliyor |
+| 37 | [Kimya: iki atom neden birleşir](37-bag.md) | `paket-4` | denetim bekliyor |
+| 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | denetim bekliyor |
+| 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | denetim bekliyor |
+| 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | sırada |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
