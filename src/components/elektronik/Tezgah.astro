@@ -1,0 +1,33 @@
+---
+// ELEKTRONİK TEZGÂHI: 3B sahnenin tuvali, üstteki cümle, alttaki düğmeler (slot). Sahneler scripts/elektronik/tezgah3b/<kip>.ts.
+interface Props { kip: 'diyot-yon' | 'led-masa' | 'pasif-aktif'; aciklama: string }
+const { kip, aciklama } = Astro.props;
+---
+<div class="tz" data-tezgah={kip} data-diyot-sahne={kip === 'diyot-yon' ? 'yon' : undefined}>
+  <canvas data-tuval tabindex="0" aria-label={aciklama}></canvas>
+  <p class="tz-soz" data-soz aria-live="polite"></p>
+  <slot name="ust" />
+  <div class="tz-etiket" data-etiket hidden></div>
+  <div class="tz-alt" data-alt><slot /></div>
+</div>
+
+<style is:global>
+  .tz { --tz-ust: calc(var(--ust, 74px) + 14px); --tz-renk: #f0c063; position: absolute; inset: 0; overflow: hidden; color: #f3f1e6; background: radial-gradient(ellipse 80% 65% at 50% 45%, #22302b, #0f1614 65%, #080c0b); }
+  .tz canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; } .tz canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--tz-renk); }
+  .sp:has(.tz) { --sp-renk: #f0c063; background: #0b100e; } .dy .tz { --tz-ust: 146px; }
+  .tz-soz { position: absolute; left: 0; right: 0; top: var(--tz-ust); margin: 0; padding: 0 17rem; text-align: center; font-family: var(--yazi-baslik); font-size: 1.6rem; line-height: 1.3; text-shadow: 0 2px 14px #000; pointer-events: none; min-height: 5.9rem; } .dy .tz-soz { padding: 0 12rem; } .tz-soz small { display: block; max-width: 54rem; margin: 0.15rem auto 0; font-family: var(--yazi-metin); font-size: 1.06rem; line-height: 1.45; color: #dcd8c4; }
+  .sp[data-defter-acik] .tz-soz { padding: 4rem 1rem 0; } .dy[data-defter-acik] .tz { right: min(600px, 48vw); } .dy[data-defter-acik] .tz-soz { padding: 0 1rem; }
+  .tz-etiket { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 0.98rem; line-height: 1.35; color: #15201c; background: #f3efdf; padding: 0.35rem 0.7rem; border-radius: 3px; box-shadow: 0 6px 18px #0009; white-space: nowrap; } .tz-etiket b { font-size: 1.1rem; }
+  .tz-alt { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.4rem 26px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1.6rem; background: linear-gradient(#080c0b00, #080c0be8 60%); pointer-events: none; } .tz-alt > * { pointer-events: auto; }
+  .tz-alt :is(button, a) { font: inherit; font-size: 1.02rem; color: inherit; background: none; border: 0; border-bottom: 1.5px solid transparent; padding: 0.3rem 0.1rem; cursor: pointer; text-decoration: none; } .tz-alt :is(button, a):hover { border-bottom-color: #f3f1e666; } .tz-alt [aria-pressed='true'], .tz-alt a { color: var(--tz-renk); } .tz-alt [aria-pressed='true'] { border-bottom-color: var(--tz-renk); } .tz-alt :is(button, a):focus-visible { outline: 2px solid var(--tz-renk); outline-offset: 3px; }
+  .tz-alt .tz-ana { background: #f3efdf; color: #15201c; font-weight: 700; padding: 0.42rem 1.3rem; border-radius: 6px; } .tz-alt .tz-ana:hover { background: #fff; } .tz-alt [hidden] { display: none; }
+  .tz-alt label { display: flex; align-items: center; gap: 0.7rem; } .tz-alt input[type='range'] { width: 15rem; accent-color: var(--tz-renk); }
+  .tz-kabuk { position: absolute; inset: calc(var(--ust, 74px) + 76px) 0 70px; padding: 0 26px; overflow: auto; } .tz-kabuk[hidden] { display: none; } .tz-kabuk .g { width: 100%; max-width: none; margin: 0; left: 0; transform: none; border: 0 !important; background: none; box-sizing: border-box; padding: 0; } .tz-kabuk .g-sahne { height: calc(100vh - var(--ust, 74px) - 345px); min-height: 320px; }
+  .tz[data-kip='kabuk'] [data-yer='masa'] { display: none; } .tz[data-kip='kabuk'] :is(.tz-soz, [data-tuval]) { visibility: hidden; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  const YUKLE: Record<string, () => Promise<(k: HTMLElement) => void>> = { 'led-masa': () => import('../../scripts/elektronik/tezgah3b/led-masa').then((m) => m.ledMasaKur), 'pasif-aktif': () => import('../../scripts/elektronik/tezgah3b/pasif-aktif').then((m) => m.pasifAktifKur) };
+  sayfada(() => { document.querySelectorAll<HTMLElement>('[data-tezgah]:not([data-hazir])').forEach((k) => { const y = YUKLE[k.dataset.tezgah!]; if (!y || k.closest('[data-duz]')) return; k.dataset.hazir = ''; y().then((f) => { if (k.isConnected) f(k); }); }); });
+</script>

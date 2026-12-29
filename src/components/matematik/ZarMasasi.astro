@@ -1,0 +1,64 @@
+---
+// ZAR MASASI (v0.79.0): zarlar masaya düşer, toplamına göre dizilir; çan yığının kendisidir. İkinci durak: rastgele açıyla yanan fener (Cauchy).
+// Hesap scripts/matematik/zar-masa.ts ve dagilim.ts, sahne zar-masa-sahne.ts.
+const BENEK: Record<number, number[][]> = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]] };
+---
+<div class="zm" data-zar-masasi data-kip="zar">
+  <canvas data-tuval tabindex="0" aria-label="Zar masası. Zarları fareyle tutup fırlat ya da boşluk tuşuna bas. Boş yere basıp sürükleyince masanın çevresinde dönersin."></canvas>
+  <p class="zm-soz" data-soz aria-live="polite"></p>
+  <p class="zm-ipucu" data-ipucu>Zarları tut ve fırlat</p>
+  <div class="zm-etiket" data-etiket hidden></div>
+  <div class="zm-alt">
+    <div class="zm-durak" role="group" aria-label="Masada ne var">
+      <button type="button" data-kipsec="zar" aria-pressed="true">Zarlar</button>
+      <button type="button" data-kipsec="fener" aria-pressed="false">Fener</button>
+    </div>
+    <div class="zm-kac" data-yer="zar" role="group" aria-label="Kaç zar">
+      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+        <button type="button" data-n={n} aria-pressed={n === 2 ? 'true' : 'false'} aria-label={`${n} zar`} title={`${n} zar`}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4" />{BENEK[((n - 1) % 6) + 1].map(([x, y]) => <circle cx={5 + 5 * x} cy={5 + 5 * y} r="1.7" />)}</svg>
+        </button>
+      ))}
+      <span data-kac>2 zar</span>
+    </div>
+    <div class="zm-kac" data-yer="fener" role="group" aria-label="Kaç ışığın ortalaması">
+      {[1, 3, 10, 30].map((n) => <button type="button" class="zm-yazi" data-isik={n} aria-pressed={n === 1 ? 'true' : 'false'}>{n === 1 ? 'tek ışık' : `${n} ışığın ortalaması`}</button>)}
+    </div>
+    <div class="zm-is" role="group" aria-label="Atış">
+      <button type="button" class="zm-ana" data-is="at">At</button>
+      <button type="button" data-is="yuz">100 kez at</button>
+      <button type="button" data-is="surekli" aria-pressed="false">Durmadan at</button>
+      <button type="button" data-is="yollar" data-yer="zar">Bütün yolları diz</button>
+      <button type="button" data-is="hileli" data-yer="zar" aria-pressed="false">Hileli zar</button>
+      <button type="button" data-is="tel" aria-pressed="true">Çan teli</button>
+      <button type="button" data-is="topla">Masayı topla</button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .zm { --fil: #f4ead2; --pirinc: #e3b566; position: absolute; inset: 0; color: var(--fil); overflow: hidden; background: radial-gradient(ellipse 75% 60% at 50% 42%, #3a2a1e, #17110d 62%, #0b0908); }
+  .zm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; } .zm canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--pirinc); }
+  .sp:has(.zm) { --sp-renk: #e3b566; }
+  .zm-soz { position: absolute; left: 0; right: 0; top: calc(var(--ust, 74px) + 14px); margin: 0; text-align: center; font-family: var(--yazi-baslik); font-size: 1.5rem; line-height: 1.35; text-shadow: 0 2px 14px #000; pointer-events: none; padding: 0 22rem; } .zm-soz small { display: block; font-family: var(--yazi-metin); font-size: 1.02rem; color: #d8c9a8; }
+  .sp[data-defter-acik] .zm-soz { padding: 3.6rem 1rem 0; }
+  .zm-ipucu { position: absolute; left: 0; top: 0; margin: 0; font-size: 1.05rem; color: var(--fil); text-shadow: 0 1px 8px #000, 0 0 2px #000; pointer-events: none; white-space: nowrap; transition: opacity 0.4s; } .zm-ipucu.gizli { opacity: 0; }
+  .zm-etiket { position: absolute; left: 0; top: 0; pointer-events: none; font-size: 0.98rem; line-height: 1.35; color: #241a10; background: #f4ead2; padding: 0.35rem 0.7rem; border-radius: 3px; box-shadow: 0 6px 18px #0009; white-space: nowrap; } .zm-etiket b { font-size: 1.15rem; }
+  .zm-alt { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.6rem 26px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 2rem; background: linear-gradient(#0b090800, #0b0908e8 55%); pointer-events: none; } .zm-alt > * { pointer-events: auto; }
+  .zm-alt button { font: inherit; font-size: 1rem; color: var(--fil); background: none; border: 0; padding: 0.3rem 0.1rem; cursor: pointer; border-bottom: 1.5px solid transparent; } .zm-alt button:hover { border-bottom-color: #f4ead266; } .zm-alt button:disabled { opacity: 0.35; cursor: default; border-color: transparent; }
+  .zm-alt button:focus-visible { outline: 2px solid var(--pirinc); outline-offset: 3px; }
+  .zm-durak, .zm-is, .zm-kac { display: flex; align-items: center; gap: 1.2rem; } .zm-alt button[aria-pressed='true'] { color: var(--pirinc); border-bottom-color: var(--pirinc); }
+  .zm-alt .zm-ana { background: var(--fil); color: #241a10; padding: 0.42rem 1.5rem; border-radius: 6px; font-weight: 700; } .zm-alt .zm-ana:hover { background: #fff; }
+  .zm-kac { gap: 0.28rem; } .zm-kac [data-n] { padding: 0.1rem; border: 0; line-height: 0; } .zm-kac svg { width: 25px; height: 25px; } .zm-kac rect { fill: #f4ead230; } .zm-kac circle { fill: #0b0908; } .zm-kac .dolu rect { fill: var(--fil); } .zm-kac [data-n]:hover rect { fill: #fff; } .zm-kac span { margin-left: 0.6rem; min-width: 3.6rem; } .zm-kac .zm-yazi { margin-right: 0.9rem; }
+  .zm[data-kip='zar'] [data-yer='fener'], .zm[data-kip='fener'] [data-yer='zar'] { display: none; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-zar-masasi]:not([data-hazir])');
+    if (!kok || kok.closest('[data-duz]')) return;
+    kok.dataset.hazir = '';
+    import('../../scripts/matematik/zar-masa-sahne').then((m) => { if (kok.isConnected) m.zarMasasiKur(kok); });
+  });
+</script>

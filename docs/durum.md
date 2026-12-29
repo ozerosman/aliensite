@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 28 Aralık 2026, v0.78.1
+Son güncelleme: 29 Aralık 2026, v0.80.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
@@ -610,3 +610,12 @@ v0.18.1 (Göbeklitepe 3B) yapıldı, PR bekliyor. Sıradaki Kadim aşaması v0.1
 ## v0.78.1'de yapılanlar
 - **Kimya giriş sayfası** (`sahneler/atom/Liste.astro`): sağda menü (element arama, "Bu sahnede", "Sayfalar"). Sayfalar içerikten üretilir; tablo görünümünde menü üst şeride iner.
 - **Birbirine düşen iki yıldız:** hız seçimi (gerçek, yavaş, çok yavaş). Yavaş çekimde ses görüntüyle birlikte uzar, faz aynı katla büyütüldüğü için frekans değişmez; en çok 30 s sürer, uzun gelirse sondan başlar.
+
+## v0.79.0'da yapılanlar
+- **Zarlardan çan eğrisi** baştan kuruldu: `matematik/zar-masa.ts` (testli), `zar-masa-sahne.ts` (Three.js), `ZarMasasi.astro`. Zarlar tutulup fırlatılıyor, toplamına göre diziliyor; bir sıra bir atış; hiçbiri silinmez, yer daralınca zarlar 1/m boyuna iner (v0.79.1). "Bütün yolları diz" 3 zara kadar. Cauchy artık masadaki fener. Eski `CanEgrisi.astro` ve `dagilim-sahne.ts` kaldırıldı ("0–1 düzgün" kaynağı ve "Standart sapma" ekseni de onlarla gitti).
+- **SahneSayfa:** sahne + defter düzeni, kart haritası yok. Sonraki sayfalar bunu kullanacak.
+
+## v0.80.0'da yapılanlar
+- **Elektronik tezgâhı** (`scripts/elektronik/tezgah3b/`, `components/elektronik/Tezgah.astro`): kesim matı, 9 V pil, ampul, LED, direnç, diyot, kondansatör, bobin, transistör, akan yük. Sahneler: `diyot-yon.ts` (Diyot sayfasının ilk sekmesi "Ne yapar?"), `led-masa.ts`, `pasif-aktif.ts`. Hesap `hesap.ts`, testli.
+- **LED, Pasif ve aktif, Laboratuvar masası** `SahneSayfa` düzenine geçti; elektronikte kart haritası kalmadı. `LedAraci.astro` kaldırıldı, yerine "Hangisi önce yanar?".
+- Kabuller: lamba 80 Ω sabit; LED 60 mA'de yanar; transistör β = 200; parçalar büyütülmüş.
