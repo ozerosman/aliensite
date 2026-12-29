@@ -99,6 +99,7 @@ export const yollar: Yol[] = [
     { sayfa: 'astronomi/teleskop/icinde', cumle: 'Işığın teleskobun içindeki yolu.' },
     { sayfa: 'elektronik/temel-komponentler/direnc', cumle: 'Karbon film, tel sargı, varistör: kabuğun altında ne var.' },
     { sayfa: 'elektronik/temel-komponentler/kondansator', cumle: 'Yedi kondansatörün içi.' },
+    { sayfa: 'elektronik/aktif-komponentler/transistor', cumle: 'Elektronların çoğu ince tabanı geçiyor, birkaçı orada kalıyor.' },
     { sayfa: 'elektronik/temel-komponentler/diyot', cumle: 'Karttan çipe, çipten elektronların önündeki tepeye kesintisiz yakınlaşma.' },
     { sayfa: 'astronomi/galaksiler/carpisma', cumle: 'Yıldızları başlangıç halkasına göre boyayınca çarpışma bir galaksiyi halka halka açıyor: kuyruğa dış halkalar gidiyor, merkez içeride kalıyor.' },
   ] },

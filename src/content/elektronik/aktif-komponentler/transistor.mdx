@@ -1,0 +1,99 @@
+---
+baslik: Transistör
+ozet: Küçük zarı elinle it, hoparlör büyük oynasın. MOSFET'te kapıya bir an dokun, çekil; pervane dönmeye devam etsin.
+seviye: orta
+sira: 1
+duzen: yuzey
+simge: transistor
+kod: Q2
+etiketler: [transistör, BJT, MOSFET, 2N3904, 2N3906, 2N7000, BS250P, yükselteç, anahtar]
+onceki: elektronik/temel-komponentler/pasif-ve-aktif
+---
+
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import Tezgah from '@/components/elektronik/Tezgah.astro';
+import TransistorSimge from '@/components/elektronik/TransistorSimge.astro';
+
+<SahneSayfa ad="Transistör" geri={{ ad: 'Elektronik', url: '/elektronik/' }}>
+
+<Tezgah slot="sahne" kip="transistor" aciklama="Solda elle itilen küçük bir zar, ortada kesiti açık transistör, sağda hoparlör. İkinci sahnede MOSFET ve pervane.">
+  <button type="button" data-kipsec="buyut" aria-pressed="true">Büyüt</button>
+  <button type="button" data-kipsec="kapi" aria-pressed="false">Aç, öyle kalsın</button>
+  <button type="button" class="tz-ana" data-yer="buyut" data-kendi aria-pressed="false">Kendi sallansın</button>
+  <button type="button" data-yer="buyut" data-var>Transistörü çıkar</button>
+  <button type="button" class="tz-ana" data-yer="kapi" data-dokun="arti" hidden>Artı uçla dokun</button>
+  <button type="button" data-yer="kapi" data-dokun="eksi" hidden>Eksi uçla dokun</button>
+  <button type="button" data-yer="kapi" data-npn aria-pressed="false" hidden>NPN ile dene</button>
+  <button type="button" data-ters aria-pressed="false">PNP</button>
+</Tezgah>
+
+Transistörün üç ucu var. Birine verdiğin küçük şey, öbür ikisi arasından geçen büyük akımı açıp kısıyor. Büyük akımın gücü senden gelmiyor, pilden geliyor.
+
+## Büyüt: NPN
+
+Ortadaki blok 2N3904'ün içi. Alttan üste üç katman: yayıcı (emitter), taban (base), toplayıcı (collector). Tabanı ince çizdim; gerçekte bir mikrometrenin altında.
+
+Yayıcıdan çıkan elektronlar tabana giriyor. Taban o kadar ince ki çoğu durmadan karşıya, toplayıcıya geçiyor. Yalnız birkaçı tabandaki bir boşlukla (hole) birleşip orada kalıyor, turuncu olanlar onlar. Kalanların yerini doldurmak için tabana azıcık akım vermen gerekiyor. Kazanç dediğimiz sayı bu ikisinin oranı:
+
+$$\beta = \frac{I_C}{I_B} = \frac{\text{karşıya geçen}}{\text{tabanda kalan}}$$
+
+Zar ortadayken 2N3904'te bu oran burada yaklaşık 150. Akım büyüdükçe biraz düşüyor.
+
+**Transistörü çıkar**'a bas ve zarı yine it. Aynı sinyal doğrudan hoparlöre gidince hoparlör kıpırdamıyor.
+
+### Neden kırpılıyor?
+
+Zarı sonuna kadar itersen hoparlör bir yerde takılıyor. Transistör tamamen açık, artık akımı pil ile hoparlörün direnci belirliyor: $9\ \text{V} / 110\ \Omega \approx 82\ \text{mA}$. Tabana ne kadar verirsen ver bundan fazlası gelmiyor. Sesi çok açılmış ucuz bir hoparlörün cızırtısı bu.
+
+<TransistorSimge tur="bjt-npn" />
+
+| 2N3904 | Değer |
+|---|---|
+| $V_{CEO}$ | 40 V |
+| $I_C$ sürekli | 200 mA |
+| $h_{FE}$ (10 mA) | 100 – 300 |
+| $V_{CE(sat)}$ (10 mA) | en çok 0,2 V |
+
+### PNP
+
+Katmanların sırası ters: p, n, p. Karşıya geçenler elektron değil boşluk. Zarı ittiğinde akım artmıyor, azalıyor. Yükün bir ucunun eksiye bağlı kalması gereken yerde işe yarıyor.
+
+<TransistorSimge tur="bjt-pnp" />
+
+## Aç, öyle kalsın: MOSFET
+
+2N7000'in kapısı (gate) ile silisyumun arasında cam var, silisyum dioksit. Kapıya artı uçla dokununca yük camın üstüne geliyor ama aşağı geçemiyor. Yine de altındaki elektronları kendine çekiyor. Elektronlar camın altında toplanıp kaynak (source) ile savak (drain) arasında bir yol, **kanal** açıyor.
+
+Ucu çekince yükün gidecek yeri kalmıyor, kanal açık kalıyor, pervane dönüyor. Durdurmak için kapıyı eksi uçla boşaltman lazım. **NPN ile dene**'de aynı şeyi yap: elini çektiğin an pervane duruyor, çünkü tabanın sürekli akıma ihtiyacı var.
+
+Yük sonsuza kadar da kalmıyor; gerçekte yavaş yavaş sızıyor. Kapısı boşta kalmış bir MOSFET'in kendi kendine açılıp kapanması bundan. Devrede kapıyı bir dirençle kaynağa bağlıyorlar ki boşta kalmasın.
+
+Cam çok ince olduğu için kolay deliniyor. 2N7000'de sınır 20 V. Kuru havada parmağındaki statik elektrik binlerce volt; o yüzden MOSFET'ler antistatik torbada geliyor.
+
+<TransistorSimge tur="mosfet-n" />
+
+| 2N7000 | Değer |
+|---|---|
+| $V_{DSS}$ | 60 V |
+| $I_D$ sürekli | 200 mA |
+| $V_{GS(th)}$ | 0,8 – 3 V (tipik 2,1 V) |
+| $R_{DS(on)}$ (10 V, 500 mA) | tipik 1,2 Ω |
+
+### P kanal
+
+BS250P'de her şey tersine: eksi uç açıyor, artı uç kapatıyor. Pilin artı ucuna anahtar koymak gerekince bunu kullanıyorlar.
+
+<TransistorSimge tur="mosfet-p" />
+
+## Hangisi nerede?
+
+- **NPN, PNP:** Küçük sinyali büyütmek, küçük yükleri açıp kapatmak. Ucuz, ama tabanı sürekli akım istiyor.
+- **MOSFET:** Motor, LED şeridi, güç kaynağı. Açık tutmak için akım istemiyor. İşlemcilerin içinde milyarlarcası var.
+
+## Neyi basitleştirdim?
+
+Akımlar parçaların datasheet değerlerine uydurulmuş modelden geliyor. Kesitlerin boyutu gerçek değil, camı ve tabanı görünsün diye kalın çizdim. Ekrandaki her nokta çok sayıda elektronu temsil ediyor, ama kaçının tabanda kaldığı gerçek orana göre. Hoparlörün hareketini büyüttüm; gerçekte milimetrenin altında.
+
+Datasheet: [2N3904](https://www.farnell.com/datasheets/3770732.pdf), [2N3906](https://cdn.sparkfun.com/assets/learn_tutorials/4/2/3/2N3906.PDF), [2N7000](https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF), [BS250P](https://diodes.com/part/view/BS250P).
+
+</SahneSayfa>

@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.80.0**. Sıradaki boş numara 0.81.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.81.0**. Sıradaki boş numara 0.82.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -19,7 +19,6 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 ## Bekleyen PR'lar
 | PR | İş | Not |
 |---|---|---|
-| #106 | v0.53.0 Transistör | ikinci tur bekleniyor; gelince `DiyotSayfa` gibi tek ekrana geçirilir |
 | #109 | v0.54.0 Op-amp, 555 | ikinci tur bekleniyor |
 | #104 | v0.55.0 Röle, motor, servo | ikinci tur bekleniyor |
 | #110 | v0.49.1 Giza | ikinci tur bekleniyor; piramit yüksekliği SRTM'den alınmaz |
@@ -140,3 +139,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.79.0 | Zarlar masaya indi | `e953320` |
 | v0.79.1 | Hiçbir zar masadan kalkmıyor | `d3e4d77` |
 | v0.80.0 | Elektronik tezgâhı | `99c046f` |
+| v0.81.0 | Transistör | (birleşince) |
