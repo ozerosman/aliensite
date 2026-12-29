@@ -1,6 +1,6 @@
 ---
 // ELEKTRONİK TEZGÂHI: 3B sahnenin tuvali, üstteki cümle, alttaki düğmeler (slot). Sahneler scripts/elektronik/tezgah3b/<kip>.ts.
-interface Props { kip: 'diyot-yon' | 'led-masa' | 'pasif-aktif'; aciklama: string }
+interface Props { kip: 'diyot-yon' | 'led-masa' | 'pasif-aktif' | 'transistor'; aciklama: string }
 const { kip, aciklama } = Astro.props;
 ---
 <div class="tz" data-tezgah={kip} data-diyot-sahne={kip === 'diyot-yon' ? 'yon' : undefined}>
@@ -28,6 +28,6 @@ const { kip, aciklama } = Astro.props;
 
 <script>
   import { sayfada } from '../../scripts/sayfa';
-  const YUKLE: Record<string, () => Promise<(k: HTMLElement) => void>> = { 'led-masa': () => import('../../scripts/elektronik/tezgah3b/led-masa').then((m) => m.ledMasaKur), 'pasif-aktif': () => import('../../scripts/elektronik/tezgah3b/pasif-aktif').then((m) => m.pasifAktifKur) };
+  const YUKLE: Record<string, () => Promise<(k: HTMLElement) => void>> = { 'led-masa': () => import('../../scripts/elektronik/tezgah3b/led-masa').then((m) => m.ledMasaKur), 'pasif-aktif': () => import('../../scripts/elektronik/tezgah3b/pasif-aktif').then((m) => m.pasifAktifKur), transistor: () => import('../../scripts/elektronik/transistor3b/sahne').then((m) => m.transistorKur) };
   sayfada(() => { document.querySelectorAll<HTMLElement>('[data-tezgah]:not([data-hazir])').forEach((k) => { const y = YUKLE[k.dataset.tezgah!]; if (!y || k.closest('[data-duz]')) return; k.dataset.hazir = ''; y().then((f) => { if (k.isConnected) f(k); }); }); });
 </script>
