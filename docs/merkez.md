@@ -156,4 +156,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.91.0 | İki saat, bir düşüş | `f302e73` |
 | v0.91.1 | Yüzdeler rakamla | `7857f0d` |
 | v0.92.0 | Akan uzay | `c1fa402` |
-| v0.93.0 | Zaman neden yavaşlar | (birleşince) |
+| v0.93.0 | Zaman neden yavaşlar | `6c8c498` |
