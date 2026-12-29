@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 29 Aralık 2026, v0.89.0
+Son güncelleme: 30 Aralık 2026, v0.90.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.90.0 · Kara deliğe iniş.** İş 34'ün hesabı (`gorelilik/inis.ts`), arayüzü baştan: `SahneSayfa` içinde, derinlik çizgisi ve iki saat kadranı (`inis-sahne.ts`). Bükülme, dönme ve çekim kayması defterden kapanıyor.
 - **v0.89.0 · Güneş'in halkaları.** `/astronomi/gunes-sistemi/gunesin-halkalari/`. Lekeler yüzeyin altında birer kutup, 960 alan çizgisi `scripts/astronomi/plazma/alan.ts` içinde izleniyor (akımsız alan, 2,5 yarıçapta açık sayılıyor); çizim `sahne.ts` ve `golge.glsl.ts`. Leke sürüklenir, çift tıklama yeni çift doğurur.
 - **v0.88.0 · Akan şema.** `lab/sema.ts` yeniden yerleşiyor (dikey ve yatay şeritler) ve `yollar`, `toprak` döndürüyor; akımlar `kolAkimlari()`. Çizen ve yürüten `masa3b.ts` içinde `semaYaz`, `semaDeger`, `semaDongu` (3B'yi yeniden çizmez). Sınırdaki parçaların çevresi `uyariCiz()`. Testler `lab-sema-akim.test.ts`: akım dengesi, üst üste binme yok.
 - **v0.87.0 · Her bacağın durumu.** `lab/saglik.ts` (testli: `lab-saglik.test.ts`): bacak gerilimi, akımı, güç, sınırlar; "kabul" olanlar ekranda ≈ ile. Masa boş tahtayla açılır; hazır devre değiştirilmeden bırakıldıysa geri gelmez, kendi kurduğu gelir (`imzaOf`). Safari sürgüye odak vermediği için sürükleme `surguda` ile izlenir. Osman şemayı sevdi.

@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.89.0**. Sıradaki boş numara 0.90.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.90.0**. Sıradaki boş numara 0.91.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -17,7 +17,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - **3B masa (29 Aralık, Osman istedi: "kondansatördeki gibi"):** v0.85.0'da bitti ve eski masanın yerine geçti. v0.86.0'da motor, röle, buzzer, Zener, 555 ve ayrıntılı osiloskop geldi (Osman örnek olarak bir Hantek fotoğrafı attı; birebir çizilmedi, FELEKTRON adlı kendi tasarımımız). Sırada: servo, hoparlör, pil/regülatör/buck/boost, op-amp, buton/sigorta/kristal, sayısal.
 - **Elektronikte yön (29 Aralık, Osman):** v0.81.0'ın kesit sahnesi anlaşılmadı. Parçayı devre kurabilmek için istiyor: her parça önce laboratuvar rafına, hazır bir devreyle gelir; içini gösteren sahne ayrı plan. Aşağıdaki sıra raf için geçerli, kesit sahnesi istemeden yapılmaz.
 - **Elektronik parça sırası (29 Aralık, Osman onayladı):** 1 transistör ve MOSFET, 2 ivmeölçer, jiroskop, barometre, 3 röle, motor, servo, hoparlör, 4 pil, regülatör, buck, boost, 5 op-amp, 555 ve öbür sensörler, 6 küçükler ve sayısal. Sahneler ilk Merkez'de; iş 40 (sensör hesabı) ana dalda: `scripts/elektronik/sensor/`.
-- **22–39 hazır hesaplar:** denetlendi, yayında değil; Osman seçtikçe sahnesini ilk Merkez kurar. Raporlar `docs/isler/denetim-22-33.md` ve `denetim-34-39.md`; düzeltilmiş kod `paket-3` ve `paket-4` dallarında (`paket-4` ikisini de içerir). Birleştirirken test süresi 7 dakikaya çıkıyor: ağır testler ayrılacak. 39 seçilirse sahnesinin süresi K ve ω₀ ile uzamalı.
+- **22–39 hazır hesaplar:** Osman 29 Aralık'ta 16'sını beğendi; 27 (asit-baz) ve 32 (pil) seçilmedi, yapma. Yayında: 34. Sırası: 39, 29, 24, 36, 35, 22, 33, 28, 23, 37, 25, 31, 26, 30, 38. Sahneleri ilk Merkez kurar; dallardaki kutulu arayüz kullanılmaz, yalnız hesap ve gölgelendirici alınır. Raporlar `docs/isler/denetim-22-33.md` ve `denetim-34-39.md`; düzeltilmiş kod `paket-3` ve `paket-4` dallarında (`paket-4` ikisini de içerir). Birleştirirken test süresi 7 dakikaya çıkıyor: ağır testler ayrılacak. 39 seçilirse sahnesinin süresi K ve ω₀ ile uzamalı.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
@@ -152,3 +152,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.87.0 | Her bacağın durumu | `d73157f` |
 | v0.88.0 | Akan şema | `64d43bc` |
 | v0.89.0 | Güneş'in halkaları | `99ca2d8` |
+| v0.90.0 | Kara deliğe iniş | (birleşince) |
