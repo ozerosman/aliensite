@@ -246,31 +246,38 @@ export function parcacikUfkuGly(e: EvrenTarifi): number {
   return chiMpc * GLY_PER_MPC;
 }
 
+/** Gelecekte genişleme duruyorsa oradaki u = 1/a_maks; durmuyorsa null. Logaritmik tarar: a_maks 10⁶'ya kadar yakalanır. */
+function donusU(e: EvrenTarifi): number | null {
+  const Ok = omegaK(e);
+  const f = (u: number) => e.Or * u ** 4 + e.Om * u ** 3 + Ok * u * u + e.OL * Math.pow(u, 3 * (1 + e.w));
+  const N = 2400;
+  let ust = 1;
+  for (let i = 1; i <= N; i++) {
+    const u = Math.pow(10, (-6 * i) / N);
+    if (f(u) <= 0) {
+      let lo = u;
+      let hi = ust;
+      for (let k = 0; k < 60; k++) {
+        const m = 0.5 * (lo + hi);
+        if (f(m) > 0) hi = m;
+        else lo = m;
+      }
+      return 0.5 * (lo + hi);
+    }
+    ust = u;
+  }
+  return null;
+}
+
 /** Olay ufku (bugün, milyar ışık yılı): bugünden sonsuza/çöküşe/yırtılmaya ışığın alabileceği en fazla eş-hareketli yol. */
 export function olayUfkuGly(e: EvrenTarifi): number {
   // u = 1/a dönüşümü: ∫_1^{a_son} da / (a² E(a)) = ∫_{u_son}^1 du / √(Or u⁴ + Om u³ + Ok u² + OL u^(3(1+w)))
   const Ok = omegaK(e);
   const f = (u: number) => e.Or * u ** 4 + e.Om * u ** 3 + Ok * u * u + e.OL * Math.pow(u, 3 * (1 + e.w));
 
-  // Önce gelecekte dönüş noktası var mı (a > 1 → u ∈ (0, 1)) kontrol et
-  let uMin = 0;
-  let coker = false;
-  for (let i = 1; i <= 500; i++) {
-    const u = 1 - i / 500;
-    if (u <= 0) break;
-    if (f(u) <= 0) {
-      let lo = u;
-      let hi = 1 - (i - 1) / 500;
-      for (let k = 0; k < 50; k++) {
-        const m = 0.5 * (lo + hi);
-        if (f(m) > 0) hi = m;
-        else lo = m;
-      }
-      uMin = 0.5 * (lo + hi);
-      coker = true;
-      break;
-    }
-  }
+  const uDonus = donusU(e);
+  const coker = uDonus !== null;
+  const uMin = uDonus ?? 0;
 
   // Sonsuza genişleyen ve ivmelenmeyen (OL ≤ 0, w ≥ -1/3) evrende olay ufku sonsuzdur
   if (!coker && (e.OL <= 0 || e.w >= -1 / 3)) {
@@ -294,9 +301,9 @@ export function olayUfkuGly(e: EvrenTarifi): number {
       12,
     );
   }
-  // Çöküşte ışık dönüş noktasından çöküşe kadar bir o kadar daha gidebilir
-  const carpan = coker ? 2 : 1;
-  return carpan * hubbleMesafeMpc(e) * intVal * GLY_PER_MPC;
+  const ileri = hubbleMesafeMpc(e) * intVal * GLY_PER_MPC;
+  // Çöküş a = 1'de değil a = 0'da biter: bugünden tepeye kadarki yol iki kez, büyük patlamadan bugüne kadarki yol bir kez
+  return coker ? 2 * ileri + parcacikUfkuGly(e) : ileri;
 }
 
 /** a anındaki eş-hareketli Hubble yarıçapı (milyar ışık yılı): c / (a H(a)) = D_H / (a E(a)). */
@@ -512,17 +519,41 @@ export function olcekTarihcesi(e: EvrenTarifi, tMinGyr = -20, tMaksGyr = 30): Ol
 
   // Büyük yırtılma tMaksGyr'den sonra da olabilir: w < -1 ve ΩΛ > 0 ise analitik kalan süreyi ekle
   if (yirtilmaGyr === null && cokusGyr === null && e.w < -1.0001 && e.OL > 0) {
-    const kalanTau = glIntegral(
-      (u) => {
-        const val = e.Or * u ** 4 + e.Om * u ** 3 + omegaK(e) * u * u + e.OL * Math.pow(u, 3 * (1 + e.w));
-        return val > 0 ? 1 / (u * Math.sqrt(val)) : 0;
-      },
-      1e-4,
-      1,
-      24,
-    );
+    // ln a üzerinde: w, −1'e yakınken u = 1/a üzerindeki integral u → 0'da tam çıkmıyor
+    const kalanTau = glIntegral((l) => 1 / Math.sqrt(E2(Math.exp(l), e)), 0, Math.log(1e4), 24);
     const kuyruk = (2 / (-3 * (1 + e.w) * Math.sqrt(e.OL))) * Math.pow(1e4, 1.5 * (1 + e.w));
     yirtilmaGyr = (kalanTau + kuyruk) * tH;
+  }
+
+  // Kader ve yaş, çizilen zaman aralığına bağlı olmasın: olay aralığın dışındaysa integralden bulunur
+  if (!patlamasiz) {
+    const p = patlamasizMi(e);
+    if (p.patlamasiz) {
+      patlamasiz = true;
+      aMin = p.aMin;
+    } else if (yasGyr === null) {
+      yasGyr = evrenYasi(e);
+    }
+  }
+  if (!patlamasiz && cokusGyr === null) {
+    const uM = donusU(e);
+    if (uM !== null && yasGyr !== null) {
+      aMaks = 1 / uM;
+      // u = u_M cosh²y dönüşümü dönüş noktasındaki karekök tekilliğini kaldırır
+      const kalan = glIntegral(
+        (y) => {
+          const u = uM * Math.cosh(y) ** 2;
+          const e2 = E2(1 / u, e);
+          return e2 > 0 ? (2 * Math.tanh(y)) / Math.sqrt(e2) : 0;
+        },
+        0,
+        Math.acosh(Math.sqrt(aMaks)),
+        32,
+      );
+      tTepeGyr = kalan * tH;
+      cokusGyr = yasGyr + 2 * tTepeGyr;
+      yirtilmaGyr = null;
+    }
   }
 
   const kader: EvrenKaderi = patlamasiz

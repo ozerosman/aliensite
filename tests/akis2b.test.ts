@@ -6,6 +6,7 @@ import {
   akisSifirla,
   engelKoySdf,
   kuvvetKatsayilari,
+  levhaSdf,
   schaferTurekKur,
   silindirSdf,
   strouhalHesapla,
@@ -109,8 +110,8 @@ describe('Rüzgâr tüneli — D2Q9 TRT Kafes Boltzmann', () => {
     const clSeri: number[] = [];
     let cdMaks = 0;
     let clMaks = 0;
-    const toplamAdim = 12000;
-    const olcBasla = 8500;
+    const toplamAdim = 18000;
+    const olcBasla = 14000; // başlangıç geçişi yaklaşık 13 000 adımda sönüyor
 
     for (let t = 0; t < toplamAdim; t++) {
       akisAdim(d);
@@ -123,8 +124,30 @@ describe('Rüzgâr tüneli — D2Q9 TRT Kafes Boltzmann', () => {
     }
 
     const st = strouhalHesapla(clSeri, 2, D, uBar);
-    assert.ok(Math.abs(cdMaks - 3.23) / 3.23 < 0.06, `Cd,max=${cdMaks}`);
+    assert.ok(Math.abs(cdMaks - 3.23) / 3.23 < 0.05, `Cd,max=${cdMaks}`);
     assert.ok(Math.abs(clMaks - 1.0) / 1.0 < 0.08, `Cl,max=${clMaks}`);
     assert.ok(Math.abs(st - 0.3) / 0.3 < 0.05, `St=${st}`);
+  });
+
+  it('girdaplar çıkışa varınca alan patlamaz ve yoğunluk 1 çevresinde kalır (sahnenin ızgarası, dik levha)', () => {
+    const boy = 38;
+    const U = 0.065;
+    const d = akisKur({ nx: 240, ny: 104, nu: (U * boy) / 120, uGiris: U, girisProfil: 'duz', ustAltDuvar: true });
+    engelKoySdf(d, levhaSdf(66, 52, boy, boy * 0.14, Math.PI / 2));
+    akisSifirla(d);
+    for (let t = 0; t < 6000; t++) akisAdim(d);
+    let maks = 0;
+    let rho = 0;
+    let n = 0;
+    for (let i = 0; i < d.ux.length; i++) {
+      if (d.tip[i] !== 0) continue;
+      const v = Math.hypot(d.ux[i], d.uy[i]);
+      assert.ok(Number.isFinite(v), 'hız geçersiz sayı');
+      if (v > maks) maks = v;
+      rho += d.rho[i];
+      n++;
+    }
+    assert.ok(maks < 5 * U, `en büyük hız = ${maks}`);
+    assert.ok(Math.abs(rho / n - 1) < 0.03, `ortalama yoğunluk = ${rho / n}`);
   });
 });

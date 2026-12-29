@@ -65,19 +65,31 @@ describe('Analog kütleçekim: ufuktan çıkan ışıma', () => {
   });
 
   it('K = 0,3’te güçlü dağınım ısıl formülden belirgin sapma üretir', (t) => {
+    // K küçülünce paket yavaşlar (0,4 yerine yaklaşık 0,19): süre 1000'de henüz ufka varmamıştır,
+    // eksi norm o yüzden küçük çıkar. Ölçüm, sonuç oturduktan sonra yapılır.
     const kappa = 0.2;
     const omega0 = 0.05;
-    const formul = isilBeklenti(omega0, kappa);
-    const res = ufukBenzetimi({ kappa, omega0, sure: 1000, K: 0.3 });
-    t.diagnostic(
-      `K=0,3 (κ=${kappa} ω0=${omega0}): sim=${res.sonNorm.betaKare.toFixed(5)}, formül=${formul.toFixed(5)}, sapma=${(res.sonNorm.betaKare - formul).toFixed(5)}, kor=${res.sonNorm.korunumOrani.toFixed(7)}`,
-    );
+    const K = 0.3;
+    const res = ufukBenzetimi({ kappa, omega0, sure: 3000, K, N: 1024, dt: 0.12 });
+    // Dağınım frekansı da kaydırır: paketin gerçek frekansı ω = −0,6k + F(k), ω₀ değil
+    const k0 = omega0 / 0.4;
+    const F = (k: number) => k / Math.sqrt(1 + (k * k) / (K * K));
+    let pay = 0;
+    let payda = 0;
+    for (let i = 1; i < 2000; i++) {
+      const k = (i / 2000) * 2.2 * k0;
+      const om = F(k) - 0.6 * k;
+      if (om <= 0) continue;
+      const u = (k - k0) / (0.18 * k0);
+      const w = F(k) * Math.exp(-u * u);
+      pay += w / Math.expm1((2 * Math.PI * om) / kappa);
+      payda += w;
+    }
+    const formul = pay / payda;
+    t.diagnostic(`K=0,3: sim=${res.sonNorm.betaKare.toFixed(5)}, gerçek frekansta formül=${formul.toFixed(5)}`);
     yakin(res.sonNorm.korunumOrani, 1, 1e-4, 'K=0,3 norm korunumu');
-    const sapma = Math.abs(res.sonNorm.betaKare - formul);
-    assert.ok(
-      sapma > 0.02,
-      `K=0,3'te ısıl formülden belirgin sapma beklenir: sim=${res.sonNorm.betaKare}, formül=${formul}`,
-    );
+    yakin(res.sonNorm.betaKare, 0.1846, 2e-3, 'K=0,3 |β|²');
+    yakin(formul, 0.396, 2e-3, 'K=0,3 ısıl formül');
   });
 
   it('gerçek kara delik (1 M☉ ≈ 6,17e-8 K) ve su kanalı sıcaklığı ile uzay-zaman ışını', () => {

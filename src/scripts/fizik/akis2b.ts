@@ -319,7 +319,7 @@ export function arabaSdf(cx: number, cy: number, boy: number, aci: number): (x: 
  * 1) Makro nicelikler + TRT çarpışma (+ varsa Guo kuvveti)
  * 2) Akış (pull/push)
  * 3) Yarım yol + Bouzidi geri sekme ve momentum değişimi kuvvet toplamı
- * 4) Giriş (Zou-He hız) ve çıkış (geri itmeyen sabit basınç / akış yönlü)
+ * 4) Giriş (Zou-He hız) ve çıkış (basıncı tutan, sesi yansıtmayan)
  */
 export function akisAdim(durum: AkisDurum): void {
   const { nx, ny, fTampon, tip, rho, ux, uy, omegaArti, omegaEksi, kuvvetX, girisProfil, ustAltDuvar, baglar } = durum;
@@ -555,6 +555,27 @@ export function akisAdim(durum: AkisDurum): void {
     const y0 = ustAltDuvar ? 1 : 0;
     const y1 = ustAltDuvar ? ny - 2 : ny - 1;
 
+    // Çıkış yoğunluğu: sütun ortalamasındaki ses dalgasının yalnız dışarı giden yarısı bırakılır,
+    // (ρ' + u'/c_s)/2; durgun halde 1'e oturur. ρ = 1 diye sabitlemek sesi geri yansıtıyordu.
+    let ortDr = 0;
+    let ortU = 0;
+    let satir = 0;
+    for (let y = y0; y <= y1; y++) {
+      const iIc = y * nx + (nx - 2);
+      if (tip[iIc] !== HUCRE_AKISKAN) continue;
+      const o = dstOff + iIc * 9;
+      let dr = 0;
+      let mx = 0;
+      for (let i = 0; i < 9; i++) {
+        dr += fTampon[o + i];
+        mx += CX[i] * fTampon[o + i];
+      }
+      ortDr += dr;
+      ortU += mx / (1 + dr) - girisHiziY(durum, y);
+      satir++;
+    }
+    const drKenar = satir > 0 ? (0.5 * (ortDr + ortU * Math.sqrt(3))) / satir : 0;
+
     for (let y = y0; y <= y1; y++) {
       const iSol = y * nx;
       if (tip[iSol] === HUCRE_AKISKAN) {
@@ -573,18 +594,34 @@ export function akisAdim(durum: AkisDurum): void {
         fTampon[o + 8] = g6 + 0.5 * (g2 - g4) + (1 / 6) * rIn * uxIn;
       }
 
-      // Çıkış x = nx - 1: geri itmeyen konvektif çıkış (Lou–Guo–Shi: ∂_t f + U_c ∂_x f = 0)
+      // Çıkış x = nx - 1: yoğunluk yukarıdaki, hız ve denge dışı kısım bir içteki sütundan (Guo–Zheng–Shi).
+      // Basıncı tutmayan konvektif çıkışta girdap kenara varınca geri akış büyüyor ve alan patlıyordu;
+      // bu yüzden kenardan içeri akış da kesilir.
       const iSag = y * nx + (nx - 1);
-      if (tip[iSag] === HUCRE_AKISKAN) {
+      if (tip[iSag] === HUCRE_AKISKAN && tip[iSag - 1] === HUCRE_AKISKAN) {
         const oDst = dstOff + iSag * 9;
-        const oPrev = srcOff + iSag * 9;
-        const oIc = dstOff + (y * nx + (nx - 2)) * 9;
-        const uc = Math.max(0.05, durum.uGiris);
-        const a = 1 / (1 + uc);
-        const b = uc * a;
-        fTampon[oDst + 3] = a * fTampon[oPrev + 3] + b * fTampon[oIc + 3];
-        fTampon[oDst + 6] = a * fTampon[oPrev + 6] + b * fTampon[oIc + 6];
-        fTampon[oDst + 7] = a * fTampon[oPrev + 7] + b * fTampon[oIc + 7];
+        const oIc = oDst - 9;
+        let dr = 0;
+        let mx = 0;
+        let my = 0;
+        for (let i = 0; i < 9; i++) {
+          const g = fTampon[oIc + i];
+          dr += g;
+          mx += CX[i] * g;
+          my += CY[i] * g;
+        }
+        const vx = mx / (1 + dr);
+        const vy = my / (1 + dr);
+        const cx = Math.max(0, vx);
+        const k0 = 1.5 * (vx * vx + vy * vy);
+        const k1 = 1.5 * (cx * cx + vy * vy);
+        for (let i = 0; i < 9; i++) {
+          const a = 3 * (CX[i] * vx + CY[i] * vy);
+          const b = 3 * (CX[i] * cx + CY[i] * vy);
+          const dengeIc = W[i] * (dr + (1 + dr) * (a + 0.5 * a * a - k0));
+          const dengeKenar = W[i] * (drKenar + (1 + drKenar) * (b + 0.5 * b * b - k1));
+          fTampon[oDst + i] = dengeKenar + fTampon[oIc + i] - dengeIc;
+        }
       }
     }
   }

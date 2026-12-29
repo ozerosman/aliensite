@@ -88,4 +88,37 @@ describe('Evrenin tarifi — genel Friedmann hesabı', () => {
     assert.ok(cokusSiniriOL(2.0) > 0);
     yakin(patlamasizSiniriOL(0), 1, 1e-6, 'Ωm=0 patlamasız sınırı');
   });
+
+  it('çöken evrende olay ufku: Ωm = 2 için (3π/2) c/H0', () => {
+    const kapali: EvrenTarifi = { H0: 70, Om: 2, Or: 0, OL: 0, w: -1 };
+    // a = 1 − cos η, bugün η = π/2, çöküş η = 2π
+    const DH = (299792.458 / 70) * 3.261563777e-3;
+    yakin(olayUfkuGly(kapali) / DH, 1.5 * Math.PI, 1e-5, 'olay ufku / D_H');
+  });
+
+  it('kader ve yaş çizilen aralığa bağlı değil', () => {
+    const ev = (Om: number, OL: number, w = -1, H0 = 70): EvrenTarifi => ({ H0, Om, Or: 0, OL, w });
+    // Ωm = 1,1: a_maks = 11; çevrim ömrü 2π·(Ωm/2)/(Ωm−1)^1,5 · 1/H0 (30 Gyr penceresinin çok dışında)
+    const r = olcekTarihcesi(ev(1.1, 0));
+    assert.equal(r.kader, 'coker');
+    yakin(r.aMaks!, 11, 1e-6, 'a_maks');
+    const omur = ((Math.PI * 1.1) / 0.1 ** 1.5) * (3.0856775814913673e19 / 70 / 3.15576e16);
+    yakin((r.yasGyr! + r.cokusGyr!) / omur, 1, 1e-6, 'toplam ömür');
+    // H0 = 40'ta boş evren 24,4 Gyr yaşında; pencere −20'de bitse de yaş bulunur
+    yakin(olcekTarihcesi(ev(0, 0, -1, 40)).yasGyr!, 24.4448, 0.001, 'H0 = 40 yaşı');
+    // Analitik sınırlarla bütün düzlem
+    for (let i = 1; i <= 25; i++) {
+      for (let j = -12; j <= 26; j++) {
+        const Om = i * 0.1 + 0.003;
+        const OL = j * 0.1 + 0.017;
+        const bek = OL > patlamasizSiniriOL(Om) ? 'patlamasiz' : OL < cokusSiniriOL(Om) ? 'coker' : 'sonsuz';
+        assert.equal(olcekTarihcesi(ev(Om, OL)).kader, bek, `Ωm=${Om} ΩΛ=${OL}`);
+      }
+    }
+  });
+
+  it('w, −1 e yakınken büyük yırtılma zamanı', () => {
+    const e: EvrenTarifi = { H0: 67.4, Om: 0.315, Or: 0, OL: 0.685, w: -1.05 };
+    yakin(olcekTarihcesi(e).yirtilmaGyr!, 232.637, 0.05, 'w = −1,05');
+  });
 });
