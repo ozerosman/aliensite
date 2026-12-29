@@ -8,7 +8,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 02 | [LED akıma göre yansın, fazla akımda bozulsun](02-led-isik.md) | `lab-led-isik` | bitti |
 | 03 | [Multimetreye AC kademesi](03-ac-kademe.md) | `lab-paket-1` | beklemede |
 | 04 | [Osiloskop hesabını hızlandır](04-cozucu-hizi.md) | `lab-cozucu-hizi` | bitti |
-| 05 | [Rafa Zener ve Schottky](05-zener-schottky.md) | `lab-paket-1` | beklemede |
+| 05 | [Rafa Zener ve Schottky](05-zener-schottky.md) | `lab-paket-1` | 41'e alındı |
 | 06 | [İki hazır devre: LED kısma, Zener](06-hazir-led-zener.md) | `lab-paket-1` | beklemede |
 | 07 | [Takımyıldızları zamanla bozulsun](07-yildizlar-kayiyor.md) | `gokyuzu-oz-hareket` | bitti |
 | 08 | [Yıldızlara yolculuk: hep 1 g ile](08-ivmeli-yolculuk.md) | `fizik-kimya-paket-1` | bitti |
@@ -44,6 +44,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
 | 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
 | 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | bitti |
+| 41 | [Elektronik: motor, röle, buzzer, Zener ve 555 masanın çözücüsünde](41-raf-yeni-parcalar.md) | `lab-raf-parcalari` | sırada |
 
 Durumu yalnız Merkez değiştirir. "Sırada" dışında ne yazarsa yazsın o işe başlama.
 
