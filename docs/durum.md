@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 30 Aralık 2026, v0.94.0
+Son güncelleme: 30 Aralık 2026, v0.94.1
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.94.1 · Taşan yazı.** İlk adımdaki not satırlara bölündü.
 - **v0.94.0 · Akıntı gitti, roket geldi.** Osman akan uzay görüntüsünü bilimsel bulmadı. Anlatım Einstein'ın yolundan: ölçülmüş saat farkı, hızlanan roket (tam hesap), eşdeğerlik, kat kat kara deliğe (eğri), git-bekle-dön, ufuk, son görüntü. Akan uzay, ışık küreleri ve serbest sahnenin kodu silindi; hesap yalnız `zaman-hesap.ts` ve `inis-zaman.ts`. Uzayı nehir gibi çizme.
 - **v0.93.1 · Sade son adım.** Serbest sahnede yalnız akıntı, ufuk ve tıklanan yerden çıkan ışık kaldı; saatler, zaman çubuğu, ışık konisi ve göz penceresi (`inis-goz.ts`, `inis.glsl.ts`) kalktı.
 - **v0.93.0 · Zaman neden yavaşlar.** Kara deliğe iniş artık sekiz adımlık anlatım: ışık saati, giden saat, akan uzay, yerinde durmak, git-bekle-dön, ufuk, son görüntü, serbest sahne. `gorelilik/zaman-anlatim.ts` + `zaman-hesap.ts`, bileşen `ZamanAnlatimi.astro`; akan uzay son adım. Ders: ekranda aynı anda tek olay, her adım öncekinin üstüne.
