@@ -1,46 +1,60 @@
 ---
 baslik: Laboratuvar masası
-ozet: Breadboard, sinyal üreteci ve iki kanallı osiloskop. Devreyi kendin kur, kabloyu çek; ekrandaki eğrinin her noktası çözücünün hesabından geliyor. RC devresinde τ = R·C'yi ekranda ölç.
+ozet: Üç boyutlu bir laboratuvar masası. Parçayı raftan tut, breadboard'a tak, teli çek; osiloskop, sinyal üreteci, güç kaynağı ve multimetre yanında duruyor.
 seviye: orta
 sira: 1
 duzen: yuzey
 kod: LAB1
-etiketler: [breadboard, osiloskop, sinyal üreteci, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
+etiketler: [breadboard, devre kurma, osiloskop, sinyal üreteci, multimetre, güç kaynağı, transistör, MOSFET, LED, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
 ---
 
-import Laboratuvar from '@/components/elektronik/Laboratuvar.astro';
+import Laboratuvar3B from '@/components/elektronik/Laboratuvar3B.astro';
 import Not from '@/components/Not.astro';
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
 
 <SahneSayfa ad="Laboratuvar masası" geri={{ ad: 'Elektronik', url: '/elektronik/' }}>
 
-<Laboratuvar slot="sahne" />
+<Laboratuvar3B slot="sahne" />
 
-Masada krem renkli yarım boy bir breadboard var; solda sinyal üreteci, altta osiloskobun uçları, sağda ekran duruyor. Açıldığında EE281 5. deneyin ilk devresi kurulu geliyor: 33 kΩ'luk direnç, 4,7 nF'lık kondansatör, üreteçten 100 Hz kare dalga, 1 V ile 3 V arası.
+## Nasıl kullanılıyor?
 
-## Önce şunları dene
+- **Parça takmak:** Raftan tut, tahtanın üstüne getir. Yeşil yanan şeritler bacakların gireceği yerler. Rafa geri bırakınca parça çıkıyor. Parçaya tıklayınca değeri açılıyor, R'ye basınca dönüyor.
+- **Tel çekmek:** Boş bir delikten başka bir deliğe sürükle. Aletlerin uçlarından da tel çekebilirsin. Telin ucunu tutup başka yere takabilir, boşluğa bırakıp çıkarabilirsin.
+- **Çevirmek ve gezmek:** Masadan (tahtanın dışından) tutup sürükleyince her yöne dönüyor. Tahtanın boş yerinden sürükleyince kayıyor. Tekerlekle yaklaş. Q ile E tuşları da çeviriyor. Delikler uzak geliyorsa **Üstten bak**'a bas.
+- **Tahtanın boyu:** Alttan seçiliyor: yarım (30 sütun), tam (63 sütun) ya da iki tam tahta.
+- **Kaydetmek:** Masadaki devre kendiliğinden saklanıyor; sayfayı kapatıp açınca kaldığın yerden sürüyor. Birden çok devre için **Kaydet**'ten ad ver. Oradaki bağlantıyı açan herkes devrenin aynısını görüyor.
+- **Şema:** Tahtadaki devrenin şeması kendiliğinden çiziliyor. Şemada bir parçanın üstüne gelince tahtadaki yeri yanıyor.
 
-Üstteki hazır devrelerden birini seç; devre tahtaya takılı geliyor. Üç şey var ki ilk bakışta fark etmek zor:
+## Aletler
 
-- Bir deliğin üstüne gel: o deliğin bağlı olduğu şerit yanıyor. Sütunda a–e bir şerit, f–j başka bir şerit; ray ise baştan sona tek parça. Ortadaki oluk iki yarıyı birbirinden ayırıyor.
-- Kırmızımsı bant üretecin çıkışı olan sütunu, sarımsı bant kondansatörün üst ucunu, gri bant toprağı gösteriyor. Aynı renkteki bütün delikler elektrik olarak aynı noktada.
-- Bir parçanın üstüne gelince şemada eşi yanıyor, şemada gelince tahtada yanıyor. Tahtadaki parçayı tutup başka deliğe sürükle ya da bacağından tut ve aralığı değiştir. Parçayı rafa bırakınca çıkıyor.
+Hepsinin düğmesini tutup sağa sola sürükleyince dönüyor. Üstüne tıklayınca yandaki kart açılıyor, değeri oraya yazabilirsin ("1k", "200m" okunuyor).
 
-Üretecin, güç kaynağının ve osiloskobun kutusuna tıklayınca ön paneli açılıyor. Düğmeleri sürükleyerek, tekerlekle ya da ok tuşlarıyla çevir; değer kutusuna yazıp Enter'a da basabilirsin ("4,7n", "33k", "100µ" okunuyor).
+- **Güç kaynağı:** Soldaki düğme gerilim, sağdaki geçebilecek en büyük akım. Devre bundan fazlasını isterse kaynak gerilimi düşürüyor ve ekranında SINIRDA yazıyor.
+- **Sinyal üreteci** (kaynağın üstünde): Kare, sinüs ya da üçgen dalga. Genlik tepeden tepeye, ofset orta çizginin yeri.
+- **Osiloskop:** CH1 ve CH2 uçlarını merak ettiğin noktalara, GND ucunu devrenin eksisine bağla. Ekrana tıklayınca yaklaşıyor, bir daha tıklayınca geri çekiliyor. Eğri görünmüyorsa **OTO**'ya bas: ölçekleri sinyale bakıp kendisi seçiyor. Turuncu eğri CH1 − CH2.
+- **Multimetre:** Kademe düğmesine tıklayınca sırayla V, A, Ω ve bip oluyor. İki ucunu tutup deliklere değdir; dolu deliğe de değer. **V** kademesinde iki noktaya dışarıdan dokunuyorsun, alet 10 MΩ olduğu için devreden neredeyse akım çekmiyor. **A** kademesinde akım aletin içinden geçmeli: devreyi bir yerden açıp araya gir. İçinde yalnız 0,1 Ω var; 0,5 A'i geçerse sigortası atıyor. **Ω** ve **bip** kendi küçük kaynağıyla ölçüyor, o yüzden kaynak ve üreteç kapalı olmalı.
 
-## Transistörle devre kurmak
+Üreteç çalışırken **Akım yolu**'nu açınca noktalar ağır çekimde gidip geliyor. Osiloskobun ekranındaki beyaz çizgi o anın eğrideki yerini gösteriyor.
 
-Rafta transistör (NPN, PNP), MOSFET (N, P kanal), LDR ve NTC var. Bacakların harfi parçanın önünde yazıyor: transistörde E, B, C; MOSFET'te S, G, D.
+## Tahtanın içi
 
-En sık kurulan devre şu: yükün (LED, motor) bir ucu artıda, öbür ucu C'de, E eksi rayda. B'ye bir dirençle artı verince yük çalışıyor. Hazır devrelerden **Düğmeyle LED · NPN** tam olarak bu. Parçaya tıklayınca ne yaptığı ve üstünden geçen akım yazıyor; NPN'i PNP'ye çevirmek de o pencerede.
+Aynı sütundaki beş delik birbirine bağlı: a'dan e'ye bir şerit, f'den j'ye başka bir şerit. Ortadaki oluk ikisini ayırıyor. Kenardaki uzun raylar baştan sona tek parça; artı ile eksiyi oraya bağlayıp her yerden alıyorsun. Bir deliğin üstüne gelince bağlı olduğu şerit yanıyor ve gerilimi yazıyor.
 
-- **Düğmeyle LED · MOSFET:** Aynı iş, ama G'ye akım girmiyor. G ile S arasındaki 10 kΩ, düğme bırakılınca kapıyı boşaltıyor.
-- **Karanlıkta yanan LED:** LDR'nin ışığını sürgüyle kıs.
-- **Yükselteç:** Üretecin küçük sinyali CH2'de büyümüş ve ters çıkıyor.
+Parçanın bir bacağını raya takabilirsin: rayın üstüne bırakınca öbür bacak aynı sütundaki şeride giriyor. İki bacak birden aynı raya girmiyor, çünkü ray tek parça; ikisi birbirine bağlanır, parça devre dışı kalırdı.
 
-Sınırı aşarsan masa söylüyor; transistörü gerçekten yakmıyor. LDR ve NTC'nin değerleri belli bir parçanın değil, tipik değerler.
+## Düğmeler ve anahtar
+
+Düğmeye tıklayınca türünü seçebilirsin:
+
+- **Basmalı** (kırmızı): basılı tuttuğun sürece iletiyor.
+- **Kilitli** (mavi, köşeli): bir kez basınca basılı kalıyor, bir daha basınca çıkıyor.
+- **Normalde kapalı** (beyaz): kendi halinde iletiyor, basınca kesiyor.
+
+**Sürgülü anahtar**ın üç bacağı var. Ortadaki bacak, sürgü hangi yandaysa o yandaki bacağa bağlı. Açma kapama için ortayı ve bir ucu kullanman yeter; üçünü kullanırsan iki yol arasında seçim yaparsın.
 
 ## Zaman sabitini ekranda ölçmek
+
+Hazır devrelerden **RC · 33 kΩ · 4,7 nF** tahtaya takılı geliyor.
 
 Direnç $R$ ile kondansatör $C$ seri bağlıyken girişe basamak gerilimi verince kondansatör gerilimi üstel olarak yükselir:
 
@@ -48,13 +62,9 @@ $$v_C(t) = V_{son} - (V_{son} - V_{ilk})\,e^{-t/\tau} \qquad \tau = R\,C$$
 
 $\tau$ (zaman sabiti, time constant) kondansatörün gerilimi, son değerle ilk değer arasındaki farkın %63,2'sine ulaşması için geçen süre. Birinci devrede $\tau = 33\,\text{k}\Omega \times 4{,}7\,\text{nF} = 155{,}1\,\mu\text{s}$.
 
-Ekran 100 µs/böl ile açılıyor; yükselmeyi ayrıntılı görürsün. Sarı kesikli çizgiler yükselmenin başladığı anı, $\tau$ sonrasını ve o andaki gerilimi gösteriyor. $\tau$ değeri ekranın altındaki ölçümde de yazıyor. Bunu şöyle bulduruyorum: kare dalganın ilk kenarından sonraki eğrinin üç noktasını alıyorum ve üstel eğriye uyduruyorum. Ekrandaki sayı $R\,C$ çarpımından değil, çözücünün çizdiği eğriden çıkıyor; yanındaki "R·C" satırı kontrol için.
+Sarı kesikli çizgiler yükselmenin başladığı anı, $\tau$ sonrasını ve o andaki gerilimi gösteriyor. $\tau$ değeri ekranın sağında yazıyor. Bunu şöyle bulduruyorum: kare dalganın ilk kenarından sonraki eğrinin üç noktasını alıyorum ve üstel eğriye uyduruyorum. Ekrandaki sayı $R\,C$ çarpımından değil, çözücünün çizdiği eğriden çıkıyor. İkisini karşılaştırmak sana kalıyor.
 
-"Bütün dalgayı gör" düğmesi ekranı 2 ms/böl'e alıyor. Böylece 100 Hz'lik dalganın tam bir periyodunu görüyorsun: 5 ms yüksek, 5 ms alçak. Son devrede ($100\,\text{k}\Omega$ ve $47\,\text{nF}$, $\tau = 4{,}7$ ms) bu görünümde kondansatörün yarım periyotta bile dolamadığını görürsün. MATH eğrisi (turuncu) CH1 − CH2'yi gösteriyor, yani direncin üstündeki gerilimi $v_R$.
-
-<Not>
-**Kendi fikrim: zaman imleci.** "Akım yolu"nu açıp fare ile osiloskop ekranında gezin: imlecin olduğu andaki akım, her parçanın üstünde bir okla ve değerle görünüyor. Ok akımın yönünü, kalınlığı o andaki en büyük akıma göre büyüklüğünü gösteriyor. Basamağın hemen sonrasında akım en büyük, kondansatör dolarken azalıyor. Kondansatörden akım geçmediğini söyleyenlere buradan bakıp cevap vermek kolay: yükselirken geçiyor, dolunca duruyor.
-</Not>
+Zaman düğmesini 2 ms/böl'e çevirince 100 Hz'lik dalganın tam bir periyodunu görüyorsun: 5 ms yüksek, 5 ms alçak. $100\,\text{k}\Omega$ ile $47\,\text{nF}$ olan devrede ($\tau = 4{,}7$ ms) kondansatör yarım periyotta dolamıyor. Turuncu eğri direncin üstündeki gerilim $v_R$.
 
 ## Neden böyle? Çözücü nasıl çalışıyor
 
@@ -75,15 +85,11 @@ Diyot ve LED doğrusal değil: akımları $i = I_s\,(e^{v/(nV_T)} - 1)$. Bunu **
 Osiloskop ekranını da aynı sonuçtan çiziyorum: devre önce sıfır durumdan yeterince uzun süre çalışıyor ki geçici hâl bitsin, sonra tetik seviyesini kesen ilk kenar bulunuyor ve ekran o kenarın iki bölüm öncesinden başlıyor. Ekranda formülle çizilmiş hiçbir eğri yok.
 
 <Not>
-**Sınırlar.** Probları ×10 (10 MΩ) kabul ettim; 1 MΩ'luk problar 33 kΩ–100 kΩ devrelerde ölçülen $\tau$'yu yaklaşık %5 saptırıyor. Üreteç 50 Ω çıkış direnci taşıyor. Bobinin sargı direnci, diyodun gövde direnci var; kondansatör ve parçaların tel indüktansı ya da kaçak akımı yok. Breadboard'un şeritleri arasındaki kapasite (yaklaşık birkaç pF) hesaba girmiyor; yüksek frekansta gerçek tahtada fark eder. Çözücü açık uç, kısa devre ve topraksız devrede çökmüyor; ne olduğunu ekranın altında yazıyor.
+**Sınırlar.** Probları ×10 (10 MΩ) kabul ettim; 1 MΩ'luk problar 33 kΩ–100 kΩ devrelerde ölçülen $\tau$'yu yaklaşık %5 saptırıyor. Üreteç 50 Ω çıkış direnci taşıyor. Bobinin sargı direnci, diyodun gövde direnci var; kondansatör ve parçaların tel indüktansı ya da kaçak akımı yok. Breadboard'un şeritleri arasındaki kapasite (yaklaşık birkaç pF) hesaba girmiyor; yüksek frekansta gerçek tahtada fark eder. Çözücü açık uç, kısa devre ve topraksız devrede çökmüyor; ne olduğunu solda yazıyor.
 </Not>
 
-## Multimetre
+## Neyi basitleştirdim?
 
-Masadaki multimetrenin problarını yuvasından çekip deliğe bırak. **DC V** kademesinde alet 10 MΩ'luk bir direnç gibi davranır; devreye paralel bağlarsın, devreden neredeyse hiç akım çekmez. **DC A** kademesinde içinde yalnız 0,1 Ω var; akımın aletin içinden geçmesi için devreyi açıp araya girmen gerekir. Bu kademede probları doğrudan pilin iki ucuna koyarsan 0,1 Ω pili kısa devre eder ve 0,5 A'lik sigorta atar. **Ω** ve **Bip** kendi küçük kaynağıyla ölçer; o yüzden devrede enerji varken okuma yapmaz.
-
-## Bu sürümde olmayanlar
-
-Multimetrenin alternatif gerilim (AC) kademesi yok.
+Kabloların üstünde yürüyen noktalar akımın yönünü gösteriyor (artıdan eksiye). Hızları gerçek değil; akım on katına çıkınca bir kademe hızlanıyorlar. Aletleri masaya sığsın diye küçülttüm, parçalar gerçek boylarına yakın. Bazı tam boy tahtalarda raylar ortadan ikiye bölünüyor, buradakiler baştan sona tek parça. Sınırı aşınca masa söylüyor ama transistörü gerçekten yakmıyor; LED yanıyor. LDR ve NTC'nin değerleri belli bir parçanın değil, tipik değerler. Multimetrenin alternatif gerilim kademesi yok.
 
 </SahneSayfa>

@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 29 Aralık 2026, v0.84.0
+Son güncelleme: 29 Aralık 2026, v0.85.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.85.0 · Laboratuvar tamam.** 3B masa `elektronik/laboratuvar/masa` adresine geçti, eski 2B masa silindi (`masa-3b` yönleniyor; `?hazir=` ve `?d=` çalışıyor). `lab3b/aletler.ts`: üreteç, osiloskop, multimetre modelleri; `masa3b.ts` içinde düğmeler `DG`, tıklananlar `BT` tablosunda. `lab/oto-ayar.ts` OTO düğmesi (testli: `lab-aletler.test.ts`). Son devre `felektron-lab-son` anahtarında. Yeni parça ekleme: `ParcaTur`, eleman üretimi, `sema.ts`, `kayit.ts`, `yerlesim.ts` (`AD`, `RAF`, `VARSAYILAN`), `lab3b/model.ts`. Çözücüye yeni parçalar iş 41'den (`lab-raf-parcalari`) gelecek.
 - **v0.84.0 · Büyük tahta, düğme türleri.** `Masa.boy` ('yarim' | 'tam' | 'cift'); ikinci tahtanın sütunları 101'den başlar ("112a"). Raylar `yerlesim.ts` satırlarına girdi (`raya()`). `BTN.renk`: 'kal' | 'nk'; yeni parça `SW` (sürgülü anahtar, `poz` 0/1). Bunlar yalnız 3B masada; eski masa yarım boyda ve basmalı düğmeyle kaldı.
 - **v0.83.1** 3B masa: tahtanın dışından sürükle = çevir (tam tur), tahtadan = kaydır; düğmeler, Q/E, seçili parça R. Osman 1. adımı beğendi ("güzel olmuş").
 - **v0.83.0 · 3B masa, 1. adım.** `elektronik/laboratuvar/masa-3b`; `Laboratuvar3B.astro`, `scripts/elektronik/lab3b/` (`model.ts` parçalar, `masa3b.ts` sahne ve el). Hesap ortak: `lab/`; yeni saf dosyalar `lab/yerlesim.ts`, `lab/tel-akimi.ts` (testli: `lab-yerlesim.test.ts`). 2. adım: osiloskop, üreteç, multimetre, şema, kaydetme; sonra eski masanın yerine geçer. Yeni parçalar (motor, buzzer, röle, Zener, 555) ondan sonra ve yalnız 3B çizilir.
