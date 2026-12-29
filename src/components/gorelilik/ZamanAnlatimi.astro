@@ -1,14 +1,22 @@
 ---
 // ZAMAN NEDEN YAVAŞLAR (v0.94.0): adım adım anlatım. SahneSayfa'nın "sahne" yuvasına konur.
 // Çizim scripts/gorelilik/zaman-anlatim.ts, hesap zaman-hesap.ts. Adım eklemek: buraya bir data-adim, oraya bir çizici.
-const adlar = ['Dünya’daki iki saat', 'Hızlanan roket', 'Roket = yer', 'Kara deliğe doğru', 'Git, bekle, dön', 'Ufuk', 'Son görüntü'];
+const adlar = ['Kara delik', 'Dünya’daki iki saat', 'Hızlanan roket', 'Roket = yer', 'Kara deliğe doğru', 'Git, bekle, dön', 'Ufuk', 'Son görüntü'];
 ---
 <div class="za" data-zaman-anlatim>
+  <canvas class="za-tuval" data-goz aria-hidden="true"></canvas>
   <canvas class="za-tuval" data-tahta role="img" aria-label="Anlatımın çizimi. Yukarı ve aşağı ok tuşları adımdaki değeri değiştirir."></canvas>
   <section class="za-yazi">
     <article data-adim>
-      <h2>Yukarıdaki saat hızlı gidiyor</h2>
-      <p>Bu bir varsayım değil, ölçülmüş bir şey. İki eş atom saatinden birini yükseğe koyunca yukarıdaki ileri gidiyor.</p>
+      <h2>Karşında bir kara delik</h2>
+      <p>Işığı bile bırakmayan bir şey. Karanlık daireyi, çevresinde dönen parlak gaz sayesinde görüyorsun.</p>
+      <p>Üstündeki kemer ayrı bir halka değil, diskin <b>arkada kalan</b> parçası. Işığı deliğin üstünden bükülüp sana geliyor. Sol yan daha parlak, çünkü gaz orada sana doğru geliyor.</p>
+      <p>Bir garipliği daha var: yanında <b>zaman yavaşlıyor</b>. Birkaç adımda nedenini bulup oraya ineceğiz.</p>
+      <p class="za-kucuk">Görüntüyü çizmedim, hesapladım: her noktanın ışığı bükülmüş uzayda tek tek izleniyor.</p>
+    </article>
+    <article data-adim hidden>
+      <h2>Önce Dünya'dan bak</h2>
+      <p>Zamanın farklı akması bir varsayım değil, ölçülmüş bir şey. İki eş atom saatinden birini yükseğe koyunca yukarıdaki ileri gidiyor.</p>
       <p>Fark Dünya'da çok küçük, çünkü Dünya hafif. Kara delikte aynı etki yılları yutacak kadar büyüyor. Ama nedeni aynı.</p>
       <p class="za-yap">Üstteki saati tutup yukarı çek.</p>
       <p class="za-kucuk">Sayılar yalnız yükseklikten gelen fark. Uydunun hızı ayrıca biraz yavaşlatıyor.</p>
@@ -26,10 +34,10 @@ const adlar = ['Dünya’daki iki saat', 'Hızlanan roket', 'Roket = yer', 'Kara
       <p>O zaman saatler için de fark olamaz. Rokette alttaki saat yavaşsa yerde de alttaki saat yavaştır. İlk adımda ölçülen fark buradan geliyor.</p>
     </article>
     <article data-adim hidden>
-      <h2>Kat kat aşağı, kara deliğe</h2>
-      <p>Her kat, bir üsttekinden biraz yavaş. Kara deliğe inerken katlar bitmiyor ve her katta çekim daha güçlü. Küçük farklar üst üste <b>çarpılıyor</b>.</p>
-      <p>Eğri, yerinde duran bir saatin hızını gösteriyor. Uzakta 1'e yakın, ufka yaklaştıkça sıfıra iniyor.</p>
-      <p class="za-yap">Saatini kara deliğe doğru sürükle.</p>
+      <h2>Şimdi in</h2>
+      <p>Her kat, bir üsttekinden biraz yavaş. Kara deliğe inerken her katta çekim daha güçlü. Küçük farklar üst üste <b>çarpılıyor</b>.</p>
+      <p>Gördüğün, durduğun yerden kara deliğin kendisi. Saatinin hızı sağ alttaki eğride, ufka yaklaştıkça sıfıra iniyor.</p>
+      <p class="za-yap">Alttaki noktayı ufka doğru çek.</p>
     </article>
     <article data-adim hidden>
       <h2>Git, bekle, dön</h2>
@@ -65,6 +73,7 @@ const adlar = ['Dünya’daki iki saat', 'Hızlanan roket', 'Roket = yer', 'Kara
   .za-yazi .za-yap { color: var(--kor); } .za-yazi .za-kucuk { font-size: 0.95rem; color: #a8b2c8; line-height: 1.45; }
   .za button { font: inherit; cursor: pointer; } .za-yazi button { background: none; border: 0; color: #fff; padding: 0; } .za-yazi button:focus-visible { outline: 2px solid var(--kor); outline-offset: 4px; }
   .za-yazi [data-bekle] { font-size: 1.15rem; color: #10131c; background: var(--kor); border-radius: 999px; padding: 0.45rem 1.2rem; font-weight: 600; } .za-yazi .za-ince { margin-top: 0.8rem; color: var(--kor); border-bottom: 1px solid currentColor; font-size: 1.02rem; }
+  .za-tuval[hidden] { display: none; } .za[data-gercek]::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 470px; background: linear-gradient(to right, rgba(3, 5, 12, 0.92) 74%, transparent); pointer-events: none; } .za-yazi { z-index: 2; } .za[data-gercek] .za-yazi { width: 440px; padding-right: 50px; }
   .za-nav { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.8rem; padding-top: 0.8rem; font-size: 1.12rem; } .za-nav ol { list-style: none; display: flex; margin: 0; padding: 0; } .za-nav li { margin: 0; padding: 0; } .za-nav li button { display: grid; place-items: center; width: 20px; height: 30px; } .za-nav li button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #4a556e; } .za-nav li button[data-gecti]::before { background: #a9b6d2; } .za-nav li button[aria-current='step']::before { background: var(--kor); width: 13px; height: 13px; }
   .za-yazi .za-ileri { color: #10131c; background: #fff; border-radius: 999px; padding: 0.4rem 1.1rem; font-weight: 600; white-space: nowrap; } .za-nav button:disabled { opacity: 0.3; cursor: default; }
   [data-defter-acik] .za-yazi { width: 375px; } [data-defter-acik] .za-yazi p { font-size: 1.02rem; }
