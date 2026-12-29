@@ -146,4 +146,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.82.0 | Masada transistör | `5baf444` |
 | v0.83.0 | 3B laboratuvar masası, ilk adım | `c338713` |
 | v0.83.1 | 3B masa dönüyor | `d61809d` |
-| v0.84.0 | Büyük tahta, düğme türleri | (birleşince) |
+| v0.84.0 | Büyük tahta, düğme türleri | `113dbd5` |
