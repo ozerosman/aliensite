@@ -2,6 +2,12 @@
 // Bir delik "7a", "13e" gibi yazılır; güç rayı delikleri "19T-" (üst eksi), "3B+" (alt artı).
 
 export const KOLON = 30;
+/** 3B masada seçilen tahta: yarım (30 sütun), tam (63), iki tam tahta alt alta. İkinci tahtanın sütunları 101'den başlar: "112a" = 2. tahta, 12a. */
+export type Boy = 'yarim' | 'tam' | 'cift';
+export const TAM = 63, IKINCI = 100;
+export const boyKolon = (b?: Boy) => (b === 'tam' || b === 'cift' ? TAM : KOLON);
+/** Rayda 5'erli gruplar, her 6. sütunda boşluk; tam tahtada 10 grup (50 delik). */
+const rayda = (c: number) => (c - 1) % 6 !== 5 && c < 60;
 export const SIRALAR = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'] as const;
 export const RAYLAR = ['T+', 'T-', 'B+', 'B-'] as const;
 /** Rayda 25 delik: 5'erli gruplar, her 6. sütunda boşluk. */
@@ -21,14 +27,15 @@ export const OLUK_U = 10.5;
 export interface Delik { c: number; k: string }
 
 export function ayir(d: string): Delik | null {
-  const m = /^(\d{1,2})([a-j]|[TB][+-])$/.exec(d);
+  const m = /^(\d{1,3})([a-j]|[TB][+-])$/.exec(d);
   if (!m) return null;
-  const c = Number(m[1]), k = m[2];
-  if (c < 1 || c > KOLON) return null;
-  if (k.length === 2 && !RAY_KOLONLARI.includes(c)) return null;
+  const c = Number(m[1]), k = m[2], y = c > IKINCI ? c - IKINCI : c;
+  if (y < 1 || y > TAM) return null;
+  if (k.length === 2 && !rayda(y)) return null;
   return { c, k };
 }
-export const gecerli = (d: string) => ayir(d) !== null;
+/** Delik var mı ve seçili boydaki tahtada mı (boy verilmezse yarım tahta) */
+export function gecerli(d: string, boy?: Boy): boolean { const a = ayir(d); return !!a && (a.c > IKINCI ? boy === 'cift' : a.c <= boyKolon(boy)); }
 export const rayMi = (d: string) => /[TB][+-]$/.test(d);
 
 export function xy(d: string): [number, number] {
@@ -41,22 +48,24 @@ export const satirY = (k: string) => Y0 + SATIR_U[k] * P;
 /** Delik, hangi iletken şeride bağlı: sütunda a–e bir şerit, f–j başka bir şerit; rayda bütün satır tek şerit. */
 export function seritId(d: string): string {
   const h = ayir(d)!;
-  if (h.k.length === 2) return `r${h.k}`;
+  if (h.k.length === 2) return `r${h.c > IKINCI ? '2' : ''}${h.k}`;
   return (h.k <= 'e' ? 'u' : 'l') + h.c;
 }
 
 /** Aynı şeritteki bütün delikler. */
-export function seritDelikleri(d: string): string[] {
+export function seritDelikleri(d: string, boy?: Boy): string[] {
   const h = ayir(d)!;
-  if (h.k.length === 2) return RAY_KOLONLARI.map((c) => `${c}${h.k}`);
+  if (h.k.length === 2) { const t = h.c > IKINCI ? IKINCI : 0; return Array.from({ length: boyKolon(boy) }, (_, i) => i + 1).filter(rayda).map((c) => `${c + t}${h.k}`); }
   const rows = h.k <= 'e' ? SIRALAR.slice(0, 5) : SIRALAR.slice(5);
   return rows.map((r) => `${h.c}${r}`);
 }
 
-export function tumDelikler(): string[] {
-  const o: string[] = [];
-  for (const k of SIRALAR) for (let c = 1; c <= KOLON; c++) o.push(`${c}${k}`);
-  for (const k of RAYLAR) for (const c of RAY_KOLONLARI) o.push(`${c}${k}`);
+export function tumDelikler(boy?: Boy): string[] {
+  const o: string[] = [], n = boyKolon(boy);
+  for (const t of boy === 'cift' ? [0, IKINCI] : [0]) {
+    for (const k of SIRALAR) for (let c = 1; c <= n; c++) o.push(`${c + t}${k}`);
+    for (const k of RAYLAR) for (let c = 1; c <= n; c++) if (rayda(c)) o.push(`${c + t}${k}`);
+  }
   return o;
 }
 

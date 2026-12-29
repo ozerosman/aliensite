@@ -8,13 +8,14 @@
   <div class="m3-kart" data-kart hidden></div>
   <div class="m3-tip" data-tip hidden></div>
   <div class="m3-alt" data-alt>
+    <span class="m3-yardim">Masadan sürükle: çevir · Tahtadan: kaydır · Tekerlek: yaklaş</span>
     <div class="m3-ara">
       <select data-hazirlar aria-label="Hazır devre"></select>
+      <label>tahta <select data-boy><option value="yarim">Yarım (30 sütun)</option><option value="tam">Tam (63 sütun)</option><option value="cift">İki tam tahta</option></select></label>
       <button type="button" data-geri disabled>Geri al</button><button type="button" data-ileri disabled>İleri al</button>
       <button type="button" data-akim aria-pressed="false">Akım yolu</button><button type="button" data-ust aria-pressed="false">Üstten bak</button><button type="button" data-basa>Başa dön</button>
       <span class="m3-cevir" role="group" aria-label="Masayı çevir"><button type="button" data-cevir="1" aria-label="Sola çevir" title="Basılı tut (Q)">↺</button> çevir <button type="button" data-cevir="-1" aria-label="Sağa çevir" title="Basılı tut (E)">↻</button></span>
       <span class="m3-renkler" data-renkler role="group" aria-label="Yeni telin rengi">tel </span>
-      <span class="m3-yardim">Masadan sürükle: çevir · Tahtadan: kaydır · Tekerlek: yaklaş</span>
     </div>
     <div class="m3-raf" data-raf role="group" aria-label="Parça rafı"></div>
   </div>
@@ -31,15 +32,16 @@
   .m3-ara select, .m3-kart select, .m3-kart input[type='text'] { background: #26231f; color: #f3f1e6; border: 1px solid #6d6350; border-radius: 5px; padding: 0.28rem 0.5rem; } .m3-ara select { border-color: var(--r); }
   .m3-ara button:not(.m3-renk) { background: none; border: 0; border-bottom: 1.5px solid transparent; color: inherit; padding: 0.25rem 0.1rem; cursor: pointer; } .m3-ara button:not(.m3-renk):hover { border-color: #fff6; } .m3-ara button:disabled { opacity: 0.4; cursor: default; } .m3-ara [aria-pressed='true']:not(.m3-renk) { color: var(--r); border-color: var(--r) !important; }
   .m3-cevir { display: inline-flex; align-items: center; gap: 0.35rem; } .m3-ara .m3-cevir button { font-size: 1.35rem; line-height: 1; padding: 0.1rem 0.35rem; touch-action: none; user-select: none; }
-  .m3-yardim { margin-left: auto; color: #b9b19c; font-size: 0.86rem; }
-  .m3-raf { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.45rem; } .m3-karo { flex: 1 1 0; min-width: 0; max-width: 104px; display: flex; flex-direction: column; align-items: center; background: none; border: 1px solid transparent; border-radius: 7px; color: #ded8c6; font-size: 0.82rem !important; padding: 0 0.1rem 0.15rem; cursor: grab; touch-action: none; } .m3-karo:hover { background: #ffffff12; border-color: #ffffff2e; } .m3-karo img { width: 100%; max-height: 58px; object-fit: contain; pointer-events: none; }
+  .m3-yardim { position: absolute; right: 20px; bottom: calc(100% + 6px); color: #cfc8b4; font-size: 0.86rem; background: #14120fd0; padding: 0.15rem 0.55rem; border-radius: 4px; pointer-events: none; } .m3-ara label { display: inline-flex; align-items: center; gap: 0.4rem; color: #b9b19c; }
+  .m3-raf { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.45rem; } .m3-karo { flex: 1 1 0; min-width: 0; max-width: 98px; display: flex; flex-direction: column; align-items: center; background: none; border: 1px solid transparent; border-radius: 7px; color: #ded8c6; font-size: 0.82rem !important; padding: 0 0.1rem 0.15rem; cursor: grab; touch-action: none; } .m3-karo:hover { background: #ffffff12; border-color: #ffffff2e; } .m3-karo img { width: 100%; max-height: 58px; object-fit: contain; pointer-events: none; }
   .m3 :is(button, select, input, canvas):focus-visible { outline: 2px solid var(--r); outline-offset: 1px; } .m3 canvas:focus-visible { outline: none; }
   .m3-tasinan { position: fixed; left: 0; top: 0; width: 150px; pointer-events: none; z-index: 60; }
   .m3-renkler { display: inline-flex; align-items: center; gap: 0.35rem; color: #b9b19c; } .m3-renk { width: 17px; height: 17px; border-radius: 50%; border: 0; padding: 0; background: var(--c); box-shadow: 0 0 0 1px #fff5; cursor: pointer; } .m3-renk[aria-pressed='true'] { box-shadow: 0 0 0 2px #100f0e, 0 0 0 4px var(--r); }
   .m3-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: #f3efdf; color: #1d1a16; font-size: 0.92rem; line-height: 1.35; padding: 0.3rem 0.65rem; border-radius: 4px; box-shadow: 0 6px 18px #000a; max-width: 20rem; } .m3-tip b { font-size: 1rem; }
   .m3-kart { position: absolute; right: 26px; top: calc(var(--ust, 74px) + 66px); width: 268px; background: #171513f2; border: 1px solid #ffffff2b; border-radius: 9px; padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.95rem; } .m3-kart b { color: var(--r); font-size: 1.02rem; } .m3-kart p { margin: 0; line-height: 1.42; } .m3-kart small { color: #b9b19c; } .m3-soluk { color: #cfc8b4; font-size: 0.9rem; }
   .m3-kart label { display: flex; align-items: center; gap: 0.45rem; color: #cfc8b4; } .m3-kart input[type='text'] { width: 6.2rem; } .m3-kart select { flex: 1; min-width: 0; } .m3-kart input[type='range'] { flex: 1; min-width: 0; accent-color: var(--r); } .m3-yanlis { border-color: #ff6b5e !important; }
-  .m3-satir { display: flex; flex-wrap: wrap; gap: 0.4rem; } .m3-satir button { background: #2a2622; border: 1px solid #6d6350; border-radius: 5px; color: inherit; padding: 0.22rem 0.6rem; font-size: 0.88rem; cursor: pointer; } .m3-satir button:hover { border-color: var(--r); } .m3-satir .m3-sil { color: #ffa79c; }
+  .m3-iki { justify-content: space-between; align-items: center; }
+  .m3-satir { display: flex; flex-wrap: wrap; gap: 0.4rem; } .m3-satir button { background: #2a2622; border: 1px solid #6d6350; border-radius: 5px; color: inherit; padding: 0.22rem 0.6rem; font-size: 0.88rem; cursor: pointer; } .m3-satir button:hover { border-color: var(--r); } .m3-satir button[aria-pressed='true'] { border-color: var(--r); color: var(--r); } .m3-satir .m3-sil { color: #ffa79c; }
   .m3-tani { position: absolute; left: 26px; top: calc(var(--ust, 74px) + 92px); width: 270px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.92rem; line-height: 1.4; pointer-events: none; } .m3-tani li { background: #171513e6; border-left: 3px solid #8a8270; padding: 0.4rem 0.7rem; border-radius: 0 6px 6px 0; } .m3-tani .m3-uyari { border-color: #ffc83d; } .m3-tani .m3-hata { border-color: #ff6b5e; }
 </style>
 

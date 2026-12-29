@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { V, dokuYazi, direnc as direncG, grup, led as ledG, pil9 } from '../tezgah3b/kit';
 import { cipBul } from '../led-fizik.ts';
 import { adP, degerYaz, seramikKod, type Parca } from '../lab/devre.ts';
-import { SATIR_U, ayir } from '../lab/kart.ts';
+import { IKINCI, SATIR_U, TAM, ayir, boyKolon, tumDelikler, type Boy } from '../lab/kart.ts';
 import { bacakHarf, bjt, isikLx, isikYaz, mos, sicaklikC } from '../lab/yari-iletken.ts';
 
 export const MASA_Y = -3.4;
@@ -12,25 +12,32 @@ export const std = (c: THREE.ColorRepresentation, r = 0.5, m = 0, ek: THREE.Mesh
 export const ag = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m as THREE.Material); o.position.set(x, y, z); return o; };
 const sil = (r: number, h: number, m: THREE.Material, r2 = r, n = 40) => ag(new THREE.CylinderGeometry(r2, r, h, n), m);
 const YAZI = '"Space Grotesk Variable", Inter, sans-serif';
-/** Deliğin yeri */
-export const delikYeri = (d: string) => { const a = ayir(d)!; return V(a.c - 15.5, 0, SATIR_U[a.k] - 10.5); };
+/** İkinci tahta birincinin önünde, aradaki boşluk 0,4 delik */
+export const TAHTA_Z = 22.6;
+/** Deliğin yeri. 1. sütun her boyda aynı yerde (x = −14,5); tahta sağa uzar. */
+export const delikYeri = (d: string) => { const a = ayir(d)!, t = a.c > IKINCI; return V((t ? a.c - IKINCI : a.c) - 15.5, 0, SATIR_U[a.k] - 10.5 + (t ? TAHTA_Z : 0)); };
+/** Tahtaların kapladığı yer */
+export const tahtaKutu = (boy?: Boy) => ({ x0: -16.7, x1: boyKolon(boy) - 13.3, z0: -10.5, z1: 11.7 + (boy === 'cift' ? TAHTA_Z : 0) });
 
 // ---------------------------------------------------------------- tahta
-export function tahta(delikler: string[]) {
-  const g = new THREE.Group(), W = 33.36, z0 = -10.5, z1 = 11.7, plastik = std('#e6dcc2', 0.62), ust = (a: number, b: number) => {
-    const y = ag(new THREE.PlaneGeometry(W, b - a), std('#ffffff', 0.66, 0, { map: d.t }), 0, 0.004, (a + b) / 2), uv = y.geometry.attributes.uv; y.rotation.x = -Math.PI / 2;
+export function tahtalar(boy?: Boy) {
+  const a = tahta(tumDelikler(boy === 'cift' ? 'tam' : boy), boyKolon(boy)), g = grup(a); if (boy === 'cift') { const b = a.clone(); b.position.z = TAHTA_Z; g.add(b); } return g;
+}
+function tahta(delikler: string[], N: number) {
+  const g = new THREE.Group(), W = N + 3.36, ox = (N - 30) / 2, z0 = -10.5, z1 = 11.7, plastik = std('#e6dcc2', 0.62), ust = (a: number, b: number) => {
+    const y = ag(new THREE.PlaneGeometry(W, b - a), std('#ffffff', 0.66, 0, { map: d.t }), ox, 0.004, (a + b) / 2), uv = y.geometry.attributes.uv; y.rotation.x = -Math.PI / 2;
     for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (a + (1 - uv.getY(i)) * (b - a) - z0) / (z1 - z0)); return y; };
   const d = dokuYazi(W, z1 - z0, (x, w, h) => {
-    const b = w / W, X = (q: number) => (q + W / 2) * b, Z = (q: number) => (q - z0) * b; x.fillStyle = '#e9dfc6'; x.fillRect(0, 0, w, h);
-    for (const [u, r, s] of [[0.9, '#d2433a', '+'], [3.3, '#3b74cf', '−'], [18.7, '#d2433a', '+'], [21.1, '#3b74cf', '−']] as const) { x.strokeStyle = x.fillStyle = r; x.lineWidth = 0.1 * b; x.beginPath(); x.moveTo(X(-14.8), Z(u - 10.5)); x.lineTo(X(13.9), Z(u - 10.5)); x.stroke(); x.font = `700 ${0.95 * b}px ${YAZI}`; x.fillText(s, X(-15.6), Z(u - 10.5)); x.fillText(s, X(14.7), Z(u - 10.5)); }
-    x.fillStyle = '#827b66'; x.font = `600 ${0.62 * b}px ${YAZI}`; for (const c of [1, 5, 10, 15, 20, 25, 30]) for (const u of [4.1, 16.95]) x.fillText(String(c), X(c - 15.5), Z(u - 10.5));
-    for (const k of 'abcdefghij') for (const q of [-15.5, 15.5]) x.fillText(k, X(q), Z(SATIR_U[k] - 10.5));
-  }, 110);
+    const b = w / W, X = (q: number) => (q - ox + W / 2) * b, Z = (q: number) => (q - z0) * b; x.fillStyle = '#e9dfc6'; x.fillRect(0, 0, w, h);
+    for (const [u, r, s] of [[0.9, '#d2433a', '+'], [3.3, '#3b74cf', '−'], [18.7, '#d2433a', '+'], [21.1, '#3b74cf', '−']] as const) { x.strokeStyle = x.fillStyle = r; x.lineWidth = 0.1 * b; x.beginPath(); x.moveTo(X(-14.8), Z(u - 10.5)); x.lineTo(X(N - 16.1), Z(u - 10.5)); x.stroke(); x.font = `700 ${0.95 * b}px ${YAZI}`; x.fillText(s, X(-15.6), Z(u - 10.5)); x.fillText(s, X(N - 15.3), Z(u - 10.5)); }
+    x.fillStyle = '#827b66'; x.font = `600 ${0.62 * b}px ${YAZI}`; for (let c = 0; c <= N; c += 5) for (const u of [4.1, 16.95]) x.fillText(String(c || 1), X((c || 1) - 15.5), Z(u - 10.5));
+    for (const k of 'abcdefghij') for (const q of [-15.5, N - 14.5]) x.fillText(k, X(q), Z(SATIR_U[k] - 10.5));
+  }, N === TAM ? 84 : 110);
   // iki yarı ve ortadaki oluk
-  for (const [a, b] of [[z0, -0.62], [0.62, z1]]) { const k = ag(new RoundedBoxGeometry(W, 3.2, b - a, 3, 0.16), plastik, 0, -1.6, (a + b) / 2); g.add(k, ust(a + 0.12, b - 0.12)); }
-  g.add(ag(new THREE.BoxGeometry(W - 0.1, 2.1, 1.6), std('#cfc6ae', 0.8), 0, -2.2, 0));
+  for (const [a, b] of [[z0, -0.62], [0.62, z1]]) { const k = ag(new RoundedBoxGeometry(W, 3.2, b - a, 3, 0.16), plastik, ox, -1.6, (a + b) / 2); g.add(k, ust(a + 0.12, b - 0.12)); }
+  g.add(ag(new THREE.BoxGeometry(W - 0.1, 2.1, 1.6), std('#cfc6ae', 0.8), ox, -2.2, 0));
   const n = delikler.length, dis = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.46, 0.46), std('#c9c0a8', 0.9), n), ic = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ color: '#1d1b17' }), n), m = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
-  delikler.forEach((h, i) => { const p = delikYeri(h); dis.setMatrixAt(i, m.setPosition(p.x, 0.009, p.z)); ic.setMatrixAt(i, m.setPosition(p.x, 0.014, p.z)); }); g.add(dis, ic); dis.receiveShadow = ic.receiveShadow = true;
+  delikler.forEach((h, i) => { const p = delikYeri(h); dis.setMatrixAt(i, m.setPosition(p.x, 0.009, p.z)); ic.setMatrixAt(i, m.setPosition(p.x, 0.014, p.z)); }); dis.frustumCulled = ic.frustumCulled = false; g.add(dis, ic); dis.receiveShadow = ic.receiveShadow = true;
   g.traverse((o) => { o.receiveShadow = true; }); return g;
 }
 
@@ -72,10 +79,13 @@ export function model(p: Parca): Model {
       const c = cipBul(p.renk ?? 'kirmizi'), l = ledG(c.renk, 3.9); l.g.rotation.y = Math.PI; for (const i of [1, 2]) { l.g.children[i].scale.y = 0.5; l.g.children[i].position.y = 0.46; } govde.add(l.g); if (p.yanik) l.boz(true); g.add(ayak(a, uc(-0.39, 0.9), m), ayak(z, uc(0.39, 0.9), m)); isik = { yer: o.clone().setY(3.4), renk: c.renk }; hal = (q, k) => { if (!q.yanik) l.yak(c.gorunur ? k : 0); }; break;
     }
     case 'BTN': {
-      govde.rotation.y = 0; govde.add(ag(new RoundedBoxGeometry(2.4, 1.3, 2.6, 2, 0.12), std('#26292e', 0.45), 0, 0.72, 0), ag(new THREE.BoxGeometry(2.2, 0.08, 2.4), celik(), 0, 1.38, 0)); const k = sil(0.72, 0.9, std('#d0392e', 0.35)); k.position.y = 1.75; govde.add(k); g.add(ayak(a, V(a.x, 0.3, a.z), m), ayak(z, V(z.x, 0.3, z.z), m)); hal = (q) => { k.position.y = q.basili ? 1.42 : 1.75; }; break;
+      govde.rotation.y = 0; govde.add(ag(new RoundedBoxGeometry(2.4, 1.3, 2.6, 2, 0.12), std('#26292e', 0.45), 0, 0.72, 0), ag(new THREE.BoxGeometry(2.2, 0.08, 2.4), celik(), 0, 1.38, 0)); const kal = p.renk === 'kal', k = kal ? ag(new RoundedBoxGeometry(1.5, 0.9, 1.5, 2, 0.12), std('#2f74c9', 0.35)) : sil(0.72, 0.9, std(p.renk === 'nk' ? '#e8e4d8' : '#d0392e', 0.35)); k.position.y = 1.75; govde.add(k); et = kal ? 'kilitli' : p.renk === 'nk' ? 'basınca keser' : ''; g.add(ayak(a, V(a.x, 0.3, a.z), m), ayak(z, V(z.x, 0.3, z.z), m)); hal = (q) => { k.position.y = q.basili ? 1.42 : 1.75; }; break;
     }
     case 'POT': {
       govde.add(ag(new RoundedBoxGeometry(3.7, 1.9, 3.5, 2, 0.12), std('#2a62b4', 0.42), 0, 1.1, 0)); const v = sil(1, 0.24, std('#d8b45c', 0.3, 1)), c = ag(new THREE.BoxGeometry(1.7, 0.1, 0.26), std('#3a2f10', 0.7), 0, 0.12, 0); v.position.y = 2.12; v.add(c); govde.add(v); b.forEach((q) => g.add(ayak(q, V(q.x, 0.25, q.z), m))); hal = (q) => { v.rotation.y = -((-135 + 270 * (q.poz ?? 0.5)) * Math.PI) / 180; }; et = degerYaz(p.deger, 'Ω'); break;
+    }
+    case 'SW': { // sürgü hangi yandaysa ortak bacak o yandakine bağlı
+      govde.add(ag(new RoundedBoxGeometry(3.4, 1.5, 1.6, 2, 0.08), celik(), 0, 0.95, 0), ag(new THREE.BoxGeometry(1.9, 0.06, 0.75), std('#17181b', 0.7), 0, 1.71, 0)); const k = ag(new RoundedBoxGeometry(0.85, 1, 0.62, 2, 0.08), std('#1c1d20', 0.4), 0, 2.1, 0); govde.add(k); b.forEach((q) => g.add(ayak(q, V(q.x, 0.22, q.z), m))); hal = (q) => { k.position.x = q.poz ? 0.5 : -0.5; }; break;
     }
     case 'LDR': {
       const t = dokuYazi(2, 2, (x, w) => { x.fillStyle = '#e6c79c'; x.fillRect(0, 0, w, w); x.strokeStyle = '#b03c2a'; x.lineWidth = w * 0.075; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < 5; i++) { const y = w * (0.24 + 0.13 * i), l = i % 2; x[i ? 'lineTo' : 'moveTo'](w * (l ? 0.78 : 0.22), y); x.lineTo(w * (l ? 0.22 : 0.78), y); } x.stroke(); }, 120), c = ag(new THREE.CylinderGeometry(1, 1, 0.7, 40), [std('#e0c49a', 0.5), std('#fff', 0.35, 0, { map: t.t }), std('#d6b98c', 0.6)], 0, 1.7, 0); govde.add(c); const s = Math.min(0.5, a.distanceTo(z) / 2); g.add(ayak(a, uc(-s, 1.4), m), ayak(z, uc(s, 1.4), m)); et = 'LDR'; break;
@@ -89,7 +99,8 @@ export function model(p: Parca): Model {
       const k = pil9(); k.g.scale.setScalar(3.96); k.g.position.set(o.x - 4, MASA_Y, -18); g.add(k.g); for (const [q, zz, r] of [[a, -0.65, '#c0392f'], [z, 0.65, '#24272c']] as const) { const t = V(o.x - 4 + 2.75 * 3.96, MASA_Y + 0.9 * 3.96, -18 + zz * 3.96); g.add(ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, t.clone().add(V(2, 0.4, 0.6)), V(q.x + 2.5, 2.6, -11.5), V(q.x, 2.2, q.z - 0.6), V(q.x, 0.9, q.z), V(q.x, -0.5, q.z)], false, 'centripetal'), 70, 0.17, 10), std(r, 0.45))); } et = `${String(p.deger).replace('.', ',')} V`; break;
     }
   }
-  if (et && p.tur !== 'PIL') g.add(yazi(et, o.x, onde + (p.tur === 'POT' ? 2.35 : p.tur === 'R' || p.tur === 'L' || p.tur === 'D' ? 1.1 : 1.45)));
+  if (et && p.tur !== 'PIL' && p.tur !== 'BTN' && Math.abs(u.x) < 0.3) g.add(yazi(et, o.x + 1.35 + et.length * 0.27, o.z)); // dikey parçanın yazısı yanına: rayı kapatmasın
+  else if (et && p.tur !== 'PIL') g.add(yazi(et, o.x, onde + (p.tur === 'POT' ? 2.35 : p.tur === 'BTN' ? 0.9 : p.tur === 'R' || p.tur === 'L' || p.tur === 'D' ? 1.1 : 1.45)));
   g.traverse((q) => { if ((q as THREE.Mesh).isMesh && !q.userData.yazi && !q.userData.golgesiz) { q.castShadow = true; q.receiveShadow = true; } });
   return { g, hal, isik };
 }

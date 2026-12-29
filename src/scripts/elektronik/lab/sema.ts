@@ -53,6 +53,7 @@ export function semaCiz(m: Masa, K: Kurulum, hl: string | null): { svg: string; 
     if (b.some((x) => x < 0)) continue;
     const ad = adP(p);
     if (p.tur === 'Q' || p.tur === 'M') { if (b[2] !== b[0]) kenar.push({ id: p.id, tur: p.tur, a: b[2], b: b[0], etiket: ad, deger: deger(p), orta: b[1], p: p.renk === '2N3906' || p.renk === 'BS250P' }); continue; }
+    if (p.tur === 'SW') { kenar.push({ id: p.id, tur: 'BTN', a: b[0], b: b[1], etiket: ad, deger: '1' }, { id: p.id, tur: 'BTN', a: b[1], b: b[2], etiket: ad, deger: '2' }); continue; }
     if (p.tur === 'POT') { kenar.push({ id: p.id, tur: 'POT', a: b[0], b: b[2], etiket: ad, deger: deger(p), orta: b[1] }); continue; }
     if (b[0] === b[1]) continue;
     kenar.push({ id: p.id, tur: p.tur, a: b[0], b: b[1], etiket: ad, deger: deger(p) });

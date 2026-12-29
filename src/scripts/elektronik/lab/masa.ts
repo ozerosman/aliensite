@@ -41,15 +41,15 @@ const JAK: Record<string, { xy: Nk; ad: string; renk: string; cik: Nk }> = {
 const EKR = { x: 1105, y: 194, w: 440, h: 352, d: 44 };
 const VDIV = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
 const TDIV = [1e-6, 2e-6, 5e-6, 10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3];
-const PREFIKS: Record<ParcaTur, string> = { R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'S', POT: 'P', PIL: 'B', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC' };
-const AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik kondansatör', CE: 'Elektrolitik kondansatör', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Potansiyometre', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'Işığa duyarlı direnç (LDR)', NTC: 'Isıya duyarlı direnç (NTC)' };
+const PREFIKS: Record<ParcaTur, string> = { R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'S', POT: 'P', PIL: 'B', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC', SW: 'A' };
+const AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik kondansatör', CE: 'Elektrolitik kondansatör', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Potansiyometre', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'Işığa duyarlı direnç (LDR)', NTC: 'Isıya duyarlı direnç (NTC)', SW: 'Sürgülü anahtar' };
 const RAF_SIRA: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC'];
 const VARSAYILAN: Record<ParcaTur, { deger: number; renk?: string }> = {
   R: { deger: 33e3 }, C: { deger: 10e-9, renk: '103' }, CE: { deger: 100e-6 }, L: { deger: 10e-3 }, LED: { deger: 1, renk: 'kirmizi' }, D: { deger: 1, renk: '1N4148' },
   BTN: { deger: 1 }, POT: { deger: 10e3 }, PIL: { deger: 9 },
-  Q: { deger: 1, renk: '2N3904' }, M: { deger: 1, renk: '2N7000' }, LDR: { deger: 1 }, NTC: { deger: 1 },
+  Q: { deger: 1, renk: '2N3904' }, M: { deger: 1, renk: '2N7000' }, LDR: { deger: 1 }, NTC: { deger: 1 }, SW: { deger: 1 },
 };
-const ACIKLIK: Record<ParcaTur, number> = { R: 6, C: 6, CE: 2, L: 6, LED: 2, D: 4, BTN: 0, POT: 4, PIL: 6, Q: 2, M: 2, LDR: 2, NTC: 2 };
+const ACIKLIK: Record<ParcaTur, number> = { R: 6, C: 6, CE: 2, L: 6, LED: 2, D: 4, BTN: 0, POT: 4, PIL: 6, Q: 2, M: 2, LDR: 2, NTC: 2, SW: 2 };
 
 const f1 = (x: number) => x.toFixed(1);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -69,7 +69,7 @@ const yuzde = (x: number, y: number, w: number, hh: number) => `left:${(x / W) *
 const yazdir = (v: number, birim: string) => muhendis(v, birim).replace('.', ',');
 /** Gereksiz sondaki sıfırları atan kısa yazım: "1,00 V" → "1 V", "1,50 V" → "1,5 V". */
 const kisa = (v: number, birim: string) => yazdir(v, birim).replace(/,(\d*?)0+ /, (_x, a) => (a ? `,${a} ` : ' '));
-const KISA_AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik', CE: 'Elektrolitik', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Pot', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'LDR', NTC: 'NTC' };
+const KISA_AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik', CE: 'Elektrolitik', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Pot', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'LDR', NTC: 'NTC', SW: 'Sürgülü anahtar' };
 
 type Sec = { k: 'p' | 't'; id: string } | null;
 type Surukle =

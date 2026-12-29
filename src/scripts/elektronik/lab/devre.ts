@@ -1,21 +1,21 @@
 // LABORATUVAR DEVRESİ (v0.38.0): tahtadaki parçalar ve teller → çözücünün anlayacağı devre.
 // Burada DOM yok. Akış: Masa (parça + tel + alet ayarları) → kur() → Devre + tanılar → osiloskopCoz() → eğriler.
 import { Benzetim, VT, analiz, type BenzetimDurum, type Devre, type Eleman, type Tani } from './cozucu.ts';
-import { seritId, ayir, gecerli } from './kart.ts';
+import { seritId, ayir, gecerli, type Boy } from './kart.ts';
 import { cipBul } from '../led-fizik.ts';
 import * as O from './olcu.ts';
 import { bacakHarf, ucBacakli, yariIletken } from './yari-iletken.ts';
 
 // ------------------------------------------------------------------ veri modeli
 export type Uc = { d: string } | { j: string };
-export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL' | 'Q' | 'M' | 'LDR' | 'NTC';
+export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL' | 'Q' | 'M' | 'LDR' | 'NTC' | 'SW';
 export interface Parca {
   id: string; tur: ParcaTur;
   /** Direnç Ω, kondansatör F, bobin H, pil V, potansiyometre toplam Ω. */
   deger: number;
-  /** Delik anahtarları. İki bacaklı parçada [a, b]; LED/diyot/elektrolitik/pilde [anot/+, katot/−]; potansiyometrede [1, orta, 3]; transistörde [E, B, C], MOSFET'te [S, G, D]. */
+  /** Delik anahtarları. İki bacaklı parçada [a, b]; LED/diyot/elektrolitik/pilde [anot/+, katot/−]; potansiyometrede [1, orta, 3]; transistörde [E, B, C], MOSFET'te [S, G, D]; sürgülü anahtarda [1, ortak, 2]. */
   bacak: string[];
-  /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007', transistör ve MOSFET için parça adı. */
+  /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007', transistör ve MOSFET için parça adı; düğmede 'kal' (kilitli) | 'nk' (normalde kapalı), yoksa basmalı. */
   renk?: string;
   /** Potansiyometre, LDR (ışık) ve NTC (sıcaklık) kaydırıcısı 0…1; düğme basılı mı; LED yanık mı (kalıcı açık devre). */
   poz?: number; basili?: boolean; yanik?: boolean;
@@ -32,7 +32,9 @@ export interface Osk {
 }
 export type MultimetreKip = 'V' | 'A' | 'ohm' | 'bip';
 export interface Multimetre { kip: MultimetreKip; kirmizi: string | null; siyah: string | null; sigortaAtik: boolean }
-export interface Masa { s: 1; parcalar: Parca[]; teller: Tel[]; uretec: Uretec; kaynak: Kaynak; osk: Osk; mm?: Multimetre }
+export interface Masa { s: 1; parcalar: Parca[]; teller: Tel[]; uretec: Uretec; kaynak: Kaynak; osk: Osk; mm?: Multimetre; /** Tahtanın boyu; yoksa yarım */ boy?: Boy }
+/** Düğmenin iki ucu şu an birleşik mi */
+export const dugmeKapali = (p: Parca) => (p.renk === 'nk' ? !p.basili : !!p.basili);
 
 export const JAKLAR = ['gen+', 'gen-', 'ps+', 'ps-', 'ch1', 'ch2', 'gnd'] as const;
 
@@ -174,7 +176,8 @@ export function kur(m: Masa): Kurulum {
       case 'L': koy({ t: 'L', a: b[0], b: b[1], l: p.deger, rs: 0.3 }, p.id); break;
       case 'LED': if (!p.yanik) koy({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }, p.id); break;
       case 'D': koy({ t: 'D', a: b[0], b: b[1], ...(DIYOT[p.renk ?? '1N4148'] ?? DIYOT['1N4148']) }, p.id); break;
-      case 'BTN': koy({ t: 'S', a: b[0], b: b[1], kapali: !!p.basili }, p.id); break;
+      case 'BTN': koy({ t: 'S', a: b[0], b: b[1], kapali: dugmeKapali(p) }, p.id); break;
+      case 'SW': koy({ t: 'S', a: b[0], b: b[1], kapali: !p.poz }, p.id); koy({ t: 'S', a: b[1], b: b[2], kapali: !!p.poz }, p.id); break;
       case 'POT': {
         const x = Math.min(1, Math.max(0, p.poz ?? 0.5));
         koy({ t: 'R', a: b[0], b: b[1], r: Math.max(p.deger * x, 1e-3) }, p.id);
@@ -195,7 +198,7 @@ export function kur(m: Masa): Kurulum {
     for (const d of [m.mm.kirmizi!, m.mm.siyah!]) { const r = B.bul(bacakAd(d)); say.set(r, (say.get(r) ?? 0) + 1); }
   }
   for (const p of m.parcalar) {
-    if (p.tur === 'POT') continue;
+    if (p.tur === 'POT' || p.tur === 'SW') continue;
     p.bacak.forEach((x, i) => { if (p.tur === 'M' && i === 1) return; if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${p.tur === 'Q' ? bacakHarf('Q')[i] : p.tur === 'M' ? bacakHarf('M')[i] : i + 1 + '.'} bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
   }
   // teller: bant renkleri için uçları kaydet
@@ -247,7 +250,7 @@ export function kur(m: Masa): Kurulum {
   return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, mm, topraksiz, ag };
 }
 
-export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
+export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC', SW: 'SA' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
 
 // ------------------------------------------------------------------ osiloskop çözümü
 export interface Iz {

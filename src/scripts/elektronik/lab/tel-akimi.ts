@@ -8,7 +8,7 @@ import type { Kurulum, Masa, Parca, Uc } from './devre.ts';
 export function bacakAkimlari(p: Parca, el: number[] | undefined, akim: ArrayLike<number>): number[] {
   if (!el?.length) return p.bacak.map(() => 0);
   const i = akim[el[0]], j = el.length > 1 ? akim[el[1]] : 0;
-  if (p.tur === 'POT') return [i, j - i, -j];
+  if (p.tur === 'POT' || p.tur === 'SW') return [i, j - i, -j];
   if (p.tur === 'Q') return [-i - j, j, i];
   if (p.tur === 'M') { const d = i + (mos(p).kutup === 'n' ? -j : j); return [-d, 0, d]; }
   return [i, -i];
