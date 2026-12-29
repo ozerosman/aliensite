@@ -3,6 +3,8 @@
 
 export const R_MIN = 0;
 export const R_MAX = 4;
+/** Isınma başlangıcı. 0,5 olmaz: r = 4'te 0,5 → 1 → 0 diye sıfıra düşer ve kaos görünmez. */
+const X_BASLANGIC = 0.3141592653589793;
 export const FEIGENBAUM_DELTA = 4.66920160910299;
 /** Çift duyarlık (IEEE-754 float64) yakınlaştırma üst sınırı (yaklaşık 10^13 kat). */
 export const CIFT_DUYARLIK_MAKS_BUYUTME = 1e13;
@@ -30,7 +32,7 @@ export function yorunge(r: number, x0: number, n: number): Float64Array {
  * Periyot bulunamazsa (kaos ya da > 64) 0 döner.
  */
 export function periyot(r: number, enCok = 64, tol = 1e-9, isinma = 6000): number {
-  let x = 0.5;
+  let x = X_BASLANGIC;
   for (let i = 0; i < isinma; i++) {
     x = r * x * (1 - x);
   }
@@ -44,7 +46,7 @@ export function periyot(r: number, enCok = 64, tol = 1e-9, isinma = 6000): numbe
 
 /** Periyodik yörüngenin oturduğu sıralı benzersiz değerler (kaosta boş dizi). */
 export function oturduguYerler(r: number, enCok = 64, tol = 1e-9, isinma = 8000): number[] {
-  let x = 0.5;
+  let x = X_BASLANGIC;
   for (let i = 0; i < isinma; i++) {
     x = r * x * (1 - x);
   }
@@ -67,7 +69,7 @@ export function oturduguYerler(r: number, enCok = 64, tol = 1e-9, isinma = 8000)
  */
 export function lyapunov(r: number, ornek = 12000, isinma = 2000): number {
   if (r <= 0) return -Infinity;
-  let x = 0.3141592653589793;
+  let x = X_BASLANGIC;
   for (let i = 0; i < isinma; i++) {
     x = r * x * (1 - x);
   }
@@ -219,7 +221,7 @@ export function haritaSutunDoldur(
   const span = xMax - xMin;
   if (yukseklik === 0 || span <= 0 || r < 0 || r > 4) return 0;
 
-  let x = 0.5;
+  let x = X_BASLANGIC;
   for (let i = 0; i < isinma; i++) {
     x = r * x * (1 - x);
   }

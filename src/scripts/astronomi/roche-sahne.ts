@@ -455,31 +455,34 @@ export function kur(kok: HTMLElement): void {
   }
 
   let bilgiSayac = 0;
-  const donguDur = donguKur((dt) => {
-    if (durdu || surukleniyor || document.hidden || !animAcik() || document.documentElement.dataset.anim === 'kapali') {
-      return;
-    }
-    // Gerçek saniyede ~0,12 tur hızında ilerle (kare başına en çok 10 leapfrog adımı)
-    const T = 2 * Math.PI * Math.pow(durum.uzaklik, 1.5);
-    const simHiz = Math.min(T * 0.12, durum.dt * 420);
-    zamanBirikim = Math.min(zamanBirikim + Math.min(dt, 0.05) * simHiz, durum.dt * 12);
+  const dongu = donguKur({
+    eleman: kok,
+    adim: (dt) => {
+      if (durdu || surukleniyor || document.hidden || !animAcik() || document.documentElement.dataset.anim === 'kapali') {
+        return;
+      }
+      // Gerçek saniyede ~0,12 tur hızında ilerle (kare başına en çok 10 leapfrog adımı)
+      const T = 2 * Math.PI * Math.pow(durum.uzaklik, 1.5);
+      const simHiz = Math.min(T * 0.12, durum.dt * 420);
+      zamanBirikim = Math.min(zamanBirikim + Math.min(dt, 0.05) * simHiz, durum.dt * 12);
 
-    let adim = 0;
-    while (zamanBirikim >= durum.dt && adim < 10) {
-      rocheAdim(durum);
-      zamanBirikim -= durum.dt;
-      adim++;
-    }
-    if (adim > 0) {
-      bilgiSayac++;
-      if (bilgiSayac % 6 === 0) bilgileriGuncelle();
-      ciz();
-    }
+      let adim = 0;
+      while (zamanBirikim >= durum.dt && adim < 10) {
+        rocheAdim(durum);
+        zamanBirikim -= durum.dt;
+        adim++;
+      }
+      if (adim > 0) {
+        bilgiSayac++;
+        if (bilgiSayac % 6 === 0) bilgileriGuncelle();
+        ciz();
+      }
+    },
   });
 
   const onResize = () => ciz();
   window.addEventListener('resize', onResize);
-  const ayarDur = ayarDegisince(() => {
+  ayarDegisince(() => {
     palet = renkler(kok);
     ciz();
   });
@@ -488,8 +491,7 @@ export function kur(kok: HTMLElement): void {
   ciz();
 
   ayrilirkenYap(() => {
-    donguDur();
-    ayarDur();
+    dongu.durdur();
     window.removeEventListener('resize', onResize);
     uzakTuval.removeEventListener('pointerdown', onPointerDown);
     uzakTuval.removeEventListener('pointermove', onPointerMove);

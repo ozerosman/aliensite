@@ -123,7 +123,7 @@ export function kur(kok: HTMLElement): void {
   let sesAcik = false;
   let sesCtx: AudioContext | null = null;
   let sesBirikim = 0;
-  let sesDizi = new Float64Array(0);
+  let sesDizi: Float64Array = new Float64Array(0);
   let sesIndeks = 0;
 
   function buyutmeOrani(g: Gorunum = gor): number {
@@ -852,23 +852,28 @@ export function kur(kok: HTMLElement): void {
   };
   document.addEventListener('visibilitychange', onVisibility);
 
-  const donguDur = donguKur((dt) => {
-    if (document.hidden) return;
-    if (sonrakiSutun < haritaW) {
-      if (haritaParcaIsle(SUTUN_PARCA)) {
-        cizHarita();
-        cizLyapunov();
+  // Haritayı bu döngü hesaplar; hareket ayarı kapalıyken de çalışması gerekir
+  const dongu = donguKur({
+    eleman: kok,
+    otomatik: true,
+    adim: (dt) => {
+      if (document.hidden) return;
+      if (sonrakiSutun < haritaW) {
+        if (haritaParcaIsle(SUTUN_PARCA)) {
+          cizHarita();
+          cizLyapunov();
+        }
       }
-    }
-    if (sesAcik && sesDizi.length > 0) {
-      sesBirikim += Math.min(dt, 0.05);
-      if (sesBirikim >= 0.145) {
-        sesBirikim -= 0.145;
-        notaCal(sesDizi[sesIndeks % sesDizi.length]);
-        sesIndeks = (sesIndeks + 1) % sesDizi.length;
-        cizDizi();
+      if (sesAcik && sesDizi.length > 0) {
+        sesBirikim += Math.min(dt, 0.05);
+        if (sesBirikim >= 0.145) {
+          sesBirikim -= 0.145;
+          notaCal(sesDizi[sesIndeks % sesDizi.length]);
+          sesIndeks = (sesIndeks + 1) % sesDizi.length;
+          cizDizi();
+        }
       }
-    }
+    },
   });
 
   const onResize = () => {
@@ -880,13 +885,14 @@ export function kur(kok: HTMLElement): void {
   };
   window.addEventListener('resize', onResize);
 
-  const ayarDur = ayarDegisince(() => {
+  ayarDegisince(() => {
     palet = renkler(kok);
     mandelOff = null;
     haritaSifirla();
     cizOrumcek();
     cizDizi();
     cizMandelbrot();
+    dongu.baslat();
   });
 
   sesDiziYenile();
@@ -898,8 +904,7 @@ export function kur(kok: HTMLElement): void {
 
   ayrilirkenYap(() => {
     sesKapat();
-    donguDur();
-    ayarDur();
+    dongu.durdur();
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
     haritaTuval.removeEventListener('pointerdown', onHaritaDown);
