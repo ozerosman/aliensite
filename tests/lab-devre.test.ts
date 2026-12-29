@@ -16,6 +16,8 @@ test('breadboard: a–e aynı sütunda bağlı, f–j ayrı, oluk keser; ray tek
   assert.notEqual(K.seritId('1T-'), K.seritId('1T+'));
   assert.equal(K.gecerli('6T-'), false); // rayda her 6. sütun boş
   assert.equal(K.gecerli('30a'), true);
+  assert.equal(K.gecerli('31a'), false); assert.equal(K.gecerli('63a', 'tam'), true); assert.equal(K.gecerli('112a', 'tam'), false); assert.equal(K.gecerli('112a', 'cift'), true); assert.equal(K.gecerli('163a', 'cift'), true); assert.equal(K.gecerli('90a', 'cift'), false);
+  assert.equal(K.tumDelikler('tam').length, 630 + 200); assert.equal(K.tumDelikler('cift').length, 1660); assert.notEqual(K.seritId('12a'), K.seritId('112a')); assert.notEqual(K.seritId('1T+'), K.seritId('101T+'));
   assert.equal(K.tumDelikler().length, 300 + 100);
   const [x, y] = K.xy('7a');
   assert.equal(K.enYakinDelik(x + 3, y - 2), '7a');

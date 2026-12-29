@@ -8,7 +8,7 @@
 //   ve problar arasına 1 V / 100 Ω test kaynağı konup dcCoz çalıştırılır.
 import { yariIletken } from './yari-iletken.ts';
 import { Benzetim, dcCoz, type Devre, type Eleman, type Tani } from './cozucu.ts';
-import { DIYOT, kur, ledParam, type Masa, type Multimetre, type MultimetreKip, type Uc } from './devre.ts';
+import { dugmeKapali, DIYOT, kur, ledParam, type Masa, type Multimetre, type MultimetreKip, type Uc } from './devre.ts';
 import { gecerli, seritId } from './kart.ts';
 import { muhendis } from './olcu.ts';
 
@@ -111,7 +111,8 @@ function direncDevresiKur(m: Masa, kirmizi: string, siyah: string): { devre: Dev
       case 'L': el.push({ t: 'L', a: b[0], b: b[1], l: p.deger, rs: 0.3 }); break;
       case 'LED': if (!p.yanik) el.push({ t: 'D', a: b[0], b: b[1], ...ledParam(p.renk ?? 'kirmizi') }); break;
       case 'D': el.push({ t: 'D', a: b[0], b: b[1], ...(DIYOT[p.renk ?? '1N4148'] ?? DIYOT['1N4148']) }); break;
-      case 'BTN': el.push({ t: 'S', a: b[0], b: b[1], kapali: !!p.basili }); break;
+      case 'BTN': el.push({ t: 'S', a: b[0], b: b[1], kapali: dugmeKapali(p) }); break;
+      case 'SW': el.push({ t: 'S', a: b[0], b: b[1], kapali: !p.poz }, { t: 'S', a: b[1], b: b[2], kapali: !!p.poz }); break;
       case 'POT': {
         const x = Math.min(1, Math.max(0, p.poz ?? 0.5));
         el.push({ t: 'R', a: b[0], b: b[1], r: Math.max(p.deger * x, 1e-3) });

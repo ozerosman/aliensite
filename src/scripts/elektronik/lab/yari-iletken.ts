@@ -10,7 +10,7 @@ export const BJT: Record<string, BjtParca> = { '2N3904': N3904, '2N3906': N3906 
 export const MOS: Record<string, MosParca> = { '2N7000': N7000, BS250P: BS250 };
 export const bjt = (p: Parca) => BJT[p.renk ?? ''] ?? N3904;
 export const mos = (p: Parca) => MOS[p.renk ?? ''] ?? N7000;
-export const ucBacakli = (tur: string) => tur === 'POT' || tur === 'Q' || tur === 'M';
+export const ucBacakli = (tur: string) => tur === 'POT' || tur === 'SW' || tur === 'Q' || tur === 'M';
 export const bacakHarf = (tur: string): string[] => (tur === 'Q' ? ['E', 'B', 'C'] : ['S', 'G', 'D']);
 /** Sürgü 0…1 → aydınlık 0,1…10 000 lx (logaritmik) ve sıcaklık −10…100 °C */
 export const isikLx = (poz = 0.6) => Math.pow(10, -1 + 5 * poz);

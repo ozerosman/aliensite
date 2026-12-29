@@ -1,20 +1,20 @@
 // KAYIT VE BAĞLANTI (v0.38.0): devreyi sürümlü JSON olarak saklar; tarayıcıda adlı kayıtlar ve ?d= bağlantısı.
 // Dışarıdan gelen veri (bağlantı) güvenilmez sayılır: her alan doğrulanır, sınırlara çekilir.
-import { gecerli } from './kart.ts';
+import { gecerli, type Boy } from './kart.ts';
 import { JAKLAR, bosMasa, type Masa, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
 
 export const SURUM = 1;
-const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC'];
-const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2, Q: 3, M: 3, LDR: 2, NTC: 2 };
+const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC', 'SW'];
+const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2, Q: 3, M: 3, LDR: 2, NTC: 2, SW: 3 };
 export const TEL_RENKLERI = ['kirmizi', 'siyah', 'yesil', 'mavi', 'sari', 'beyaz', 'turuncu'];
 
 const sayi = (x: unknown, lo: number, hi: number, yedek: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : yedek);
 const yazi = (x: unknown, n = 24): string | undefined => (typeof x === 'string' ? x.slice(0, n).replace(/[^\p{L}\p{N}_+.\- ]/gu, '') : undefined);
 
-function uc(x: unknown): Uc | null {
+function uc(x: unknown, boy?: Boy): Uc | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
-  if (typeof o.d === 'string' && gecerli(o.d)) return { d: o.d };
+  if (typeof o.d === 'string' && gecerli(o.d, boy)) return { d: o.d };
   if (typeof o.j === 'string' && (JAKLAR as readonly string[]).includes(o.j)) return { j: o.j };
   return null;
 }
@@ -25,26 +25,28 @@ export function dogrula(x: unknown): Masa | null {
   const o = x as Record<string, unknown>;
   if (o.s !== SURUM || !Array.isArray(o.parcalar) || !Array.isArray(o.teller)) return null;
   if (o.parcalar.length > 60 || o.teller.length > 80) return null;
-  const m = bosMasa();
+  const m = bosMasa(), boy: Boy | undefined = o.boy === 'tam' || o.boy === 'cift' ? o.boy : undefined;
+  if (boy) m.boy = boy;
   const kul = new Set<string>();
   for (const q of o.parcalar) {
     if (!q || typeof q !== 'object') return null;
     const r = q as Record<string, unknown>;
     if (!TURLER.includes(r.tur as ParcaTur)) return null;
     const tur = r.tur as ParcaTur;
-    if (!Array.isArray(r.bacak) || r.bacak.length !== BACAK[tur] || !r.bacak.every((b) => typeof b === 'string' && gecerli(b) && !kul.has(b))) return null;
+    if (!Array.isArray(r.bacak) || r.bacak.length !== BACAK[tur] || !r.bacak.every((b) => typeof b === 'string' && gecerli(b, boy) && !kul.has(b))) return null;
     if (new Set(r.bacak).size !== r.bacak.length) return null;
     r.bacak.forEach((b: string) => kul.add(b));
     const p: Parca = { id: yazi(r.id, 8) || `P${m.parcalar.length + 1}`, tur, deger: sayi(r.deger, 1e-12, 1e9, 1), bacak: r.bacak.slice() };
     if (r.renk !== undefined) p.renk = yazi(r.renk, 20);
     if (r.poz !== undefined) p.poz = sayi(r.poz, 0, 1, 0.5);
+    if (tur === 'BTN' && r.renk === 'kal' && r.basili === true) p.basili = true;
     if (tur === 'LED' && r.yanik === true) p.yanik = true;
     m.parcalar.push(p);
   }
   for (const q of o.teller) {
     if (!q || typeof q !== 'object') return null;
     const r = q as Record<string, unknown>;
-    const a = uc(r.a), b = uc(r.b);
+    const a = uc(r.a, boy), b = uc(r.b, boy);
     if (!a || !b) return null;
     const renk = typeof r.renk === 'string' && TEL_RENKLERI.includes(r.renk) ? r.renk : 'siyah';
     m.teller.push({ id: yazi(r.id, 8) || `w${m.teller.length + 1}`, a, b, renk } as Tel);
@@ -61,8 +63,8 @@ export function dogrula(x: unknown): Masa | null {
   if (o.mm && typeof o.mm === 'object') {
     const q = o.mm as Record<string, unknown>;
     const kip = q.kip === 'A' || q.kip === 'ohm' || q.kip === 'bip' ? q.kip : 'V';
-    const kirmizi = typeof q.kirmizi === 'string' && gecerli(q.kirmizi) ? q.kirmizi : null;
-    const siyah = typeof q.siyah === 'string' && gecerli(q.siyah) ? q.siyah : null;
+    const kirmizi = typeof q.kirmizi === 'string' && gecerli(q.kirmizi, boy) ? q.kirmizi : null;
+    const siyah = typeof q.siyah === 'string' && gecerli(q.siyah, boy) ? q.siyah : null;
     m.mm = { kip, kirmizi, siyah, sigortaAtik: q.sigortaAtik === true };
   }
   return m;
