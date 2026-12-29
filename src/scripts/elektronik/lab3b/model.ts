@@ -1,4 +1,4 @@
-// 3B MASANIN PARÇALARI (v0.83.0). Birim: delik aralığı (2,54 mm). y = 0 tahtanın üstü. Gövdeler gerçek ölçüye yakın; 9 V pil tahtanın arkasında durur.
+// 3B MASANIN PARÇALARI (v0.83.0). Birim: delik aralığı (2,54 mm). y = 0 tahtanın üstü. Gövdeler gerçek ölçüye yakın; 9 V pil kaynağın önünde yatar.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { V, dokuYazi, direnc as direncG, grup, led as ledG, pil9 } from '../tezgah3b/kit';
@@ -55,6 +55,8 @@ export function yazi(s: string, x: number, z: number, renk = '#26343a', boy = 0.
 export interface Model { g: THREE.Group; /** Değişen hâller: parlaklık 0…1, basılı, sürgü */ hal: (p: Parca, parlak: number) => void; isik?: { yer: THREE.Vector3; renk: string } }
 export const anahtar = (p: Parca) => [p.tur, p.renk, p.deger, p.bacak.join(), p.yanik ? 1 : 0].join('|');
 
+/** Her pil bir öncekinin önünde */
+export const pilZ = (p: Parca) => 17.5 + 8.5 * ((Number(p.id.replace(/\D+/g, '')) || 1) - 1);
 export function model(p: Parca): Model {
   const b = p.bacak.map(delikYeri), a = b[0], z = b[b.length - 1], o = a.clone().add(z).multiplyScalar(0.5), aci = Math.atan2(-(z.z - a.z), z.x - a.x), u = z.clone().sub(a).normalize(), g = new THREE.Group(), m = celik(), govde = new THREE.Group(); govde.position.copy(o); govde.rotation.y = aci; g.add(govde);
   const uc = (k: number, y: number) => o.clone().addScaledVector(u, k).setY(y), onde = Math.max(a.z, z.z); let hal: Model['hal'] = () => {}, isik: Model['isik'], et = '';
@@ -96,7 +98,7 @@ export function model(p: Parca): Model {
       const t = Math.cos(aci) >= 0 ? 1 : -1; b.forEach((q, i) => { g.add(ayak(q, V(o.x + (q.x - o.x) * 0.55, 1.5, o.z + 0.05 * t), m)); g.add(yazi(bacakHarf(p.tur)[i], q.x, q.z + 1.02 * t, '#1c3d8f', 0.95)); }); break;
     }
     case 'PIL': {
-      const k = pil9(); k.g.scale.setScalar(3.96); k.g.position.set(o.x - 4, MASA_Y, -18); g.add(k.g); for (const [q, zz, r] of [[a, -0.65, '#c0392f'], [z, 0.65, '#24272c']] as const) { const t = V(o.x - 4 + 2.75 * 3.96, MASA_Y + 0.9 * 3.96, -18 + zz * 3.96); g.add(ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, t.clone().add(V(2, 0.4, 0.6)), V(q.x + 2.5, 2.6, -11.5), V(q.x, 2.2, q.z - 0.6), V(q.x, 0.9, q.z), V(q.x, -0.5, q.z)], false, 'centripetal'), 70, 0.17, 10), std(r, 0.45))); } et = `${String(p.deger).replace('.', ',')} V`; break;
+      const k = pil9(); k.g.scale.setScalar(3.96); const pz = pilZ(p); k.g.position.set(-27, MASA_Y, pz); g.add(k.g); for (const [q, zz, r] of [[a, -0.65, '#c0392f'], [z, 0.65, '#24272c']] as const) { const t = V(-27 + 2.75 * 3.96, MASA_Y + 0.9 * 3.96, pz + zz * 3.96), y = V(q.x, 0.9, q.z), u = Math.min(4.2, 1.6 + 0.12 * t.distanceTo(y)); g.add(ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, t.clone().add(V(2, 0.4, 0)), V(t.x + (q.x - t.x) * 0.4, u, t.z + (q.z - t.z) * 0.4), V(t.x + (q.x - t.x) * 0.8, u, t.z + (q.z - t.z) * 0.8), y, V(q.x, -0.5, q.z)], false, 'centripetal'), 70, 0.17, 10), std(r, 0.45))); } et = `${String(p.deger).replace('.', ',')} V`; break;
     }
   }
   if (et && p.tur !== 'PIL' && p.tur !== 'BTN' && Math.abs(u.x) < 0.3) g.add(yazi(et, o.x + 1.35 + et.length * 0.27, o.z)); // dikey parçanın yazısı yanına: rayı kapatmasın
@@ -110,10 +112,10 @@ export const kisaBilgi = (p: Parca) => `${adP(p)}${p.tur === 'LDR' ? ' · ' + is
 // ---------------------------------------------------------------- tel
 export const TEL_RENK: Record<string, string> = { kirmizi: '#d23a31', siyah: '#2b2f34', yesil: '#2fa257', mavi: '#2f7fd2', sari: '#e6b912', beyaz: '#e9e8e0', turuncu: '#e67c17' };
 /** İnce atlama kablosu: delikten dik çıkar, yay yapar, dik iner. disA/disB: uç masadaki bir jakta */
-export function telEgrisi(a: THREE.Vector3, b: THREE.Vector3, disA = false, disB = false) {
-  const L = a.distanceTo(b), h = Math.max(a.y, b.y) + Math.min(4.6, 1 + 0.2 * L), n: THREE.Vector3[] = [];
+export function telEgrisi(a: THREE.Vector3, b: THREE.Vector3, disA = false, disB = false, alcak = false) {
+  const L = a.distanceTo(b), h = alcak ? 1.9 : Math.max(a.y, b.y) + Math.min(4.6, 1 + 0.2 * L), n: THREE.Vector3[] = [];
   if (disA) n.push(a.clone(), a.clone().add(V(0.4, 0, 1.6))); else n.push(V(a.x, -0.6, a.z), V(a.x, 0.9, a.z));
-  const p = n[n.length - 1], q = disB ? b.clone().add(V(0.4, 0, 1.6)) : V(b.x, 0.9, b.z); for (const t of [0.3, 0.7]) n.push(V(p.x + (q.x - p.x) * t, h, p.z + (q.z - p.z) * t)); n.push(q); n.push(disB ? b.clone() : V(b.x, -0.6, b.z));
+  const p = n[n.length - 1], q = disB ? b.clone().add(V(0.4, 0, 1.6)) : V(b.x, 0.9, b.z); const yuk = Math.abs(a.y - b.y) > 3 && !alcak; for (const t of [0.3, 0.7]) n.push(V(p.x + (q.x - p.x) * t, yuk ? a.y + (b.y - a.y) * t + 2.6 : h, p.z + (q.z - p.z) * t)); n.push(q); n.push(disB ? b.clone() : V(b.x, -0.6, b.z));
   return new THREE.CatmullRomCurve3(n, false, 'centripetal');
 }
 

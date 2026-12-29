@@ -188,7 +188,7 @@ export function kur(m: Masa): Kurulum {
       default: for (const e of yariIletken(p, b, () => n++)) koy(e, p.id);
     }
   }
-  const mmAktif = !!(m.mm && m.mm.kirmizi && m.mm.siyah && gecerli(m.mm.kirmizi) && gecerli(m.mm.siyah)
+  const mmAktif = !!(m.mm && m.mm.kirmizi && m.mm.siyah && gecerli(m.mm.kirmizi, m.boy) && gecerli(m.mm.siyah, m.boy)
     && (m.mm.kip === 'V' || (m.mm.kip === 'A' && !m.mm.sigortaAtik)));
   // açık uç tanısı: bacağı kendisinden başka hiçbir devre elemanına (parça bacağı, üreteç, kaynak, aktif multimetre) bağlı olmayan parçalar
   const say = new Map<string, number>();

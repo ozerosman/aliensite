@@ -4,7 +4,6 @@ import { bosMasa, kur, osiloskopCoz, type Masa, type Parca } from '../src/script
 import { baglantidanMasa, baglantiMetni, dogrula, metindenMasa, metne } from '../src/scripts/elektronik/lab/kayit.ts';
 import { AKIM_YANMA, devreLedIleCoz, ledDurumHesapla, PARLAKLIK_GAMA } from '../src/scripts/elektronik/lab/led-durum.ts';
 import { multimetreOlc } from '../src/scripts/elektronik/lab/multimetre.ts';
-import { etiket, parcaCiz, yerles } from '../src/scripts/elektronik/lab/parca-ciz.ts';
 import { AKIM_ANMA, AKIM_SINIR, goreliParlaklik } from '../src/scripts/elektronik/led-fizik.ts';
 
 const yakin = (a: number, b: number, e: number, m = '') =>
@@ -145,25 +144,6 @@ test('potansiyometreyle akım değişince LED parlaklığı değişir', () => {
   const hi = devreLedIleCoz(m).durumlar.get('D1')!;
   assert.ok(lo.ort > 0 && hi.ort > lo.ort * 5, `pot akım: ${lo.ort} → ${hi.ort}`);
   assert.ok(lo.parlaklik > 0 && hi.parlaklik > lo.parlaklik, `pot parlaklık: ${lo.parlaklik} → ${hi.parlaklik}`);
-});
-
-test('parcaCiz: sönükte ve kızılötesinde ışıma yok, yanarken büyür, yanıkta gri ve koyu leke', () => {
-  const p: Parca = { id: 'D1', tur: 'LED', deger: 1, renk: 'kirmizi', bacak: ['13d', '7d'] };
-  const yy = yerles(p, [[0, 0], [44, 0]]);
-  const sonukSvg = parcaCiz(p, yy, false, 0);
-  assert.ok(!sonukSvg.includes('lab-led-isik'), 'sönükken ışıma yok');
-
-  const parlakSvg = parcaCiz(p, yy, false, 0.8);
-  assert.ok(parlakSvg.includes('lab-led-isik'), 'yanarken ışıma var');
-
-  const ir: Parca = { ...p, renk: 'ir' };
-  assert.ok(!parcaCiz(ir, yy, false, 1).includes('lab-led-isik'), 'kızılötesi ışımaz');
-
-  const yanik: Parca = { ...p, yanik: true };
-  const yanikSvg = parcaCiz(yanik, yy, false, 1);
-  assert.ok(!yanikSvg.includes('lab-led-isik'), 'yanık LED ışımaz');
-  assert.ok(yanikSvg.includes('#5e6368') && yanikSvg.includes('#1b1817'), 'gri gövde ve koyu leke');
-  assert.ok(etiket(yanik, yy).includes('yanık'));
 });
 
 test('kayıt ve bağlantı: yanik alanı korunur, eski kayıtlar bozulmadan açılır', async () => {

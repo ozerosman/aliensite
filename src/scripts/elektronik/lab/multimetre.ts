@@ -173,7 +173,7 @@ function aktifOlc(m: Masa): { vProb: number; iProb: number; iTepe: number; kayna
  */
 export function multimetreOlc(m: Masa): MultimetreSonuc {
   const mm: Multimetre = m.mm ?? { kip: 'V', kirmizi: null, siyah: null, sigortaAtik: false };
-  const bagli = !!(mm.kirmizi && mm.siyah && gecerli(mm.kirmizi) && gecerli(mm.siyah));
+  const bagli = !!(mm.kirmizi && mm.siyah && gecerli(mm.kirmizi, m.boy) && gecerli(mm.siyah, m.boy));
   const bos = (ek: Partial<MultimetreSonuc> = {}): MultimetreSonuc => ({
     kip: mm.kip, deger: null, ekran: '—', alt: bagli ? '' : 'Probları deliğe sürükle',
     tani: [], ol: false, sigortaAtik: mm.sigortaAtik, yeniAtti: false, surekli: false, enerjili: false, kaynakCC: false, bagli, ...ek,
