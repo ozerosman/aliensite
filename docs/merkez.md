@@ -160,4 +160,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.93.1 | Sade son adım | `77233cc` |
 | v0.94.0 | Akıntı gitti, roket geldi | `38bd263` |
 | v0.94.1 | Taşan yazı | `c620590` |
-| v0.95.0 | Kara delik geri geldi | (birleşince) |
+| v0.95.0 | Kara delik geri geldi | `74f204d` |
