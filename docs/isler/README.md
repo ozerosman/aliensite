@@ -43,7 +43,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 37 | [Kimya: iki atom neden birleşir](37-bag.md) | `paket-4` | denetim bekliyor |
 | 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | denetim bekliyor |
 | 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | denetim bekliyor |
-| 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | sırada |
+| 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | bitti |
 
 Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan işe başlama.
 
@@ -53,6 +53,7 @@ Durumu yalnız Merkez değiştirir. "beklemede" ya da "denetim bekliyor" yazan i
 3. Kısa plan yaz ve onay bekleme; iş metninde boşluk varsa en sade yolu seç, seçtiğini raporda yaz.
 4. Hesap saf ve testli olsun (`tests/*.test.ts`, `node:test`). Beklenen sayılar iş metninde. Sayı tutmuyorsa toleransı gevşetme, rapora yaz.
 5. Commit'le, dalı gönder. **PR açma, birleştirme.** Merkez derler, tarayıcıda dener, düzeltir, yayınlar.
+   Göndermeden önce `npm test` yetmez, `npm run check` de 0 hata vermeli. Sık çıkan hata: `as const` nesnesinden gelen varsayılan değer; `(f0 = IVME.f0)` yerine `(f0: number = IVME.f0)` yaz.
 
 ## Dokunma
 `package.json` ve kilit dosyası, `docs/`, `src/content/guncellemeler/`, iş metninde adı geçmeyen sayfalar. Yeni paket ekleme.
