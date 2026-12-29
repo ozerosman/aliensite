@@ -1,5 +1,5 @@
 // 3B LABORATUVAR MASASI, 1. adım (v0.83.0): tahta, 13 parça, teller, güç kaynağı, hazır devreler. Devreyi lab/ çözer; burada yalnız görüntü ve el var.
-// Boş yerden sürükle: gez · tekerlek: yaklaş · sağ tuş: çevir · delikten sürükle: tel çek. Yalnız bir şey değişince ya da akım yürürken çizilir.
+// Masadan sürükle: çevir · tahtanın boş yerinden sürükle: kaydır · tekerlek: yaklaş · delikten sürükle: tel çek · R: seçili parçayı döndür. Yalnız bir şey değişince ya da akım yürürken çizilir.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { V, kis } from '../tezgah3b/kit';
@@ -86,11 +86,14 @@ export function masa3bKur(kok: HTMLElement) {
     for (let i = 0; i < 24; i++) { kamKoy(hed); let A = 9, B = -9, C = 9, D = -9; for (const v of nk) { p.copy(v).project(kam); A = Math.min(A, p.x); B = Math.max(B, p.x); C = Math.min(C, p.y); D = Math.max(D, p.y); } const t = Math.tan((kam.fov * Math.PI) / 360) * hed.r, dx = ((A + B) / 2) * t * kam.aspect, dy = (((C + D) / 2 - (u0 + al) / 2) * t) / Math.sin(hed.el); hed.x += dx * Math.cos(hed.az) - dy * Math.sin(hed.az); hed.z += -dx * Math.sin(hed.az) - dy * Math.cos(hed.az); hed.r *= Math.max((B - A) / 1.9, (D - C) / Math.max(0.3, u0 - al)) ** 0.8; }
   }
   const TAHTA = [V(-16.7, 0, -10.5), V(16.7, 0, -10.5), V(-16.7, 0, 11.7), V(16.7, 0, 11.7)], HEPSI = [...TAHTA, V(-35.7, MASA_Y, 7), V(-35.7, 7.4, -3), V(-35.7, 7.4, 5)];
-  const bas = () => { Object.assign(hed, { az: 0, el: 0.82 }); kadraj(HEPSI); };
-  function ustten(v: boolean) { if (v && !ust) { ust = { t: { ...hed } }; Object.assign(hed, { az: 0, el: 1.5706 }); kadraj(TAHTA); } else if (!v && ust) { Object.assign(hed, ust.t); ust = null; } q('[data-ust]').setAttribute('aria-pressed', String(!!ust)); iste(); }
+  const bas = () => { aciTopla(); Object.assign(hed, { az: 0, el: 0.82 }); kadraj(HEPSI); };
+  function ustten(v: boolean) { if (v && !ust) { aciTopla(); ust = { t: { ...hed } }; Object.assign(hed, { az: 0, el: 1.5706 }); kadraj(TAHTA); } else if (!v && ust) { Object.assign(hed, ust.t); ust = null; } q('[data-ust]').setAttribute('aria-pressed', String(!!ust)); iste(); }
+  /** Açıyı −π…π arasına çeker; başa dönerken fazladan tur atmasın */
+  const aciTopla = () => { const t = Math.round(hed.az / (2 * Math.PI)) * 2 * Math.PI; hed.az -= t; sim.az -= t; };
+  let cevir = 0; // basılı tutulan çevirme düğmesi ya da tuşu: −1, 0, 1
   function iste() { if (!kare && !bitti) kare = requestAnimationFrame(dongu); }
   function dongu(t: number) {
-    kare = 0; const dt = kis((t - (son || t - 16)) / 1000, 0.001, 0.05); son = t; let canli = false; if (!tuval.clientHeight || document.hidden) { son = 0; return; }
+    kare = 0; const dt = kis((t - (son || t - 16)) / 1000, 0.001, 0.05); son = t; let canli = false; if (cevir) { hed.az += cevir * dt * 1.7; if (ust) { ust = null; q('[data-ust]').setAttribute('aria-pressed', 'false'); } canli = true; } if (!tuval.clientHeight || document.hidden) { son = 0; return; }
     const e = animAcik() && !ilk ? 1 - Math.exp(-dt * 11) : 1; let f = 0; for (const k of ['x', 'z', 'r', 'az', 'el'] as const) { const d = hed[k] - sim[k]; sim[k] += d * e; f += Math.abs(d) * (k === 'az' || k === 'el' ? 40 : 1); } if (f > 0.01) canli = true; else Object.assign(sim, hed); ilk = false;
     for (const x of parcaM.values()) if (x.y !== x.hy) { x.y += (x.hy - x.y) * (animAcik() ? 1 - Math.exp(-dt * 20) : 1); if (Math.abs(x.y - x.hy) < 0.01) x.y = x.hy; x.g.position.y = x.y; canli = true; }
     if (akimYuru(dt)) canli = true; kamKoy(sim); cizer.render(sahne, kam); if (canli) iste(); else son = 0;
@@ -143,7 +146,7 @@ export function masa3bKur(kok: HTMLElement) {
     if (el) return; bx = e.clientX; by = e.clientY; yol = 0; ipucu(null); tuval.focus({ preventScroll: true });
     if (e.button === 2 || e.shiftKey) { el = { k: 'don' }; } else if (e.button) return; else {
       const x = bul(e), once = metne(m);
-      if (!x) el = { k: 'gez', g: yer(e) ?? V() };
+      if (!x) { const p = yer(e); el = p && Math.abs(p.x) < 16.9 && p.z > -10.7 && p.z < 11.9 ? { k: 'gez', g: p } : { k: 'don' }; }
       else if (x.k === 'delik') el = { k: 'tel', id: null, sabit: { d: x.d }, hedef: null, once };
       else if (x.k === 'jak') { const t = m.teller.find((y) => [y.a, y.b].some((u) => 'j' in u && u.j === x.j)); if (t) { const a = 'j' in t.a && t.a.j === x.j; sec = { k: 't', id: t.id }; el = { k: 'tel', id: t.id, sabit: a ? t.b : t.a, hedef: null, once }; } else el = { k: 'tel', id: null, sabit: { j: x.j }, hedef: null, once }; }
       else if (x.k === 'kv' || x.k === 'ki') el = { k: x.k, once }; else if (x.k === 'an') { anla(); m.kaynak.acik = !m.kaynak.acik; el = { k: 'bos' }; coz(); }
@@ -157,7 +160,7 @@ export function masa3bKur(kok: HTMLElement) {
   function oynat(e: PointerEvent) {
     if (!el) { if (e.target === tuval) uzerinde(e); return; }
     const dx = e.clientX - bx, dy = e.clientY - by; yol += Math.abs(dx) + Math.abs(dy); const s = el;
-    if (s.k === 'don') { if (ust) { ust = null; q('[data-ust]').setAttribute('aria-pressed', 'false'); } hed.az = kis(hed.az - dx * 0.005, -1.4, 1.4); hed.el += dy * 0.005; sinirla(); }
+    if (s.k === 'don') { if (ust) { ust = null; q('[data-ust]').setAttribute('aria-pressed', 'false'); } hed.az -= dx * 0.006; hed.el += dy * 0.005; sinirla(); }
     else if (s.k === 'gez') { kamKoy(hed); const p = yer(e); if (p) { hed.x += s.g.x - p.x; hed.z += s.g.z - p.z; sinirla(); Object.assign(sim, hed); } }
     else if (s.k === 'kv' || s.k === 'ki') { if (s.k === 'kv') m.kaynak.v = Math.round(kis(m.kaynak.v + dx * 0.05, 0, 30) * 10) / 10 || 0; else m.kaynak.ilim = Number(kis(m.kaynak.ilim * Math.exp(dx * 0.02), 0.001, 3).toPrecision(2)); if (dx) { cozSoyle(); ipucu(e, s.k === 'kv' ? degerYaz(m.kaynak.v, 'V') : `En çok ${sayi(m.kaynak.ilim, 'A')}`); } if (Math.abs(dx) < 1) return; }
     else if (s.k === 'raf') {
@@ -179,7 +182,7 @@ export function masa3bKur(kok: HTMLElement) {
   function birakEl(e: PointerEvent | null) {
     if (!el) return; const s = el; el = null; ipSon = ''; gGecici.children.slice().forEach(birak); seritCiz([]); tuval.style.cursor = '';
     const kayit = (once: string) => { geri.push(once); ileri.length = 0; };
-    if (s.k === 'gez') { if (yol < 5) sec = null; } else if (s.k === 'raf') { s.img.remove(); if (s.id) { const p = m.parcalar.find((y) => y.id === s.id)!; m.parcalar = m.parcalar.filter((y) => y !== p); anla(); m.parcalar.push(p); kaldir(p.id, 0); sec = { k: 'p', id: p.id }; } }
+    if (s.k === 'gez' || s.k === 'don') { if (yol < 5) sec = null; } else if (s.k === 'raf') { s.img.remove(); if (s.id) { const p = m.parcalar.find((y) => y.id === s.id)!; m.parcalar = m.parcalar.filter((y) => y !== p); anla(); m.parcalar.push(p); kaldir(p.id, 0); sec = { k: 'p', id: p.id }; } }
     else if (s.k === 'tasi') { const p = m.parcalar.find((y) => y.id === s.id); if (p) { delete p.basili; kaldir(p.id, 0); const alt = e && document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-alt]'); if (s.oldu && alt) { kayit(s.once); m.parcalar = m.parcalar.filter((y) => y !== p); sec = null; } else if (p.bacak.join() !== s.ilk.join()) kayit(s.once); } }
     else if (s.k === 'bacak') { const p = m.parcalar.find((y) => y.id === s.id); if (p && p.bacak.join() !== s.ilk.join()) kayit(s.once); }
     else if (s.k === 'tel') { const t = s.id ? m.teller.find((y) => y.id === s.id)! : null, x = t && telM.get(t.id); if (x) [x.o, ...x.uc].forEach((w) => { w.visible = true; });
@@ -205,8 +208,10 @@ export function masa3bKur(kok: HTMLElement) {
     if (p.tur === 'Q') secim('tür', [['2N3904', '2N3904 · NPN'], ['2N3906', '2N3906 · PNP']], p.renk ?? '2N3904', (x) => { p.renk = x; }); if (p.tur === 'M') secim('tür', [['2N7000', '2N7000 · N kanal'], ['BS250P', 'BS250P · P kanal']], p.renk ?? '2N7000', (x) => { p.renk = x; });
     if (p.tur === 'Q' || p.tur === 'M') { const x = p.renk === '2N3906' || p.renk === 'BS250P', n = p.tur === 'Q'; kart.append(h('p', { class: 'm3-soluk' }, n ? (x ? 'E artıya, C yüke. B eksiye çekilince açılır (dirençle).' : 'E eksiye, C yüke. B\'ye dirençle artı verince açılır.') : x ? 'S artıya, D yüke. G eksiye çekilince açılır.' : 'S eksiye, D yüke. G\'ye artı verince açılır.')); }
     if (p.tur === 'LDR') surgu('karanlık', 'aydınlık', p.poz ?? 0.6); if (p.tur === 'NTC') surgu('soğuk', 'sıcak', p.poz ?? 0.32); if (p.tur === 'POT') surgu('sol', 'sağ', p.poz ?? 0.5);
-    if (p.yanik) satir.append(dug('Yenisini tak', islem(() => { delete p.yanik; }))); if (!ucBacakli(p.tur) && p.tur !== 'BTN') satir.append(dug('Döndür', () => { const b = dondur(m, p); if (b) islem(() => { p.bacak = b; })(); })); if (['LED', 'D', 'CE', 'PIL', 'Q', 'M'].includes(p.tur)) satir.append(dug('Ters çevir', islem(() => { p.bacak = [...p.bacak].reverse(); }))); satir.append(dug('Çıkar', islem(() => { m.parcalar = m.parcalar.filter((y) => y !== p); sec = null; }), 'm3-sil')); kart.append(satir);
+    if (p.yanik) satir.append(dug('Yenisini tak', islem(() => { delete p.yanik; }))); if (!ucBacakli(p.tur) && p.tur !== 'BTN') satir.append(dug('Döndür (R)', parcaDondur)); if (['LED', 'D', 'CE', 'PIL', 'Q', 'M'].includes(p.tur)) satir.append(dug('Ters çevir', islem(() => { p.bacak = [...p.bacak].reverse(); }))); satir.append(dug('Çıkar', islem(() => { m.parcalar = m.parcalar.filter((y) => y !== p); sec = null; }), 'm3-sil')); kart.append(satir);
   }
+  /** İki bacaklı çeyrek tur, üç bacaklı yarım tur döner (üç bacak aynı sütuna gelemez) */
+  function parcaDondur() { const p = sec?.k === 'p' ? m.parcalar.find((y) => y.id === sec!.id) : null; if (!p || p.tur === 'BTN') return; const b = ucBacakli(p.tur) ? [...p.bacak].reverse() : dondur(m, p); if (!b) return; anla(); p.bacak = b; coz(); secCiz(); }
   function cumle(): string {
     if (sec?.k === 't') { const i = Math.abs(telI.get(sec.id) ?? 0); return i > 5e-6 ? `Üstünden ${sayi(i, 'A')} geçiyor.` : 'Üstünden akım geçmiyor.'; } const p = m.parcalar.find((y) => y.id === sec?.id); if (!p) return ''; const v = p.bacak.map(volt), dv = v[0] !== null && v[v.length - 1] !== null ? Math.abs(v[0] - v[v.length - 1]!) : null, l = led.get(p.id);
     if (tr.has(p.id)) return tr.get(p.id)!.cumle; if (p.tur === 'LED') return p.yanik ? 'Yandı: fazla akım geçti.' : l && l.ort > 5e-5 ? `Yanıyor, ${sayi(l.ort, 'A')} geçiyor.` : 'Sönük: akım yok.'; if (p.tur === 'LDR') return `${isikYaz(isikLx(p.poz))} (${isikNe(isikLx(p.poz))}), direnci ${sayi(direncOku(p), 'Ω')}.`; if (p.tur === 'NTC') return `${Math.round(sicaklikC(p.poz))} °C, direnci ${sayi(direncOku(p), 'Ω')}.`; if (p.tur === 'BTN') return 'Tahtadaki düğmeyi basılı tut.';
@@ -225,11 +230,13 @@ export function masa3bKur(kok: HTMLElement) {
   sec_.append(h('option', { value: '' }, 'Boş tahta'), ...DEVRELER.map((d) => h('option', { value: d.id }, d.ad))); dn(sec_, 'change', () => { anla(); yukle(sec_.value); });
   const don = (al: string[], ver: string[]) => { const x = al.pop(), y = x && metindenMasa(x); if (!y) return; ver.push(metne(m)); m = y; sec = null; coz(); secCiz(); }; dn(q('[data-geri]'), 'click', () => don(geri, ileri)); dn(q('[data-ileri]'), 'click', () => don(ileri, geri));
   dn(q('[data-akim]'), 'click', () => { akimAcik = !akimAcik; ustYaz(); iste(); }); dn(q('[data-ust]'), 'click', () => ustten(!ust)); dn(q('[data-basa]'), 'click', () => { ust = null; q('[data-ust]').setAttribute('aria-pressed', 'false'); bas(); iste(); });
+  for (const b of kok.querySelectorAll<HTMLElement>('[data-cevir]')) { const y = Number(b.dataset.cevir); dn(b, 'pointerdown', (e: PointerEvent) => { b.setPointerCapture(e.pointerId); cevir = y; iste(); }); dn(b, 'lostpointercapture', () => { cevir = 0; }); dn(b, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hed.az += y * 0.4; iste(); } }); }
+  dn(window, 'keyup', (e: KeyboardEvent) => { if (/^[qe]$/i.test(e.key)) cevir = 0; }); dn(window, 'blur', () => { cevir = 0; });
   { const k = q('[data-renkler]'); for (const r of TEL_RENKLERI) { const b = h('button', { type: 'button', class: 'm3-renk', 'data-renk': r, 'aria-label': `${r} tel` }); b.style.setProperty('--c', TEL_RENK[r]); b.addEventListener('click', () => { renk = r; ustYaz(); }); k.append(b); } }
-  dn(window, 'keydown', (e: KeyboardEvent) => { const a = document.activeElement; if (a && /^(input|select|textarea)$/i.test(a.tagName)) return; if (e.key === 'Escape' && sec) { sec = null; kartYaz(); secCiz(); iste(); } if ((e.key === 'Delete' || e.key === 'Backspace') && sec) { e.preventDefault(); kart.querySelector<HTMLButtonElement>('.m3-sil')?.click(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) don(ileri, geri); else don(geri, ileri); } });
+  dn(window, 'keydown', (e: KeyboardEvent) => { const a = document.activeElement; if (a && /^(input|select|textarea)$/i.test(a.tagName)) return; if (e.key === 'Escape' && sec) { sec = null; kartYaz(); secCiz(); iste(); } if (!e.ctrlKey && !e.metaKey && !e.altKey) { const t = e.key.toLowerCase(); if (t === 'q' || t === 'e') { cevir = t === 'q' ? 1 : -1; iste(); } if (t === 'r' && !el) parcaDondur(); } if ((e.key === 'Delete' || e.key === 'Backspace') && sec) { e.preventDefault(); kart.querySelector<HTMLButtonElement>('.m3-sil')?.click(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) don(ileri, geri); else don(geri, ileri); } });
   dn(tuval, 'keydown', (e: KeyboardEvent) => { const o = ({ ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] } as Record<string, number[]>)[e.key]; if (!o) return; e.preventDefault(); hed.x += o[0]; hed.z += o[1]; sinirla(); iste(); }); dn(document, 'visibilitychange', () => { if (!document.hidden) iste(); });
   let kadrajli = false; const ro = new ResizeObserver(() => { const w = kok.clientWidth, y = kok.clientHeight; if (!w || !y) return; cizer.setSize(w, y, false); kam.aspect = w / y; kam.updateProjectionMatrix(); if (!kadrajli || !ust) { kadrajli = true; bas(); ilk = true; } iste(); });
   const ara = new URLSearchParams(location.search).get('hazir') ?? 'npn-led'; sec_.value = DEVRELER.some((d) => d.id === ara) ? ara : ''; yukle(sec_.value); ro.observe(kok); document.fonts?.ready.then(iste);
   ayrilirkenYap(() => { bitti = true; cancelAnimationFrame(kare); cancelAnimationFrame(bek); son_.abort(); ro.disconnect(); birak(sahne); oda.dispose(); cizer.dispose(); });
-  (kok as unknown as { __m3: unknown }).__m3 = { masa: () => m, led: () => led, tel: () => telI, cagri: () => cizer.info.render, ekran: (d: string, y = 0) => { const s = (ps.jak[d]?.clone() ?? delikYeri(d).setY(y)).project(kam), r = tuval.getBoundingClientRect(); return [r.left + ((s.x + 1) / 2) * r.width, r.top + ((1 - s.y) / 2) * r.height]; } };
+  (kok as unknown as { __m3: unknown }).__m3 = { kam: () => ({ ...hed }), masa: () => m, led: () => led, tel: () => telI, cagri: () => cizer.info.render, ekran: (d: string, y = 0) => { const s = (ps.jak[d]?.clone() ?? delikYeri(d).setY(y)).project(kam), r = tuval.getBoundingClientRect(); return [r.left + ((s.x + 1) / 2) * r.width, r.top + ((1 - s.y) / 2) * r.height]; } };
 }
