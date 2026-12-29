@@ -79,7 +79,7 @@ Denetim sürerken sahnesi de geldi (`6eefb15`); tür hatası yok, site derleniyo
 | 0,45 | 0,126 | 0,265 |
 | 0,3 | 0,004 | yaklaşık 0,187 |
 
-- Küçük ω₀'da da aynı: κ = 0,3, ω₀ = 0,02'de 1,73 yerine 1,92. K ≥ 0,6 ve bütün ω₀ için süre 1500 yetiyor, K = 0,45'te 2000, K = 0,3'te 4000 gerekiyor. Sahnedeki zaman ekseni de bu süreyi kullandığı için düzeltmeyi sahneyi kurana bırakıyorum.
+- Küçük ω₀'da da aynı: κ = 0,3, ω₀ = 0,02'de 1,73 yerine 1,92. Denediğim noktalarda süre 1500, K = 1,5 (ω₀ = 0,02) ve K = 0,6 (ω₀ = 0,05) için yetti; K = 0,45 için 2000, K = 0,3 için 4000 gerekti. Küçük K ile küçük ω₀ birlikte denenmedi. Sahnedeki zaman ekseni de bu süreyi kullandığı için düzeltmeyi sahneyi kurana bırakıyorum.
 - Ölçüm noktaları grafikte ω₀'a konuyor; küçük K'da paketin gerçek frekansına (ω = −0,6k + F(k)) konmalı, yoksa ısıl eğriden sapma yanlış görünür.
 
 ## Bakılmayanlar
