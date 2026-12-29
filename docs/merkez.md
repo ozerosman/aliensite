@@ -15,6 +15,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - **Elektronik tezgâhı (v0.80.0):** diyotun açılışı, LED ve Pasif ve aktif ortak 3B masada (`scripts/elektronik/tezgah3b/`: `kit.ts` parçalar, `hesap.ts` testli). Elektronikte kart haritası kalmadı. Kart haritası hâlâ fizik, astronomi, kimya, matematik ve kadimdeki sayfaların çoğunda var; sıra onlarda.
 
 - **Elektronik parça sırası (29 Aralık, Osman onayladı):** 1 transistör ve MOSFET, 2 ivmeölçer, jiroskop, barometre, 3 röle, motor, servo, hoparlör, 4 pil, regülatör, buck, boost, 5 op-amp, 555 ve öbür sensörler, 6 küçükler ve sayısal. Sahneler ilk Merkez'de; iş 40 (sensör hesabı) ana dalda: `scripts/elektronik/sensor/`.
+- **22–39 hazır hesaplar:** denetlendi, yayında değil; Osman seçtikçe sahnesini ilk Merkez kurar. Raporlar `docs/isler/denetim-22-33.md` ve `denetim-34-39.md`; düzeltilmiş kod `paket-3` ve `paket-4` dallarında (`paket-4` ikisini de içerir). Birleştirirken test süresi 7 dakikaya çıkıyor: ağır testler ayrılacak. 39 seçilirse sahnesinin süresi K ve ω₀ ile uzamalı.
 
 ## Bekleyen PR'lar
 | PR | İş | Not |
