@@ -483,7 +483,7 @@ export function isinIzle(goz: Gozlemci, dYerel: Vek3, sec: IzlemeSecenekleri = {
 }
 
 /**
- * WebGL2 shader'ındaki (v0.93.1'de kaldırıldı) Float32 RK4 integratörünün birebir TS karşılığı.
+ * WebGL2 shader'ındaki (inis.glsl.ts) Float32 RK4 integratörünün birebir TS karşılığı.
  * Testlerde shader algoritmasının 30 ışında yüksek hassasiyetli TS integraliyle 1e-3 içinde
  * uyuştuğunu doğrulamak için kullanılır.
  */
