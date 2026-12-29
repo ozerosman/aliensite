@@ -1,0 +1,192 @@
+---
+// Analog kütleçekim: ufuktan çıkan ışıma.
+// Hesap: ufuk-isima.ts (saf, kendi FFT'i), Worker: ufuk-isima-isci.ts, sahne: ufuk-isima-sahne.ts.
+---
+
+<figure class="ui" data-ufuk-isima>
+  <div class="ui-ust">
+    <div class="ui-grup" role="group" aria-label="Oynatım denetimi">
+      <button class="dugme" type="button" data-is="oynat" aria-pressed="true">Duraklat</button>
+      <button class="dugme" type="button" data-yon="-1" aria-pressed="true">Zamanda geri</button>
+      <button class="dugme" type="button" data-yon="1" aria-pressed="false">Zamanda ileri</button>
+      <button class="dugme" type="button" data-is="hesapla">Yeniden hesapla</button>
+    </div>
+    <div class="ui-grup" role="group" aria-label="Ölçüm ve sıcaklık">
+      <button class="dugme" type="button" data-is="olc">Ölç (5 frekans)</button>
+      <button class="dugme" type="button" data-is="gercek-t" aria-pressed="false">κ / 2π’yi göster</button>
+    </div>
+  </div>
+
+  <div class="ui-kaydiricilar">
+    <label class="ui-k">
+      <span>Yüzey çekimi κ</span>
+      <input type="range" data-g="kappa" min="0.08" max="0.30" step="0.01" value="0.20" />
+      <output data-o="kappa">0,20</output>
+    </label>
+    <label class="ui-k">
+      <span>Dağınım ölçeği K (≤ 1,5)</span>
+      <input type="range" data-g="K" min="0.30" max="1.50" step="0.05" value="1.50" />
+      <output data-o="K">1,50</output>
+    </label>
+    <label class="ui-k">
+      <span>Paket frekansı ω₀</span>
+      <input type="range" data-g="omega0" min="0.02" max="0.07" step="0.005" value="0.050" />
+      <output data-o="omega0">0,050</output>
+    </label>
+    <label class="ui-k">
+      <span>Sıcaklık tahminin T</span>
+      <input type="range" data-g="tTahmin" min="0.008" max="0.065" step="0.0005" value="0.0250" />
+      <output data-o="tTahmin">0,0250</output>
+    </label>
+  </div>
+
+  <div class="ui-panel">
+    <canvas class="ui-dalga" data-tuval="dalga" aria-label="Akış profili, ufuk çizgisi ve artı/eksi normlu dalga zarfları"></canvas>
+    <div class="ui-durum" aria-live="polite">
+      <span data-durum>Dalga paketi Worker’da hazırlanıyor…</span>
+    </div>
+  </div>
+
+  <div class="ui-alt">
+    <div class="ui-panel">
+      <canvas class="ui-alt-tuval" data-tuval="isin" aria-label="Uzay-zaman ışın çizimi: dağınımsız yığılma ve dağınımlı geri dönüş"></canvas>
+    </div>
+    <div class="ui-panel">
+      <canvas class="ui-alt-tuval" data-tuval="tayf" aria-label="Ölçülen karışma oranı ve ısıl eğri uyumu"></canvas>
+      <div class="ui-durum" aria-live="polite">
+        <span data-olcum-bilgi>"Ölç" ile beş frekansta karışma oranını hesapla, T kaydırıcısıyla eğriyi uydur.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui-gercek">
+    <div class="ui-gercek-satir">
+      <span class="ui-etiket">Aynı formül gerçek kara delikte ve su kanalında:</span>
+      <label class="ui-mini">
+        <span>M / M☉</span>
+        <input type="number" data-g="kutle" min="0.1" max="1e9" step="0.5" value="1" />
+      </label>
+      <strong data-sic="kd">6,17 × 10^(−8) K (1,0 M☉)</strong>
+      <label class="ui-mini">
+        <span>Su kanalı κ (s⁻¹)</span>
+        <input type="number" data-g="kappaSu" min="0.1" max="50" step="0.1" value="2.17" />
+      </label>
+      <strong data-sic="su">2,64 × 10^(−12) K (κ = 2,17 s⁻¹)</strong>
+    </div>
+    <p class="ui-sinir">
+      Sınır: bu klasik dalga denklemidir. Eksi normlu parçanın kuantum alanda parçacık çifti demek olduğu ek bir adımdır; burada gösterilen, ölçtüğüm karışma oranıdır (|β|²).
+    </p>
+  </div>
+</figure>
+
+<style>
+  .ui {
+    margin: 1.2rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--cizgi-parlak, var(--cizgi));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--zemin) 95%, transparent);
+    display: grid;
+    gap: 0.65rem;
+  }
+  .ui-ust,
+  .ui-grup,
+  .ui-gercek-satir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+  }
+  .ui-ust {
+    justify-content: space-between;
+  }
+  .ui-kaydiricilar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.45rem 0.9rem;
+  }
+  .ui-k {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+  }
+  .ui-k output {
+    min-width: 3.4em;
+    text-align: right;
+  }
+  .ui-panel,
+  .ui-gercek {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--zemin) 98%, transparent);
+  }
+  .ui-dalga {
+    width: 100%;
+    height: 235px;
+    display: block;
+  }
+  .ui-alt {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 0.65rem;
+  }
+  .ui-alt-tuval {
+    width: 100%;
+    height: 230px;
+    display: block;
+  }
+  .ui-alt-tuval[data-tuval='isin'] {
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .ui-durum {
+    font-size: 0.86rem;
+    color: var(--metin);
+    min-height: 1.3em;
+  }
+  .ui-etiket {
+    font-family: var(--yazi-hud);
+    font-size: 0.84rem;
+    color: var(--soluk);
+  }
+  .ui-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--yazi-hud);
+    font-size: 0.82rem;
+  }
+  .ui-mini input {
+    width: 5.2rem;
+    padding: 0.15rem 0.35rem;
+    border: 1px solid var(--cizgi);
+    border-radius: 6px;
+    background: var(--zemin);
+    color: var(--metin);
+    font-family: var(--yazi-hud);
+  }
+  .ui-sinir {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--soluk);
+  }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  import { yakindaCalistir } from '../../scripts/yakinda';
+
+  sayfada(() => {
+    document
+      .querySelectorAll<HTMLElement>('[data-ufuk-isima]')
+      .forEach((kok) =>
+        yakindaCalistir(kok, async () => (await import('../../scripts/fizik/analog/ufuk-isima-sahne')).kur(kok)),
+      );
+  });
+</script>
