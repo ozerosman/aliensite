@@ -35,7 +35,7 @@ test('yerleşim: her raf parçası boş tahtaya sığar, dolu deliğe girmez, ka
   const d = dondur(m, p)!; assert.ok(d && d[0] === '10a' && yerGecerli(m, d, 'R1'));
 });
 test('ray: iki bacaklı parça bir bacağı rayda, öbürü ana alanda durur; LED doğru yönde', () => {
-  const m = bosMasa(); for (const tur of RAF.filter((t) => !['Q', 'M', 'POT', 'SW', 'BTN'].includes(t))) for (const d of ['7T+', '7T-', '7B+', '7B-']) { const b = rafBacak(m, tur, d)!; assert.ok(b, tur + d); assert.equal(b[d.endsWith('+') ? 0 : 1], d); assert.ok(yerGecerli(m, b)); }
+  const m = bosMasa(); for (const tur of RAF.filter((t) => !['Q', 'M', 'POT', 'SW', 'BTN', 'ROL', 'NE'].includes(t))) for (const d of ['7T+', '7T-', '7B+', '7B-']) { const b = rafBacak(m, tur, d)!; assert.ok(b, tur + d); assert.equal(b[d.endsWith('+') ? 0 : 1], d); assert.ok(yerGecerli(m, b)); }
   const p: Parca = { id: 'R1', tur: 'R', deger: 1, bacak: ['7c', '11c'] }; m.parcalar.push(p); assert.equal(kaydir(m, p, p.bacak, 0, -4), null); // ikisi birden aynı raya
   assert.equal(rafBacak(m, 'R', '6T+'), null); assert.ok(yerGecerli(m, ['2T+', '2T-'], 'R1'));
 });

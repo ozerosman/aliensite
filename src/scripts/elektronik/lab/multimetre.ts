@@ -10,6 +10,8 @@ import { yariIletken } from './yari-iletken.ts';
 import { Benzetim, dcCoz, type Devre, type Eleman, type Tani } from './cozucu.ts';
 import { dugmeKapali, DIYOT, kur, ledParam, type Masa, type Multimetre, type MultimetreKip, type Uc } from './devre.ts';
 import { gecerli, seritId } from './kart.ts';
+import { salinimPeriyodu } from './canli.ts';
+import { cokBacakli, rafEleman } from './raf-durum.ts';
 import { muhendis } from './olcu.ts';
 
 export const V_IC_DIRENC = 10e6; // 10 MΩ voltmetre iç direnci
@@ -120,7 +122,7 @@ function direncDevresiKur(m: Masa, kirmizi: string, siyah: string): { devre: Dev
         break;
       }
       case 'PIL': break;
-      default: el.push(...yariIletken(p, b, () => n++));
+      default: el.push(...(cokBacakli(p.tur) || p.tur === 'Z' || p.tur === 'MOT' || p.tur === 'BZ' ? rafEleman(p, b, () => n++, el.length, true) : yariIletken(p, b, () => n++)));
     }
   }
   // Test gerilim kaynağı: kırmızı prob (dK) → siyah prob (0). dK doğrudan 0'a bağlı olduğu için yuzer[dK] = 0.
@@ -134,7 +136,7 @@ function aktifOlc(m: Masa): { vProb: number; iProb: number; iTepe: number; kayna
   const K = kur(m);
   const mm = K.mm;
   if (!mm || !K.devre.el.length) return { vProb: 0, iProb: 0, iTepe: 0, kaynakCC: false };
-  const zamanli = m.uretec.acik && K.uretecEl >= 0;
+  const uretecli = m.uretec.acik && K.uretecEl >= 0, P = uretecli ? 1 / Math.max(m.uretec.f, 0.1) : salinimPeriyodu(K.devre), zamanli = P !== null;
   if (!zamanli) {
     const r = dcCoz(K.devre);
     const vProb = r.v[mm.kirmizi] - r.v[mm.siyah];
@@ -143,8 +145,8 @@ function aktifOlc(m: Masa): { vProb: number; iProb: number; iTepe: number; kayna
   }
   const S = new Benzetim(K.devre);
   S.sifirla();
-  const T = 1 / Math.max(m.uretec.f, 0.1);
-  const t0 = Math.min(8 * T, 0.2);
+  const T = P;
+  const t0 = uretecli ? Math.min(8 * T, 0.2) : 3 * T;
   S.kos(0, t0, T / 60);
   let vSum = 0, iSum = 0, tSum = 0, iTepe = 0, kaynakCC = false;
   let once = t0;

@@ -5,7 +5,7 @@ seviye: orta
 sira: 1
 duzen: yuzey
 kod: LAB1
-etiketler: [breadboard, devre kurma, osiloskop, sinyal üreteci, multimetre, güç kaynağı, transistör, MOSFET, LED, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
+etiketler: [breadboard, motor, röle, buzzer, Zener, '555', devre kurma, osiloskop, sinyal üreteci, multimetre, güç kaynağı, transistör, MOSFET, LED, RC devresi, zaman sabiti, tau, MNA, devre çözücü, EE281]
 ---
 
 import Laboratuvar3B from '@/components/elektronik/Laboratuvar3B.astro';
@@ -31,10 +31,34 @@ Hepsinin düğmesini tutup sağa sola sürükleyince dönüyor. Üstüne tıklay
 
 - **Güç kaynağı:** Soldaki düğme gerilim, sağdaki geçebilecek en büyük akım. Devre bundan fazlasını isterse kaynak gerilimi düşürüyor ve ekranında SINIRDA yazıyor.
 - **Sinyal üreteci** (kaynağın üstünde): Kare, sinüs ya da üçgen dalga. Genlik tepeden tepeye, ofset orta çizginin yeri.
-- **Osiloskop:** CH1 ve CH2 uçlarını merak ettiğin noktalara, GND ucunu devrenin eksisine bağla. Ekrana tıklayınca yaklaşıyor, bir daha tıklayınca geri çekiliyor. Eğri görünmüyorsa **OTO**'ya bas: ölçekleri sinyale bakıp kendisi seçiyor. Turuncu eğri CH1 − CH2.
+- **Osiloskop:** CH1 ve CH2 uçlarını merak ettiğin noktalara, GND ucunu devrenin eksisine bağla. Ekrana tıklayınca yaklaşıyor. Eğri görünmüyorsa **Oto**'ya bas: ölçekleri sinyale bakıp kendisi seçiyor. Tuşları aşağıda.
 - **Multimetre:** Kademe düğmesine tıklayınca sırayla V, A, Ω ve bip oluyor. İki ucunu tutup deliklere değdir; dolu deliğe de değer. **V** kademesinde iki noktaya dışarıdan dokunuyorsun, alet 10 MΩ olduğu için devreden neredeyse akım çekmiyor. **A** kademesinde akım aletin içinden geçmeli: devreyi bir yerden açıp araya gir. İçinde yalnız 0,1 Ω var; 0,5 A'i geçerse sigortası atıyor. **Ω** ve **bip** kendi küçük kaynağıyla ölçüyor, o yüzden kaynak ve üreteç kapalı olmalı.
 
 Üreteç çalışırken **Akım yolu**'nu açınca noktalar ağır çekimde gidip geliyor. Osiloskobun ekranındaki beyaz çizgi o anın eğrideki yerini gösteriyor.
+
+## Osiloskobun tuşları
+
+Menü açan bir tuşa basınca şıklar ekranın sağında çıkıyor; şıkkın kendisine ya da yanındaki F1–F5'e bas.
+
+- **Ölç:** Vpp, ortalama, RMS, frekans, doluluk, en yüksek, en düşük, periyot, yükselme, düşme. Beş tanesi aynı anda altta duruyor. Ortalama ile RMS tam periyotlardan çıkıyor; ekranda tam bir periyot yoksa "---" yazıyor.
+- **Tetik:** Eğrinin hangi anda yerine oturacağını seçiyor: hangi kanal, hangi gerilimden geçerken, çıkarken mi inerken mi. **Otomatik** kipte tetik olmasa da çiziyor, **normal** kipte tetik gelene kadar bekliyor.
+- **Tek:** Bir kez oluveren şeyi yakalamak için. Bas, sonra devredeki düğmeye bas; tetik gelince ekran o anı alıp duruyor.
+- **İmleç:** Ekrandaki A ve B çizgilerini tutup sürükle; aradaki süre, 1/Δt ve gerilim farkı sağda yazıyor.
+- **Mat:** İki kanalın farkı ya da toplamı.
+- **X–Y:** Yatayda CH1, düşeyde CH2.
+- **Çalış/Dur, Oto, Resim:** Ekranı dondurur, ölçekleri kendisi seçer, ekranın resmini indirir.
+
+Zaman 20 ms/böl ya da daha yavaşsa ve üreteç bağlı değilse ekran kayıyor: o an ne oluyorsa sağdan girip sola gidiyor.
+
+## Motor, röle, buzzer, Zener, 555
+
+Hazır devrelerde hepsinin bir örneği var. Bu devreler gerçek zamanda akıyor: LED saniyede bir yanıp sönüyor, motor hızlanıyor, kondansatör doluyor.
+
+- **Motor** (3 V): Tahtanın sağında duruyor. Tıklayıp miline yük bindir, çektiği akım artıyor. Pervaneyi dönüşü göstersin diye koydum; ekranda 60 kat yavaş dönüyor.
+- **Röle** (5 V): Bobine gerilim verince COM bacağı NC'den ayrılıp NO'ya geçiyor. Bobini transistörle sürerken iki ucuna ters diyot koy.
+- **Buzzer:** Aktif olan gerilim verince ötüyor. Pasif olan değişen gerilim istiyor: 555 ya da sinyal üreteci. Sesi gerçek frekansında; tıklayınca kapatabilirsin.
+- **Zener** (5,1 V): Ters takılıyor, önüne direnç istiyor. Gerilimi 5 V dolayında tutuyor.
+- **555:** 8 artıya, 1 eksiye, 4 artıya. Bacağın üstüne gelince adı ve gerilimi yazıyor.
 
 ## Tahtanın içi
 
@@ -90,6 +114,6 @@ Osiloskop ekranını da aynı sonuçtan çiziyorum: devre önce sıfır durumdan
 
 ## Neyi basitleştirdim?
 
-Kabloların üstünde yürüyen noktalar akımın yönünü gösteriyor (artıdan eksiye). Hızları gerçek değil; akım on katına çıkınca bir kademe hızlanıyorlar. Aletleri masaya sığsın diye küçülttüm, parçalar gerçek boylarına yakın. Bazı tam boy tahtalarda raylar ortadan ikiye bölünüyor, buradakiler baştan sona tek parça. Sınırı aşınca masa söylüyor ama transistörü gerçekten yakmıyor; LED yanıyor. LDR ve NTC'nin değerleri belli bir parçanın değil, tipik değerler. Multimetrenin alternatif gerilim kademesi yok.
+Kabloların üstünde yürüyen noktalar akımın yönünü gösteriyor (artıdan eksiye). Hızları gerçek değil; akım on katına çıkınca bir kademe hızlanıyorlar. Aletleri masaya sığsın diye küçülttüm, parçalar gerçek boylarına yakın. Bazı tam boy tahtalarda raylar ortadan ikiye bölünüyor, buradakiler baştan sona tek parça. Sınırı aşınca masa söylüyor ama transistörü gerçekten yakmıyor; LED yanıyor. LDR ve NTC'nin değerleri belli bir parçanın değil, tipik değerler. Motorda sürtünmeyi hızla orantılı aldım. Rölenin armatürünün yolda geçirdiği birkaç milisaniye hesapta yok. Gerçek röle breadboard'a tam oturmuyor; COM bacağını bir sütun yana aldım. 555'in çıkışını iki dirençli basit bir modelle çözüyorum. Multimetrenin alternatif gerilim kademesi yok.
 
 </SahneSayfa>

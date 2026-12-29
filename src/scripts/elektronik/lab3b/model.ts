@@ -5,6 +5,7 @@ import { V, dokuYazi, direnc as direncG, grup, led as ledG, pil9 } from '../tezg
 import { cipBul } from '../led-fizik.ts';
 import { adP, degerYaz, seramikKod, type Parca } from '../lab/devre.ts';
 import { IKINCI, SATIR_U, TAM, ayir, boyKolon, tumDelikler, type Boy } from '../lab/kart.ts';
+import type { RafHal } from '../lab/raf-durum.ts';
 import { bacakHarf, bjt, isikLx, isikYaz, mos, sicaklikC } from '../lab/yari-iletken.ts';
 
 export const MASA_Y = -3.4;
@@ -52,14 +53,15 @@ export function yazi(s: string, x: number, z: number, renk = '#26343a', boy = 0.
   const en = Math.max(boy, s.length * boy * 0.56 + 0.4), d = dokuYazi(en, boy, (q, w, h) => { if (zemin) { q.fillStyle = '#e9dfc6'; q.beginPath(); q.roundRect(0, 0, w, h, h * 0.25); q.fill(); } q.fillStyle = renk; q.font = `700 ${h * 0.74}px ${YAZI}`; q.fillText(s, w / 2, h * 0.54, w * 0.96); }, 90);
   const o = ag(new THREE.PlaneGeometry(en, boy), zemin ? std('#ffffff', 0.66, 0, { map: d.t, transparent: true, depthWrite: false }) : new THREE.MeshBasicMaterial({ map: d.t, transparent: true, toneMapped: false, depthWrite: false }), x, 0.03, z); o.rotation.x = -Math.PI / 2; o.renderOrder = 1; o.userData.yazi = true; return o;
 }
-export interface Model { g: THREE.Group; /** Değişen hâller: parlaklık 0…1, basılı, sürgü */ hal: (p: Parca, parlak: number) => void; isik?: { yer: THREE.Vector3; renk: string } }
-export const anahtar = (p: Parca) => [p.tur, p.renk, p.deger, p.bacak.join(), p.yanik ? 1 : 0].join('|');
+export interface Model { g: THREE.Group; /** Değişen hâller: parlaklık 0…1, basılı, sürgü */ hal: (p: Parca, parlak: number, x?: RafHal) => void; /** motor: rotoru çevirir (radyan) */ don?: (a: number) => void; isik?: { yer: THREE.Vector3; renk: string } }
+export const anahtar = (p: Parca, sag = 0) => [p.tur === 'MOT' ? sag : '', p.tur, p.renk, p.deger, p.bacak.join(), p.yanik ? 1 : 0].join('|');
 
 /** Her pil bir öncekinin önünde */
 export const pilZ = (p: Parca) => 17.5 + 8.5 * ((Number(p.id.replace(/\D+/g, '')) || 1) - 1);
-export function model(p: Parca): Model {
+/** sag: tahtanın sağında motorun duracağı yer (x) */
+export function model(p: Parca, sag = 25): Model {
   const b = p.bacak.map(delikYeri), a = b[0], z = b[b.length - 1], o = a.clone().add(z).multiplyScalar(0.5), aci = Math.atan2(-(z.z - a.z), z.x - a.x), u = z.clone().sub(a).normalize(), g = new THREE.Group(), m = celik(), govde = new THREE.Group(); govde.position.copy(o); govde.rotation.y = aci; g.add(govde);
-  const uc = (k: number, y: number) => o.clone().addScaledVector(u, k).setY(y), onde = Math.max(a.z, z.z); let hal: Model['hal'] = () => {}, isik: Model['isik'], et = '';
+  const uc = (k: number, y: number) => o.clone().addScaledVector(u, k).setY(y), onde = Math.max(a.z, z.z); let don: Model['don'], hal: Model['hal'] = () => {}, isik: Model['isik'], et = '';
   const yatik = (r: number, yar: number) => { const s = Math.min(yar - 0.15, a.distanceTo(z) / 2 - 0.05); g.add(ayak(a, uc(-s, r), m), ayak(z, uc(s, r), m)); };
   switch (p.tur) {
     case 'R': { const d = direncG(p.deger, 0.86); d.remove(d.children[0]); d.position.y = 0.55; govde.add(d); yatik(0.55, 1.2); et = degerYaz(p.deger, 'Ω'); break; }
@@ -97,14 +99,34 @@ export function model(p: Parca): Model {
       const s = new THREE.Shape(); s.absarc(0, 0, 0.93, -0.42, Math.PI + 0.42, false); s.closePath(); const k = ag(new THREE.ExtrudeGeometry(s, { depth: 1.75, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2, curveSegments: 32 }), std(p.tur === 'Q' ? '#1b1c1f' : '#1d2730', 0.42), 0, 1.5, 0); k.rotation.x = -Math.PI / 2; const ad = p.tur === 'Q' ? bjt(p).ad : mos(p).ad, y = yazi(ad, 0, 0, '#d9dcd2', 0.62, false); y.rotation.set(0, 0, 0); y.scale.setScalar(Math.min(1, 1.55 / (ad.length * 0.62 * 0.56 + 0.4))); y.position.set(0, 2.4, 0.44); govde.add(k, y);
       const t = Math.cos(aci) >= 0 ? 1 : -1; b.forEach((q, i) => { g.add(ayak(q, V(o.x + (q.x - o.x) * 0.55, 1.5, o.z + 0.05 * t), m)); g.add(yazi(bacakHarf(p.tur)[i], q.x, q.z + 1.02 * t, '#1c3d8f', 0.95)); }); break;
     }
+    case 'Z': { const c = sil(0.52, 2, std('#1c1d20', 0.42)), k = sil(0.532, 0.28, std('#d3d6da', 0.4)); for (const [q, x] of [[c, 0], [k, 0.62]] as const) { q.rotation.z = Math.PI / 2; q.position.set(x, 0.55, 0); } govde.add(c, k); yatik(0.55, 1); et = 'Zener 5,1 V'; break; }
+    case 'BZ': {
+      const ak = p.renk !== 'pasif', c = sil(2.3, 3.4, std('#15161a', 0.45), 2.3, 56), h = sil(0.42, 0.06, std('#000', 0.9)); c.position.y = 2; h.position.y = 3.72; govde.add(c, h, ag(new THREE.TorusGeometry(2.05, 0.09, 10, 56).rotateX(Math.PI / 2), std('#2a2c31', 0.5), 0, 3.7, 0)); const art = yazi('+', 0, 0, '#e9e4d4', 1.1, false); art.position.set(-1.35, 3.74, 0); govde.add(art); const y = yazi(ak ? 'aktif 5 V' : 'pasif', 0, 0, '#cfd2cb', 0.62, false); y.position.set(0, 3.74, 1.2); govde.add(y); g.add(ayak(a, V(a.x, 0.35, a.z), m), ayak(z, V(z.x, 0.35, z.z), m)); break;
+    }
+    case 'NE': {
+      const cx = (b[0].x + b[3].x) / 2, cz = (b[0].z + b[7].z) / 2; govde.position.set(cx, 0, cz); govde.rotation.y = 0; govde.add(ag(new RoundedBoxGeometry(3.85, 1.3, 2.5, 3, 0.12), std('#17181b', 0.5), 0, 1.25, 0)); const ct = sil(0.28, 0.05, std('#0a0b0c', 0.8)); ct.position.set(-1.9, 1.9, 0); govde.add(ct); const nk = sil(0.14, 0.04, std('#0a0b0c', 0.8)); nk.position.set(-1.45, 1.91, 0.82); govde.add(nk); const y = yazi('NE555', 0, 0, '#d9dcd2', 0.95, false); y.position.set(0.15, 1.92, 0); govde.add(y);
+      b.forEach((q, i) => { const t = Math.sign(q.z - cz), l = std('#c9cdd2', 0.32, 1); g.add(ag(new THREE.BoxGeometry(0.46, 0.12, 0.42), l, q.x, 1.1, cz + t * 1.38), ag(new THREE.BoxGeometry(0.4, 1.1, 0.12), l, q.x, 0.6, q.z), ag(new THREE.BoxGeometry(0.2, 0.9, 0.12), l, q.x, -0.2, q.z)); const n = yazi(String(i + 1), q.x, q.z + t * 0.52, '#1c3d8f', 0.5); n.position.y = 0.05; g.add(n); }); break;
+    }
+    case 'ROL': { // saydam kapak: bobin çekince armatür NC'den NO'ya geçiyor
+      const cx = (b[0].x + b[3].x) / 2, cz = (b[0].z + b[1].z) / 2; govde.position.set(cx, 0, cz); govde.rotation.y = 0; const kap = ag(new RoundedBoxGeometry(7.5, 5.8, 6.1, 3, 0.2), new THREE.MeshPhysicalMaterial({ color: '#2f6fc4', transparent: true, opacity: 0.32, roughness: 0.12, clearcoat: 1, depthWrite: false }), 0, 3.4, 0), tb = ag(new RoundedBoxGeometry(7.5, 0.6, 6.1, 2, 0.15), std('#1d4f96', 0.5), 0, 0.5, 0); kap.renderOrder = 3; kap.userData.golgesiz = true;
+      const bob = sil(1.35, 2.9, std('#b8652c', 0.35, 0.8)), f1 = sil(1.65, 0.25, std('#e7e2d2', 0.6)), f2 = f1.clone(), dem = sil(0.5, 3.5, celik()); bob.position.set(-1.7, 2.6, 0); f1.position.set(-1.7, 1.05, 0); f2.position.set(-1.7, 4.15, 0); dem.position.set(-1.7, 2.75, 0); const arm = new THREE.Group(); arm.position.set(-3.3, 4.8, 0); arm.add(ag(new THREE.BoxGeometry(5.9, 0.16, 1.7), celik(), 2.95, 0, 0), ag(new THREE.SphereGeometry(0.26, 18, 12), std('#d8b45c', 0.3, 1), 5.6, 0, 0));
+      const dir = std('#c98b52', 0.35, 1); for (const [yk, zz] of [[5.28, -1], [4.12, 1]] as const) govde.add(ag(new THREE.BoxGeometry(1.1, 0.1, 0.9), dir, 2.5, yk, 0), ag(new THREE.BoxGeometry(0.12, yk - 0.7, 0.5), dir, 3.02, (yk + 0.7) / 2, zz * 0.9), ag(new THREE.BoxGeometry(0.12, 0.1, 1.2), dir, 3.02, yk, zz * 0.5)); govde.add(tb, bob, f1, f2, dem, arm, kap); const y = yazi('5 V röle', 0, 0, '#eaf2ff', 0.85, false); y.position.set(0.2, 6.33, 1.9); y.renderOrder = 4; govde.add(y);
+      b.forEach((q, i) => { g.add(ayak(q, V(q.x, 0.3, q.z), m)); g.add(yazi(['bobin', 'bobin', 'COM', 'NO', 'NC'][i], q.x, cz + Math.sign(q.z - cz) * 3.95, '#1c3d8f', 0.62)); }); const yer = (c: boolean) => { arm.rotation.z = c ? -0.075 : 0.035; }; yer(false); hal = (_p, _k, x) => yer(!!x?.cekili); break;
+    }
+    case 'MOT': { // tahtanın sağında durur; pervane yalnız dönüşü göstersin diye
+      const no = Number(p.id.replace(/\D+/g, '')) || 1, X = sag, Y = MASA_Y + 6.4, Z = -4 + 14 * (no - 1), mt = std('#b9bdc2', 0.28, 0.9); const go = sil(4, 8.4, mt, 4, 56); go.rotation.x = Math.PI / 2; go.position.set(X, Y, Z); const on = sil(1.1, 0.8, mt); on.rotation.x = Math.PI / 2; on.position.set(X, Y, Z + 4.5); const ark = sil(3.9, 0.8, std('#e8e4d6', 0.6)); ark.rotation.x = Math.PI / 2; ark.position.set(X, Y, Z - 4.4);
+      const rot = new THREE.Group(); rot.position.set(X, Y, Z + 5.8); const mil = sil(0.32, 2.4, celik()); mil.rotation.x = Math.PI / 2; const gb = sil(0.8, 0.9, std('#e6e2d6', 0.5)); gb.rotation.x = Math.PI / 2; gb.position.z = 0.5; rot.add(mil, gb); for (let i = 0; i < 3; i++) { const s = new THREE.Shape(); s.moveTo(0.3, 0.5); s.quadraticCurveTo(1.9, 2.4, 1.1, 5.4); s.quadraticCurveTo(0, 6, -0.7, 5.2); s.quadraticCurveTo(-1, 2.4, -0.4, 0.5); const k = ag(new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: false, curveSegments: 18 }), std(i ? '#e9e5d9' : '#e0702a', 0.5), 0, 0, 0.4), h = new THREE.Group(); k.rotation.y = 0.32; h.add(k); h.rotation.z = (i * 2 * Math.PI) / 3; rot.add(h); }
+      g.add(go, on, ark, rot, ag(new RoundedBoxGeometry(5, 3.2, 6.4, 2, 0.2), std('#2a2d33', 0.6), X, MASA_Y + 1.6, Z), ag(new RoundedBoxGeometry(9, 0.6, 8.4, 2, 0.2), std('#33373e', 0.6), X, MASA_Y + 0.3, Z)); const y = yazi('3 V motor', 0, 0, '#2b2f34', 1.2, false); y.position.set(X, Y + 4.03, Z); g.add(y);
+      for (const [q, zz, r] of [[a, -1.2, '#c0392f'], [z, 1.2, '#24272c']] as const) { const t = V(X - 1.6, Y + zz * 0.9, Z - 4.9), y2 = V(q.x, 0.9, q.z), u2 = Math.min(5, 2.2 + 0.08 * t.distanceTo(y2)); g.add(ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, t.clone().add(V(-1.4, 0.2, -1.2)), V(X - 5.4, u2, Z - 5), V(t.x + (q.x - t.x) * 0.6, u2, t.z + (q.z - t.z) * 0.6), V(q.x + 0.6, 2, q.z), y2, V(q.x, -0.5, q.z)], false, 'centripetal'), 80, 0.17, 10), std(r, 0.45))); } don = (k) => { rot.rotation.z -= k; }; break;
+    }
     case 'PIL': {
       const k = pil9(); k.g.scale.setScalar(3.96); const pz = pilZ(p); k.g.position.set(-27, MASA_Y, pz); g.add(k.g); for (const [q, zz, r] of [[a, -0.65, '#c0392f'], [z, 0.65, '#24272c']] as const) { const t = V(-27 + 2.75 * 3.96, MASA_Y + 0.9 * 3.96, pz + zz * 3.96), y = V(q.x, 0.9, q.z), u = Math.min(4.2, 1.6 + 0.12 * t.distanceTo(y)); g.add(ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([t, t.clone().add(V(2, 0.4, 0)), V(t.x + (q.x - t.x) * 0.4, u, t.z + (q.z - t.z) * 0.4), V(t.x + (q.x - t.x) * 0.8, u, t.z + (q.z - t.z) * 0.8), y, V(q.x, -0.5, q.z)], false, 'centripetal'), 70, 0.17, 10), std(r, 0.45))); } et = `${String(p.deger).replace('.', ',')} V`; break;
     }
   }
   if (et && p.tur !== 'PIL' && p.tur !== 'BTN' && Math.abs(u.x) < 0.3) g.add(yazi(et, o.x + 1.35 + et.length * 0.27, o.z)); // dikey parçanın yazısı yanına: rayı kapatmasın
-  else if (et && p.tur !== 'PIL') g.add(yazi(et, o.x, onde + (p.tur === 'POT' ? 2.35 : p.tur === 'BTN' ? 0.9 : p.tur === 'R' || p.tur === 'L' || p.tur === 'D' ? 1.1 : 1.45)));
+  else if (et && p.tur !== 'PIL') g.add(yazi(et, o.x, onde + (p.tur === 'POT' ? 2.35 : p.tur === 'BTN' ? 0.9 : p.tur === 'R' || p.tur === 'L' || p.tur === 'D' || p.tur === 'Z' ? 1.1 : 1.45)));
   g.traverse((q) => { if ((q as THREE.Mesh).isMesh && !q.userData.yazi && !q.userData.golgesiz) { q.castShadow = true; q.receiveShadow = true; } });
-  return { g, hal, isik };
+  return { g, hal, isik, don };
 }
 /** Üstüne gelince çıkan kısa bilgi */
 export const kisaBilgi = (p: Parca) => `${adP(p)}${p.tur === 'LDR' ? ' · ' + isikYaz(isikLx(p.poz)) : p.tur === 'NTC' ? ` · ${Math.round(sicaklikC(p.poz))} °C` : p.tur === 'POT' ? ` · %${Math.round((p.poz ?? 0.5) * 100)}` : ''}`;

@@ -1,7 +1,7 @@
 // HAZIR DEVRELER (v0.38.0, v0.72.0). Her biri tahtaya kurulmuş gelir; parçaları çıkarıp "ne olur?" diye bakılır.
 // Dört RC düzeneği (EE281 5. deney) + alçak geçiren süzgeç, seri RLC rezonansı ve yarım dalga doğrultucu.
 // Varsayılan teller: üreteç + 7. sütun, CH1 7. sütun, CH2 13. sütun, 19. sütun toprak.
-import { bosMasa, seramikKod, type Kanal, type Kaynak, type Masa, type Osk, type Parca, type Tel, type Uretec } from './devre.ts';
+import { bosMasa, seramikKod, type Kanal, type Kaynak, type Masa, type Multimetre, type Osk, type Parca, type Tel, type Uretec } from './devre.ts';
 
 export interface OskFark extends Partial<Omit<Osk, 'ch1' | 'ch2'>> {
   ch1?: Partial<Kanal>;
@@ -16,6 +16,8 @@ export interface HazirDevre {
   uretec?: Partial<Uretec>;
   osk?: OskFark;
   kaynak?: Partial<Kaynak>;
+  /** Multimetrenin uçları takılı gelsin */
+  mm?: Partial<Multimetre>;
   /** Kurulunca alttaki satırda çıkan cümle: neye basılacağı, ne görüleceği. */
   anlat?: string;
   /** Açılır listedeki başlığı; yoksa RC ve süzgeç */
@@ -50,6 +52,13 @@ const BESLEME: Tel[] = [
 ];
 /** Üreteç ve osiloskop kapalı, 9 V kaynak açık */
 const DC = { uretec: { acik: false }, kaynak: { acik: true, v: 9, ilim: 0.2 }, osk: { math: false, tdiv: 1e-3, ch1: { acik: false }, ch2: { acik: false } } } as const;
+
+/** 555'in 14–17. sütunlardaki hâli: besleme, reset ve eksi. İki yandaki raylar birleşik. */
+const NE_TEL: Tel[] = [...BESLEME, tel('w4', '26T+', '26B+', 'kirmizi'), tel('w5', '28T-', '28B-', 'siyah'), tel('w6', '14a', '14T+', 'kirmizi'), tel('w7', '14j', '14B-', 'siyah'), tel('w8', '17j', '17B+', 'kirmizi')];
+const NE_CIP: Parca = { id: 'U1', tur: 'NE', deger: 1, bacak: ['14f', '15f', '16f', '17f', '17e', '16e', '15e', '14e'] };
+const NE_SALINIM: Tel[] = [...NE_TEL, tel('w9', '11a', '11T+', 'kirmizi'), tel('w10', '16d', '19d', 'sari'), tel('w11', '19e', '19f', 'sari'), tel('w12', '15g', '19g', 'sari'), tel('w13', '21j', '21B-', 'siyah')];
+const prob = (id: string, j: string, d: string, renk: string): Tel => ({ id, a: { j }, b: { d }, renk });
+const YENI = 'Motor, röle, buzzer, 555';
 
 export const HAZIRLAR: HazirDevre[] = [
   rcHazir('rc-33k-4n7', 'RC · 33 kΩ · 4,7 nF', 33e3, 4.7e-9, 100e-6),
@@ -172,6 +181,66 @@ export const HAZIRLAR: HazirDevre[] = [
     kaynak: { acik: true, v: 9, ilim: 0.2 },
     osk: { tdiv: 200e-6, tetikSeviye: 0, math: false, ch1: { vdiv: 0.5, konum: 6, ac: true }, ch2: { vdiv: 0.5, konum: 3, ac: true } },
   },
+  {
+    id: 'motor', ad: 'Düğmeyle motor', grup: YENI,
+    anlat: 'Mavi düğmeye bas: motor hızlanıyor. Bir daha bas: yavaşlayıp duruyor. Motora tıklayıp miline yük bindir, çektiği akım artıyor.',
+    parcalar: [
+      { id: 'S1', tur: 'BTN', deger: 1, bacak: ['8e', '8f'], renk: 'kal' },
+      { id: 'MOT1', tur: 'MOT', deger: 1, bacak: ['12b', '14b'] },
+      { id: 'D1', tur: 'D', deger: 1, bacak: ['14d', '12d'], renk: '1N4007' },
+    ],
+    teller: [...BESLEME, tel('w4', '8j', '8B+', 'kirmizi'), tel('w5', '8a', '12a', 'kirmizi'), tel('w6', '14a', '14T-', 'siyah'), tel('w7', '28T-', '28B-', 'siyah')],
+    ...DC, kaynak: { acik: true, v: 3, ilim: 3 },
+  },
+  {
+    id: 'role', ad: 'Röleyle iki LED', grup: YENI,
+    anlat: 'Kırmızı LED yanıyor. Düğmeye bas: transistör bobini besliyor, röle çekiyor, akım yeşil LED\'e geçiyor. Bobinin iki ucundaki diyot akım kesilince çıkan yüksek gerilimi söndürüyor.',
+    parcalar: [
+      { id: 'K1', tur: 'ROL', deger: 1, bacak: ['17d', '17g', '19g', '23g', '23d'] },
+      { id: 'Q1', tur: 'Q', deger: 1, bacak: ['9h', '10h', '11h'], renk: '2N3904' },
+      { id: 'R1', tur: 'R', deger: 1000, bacak: ['4g', '10g'] },
+      { id: 'S1', tur: 'BTN', deger: 1, bacak: ['4e', '4f'] },
+      { id: 'D1', tur: 'D', deger: 1, bacak: ['11f', '7f'], renk: '1N4007' },
+      { id: 'R2', tur: 'R', deger: 330, bacak: ['23i', '27i'] },
+      { id: 'D2', tur: 'LED', deger: 1, bacak: ['27h', '29h'], renk: 'yesil-ingan' },
+      { id: 'R3', tur: 'R', deger: 330, bacak: ['23b', '27b'] },
+      { id: 'D3', tur: 'LED', deger: 1, bacak: ['27c', '29c'], renk: 'kirmizi' },
+    ],
+    teller: [...BESLEME, tel('w4', '26T+', '26B+', 'kirmizi'), tel('w5', '28T-', '28B-', 'siyah'), tel('w6', '4a', '4T+', 'kirmizi'), tel('w7', '17a', '17T+', 'kirmizi'), tel('w8', '7j', '7B+', 'kirmizi'), tel('w9', '9j', '9B-', 'siyah'), tel('w10', '11j', '17j', 'sari'), tel('w11', '19j', '19B+', 'kirmizi'), tel('w12', '29j', '27B-', 'siyah'), tel('w13', '29a', '29T-', 'siyah')],
+    ...DC, kaynak: { acik: true, v: 5, ilim: 0.5 },
+  },
+  {
+    id: 'zener', ad: 'Zener ile sabit gerilim', grup: YENI,
+    anlat: 'Kaynağın gerilimini 7 ile 12 V arasında değiştir: multimetre hep 5 V dolayını okuyor. Fazlası dirençte kalıyor.',
+    parcalar: [
+      { id: 'R1', tur: 'R', deger: 220, bacak: ['7h', '11h'] },
+      { id: 'D1', tur: 'Z', deger: 1, bacak: ['15g', '11g'] },
+      { id: 'R2', tur: 'R', deger: 1000, bacak: ['11i', '15i'] },
+    ],
+    teller: [...BESLEME, tel('w4', '7j', '7B+', 'kirmizi'), tel('w5', '15j', '15B-', 'siyah')],
+    ...DC, mm: { kirmizi: '11f', siyah: '15f' },
+  },
+  {
+    id: '555-led', ad: '555: yanıp sönen LED', grup: YENI,
+    anlat: 'C1 dirençlerden doluyor, gerilimi 6 V olunca 555 onu boşaltıyor, 3 V olunca yeniden bırakıyor. Osiloskopta mavi eğri C1, yeşil çıkış. C1\'i ya da R2\'yi küçült, hızlanıyor.',
+    parcalar: [NE_CIP, { id: 'R1', tur: 'R', deger: 10e3, bacak: ['11c', '15c'] }, { id: 'R2', tur: 'R', deger: 68e3, bacak: ['15b', '19b'] }, { id: 'C1', tur: 'CE', deger: 10e-6, bacak: ['19h', '21h'] }, { id: 'R3', tur: 'R', deger: 470, bacak: ['16i', '20i'] }, { id: 'D1', tur: 'LED', deger: 1, bacak: ['20g', '22g'], renk: 'kirmizi' }],
+    teller: [...NE_SALINIM, tel('w14', '22j', '22B-', 'siyah'), prob('w15', 'ch1', '16g', 'yesil'), prob('w16', 'ch2', '19j', 'mavi')],
+    ...DC, osk: { math: false, tdiv: 0.5, tetikSeviye: 4, ch1: { acik: true, vdiv: 2, konum: 1 }, ch2: { acik: true, vdiv: 2, konum: 1 } },
+  },
+  {
+    id: '555-ses', ad: '555: ses', grup: YENI,
+    anlat: 'Aynı devre, C1 bin kat küçük: çıkış saniyede 988 kez açılıp kapanıyor, buzzer bunu ses yapıyor. R2\'yi değiştir, ses inceliyor ya da kalınlaşıyor.',
+    parcalar: [NE_CIP, { id: 'R1', tur: 'R', deger: 10e3, bacak: ['11c', '15c'] }, { id: 'R2', tur: 'R', deger: 68e3, bacak: ['15b', '19b'] }, { id: 'C1', tur: 'C', deger: 10e-9, bacak: ['19h', '21h'], renk: seramikKod(10e-9) }, { id: 'BZ1', tur: 'BZ', deger: 1, bacak: ['24g', '27g'], renk: 'pasif' }],
+    teller: [...NE_SALINIM, tel('w14', '16j', '24j', 'yesil'), tel('w15', '27j', '27B-', 'siyah'), prob('w16', 'ch1', '16g', 'yesil'), prob('w17', 'ch2', '19j', 'mavi')],
+    ...DC, osk: { math: false, tdiv: 200e-6, tetikSeviye: 4, ch1: { acik: true, vdiv: 2, konum: 1 }, ch2: { acik: true, vdiv: 2, konum: 1 } },
+  },
+  {
+    id: '555-bekle', ad: '555: bas, bir saniye yansın', grup: YENI,
+    anlat: 'Düğmeye bir kez dokun: LED yanıyor, sen bıraksan da yaklaşık 1,1 saniye sonra kendisi sönüyor. Süreyi R1 ile C1 belirliyor.',
+    parcalar: [NE_CIP, { id: 'S1', tur: 'BTN', deger: 1, bacak: ['8e', '8f'] }, { id: 'R2', tur: 'R', deger: 10e3, bacak: ['11g', '15g'] }, { id: 'R1', tur: 'R', deger: 100e3, bacak: ['16b', '20b'] }, { id: 'C1', tur: 'CE', deger: 10e-6, bacak: ['16c', '19c'] }, { id: 'R3', tur: 'R', deger: 470, bacak: ['16i', '20i'] }, { id: 'D1', tur: 'LED', deger: 1, bacak: ['20g', '22g'], renk: 'yesil-ingan' }],
+    teller: [...NE_TEL, tel('w9', '15d', '16d', 'sari'), tel('w10', '20a', '20T+', 'kirmizi'), tel('w11', '19a', '19T-', 'siyah'), tel('w12', '8a', '8T-', 'siyah'), tel('w13', '8h', '15h', 'sari'), tel('w14', '11j', '11B+', 'kirmizi'), tel('w15', '22j', '22B-', 'siyah')],
+    ...DC,
+  },
 ];
 
 export function hazirKur(id: string): Masa {
@@ -181,6 +250,7 @@ export function hazirKur(id: string): Masa {
   m.teller = (h.teller ?? VARSAYILAN_TELLER).map((t) => ({ ...t, a: { ...t.a }, b: { ...t.b } }));
   if (h.uretec) m.uretec = { ...m.uretec, ...h.uretec };
   if (h.kaynak) m.kaynak = { ...m.kaynak, ...h.kaynak };
+  if (h.mm) m.mm = { ...m.mm!, ...h.mm };
   if (h.osk) {
     const { ch1, ch2, ...diger } = h.osk;
     m.osk = {

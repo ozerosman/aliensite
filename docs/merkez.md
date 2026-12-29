@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.85.0**. Sıradaki boş numara 0.86.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.86.0**. Sıradaki boş numara 0.87.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -14,7 +14,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - **22-33:** hesapları denetlendi, sonuç `docs/isler/denetim-22-33.md`. Hangilerinin sayfa olacağını Osman seçer; hepsi yapılmak zorunda değil.
 - **Elektronik tezgâhı (v0.80.0):** diyotun açılışı, LED ve Pasif ve aktif ortak 3B masada (`scripts/elektronik/tezgah3b/`: `kit.ts` parçalar, `hesap.ts` testli). Elektronikte kart haritası kalmadı. Kart haritası hâlâ fizik, astronomi, kimya, matematik ve kadimdeki sayfaların çoğunda var; sıra onlarda.
 
-- **3B masa (29 Aralık, Osman istedi: "kondansatördeki gibi"):** v0.85.0'da bitti ve eski masanın yerine geçti. Sırada rafa motor, buzzer, röle, Zener, 555: hesap iş 41'de (Antigravity, dal `lab-raf-parcalari`, denetimi ilk Merkez yapar), görünüş ve hazır devreler ilk Merkez'de.
+- **3B masa (29 Aralık, Osman istedi: "kondansatördeki gibi"):** v0.85.0'da bitti ve eski masanın yerine geçti. v0.86.0'da motor, röle, buzzer, Zener, 555 ve ayrıntılı osiloskop geldi (Osman örnek olarak bir Hantek fotoğrafı attı; birebir çizilmedi, FELEKTRON adlı kendi tasarımımız). Sırada: servo, hoparlör, pil/regülatör/buck/boost, op-amp, buton/sigorta/kristal, sayısal.
 - **Elektronikte yön (29 Aralık, Osman):** v0.81.0'ın kesit sahnesi anlaşılmadı. Parçayı devre kurabilmek için istiyor: her parça önce laboratuvar rafına, hazır bir devreyle gelir; içini gösteren sahne ayrı plan. Aşağıdaki sıra raf için geçerli, kesit sahnesi istemeden yapılmaz.
 - **Elektronik parça sırası (29 Aralık, Osman onayladı):** 1 transistör ve MOSFET, 2 ivmeölçer, jiroskop, barometre, 3 röle, motor, servo, hoparlör, 4 pil, regülatör, buck, boost, 5 op-amp, 555 ve öbür sensörler, 6 küçükler ve sayısal. Sahneler ilk Merkez'de; iş 40 (sensör hesabı) ana dalda: `scripts/elektronik/sensor/`.
 - **22–39 hazır hesaplar:** denetlendi, yayında değil; Osman seçtikçe sahnesini ilk Merkez kurar. Raporlar `docs/isler/denetim-22-33.md` ve `denetim-34-39.md`; düzeltilmiş kod `paket-3` ve `paket-4` dallarında (`paket-4` ikisini de içerir). Birleştirirken test süresi 7 dakikaya çıkıyor: ağır testler ayrılacak. 39 seçilirse sahnesinin süresi K ve ω₀ ile uzamalı.
@@ -148,3 +148,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.83.1 | 3B masa dönüyor | `d61809d` |
 | v0.84.0 | Büyük tahta, düğme türleri | `113dbd5` |
 | v0.85.0 | Laboratuvar tamam | `34d702e` |
+| v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | (birleşince) |

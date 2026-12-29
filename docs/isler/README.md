@@ -44,7 +44,7 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
 | 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
 | 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | bitti |
-| 41 | [Elektronik: motor, röle, buzzer, Zener ve 555 masanın çözücüsünde](41-raf-yeni-parcalar.md) | `lab-raf-parcalari` | sırada |
+| 41 | [Elektronik: motor, röle, buzzer, Zener ve 555 masanın çözücüsünde](41-raf-yeni-parcalar.md) | `lab-raf-parcalari` | bitti |
 
 Durumu yalnız Merkez değiştirir. "Sırada" dışında ne yazarsa yazsın o işe başlama.
 

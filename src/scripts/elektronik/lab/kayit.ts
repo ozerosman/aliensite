@@ -4,8 +4,8 @@ import { gecerli, type Boy } from './kart.ts';
 import { JAKLAR, bosMasa, type Masa, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
 
 export const SURUM = 1;
-const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC', 'SW'];
-const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2, Q: 3, M: 3, LDR: 2, NTC: 2, SW: 3 };
+const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC', 'SW', 'Z', 'MOT', 'BZ', 'ROL', 'NE'];
+const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2, Q: 3, M: 3, LDR: 2, NTC: 2, SW: 3, Z: 2, MOT: 2, BZ: 2, ROL: 5, NE: 8 };
 export const TEL_RENKLERI = ['kirmizi', 'siyah', 'yesil', 'mavi', 'sari', 'beyaz', 'turuncu'];
 
 const sayi = (x: unknown, lo: number, hi: number, yedek: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : yedek);
@@ -60,6 +60,7 @@ export function dogrula(x: unknown): Masa | null {
     tetikKaynak: s.tetikKaynak === 'ch2' ? 'ch2' : 'ch1', tetikSeviye: sayi(s.tetikSeviye, -50, 50, 0), kenar: s.kenar === 'in' ? 'in' : 'yuk',
     mod: s.mod === 'xy' ? 'xy' : 'yt', math: s.math !== false,
   };
+  if (typeof s.tp === 'number') m.osk.tp = sayi(s.tp, 0, 10, 2);
   if (o.mm && typeof o.mm === 'object') {
     const q = o.mm as Record<string, unknown>;
     const kip = q.kip === 'A' || q.kip === 'ohm' || q.kip === 'bip' ? q.kip : 'V';
