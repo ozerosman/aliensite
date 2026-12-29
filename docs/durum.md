@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 29 Aralık 2026, v0.88.0
+Son güncelleme: 29 Aralık 2026, v0.89.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.89.0 · Güneş'in halkaları.** `/astronomi/gunes-sistemi/gunesin-halkalari/`. Lekeler yüzeyin altında birer kutup, 960 alan çizgisi `scripts/astronomi/plazma/alan.ts` içinde izleniyor (akımsız alan, 2,5 yarıçapta açık sayılıyor); çizim `sahne.ts` ve `golge.glsl.ts`. Leke sürüklenir, çift tıklama yeni çift doğurur.
 - **v0.88.0 · Akan şema.** `lab/sema.ts` yeniden yerleşiyor (dikey ve yatay şeritler) ve `yollar`, `toprak` döndürüyor; akımlar `kolAkimlari()`. Çizen ve yürüten `masa3b.ts` içinde `semaYaz`, `semaDeger`, `semaDongu` (3B'yi yeniden çizmez). Sınırdaki parçaların çevresi `uyariCiz()`. Testler `lab-sema-akim.test.ts`: akım dengesi, üst üste binme yok.
 - **v0.87.0 · Her bacağın durumu.** `lab/saglik.ts` (testli: `lab-saglik.test.ts`): bacak gerilimi, akımı, güç, sınırlar; "kabul" olanlar ekranda ≈ ile. Masa boş tahtayla açılır; hazır devre değiştirilmeden bırakıldıysa geri gelmez, kendi kurduğu gelir (`imzaOf`). Safari sürgüye odak vermediği için sürükleme `surguda` ile izlenir. Osman şemayı sevdi.
 - **v0.86.0 · Motor, röle, buzzer, Zener, 555; yeni osiloskop.** İş 41 denetlendi ve alındı (`lab/raf-parcalari.ts`, çözücüde `K` ve `T` elemanları). `lab/raf-durum.ts` parça → eleman, cümle, uyarı. `lab/canli.ts`: gerçek zamanlı akış (`Canli`), 555 periyodu (`salinimPeriyodu`); 45 ms'den hızlı salınım gözle izlenmez, ortalaması gösterilir. `lab/osk-olcum.ts`: ölçümler, tek yakalama belleği (`Bellek`), kayan ekran. Osiloskobun gövdesi ve ekranı `lab3b/osiloskop.ts`; menüler `masa3b.ts` içinde `menuler()`. `Osk.tp` tetiğin ekrandaki yeri. Yeni parça türleri: `Z`, `MOT`, `BZ`, `ROL`, `NE`. Testler: `lab-raf-parcalari`, `lab-raf-masa`, `lab-osk-olcum`.

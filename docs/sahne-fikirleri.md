@@ -24,7 +24,7 @@ Eşikler: 1.18 (+28 dB, org giriyor), 1.52 (+6), 2.27 (+3), 2.39 (+4), 3.32'de b
 ## Elektronik: tek devre
 27 Aralık'ta düzeltildi: ortada planlanmış bir devre yok. Parçalar kendi sayfasında durur; ileride bir yerde birbirine bağlanabilir.
 
-## Güneş'in plazma halkaları (acelesi yok, ilk Merkez sohbetinde)
+## Güneş'in plazma halkaları (yapıldı, v0.89.0)
 Örnek: Osman'ın 27 Aralık'ta attığı 19 saniyelik video (bloophauuss). Görülenler:
 - Kamera Güneş'in kenarına çok yakın; yüzey ekranın yarısını kaplıyor, arkası siyah gökyüzü ve yıldızlar.
 - Tek renk: soğuk mavi-beyaz (morötesi görüntü havası). Yüzey lif lif, yer yer parlak etkin bölgeler.

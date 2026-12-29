@@ -3,12 +3,12 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.88.0**. Sıradaki boş numara 0.89.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.89.0**. Sıradaki boş numara 0.90.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
 - **28 Aralık, ek:** 07 (v0.74.0) 08-10 (v0.76.0) , 11-16 (v0.77.0) ve 04 (v0.77.1) yayınlandı. 17-21 (`gece-paketi-2`) v0.78.0'da yayınlandı; 10'un sahnesi 20'de kuruldu. Antigravity'de sırada: 34-39 (`paket-4`, `paket-3`'ün üstünde: kara deliğe iniş, Friedmann, rüzgâr tüneli, kimyasal bağ, yüzey kodu, ufuktan ışıma). Denetim bekleyen: 22-33 (`paket-3`: Ising, Maxwell 2B, karanlık madde, beyaz cüce, kristal, asit-baz, çizen çemberler, üç cisim, yayılma, Roche, pil, lojistik harita). Metinleri Merkez yazar; hepsi tek sürümde ya da ikiye bölünerek yayınlanır. v0.75.0 Kuran'da yeni konuya ayrıldı.
-- **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları **ilk Merkez sohbetinde** kalıyor, çünkü örnek video orada; acelesi yok. Merkez 2 başlamaz.
+- **Bölüşüm (28 Aralık):** Antigravity'de sırada iş 07 var (takımyıldızlarının zamanla bozulması). Bitince `takimyildizlari.mdx` metni de yazılacak. Güneş'in plazma halkaları v0.89.0'da yayınlandı.
 
 - **Görünüş kararı (29 Aralık):** Osman kart haritasını (yüzey düzeninin "Bütün yüzey" görünümü) sevmedi, elektronikteki kartlara da bakılacak. "Kutu, düğme, kaydırıcı" kalıbında yeni sayfa yayınlanmaz. Yeni düzen `components/sahne/SahneSayfa.astro`: sahne ekranı doldurur, yazı yandaki defterde, haritası yok. İlk örnek `ZarMasasi.astro` (v0.79.0). Her sayfanın görünüşü kendi konusundan gelir; sahneleri ilk Merkez kurar, Antigravity yalnız hesap ve test yazar. 22-39 bu sahneler kurulmadan yayınlanmaz.
 - **22-33:** hesapları denetlendi, sonuç `docs/isler/denetim-22-33.md`. Hangilerinin sayfa olacağını Osman seçer; hepsi yapılmak zorunda değil.
@@ -151,3 +151,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.86.0 | Motor, röle, buzzer, Zener, 555; yeni osiloskop | `c0c8304` |
 | v0.87.0 | Her bacağın durumu | `d73157f` |
 | v0.88.0 | Akan şema | `64d43bc` |
+| v0.89.0 | Güneş'in halkaları | (birleşince) |

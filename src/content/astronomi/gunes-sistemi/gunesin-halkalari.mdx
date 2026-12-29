@@ -1,0 +1,58 @@
+---
+baslik: Güneş'in halkaları
+egik: halkaları
+ozet: Güneş'in kenarındayım. Lekeleri tutup sürüklüyorum; aralarındaki plazma halkaları manyetik alanla birlikte yeniden kuruluyor.
+duzen: yuzey
+seviye: orta
+sira: 6
+etiketler: [Güneş, manyetik alan, plazma, güneş lekesi, yeniden bağlanma]
+---
+
+import PlazmaHalkalari from '@/components/astronomi/PlazmaHalkalari.astro';
+
+<PlazmaHalkalari geri={{ ad: 'Güneş Sistemi', url: '/astronomi/gunes-sistemi/' }}>
+
+## Ne görüyorum?
+
+Güneş'in dış atmosferi, taç (corona). Bir milyon derece civarında, gözün görmediği uzak morötesinde parlıyor. Mavi rengi ben seçtim; bu ışığın gözümüzde bir rengi yok.
+
+Halkaların her teli bir manyetik alan çizgisi. Bir ayağı alanın dışarı çıktığı lekede, öbürü içeri girdiği lekede.
+
+## Plazma neden telin dışına çıkmıyor?
+
+Bu sıcaklıkta gaz iyonlaşmış durumda: elektronlar ve protonlar ayrı geziyor. Yüklü bir taneciğe manyetik alanda etkiyen kuvvet
+
+$$\vec F = q\,\vec v \times \vec B$$
+
+Bu kuvvet hıza dik. Alana dik yöndeki hızı döndürüp duruyor, alan boyunca olan hıza ise hiç dokunmuyor. Tanecik çizginin çevresinde sarmal çizerek ilerliyor. Sarmalın yarıçapı
+
+$$r = \frac{m v_{d}}{q B}$$
+
+Burada $v_d$ hızın alana dik kısmı. Bir milyon derecede bir proton için $v_d$ yaklaşık 130 km/s, taçtaki alan 0,01 tesla civarında. Yarıçap 13 santimetre kadar çıkıyor. Halkanın boyu ise yüz bin kilometre. Plazma çizgiye boncuk gibi dizili kalıyor.
+
+## Çizgileri nasıl buluyorum?
+
+Taçta manyetik basınç gazın basıncından çok büyük, o yüzden biçimi alan belirliyor. En sade durumu alıyorum: taçta akım yok, alan en düşük enerjisinde. O zaman her lekeyi yüzeyin biraz altında duran bir kutup gibi yazabiliyorum:
+
+$$\vec B(\vec r) = \sum_i q_i\,\frac{\vec r - \vec r_i}{|\vec r - \vec r_i|^3}$$
+
+Lekeden başlayıp her adımda $\vec B$ hangi yönü gösteriyorsa o yöne küçük bir adım atıyorum. Ekrandaki 960 tel böyle çıkıyor. Lekeyi sürükleyince hepsini baştan izliyorum.
+
+## Halkalar neden bazen uzaya açılıyor?
+
+Manyetik alanın kaynağı ya da kuyusu yok; bir yerden ne kadar çizgi çıkıyorsa o kadarı bir yere giriyor. Buradaki lekelerin toplamı sıfır değil. Artan çizgilerin eşi Güneş'in öbür yüzünde. Oraya giden teller çok yükseliyor. Gerçekte Güneş'in 2,5 yarıçap uzağında rüzgâr onları çekip uzaya açıyor, ben de orada bırakıyorum.
+
+## Teller neden bir anda parlıyor?
+
+Lekeyi bir başkasının yanından geçirince bazı teller eşini bırakıp başka bir lekeye bağlanıyor. Buna yeniden bağlanma (magnetic reconnection) deniyor. Alan daha düşük enerjili bir düzene geçiyor, aradaki fark ısıya ve harekete dönüyor. Güneş parlamalarının arkasında bu var.
+
+Benim hesabımda alan her an en düşük enerjisinde, yani geçiş hemen oluyor. Güneş'te taç uzun süre eski bağlantıya direniyor, enerji birikiyor, sonra dakikalar içinde boşalıyor.
+
+## Neyi gerçek, neyi göze göre yaptım?
+
+- **Hesaptan gelen:** tellerin biçimi, boyu, hangi lekeye bağlandığı ve Dünya'nın büyüklüğü.
+- **Hızlandırdığım:** zaman yaklaşık 200 kat hızlı akıyor.
+- **Göze göre ayarladığım:** parlaklık, tellerin kalınlığı, yüzeyin dokusu ve yıldızlar. Gerçek bir morötesi fotoğrafta yıldızlar bu kadar seçilmez.
+- **Lekelerin yeri:** ben koydum, belli bir günün Güneş'i değil.
+
+</PlazmaHalkalari>
