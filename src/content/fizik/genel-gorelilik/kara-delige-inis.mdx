@@ -1,11 +1,11 @@
 ---
 baslik: Kara deliğe iniş
-ozet: Kara deliğin yanında zaman neden yavaşlıyor? İki ayna ve bir ışıktan başlayıp adım adım ufka kadar gidiyorum, sonunda 1 saat bekleyip 7 yıl sonrasına dönüyorum.
+ozet: Kara deliğin yanında zaman neden yavaşlıyor? Dünya'da ölçülen saat farkından başlıyorum, Einstein'ın hızlanan roketinden geçip ufka kadar iniyorum. Sonunda 1 saat bekleyip 7 yıl sonrasına dönüyorum.
 duzen: yuzey
 seviye: giris
 sira: 4
 onceki: fizik/genel-gorelilik/uzayi-buk
-etiketler: [genel görelilik, zaman genleşmesi, kara delik, olay ufku, Schwarzschild]
+etiketler: [genel görelilik, zaman genleşmesi, eşdeğerlik ilkesi, kara delik, olay ufku, Schwarzschild]
 ---
 
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
@@ -14,65 +14,58 @@ import ZamanAnlatimi from '@/components/gorelilik/ZamanAnlatimi.astro';
 <SahneSayfa ad="Kara deliğe iniş" geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
 <ZamanAnlatimi slot="sahne" />
 
-## Bütün hikâye tek formülde
+## Roketten formüle
 
-Işık saatinin aynaları arası $L$, ışık hızı 1 olsun. Duran saatte bir tık $L$ kadar sürüyor. Saat $v$ hızıyla giderken bir tık $t$ sürsün. Bu sürede ayna yana $v t$ ilerliyor, ışık ise eğik yolda $t$ kadar yol alıyor. Dik üçgende
+Roketin tabanı ile tavanı arası $h$, ivmesi $g$ olsun. Işık tavana $h/c$ sürede varıyor. Bu sırada tavan $v = g h / c$ kadar hızlanmış oluyor. Kaçan birine ışıklar $v/c$ oranında seyrek varıyor (Doppler). Yani tavandaki, tabandaki saati şu kadar yavaş görüyor:
 
-$$t^2 = L^2 + (v t)^2 \quad\Rightarrow\quad t = \frac{L}{\sqrt{1 - v^2}}$$
+$$\frac{\Delta t}{t} = \frac{v}{c} = \frac{g h}{c^2}$$
 
-Yani giden saat $\sqrt{1 - v^2}$ kat yavaş işliyor.
+Eşdeğerlik ilkesi (equivalence principle) aynı sayının yerde duran oda için de geçerli olduğunu söylüyor. $g = 9{,}8\ \mathrm{m/s^2}$ ve $h = 1\ \mathrm{m}$ koyunca $1{,}1 \times 10^{-16}$ çıkıyor, günde 9 pikosaniye. Pound ve Rebka bunu 1960'ta 22,5 metrelik bir kulede ışığın frekansından ölçtü. 2010'da atom saatleriyle 33 santimetrede de görüldü.
 
-Kara deliğin yanında yerinde duran biri, akan uzaya göre akıntının hızıyla gidiyor: $v = b = \sqrt{2/r}$. Yerine koyunca
+## Kat kat toplayınca
 
-$$\sqrt{1 - b^2} = \sqrt{1 - \frac{2}{r}}$$
+Kara delikte çekim her katta farklı. $r$'de yerinde duran birinin hissettiği ivmeyi genel görelilik veriyor. Uzunluğu $GM/c^2$ biriminde ölçüyorum, ufuk $r = 2$'de. $a$ saatin uzaktakine göre hızı olsun. Her küçük kat bir öncekini $g h$ kadar büyüttüğü için
 
-Genel göreliliğin yerinde duran saat için verdiği sonuç tam olarak bu. Uzunlukları $GM/c^2$ biriminde ölçüyorum, ufuk $r = 2$'de.
+$$\frac{da}{a} = \frac{dr}{r^2\left(1 - \frac{2}{r}\right)}$$
 
-**1 saat = 7 yıl** için bu sayının 61 binde bir olması gerekiyor. O zaman $r - 2$ on milyarda beş kadar çıkıyor. M87* gibi ufku 19 milyar km uzakta olan bir delikte bu yalnız 5 km demek. Yıldızlararası'nda aynı oran bir gezegende yaşanıyor; bunun için o delik neredeyse en yüksek hızla dönüyor. Benimki dönmüyor.
+Uzakta $a = 1$. Oradan içeri doğru toplayınca
 
-## Uzay akar mı?
+$$a = \sqrt{1 - \frac{2}{r}}$$
 
-Genel görelilikte aynı uzay-zamanı farklı koordinatlarla yazabiliyorum. Çok uzaktan kendini boşluğa bırakmış birinin saatini zaman olarak seçersem kara deliğin denklemi şu hâli alıyor (Painlevé ve Gullstrand, 1921–22):
+Dördüncü adımdaki eğri bu. $r = 2$'de sıfır oluyor.
 
-$$ds^2 = -dT^2 + (dr + b\,dT)^2 + r^2 d\Omega^2, \qquad b = \sqrt{\frac{2}{r}}$$
+## 1 saat = 7 yıl
 
-Uzunluğu $GM/c^2$ biriminde ölçüyorum, ışık hızı 1. $dr + b\,dT$ terimi "içeri $b$ hızıyla akan bir zeminin üstündeyim" diyor. Aynı anda ölçtüğüm uzay dümdüz, bütün eğrilik bu akışta. Yani akan nehir bir benzetme değil, denklemin bir okunuşu. Tek okunuşu da değil: başka bir saat seçseydim başka bir resim çizerdim, ama ışığın gittiği yer değişmezdi.
+Bunun için $a$'nın 61 binde bir olması gerekiyor. O zaman $r - 2$ on milyarda beş kadar çıkıyor. M87* gibi ufkunun yarıçapı 19 milyar km olan bir delikte bu yalnız 5 km demek. Yıldızlararası'nda aynı oran bir gezegende yaşanıyor; bunun için o delik neredeyse en yüksek hızla dönüyor. Benimki dönmüyor.
 
-Çizgiler o akışla düşen noktalar. $r = 2$'de $b = 1$: akış ışık hızına ulaşıyor. Ufuk bu.
+## Işık ufuktan neden çıkamıyor?
 
-## Işık neden çıkamıyor?
+Zamanı, uzaktan durgun bırakılıp düşen birinin saatiyle ölçersem dışa doğru yolladığım ışık için
 
-Işık bulunduğu uzayın içinde her yöne aynı hızla gidiyor. Dışa doğru yolladığım ışık için
+$$\frac{dr}{dT} = 1 - \sqrt{\frac{2}{r}}$$
 
-$$\frac{dr}{dT} = 1 - b$$
+Uzakta 1'e yakın, yani ışık hızı. Ufukta sıfır: ışık dışa gidiyor ama $r$'si değişmiyor. İçeride eksi: dışa yollanan ışığın bile $r$'si küçülüyor. Yanından geçen biri ışığın hızını yine $c$ ölçer; değişen, merkeze göre nereye vardığı. Altıncı adımdaki üç ışık bu denklemden geliyor.
 
-- **Uzakta** $b$ küçük, küre neredeyse düzgün büyüyor.
-- **Ufukta** $1 - b = 0$. Işık bütün gücüyle dışa gidiyor ve olduğu yerde kalıyor. Ufukta yolladığım ışığı zaman ilerledikçe orada asılı görebiliyorum.
-- **İçeride** $1 - b < 0$. Dışa yolladığım ışık bile içeri gidiyor.
+Hiçbir şey ışığı geçemediği için ufkun içinde ne yaparsam yapayım merkeze gidiyorum. Orada "merkezden kaçayım" demek, dışarıda "yarından kaçayım" demek gibi.
 
-Uzayın ışıktan hızlı akması göreliliğe aykırı değil. Kural, yan yana iki şeyin birbirini ışıktan hızlı geçemeyeceği; bir ışığı yanından geçen hiçbir şey yok.
+## Arkadaşım beni neden donmuş görüyor?
 
-## Arkadaşım saatimi neden yavaş görüyor?
+Düşerken eşit aralıklarla ışık yolluyorum. $r$'den yolladığım ışıkların arası ona varınca şu kadar açılıyor:
 
-Ona eşit aralıklarla ışık yolluyorum. Her ışık bir öncekinden biraz daha derinden, daha hızlı bir akıntıya karşı yola çıkıyor. O yüzden aralıkları açılıyor ve ona seyrek varıyorlar. Düşerken her küçük $dT$ için
+$$\frac{dT_{varış}}{dT} = \frac{1}{1 - \sqrt{2/r}}$$
 
-$$\frac{dT_{varış}}{dT} = \frac{1}{1 - b}$$
-
-Bu sayı ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık ona hiç varmıyor, ama benim saatimde o an sıradan bir an. Işık aynı nedenle kızarıyor: ışığın bir titreşimi de bir saat vuruşu.
-
-## İçeride merkez neden kaçınılmaz?
-
-Hiçbir şey ışığı geçemiyor. Ufkun içinde dışa yolladığım ışık bile merkeze gidiyorsa ben ne yaparsam yapayım merkeze gidiyorum. Orada "merkezden kaçayım" demek, dışarıda "yarından kaçayım" demek gibi. Merkez bir yer olmaktan çıkıp geleceğim oluyor.
+Ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık ona hiç varmıyor, ama benim saatimde o an sıradan bir an. Işığımın kızarması da aynı şey: ışığın bir titreşimi de bir saat vuruşu.
 
 ## Ben evrenin sonunu görür müyüm?
 
-Çok söylenen bir şey bu, ama düşen biri için yanlış. Arkadaşımdan bana gelen ışık akıntıyla aynı yöne gidiyor, yalnız ben de ondan kaçıyorum. Onun saatini $1/(1+b)$ hızıyla işliyor görüyorum, ufukta tam yarı hızda. Merkeze kadar gördüğüm süre sonlu.
+Çok söylenen bir şey bu, ama düşen biri için yanlış. Ben arkadaşımın ışığından kaçtığım için onun saatini hızlanmış değil, yavaşlamış görüyorum; ufku geçerken tam yarı hızda. Merkeze kadar gördüğüm süre sonlu. Onu hızlanmış görmem için düşmemem, ufkun üstünde asılı durmam gerekiyor.
 
 ## Neyi gerçek, neyi göze göre yaptım?
 
-- **Hesaptan gelen:** akış hızı, ışığın biçimi ve rengi, iki saat, varış anları. Işık yollarını denklemi adım adım çözerek buluyorum.
-- **Kara delik:** M87* kadar ağır, 6,5 milyar Güneş. Dönmüyor; gerçek kara delikler dönüyor.
+- **Hesaptan gelen:** bütün saatlerin hızı, roketin hareketi ve ışıkların varışı, eğri, süreler, uzaklıklar.
+- **Abarttığım:** roketin ivmesi. Gerçek bir rokette fark gözle görülmeyecek kadar küçük. Üçüncü adımda saatlerin farkı da göze göre.
+- **Kara delik:** son üç adımda M87* kadar ağır, 6,5 milyar Güneş. Dönmüyor; gerçek kara delikler dönüyor.
 - **Uzaklıklar:** ufka kalan yolu $r$ farkı olarak yazdım; oraya cetvel uzatan biri daha büyük bir sayı ölçer.
-- **Göze göre ayarladığım:** parlaklıklar, noktaların sayısı, ışığın kaybolma hızı. Arkadaşımın gördüğü saatim gerçekte çok daha çabuk söner.
+- **Yavaşlattığım:** arkadaşımın gördüğü saatimin sönmesi. Gerçekte çok daha çabuk kaybolur.
 
 </SahneSayfa>

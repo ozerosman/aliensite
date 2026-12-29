@@ -1,37 +1,35 @@
 ---
-// ZAMAN NEDEN YAVAŞLAR (v0.93.0): adım adım anlatım; son adım serbest sahne (AkanUzay). SahneSayfa'nın "sahne" yuvasına konur.
+// ZAMAN NEDEN YAVAŞLAR (v0.94.0): adım adım anlatım. SahneSayfa'nın "sahne" yuvasına konur.
 // Çizim scripts/gorelilik/zaman-anlatim.ts, hesap zaman-hesap.ts. Adım eklemek: buraya bir data-adim, oraya bir çizici.
-import AkanUzay from './AkanUzay.astro';
-const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, bekle, dön', 'Ufuk', 'Son görüntü', 'Serbest'];
+const adlar = ['Dünya’daki iki saat', 'Hızlanan roket', 'Roket = yer', 'Kara deliğe doğru', 'Git, bekle, dön', 'Ufuk', 'Son görüntü'];
 ---
 <div class="za" data-zaman-anlatim>
   <canvas class="za-tuval" data-tahta role="img" aria-label="Anlatımın çizimi. Yukarı ve aşağı ok tuşları adımdaki değeri değiştirir."></canvas>
-  <div class="za-serbest" data-serbest hidden><AkanUzay /></div>
   <section class="za-yazi">
     <article data-adim>
-      <h2>Önce bir saat lazım</h2>
-      <p>Kara deliğin yanında zaman yavaşlıyor. Bunun <b>neden</b> olduğunu görmek için içi görünen bir saat lazım.</p>
-      <p>İki ayna al, aralarına bir ışık koy. Işık gidip geliyor, her çarpışta saat bir kez tıklıyor.</p>
-      <p>Bu saatin güzel yanı şu: ışığın hızı hiçbir zaman değişmiyor. Tık gecikiyorsa tek bir nedeni olabilir, <b>ışığın yolu uzamıştır</b>.</p>
+      <h2>Yukarıdaki saat hızlı gidiyor</h2>
+      <p>Bu bir varsayım değil, ölçülmüş bir şey. İki eş atom saatinden birini yükseğe koyunca yukarıdaki ileri gidiyor.</p>
+      <p>Fark Dünya'da çok küçük, çünkü Dünya hafif. Kara delikte aynı etki yılları yutacak kadar büyüyor. Ama nedeni aynı.</p>
+      <p class="za-yap">Üstteki saati tutup yukarı çek.</p>
+      <p class="za-kucuk">Sayılar yalnız yükseklikten gelen fark. Uydunun hızı ayrıca biraz yavaşlatıyor.</p>
     </article>
     <article data-adim hidden>
-      <h2>Saat hareket edince</h2>
-      <p>Aynı saati yana doğru götür. Işık karşı aynaya varana kadar ayna ilerlemiş oluyor. Işık ona yetişmek için eğik gidiyor.</p>
-      <p>Eğik yol dik yoldan uzun. Işık da hızlanamıyor. O yüzden <b>giden saat daha seyrek tıklıyor</b>.</p>
-      <p>Saatle birlikte giden biri bir tuhaflık sezmez, onun kalbi de aynı oranda yavaşlar.</p>
-      <p class="za-yap">Alttaki noktayı çekip saati hızlandır.</p>
+      <h2>Nedeni: hızlanan bir roket</h2>
+      <p>Kütleçekimini bir an unut. Boş uzayda hızlanan bir roket düşün. Tabandaki lamba, kendi saatinin her tıkında yukarı bir ışık yolluyor.</p>
+      <p>Işık yoldayken roket hızlanıyor, tavan ondan <b>kaçıyor</b>. Işığın yetişmesi her seferinde uzuyor.</p>
+      <p>Tavandaki kişi ışıkları seyrek alıyor. Onun gözünde <b>tabandaki saat yavaş</b>.</p>
     </article>
     <article data-adim hidden>
-      <h2>Kara delik uzayı içeri akıtıyor</h2>
-      <p>Einstein'ın denklemi kara delik için şöyle okunabiliyor: çevredeki uzay bir nehir gibi içeri akıyor. Uzakta yavaş, yaklaştıkça hızlı.</p>
-      <p>Kendini bırakırsan suya düşen yaprak gibi akıntıyla gidersin. Çevrendeki uzaya göre duruyorsun, o yüzden hiçbir şey hissetmezsin.</p>
+      <h2>Yerde durmak da aynı şey</h2>
+      <p>Roketteki kişinin ayakları zemine basıyor, bıraktığı top yere düşüyor. Yerdeki odada da aynısı oluyor.</p>
+      <p>Einstein'ın büyük fikri şu: penceresiz küçük bir odada, hangisinde olduğunu <b>hiçbir deneyle</b> anlayamazsın.</p>
+      <p>O zaman saatler için de fark olamaz. Rokette alttaki saat yavaşsa yerde de alttaki saat yavaştır. İlk adımda ölçülen fark buradan geliyor.</p>
     </article>
     <article data-adim hidden>
-      <h2>Yerinde durmak, yüzmektir</h2>
-      <p>Şimdi düşmemek için motoru çalıştır. Uzaktan bakan seni duruyor sanır. Oysa uzay altından akıyor, sen ona karşı yüzüyorsun.</p>
-      <p>Yani uzaya göre <b>hareket ediyorsun</b>. Hareket eden saatin ışığı eğik gidiyordu. Aynı zikzak yine karşında.</p>
-      <p>Kara deliğin yanında zamanın yavaşlaması bu: akıntı hızlandıkça ışığın yolu uzuyor, saatin gecikiyor.</p>
-      <p class="za-yap">Gemiyi kara deliğe doğru sürükle.</p>
+      <h2>Kat kat aşağı, kara deliğe</h2>
+      <p>Her kat, bir üsttekinden biraz yavaş. Kara deliğe inerken katlar bitmiyor ve her katta çekim daha güçlü. Küçük farklar üst üste <b>çarpılıyor</b>.</p>
+      <p>Eğri, yerinde duran bir saatin hızını gösteriyor. Uzakta 1'e yakın, ufka yaklaştıkça sıfıra iniyor.</p>
+      <p class="za-yap">Saatini kara deliğe doğru sürükle.</p>
     </article>
     <article data-adim hidden>
       <h2>Git, bekle, dön</h2>
@@ -43,23 +41,16 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
     </article>
     <article data-adim hidden>
       <h2>Ufuk ne?</h2>
-      <p>Akıntı hızlana hızlana bir yerde ışık hızına ulaşıyor. O yer <b>ufuk</b>. Orada bir duvar yok, yüzey yok.</p>
-      <p>Üç ayrı yerden dışa doğru ışık yolla. Dışarıdaki akıntıyı yeniyor. Ufuktaki bütün hızıyla yüzüyor ama yerinden kıpırdayamıyor. İçerideki geri sürükleniyor.</p>
+      <p>Saatin hızının sıfıra indiği yer <b>ufuk</b>. Orada duvar ya da yüzey yok. Özelliği şu: orada yerinde durmak için ışık hızı gerekiyor.</p>
+      <p>Üç yerden dışa doğru ışık yolla. Dışarıdaki uzaklaşıyor. Ufuktaki yerinde kalıyor. İçerideki, dışa yollandığı hâlde merkeze gidiyor.</p>
       <p>Işığın çıkamadığı yerden hiçbir şey çıkamıyor. Kara deliğin karanlığı bu.</p>
     </article>
     <article data-adim hidden>
       <h2>Arkadaşın seni nasıl görüyor?</h2>
       <p>Bu sefer motoru kapat ve düş. Düşerken saatin her vuruşunda arkadaşına bir ışık yolluyorsun. Işıklar dik çizgiler.</p>
-      <p>Derinden çıkan ışık akıntıyla daha çok boğuşuyor, geç kalıyor. Çizgilerin arası açıldıkça arkadaşın saatini <b>yavaşlıyor</b> görüyor. Işığın da kızarıp sönüyor.</p>
+      <p>Ne kadar derinden yollarsan ışığın çıkması o kadar uzun sürüyor. Çizgilerin arası açıldıkça arkadaşın saatini <b>yavaşlıyor</b> görüyor. Işığın da kızarıp sönüyor.</p>
       <p>Senin için ufku geçmek sıradan bir an. Ama o anın ışığı çıkamadığı için arkadaşın onu hiç görmüyor. Sende her şey bitmişken o seni hâlâ ufkun önünde görüyor.</p>
       <p class="za-dugme"><button type="button" class="za-ince" data-tekrar>Yeniden düş</button></p>
-    </article>
-    <article data-adim hidden>
-      <h2>Şimdi kendin gez</h2>
-      <p>Az önceki akıntının üç boyutlusu. Çizgiler içeri akan uzay, turuncu kenarlı küre ufuk.</p>
-      <p class="za-yap">Bir yere tıkla, oradan her yöne ışık çıksın.</p>
-      <p>Önce uzağa, sonra ufkun kıyısına, sonra kürenin içine tıkla. Uzaktaki ışık büyüyüp kaçıyor, içerideki küçülüp yok oluyor.</p>
-      <p class="za-kucuk">Boşluğu sürükleyince dönüyor, tekerlekle yaklaşıyorsun.</p>
     </article>
     <nav class="za-nav"><button type="button" data-geri>Geri</button><ol>{adlar.map((a, i) => <li><button type="button" data-git aria-label={`${i + 1}. ${a}`} title={a}></button></li>)}</ol><button type="button" class="za-ileri" data-ileri>İleri</button></nav>
   </section>
@@ -68,7 +59,7 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
 <style is:global>
   .za { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 65% 45%, #0b1226, #04060d 75%); --kor: #ffc987; }
   .sp:has(.za) .sp-bas h1 { font-size: 1.05rem; font-weight: 500; color: #a8b2c8; } .sp:has(.za) .sp-bas { display: flex; gap: 1rem; align-items: baseline; }
-  .za-tuval, .za-serbest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; } .za-serbest[hidden] { display: none; }
+  .za-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   .za-yazi { position: absolute; left: 0; top: calc(var(--ust, 74px) + 66px); bottom: 0; width: 410px; box-sizing: border-box; padding: 0 20px 22px 26px; display: flex; flex-direction: column; overflow: auto; }
   .za-yazi article { flex: 1; } .za-yazi article[hidden] { display: none; } .za-yazi h2 { margin: 0 0 0.8rem; padding: 0; border: 0; font-size: 1.75rem; line-height: 1.2; } .za-yazi p { margin: 0 0 0.85rem; font-size: 1.14rem; line-height: 1.52; color: #e3e8f4; } .za-yazi b { color: #fff; font-weight: 650; }
   .za-yazi .za-yap { color: var(--kor); } .za-yazi .za-kucuk { font-size: 0.95rem; color: #a8b2c8; line-height: 1.45; }
@@ -76,7 +67,6 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
   .za-yazi [data-bekle] { font-size: 1.15rem; color: #10131c; background: var(--kor); border-radius: 999px; padding: 0.45rem 1.2rem; font-weight: 600; } .za-yazi .za-ince { margin-top: 0.8rem; color: var(--kor); border-bottom: 1px solid currentColor; font-size: 1.02rem; }
   .za-nav { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.8rem; padding-top: 0.8rem; font-size: 1.12rem; } .za-nav ol { list-style: none; display: flex; margin: 0; padding: 0; } .za-nav li { margin: 0; padding: 0; } .za-nav li button { display: grid; place-items: center; width: 20px; height: 30px; } .za-nav li button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #4a556e; } .za-nav li button[data-gecti]::before { background: #a9b6d2; } .za-nav li button[aria-current='step']::before { background: var(--kor); width: 13px; height: 13px; }
   .za-yazi .za-ileri { color: #10131c; background: #fff; border-radius: 999px; padding: 0.4rem 1.1rem; font-weight: 600; white-space: nowrap; } .za-nav button:disabled { opacity: 0.3; cursor: default; }
-  .za .za-serbest { left: 400px; width: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 110px); mask-image: linear-gradient(to right, transparent, #000 110px); } [data-defter-acik] .za-serbest { left: 370px; }
   [data-defter-acik] .za-yazi { width: 375px; } [data-defter-acik] .za-yazi p { font-size: 1.02rem; }
 </style>
 
@@ -84,7 +74,6 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
   import { sayfada } from '../../scripts/sayfa';
   sayfada(() => document.querySelectorAll<HTMLElement>('[data-zaman-anlatim]:not([data-hazir])').forEach(async (kok) => {
     kok.dataset.hazir = '';
-    kok.addEventListener('serbest', async () => { const a = kok.querySelector<HTMLElement>('[data-akan-uzay]:not([data-hazir])'); if (!a) return; a.dataset.hazir = ''; const { kur } = await import('../../scripts/gorelilik/akan-sahne'); if (a.isConnected && !kur(a)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', ''); });
     const { kur } = await import('../../scripts/gorelilik/zaman-anlatim');
     if (kok.isConnected && !kur(kok)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', '');
   }));

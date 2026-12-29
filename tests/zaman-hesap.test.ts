@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bekle, isikYeri, kmYaz, sureYaz, yavaslama, RG_KM } from '../src/scripts/gorelilik/zaman-hesap.ts';
-import { RA, ulasma } from '../src/scripts/gorelilik/akan-uzay.ts';
+import { RA, RG_KM, TAU_UFUK, X2, bekle, dunyaFarki, gorulen, isikYeri, kmYaz, rTau, roketVaris, sureYaz, ulasma, yavaslama } from '../src/scripts/gorelilik/zaman-hesap.ts';
 const yakin = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
-test('ışık saati tam sonucu veriyor: kök(1 − 2/r)', () => { for (const r of [2.1, 3, 6, 50]) yakin(yavaslama(r), Math.sqrt(1 - 2 / r)); });
+test('Dünya: 1 metrede günde 9,4 pikosaniye, GPS yüksekliğinde 45,7 mikrosaniye', () => { yakin(dunyaFarki(0.001) * 1e12, 9.43, 0.05); yakin(dunyaFarki(20184) * 1e6, 45.7, 0.2); });
+test('roket: tavana varış aralığı X2 kat açılıyor, ışık yolu dış çerçevede doğru', () => { yakin(roketVaris(0.4) - roketVaris(0.2), 0.2 * X2); const a = 0.3, b = roketVaris(a) / X2; yakin(Math.sinh(b) * X2 - Math.sinh(a), Math.cosh(b) * X2 - Math.cosh(a)); });
+test('küçük katları üst üste koymak kök(1 − 2/r) veriyor', () => { let l = 0; const n = 200000, u0 = 1 / 3, h = u0 / n; for (let i = 0; i < n; i++) { const u = (i + 0.5) * h; l -= h / (1 - 2 * u); } yakin(Math.exp(l), yavaslama(3), 1e-6); });
+test('arkadaş ufuk anını hiç görmüyor', () => { assert.equal(gorulen(5), null); for (const T of [20, 40, 60]) { const q = gorulen(T)!; assert.ok(q < TAU_UFUK); yakin(q + ulasma(rTau(q)), T); } });
 test('bekleme çarpanı aynı hesap', () => yakin(bekle(4 * RG_KM), 1 / yavaslama(6)));
 test('1 saat = 7 yıl için ufka yaklaşık 5 km', () => { const y = bekle(5.1) / 8766; assert.ok(y > 6.9 && y < 7.1, `${y}`); assert.equal(sureYaz(bekle(5.1)), '7 yıl'); });
 test('ışık: ufukta duruyor, içeride düşüyor, dışarıda varış süresi doğru', () => { yakin(isikYeri(2, 6), 2, 1e-9); assert.equal(isikYeri(1.15, 6), 0); yakin(isikYeri(6, ulasma(6)), RA, 1e-2); });
