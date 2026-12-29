@@ -155,4 +155,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.90.0 | Kara deliğe iniş | `83056a0` |
 | v0.91.0 | İki saat, bir düşüş | `f302e73` |
 | v0.91.1 | Yüzdeler rakamla | `7857f0d` |
-| v0.92.0 | Akan uzay | (birleşince) |
+| v0.92.0 | Akan uzay | `c1fa402` |
