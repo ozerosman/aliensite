@@ -578,12 +578,68 @@ export function kur(kok: HTMLElement): void {
     }
   }
 
-  // Oynatım döngüsü (kare hızı ekrandan bağımsız, dt birikimli; anim kapalıysa durur)
+  // ---------------------------------------------------------------- etkileşimler
+  const oynatBtn = kok.querySelector<HTMLButtonElement>('[data-is="oynat"]');
+  const yonButonlar = Array.from(kok.querySelectorAll<HTMLButtonElement>('[data-yon]'));
+  const olcBtn = kok.querySelector<HTMLButtonElement>('[data-is="olc"]');
+  const gercekTBtn = kok.querySelector<HTMLButtonElement>('[data-is="gercek-t"]');
+
+  const gKappa = kok.querySelector<HTMLInputElement>('[data-g="kappa"]');
+  const oKappa = kok.querySelector<HTMLOutputElement>('[data-o="kappa"]');
+  const gK = kok.querySelector<HTMLInputElement>('[data-g="K"]');
+  const oK = kok.querySelector<HTMLOutputElement>('[data-o="K"]');
+  const gOm = kok.querySelector<HTMLInputElement>('[data-g="omega0"]');
+  const oOm = kok.querySelector<HTMLOutputElement>('[data-o="omega0"]');
+  const gT = kok.querySelector<HTMLInputElement>('[data-g="tTahmin"]');
+  const oT = kok.querySelector<HTMLOutputElement>('[data-o="tTahmin"]');
+  const gKutle = kok.querySelector<HTMLInputElement>('[data-g="kutle"]');
+  const gKappaSu = kok.querySelector<HTMLInputElement>('[data-g="kappaSu"]');
+
+  function dugmeGuncelle() {
+    if (oynatBtn) {
+      oynatBtn.setAttribute('aria-pressed', String(durum.oynuyor));
+      oynatBtn.textContent = durum.oynuyor ? 'Duraklat' : 'Oynat';
+    }
+    for (const b of yonButonlar) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.yon) === durum.yon));
+    }
+    if (gercekTBtn) {
+      gercekTBtn.setAttribute('aria-pressed', String(durum.gercekTGoster));
+      gercekTBtn.textContent = durum.gercekTGoster ? 'κ / 2π’yi gizle' : 'κ / 2π’yi göster';
+    }
+    if (olcBtn) {
+      olcBtn.disabled = olcumSuruyor;
+    }
+  }
+
+  function olcumBaslat() {
+    olcumIsId++;
+    olcumSuruyor = true;
+    olcumNoktalari = [];
+    durum.gercekTGoster = false;
+    dugmeGuncelle();
+    if (olcumBilgiEl) {
+      olcumBilgiEl.textContent = `5 frekansta (κ = ${trSayi(durum.kappa, 2)}, K = ${trSayi(durum.K, 2)}) ölçüm başladı…`;
+    }
+    tayfCiz();
+    isci.postMessage({
+      tip: 'olc',
+      isId: olcumIsId,
+      kappa: durum.kappa,
+      K: Math.min(K_MAKS, durum.K),
+      frekanslar: [0.02, 0.03, 0.04, 0.05, 0.07],
+    });
+  }
+
+  // Oynatım döngüsü (kare hızı ekrandan bağımsız, dt birikimli; anim kapalıysa veya duraksa çalışmaz)
   const dongu = donguKur({
     eleman: kok,
-    otomatik: true,
+    otomatik: false,
     adim: (dt) => {
-      if (!animAcik() || !durum.oynuyor || kareler.length < 2) return;
+      if (!animAcik() || !durum.oynuyor || kareler.length < 2) {
+        dongu.durdur();
+        return;
+      }
       const hizKareSn = 14;
       durum.kareKonum += durum.yon * -1 * hizKareSn * dt;
       if (durum.kareKonum >= kareler.length - 1) {
@@ -595,6 +651,168 @@ export function kur(kok: HTMLElement): void {
       isinCiz();
     },
   });
+
+  function donguDurumuAyarla() {
+    if (durum.oynuyor && animAcik() && kareler.length >= 2) {
+      dongu.baslat();
+    } else {
+      dongu.durdur();
+    }
+  }
+
+  // Worker'dan yanıt geldiğinde oynatımı başlat ve ölçüm düğmesini aç
+  const eskiOnMessage = isci.onmessage;
+  isci.onmessage = (e: MessageEvent<IsciYanit>) => {
+    eskiOnMessage?.call(isci, e);
+    if (e.data.tip === 'paket-bitti' && e.data.isId === paketIsId) {
+      donguDurumuAyarla();
+    } else if (e.data.tip === 'olc-bitti' && e.data.isId === olcumIsId) {
+      dugmeGuncelle();
+    }
+  };
+
+  // Düğmeler
+  const onKokTikla = (e: MouseEvent) => {
+    const hedef = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+    if (!hedef) return;
+
+    if (hedef.dataset.yon === '-1' || hedef.dataset.yon === '1') {
+      durum.yon = hedef.dataset.yon === '-1' ? -1 : 1;
+      dugmeGuncelle();
+      dalgaCiz();
+      return;
+    }
+
+    const islem = hedef.dataset.is;
+    if (islem === 'oynat') {
+      durum.oynuyor = !durum.oynuyor;
+      dugmeGuncelle();
+      donguDurumuAyarla();
+      dalgaCiz();
+    } else if (islem === 'hesapla') {
+      paketHesapla();
+    } else if (islem === 'olc') {
+      olcumBaslat();
+    } else if (islem === 'gercek-t') {
+      durum.gercekTGoster = !durum.gercekTGoster;
+      dugmeGuncelle();
+      if (durum.gercekTGoster && olcumBilgiEl) {
+        const gercekT = durum.kappa / (2 * Math.PI);
+        const farkYuzde = (Math.abs(durum.tTahmin - gercekT) / gercekT) * 100;
+        olcumBilgiEl.textContent =
+          `Tahminin T = ${trSayi(durum.tTahmin, 4)} · Gerçek κ/(2π) = ${trSayi(gercekT, 4)} (fark %${trSayi(farkYuzde, 1)})`;
+      }
+      tayfCiz();
+    }
+  };
+  kok.addEventListener('click', onKokTikla);
+
+  // Uzay-zaman tuvalinde zaman çizgisini sürükleyerek kare gezme
+  let zamanSurukle = false;
+  const zamanAyarla = (clientY: number) => {
+    if (kareler.length < 2) return;
+    const rect = isinTuval.getBoundingClientRect();
+    const ust = 24;
+    const alt = 38;
+    const gh = Math.max(60, rect.height - ust - alt);
+    const oran = Math.max(0, Math.min(1, (clientY - rect.top - ust) / gh));
+    durum.kareKonum = oran * (kareler.length - 1);
+    dalgaCiz();
+    isinCiz();
+  };
+  const onIsinBas = (e: PointerEvent) => {
+    if (kareler.length < 2) return;
+    zamanSurukle = true;
+    durum.oynuyor = false;
+    dugmeGuncelle();
+    dongu.durdur();
+    isinTuval.setPointerCapture(e.pointerId);
+    zamanAyarla(e.clientY);
+  };
+  const onIsinHareket = (e: PointerEvent) => {
+    if (!zamanSurukle) return;
+    zamanAyarla(e.clientY);
+  };
+  const onIsinBirak = (e: PointerEvent) => {
+    if (!zamanSurukle) return;
+    zamanSurukle = false;
+    if (isinTuval.hasPointerCapture(e.pointerId)) {
+      isinTuval.releasePointerCapture(e.pointerId);
+    }
+  };
+  isinTuval.addEventListener('pointerdown', onIsinBas);
+  isinTuval.addEventListener('pointermove', onIsinHareket);
+  isinTuval.addEventListener('pointerup', onIsinBirak);
+  isinTuval.addEventListener('pointercancel', onIsinBirak);
+
+  // Kaydırıcılar (ayar değişince eski ölçüm noktaları silinir)
+  const onKappaGirdi = () => {
+    if (!gKappa) return;
+    durum.kappa = Math.max(0.08, Math.min(0.3, Number(gKappa.value) || 0.2));
+    if (oKappa) oKappa.textContent = trSayi(durum.kappa, 2);
+    olcumNoktalari = [];
+    olcumIsId++;
+    olcumSuruyor = false;
+    durum.gercekTGoster = false;
+    dugmeGuncelle();
+    isinlariHesapla();
+    dalgaCiz();
+    isinCiz();
+    tayfCiz();
+  };
+  const onKGirdi = () => {
+    if (!gK) return;
+    durum.K = Math.max(0.3, Math.min(K_MAKS, Number(gK.value) || K_MAKS));
+    if (oK) oK.textContent = trSayi(durum.K, 2);
+    olcumNoktalari = [];
+    olcumIsId++;
+    olcumSuruyor = false;
+    durum.gercekTGoster = false;
+    dugmeGuncelle();
+    isinlariHesapla();
+    isinCiz();
+    tayfCiz();
+  };
+  const onOmGirdi = () => {
+    if (!gOm) return;
+    durum.omega0 = Math.max(0.02, Math.min(0.07, Number(gOm.value) || 0.05));
+    if (oOm) oOm.textContent = trSayi(durum.omega0, 3);
+    isinlariHesapla();
+    isinCiz();
+    tayfCiz();
+  };
+  const onTGirdi = () => {
+    if (!gT) return;
+    durum.tTahmin = Math.max(0.005, Math.min(0.08, Number(gT.value) || 0.025));
+    if (oT) oT.textContent = trSayi(durum.tTahmin, 4);
+    tayfCiz();
+  };
+  const onParamBitti = () => {
+    paketHesapla();
+  };
+
+  gKappa?.addEventListener('input', onKappaGirdi);
+  gKappa?.addEventListener('change', onParamBitti);
+  gK?.addEventListener('input', onKGirdi);
+  gK?.addEventListener('change', onParamBitti);
+  gOm?.addEventListener('input', onOmGirdi);
+  gOm?.addEventListener('change', onParamBitti);
+  gT?.addEventListener('input', onTGirdi);
+
+  const onGercekGirdi = () => {
+    const m = Number(gKutle?.value);
+    if (Number.isFinite(m) && m > 0) durum.kutleGunes = m;
+    const ks = Number(gKappaSu?.value);
+    if (Number.isFinite(ks) && ks > 0) durum.kappaSu = ks;
+    gercekSicakliklariYaz();
+  };
+  gKutle?.addEventListener('input', onGercekGirdi);
+  gKappaSu?.addEventListener('input', onGercekGirdi);
+
+  const onAyar = () => {
+    donguDurumuAyarla();
+  };
+  window.addEventListener('uzayli:ayar', onAyar);
 
   const onPalet = () => {
     palet = renkler(kok);
@@ -609,17 +827,32 @@ export function kur(kok: HTMLElement): void {
   ro.observe(isinTuval);
   ro.observe(tayfTuval);
 
+  dugmeGuncelle();
   gercekSicakliklariYaz();
   dalgaCiz();
   isinCiz();
   tayfCiz();
   paketHesapla();
-  void olcumSuruyor;
   void VARSAYILAN_L;
   void VARSAYILAN_XP;
 
   ayrilirkenYap(() => {
     dongu.durdur();
+    kok.removeEventListener('click', onKokTikla);
+    isinTuval.removeEventListener('pointerdown', onIsinBas);
+    isinTuval.removeEventListener('pointermove', onIsinHareket);
+    isinTuval.removeEventListener('pointerup', onIsinBirak);
+    isinTuval.removeEventListener('pointercancel', onIsinBirak);
+    gKappa?.removeEventListener('input', onKappaGirdi);
+    gKappa?.removeEventListener('change', onParamBitti);
+    gK?.removeEventListener('input', onKGirdi);
+    gK?.removeEventListener('change', onParamBitti);
+    gOm?.removeEventListener('input', onOmGirdi);
+    gOm?.removeEventListener('change', onParamBitti);
+    gT?.removeEventListener('input', onTGirdi);
+    gKutle?.removeEventListener('input', onGercekGirdi);
+    gKappaSu?.removeEventListener('input', onGercekGirdi);
+    window.removeEventListener('uzayli:ayar', onAyar);
     window.removeEventListener('uzayli:palet', onPalet);
     ro.disconnect();
     isci.terminate();
