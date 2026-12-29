@@ -19,12 +19,37 @@ export type Eleman =
   | { t: 'D'; a: number; b: number; is: number; n: number; rs?: number }
   /** a = artı uç. f(t): açık devre gerilimi; rs: iç direnç; ilim: akım sınırı (CV/CC kaynağı). kenar(t): sonraki süreksizlik anı. */
   | { t: 'V'; a: number; b: number; f: (t: number) => number; rs: number; ilim?: number; kenar?: (t: number) => number }
-  | { t: 'S'; a: number; b: number; kapali: boolean };
+  | { t: 'S'; a: number; b: number; kapali: boolean }
+  /** Transistör. a = kolektör, b = emiter, g = taban; pol −1: PNP. Ebers–Moll, Early ve yüksek akımda düşen kazanç (transistor-fizik.ts ile aynı). */
+  | { t: 'Q'; a: number; b: number; g: number; pol: 1 | -1; is: number; bf: number; br: number; ikf: number; va: number }
+  /** MOSFET. a = savak, b = kaynak, g = kapı; pol −1: P kanal. Kapıdan akım geçmez. */
+  | { t: 'M'; a: number; b: number; g: number; pol: 1 | -1; vth: number; k0: number; theta: number; lambda: number; n: number };
 
 export interface Devre { n: number; el: Eleman[] }
 
 export const VT = 0.025852;
 const GMIN = 1e-12;
+/** Kapalı transistörün kaçağı (kabul): 9 V'ta 9 nA. Datasheet üst sınırları 50 nA – 1 µA. */
+const KACAK = 1e-9;
+
+/** Transistörün akımları ve türevleri (büyüklük cinsinden): x = VBE, y = VBC. */
+function bjtNokta(e: Extract<Eleman, { t: 'Q' }>, x: number, y: number) {
+  const eF = Math.exp(Math.min(x / VT, 80)), eR = Math.exp(Math.min(y / VT, 80)), iF = e.is * (eF - 1), iR = e.is * (eR - 1), gF = (e.is * eF) / VT, gR = (e.is * eR) / VT;
+  const v = x - y, er = v > 0 ? 1 + v / e.va : 1, de = v > 0 ? 1 / e.va : 0, h = iF > 0 ? iF / e.ikf : 0;
+  return { ib: (iF / e.bf) * (1 + h) + iR / e.br, ic: (iF - iR) * er - iR / e.br, bx: (gF / e.bf) * (1 + 2 * h), by: gR / e.br, cx: gF * er + (iF - iR) * de, cy: -gR * er - (iF - iR) * de - gR / e.br };
+}
+/** MOSFET akımı ve türevleri: x = VGS, y = VDS ≥ 0. */
+function mosNokta(e: Extract<Eleman, { t: 'M' }>, x: number, y: number) {
+  const s = 2 * e.n * VT, u = (x - e.vth) / s, vov = u > 30 ? x - e.vth : s * Math.log1p(Math.exp(u)), dv = u > 30 ? 1 : 1 / (1 + Math.exp(-u)), k = e.k0 / (1 + e.theta * vov), dk = (-k * e.theta) / (1 + e.theta * vov);
+  if (y < vov) { const f = vov * y - (y * y) / 2; return { i: k * f, gx: (dk * f + k * y) * dv, gy: k * (vov - y) }; }
+  const er = 1 + e.lambda * (y - vov), f = (vov * vov) / 2;
+  return { i: k * f * er, gx: (dk * f * er + k * vov * er - k * f * e.lambda) * dv, gy: k * f * e.lambda };
+}
+/** Savak ile kaynak yer değiştirince de geçerli: i (a→b yönünde, büyüklük) ve üç uca göre türevler. */
+function mosUc(e: Extract<Eleman, { t: 'M' }>, x: number, y: number) {
+  if (y >= 0) { const q = mosNokta(e, x, y); return { i: q.i, gg: q.gx, ga: q.gy }; }
+  const q = mosNokta(e, x - y, -y); return { i: -q.i, gg: -q.gx, ga: q.gx + q.gy };
+}
 
 export interface Adim { v: Float64Array; akim: Float64Array; yakinsadi: boolean; cc: boolean[] }
 export interface BenzetimDurum {
@@ -32,6 +57,7 @@ export interface BenzetimDurum {
   vo: Float64Array;
   io: Float64Array;
   vd: Float64Array;
+  vd2: Float64Array;
   mod: boolean[];
 }
 
@@ -62,6 +88,7 @@ export class Benzetim {
   private io: Float64Array;
   private mod: boolean[]; // V elemanı CC modunda mı
   private vd: Float64Array; // diyotların son gerilimi (Newton için)
+  private vd2: Float64Array; // transistörün ikinci gerilimi (VBC ya da VDS)
   private A: Float64Array;
   private B: Float64Array;
   private ca: Float64Array;
@@ -86,6 +113,7 @@ export class Benzetim {
     this.vo = new Float64Array(this.ic.length);
     this.io = new Float64Array(this.ic.length);
     this.vd = new Float64Array(this.ic.length);
+    this.vd2 = new Float64Array(this.ic.length);
     this.mod = this.ic.map(() => false);
     const m = Math.max(0, this.n - 1);
     this.A = new Float64Array(m * m);
@@ -104,6 +132,7 @@ export class Benzetim {
     this.io.fill(0);
     this.vo.fill(0);
     this.vd.fill(0);
+    this.vd2.fill(0);
     this.mod.fill(false);
     this.adimSayisi = 0;
     this.ic.forEach((x, k) => {
@@ -118,6 +147,7 @@ export class Benzetim {
       vo: Float64Array.from(this.vo),
       io: Float64Array.from(this.io),
       vd: Float64Array.from(this.vd),
+      vd2: Float64Array.from(this.vd2),
       mod: this.mod.slice(),
     };
   }
@@ -128,6 +158,7 @@ export class Benzetim {
     this.vo.set(d.vo);
     this.io.set(d.io);
     this.vd.set(d.vd);
+    this.vd2.set(d.vd2);
     for (let k = 0; k < this.mod.length; k++) this.mod[k] = d.mod[k];
   }
 
@@ -152,6 +183,11 @@ export class Benzetim {
         };
         /** i: a'dan b'ye giden akım kaynağı (a'dan çıkar, b'ye girer) */
         const I = (a: number, b: number, i: number) => { if (a > 0) B[a - 1] -= i; if (b > 0) B[b - 1] += i; };
+        /** p'den q'ya akan akım g·(V(r) − V(s)): başka bir uçun yönettiği akım */
+        const GK = (p: number, q: number, r: number, s: number, g: number) => {
+          if (p > 0) { if (r > 0) A[(p - 1) * m + (r - 1)] += g; if (s > 0) A[(p - 1) * m + (s - 1)] -= g; }
+          if (q > 0) { if (r > 0) A[(q - 1) * m + (r - 1)] -= g; if (s > 0) A[(q - 1) * m + (s - 1)] += g; }
+        };
         for (let k = 0; k < n - 1; k++) A[k * m + k] += this.yuzer[k + 1] ? 1e-6 : GMIN; // toprağa yolu olmayan düğüm 0 V'a tutulur, yoksa denklem çözülemez
         for (let k = 0; k < this.ic.length; k++) {
           const e = this.ic[k].e;
@@ -189,6 +225,21 @@ export class Benzetim {
               G(e.a, e.b, g); I(e.a, e.b, i - g * vk);
               break;
             }
+            case 'Q': {
+              const x = this.vd[k], y = this.vd2[k], q = bjtNokta(e, x, y), s = e.pol;
+              // taban: B→E ve B→C uçlarına bölünmüş akım; kolektör akımı C→E
+              GK(e.g, 0, e.g, e.b, q.bx); GK(e.g, 0, e.g, e.a, q.by); I(e.g, 0, s * (q.ib - q.bx * x - q.by * y));
+              GK(e.a, 0, e.g, e.b, q.cx); GK(e.a, 0, e.g, e.a, q.cy); I(e.a, 0, s * (q.ic - q.cx * x - q.cy * y));
+              GK(0, e.b, e.g, e.b, q.bx + q.cx); GK(0, e.b, e.g, e.a, q.by + q.cy); I(0, e.b, s * (q.ib + q.ic - (q.bx + q.cx) * x - (q.by + q.cy) * y));
+              G(e.g, e.b, GMIN); G(e.g, e.a, GMIN); G(e.a, e.b, KACAK);
+              break;
+            }
+            case 'M': {
+              const x = this.vd[k], y = this.vd2[k], q = mosUc(e, x, y);
+              GK(e.a, e.b, e.g, e.b, q.gg); GK(e.a, e.b, e.a, e.b, q.ga); I(e.a, e.b, e.pol * (q.i - q.gg * x - q.ga * y));
+              G(e.a, e.b, KACAK);
+              break;
+            }
           }
         }
         const x = this.coz(m);
@@ -200,6 +251,18 @@ export class Benzetim {
         let diyotVar = false;
         for (let k = 0; k < this.ic.length; k++) {
           const e = this.ic[k].e;
+          if (e.t === 'Q') {
+            diyotVar = true;
+            const vc = VT * Math.log(VT / (Math.SQRT2 * e.is)), yx = e.pol * (vy[e.g] - vy[e.b]), yy = e.pol * (vy[e.g] - vy[e.a]), lx = pnjlim(yx, this.vd[k], VT, vc), ly = pnjlim(yy, this.vd2[k], VT, vc);
+            enBuyuk = Math.max(enBuyuk, Math.abs(yx - lx) + Math.abs(lx - this.vd[k]), Math.abs(yy - ly) + Math.abs(ly - this.vd2[k]));
+            this.vd[k] = lx; this.vd2[k] = ly; continue;
+          }
+          if (e.t === 'M') {
+            diyotVar = true;
+            const kis = (y: number, o: number) => o + Math.max(-1.5, Math.min(1.5, y - o)), yx = e.pol * (vy[e.g] - vy[e.b]), yy = e.pol * (vy[e.a] - vy[e.b]), lx = kis(yx, this.vd[k]), ly = kis(yy, this.vd2[k]);
+            enBuyuk = Math.max(enBuyuk, Math.abs(yx - lx) + Math.abs(lx - this.vd[k]), Math.abs(yy - ly) + Math.abs(ly - this.vd2[k]));
+            this.vd[k] = lx; this.vd2[k] = ly; continue;
+          }
           if (e.t !== 'D') continue;
           diyotVar = true;
           const nv = e.n * VT, vcrit = nv * Math.log(nv / (Math.SQRT2 * e.is));
@@ -276,6 +339,8 @@ export class Benzetim {
           i = e.is * (Math.exp(Math.min(vk / nv, 80)) - 1) + GMIN * vk;
           break;
         }
+        case 'Q': i = e.pol * bjtNokta(e, this.vd[k], this.vd2[k]).ic; break;
+        case 'M': i = e.pol * mosUc(e, this.vd[k], this.vd2[k]).i; break;
       }
       this.ak[k] = i;
     }
@@ -364,7 +429,7 @@ export function dcCoz(d: Devre, t = 0): DcSonuc {
 /** Topraktan (0) hiçbir elemanla ulaşılamayan düğümler: 1 */
 export function yuzerler(d: Devre): Uint8Array {
   const kom: number[][] = Array.from({ length: d.n }, () => []), y = new Uint8Array(d.n).fill(1), kuyruk = [0];
-  for (const e of d.el) if (e.a !== e.b) { kom[e.a].push(e.b); kom[e.b].push(e.a); }
+  for (const e of d.el) { if (e.a !== e.b) { kom[e.a].push(e.b); kom[e.b].push(e.a); } if (e.t === 'Q') { kom[e.g].push(e.a, e.b); kom[e.a].push(e.g); kom[e.b].push(e.g); } }
   y[0] = 0;
   while (kuyruk.length) for (const k of kom[kuyruk.pop()!]) if (y[k]) { y[k] = 0; kuyruk.push(k); }
   return y;
@@ -375,6 +440,7 @@ export function analiz(d: Devre): Tani[] {
   const tani: Tani[] = [];
   const kom: number[][] = Array.from({ length: d.n }, () => []);
   for (const e of d.el) {
+    if (e.t === 'Q') { kom[e.g].push(e.a, e.b); kom[e.a].push(e.g); kom[e.b].push(e.g); }
     if (e.a === e.b) continue;
     kom[e.a].push(e.b); kom[e.b].push(e.a);
   }

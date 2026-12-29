@@ -6,6 +6,7 @@
 // - Direnç (Ω) ve süreklilik (Bip): devrede aktif kaynak/üreteç/pil varsa ölçülmez; yoksa siyah probun düğümü
 //   referans (0) olacak biçimde ayrı bir Devre kurulur (böylece cozucu.ts'teki 1 µS yüzer kaçağı paralel girmez)
 //   ve problar arasına 1 V / 100 Ω test kaynağı konup dcCoz çalıştırılır.
+import { yariIletken } from './yari-iletken.ts';
 import { Benzetim, dcCoz, type Devre, type Eleman, type Tani } from './cozucu.ts';
 import { DIYOT, kur, ledParam, type Masa, type Multimetre, type MultimetreKip, type Uc } from './devre.ts';
 import { gecerli, seritId } from './kart.ts';
@@ -118,6 +119,7 @@ function direncDevresiKur(m: Masa, kirmizi: string, siyah: string): { devre: Dev
         break;
       }
       case 'PIL': break;
+      default: el.push(...yariIletken(p, b, () => n++));
     }
   }
   // Test gerilim kaynağı: kırmızı prob (dK) → siyah prob (0). dK doğrudan 0'a bağlı olduğu için yuzer[dK] = 0.

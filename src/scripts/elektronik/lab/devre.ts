@@ -4,19 +4,20 @@ import { Benzetim, VT, analiz, type BenzetimDurum, type Devre, type Eleman, type
 import { seritId, ayir, gecerli } from './kart.ts';
 import { cipBul } from '../led-fizik.ts';
 import * as O from './olcu.ts';
+import { bacakHarf, ucBacakli, yariIletken } from './yari-iletken.ts';
 
 // ------------------------------------------------------------------ veri modeli
 export type Uc = { d: string } | { j: string };
-export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL';
+export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL' | 'Q' | 'M' | 'LDR' | 'NTC';
 export interface Parca {
   id: string; tur: ParcaTur;
   /** Direnç Ω, kondansatör F, bobin H, pil V, potansiyometre toplam Ω. */
   deger: number;
-  /** Delik anahtarları. İki bacaklı parçada [a, b]; LED/diyot/elektrolitik/pilde [anot/+, katot/−]; potansiyometrede [1, orta, 3]. */
+  /** Delik anahtarları. İki bacaklı parçada [a, b]; LED/diyot/elektrolitik/pilde [anot/+, katot/−]; potansiyometrede [1, orta, 3]; transistörde [E, B, C], MOSFET'te [S, G, D]. */
   bacak: string[];
-  /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007'. */
+  /** LED için çip kimliği (led-fizik.ts), diyot için '1N4148' | '1N4007', transistör ve MOSFET için parça adı. */
   renk?: string;
-  /** Potansiyometre kaydırıcı konumu 0…1; düğme basılı mı; LED yanık mı (kalıcı açık devre). */
+  /** Potansiyometre, LDR (ışık) ve NTC (sıcaklık) kaydırıcısı 0…1; düğme basılı mı; LED yanık mı (kalıcı açık devre). */
   poz?: number; basili?: boolean; yanik?: boolean;
 }
 export interface Tel { id: string; a: Uc; b: Uc; renk: string }
@@ -166,7 +167,7 @@ export function kur(m: Masa): Kurulum {
     const b = p.bacak.map((x) => dn(bacakAd(x)));
     p.bacak.forEach((x, i) => nota(b[i], seritId(x)));
     const ad = adP(p);
-    if (b.length >= 2 && b[0] === b[1] && p.tur !== 'POT') tani.push({ tur: 'uyari', metin: `${ad}: iki bacağı da aynı düğümde; bu parça devreye hiçbir şey katmıyor.` });
+    if (b.length >= 2 && b[0] === b[1] && !ucBacakli(p.tur)) tani.push({ tur: 'uyari', metin: `${ad}: iki bacağı da aynı düğümde; bu parça devreye hiçbir şey katmıyor.` });
     switch (p.tur) {
       case 'R': koy({ t: 'R', a: b[0], b: b[1], r: p.deger }, p.id); break;
       case 'C': case 'CE': koy({ t: 'C', a: b[0], b: b[1], c: p.deger }, p.id); break;
@@ -181,6 +182,7 @@ export function kur(m: Masa): Kurulum {
         break;
       }
       case 'PIL': koy({ t: 'V', a: b[0], b: b[1], f: () => p.deger, rs: 1.7 }, p.id); break;
+      default: for (const e of yariIletken(p, b, () => n++)) koy(e, p.id);
     }
   }
   const mmAktif = !!(m.mm && m.mm.kirmizi && m.mm.siyah && gecerli(m.mm.kirmizi) && gecerli(m.mm.siyah)
@@ -194,7 +196,7 @@ export function kur(m: Masa): Kurulum {
   }
   for (const p of m.parcalar) {
     if (p.tur === 'POT') continue;
-    p.bacak.forEach((x, i) => { if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${i + 1}. bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
+    p.bacak.forEach((x, i) => { if (p.tur === 'M' && i === 1) return; if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${p.tur === 'Q' ? bacakHarf('Q')[i] : p.tur === 'M' ? bacakHarf('M')[i] : i + 1 + '.'} bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
   }
   // teller: bant renkleri için uçları kaydet
   for (const t of m.teller) for (const u of [t.a, t.b]) if ('d' in u) nota(dn(adUc(u)), seritId(u.d));
@@ -245,7 +247,7 @@ export function kur(m: Masa): Kurulum {
   return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, mm, topraksiz, ag };
 }
 
-export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
+export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
 
 // ------------------------------------------------------------------ osiloskop çözümü
 export interface Iz {
@@ -435,7 +437,7 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   const kes = (a: ArrayLike<number>) => Float64Array.from(Array.prototype.slice.call(a, i0, i1));
   const tw = Float64Array.from(Array.prototype.slice.call(pt, i0, i1), (x: number) => x - baslangic);
   let w1 = kes(p1), w2 = kes(p2);
-  if (tTetik === null) tani.push({ tur: 'bilgi', metin: m.osk.tetikSeviye && ts.length ? 'Tetik seviyesi sinyali kesmiyor: ekran serbest akıyor, görüntü kayabilir.' : 'Tetik yok.' });
+  if (tTetik === null && (m.osk.ch1.acik || m.osk.ch2.acik)) tani.push({ tur: 'bilgi', metin: m.osk.tetikSeviye && ts.length ? 'Tetik seviyesi sinyali kesmiyor: ekran serbest akıyor, görüntü kayabilir.' : 'Tetik yok.' });
   const mw = new Float64Array(w1.length); for (let i = 0; i < mw.length; i++) mw[i] = w1[i] - w2[i];
   // ölçümler için bütün kayıt (en az bir periyot), zaman ağırlıklı ortalama
   const olc = {
