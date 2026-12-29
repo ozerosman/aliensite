@@ -153,4 +153,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.88.0 | Akan şema | `64d43bc` |
 | v0.89.0 | Güneş'in halkaları | `99ca2d8` |
 | v0.90.0 | Kara deliğe iniş | `83056a0` |
-| v0.91.0 | İki saat, bir düşüş | (birleşince) |
+| v0.91.0 | İki saat, bir düşüş | `f302e73` |
