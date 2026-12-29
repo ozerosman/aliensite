@@ -56,8 +56,10 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
     </article>
     <article data-adim hidden>
       <h2>Şimdi kendin gez</h2>
-      <p>Aynı şeylerin üç boyutlusu: çizgiler akan uzay, küreler yolladığın ışık, turuncu küre ufuk.</p>
-      <p class="za-yap">Bir yere tıkla, oradan ışık çıksın. Ufkun içini de dene.</p>
+      <p>Az önceki akıntının üç boyutlusu. Çizgiler içeri akan uzay, turuncu kenarlı küre ufuk.</p>
+      <p class="za-yap">Bir yere tıkla, oradan her yöne ışık çıksın.</p>
+      <p>Önce uzağa, sonra ufkun kıyısına, sonra kürenin içine tıkla. Uzaktaki ışık büyüyüp kaçıyor, içerideki küçülüp yok oluyor.</p>
+      <p class="za-kucuk">Boşluğu sürükleyince dönüyor, tekerlekle yaklaşıyorsun.</p>
     </article>
     <nav class="za-nav"><button type="button" data-geri>Geri</button><ol>{adlar.map((a, i) => <li><button type="button" data-git aria-label={`${i + 1}. ${a}`} title={a}></button></li>)}</ol><button type="button" class="za-ileri" data-ileri>İleri</button></nav>
   </section>
@@ -74,7 +76,7 @@ const adlar = ['Bir saat', 'Giden saat', 'Akan uzay', 'Yerinde durmak', 'Git, be
   .za-yazi [data-bekle] { font-size: 1.15rem; color: #10131c; background: var(--kor); border-radius: 999px; padding: 0.45rem 1.2rem; font-weight: 600; } .za-yazi .za-ince { margin-top: 0.8rem; color: var(--kor); border-bottom: 1px solid currentColor; font-size: 1.02rem; }
   .za-nav { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.8rem; padding-top: 0.8rem; font-size: 1.12rem; } .za-nav ol { list-style: none; display: flex; margin: 0; padding: 0; } .za-nav li { margin: 0; padding: 0; } .za-nav li button { display: grid; place-items: center; width: 20px; height: 30px; } .za-nav li button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #4a556e; } .za-nav li button[data-gecti]::before { background: #a9b6d2; } .za-nav li button[aria-current='step']::before { background: var(--kor); width: 13px; height: 13px; }
   .za-yazi .za-ileri { color: #10131c; background: #fff; border-radius: 999px; padding: 0.4rem 1.1rem; font-weight: 600; white-space: nowrap; } .za-nav button:disabled { opacity: 0.3; cursor: default; }
-  .za[data-n='8'] .za-yazi { top: auto; bottom: 118px; width: 380px; background: radial-gradient(ellipse at 0% 60%, rgba(3, 5, 12, 0.92) 40%, transparent 78%); } .za[data-n='8'] .au-ipucu { display: none; }
+  .za .za-serbest { left: 400px; width: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 110px); mask-image: linear-gradient(to right, transparent, #000 110px); } [data-defter-acik] .za-serbest { left: 370px; }
   [data-defter-acik] .za-yazi { width: 375px; } [data-defter-acik] .za-yazi p { font-size: 1.02rem; }
 </style>
 

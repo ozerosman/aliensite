@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARKADAS, CAKISLAR, DT, ISIN, RA, TAU_UFUK, akis, cakisKur, gorulen, rTau, ulasma } from '../src/scripts/gorelilik/akan-uzay.ts';
+import { DT, ISIN, RA, TAU_UFUK, akis, cakisKur, gorulen, rTau, ulasma } from '../src/scripts/gorelilik/akan-uzay.ts';
 const yakin = (a: number, b: number, e: number) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
 const al = (c: ReturnType<typeof cakisKur>, k: number, i: number) => { const j = (k * (ISIN + 1) + i) * 3; return [c.veri[j], c.veri[j + 1], c.veri[j + 2]]; };
 
@@ -11,4 +11,4 @@ test('frekans: uzakta |p|(1 − b) korunuyor', () => { const c = cakisKur(0, 5, 
 test('kritik ışın: b = 3√3 altındaki yakalanıyor, üstündeki kaçıyor', () => {
   const c = cakisKur(0, 12, [1, 0], 60); for (let i = 1; i < ISIN; i++) { const a = (i / ISIN) * Math.PI, w = 1 - akis(12) * Math.cos(a), b = (12 * Math.sin(a)) / w; if (Math.cos(a) - akis(12) >= -0.02 || Math.abs(b - 5.196) < 0.15) continue; assert.equal(al(c, c.n - 1, i)[2] === 0, b < 5.196, `${i} ${b}`); }
 });
-test('arkadaş ufuk anını hiç görmüyor, çakışların sonu içeride', () => { assert.equal(gorulen(5), null); for (const T of [20, 40, 60]) { const s = gorulen(T)!; assert.ok(s < TAU_UFUK); yakin(s + ulasma(rTau(s)), T, 1e-6); } assert.ok(ARKADAS < 1 && CAKISLAR.at(-1)! > TAU_UFUK); });
+test('arkadaş ufuk anını hiç görmüyor', () => { assert.equal(gorulen(5), null); for (const T of [20, 40, 60]) { const s = gorulen(T)!; assert.ok(s < TAU_UFUK); yakin(s + ulasma(rTau(s)), T, 1e-6); } });

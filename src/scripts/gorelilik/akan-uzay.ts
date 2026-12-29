@@ -41,6 +41,3 @@ export const ulasma = (r: number) => (r <= 2 ? Infinity : G(RA) - G(r));
 export function gorulen(T: number): number | null {
   if (T < ulasma(R0)) return null; let a = 0, b = TAU_UFUK; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (m + ulasma(rTau(m)) > T) b = m; else a = m; } return a;
 }
-/** RA'da duran arkadaşın kendi saati */
-export const ARKADAS = Math.sqrt(1 - 2 / RA);
-export const CAKISLAR = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, TAU_UFUK, 24];
