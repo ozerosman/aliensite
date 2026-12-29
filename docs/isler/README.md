@@ -25,24 +25,24 @@ Kodlama yardımcısı (Antigravity) buradan çalışır. Kural: **aşağıdaki t
 | 19 | [Astronomi: birbirine düşen iki yıldız](19-kutlecekim-dalgasi.md) | `gece-paketi-2` | bitti |
 | 20 | [Kimya: molekülün şekli](20-molekul-sekilleri.md) | `gece-paketi-2` | bitti |
 | 21 | [Fizik: titreşen levha](21-titresen-levha.md) | `gece-paketi-2` | bitti |
-| 22 | [Fizik: mıknatıs nasıl karar veriyor (Ising)](22-miknatis-ising.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 23 | [Fizik: ışığı kendin yap (Maxwell)](23-isigi-kendin-yap.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 24 | [Astronomi: yıldızlar neden bu kadar hızlı (karanlık madde)](24-karanlik-madde.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 25 | [Astronomi: ağırlaştıkça küçülen yıldız](25-beyaz-cuce.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 26 | [Kimya: kristalin içi ve X ışını](26-kristal.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
+| 22 | [Fizik: mıknatıs nasıl karar veriyor (Ising)](22-miknatis-ising.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 23 | [Fizik: ışığı kendin yap (Maxwell)](23-isigi-kendin-yap.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 24 | [Astronomi: yıldızlar neden bu kadar hızlı (karanlık madde)](24-karanlik-madde.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 25 | [Astronomi: ağırlaştıkça küçülen yıldız](25-beyaz-cuce.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 26 | [Kimya: kristalin içi ve X ışını](26-kristal.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
 | 27 | [Kimya: damla damla asit ve baz](27-asit-baz.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 28 | [Matematik: çizdiğimi çemberler çizsin](28-cemberler.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 29 | [Fizik: üç cisim ve sekiz çizen yıldızlar](29-uc-cisim.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 30 | [Fizik: rastgele yürüyüşten ısıya](30-sarhosun-yuruyusu.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 31 | [Astronomi: parçalanan uydu ve halka](31-roche.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
+| 28 | [Matematik: çizdiğimi çemberler çizsin](28-cemberler.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 29 | [Fizik: üç cisim ve sekiz çizen yıldızlar](29-uc-cisim.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 30 | [Fizik: rastgele yürüyüşten ısıya](30-sarhosun-yuruyusu.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 31 | [Astronomi: parçalanan uydu ve halka](31-roche.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
 | 32 | [Kimya: elektron neden yürür (pil)](32-pil.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 33 | [Matematik: kaosun haritası](33-kaosun-haritasi.md) | `paket-3` | hesap denetlendi, sayfa seçilmedi |
-| 34 | [Genel görelilik: kara deliğe iniş](34-kara-delige-inis.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
-| 35 | [Astronomi: evreni kendin tarif et](35-evrenin-tarifi.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
-| 36 | [Fizik: rüzgâr tüneli](36-ruzgar-tuneli.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
-| 37 | [Kimya: iki atom neden birleşir](37-bag.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
-| 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
-| 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | hesap denetlendi, sayfa seçilmedi |
+| 33 | [Matematik: kaosun haritası](33-kaosun-haritasi.md) | `paket-3` | seçildi, sahnesini Merkez kuracak |
+| 34 | [Genel görelilik: kara deliğe iniş](34-kara-delige-inis.md) | `paket-4` | bitti (v0.90.0) |
+| 35 | [Astronomi: evreni kendin tarif et](35-evrenin-tarifi.md) | `paket-4` | seçildi, sahnesini Merkez kuracak |
+| 36 | [Fizik: rüzgâr tüneli](36-ruzgar-tuneli.md) | `paket-4` | seçildi, sahnesini Merkez kuracak |
+| 37 | [Kimya: iki atom neden birleşir](37-bag.md) | `paket-4` | seçildi, sahnesini Merkez kuracak |
+| 38 | [Kuantum: gürültülü çipte bilgi saklamak](38-hata-duzeltme.md) | `paket-4` | seçildi, sahnesini Merkez kuracak |
+| 39 | [Analog kütleçekim: ufuktan çıkan ışıma](39-ufuktan-isima.md) | `paket-4` | seçildi, sahnesini Merkez kuracak |
 | 40 | [Elektronik: sensörlerin hesabı, sahnesiz](40-sensor-hesap.md) | `sensor-hesap` | bitti |
 | 41 | [Elektronik: motor, röle, buzzer, Zener ve 555 masanın çözücüsünde](41-raf-yeni-parcalar.md) | `lab-raf-parcalari` | bitti |
 
