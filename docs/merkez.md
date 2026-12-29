@@ -139,4 +139,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.79.0 | Zarlar masaya indi | `e953320` |
 | v0.79.1 | Hiçbir zar masadan kalkmıyor | `d3e4d77` |
 | v0.80.0 | Elektronik tezgâhı | `99c046f` |
-| v0.81.0 | Transistör | (birleşince) |
+| v0.81.0 | Transistör | `fd150a0` |
