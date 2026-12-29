@@ -15,17 +15,22 @@ export type Eleman =
   | { t: 'C'; a: number; b: number; c: number; v0?: number }
   /** rs: sargının doğru akım direnci (varsa gizli bir düğümle seriye eklenir). */
   | { t: 'L'; a: number; b: number; l: number; rs?: number }
-  /** a = anot, b = katot. is: doyma akımı, n: idealite, rs: gövde direnci. */
-  | { t: 'D'; a: number; b: number; is: number; n: number; rs?: number }
+  /** a = anot, b = katot. is: doyma akımı, n: idealite, rs: gövde direnci; bv/ibv/nbv: Zener ters kırılma. */
+  | { t: 'D'; a: number; b: number; is: number; n: number; rs?: number; bv?: number; ibv?: number; nbv?: number }
   /** a = artı uç. f(t): açık devre gerilimi; rs: iç direnç; ilim: akım sınırı (CV/CC kaynağı). kenar(t): sonraki süreksizlik anı. */
   | { t: 'V'; a: number; b: number; f: (t: number) => number; rs: number; ilim?: number; kenar?: (t: number) => number }
   | { t: 'S'; a: number; b: number; kapali: boolean }
+  /** Röle kontağı. bobin: girdi listesindeki bobinin indeksi; cek/birak: akım eşikleri (A); kapaliyken: true NO, false NC. */
+  | { t: 'K'; a: number; b: number; bobin: number; cek: number; birak: number; kapaliyken: boolean }
+  /** 555 zamanlayıcı. a = Vcc, b = GND; bölücü 3 × 5 kΩ, boşaltma 18,75 Ω, çıkış (Vcc−1,4 V, 3 Ω / 19 Ω) ve harcama (1,875 kΩ) doğrusal kabul. */
+  | { t: 'T'; a: number; b: number; tetik: number; esik: number; cont: number; reset: number; cikis: number; bos: number }
   /** Transistör. a = kolektör, b = emiter, g = taban; pol −1: PNP. Ebers–Moll, Early ve yüksek akımda düşen kazanç (transistor-fizik.ts ile aynı). */
   | { t: 'Q'; a: number; b: number; g: number; pol: 1 | -1; is: number; bf: number; br: number; ikf: number; va: number }
   /** MOSFET. a = savak, b = kaynak, g = kapı; pol −1: P kanal. Kapıdan akım geçmez. */
   | { t: 'M'; a: number; b: number; g: number; pol: 1 | -1; vth: number; k0: number; theta: number; lambda: number; n: number };
 
 export interface Devre { n: number; el: Eleman[] }
+export interface Olay { t: number; el: number; hal: boolean }
 
 export const VT = 0.025852;
 const GMIN = 1e-12;
@@ -59,6 +64,7 @@ export interface BenzetimDurum {
   vd: Float64Array;
   vd2: Float64Array;
   mod: boolean[];
+  hafiza: boolean[];
 }
 
 interface Ic { e: Eleman; orijinal: number; ek?: number }
@@ -82,11 +88,14 @@ export class Benzetim {
   readonly n: number;
   readonly ic: Ic[];
   readonly girdi: Devre;
+  readonly hafizali: boolean;
   v: Float64Array;
   /** Kondansatör/bobin durumu: önceki gerilim ve akım (iç elaman indeksine göre). */
   private vo: Float64Array;
   private io: Float64Array;
   private mod: boolean[]; // V elemanı CC modunda mı
+  private hafiza: boolean[]; // K ve T elemanlarının anlık hâli
+  private hafizaIdx: number[]; // K ve T elemanlarının ic indeksleri
   private vd: Float64Array; // diyotların son gerilimi (Newton için)
   private vd2: Float64Array; // transistörün ikinci gerilimi (VBC ya da VDS)
   private A: Float64Array;
@@ -98,6 +107,7 @@ export class Benzetim {
   private ak: Float64Array;
   yakinsadiSon = true;
   adimSayisi = 0;
+  olaylar: Olay[] = [];
   private yuzer: Uint8Array = new Uint8Array(0);
   sonAkim: Float64Array;
   sonCC: boolean[];
@@ -115,6 +125,13 @@ export class Benzetim {
     this.vd = new Float64Array(this.ic.length);
     this.vd2 = new Float64Array(this.ic.length);
     this.mod = this.ic.map(() => false);
+    this.hafiza = this.ic.map(() => false);
+    this.hafizaIdx = [];
+    for (let k = 0; k < this.ic.length; k++) {
+      const t = this.ic[k].e.t;
+      if (t === 'K' || t === 'T') this.hafizaIdx.push(k);
+    }
+    this.hafizali = this.hafizaIdx.length > 0;
     const m = Math.max(0, this.n - 1);
     this.A = new Float64Array(m * m);
     this.B = new Float64Array(m);
@@ -126,6 +143,15 @@ export class Benzetim {
     this.sonCC = this.ic.map(() => false);
   }
 
+  /** Girdi indeksindeki hafızalı elemanın (K veya T) anlık hâli. */
+  hal(elIndeks: number): boolean {
+    for (let i = 0; i < this.hafizaIdx.length; i++) {
+      const k = this.hafizaIdx[i];
+      if (this.ic[k].orijinal === elIndeks) return this.hafiza[k];
+    }
+    return false;
+  }
+
   /** Bütün enerji depoları boş: v = 0, kondansatörlerde v0, bobinlerde i = 0. */
   sifirla(): void {
     this.v.fill(0);
@@ -134,6 +160,8 @@ export class Benzetim {
     this.vd.fill(0);
     this.vd2.fill(0);
     this.mod.fill(false);
+    this.hafiza.fill(false);
+    this.olaylar.length = 0;
     this.adimSayisi = 0;
     this.ic.forEach((x, k) => {
       if (x.e.t === 'C' && x.e.v0) this.vo[k] = x.e.v0;
@@ -149,7 +177,19 @@ export class Benzetim {
       vd: Float64Array.from(this.vd),
       vd2: Float64Array.from(this.vd2),
       mod: this.mod.slice(),
+      hafiza: this.hafiza.slice(),
     };
+  }
+
+  /** Anlık durumu var olan bir kopyaya yazar (adım başına ayırma yapmadan). */
+  private durumYaz(d: BenzetimDurum): void {
+    d.v.set(this.v);
+    d.vo.set(this.vo);
+    d.io.set(this.io);
+    d.vd.set(this.vd);
+    d.vd2.set(this.vd2);
+    for (let k = 0; k < this.mod.length; k++) d.mod[k] = this.mod[k];
+    for (let k = 0; k < this.hafiza.length; k++) d.hafiza[k] = this.hafiza[k];
   }
 
   /** Daha önce alınan durumu geri yükler. */
@@ -160,6 +200,46 @@ export class Benzetim {
     this.vd.set(d.vd);
     this.vd2.set(d.vd2);
     for (let k = 0; k < this.mod.length; k++) this.mod[k] = d.mod[k];
+    for (let k = 0; k < this.hafiza.length; k++) this.hafiza[k] = d.hafiza[k];
+  }
+
+  private hedefHafiza(k: number): boolean {
+    const e = this.ic[k].e;
+    const mevcut = this.hafiza[k];
+    if (e.t === 'K') {
+      const ia = Math.abs(this.sonAkim[e.bobin] ?? 0);
+      if (!mevcut && ia >= e.cek) return true;
+      if (mevcut && ia < e.birak) return false;
+      return mevcut;
+    }
+    if (e.t === 'T') {
+      const vb = this.v[e.b];
+      if (this.v[e.a] - vb < 0.7 || this.v[e.reset] - vb < 0.7) return false;
+      const vc = this.v[e.cont] - vb;
+      if (this.v[e.tetik] - vb < vc * 0.5) return true;
+      if (this.v[e.esik] - vb > vc) return false;
+      return mevcut;
+    }
+    return mevcut;
+  }
+
+  private hafizaDegistiMi(): boolean {
+    for (let i = 0; i < this.hafizaIdx.length; i++) {
+      const k = this.hafizaIdx[i];
+      if (this.hedefHafiza(k) !== this.hafiza[k]) return true;
+    }
+    return false;
+  }
+
+  /** DC yinelemesi için: tüm hafızalı elemanları eşzamanlı günceller, değişen varsa true döner. */
+  hafizaGuncelle(): boolean {
+    const hedefler = this.hafizaIdx.map((k) => this.hedefHafiza(k));
+    let degisti = false;
+    for (let i = 0; i < this.hafizaIdx.length; i++) {
+      const k = this.hafizaIdx[i];
+      if (hedefler[i] !== this.hafiza[k]) { this.hafiza[k] = hedefler[i]; degisti = true; }
+    }
+    return degisti;
   }
 
   /** Bir adım: t'ye kadar (t = adımın SONU), h adım. mod: 'dc' | 'tr' | 'be' (geri Euler). */
@@ -194,6 +274,28 @@ export class Benzetim {
           switch (e.t) {
             case 'R': G(e.a, e.b, 1 / Math.max(e.r, 1e-9)); break;
             case 'S': G(e.a, e.b, e.kapali ? 1e3 : 1e-9); break;
+            case 'K': {
+              const kapali = e.kapaliyken ? this.hafiza[k] : !this.hafiza[k];
+              G(e.a, e.b, kapali ? 1e3 : 1e-9);
+              break;
+            }
+            case 'T': {
+              // Bölücü 3 × 5 kΩ (CONT ortadaki uç: vcc–cont 5 kΩ, cont–gnd 10 kΩ) ve kendi harcaması (1,875 kΩ; doğrusal kabul)
+              G(e.a, e.cont, 1 / 5000);
+              G(e.cont, e.b, 1 / 10000);
+              G(e.a, e.b, 1 / 1875);
+              if (this.hafiza[k]) {
+                // Çıkış yüksek: Vcc − 1,4 V ve 3 Ω (doğrusal kabul); boşaltma açık
+                G(e.a, e.cikis, 1 / 3);
+                I(e.cikis, e.a, 1.4 / 3);
+                G(e.bos, e.b, 1e-9);
+              } else {
+                // Çıkış düşük: 19 Ω ile toprağa; boşaltma 18,75 Ω ile toprağa
+                G(e.cikis, e.b, 1 / 19);
+                G(e.bos, e.b, 1 / 18.75);
+              }
+              break;
+            }
             case 'V': {
               const vs = e.f(tDeger);
               if (this.mod[k]) { // CC: sabit akım a'dan dışarı
@@ -221,7 +323,13 @@ export class Benzetim {
               const nv = e.n * VT;
               const vk = this.vd[k];
               const ex = Math.exp(Math.min(vk / nv, 80));
-              const i = e.is * (ex - 1) + GMIN * vk, g = e.is / nv * ex + GMIN;
+              let i = e.is * (ex - 1) + GMIN * vk, g = e.is / nv * ex + GMIN;
+              if (e.bv !== undefined && e.ibv !== undefined && e.nbv !== undefined) {
+                const nrv = e.nbv * VT;
+                const exr = Math.exp(Math.min(-(vk + e.bv) / nrv, 80));
+                i -= e.ibv * exr;
+                g += (e.ibv / nrv) * exr;
+              }
               G(e.a, e.b, g); I(e.a, e.b, i - g * vk);
               break;
             }
@@ -265,9 +373,16 @@ export class Benzetim {
           }
           if (e.t !== 'D') continue;
           diyotVar = true;
-          const nv = e.n * VT, vcrit = nv * Math.log(nv / (Math.SQRT2 * e.is));
           const yeni = vy[e.a] - vy[e.b];
-          const lim = pnjlim(yeni, this.vd[k], nv, vcrit);
+          let lim: number;
+          if (e.bv !== undefined && e.ibv !== undefined && e.nbv !== undefined && yeni < -e.bv + 10 * e.nbv * VT) {
+            const nrv = e.nbv * VT;
+            const vcritR = nrv * Math.log(Math.max(nrv / (Math.SQRT2 * e.ibv), 1));
+            lim = -e.bv - pnjlim(-(yeni + e.bv), -(this.vd[k] + e.bv), nrv, vcritR);
+          } else {
+            const nv = e.n * VT, vcrit = nv * Math.log(nv / (Math.SQRT2 * e.is));
+            lim = pnjlim(yeni, this.vd[k], nv, vcrit);
+          }
           enBuyuk = Math.max(enBuyuk, Math.abs(yeni - lim) + Math.abs(lim - this.vd[k]));
           this.vd[k] = lim;
         }
@@ -321,6 +436,16 @@ export class Benzetim {
       switch (e.t) {
         case 'R': i = vab / Math.max(e.r, 1e-9); break;
         case 'S': i = vab * (e.kapali ? 1e3 : 1e-9); break;
+        case 'K': {
+          const kapali = e.kapaliyken ? this.hafiza[k] : !this.hafiza[k];
+          i = vab * (kapali ? 1e3 : 1e-9);
+          break;
+        }
+        case 'T': {
+          i = (this.v[e.a] - this.v[e.cont]) / 5000 + vab / 1875
+            + (this.hafiza[k] ? (this.v[e.a] - 1.4 - this.v[e.cikis]) / 3 : 0);
+          break;
+        }
         case 'V': i = this.mod[k] ? this.cckYon(k, e.f(tDeger)) * (e.ilim ?? 0) : (e.f(tDeger) - vab) / e.rs; i = -i; break; // a→b akım: dışarıya akan −
         case 'C': {
           if (dc) { i = 0; break; }
@@ -337,6 +462,9 @@ export class Benzetim {
         case 'D': {
           const nv = e.n * VT, vk = this.vd[k];
           i = e.is * (Math.exp(Math.min(vk / nv, 80)) - 1) + GMIN * vk;
+          if (e.bv !== undefined && e.ibv !== undefined && e.nbv !== undefined) {
+            i -= e.ibv * Math.exp(Math.min(-(vk + e.bv) / (e.nbv * VT), 80));
+          }
           break;
         }
         case 'Q': i = e.pol * bjtNokta(e, this.vd[k], this.vd2[k]).ic; break;
@@ -381,22 +509,61 @@ export class Benzetim {
 
   /** Zamanda ilerle. cb: her adımdan sonra (t, v, akim). hHedef: en büyük adım. */
   kos(t0: number, t1: number, hHedef: number, cb?: (t: number, s: Adim) => void): boolean {
-    let t = t0, be = true, ok = true;
+    // be: 0 = yamuk kuralı (tr), 1 = tam adımlı geri Euler (olay sonrası / ilk adım), 2 = kaynak kenarı sonrası kısa geri Euler
+    let t = t0, be: 0 | 1 | 2 = 1, ok = true;
     let guard = 0;
+    const once = this.hafizali ? this.durumAl() : null;
     while (t < t1 - 1e-15 && guard++ < 5e6) {
       let h = Math.min(hHedef, t1 - t);
       // kenardan hemen sonra çok kısa bir adım: direnç üstündeki sıçrama gibi anlık tepeler kayda geçsin
-      if (be && t > t0) h = Math.min(h, hHedef * 1e-3);
+      if (be === 2 && t > t0) h = Math.min(h, hHedef * 1e-3);
       let kenar = Infinity;
       for (const x of this.ic) if (x.e.t === 'V' && x.e.kenar) kenar = Math.min(kenar, x.e.kenar(t));
-      let sonrakiBE = false;
-      if (t + h >= kenar - 1e-15) { h = kenar - t; sonrakiBE = true; }
+      let sonrakiBE: 0 | 2 = 0;
+      if (t + h >= kenar - 1e-15) { h = kenar - t; sonrakiBE = 2; }
       if (h < 1e-18) { h = Math.min(hHedef, t1 - t); }
-      const sonuc = this.adim(t + h, h, be ? 'be' : 'tr', sonrakiBE ? (t + h) * (1 - 1e-12) : t + h);
-      if (!sonuc.yakinsadi) ok = false;
-      t += h;
-      be = sonrakiBE;
-      cb?.(t, sonuc);
+      const mod: 'be' | 'tr' = be ? 'be' : 'tr';
+      const tDeger = sonrakiBE ? (t + h) * (1 - 1e-12) : t + h;
+      if (!once) {
+        const sonuc = this.adim(t + h, h, mod, tDeger);
+        if (!sonuc.yakinsadi) ok = false;
+        t += h;
+        be = sonrakiBE;
+        cb?.(t, sonuc);
+        continue;
+      }
+      this.durumYaz(once);
+      const sonuc = this.adim(t + h, h, mod, tDeger);
+      if (!this.hafizaDegistiMi()) {
+        if (!sonuc.yakinsadi) ok = false;
+        t += h;
+        be = sonrakiBE;
+        cb?.(t, sonuc);
+        continue;
+      }
+      // Hafızalı eleman adım içinde değişti: ikiye bölerek adımın 1/64'üne kadar olay anını bul
+      let lo = 0, hi = h;
+      for (let iter = 0; iter < 6; iter++) {
+        const mid = 0.5 * (lo + hi);
+        this.durumKoy(once);
+        this.adim(t + mid, mid, mod, t + mid);
+        if (this.hafizaDegistiMi()) hi = mid;
+        else lo = mid;
+      }
+      this.durumKoy(once);
+      const olaySonuc = this.adim(t + hi, hi, mod, hi === h && sonrakiBE ? (t + hi) * (1 - 1e-12) : t + hi);
+      if (!olaySonuc.yakinsadi) ok = false;
+      t += hi;
+      for (let i = 0; i < this.hafizaIdx.length; i++) {
+        const k = this.hafizaIdx[i];
+        const yeni = this.hedefHafiza(k);
+        if (yeni !== this.hafiza[k]) {
+          this.hafiza[k] = yeni;
+          this.olaylar.push({ t, el: this.ic[k].orijinal, hal: yeni });
+        }
+      }
+      be = 1;
+      cb?.(t, olaySonuc);
     }
     return ok;
   }
@@ -414,22 +581,47 @@ function pnjlim(vnew: number, vold: number, vt: number, vcrit: number): number {
   return vnew;
 }
 
-export interface DcSonuc { v: Float64Array; akim: Float64Array; yakinsadi: boolean; tani: Tani[]; cc: boolean[] }
+export interface DcSonuc { v: Float64Array; akim: Float64Array; yakinsadi: boolean; tani: Tani[]; cc: boolean[]; salinim?: boolean }
 
 /** Doğru akım çalışma noktası: kondansatör açık, bobin kısa; kaynaklar t anındaki değerinde. */
 export function dcCoz(d: Devre, t = 0): DcSonuc {
   const s = new Benzetim(d);
   s.sifirla();
   const tani = analiz(d);
-  const r = s.adim(t, 1, 'dc');
+  if (!s.hafizali) {
+    const r = s.adim(t, 1, 'dc');
+    if (!r.yakinsadi) tani.push({ tur: 'uyari', metin: 'Newton yöntemi yakınsamadı: diyotlu kısmın gerilimleri tam oturmadı.' });
+    return { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: [...r.cc] };
+  }
+  let r = s.adim(t, 1, 'dc');
+  let oturdu = !s.hafizaGuncelle();
+  for (let tur = 1; !oturdu && tur < 8; tur++) {
+    r = s.adim(t, 1, 'dc');
+    oturdu = !s.hafizaGuncelle();
+  }
+  if (!oturdu) {
+    s.sifirla();
+    r = s.adim(t, 1, 'dc');
+  }
   if (!r.yakinsadi) tani.push({ tur: 'uyari', metin: 'Newton yöntemi yakınsamadı: diyotlu kısmın gerilimleri tam oturmadı.' });
-  return { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: [...r.cc] };
+  const sonuc: DcSonuc = { v: Float64Array.from(r.v.subarray(0, d.n)), akim: Float64Array.from(r.akim), yakinsadi: r.yakinsadi, tani, cc: [...r.cc] };
+  if (!oturdu) sonuc.salinim = true;
+  return sonuc;
 }
 
 /** Topraktan (0) hiçbir elemanla ulaşılamayan düğümler: 1 */
 export function yuzerler(d: Devre): Uint8Array {
   const kom: number[][] = Array.from({ length: d.n }, () => []), y = new Uint8Array(d.n).fill(1), kuyruk = [0];
-  for (const e of d.el) { if (e.a !== e.b) { kom[e.a].push(e.b); kom[e.b].push(e.a); } if (e.t === 'Q') { kom[e.g].push(e.a, e.b); kom[e.a].push(e.g); kom[e.b].push(e.g); } }
+  for (const e of d.el) {
+    if (e.a !== e.b) { kom[e.a].push(e.b); kom[e.b].push(e.a); }
+    if (e.t === 'Q') { kom[e.g].push(e.a, e.b); kom[e.a].push(e.g); kom[e.b].push(e.g); }
+    if (e.t === 'T') {
+      for (const u of [e.cont, e.cikis]) {
+        if (u !== e.a) { kom[u].push(e.a); kom[e.a].push(u); }
+        if (u !== e.b) { kom[u].push(e.b); kom[e.b].push(u); }
+      }
+    }
+  }
   y[0] = 0;
   while (kuyruk.length) for (const k of kom[kuyruk.pop()!]) if (y[k]) { y[k] = 0; kuyruk.push(k); }
   return y;
@@ -441,6 +633,12 @@ export function analiz(d: Devre): Tani[] {
   const kom: number[][] = Array.from({ length: d.n }, () => []);
   for (const e of d.el) {
     if (e.t === 'Q') { kom[e.g].push(e.a, e.b); kom[e.a].push(e.g); kom[e.b].push(e.g); }
+    if (e.t === 'T') {
+      for (const u of [e.cont, e.cikis]) {
+        if (u !== e.a) { kom[u].push(e.a); kom[e.a].push(u); }
+        if (u !== e.b) { kom[u].push(e.b); kom[e.b].push(u); }
+      }
+    }
     if (e.a === e.b) continue;
     kom[e.a].push(e.b); kom[e.b].push(e.a);
   }
