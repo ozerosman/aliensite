@@ -158,4 +158,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.92.0 | Akan uzay | `c1fa402` |
 | v0.93.0 | Zaman neden yavaşlar | `6c8c498` |
 | v0.93.1 | Sade son adım | `77233cc` |
-| v0.94.0 | Akıntı gitti, roket geldi | (birleşince) |
+| v0.94.0 | Akıntı gitti, roket geldi | `38bd263` |
