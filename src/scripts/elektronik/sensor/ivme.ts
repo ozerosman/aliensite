@@ -40,6 +40,7 @@ function gauss(rng: () => number): number {
 
 /** Durağan kayma x = a / ω₀² (m). */
 export function duraganKayma(ivme: number, f0 = IVME.f0): number {
+  if (!(f0 > 0)) return NaN;
   const w = 2 * Math.PI * f0;
   return ivme / (w * w);
 }
@@ -51,6 +52,7 @@ export function aralikOrani(kayma: number, tarakAraligi = IVME.tarakAraligi): nu
 
 /** İkinci derece basamak cevabında kuramsal aşım oranı (birimsiz; ζ ≥ 1 ise 0). */
 export function asimOrani(q = IVME.q): number {
+  if (!(q > 0)) return NaN;
   const zeta = 1 / (2 * q);
   if (zeta >= 1) return 0;
   return Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta));
@@ -58,6 +60,7 @@ export function asimOrani(q = IVME.q): number {
 
 /** Basamak cevabının ilk tepeye ulaşma süresi (s; ζ ≥ 1 ise Infinity). */
 export function tepeZamani(f0 = IVME.f0, q = IVME.q): number {
+  if (!(f0 > 0) || !(q > 0)) return NaN;
   const zeta = 1 / (2 * q);
   if (zeta >= 1) return Infinity;
   const wd = 2 * Math.PI * f0 * Math.sqrt(1 - zeta * zeta);
@@ -69,7 +72,7 @@ export function tepeZamani(f0 = IVME.f0, q = IVME.q): number {
  * Denklem: x'' + (ω₀/Q)x' + ω₀²x = a.
  */
 export function adim(durum: IvmeDurum, girdi: number, dt: number, f0 = IVME.f0, q = IVME.q): IvmeDurum {
-  if (!(dt > 0)) return { x: durum.x, v: durum.v };
+  if (!(dt > 0) || !(f0 > 0) || !(q > 0)) return { x: durum.x, v: durum.v };
   const w0 = 2 * Math.PI * f0;
   const zeta = 1 / (2 * q);
   const xEq = girdi / (w0 * w0);

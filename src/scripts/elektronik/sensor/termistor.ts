@@ -54,8 +54,9 @@ export function sicaklik(
   b = TERMISTOR.b,
   t0 = TERMISTOR.t0,
 ): number {
-  if (!(r > 0)) return NaN;
-  return 1 / (1 / t0 + Math.log(r / r0) / b);
+  if (!(r > 0) || !(r0 > 0) || !(b > 0) || !(t0 > 0)) return NaN;
+  const ters = 1 / t0 + Math.log(r / r0) / b;
+  return ters > 0 ? 1 / ters : NaN;
 }
 
 /** Sabit akımda kendi ısıtma gücü P = I²·R(T) (W). */
@@ -116,7 +117,7 @@ export function adim(durum: TermistorDurum, girdi: TermistorGirdi, dt: number): 
   } else if (!(i2 > 0) || !(yayma > 0)) {
     t = ortam + (t - ortam) * Math.exp(-dt / tau);
   } else {
-    const maksAdim = Math.max(1e-4, Math.min(0.05, tau / 10));
+    const maksAdim = Math.max(1e-4, tau / 16);
     const n = Math.max(1, Math.ceil(dt / maksAdim));
     const h = dt / n;
     const turev = (x: number) => (ortam + (i2 * direnc(x)) / yayma - x) / tau;
