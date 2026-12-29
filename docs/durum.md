@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 29 Aralık 2026, v0.82.0
+Son güncelleme: 29 Aralık 2026, v0.83.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.83.0 · 3B masa, 1. adım.** `elektronik/laboratuvar/masa-3b`; `Laboratuvar3B.astro`, `scripts/elektronik/lab3b/` (`model.ts` parçalar, `masa3b.ts` sahne ve el). Hesap ortak: `lab/`; yeni saf dosyalar `lab/yerlesim.ts`, `lab/tel-akimi.ts` (testli: `lab-yerlesim.test.ts`). 2. adım: osiloskop, üreteç, multimetre, şema, kaydetme; sonra eski masanın yerine geçer. Yeni parçalar (motor, buzzer, röle, Zener, 555) ondan sonra ve yalnız 3B çizilir.
 - **v0.82.0 · Masada transistör.** Laboratuvar rafına Q (2N3904/2N3906), M (2N7000/BS250P), LDR, NTC. Çözücüde `Q` ve `M` elemanları (`lab/cozucu.ts`), parça → eleman ve durum cümlesi `lab/yari-iletken.ts` (testli: `lab-transistor.test.ts`). Hazır devre bağlantısı `?hazir=<id>`; cümlesi `anlat` alanı. Yeni parça ekleme: `ParcaTur`, `yariIletken()`, `parca-ciz.ts`, `sema.ts`, `masa.ts` tabloları, `kayit.ts`. **Yön (Osman, 29 Aralık):** parça önce masada devre kurmak için gelir; içini görmek ayrı plan ve isteyene.
 - **v0.81.0 · Transistör.** `elektronik/aktif-komponentler/transistor`; sahne `scripts/elektronik/transistor3b/` (`hesap.ts` testli), parça modeli `transistor-fizik.ts`. Tezgâh kiti matsız zemin ve serbest sürükleme (`tut`, `surukle(dx,dy,yer)`, `birak`) öğrendi. Eski 2B sahne (PR #106) kullanılmadı. Sırada ivmeölçer, jiroskop, barometre.
 - **v0.66.1 · Arı sayfasında iş kullanıcıda.** Arı fareyi izliyor (`fare`), evler/petek/çiçekler onun hareketiyle doluyor, bitince ileri oku parlıyor (`tamam`). Duraklara `ceviri` alanı geldi: yayımlanmış meal değil, kelime karşılıklarından sade Türkçe; Osman okuyup onaylayacak. Yeni konularda da çeviri ve gerçek etkileşim şart. Müzikten doğan sahneler `docs/sahne-fikirleri.md`. Elementropol ve Ekzobahçe sevilmedi, Kuarkipel düşünülüyor.

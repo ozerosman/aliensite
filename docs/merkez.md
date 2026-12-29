@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.82.0**. Sıradaki boş numara 0.83.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.83.0**. Sıradaki boş numara 0.84.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -14,6 +14,7 @@ Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü 
 - **22-33:** hesapları denetlendi, sonuç `docs/isler/denetim-22-33.md`. Hangilerinin sayfa olacağını Osman seçer; hepsi yapılmak zorunda değil.
 - **Elektronik tezgâhı (v0.80.0):** diyotun açılışı, LED ve Pasif ve aktif ortak 3B masada (`scripts/elektronik/tezgah3b/`: `kit.ts` parçalar, `hesap.ts` testli). Elektronikte kart haritası kalmadı. Kart haritası hâlâ fizik, astronomi, kimya, matematik ve kadimdeki sayfaların çoğunda var; sıra onlarda.
 
+- **3B masa (29 Aralık, Osman istedi: "kondansatördeki gibi"):** 1. adım v0.83.0'da ayrı adreste; tarzına bakınca 2. adım. Bu bitmeden rafa yeni parça eklenmez.
 - **Elektronikte yön (29 Aralık, Osman):** v0.81.0'ın kesit sahnesi anlaşılmadı. Parçayı devre kurabilmek için istiyor: her parça önce laboratuvar rafına, hazır bir devreyle gelir; içini gösteren sahne ayrı plan. Aşağıdaki sıra raf için geçerli, kesit sahnesi istemeden yapılmaz.
 - **Elektronik parça sırası (29 Aralık, Osman onayladı):** 1 transistör ve MOSFET, 2 ivmeölçer, jiroskop, barometre, 3 röle, motor, servo, hoparlör, 4 pil, regülatör, buck, boost, 5 op-amp, 555 ve öbür sensörler, 6 küçükler ve sayısal. Sahneler ilk Merkez'de; iş 40 (sensör hesabı) ana dalda: `scripts/elektronik/sensor/`.
 - **22–39 hazır hesaplar:** denetlendi, yayında değil; Osman seçtikçe sahnesini ilk Merkez kurar. Raporlar `docs/isler/denetim-22-33.md` ve `denetim-34-39.md`; düzeltilmiş kod `paket-3` ve `paket-4` dallarında (`paket-4` ikisini de içerir). Birleştirirken test süresi 7 dakikaya çıkıyor: ağır testler ayrılacak. 39 seçilirse sahnesinin süresi K ve ω₀ ile uzamalı.
@@ -143,3 +144,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.80.0 | Elektronik tezgâhı | `99c046f` |
 | v0.81.0 | Transistör | `fd150a0` |
 | v0.82.0 | Masada transistör | `5baf444` |
+| v0.83.0 | 3B laboratuvar masası, ilk adım | (birleşince) |

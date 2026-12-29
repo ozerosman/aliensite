@@ -1,0 +1,35 @@
+---
+baslik: Laboratuvar masası, 3B
+ozet: Aynı breadboard, bu kez üç boyutlu. Parçayı raftan tut, deliğe tak, teli çek; devre çalışınca LED masayı aydınlatıyor.
+seviye: orta
+sira: 2
+duzen: yuzey
+kod: LAB2
+etiketler: [breadboard, devre kurma, transistör, MOSFET, LED, LDR, güç kaynağı]
+---
+
+import Laboratuvar3B from '@/components/elektronik/Laboratuvar3B.astro';
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+
+<SahneSayfa ad="Laboratuvar masası" geri={{ ad: 'Elektronik', url: '/elektronik/' }}>
+
+<Laboratuvar3B slot="sahne" />
+
+Bu masa yapım aşamasında. Osiloskop, sinyal üreteci, multimetre, şema ve kaydetme şimdilik [eski masada](/elektronik/laboratuvar/masa/).
+
+## Nasıl kullanılıyor?
+
+- **Gezmek:** Boş yerden sürükle. Tekerlekle yaklaş, sağ tuşla çevir. Delikler uzak geliyorsa **Üstten bak**'a bas.
+- **Parça takmak:** Raftan tut, tahtanın üstüne getir. Yeşil yanan şeritler bacakların gireceği yerler. Rafa geri bırakınca parça çıkıyor.
+- **Tel çekmek:** Boş bir delikten başka bir deliğe sürükle. Kaynağın artı ve eksi ucundan da tel çekebilirsin. Telin ucunu tutup başka yere takabilir, boşluğa bırakıp çıkarabilirsin.
+- **Kaynak:** İki düğmesini tutup sağa sola çevir. Soldaki gerilim, sağdaki geçebilecek en büyük akım.
+
+## Tahtanın içi
+
+Aynı sütundaki beş delik birbirine bağlı: a'dan e'ye bir şerit, f'den j'ye başka bir şerit. Ortadaki oluk ikisini ayırıyor. Kenardaki uzun raylar baştan sona tek parça; artı ile eksiyi oraya bağlayıp her yerden alıyorsun. Bir deliğin üstüne gelince bağlı olduğu şerit yanıyor ve gerilimi yazıyor.
+
+## Neyi basitleştirdim?
+
+Kabloların üstünde yürüyen noktalar akımın yönünü gösteriyor (artıdan eksiye). Hızları gerçek değil; akım on katına çıkınca bir kademe hızlanıyorlar. Güç kaynağını masaya sığsın diye küçülttüm, parçalar gerçek boylarına yakın.
+
+</SahneSayfa>

@@ -1,0 +1,47 @@
+// MASADA YERLEŞİM (v0.83.0): hangi parça hangi deliğe girer, yeni ad, döndürme. Saf; 3B masa kullanır, testli.
+import { KOLON, SIRALAR, ayir, gecerli, seritId } from './kart.ts';
+import type { Masa, Parca, ParcaTur, Uc } from './devre.ts';
+
+export const AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik kondansatör', CE: 'Elektrolitik kondansatör', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Potansiyometre', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'LDR', NTC: 'NTC' };
+export const RAF: ParcaTur[] = ['R', 'LED', 'BTN', 'Q', 'M', 'POT', 'LDR', 'NTC', 'D', 'C', 'CE', 'L', 'PIL'];
+export const VARSAYILAN: Record<ParcaTur, { deger: number; renk?: string }> = { R: { deger: 470 }, C: { deger: 10e-9, renk: '103' }, CE: { deger: 100e-6 }, L: { deger: 10e-3 }, LED: { deger: 1, renk: 'kirmizi' }, D: { deger: 1, renk: '1N4148' }, BTN: { deger: 1 }, POT: { deger: 10e3 }, PIL: { deger: 9 }, Q: { deger: 1, renk: '2N3904' }, M: { deger: 1, renk: '2N7000' }, LDR: { deger: 1 }, NTC: { deger: 1 } };
+const ARALIK: Record<ParcaTur, number> = { R: 4, C: 2, CE: 2, L: 4, LED: 2, D: 4, BTN: 0, POT: 4, PIL: 6, Q: 2, M: 2, LDR: 2, NTC: 2 };
+const ON: Record<ParcaTur, string> = { R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'S', POT: 'P', PIL: 'B', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC' };
+const no = (s: string) => Number(s.replace(/\D+/g, '')) || 0;
+
+export const satirNo = (k: string) => SIRALAR.indexOf(k as (typeof SIRALAR)[number]);
+export const delik = (c: number, r: number): string | null => (c >= 1 && c <= KOLON && r >= 0 && r < SIRALAR.length ? `${c}${SIRALAR[r]}` : null);
+export const yeniId = (m: Masa, tur: ParcaTur) => ON[tur] + (Math.max(0, ...m.parcalar.filter((p) => ON[p.tur] === ON[tur]).map((p) => no(p.id))) + 1);
+export const yeniTelId = (m: Masa) => 'w' + (Math.max(0, ...m.teller.map((t) => no(t.id))) + 1);
+/** Dolu delikler; haric: sayılmayacak parça ya da tel */
+export function dolu(m: Masa, haric = ''): Set<string> {
+  const o = new Set<string>();
+  for (const p of m.parcalar) if (p.id !== haric) for (const b of p.bacak) o.add(b);
+  for (const t of m.teller) if (t.id !== haric) for (const u of [t.a, t.b]) if ('d' in u) o.add(u.d);
+  return o;
+}
+export const jakBos = (m: Masa, j: string, haric = '') => !m.teller.some((t) => t.id !== haric && [t.a, t.b].some((u) => 'j' in u && u.j === j));
+/** Bacaklar ana alanda, boş deliklerde ve ayrı şeritlerde mi */
+export function yerGecerli(m: Masa, bacak: string[], haric = ''): boolean {
+  const d = dolu(m, haric), s = new Set<string>();
+  for (const b of bacak) { const a = gecerli(b) ? ayir(b) : null; if (!a || a.k.length !== 1 || d.has(b) || s.has(seritId(b))) return false; s.add(seritId(b)); }
+  return true;
+}
+/** Raftan gelen parçanın d deliğine göre bacakları; sığmıyorsa null */
+export function rafBacak(m: Masa, tur: ParcaTur, d: string): string[] | null {
+  const a = ayir(d); if (!a || a.k.length !== 1) return null;
+  const r = satirNo(a.k), n = ARALIK[tur], c0 = a.c - Math.round(n / 2);
+  const b = tur === 'BTN' ? [delik(a.c, 4), delik(a.c, 5)] : tur === 'Q' || tur === 'M' || tur === 'POT' ? [delik(c0, r), delik(c0 + n / 2, r), delik(c0 + n, r)] : [delik(c0, r), delik(c0 + n, r)];
+  return b.every((q): q is string => !!q) && yerGecerli(m, b) ? b : null;
+}
+export function kaydir(m: Masa, p: Parca, ilk: string[], dc: number, dr: number): string[] | null {
+  const b = ilk.map((x) => { const q = ayir(x)!; return delik(q.c + dc, satirNo(q.k) + dr); });
+  return b.every((q): q is string => !!q) && yerGecerli(m, b, p.id) ? b : null;
+}
+/** İki bacaklı parçayı ilk bacağı etrafında çeyrek tur döndürür; sığmazsa aralığı kısaltır */
+export function dondur(m: Masa, p: Parca): string[] | null {
+  const a = ayir(p.bacak[0])!, b = ayir(p.bacak[1])!; let dc = b.c - a.c, dr = satirNo(b.k) - satirNo(a.k);
+  for (let t = 0; t < 3; t++) { [dc, dr] = [-dr, dc]; const L = Math.max(Math.abs(dc), Math.abs(dr)); for (let k = Math.max(L, 3); k >= 2; k--) { const y = delik(a.c + Math.round((dc * k) / L), satirNo(a.k) + Math.round((dr * k) / L)); if (y && yerGecerli(m, [p.bacak[0], y], p.id)) return [p.bacak[0], y]; } }
+  return null;
+}
+export const ucBos = (m: Masa, u: Uc, haric = '') => ('d' in u ? !dolu(m, haric).has(u.d) : jakBos(m, u.j, haric));
