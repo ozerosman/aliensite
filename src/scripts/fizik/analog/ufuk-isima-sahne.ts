@@ -11,9 +11,7 @@ import { donguKur, renkler, tuvalHazirla, type Renkler } from '../../sim';
 import {
   K_MAKS,
   VARSAYILAN_D,
-  VARSAYILAN_L,
   VARSAYILAN_XH,
-  VARSAYILAN_XP,
   akisHizi,
   analogSicaklikK,
   isilBeklenti,
@@ -78,7 +76,6 @@ export function kur(kok: HTMLElement): void {
   };
 
   let kareX: Float32Array<ArrayBufferLike> = new Float32Array(0);
-  let kareU: Float32Array<ArrayBufferLike> = new Float32Array(0);
   let kareler: KareVerisi[] = [];
   let sonBetaKare = 0;
   let sonKorunum = 1;
@@ -106,9 +103,71 @@ export function kur(kok: HTMLElement): void {
   }
   isinlariHesapla();
 
-  const isci = new Worker(new URL('./ufuk-isima-isci.ts', import.meta.url), { type: 'module' });
+  let onIsciMesaj: ((m: IsciYanit) => void) | null = null;
+  let isci = new Worker(new URL('./ufuk-isima-isci.ts', import.meta.url), { type: 'module' });
+
+  function isciBagla(w: Worker) {
+    w.onmessage = (e: MessageEvent<IsciYanit>) => {
+      const m = e.data;
+      if (m.tip === 'ilerleme' && m.isId === paketIsId) {
+        paketIlerleme = m.oran;
+        if (durumEl) {
+          durumEl.textContent = `Worker dalga paketini hesaplıyor… (%${Math.round(m.oran * 100)})`;
+        }
+        dalgaCiz();
+        return;
+      }
+      if (m.tip === 'paket-bitti' && m.isId === paketIsId) {
+        paketHesaplaniyor = false;
+        paketIlerleme = 1;
+        kareX = m.kareX;
+        kareler = m.kareler;
+        sonBetaKare = m.betaKare;
+        sonKorunum = m.korunumOrani;
+        // Animasyon kapalıysa ikiye ayrılmış son kareyi göster ki artı/eksi normlar görünsün
+        durum.kareKonum =
+          !animAcik() || durum.yon === 1 ? Math.max(0, kareler.length - 1) : 0;
+        dalgaCiz();
+        isinCiz();
+        tayfCiz();
+        onIsciMesaj?.(m);
+        return;
+      }
+      if (m.tip === 'olc-nokta' && m.isId === olcumIsId) {
+        olcumNoktalari.push({
+          omega0: m.omega0,
+          betaKare: m.betaKare,
+          korunumOrani: m.korunumOrani,
+        });
+        if (olcumBilgiEl) {
+          olcumBilgiEl.textContent = `Ölçülüyor (${m.sira}/${m.toplam}): ω₀ = ${trSayi(m.omega0, 2)} → |β|² = ${trSayi(m.betaKare, 4)}`;
+        }
+        tayfCiz();
+        return;
+      }
+      if (m.tip === 'olc-bitti' && m.isId === olcumIsId) {
+        olcumSuruyor = false;
+        if (olcumBilgiEl) {
+          olcumBilgiEl.textContent = `${olcumNoktalari.length} frekansta karışma oranı ölçüldü. T kaydırıcısını eğriye uydur, sonra κ/(2π)’yi aç.`;
+        }
+        tayfCiz();
+        onIsciMesaj?.(m);
+      }
+    };
+  }
+  isciBagla(isci);
+
+  function isciYenile() {
+    isci.terminate();
+    isci = new Worker(new URL('./ufuk-isima-isci.ts', import.meta.url), { type: 'module' });
+    isciBagla(isci);
+  }
 
   function paketHesapla() {
+    if (paketHesaplaniyor || olcumSuruyor) {
+      isciYenile();
+      olcumSuruyor = false;
+    }
     paketIsId++;
     paketHesaplaniyor = true;
     paketIlerleme = 0;
@@ -125,53 +184,10 @@ export function kur(kok: HTMLElement): void {
       sure: durum.sure,
     });
     isinlariHesapla();
+    dalgaCiz();
     isinCiz();
     tayfCiz();
   }
-
-  isci.onmessage = (e: MessageEvent<IsciYanit>) => {
-    const m = e.data;
-    if (m.tip === 'ilerleme' && m.isId === paketIsId) {
-      paketIlerleme = m.oran;
-      if (durumEl) {
-        durumEl.textContent = `Worker dalga paketini hesaplıyor… (%${Math.round(m.oran * 100)})`;
-      }
-      return;
-    }
-    if (m.tip === 'paket-bitti' && m.isId === paketIsId) {
-      paketHesaplaniyor = false;
-      paketIlerleme = 1;
-      kareX = m.kareX;
-      kareU = m.kareU;
-      kareler = m.kareler;
-      sonBetaKare = m.betaKare;
-      sonKorunum = m.korunumOrani;
-      durum.kareKonum = durum.yon === -1 ? 0 : Math.max(0, kareler.length - 1);
-      dalgaCiz();
-      isinCiz();
-      tayfCiz();
-      return;
-    }
-    if (m.tip === 'olc-nokta' && m.isId === olcumIsId) {
-      olcumNoktalari.push({
-        omega0: m.omega0,
-        betaKare: m.betaKare,
-        korunumOrani: m.korunumOrani,
-      });
-      if (olcumBilgiEl) {
-        olcumBilgiEl.textContent = `Ölçülüyor (${m.sira}/${m.toplam}): ω₀ = ${trSayi(m.omega0, 2)} → |β|² = ${trSayi(m.betaKare, 4)}`;
-      }
-      tayfCiz();
-      return;
-    }
-    if (m.tip === 'olc-bitti' && m.isId === olcumIsId) {
-      olcumSuruyor = false;
-      if (olcumBilgiEl) {
-        olcumBilgiEl.textContent = `${olcumNoktalari.length} frekansta karışma oranı ölçüldü. T kaydırıcısını eğriye uydur, sonra κ/(2π)’yi aç.`;
-      }
-      tayfCiz();
-    }
-  };
 
   function gercekSicakliklariYaz() {
     if (kdEl) {
@@ -327,15 +343,16 @@ export function kur(kok: HTMLElement): void {
           `|N₋|/N₀ = ${trSayi(kare.nEksiOran, 4)} · Ölçtüğüm son karışma oranı |β|² = ${trSayi(sonBetaKare, 4)} ` +
           `(korunum ${trSayi(sonKorunum, 5)})`;
       }
-    } else if (paketHesaplaniyor) {
-      // İlerleme çubuğu
-      const barW = Math.min(260, gw * 0.6);
+    }
+    if (paketHesaplaniyor) {
+      // İlerleme çubuğu (yeniden hesaplamada da görünür)
+      const barW = Math.min(240, gw * 0.55);
       const bx = sol + (gw - barW) * 0.5;
-      const by = ust + gh * 0.58;
+      const by = ust + 6;
       dCtx.fillStyle = palet.cizgi;
-      dCtx.fillRect(bx, by, barW, 8);
+      dCtx.fillRect(bx, by, barW, 6);
       dCtx.fillStyle = palet.vurgu;
-      dCtx.fillRect(bx, by, barW * paketIlerleme, 8);
+      dCtx.fillRect(bx, by, barW * paketIlerleme, 6);
     }
 
     // Etiketler (≥ 14px)
@@ -348,9 +365,9 @@ export function kur(kok: HTMLElement): void {
     dCtx.fillStyle = palet.soluk;
     dCtx.textAlign = 'left';
     dCtx.textBaseline = 'top';
-    dCtx.fillText('İçeri (|U| > 1)', sol + 6, ust + 4);
+    dCtx.fillText(gw < 340 ? 'İçeri' : 'İçeri (|U| > 1)', sol + 6, ust + 4);
     dCtx.textAlign = 'right';
-    dCtx.fillText('Dışarı (|U| < 1)', sol + gw - 6, ust + 4);
+    dCtx.fillText(gw < 340 ? 'Dışarı' : 'Dışarı (|U| < 1)', sol + gw - 6, ust + 4);
 
     // Lejant
     dCtx.textAlign = 'left';
@@ -358,7 +375,7 @@ export function kur(kok: HTMLElement): void {
     dCtx.fillStyle = '#38bdf8';
     dCtx.fillText('■ Artı norm (+)', sol, h - 22);
     dCtx.fillStyle = '#fb7185';
-    dCtx.fillText('■ Eksi norm (−)', sol + 148, h - 22);
+    dCtx.fillText('■ Eksi norm (−)', sol + (gw < 320 ? 132 : 148), h - 22);
   }
 
   function isinCiz(): void {
@@ -451,7 +468,7 @@ export function kur(kok: HTMLElement): void {
     iCtx.textAlign = 'left';
     iCtx.textBaseline = 'top';
     iCtx.fillStyle = '#38bdf8';
-    iCtx.fillText('— Dağınımlı (geri döner)', sol + 4, 4);
+    iCtx.fillText(gw < 320 ? '— Dağınımlı' : '— Dağınımlı (geri döner)', sol + 4, 4);
     iCtx.fillStyle = palet.soluk;
     iCtx.textAlign = 'right';
     iCtx.fillText('--- Dağınımsız', sol + gw, 4);
@@ -563,14 +580,18 @@ export function kur(kok: HTMLElement): void {
     }
     tCtx.fillStyle = palet.metin;
     tCtx.font = YAZI_METIN;
-    tCtx.fillText('Frekans ω₀ · Ölçtüğüm karışma oranı |β|²', sol + gw * 0.5, h - 18);
+    tCtx.fillText(
+      gw < 320 ? 'ω₀ · Karışma oranı |β|²' : 'Frekans ω₀ · Ölçtüğüm karışma oranı |β|²',
+      sol + gw * 0.5,
+      h - 18,
+    );
 
     // Üst bilgi
     tCtx.font = YAZI;
     tCtx.textAlign = 'left';
     tCtx.textBaseline = 'top';
     tCtx.fillStyle = '#fbbf24';
-    tCtx.fillText(`Senin T = ${trSayi(durum.tTahmin, 4)}`, sol + 4, 4);
+    tCtx.fillText(`${gw < 300 ? 'T' : 'Senin T'} = ${trSayi(durum.tTahmin, 4)}`, sol + 4, 4);
     if (durum.gercekTGoster) {
       tCtx.fillStyle = '#34d399';
       tCtx.textAlign = 'right';
@@ -661,12 +682,10 @@ export function kur(kok: HTMLElement): void {
   }
 
   // Worker'dan yanıt geldiğinde oynatımı başlat ve ölçüm düğmesini aç
-  const eskiOnMessage = isci.onmessage;
-  isci.onmessage = (e: MessageEvent<IsciYanit>) => {
-    eskiOnMessage?.call(isci, e);
-    if (e.data.tip === 'paket-bitti' && e.data.isId === paketIsId) {
+  onIsciMesaj = (m: IsciYanit) => {
+    if (m.tip === 'paket-bitti' && m.isId === paketIsId) {
       donguDurumuAyarla();
-    } else if (e.data.tip === 'olc-bitti' && e.data.isId === olcumIsId) {
+    } else if (m.tip === 'olc-bitti' && m.isId === olcumIsId) {
       dugmeGuncelle();
     }
   };
@@ -833,8 +852,6 @@ export function kur(kok: HTMLElement): void {
   isinCiz();
   tayfCiz();
   paketHesapla();
-  void VARSAYILAN_L;
-  void VARSAYILAN_XP;
 
   ayrilirkenYap(() => {
     dongu.durdur();
