@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bekle, isikYeri, kmYaz, sureYaz, yavaslama, RG_KM } from '../src/scripts/gorelilik/zaman-hesap.ts';
+import { RA, ulasma } from '../src/scripts/gorelilik/akan-uzay.ts';
+const yakin = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
+test('ışık saati tam sonucu veriyor: kök(1 − 2/r)', () => { for (const r of [2.1, 3, 6, 50]) yakin(yavaslama(r), Math.sqrt(1 - 2 / r)); });
+test('bekleme çarpanı aynı hesap', () => yakin(bekle(4 * RG_KM), 1 / yavaslama(6)));
+test('1 saat = 7 yıl için ufka yaklaşık 5 km', () => { const y = bekle(5.1) / 8766; assert.ok(y > 6.9 && y < 7.1, `${y}`); assert.equal(sureYaz(bekle(5.1)), '7 yıl'); });
+test('ışık: ufukta duruyor, içeride düşüyor, dışarıda varış süresi doğru', () => { yakin(isikYeri(2, 6), 2, 1e-9); assert.equal(isikYeri(1.15, 6), 0); yakin(isikYeri(6, ulasma(6)), RA, 1e-2); });
+test('yazılar', () => { assert.equal(kmYaz(5.1), '5,1 km'); assert.equal(kmYaz(0.05), '50 m'); assert.equal(kmYaz(1e9), '1 milyar km'); assert.equal(kmYaz(1e5), '100 bin km'); assert.equal(sureYaz(1.7), '1,7 saat'); });

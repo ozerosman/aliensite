@@ -1,5 +1,5 @@
 ---
-// AKAN UZAY (v0.92.0): SahneSayfa'nın "sahne" yuvasına konur. Sahne scripts/gorelilik/akan-sahne.ts, hesap akan-uzay.ts.
+// AKAN UZAY (v0.92.0): ZamanAnlatimi'nın son adımı; onu o başlatır. Sahne scripts/gorelilik/akan-sahne.ts, hesap akan-uzay.ts.
 import { CAKISLAR } from '../../scripts/gorelilik/akan-uzay.ts';
 ---
 <div class="au" data-akan-uzay>
@@ -37,11 +37,3 @@ import { CAKISLAR } from '../../scripts/gorelilik/akan-uzay.ts';
   [data-defter-acik] :is(.au-goz, .au-ipucu) { display: none; }
 </style>
 
-<script>
-  import { sayfada } from '../../scripts/sayfa';
-  sayfada(() => document.querySelectorAll<HTMLElement>('[data-akan-uzay]:not([data-hazir])').forEach(async (kok) => {
-    kok.dataset.hazir = '';
-    const { kur } = await import('../../scripts/gorelilik/akan-sahne');
-    if (kok.isConnected && !kur(kok)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', '');
-  }));
-</script>

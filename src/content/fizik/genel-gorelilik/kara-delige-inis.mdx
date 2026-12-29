@@ -1,18 +1,34 @@
 ---
 baslik: Kara deliğe iniş
-ozet: Uzay kara deliğe doğru akıyor. İçinde ışık yolluyorum, akıntının onu nasıl sürüklediğini ve ufkun neden geri dönüşü olmadığını görüyorum.
+ozet: Kara deliğin yanında zaman neden yavaşlıyor? İki ayna ve bir ışıktan başlayıp adım adım ufka kadar gidiyorum, sonunda 1 saat bekleyip 7 yıl sonrasına dönüyorum.
 duzen: yuzey
-seviye: ileri
+seviye: giris
 sira: 4
 onceki: fizik/genel-gorelilik/uzayi-buk
 etiketler: [genel görelilik, zaman genleşmesi, kara delik, olay ufku, Schwarzschild, ışık konisi]
 ---
 
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
-import AkanUzay from '@/components/gorelilik/AkanUzay.astro';
+import ZamanAnlatimi from '@/components/gorelilik/ZamanAnlatimi.astro';
 
 <SahneSayfa ad="Kara deliğe iniş" geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
-<AkanUzay slot="sahne" />
+<ZamanAnlatimi slot="sahne" />
+
+## Bütün hikâye tek formülde
+
+Işık saatinin aynaları arası $L$, ışık hızı 1 olsun. Duran saatte bir tık $L$ kadar sürüyor. Saat $v$ hızıyla giderken bir tık $t$ sürsün. Bu sürede ayna yana $v t$ ilerliyor, ışık ise eğik yolda $t$ kadar yol alıyor. Dik üçgende
+
+$$t^2 = L^2 + (v t)^2 \quad\Rightarrow\quad t = \frac{L}{\sqrt{1 - v^2}}$$
+
+Yani giden saat $\sqrt{1 - v^2}$ kat yavaş işliyor.
+
+Kara deliğin yanında yerinde duran biri, akan uzaya göre akıntının hızıyla gidiyor: $v = b = \sqrt{2/r}$. Yerine koyunca
+
+$$\sqrt{1 - b^2} = \sqrt{1 - \frac{2}{r}}$$
+
+Genel göreliliğin yerinde duran saat için verdiği sonuç tam olarak bu. Uzunlukları $GM/c^2$ biriminde ölçüyorum, ufuk $r = 2$'de.
+
+**1 saat = 7 yıl** için bu sayının 61 binde bir olması gerekiyor. O zaman $r - 2$ on milyarda beş kadar çıkıyor. M87* gibi ufku 19 milyar km uzakta olan bir delikte bu yalnız 5 km demek. Yıldızlararası'nda aynı oran bir gezegende yaşanıyor; bunun için o delik neredeyse en yüksek hızla dönüyor. Benimki dönmüyor.
 
 ## Uzay akar mı?
 
@@ -38,7 +54,7 @@ Uzayın ışıktan hızlı akması göreliliğe aykırı değil. Kural, yan yana
 
 ## Arkadaşım saatimi neden yavaş görüyor?
 
-Ona eşit aralıklarla ışık yolluyorum. Her ışık bir öncekinden biraz daha derinden, daha hızlı bir akıntıya karşı yola çıkıyor. O yüzden aralıkları açılıyor ve ona seyrek varıyorlar. Alttaki sarı çentikler varış anları. Düşerken her küçük $dT$ için
+Ona eşit aralıklarla ışık yolluyorum. Her ışık bir öncekinden biraz daha derinden, daha hızlı bir akıntıya karşı yola çıkıyor. O yüzden aralıkları açılıyor ve ona seyrek varıyorlar. Serbest sahnede alttaki sarı çentikler varış anları. Düşerken her küçük $dT$ için
 
 $$\frac{dT_{varış}}{dT} = \frac{1}{1 - b}$$
 
@@ -46,7 +62,7 @@ Bu sayı ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık 
 
 ## Zamanı yukarı açınca
 
-"Zamanı yukarı aç" deyince küreler düzleme iniyor, yukarısı gelecek oluyor. Zamanı uzaklıkla aynı ölçekte çizdiğim için uzakta ışık 45 derecelik bir koni yapıyor. Hiçbir şey ışığı geçemediği için ne yaparsam yapayım koninin içinde kalıyorum.
+Son adımdaki serbest sahnede "Zamanı yukarı aç" deyince küreler düzleme iniyor, yukarısı gelecek oluyor. Zamanı uzaklıkla aynı ölçekte çizdiğim için uzakta ışık 45 derecelik bir koni yapıyor. Hiçbir şey ışığı geçemediği için ne yaparsam yapayım koninin içinde kalıyorum.
 
 İndikçe koni merkeze doğru devriliyor. Ufukta dış kenarı dimdik duruyor. İçeride o kenar da içe bakıyor, artık koninin içindeki bütün yollar merkeze gidiyor. Orada "merkezden kaçayım" demek, dışarıda "yarından kaçayım" demek gibi. Merkez bir yer olmaktan çıkıp geleceğim oluyor.
 
@@ -58,7 +74,8 @@ Bu sayı ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık 
 
 - **Hesaptan gelen:** akış hızı, kürelerin biçimi ve rengi, koniler, iki saat, varış anları. Işık yollarını denklemi adım adım çözerek buluyorum.
 - **Kara delik:** M87* kadar ağır, 6,5 milyar Güneş. Dönmüyor; gerçek kara delikler dönüyor.
+- **Uzaklıklar:** ufka kalan yolu $r$ farkı olarak yazdım; oraya cetvel uzatan biri daha büyük bir sayı ölçer.
 - **Göze göre ayarladığım:** parlaklıklar, noktaların sayısı, soluk kürelerin kaybolma hızı. Arkadaşımın gördüğü saatim gerçekte çok daha çabuk söner.
-- **"Senin gözün" penceresi:** çevredeki gaz diskini yalnız orada çizdim. Oradaki her nokta da bükülmüş ışıktan hesaplanıyor.
+- **"Senin gözün" penceresi:** serbest sahnede, çevredeki gaz diskini yalnız orada çizdim. Oradaki her nokta da bükülmüş ışıktan hesaplanıyor.
 
 </SahneSayfa>
