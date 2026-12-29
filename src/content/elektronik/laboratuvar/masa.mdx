@@ -28,6 +28,18 @@ Masada krem renkli yarım boy bir breadboard var; solda sinyal üreteci, altta o
 
 Üretecin, güç kaynağının ve osiloskobun kutusuna tıklayınca ön paneli açılıyor. Düğmeleri sürükleyerek, tekerlekle ya da ok tuşlarıyla çevir; değer kutusuna yazıp Enter'a da basabilirsin ("4,7n", "33k", "100µ" okunuyor).
 
+## Transistörle devre kurmak
+
+Rafta transistör (NPN, PNP), MOSFET (N, P kanal), LDR ve NTC var. Bacakların harfi parçanın önünde yazıyor: transistörde E, B, C; MOSFET'te S, G, D.
+
+En sık kurulan devre şu: yükün (LED, motor) bir ucu artıda, öbür ucu C'de, E eksi rayda. B'ye bir dirençle artı verince yük çalışıyor. Hazır devrelerden **Düğmeyle LED · NPN** tam olarak bu. Parçaya tıklayınca ne yaptığı ve üstünden geçen akım yazıyor; NPN'i PNP'ye çevirmek de o pencerede.
+
+- **Düğmeyle LED · MOSFET:** Aynı iş, ama G'ye akım girmiyor. G ile S arasındaki 10 kΩ, düğme bırakılınca kapıyı boşaltıyor.
+- **Karanlıkta yanan LED:** LDR'nin ışığını sürgüyle kıs.
+- **Yükselteç:** Üretecin küçük sinyali CH2'de büyümüş ve ters çıkıyor.
+
+Sınırı aşarsan masa söylüyor; transistörü gerçekten yakmıyor. LDR ve NTC'nin değerleri belli bir parçanın değil, tipik değerler.
+
 ## Zaman sabitini ekranda ölçmek
 
 Direnç $R$ ile kondansatör $C$ seri bağlıyken girişe basamak gerilimi verince kondansatör gerilimi üstel olarak yükselir:

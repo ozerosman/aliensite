@@ -14,6 +14,7 @@ import { multimetreOlc, type MultimetreSonuc } from './multimetre.ts';
 import { muhendis } from './olcu.ts';
 import { etiket, kutu, parcaCiz, yerles, type Kutu } from './parca-ciz.ts';
 import { semaCiz } from './sema.ts';
+import { transistorDurumlari, transistorTanilari, bacakHarf, direncOku, isikLx, isikNe, isikYaz, sicaklikC, ucBacakli, type TransistorDurum } from './yari-iletken.ts';
 import { yolBul, yolMetni, type Nk } from './yol.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -27,7 +28,7 @@ const KUTULAR = {
   gen: { x: 40, y: 130, w: 210, h: 170 },
   ps: { x: 40, y: 660, w: 210, h: 140 },
   osk: { x: 530, y: 790, w: 330, h: 100 },
-  raf: { x: 40, y: 372, w: 210, h: 262 },
+  raf: { x: 40, y: 312, w: 210, h: 336 },
   mm: { x: 874, y: 634, w: 204, h: 256 },
 };
 const MM_JAK: Record<'kirmizi' | 'siyah', Nk> = { kirmizi: [924, 650], siyah: [1034, 650] };
@@ -40,14 +41,15 @@ const JAK: Record<string, { xy: Nk; ad: string; renk: string; cik: Nk }> = {
 const EKR = { x: 1105, y: 194, w: 440, h: 352, d: 44 };
 const VDIV = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
 const TDIV = [1e-6, 2e-6, 5e-6, 10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3];
-const PREFIKS: Record<ParcaTur, string> = { R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'S', POT: 'P', PIL: 'B' };
-const AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik kondansatör', CE: 'Elektrolitik kondansatör', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Potansiyometre', PIL: '9 V pil' };
-const RAF_SIRA: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL'];
+const PREFIKS: Record<ParcaTur, string> = { R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'S', POT: 'P', PIL: 'B', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC' };
+const AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik kondansatör', CE: 'Elektrolitik kondansatör', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Potansiyometre', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'Işığa duyarlı direnç (LDR)', NTC: 'Isıya duyarlı direnç (NTC)' };
+const RAF_SIRA: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC'];
 const VARSAYILAN: Record<ParcaTur, { deger: number; renk?: string }> = {
   R: { deger: 33e3 }, C: { deger: 10e-9, renk: '103' }, CE: { deger: 100e-6 }, L: { deger: 10e-3 }, LED: { deger: 1, renk: 'kirmizi' }, D: { deger: 1, renk: '1N4148' },
   BTN: { deger: 1 }, POT: { deger: 10e3 }, PIL: { deger: 9 },
+  Q: { deger: 1, renk: '2N3904' }, M: { deger: 1, renk: '2N7000' }, LDR: { deger: 1 }, NTC: { deger: 1 },
 };
-const ACIKLIK: Record<ParcaTur, number> = { R: 6, C: 6, CE: 2, L: 6, LED: 2, D: 4, BTN: 0, POT: 4, PIL: 6 };
+const ACIKLIK: Record<ParcaTur, number> = { R: 6, C: 6, CE: 2, L: 6, LED: 2, D: 4, BTN: 0, POT: 4, PIL: 6, Q: 2, M: 2, LDR: 2, NTC: 2 };
 
 const f1 = (x: number) => x.toFixed(1);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -67,7 +69,7 @@ const yuzde = (x: number, y: number, w: number, hh: number) => `left:${(x / W) *
 const yazdir = (v: number, birim: string) => muhendis(v, birim).replace('.', ',');
 /** Gereksiz sondaki sıfırları atan kısa yazım: "1,00 V" → "1 V", "1,50 V" → "1,5 V". */
 const kisa = (v: number, birim: string) => yazdir(v, birim).replace(/,(\d*?)0+ /, (_x, a) => (a ? `,${a} ` : ' '));
-const KISA_AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik', CE: 'Elektrolitik', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Pot', PIL: '9 V pil' };
+const KISA_AD: Record<ParcaTur, string> = { R: 'Direnç', C: 'Seramik', CE: 'Elektrolitik', L: 'Bobin', LED: 'LED', D: 'Diyot', BTN: 'Düğme', POT: 'Pot', PIL: '9 V pil', Q: 'Transistör', M: 'MOSFET', LDR: 'LDR', NTC: 'NTC' };
 
 type Sec = { k: 'p' | 't'; id: string } | null;
 type Surukle =
@@ -95,6 +97,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   let K: Kurulum = iz.kurulum;
   let ledDurum = new Map<string, LedDurum>();
   let ledTani: Tani[] = [];
+  let trDurum = new Map<string, TransistorDurum>();
   let sec: Sec = null;
   let renk = 'kirmizi';
   let vurgu: string | null = null;
@@ -204,9 +207,9 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   const karo = h('div', { class: 'lb-karolar' }); raf.append(karo);
   for (const tur of RAF_SIRA) {
     const v = VARSAYILAN[tur];
-    const p: Parca = { id: 'x', tur, deger: v.deger, renk: v.renk, bacak: tur === 'POT' ? ['a', 'b', 'c'] : ['a', 'b'] };
-    const ox = 60, oyy = 30, d = tur === 'PIL' ? 56 : tur === 'POT' ? 44 : 50;
-    const bc: Nk[] = tur === 'POT' ? [[ox - 22, oyy], [ox, oyy], [ox + 22, oyy]] : tur === 'BTN' || tur === 'CE' || tur === 'LED' ? [[ox - 16, oyy], [ox + 16, oyy]] : [[ox - d / 2, oyy], [ox + d / 2, oyy]];
+    const p: Parca = { id: 'x', tur, deger: v.deger, renk: v.renk, bacak: ucBacakli(tur) ? ['a', 'b', 'c'] : ['a', 'b'] };
+    const ox = 60, oyy = tur === 'Q' || tur === 'M' ? 38 : 30, d = tur === 'PIL' ? 56 : tur === 'POT' ? 44 : 50;
+    const bc: Nk[] = ucBacakli(tur) ? [[ox - 22, oyy], [ox, oyy], [ox + 22, oyy]] : ['BTN', 'CE', 'LED', 'LDR', 'NTC'].includes(tur) ? [[ox - (tur === 'LDR' ? 26 : tur === 'NTC' ? 22 : 16), oyy], [ox + (tur === 'LDR' ? 26 : tur === 'NTC' ? 22 : 16), oyy]] : [[ox - d / 2, oyy], [ox + d / 2, oyy]];
     const yy = yerles(p, bc);
     const dugmeEl = h('button', { class: 'lb-karo', type: 'button', 'data-raf': tur, 'aria-label': `${AD[tur]} al; sürükle ya da Enter ile tahtaya yerleştir` });
     dugmeEl.innerHTML = `<svg viewBox="0 0 120 60" aria-hidden="true"><defs>${svg.querySelector('defs')!.innerHTML.replace(/id="lb-/g, 'id="lbk-').replace(/url\(#lb-/g, 'url(#lbk-')}</defs>${parcaCiz(p, yy, false).replace(/url\(#lb-/g, 'url(#lbk-')}</svg><span>${esc(KISA_AD[tur])}</span>`;
@@ -312,7 +315,10 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     const led = devreLedIleCoz(m);
     iz = led.iz; K = iz.kurulum;
     ledDurum = led.durumlar;
-    ledTani = led.tani;
+    trDurum = transistorDurumlari(m, iz);
+    const say = new Map<string, number>(); // kapısı bir yere bağlı mı: aynı şeritte başka bir bacak ya da tel ucu
+    for (const d of [...m.parcalar.flatMap((p) => p.bacak), ...m.teller.flatMap((t) => [t.a, t.b].flatMap((u) => ('d' in u ? [u.d] : [])))]) say.set(seritId(d), (say.get(seritId(d)) ?? 0) + 1);
+    ledTani = [...led.tani, ...transistorTanilari(m, trDurum, (d) => (say.get(seritId(d)) ?? 0) > 1)];
     if (led.yeniYanan.length) {
       mmSonuc = multimetreOlc(m);
     }
@@ -369,6 +375,11 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   }
   const AKIM = '#b3261e'; // krem tahtada okunan kırmızı
   function akimOku(gr: SVGElement, p: Parca, yy: ReturnType<typeof yerles>, kare: NonNullable<ReturnType<typeof kareBul>>) {
+    if (p.tur === 'Q' || p.tur === 'M') { // gövdenin üstünde ana akım, tabanın yanında taban akımı
+      const e = K.parcaEl.get(p.id); if (!e) return;
+      const yz = (i: number, y: number) => { if (Math.abs(i) < 1e-8) return; const q = s('text', { x: f1(yy.cx), y: f1(y), 'font-size': 12.5, fill: AKIM, 'text-anchor': 'middle', 'font-weight': 700, stroke: '#f4eedd', 'stroke-width': 4, 'paint-order': 'stroke' }, gr); q.textContent = i === kare.akim[e[0]] ? `${bacakHarf(p.tur)[2]}: ${yazdir(Math.abs(i), 'A')}` : `B: ${yazdir(Math.abs(i), 'A')}`; };
+      yz(kare.akim[e[0]], yy.cy - 40); if (p.tur === 'Q') yz(kare.akim[e[1]], yy.cy - 54); return;
+    }
     const el = K.parcaEl.get(p.id)?.[0]; if (el === undefined) return;
     const i = kare.akim[el]; if (!Number.isFinite(i)) return;
     let en = 1e-9; for (const a of kare.akim) en = Math.max(en, Math.abs(a));
@@ -603,18 +614,20 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     modYt.setAttribute('aria-pressed', String(o.mod === 'yt')); modXy.setAttribute('aria-pressed', String(o.mod === 'xy'));
     tamBtn.setAttribute('aria-pressed', String(tamDalga));
     tamBtn.textContent = tamDalga ? 'ayrıntıya dön' : 'bütün dalgayı gör';
-    ustBar.querySelectorAll<HTMLElement>('[data-hazir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hazir === hazirTani())));
+    hazirSec.value = hazirTani();
     ustBar.querySelector('[data-akim]')?.setAttribute('aria-pressed', String(akimAcik));
     ustBar.querySelector('[data-sema]')?.setAttribute('aria-pressed', String(semaAcik));
     (ustBar.querySelector('[data-geri]') as HTMLButtonElement).disabled = !geriAl.length;
     (ustBar.querySelector('[data-ileri]') as HTMLButtonElement).disabled = !ileriAl.length;
   }
-  const hazirTani = () => { for (const hz of HAZIRLAR) { const q = hazirKur(hz.id); if (JSON.stringify(q.parcalar) === JSON.stringify(m.parcalar) && JSON.stringify(q.teller) === JSON.stringify(m.teller)) return hz.id; } return ''; };
+  const hazirTani = () => { for (const hz of HAZIRLAR) { const q = hazirKur(hz.id); if (JSON.stringify(q.parcalar) === JSON.stringify(m.parcalar).replace(/,"basili":(true|false)/g, '') && JSON.stringify(q.teller) === JSON.stringify(m.teller)) return hz.id; } return ''; };
 
   // ------------------------------------------------------------ seçili parça / tel penceresi
   function cizPop() {
     if (!sec) { pop.hidden = true; return; }
-    pop.replaceChildren();
+    // sürgü elindeyken pencereyi yeniden kurma, yoksa sürükleme kopuyor
+    const od = document.activeElement; if (!pop.hidden && pop.dataset.kim === sec.id && od instanceof HTMLInputElement && od.type === 'range' && pop.contains(od)) return;
+    pop.dataset.kim = sec.id; pop.replaceChildren();
     let cx0 = 0, cy0 = 0;
     if (sec.k === 'p') {
       const p = m.parcalar.find((q) => q.id === sec!.id); if (!p) { sec = null; pop.hidden = true; return; }
@@ -643,6 +656,21 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
         ks.addEventListener('change', () => kaydirGeri());
         pop.append(h('label', {}, 'kaydırıcı ', ks));
       }
+      if (p.tur === 'LDR' || p.tur === 'NTC') {
+        const isik = p.tur === 'LDR', ks = h('input', { type: 'range', min: '0', max: '1', step: '0.01', value: String(p.poz ?? (isik ? 0.6 : 0.32)), 'aria-label': isik ? 'Işık' : 'Sıcaklık', 'data-surgu': '' }), yz = h('p', { class: 'lb-not' });
+        const yazS = () => { yz.textContent = `${isik ? `${isikYaz(isikLx(p.poz))} (${isikNe(isikLx(p.poz))})` : `${Math.round(sicaklikC(p.poz))} °C`} · ${degerYaz(Number(direncOku(p).toPrecision(3)), 'Ω')}`; };
+        ks.addEventListener('pointerdown', () => kaydirGeri()); ks.addEventListener('input', () => { p.poz = Number(ks.value); yazS(); cozSoyle(); });
+        yazS(); pop.append(h('label', {}, isik ? 'karanlık ' : 'soğuk ', ks, isik ? ' aydınlık' : ' sıcak'), yz);
+      }
+      if (p.tur === 'Q' || p.tur === 'M') {
+        const q = p.tur === 'Q', sel = h('select', { 'aria-label': 'Tür' });
+        for (const [v, ad] of q ? [['2N3904', '2N3904 · NPN'], ['2N3906', '2N3906 · PNP']] : [['2N7000', '2N7000 · N kanal'], ['BS250P', 'BS250P · P kanal']]) sel.append(h('option', { value: v }, ad));
+        sel.value = p.renk ?? (q ? '2N3904' : '2N7000'); sel.addEventListener('change', () => { kaydirGeri(); p.renk = sel.value; coz(); });
+        const p_ = p.renk === '2N3906' || p.renk === 'BS250P';
+        pop.append(h('label', {}, 'tür ', sel), h('p', { class: 'lb-not' }, trDurum.get(p.id)?.cumle ?? 'Devreye bağlanınca burada ne yaptığı yazar.'),
+          h('p', { class: 'lb-not' }, q ? (p_ ? 'E artıya, C yüke. B eksiye çekilince açılır (dirençle).' : 'E eksiye, C yüke. B\'ye dirençle artı verince açılır.') : p_ ? 'S artıya, D yüke. G eksiye çekilince açılır.' : 'S eksiye, D yüke. G\'ye artı verince açılır.'),
+          h('a', { class: 'lb-ic', href: '/elektronik/aktif-komponentler/transistor/', target: '_blank' }, 'İçini gör'));
+      }
       if (p.tur === 'LED') {
         const sel = h('select', { 'aria-label': 'LED rengi' });
         for (const c of CIPLER) sel.append(h('option', { value: c.id }, c.gorunur ? c.ad : `${c.ad} (görünmez)`));
@@ -664,8 +692,8 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
       }
       const bar = h('div', { class: 'lb-satir' });
       if (p.tur === 'LED' && p.yanik) bar.append(h('button', { type: 'button', class: 'lb-mini lb-yenile', 'data-islem': 'yenile' }, 'Yenisini tak'));
-      if (p.tur !== 'POT' && p.tur !== 'BTN') bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'don' }, 'Döndür'));
-      if (['LED', 'D', 'CE', 'PIL'].includes(p.tur)) bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'ters' }, 'Ters çevir'));
+      if (!ucBacakli(p.tur) && p.tur !== 'BTN') bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'don' }, 'Döndür'));
+      if (['LED', 'D', 'CE', 'PIL', 'Q', 'M'].includes(p.tur)) bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'ters' }, 'Ters çevir'));
       if (p.tur === 'BTN') bar.append(h('button', { type: 'button', class: 'lb-mini', 'data-islem': 'bas' }, p.basili ? 'Bırak' : 'Bas (basılı tut)'));
       bar.append(h('button', { type: 'button', class: 'lb-mini lb-sil', 'data-islem': 'sil' }, 'Çıkar'));
       pop.append(bar);
@@ -740,17 +768,24 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
   }
 
   // ------------------------------------------------------------ olaylar: üst bar
-  for (const hz of HAZIRLAR) ustBar.querySelector('[data-hazirlar]')!.append(h('button', { type: 'button', class: 'lb-chip', 'data-hazir': hz.id, 'aria-pressed': 'false' }, hz.ad));
+  const hazirSec = ustBar.querySelector<HTMLSelectElement>('[data-hazirlar]')!;
+  hazirSec.append(h('option', { value: '' }, 'kendi devrem'));
+  for (const gr of [...new Set(HAZIRLAR.map((q) => q.grup ?? 'Direnç, kondansatör, bobin, diyot'))].reverse()) hazirSec.append(h('optgroup', { label: gr }, ...HAZIRLAR.filter((q) => (q.grup ?? 'Direnç, kondansatör, bobin, diyot') === gr).map((q) => h('option', { value: q.id }, q.ad))));
+  dinle(hazirSec, 'change', () => {
+    if (!hazirSec.value) return;
+    const atik = mmDurum().sigortaAtik; kaydirGeri(); m = hazirKur(hazirSec.value); mmDurum().sigortaAtik = atik; tamDalga = false; tdivOnce = m.osk.tdiv; sec = null; anlatYaz(hazirSec.value); panelAc(acikAlet); coz();
+  });
   dinle(ustBar, 'click', (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return;
-    if (b.dataset.hazir) { const atik = mmDurum().sigortaAtik; kaydirGeri(); m = hazirKur(b.dataset.hazir); mmDurum().sigortaAtik = atik; tamDalga = false; tdivOnce = m.osk.tdiv; sec = null; panelAc(acikAlet); coz(); durum(`${b.textContent} kuruldu. Her parçayı çıkarıp ne olacağına bak.`); }
-    else if ('akim' in b.dataset) { akimAcik = !akimAcik; ciz(); }
+    if ('akim' in b.dataset) { akimAcik = !akimAcik; ciz(); }
     else if ('sema' in b.dataset) { semaAcik = !semaAcik; ciz(); }
     else if ('geri' in b.dataset) { const x = geriAl.pop(); if (x) { ileriAl.push(metne(m)); const q = metindenMasa(x); if (q) { m = q; sec = null; coz(); } } }
     else if ('ileri' in b.dataset) { const x = ileriAl.pop(); if (x) { geriAl.push(metne(m)); const q = metindenMasa(x); if (q) { m = q; sec = null; coz(); } } }
-    else if ('temizle' in b.dataset) { kaydirGeri(); m.parcalar = []; m.teller = []; mmDurum().kirmizi = null; mmDurum().siyah = null; sec = null; coz(); durum('Tahta boşaltıldı. Geri al düğmesi onu geri getirir.'); }
+    else if ('temizle' in b.dataset) { kaydirGeri(); anlatYaz(''); m.parcalar = []; m.teller = []; mmDurum().kirmizi = null; mmDurum().siyah = null; sec = null; coz(); durum('Tahta boşaltıldı. Geri al düğmesi onu geri getirir.'); }
     else if ('kaydet' in b.dataset) kaydetPenceresi();
   });
+
+  function anlatYaz(id: string) { kok.querySelector('[data-anlat]')!.textContent = HAZIRLAR.find((q) => q.id === id)?.anlat ?? (id ? 'Bir parçayı çıkar ya da değerini değiştir; ekrandaki eğri hemen değişiyor.' : 'Parçayı raftan deliğe sürükle. Boş bir delikten başka bir deliğe sürükleyince tel çekiliyor. Güç kaynağına tıklayınca paneli açılıyor.'); }
 
   // kaydet / bağlantı penceresi
   function kaydetPenceresi() {
@@ -806,7 +841,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     const p = m.parcalar.find((q) => q.id === sec!.id); if (!p) return;
     if (ne === 'sil') { kaydirGeri(); m.parcalar = m.parcalar.filter((q) => q !== p); sec = null; coz(); durum(`${adP(p)} çıkarıldı.`); }
     else if (ne === 'yenile' && p.tur === 'LED') { kaydirGeri(); delete p.yanik; coz(); durum(`${adP(p)} yenisiyle değiştirildi.`); }
-    else if (ne === 'ters') { kaydirGeri(); p.bacak = [p.bacak[1], p.bacak[0]]; coz(); durum(`${adP(p)} ters çevrildi.`); }
+    else if (ne === 'ters') { kaydirGeri(); p.bacak = [...p.bacak].reverse(); coz(); durum(`${adP(p)} ters çevrildi.`); }
     else if (ne === 'don') { const n = dondur(p); if (n) { kaydirGeri(); p.bacak = n; coz(); } else durum('Bu parça burada dönemiyor: yeni yön delik ya da şerit çakışması yaratıyor.'); }
   }
   /** İkinci bacağı birinci etrafında 90° döndürür; sığmazsa aralığı kısaltarak dener. */
@@ -885,7 +920,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     if (prc && hayalet === null) {
       const id = prc.getAttribute('data-parca')!; const p = m.parcalar.find((q) => q.id === id); if (!p) return;
       sec = { k: 'p', id };
-      if (hedef.classList.contains('lab-bacak')) { const i = Number(hedef.getAttribute('data-bacak')); kaydirGeri(); sureyiBaslat({ k: 'bacak', id, i, ilk: p.bacak.slice() }, e); }
+      if (hedef.classList.contains('lab-bacak') && p.tur !== 'Q' && p.tur !== 'M') { const i = Number(hedef.getAttribute('data-bacak')); kaydirGeri(); sureyiBaslat({ k: 'bacak', id, i, ilk: p.bacak.slice() }, e); }
       else {
         const d0 = anaDelikBul(x, y, 3 * P) ?? p.bacak[0]; const a = ayir(d0)!;
         sureyiBaslat({ k: 'tasi', id, ref: { c: a.c, r: satirNo(a.k) }, ilk: p.bacak.slice(), adim: false }, e);
@@ -990,6 +1025,7 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
     const a = ayir(d)!; const r = satirNo(a.k);
     let bc: (string | null)[];
     if (tur === 'BTN') bc = [delikTut(a.c, satirNo('e')), delikTut(a.c, satirNo('f'))];
+    else if (tur === 'Q' || tur === 'M') bc = [delikTut(a.c - 1, r), delikTut(a.c, r), delikTut(a.c + 1, r)];
     else if (tur === 'POT') bc = [delikTut(a.c - 2, r), delikTut(a.c, r), delikTut(a.c + 2, r)];
     else { const bos = ACIKLIK[tur]; const c0 = a.c - Math.round(bos / 2); bc = [delikTut(c0, r), delikTut(c0 + bos, r)]; }
     return bc.every((q): q is string => !!q) && yerGecerli(bc as string[]) ? (bc as string[]) : null;
@@ -1012,7 +1048,9 @@ export function laboratuvarKur(kok: HTMLElement): () => void {
 
   // ------------------------------------------------------------ başlangıç
   (async () => {
-    const d = new URLSearchParams(location.search).get('d');
+    const ara = new URLSearchParams(location.search), d = ara.get('d'), hz = ara.get('hazir');
+    anlatYaz(HAZIRLAR[0].id);
+    if (hz && HAZIRLAR.some((q) => q.id === hz)) { m = hazirKur(hz); tdivOnce = m.osk.tdiv; anlatYaz(hz); }
     if (d) { const q = await baglantidanMasa(d); if (q) { m = q; tdivOnce = m.osk.tdiv; durum('Bağlantıdaki devre açıldı.'); } else durum('Bağlantıdaki devreyi okuyamadım; hazır devreyle başladım.'); }
     coz();
   })();

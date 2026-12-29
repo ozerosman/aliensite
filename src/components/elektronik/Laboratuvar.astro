@@ -5,8 +5,7 @@
 
 <figure class="lb" data-laboratuvar>
   <div class="lb-ust" data-ust>
-    <span class="lb-etiket">Hazır devre</span>
-    <div class="lb-hazirlar" data-hazirlar role="group" aria-label="Hazır devreler"></div>
+    <label class="lb-etiket">Hazır devre <select class="lb-hazir" data-hazirlar></select></label>
     <div class="lb-araclar">
       <button class="lb-chip" type="button" data-geri disabled>Geri al</button>
       <button class="lb-chip" type="button" data-ileri disabled>İleri al</button>
@@ -16,6 +15,7 @@
       <button class="lb-chip" type="button" data-kaydet>Kaydet · bağlantı</button>
     </div>
   </div>
+  <p class="lb-anlat" data-anlat aria-live="polite"></p>
   <div class="lb-kaydir">
     <div class="lb-sahne" data-sahne></div>
   </div>
@@ -43,7 +43,8 @@
   .lb button, .lb input, .lb select { font-family: inherit; }
   .lb-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0.1rem 0.2rem 0.6rem; }
   .lb-etiket { font-size: 12px; color: #93b3a2; }
-  .lb-hazirlar, .lb-araclar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .lb-hazir { margin-left: 0.5rem; background: #0a241c; color: #eaf2ea; border: 1.2px solid #7fe0b4; border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 14px; } .lb-anlat { margin: 0 0.2rem 0.5rem; min-height: 1.4em; font-size: 15px; line-height: 1.4; color: #eaf2ea; }
+  .lb-araclar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .lb-araclar { margin-left: auto; }
   .lb-chip { background: #0a241c; color: #a9c7b8; border: 1.2px solid #25584a; border-radius: 999px; padding: 0.28rem 0.75rem; font-size: 12px; cursor: pointer; line-height: 1.2; }
   .lb-chip:hover:not(:disabled) { border-color: #7fe0b4; color: #eaf2ea; }
@@ -77,10 +78,10 @@
   .lb-raf header { display: flex; justify-content: space-between; align-items: baseline; }
   .lb-raf header b { color: #7fe0b4; letter-spacing: 0.1em; font-size: 0.95em; }
   .lb-raf header span { color: #6f917f; font-size: 0.82em; }
-  .lb-karolar { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 5); overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; scrollbar-width: thin; scrollbar-color: #25584a transparent; }
+  .lb-karolar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 5); overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; scrollbar-width: thin; scrollbar-color: #25584a transparent; }
   .lb-karo { background: #0a241c; border: 1px solid #1d4d3d; border-radius: 7px; color: #cfe3d8; cursor: grab; padding: calc(var(--u) * 3) calc(var(--u) * 2); display: flex; flex-direction: column; align-items: center; gap: 0; touch-action: none; }
   .lb-karo:hover { border-color: #7fe0b4; }
-  .lb-karo svg { width: 100%; height: auto; display: block; }
+  .lb-karo svg { width: 100%; height: calc(var(--u) * 22); display: block; }
   .lb-karo span { font-size: 0.74em; line-height: 1.1; text-align: center; padding-bottom: 2px; }
   .lb-tel-renk { display: flex; align-items: center; gap: calc(var(--u) * 5); font-size: 0.85em; color: #93b3a2; }
   .lb-renk { width: calc(var(--u) * 17); height: calc(var(--u) * 17); min-width: 14px; min-height: 14px; border-radius: 50%; border: 2px solid #0b2a22; background: var(--c); box-shadow: 0 0 0 1px #25584a; cursor: pointer; padding: 0; }
@@ -112,6 +113,7 @@
   .lb-kayitlar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 8em; overflow: auto; }
   .lb-kayitlar li { display: flex; gap: 6px; align-items: center; }
   .lb-kayitlar li span { flex: 1; }
+  .lb-ic { color: #7fe0b4; font-size: 0.9em; } .lb-pop { max-width: calc(var(--u) * 300); }
   .lb-not { color: #7f9d8e; font-size: 0.88em; margin: 0; line-height: 1.35; }
 
   .lb-onpanel { display: flex; flex-direction: column; gap: calc(var(--u) * 10); overflow: auto; }

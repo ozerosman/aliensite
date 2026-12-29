@@ -4,8 +4,8 @@ import { gecerli } from './kart.ts';
 import { JAKLAR, bosMasa, type Masa, type Parca, type ParcaTur, type Tel, type Uc } from './devre.ts';
 
 export const SURUM = 1;
-const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL'];
-const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2 };
+const TURLER: ParcaTur[] = ['R', 'C', 'CE', 'L', 'LED', 'D', 'BTN', 'POT', 'PIL', 'Q', 'M', 'LDR', 'NTC'];
+const BACAK: Record<ParcaTur, number> = { R: 2, C: 2, CE: 2, L: 2, LED: 2, D: 2, BTN: 2, POT: 3, PIL: 2, Q: 3, M: 3, LDR: 2, NTC: 2 };
 export const TEL_RENKLERI = ['kirmizi', 'siyah', 'yesil', 'mavi', 'sari', 'beyaz', 'turuncu'];
 
 const sayi = (x: unknown, lo: number, hi: number, yedek: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : yedek);

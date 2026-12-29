@@ -2,6 +2,7 @@
 // Saf metin üretir (SVG parçası); DOM yok. Bacakların delik konumları verilir, gövde aralarına oturur.
 import { adP, degerYaz, seramikKod, type Parca } from './devre.ts';
 import { cipBul } from '../led-fizik.ts';
+import { bacakHarf, isikLx, isikYaz, sicaklikC, ucBacakli } from './yari-iletken.ts';
 
 export type Nokta = [number, number];
 export interface Kutu { x0: number; y0: number; x1: number; y1: number }
@@ -21,14 +22,15 @@ export function direncBantlari(r: number): string[] {
 /** Parçanın hesaplanmış yerleşimi: bacak noktaları, merkez, açı (rad), bacaklar arası uzaklık. */
 export interface Yer { b: Nokta[]; cx: number; cy: number; a: number; d: number }
 export function yerles(p: Parca, b: Nokta[]): Yer {
-  if (p.tur === 'POT') return { b, cx: b[1][0], cy: b[1][1], a: Math.atan2(b[2][1] - b[0][1], b[2][0] - b[0][0]), d: Math.hypot(b[2][0] - b[0][0], b[2][1] - b[0][1]) };
+  if (ucBacakli(p.tur)) return { b, cx: b[1][0], cy: b[1][1], a: Math.atan2(b[2][1] - b[0][1], b[2][0] - b[0][0]), d: Math.hypot(b[2][0] - b[0][0], b[2][1] - b[0][1]) };
   const dx = b[1][0] - b[0][0], dy = b[1][1] - b[0][1];
   return { b, cx: (b[0][0] + b[1][0]) / 2, cy: (b[0][1] + b[1][1]) / 2, a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) };
 }
 
 /** Parçanın kapladığı kabaca dikdörtgen (yönlendirme ve seçim çerçevesi için). */
 export function kutu(p: Parca, y: Yer): Kutu {
-  const [L, W] = ({ R: [62, 22], C: [42, 42], CE: [40, 40], L: [56, 20], LED: [50, 50], D: [42, 16], BTN: [44, 44], POT: [52, 52], PIL: [80, 48] } as Record<string, [number, number]>)[p.tur];
+  if (p.tur === 'Q' || p.tur === 'M') { const g = Math.cos(y.a) >= 0 ? -1 : 1; return { x0: y.cx - 27, x1: y.cx + 27, y0: y.cy + (g < 0 ? -34 : -26), y1: y.cy + (g < 0 ? 26 : 34) }; }
+  const [L, W] = ({ R: [62, 22], C: [42, 42], CE: [40, 40], L: [56, 20], LED: [50, 50], D: [42, 16], BTN: [44, 44], POT: [52, 52], PIL: [80, 48], LDR: [44, 40], NTC: [30, 30] } as Record<string, [number, number]>)[p.tur];
   const c = Math.abs(Math.cos(y.a)), s = Math.abs(Math.sin(y.a));
   const hx = (L * c + W * s) / 2, hy = (L * s + W * c) / 2;
   return { x0: y.cx - hx, y0: y.cy - hy, x1: y.cx + hx, y1: y.cy + hy };
@@ -52,6 +54,10 @@ export function etiket(p: Parca, y: Yer): string {
     case 'D': s = p.renk ?? '1N4148'; break;
     case 'PIL': s = `${String(p.deger).replace('.', ',')} V pil`; break;
     case 'BTN': s = 'düğme'; break;
+    case 'Q': s = p.renk ?? '2N3904'; break;
+    case 'M': s = p.renk ?? '2N7000'; break;
+    case 'LDR': s = `LDR · ${isikYaz(isikLx(p.poz))}`; break;
+    case 'NTC': s = `NTC · ${Math.round(sicaklikC(p.poz))} °C`; break;
   }
   const ly = (p.tur === 'C' ? y.cy + 21 : k.y1) + 13;
   return yazi(y.cx, ly, s);
@@ -137,6 +143,25 @@ export function parcaCiz(p: Parca, y: Yer, glow: boolean, ledParlaklik = 0): str
         `<line x1="-9" y1="0" x2="9" y2="0" stroke="#4a3a0c" stroke-width="3" stroke-linecap="round" transform="rotate(${f(-135 + 270 * (p.poz ?? 0.5))})"/></g>`;
       break;
     }
+    case 'Q': case 'M': {
+      // TO-92, üstten: yarım daire gövde bacakların arkasında, düz yüz harflerin tarafında
+      lead = y.b.map((q) => bacakCizgi(q[0], q[1], q[0], q[1] + (Math.cos(y.a) >= 0 ? -10 : 10))).join('');
+      ic = kok(`<path d="M-26,-5 H26 V-12 A26,22 0 0 0 -26,-12 Z" fill="${p.tur === 'M' ? '#23303a' : '#26282c'}" stroke="#0c0d0f" stroke-width="1"/><path d="M-20,-15 A21,17 0 0 1 4,-29" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>`);
+      const g = Math.cos(y.a) >= 0 ? 1 : -1;
+      ic += y.b.map((q, i) => `<text x="${f(q[0])}" y="${f(q[1] + (g > 0 ? 18 : -9))}" font-size="14" font-weight="800" fill="#1c3d8f" stroke="#efe8d4" stroke-width="3.5" paint-order="stroke" text-anchor="middle">${bacakHarf(p.tur)[i]}</text>`).join('');
+      break;
+    }
+    case 'LDR': {
+      const k = Math.max(0, Math.min(1, p.poz ?? 0.6));
+      lead = bacakCizgi(b0[0], b0[1], b1[0], b1[1]);
+      ic = `<circle cx="${f(y.cx)}" cy="${f(y.cy)}" r="20" fill="#e7c9a0" stroke="#8a6a3c" stroke-width="1"/><path transform="translate(${f(y.cx)},${f(y.cy)})" d="M-12,-9 H12 V-3 H-12 V3 H12 V9 H-12" fill="none" stroke="#b3422f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${f(y.cx)}" cy="${f(y.cy)}" r="20" fill="#0a0f1c" fill-opacity="${(0.62 * (1 - k)).toFixed(2)}"/>`;
+      break;
+    }
+    case 'NTC': {
+      lead = bacakCizgi(b0[0], b0[1], b1[0], b1[1]);
+      ic = `<circle cx="${f(y.cx)}" cy="${f(y.cy)}" r="14" fill="#1c1d20" stroke="#000" stroke-width="1"/><ellipse cx="${f(y.cx - 4)}" cy="${f(y.cy - 5)}" rx="5" ry="3" fill="#fff" fill-opacity="0.3"/>`;
+      break;
+    }
     case 'PIL': {
       lead = `<line x1="${f(b0[0])}" y1="${f(b0[1])}" x2="${f(y.cx - Math.cos(y.a) * 30)}" y2="${f(y.cy - Math.sin(y.a) * 30)}" stroke="#d6403a" stroke-width="3" stroke-linecap="round"/>` +
         `<line x1="${f(b1[0])}" y1="${f(b1[1])}" x2="${f(y.cx + Math.cos(y.a) * 30)}" y2="${f(y.cy + Math.sin(y.a) * 30)}" stroke="#2a2f34" stroke-width="3" stroke-linecap="round"/>`;
@@ -147,7 +172,7 @@ export function parcaCiz(p: Parca, y: Yer, glow: boolean, ledParlaklik = 0): str
   }
   const halka = glow ? `<g class="lab-parlak"><circle cx="${f(y.cx)}" cy="${f(y.cy)}" r="${p.tur === 'PIL' ? 46 : 34}" fill="#7fe0b4" fill-opacity="0.38" filter="url(#lb-isik)"/></g>` : '';
   const govde = `<g class="lab-gol" filter="url(#lb-g1)">${lead}${ic}</g>`;
-  const ucs = p.tur === 'POT' ? y.b.map((q) => metal(q[0], q[1])).join('') : metal(b0[0], b0[1]) + metal(b1[0], b1[1]);
+  const ucs = ucBacakli(p.tur) ? y.b.map((q) => metal(q[0], q[1])).join('') : metal(b0[0], b0[1]) + metal(b1[0], b1[1]);
   return `${halka}${ledIsik}${govde}${ucs}`;
 }
 const f2 = (x: number) => x;
