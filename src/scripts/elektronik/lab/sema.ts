@@ -1,6 +1,7 @@
 // OTOMATİK ŞEMA (v0.38.0): tahtadaki devreden devre şeması çizer. Düğümleri kaynaktan uzaklığa göre sütunlara dizer,
 // parçaları düğümler arasına yerleştirir. Her sembol data-p ile parçanın kimliğini taşır; üstüne gelince tahtadaki eşi yanar.
 import { mos, bjt, ucBacakli } from './yari-iletken.ts';
+import { RAF_BACAK } from './raf-durum.ts';
 import { adP, degerYaz, type Kurulum, type Masa, type Parca } from './devre.ts';
 
 const SC = '#cfe3d8', VURGU = '#7fe0b4';
@@ -17,6 +18,10 @@ function deger(p: Parca): string {
     case 'D': return p.renk ?? '1N4148';
     case 'Q': return bjt(p).ad;
     case 'M': return mos(p).ad;
+    case 'Z': return '5,1 V';
+    case 'MOT': return 'motor';
+    case 'BZ': return p.renk === 'pasif' ? 'pasif' : 'aktif';
+    case 'ROL': return 'röle';
     case 'LED': return p.renk ? ({ kirmizi: 'kırmızı', 'yesil-gap': 'yeşil', 'yesil-ingan': 'yeşil', sari: 'sarı', mavi: 'mavi', beyaz: 'beyaz', turuncu: 'turuncu' } as Record<string, string>)[p.renk] ?? '' : 'kırmızı';
     default: return '';
   }
@@ -35,6 +40,12 @@ function sembol(tur: string, cx: number, cy: number, yon: 'h' | 'v', renk: strin
     case 'CE': return g('<path d="M-22,0 H-4 M4,0 H22 M-4,-12 V12"/><path d="M4,-12 Q9,0 4,12"/><path d="M-12,-9 h-5 m2.5,-2.5 v5" stroke-width="1.6"/>');
     case 'L': return g('<path d="M-22,0 H-16.5 a5.5,6 0 0 1 11,0 a5.5,6 0 0 1 11,0 a5.5,6 0 0 1 11,0 H22"/>');
     case 'D': return g('<path d="M-22,0 H-7 M7,0 H22 M-7,-10 L7,0 L-7,10 Z M7,-10 V10"/>');
+    case 'Z': return g('<path d="M-22,0 H-7 M7,0 H22 M-7,-10 L7,0 L-7,10 Z M3,-13 L7,-10 V10 L11,13"/>');
+    case 'MOT': return `<g transform="translate(${cx},${cy}) rotate(${yon === 'v' ? 90 : 0})" fill="none" stroke="${renk}" stroke-width="2.2"><path d="M-22,0 H-14 M14,0 H22"/><circle r="14"/></g><text x="${cx}" y="${cy + 5}" font-size="14" font-weight="700" fill="${renk}" text-anchor="middle">M</text>`;
+    case 'BZ': return g('<path d="M-22,0 H-10 M10,0 H22 M-10,-12 V12 M10,-12 V12 M-10,-12 A12,12 0 0 1 10,-12 M-10,12 H10"/>');
+    case 'BOB': return g('<path d="M-22,0 H-14 M14,0 H22"/><rect x="-14" y="-8" width="28" height="16"/><path d="M-6,8 L6,-8"/>');
+    case 'KON': return g('<path d="M-22,0 H-10 M10,0 H22"/><circle cx="-10" cy="0" r="2"/><circle cx="10" cy="0" r="2"/><path d="M-10,0 L8,-11"/>');
+    case 'KONK': return g('<path d="M-22,0 H-10 M10,0 H22 M-10,0 H10"/><circle cx="-10" cy="0" r="2"/><circle cx="10" cy="0" r="2"/>');
     case 'LED': return g('<path d="M-22,0 H-7 M7,0 H22 M-7,-10 L7,0 L-7,10 Z M7,-10 V10"/><path d="M-1,-14 l6,-6 m-3,-0.5 l3,-0.5 l-0.5,3 M5,-10 l6,-6 m-3,-0.5 l3,-0.5 l-0.5,3"/>');
     case 'BTN': return g('<path d="M-22,0 H-10 M10,0 H22"/><circle cx="-10" cy="0" r="2"/><circle cx="10" cy="0" r="2"/><path d="M-10,0 L8,-11 M0,-16 V-9 M-6,-16 H6"/>');
     case 'PIL': return g('<path d="M-22,0 H-6 M6,0 H22 M-6,-12 V12 M6,-6 V6" stroke-width="2.6"/><path d="M-16,-9 h-6 m3,-3 v6" stroke-width="1.6"/>');
@@ -46,7 +57,7 @@ function sembol(tur: string, cx: number, cy: number, yon: 'h' | 'v', renk: strin
 
 /** Şemanın iç SVG'si ve boyutları (genişlik, yükseklik). hl: vurgulanan parça kimliği. */
 export function semaCiz(m: Masa, K: Kurulum, hl: string | null): { svg: string; w: number; h: number } {
-  const kenar: Kenar[] = [];
+  const kenar: Kenar[] = [], cipler: { id: string; ad: string; b: number[] }[] = [];
   const dn = (b: string) => K.dugum(b) ?? -1;
   for (const p of m.parcalar) {
     const b = p.bacak.map(dn);
@@ -54,6 +65,8 @@ export function semaCiz(m: Masa, K: Kurulum, hl: string | null): { svg: string; 
     const ad = adP(p);
     if (p.tur === 'Q' || p.tur === 'M') { if (b[2] !== b[0]) kenar.push({ id: p.id, tur: p.tur, a: b[2], b: b[0], etiket: ad, deger: deger(p), orta: b[1], p: p.renk === '2N3906' || p.renk === 'BS250P' }); continue; }
     if (p.tur === 'SW') { kenar.push({ id: p.id, tur: 'BTN', a: b[0], b: b[1], etiket: ad, deger: '1' }, { id: p.id, tur: 'BTN', a: b[1], b: b[2], etiket: ad, deger: '2' }); continue; }
+    if (p.tur === 'ROL') { if (b[0] !== b[1]) kenar.push({ id: p.id, tur: 'BOB', a: b[0], b: b[1], etiket: ad, deger: 'bobin' }); if (b[2] !== b[3]) kenar.push({ id: p.id, tur: 'KON', a: b[2], b: b[3], etiket: ad, deger: 'NO' }); if (b[2] !== b[4]) kenar.push({ id: p.id, tur: 'KONK', a: b[2], b: b[4], etiket: ad, deger: 'NC' }); continue; }
+    if (p.tur === 'NE') { cipler.push({ id: p.id, ad, b }); continue; }
     if (p.tur === 'POT') { kenar.push({ id: p.id, tur: 'POT', a: b[0], b: b[2], etiket: ad, deger: deger(p), orta: b[1] }); continue; }
     if (b[0] === b[1]) continue;
     kenar.push({ id: p.id, tur: p.tur, a: b[0], b: b[1], etiket: ad, deger: deger(p) });
@@ -164,6 +177,13 @@ export function semaCiz(m: Masa, K: Kurulum, hl: string | null): { svg: string; 
     o.push(`<circle cx="${x}" cy="${y}" r="9" fill="${renkAd(d)}" fill-opacity="0.38"/><circle cx="${x}" cy="${y}" r="3.8" fill="#eaf2ea"/>`);
     if (ad.length) o.push(`<text x="${x}" y="${y - 14}" font-size="11.5" font-weight="700" fill="${ad.includes('CH2') ? '#3b8fe0' : ad.includes('CH1') ? '#3fbf6a' : '#c9ddd2'}" text-anchor="middle">${ad.join(' · ')}</text>`);
   }
+  // 555: ayrı kutu; bacakları aynı harfi taşıyan düğümlere bağlı
+  let sag = W; if (cipler.length) {
+    const harf = new Map<number, string>(), al = (d: number) => { if (d === 0) return 'eksi'; if (!yer.has(d)) return ''; if (!harf.has(d)) harf.set(d, String.fromCharCode(65 + harf.size)); return harf.get(d)!; };
+    cipler.forEach((c) => { const par = hl === c.id, r = par ? VURGU : SC, x = sag + 62, yy = 40; sag += 236; o.push(`<g data-p="${kacis(c.id)}"><rect x="${x}" y="${yy}" width="104" height="164" rx="6" fill="#16211d" stroke="${r}" stroke-width="2.2"/><text x="${x + 52}" y="${yy - 10}" font-size="13" font-weight="700" fill="${par ? VURGU : '#eaf2ea'}" text-anchor="middle">${kacis(c.ad)} · 555</text>`);
+      c.b.forEach((d, i) => { const sol = i < 4, k = sol ? i : 7 - i, py = yy + 24 + k * 39, px = sol ? x : x + 104, q = sol ? -1 : 1, t = al(d); o.push(`${cizgi(px, py, px + q * 16, py, r)}<text x="${px - q * 7}" y="${py + 4}" font-size="11" fill="#c9ddd2" text-anchor="${sol ? 'start' : 'end'}">${RAF_BACAK.NE[i]}</text>${t ? `<text x="${px + q * 21}" y="${py + 4.5}" font-size="13" font-weight="700" fill="#ffd35c" text-anchor="${sol ? 'end' : 'start'}">${t}</text>` : ''}`); }); o.push('</g>'); });
+    for (const [d, t] of harf) { const [x, y] = yer.get(d)!; o.push(`<circle cx="${x + 15}" cy="${y + 15}" r="9.5" fill="#0f1614" stroke="#ffd35c" stroke-width="1.4"/><text x="${x + 15}" y="${y + 19.5}" font-size="12.5" font-weight="700" fill="#ffd35c" text-anchor="middle">${t}</text>`); }
+  }
   o.push(`<circle cx="${W - 120}" cy="${YB}" r="4" fill="#7d8791"/>`);
-  return { svg: o.join(''), w: W, h: H + 4 };
+  return { svg: o.join(''), w: sag, h: Math.max(H + 4, cipler.length ? 216 : 0) };
 }

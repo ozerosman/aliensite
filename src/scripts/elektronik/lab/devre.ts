@@ -7,8 +7,10 @@ import * as O from './olcu.ts';
 import { bacakHarf, ucBacakli, yariIletken } from './yari-iletken.ts';
 
 // ------------------------------------------------------------------ veri modeli
+import { cokBacakli, rafEleman } from './raf-durum.ts';
+import { salinimPeriyodu } from './canli.ts';
 export type Uc = { d: string } | { j: string };
-export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL' | 'Q' | 'M' | 'LDR' | 'NTC' | 'SW';
+export type ParcaTur = 'R' | 'C' | 'CE' | 'L' | 'LED' | 'D' | 'BTN' | 'POT' | 'PIL' | 'Q' | 'M' | 'LDR' | 'NTC' | 'SW' | 'Z' | 'MOT' | 'BZ' | 'ROL' | 'NE';
 export interface Parca {
   id: string; tur: ParcaTur;
   /** Direnç Ω, kondansatör F, bobin H, pil V, potansiyometre toplam Ω. */
@@ -29,6 +31,8 @@ export interface Osk {
   ch1: Kanal; ch2: Kanal; tdiv: number;
   tetikKaynak: 'ch1' | 'ch2'; tetikSeviye: number; kenar: 'yuk' | 'in';
   mod: 'yt' | 'xy'; math: boolean;
+  /** Tetik anının ekrandaki yeri: soldan kaçıncı bölme (yoksa 2) */
+  tp?: number;
 }
 export type MultimetreKip = 'V' | 'A' | 'ohm' | 'bip';
 export interface Multimetre { kip: MultimetreKip; kirmizi: string | null; siyah: string | null; sigortaAtik: boolean }
@@ -169,7 +173,7 @@ export function kur(m: Masa): Kurulum {
     const b = p.bacak.map((x) => dn(bacakAd(x)));
     p.bacak.forEach((x, i) => nota(b[i], seritId(x)));
     const ad = adP(p);
-    if (b.length >= 2 && b[0] === b[1] && !ucBacakli(p.tur)) tani.push({ tur: 'uyari', metin: `${ad}: iki bacağı da aynı düğümde; bu parça devreye hiçbir şey katmıyor.` });
+    if (b.length >= 2 && b[0] === b[1] && !ucBacakli(p.tur) && !cokBacakli(p.tur)) tani.push({ tur: 'uyari', metin: `${ad}: iki bacağı da aynı düğümde; bu parça devreye hiçbir şey katmıyor.` });
     switch (p.tur) {
       case 'R': koy({ t: 'R', a: b[0], b: b[1], r: p.deger }, p.id); break;
       case 'C': case 'CE': koy({ t: 'C', a: b[0], b: b[1], c: p.deger }, p.id); break;
@@ -185,7 +189,7 @@ export function kur(m: Masa): Kurulum {
         break;
       }
       case 'PIL': koy({ t: 'V', a: b[0], b: b[1], f: () => p.deger, rs: 1.7 }, p.id); break;
-      default: for (const e of yariIletken(p, b, () => n++)) koy(e, p.id);
+      default: for (const e of cokBacakli(p.tur) || p.tur === 'Z' || p.tur === 'MOT' || p.tur === 'BZ' ? rafEleman(p, b, () => n++, el.length) : yariIletken(p, b, () => n++)) koy(e, p.id);
     }
   }
   const mmAktif = !!(m.mm && m.mm.kirmizi && m.mm.siyah && gecerli(m.mm.kirmizi, m.boy) && gecerli(m.mm.siyah, m.boy)
@@ -198,7 +202,7 @@ export function kur(m: Masa): Kurulum {
     for (const d of [m.mm.kirmizi!, m.mm.siyah!]) { const r = B.bul(bacakAd(d)); say.set(r, (say.get(r) ?? 0) + 1); }
   }
   for (const p of m.parcalar) {
-    if (p.tur === 'POT' || p.tur === 'SW') continue;
+    if (p.tur === 'POT' || p.tur === 'SW' || cokBacakli(p.tur)) continue;
     p.bacak.forEach((x, i) => { if (p.tur === 'M' && i === 1) return; if ((say.get(B.bul(bacakAd(x))) ?? 0) < 2) tani.push({ tur: 'uyari', metin: `${adP(p)}: ${p.tur === 'Q' ? bacakHarf('Q')[i] : p.tur === 'M' ? bacakHarf('M')[i] : i + 1 + '.'} bacağı (${x}) hiçbir yere bağlı değil; açık uç olduğu için bu parçadan akım geçmez.` }); });
   }
   // teller: bant renkleri için uçları kaydet
@@ -250,7 +254,7 @@ export function kur(m: Masa): Kurulum {
   return { devre, tani, dugum, parcaEl, uretecEl, kaynakEl, prob, mm, topraksiz, ag };
 }
 
-export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC', SW: 'SA' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
+export const adP = (p: Parca): string => `${({ R: 'R', C: 'C', CE: 'C', L: 'L', LED: 'D', D: 'D', BTN: 'SW', POT: 'RV', PIL: 'BT', Q: 'Q', M: 'Q', LDR: 'LDR', NTC: 'NTC', SW: 'SA', Z: 'D', MOT: 'M', BZ: 'BZ', ROL: 'K', NE: 'U' } as const)[p.tur]}${p.id.replace(/\D+/g, '')}`;
 
 // ------------------------------------------------------------------ osiloskop çözümü
 export interface Iz {
@@ -268,6 +272,10 @@ export interface Iz {
   /** Ölçümler. */
   olc: { vpp1: number; vpp2: number; f1: number | null; f2: number | null; faz: number | null; tau: O.TauSonuc | null; ort1: number; ort2: number; vppMath: number };
   kurulum: Kurulum;
+  /** Devre kendi kendine salınıyorsa (555) periyodu, yoksa null. */
+  periyot: number | null;
+  /** Röle ve 555 gibi hafızalı elemanların son hâli. */
+  hal: (el: number) => boolean;
 }
 
 const ENFAZLA_ADIM = 250000;
@@ -279,14 +287,15 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   const pencere = 10 * tdiv;
   const bos = new Float64Array(0);
   const cikti = (extra?: Partial<Iz>): Iz => ({
-    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], ileri: { ort: bos, tepe: bos }, tani, yakinsadi: true, adimSayisi: 0,
+    t: bos, ch1: bos, ch2: bos, math: bos, sure: pencere, tetikSure: null, kareler: [], ileri: { ort: bos, tepe: bos }, tani, yakinsadi: true, adimSayisi: 0, periyot: null, hal: () => false,
     olc: { vpp1: 0, vpp2: 0, f1: null, f2: null, faz: null, tau: null, ort1: 0, ort2: 0, vppMath: 0 }, kurulum: K, ...extra,
   });
   if (!K.devre.el.length) { tani.push({ tur: 'bilgi', metin: 'Tahtada devre yok.' }); return cikti(); }
+  const uretecli = m.uretec.acik && K.uretecEl >= 0, periyot = uretecli ? null : salinimPeriyodu(K.devre);
   const S = new Benzetim(K.devre);
   S.sifirla();
-  const T = m.uretec.acik && K.uretecEl >= 0 ? 1 / Math.max(m.uretec.f, 0.1) : pencere;
-  const onTetik = 2 * tdiv;
+  const T = uretecli ? 1 / Math.max(m.uretec.f, 0.1) : periyot ?? pencere;
+  const onTetik = (m.osk.tp ?? 2) * tdiv;
   const hZarif = T / 100;
   const hKaba = T / 400;
   const hInce = pencere / 800;
@@ -295,7 +304,7 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
   let hh = ikiHiz ? hKaba : Math.min(hInce, T / 60);
   if (kayitSure / hh > ENFAZLA_ADIM) { hh = kayitSure / ENFAZLA_ADIM; tani.push({ tur: 'bilgi', metin: 'Zaman ekseni çok geniş: örnekleme aralığı büyütüldü, hızlı değişimler seyrek görünebilir.' }); }
   // uzun pencerede ısınma da uzun: büyük kondansatör dolmadan ölçüm başlamasın
-  const t0 = Math.min(Math.max(8 * T, pencere), 0.2);
+  const t0 = Math.max(Math.min(Math.max(8 * T, pencere, m.parcalar.some((p) => p.tur === 'MOT') ? 0.2 : 0), 0.2), periyot ? 2 * periyot : 0);
   let ok = S.kos(0, t0, hZarif);
 
   const ref = (v: Float64Array) => (K.prob.gnd >= 0 ? v[K.prob.gnd] : 0);
@@ -461,7 +470,7 @@ export function osiloskopCoz(m: Masa, opts: { tdiv?: number } = {}): Iz {
       kareler.push({ ...pAnlik[j], t: tk - baslangic });
     }
   }
-  return cikti({ ileri, t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, adimSayisi: S.adimSayisi, olc });
+  return cikti({ ileri, t: tw, ch1: w1, ch2: w2, math: mw, sure: pencere, tetikSure: tTetik === null ? null : onTetik, kareler, yakinsadi: ok, adimSayisi: S.adimSayisi, olc, periyot, hal: (e) => S.hal(e) });
 }
 
 // ------------------------------------------------------------------ elektrolitik ters bağlanma uyarısı

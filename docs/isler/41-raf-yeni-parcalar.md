@@ -32,7 +32,7 @@ Her biri `Eleman[]` döndüren saf işlev (düğümler ve `yeni()` ile, `yariIle
 | Röle, 5 V verilince | 1,149 ms sonra çeker |
 | Röle, 3,5 V | çekmez; 5 V ile çekildikten sonra 3,5 V'ta bırakmaz |
 | Röle, bobine ters 1N4007, besleme kesilince | yaklaşık 1,26 ms sonra bırakır (%10) |
-| 555, Ra 1 kΩ, Rb 10 kΩ, C 10 µF, 5 V | 6,86 Hz · doluluk %52,3 |
+| 555, Ra 1 kΩ, Rb 10 kΩ, C 10 µF, 5 V | 6,73 Hz · doluluk %51,3 (ilk yazılan 6,86 Hz yanlıştı: boşalırken Ra'dan gelen akım unutulmuştu) |
 | 555, Ra 10 kΩ, Rb 68 kΩ, C 10 nF, 9 V | 988 Hz |
 | 555 tek atım, 10 kΩ, 10 µF | 0,110 s |
 

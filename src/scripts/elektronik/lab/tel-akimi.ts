@@ -8,6 +8,9 @@ import type { Kurulum, Masa, Parca, Uc } from './devre.ts';
 export function bacakAkimlari(p: Parca, el: number[] | undefined, akim: ArrayLike<number>): number[] {
   if (!el?.length) return p.bacak.map(() => 0);
   const i = akim[el[0]], j = el.length > 1 ? akim[el[1]] : 0;
+  if (p.tur === 'ROL') { const no = j, nc = akim[el[2]], kac = akim[el[3]]; return [i + kac, -i - kac, no + nc, -no, -nc]; }
+  if (p.tur === 'NE') { const bos = akim[el[2]]; return [-(i - j + bos), 0, -j, 0, 0, 0, bos, i]; } // tetik, eşik, reset ve CONT akımları yok sayılır
+  if (p.tur === 'MOT') { const k = akim[el[el.length - 1]]; return [i + k, -i - k]; }
   if (p.tur === 'POT' || p.tur === 'SW') return [i, j - i, -j];
   if (p.tur === 'Q') return [-i - j, j, i];
   if (p.tur === 'M') { const d = i + (mos(p).kutup === 'n' ? -j : j); return [-d, 0, d]; }

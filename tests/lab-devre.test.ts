@@ -146,7 +146,7 @@ test('kayıt: gidiş-dönüş aynı devreyi verir; bozuk veri reddedilir; bağla
 test('hazır devreler: sıra, paylaşımsız yeni nesneler, 2–5 periyot ve RC dönüşü', () => {
   assert.deepEqual(
     HAZIRLAR.map((h) => h.id),
-    ['rc-33k-4n7', 'rc-33k-10n', 'rc-33k-47n', 'rc-100k-47n', 'suzgec', 'rlc', 'dogrultucu', 'npn-led', 'mos-led', 'ldr-led', 'yukselt'],
+    ['rc-33k-4n7', 'rc-33k-10n', 'rc-33k-47n', 'rc-100k-47n', 'suzgec', 'rlc', 'dogrultucu', 'npn-led', 'mos-led', 'ldr-led', 'yukselt', 'motor', 'role', 'zener', '555-led', '555-ses', '555-bekle'],
   );
   const tdiv125 = new Set([1e-6, 2e-6, 5e-6, 10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3]);
   for (const id of ['suzgec', 'rlc', 'dogrultucu']) {
