@@ -75,7 +75,7 @@ export function osiloskopModeli() {
     // üst satır
     c.fillStyle = '#0d1a20'; c.fillRect(0, 0, w, y0 - 0.1 * s); const uy = (y0 - 0.1 * s) / 2, dr = !u.calis ? ['DURDU', '#ff7a5c'] : durum ? [durum, KANAL_RENK.tetik] : ['ÇALIŞIYOR', '#6fe39a'];
     c.fillStyle = dr[1]; c.beginPath(); c.roundRect(x0, uy - 0.27 * s, c.measureText('').width + 3.9 * s, 0.54 * s, 0.1 * s); c.fill(); yaz(dr[0], x0 + 1.95 * s, uy + 0.02 * s, '#04100a', 0.4, 'center', 3.7 * s, DUZ); yaz(`${say3(O.tdiv, 's')}/böl`, x0 + 4.4 * s, uy, '#fff', 0.48);
-    yaz(O.mod === 'xy' ? 'X–Y' : `T ${O.tetikKaynak.toUpperCase()} ${O.kenar === 'yuk' ? '↑' : '↓'} ${say3(O.tetikSeviye, 'V')}${u.kip === 'normal' ? ' normal' : ''}`, x0 + GW, uy, KANAL_RENK.tetik, 0.48, 'right');
+    yaz(O.mod === 'xy' ? 'X–Y' : `T ${O.tetikKaynak.toUpperCase()} ${O.kenar === 'yuk' ? '↑' : '↓'} ${say3(O.tetikSeviye, 'V')}${u.kip === 'normal' ? ' N' : ''}`, x0 + GW, uy, KANAL_RENK.tetik, 0.46, 'right', 4 * s);
     // ızgara
     c.strokeStyle = '#1a3038'; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i <= 10; i++) { c.moveTo(x0 + i * d, y0); c.lineTo(x0 + i * d, alt); } for (let i = 0; i <= 8; i++) { c.moveTo(x0, y0 + i * d); c.lineTo(x0 + GW, y0 + i * d); } c.stroke();
     c.strokeStyle = '#3a6470'; c.beginPath(); c.rect(x0, y0, GW, GH); c.moveTo(x0 + GW / 2, y0); c.lineTo(x0 + GW / 2, alt); c.moveTo(x0, y0 + GH / 2); c.lineTo(x0 + GW, y0 + GH / 2); for (let i = 0; i <= 50; i++) { const x = x0 + (i * GW) / 50, l = i % 5 ? 4 : 8; c.moveTo(x, y0 + GH / 2 - l); c.lineTo(x, y0 + GH / 2 + l); } for (let i = 0; i <= 40; i++) { const y = y0 + (i * GH) / 40, l = i % 5 ? 4 : 8; c.moveTo(x0 + GW / 2 - l, y); c.lineTo(x0 + GW / 2 + l, y); } c.stroke();
