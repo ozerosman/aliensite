@@ -13,6 +13,8 @@ precision highp float;
 precision highp sampler2D;
 
 uniform vec2 uRes;
+uniform float uPoz;         // gözün ışığa uyumu
+uniform vec2 uKose;         // çizilen yarının sol alt köşesi (piksel)
 uniform float uTan;
 uniform float uT;
 uniform int uKip;          // 0: dur, 1: yörünge, 2: düşüş (Painlevé-Gullstrand)
@@ -143,7 +145,7 @@ vec3 diskRengi(float rDisk, float phiDisk, float g) {
 }
 
 void main() {
-  vec2 q = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y * uTan;
+  vec2 q = ((gl_FragCoord.xy - uKose) * 2.0 - uRes) / uRes.y * uTan;
   // Kamera yerel uzayından (x sağ, y yukarı, -z ileri) tetrad uzayına (d_r, d_θ, d_φ)
   vec3 dYerel = normalize(uBak * vec3(q, -1.0));
   float dr = dYerel.x;
@@ -318,6 +320,7 @@ void main() {
     renk = vec3(0.0);
   }
 
+  renk *= uPoz;
   // ACES ton eşleme ve gamma
   renk = renk * (2.51 * renk + 0.03) / (renk * (2.43 * renk + 0.59) + 0.14);
   renk = pow(clamp(renk, 0.0, 1.0), vec3(1.0 / 2.2));

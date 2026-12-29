@@ -1,11 +1,11 @@
 ---
 baslik: Kara deliğe iniş
-ozet: Kara deliğin çevresinde duruyorum, yörüngeye giriyorum, sonra kendimi bırakıyorum. Gördüğüm her noktanın ışığı bükülmüş uzayda tek tek izleniyor.
+ozet: Kara deliğe düşüyorum, arkadaşım uzaktan bakıyor. İkimizin zamanını elimle ileri geri sarıyorum ve aynı düşüşü iki gözden görüyorum.
 duzen: yuzey
 seviye: ileri
 sira: 4
 onceki: fizik/genel-gorelilik/uzayi-buk
-etiketler: [genel görelilik, kara delik, olay ufku, Schwarzschild, yığılma diski]
+etiketler: [genel görelilik, zaman genleşmesi, kara delik, olay ufku, Schwarzschild, yığılma diski]
 ---
 
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
@@ -14,60 +14,73 @@ import Inis from '@/components/gorelilik/Inis.astro';
 <SahneSayfa ad="Kara deliğe iniş" geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
 <Inis slot="sahne" />
 
-## Ne görüyorum?
+## Neden iki zaman var?
 
-Önümde dönmeyen bir kara delik, çevresinde ince bir gaz diski var. Diskin arkada kalan parçasını da görüyorum: oradan çıkan ışık deliğin üstünden bükülüp gözüme geliyor. Disk aslında dümdüz.
+Ben düşüyorum, arkadaşım uzakta duruyor. "Şu an onun saati kaç?" sorusunun tek bir cevabı yok, çünkü ikimizin ortak bir şimdisi yok. Aramızda yalnız ışık gidip geliyor.
 
-<p><button type="button" class="kd-neden" data-neden="bukulme" data-kapat="Işığın bükülmesini kapat" data-ac="Işığı yeniden bük">Işığın bükülmesini kapat</button></p>
+O yüzden iki şerit çizdim. Üstteki benim saatim, alttaki onunki. Üstteki her noktada ona bir ışık yolluyorum, çizgi o ışığın ne zaman vardığını gösteriyor. Hangi şeridi tutarsam zaman onun saatiyle akıyor.
 
-Sahnede bir noktaya tıklayınca o ışığın hangi yoldan geldiğini görüyorum.
+## Çizgiler neden açılıyor?
 
-## Işığın yolu
+Ben hep eşit aralıklarla yolluyorum. İki şey varışı geciktiriyor: ben ondan uzaklaşıyorum ve ışık gittikçe derin bir çukurdan çıkıyor. Hızım $b = \sqrt{2/r}$ (ışık hızı 1). İkisinin toplam etkisi tek bir çarpan:
 
-Ekrandaki her nokta için ışığı gözümden geriye doğru izliyorum. $r$ yerine $u = 1/r$ yazınca denklem kısalıyor. Uzunlukları $GM/c^2$ biriminde ölçüyorum:
+$$\frac{dt_{o}}{d\tau_{ben}} = \frac{1}{1 - b}$$
+
+$r = 14$'te bu 1,6. $r = 2$'de $b = 1$ oluyor ve kesir sonsuza gidiyor. Ufuktan önce yolladığım son ışık bile varıyor, ama çok geç. Ufukta yolladığım hiç varmıyor.
+
+Onun gördüğü saatimin yavaşlaması da rengimin kızarması da bu çarpandan geliyor. Işığın bir titreşimi de sonuçta bir saat vuruşu.
+
+## O beni donmuş görüyorsa ben donuyor muyum?
+
+Hayır. Kendi saatim hep aynı hızda işliyor. Çok uzaktan durgun başlayıp düşen birinin $r_0$'dan $r$'ye geçiş süresi
+
+$$\tau = \frac{\sqrt 2}{3}\left(r_0^{3/2} - r^{3/2}\right)$$
+
+ve bu formül $r = 2$'de hiç takılmıyor. Donan ben değilim, ona ulaşan görüntüm. Görüntü sonsuza kadar da kalmıyor: ona varan ışığım hızla kızarıp sönüyor, bir süre sonra görülecek bir şey kalmıyor.
+
+## Ben evrenin sonunu görür müyüm?
+
+Çok söylenen bir şey bu, ama düşen biri için yanlış. Arkama bakınca arkadaşımın saati bana
+
+$$\frac{dt_{gördüğüm}}{d\tau} = \frac{1}{1 + b}$$
+
+hızıyla işliyor görünüyor. Bu sayı 1'den küçük, ufukta tam yarım. Yani onu hızlanmış değil, yavaşlamış görüyorum, çünkü ışığından kaçıyorum. Merkeze kadar gördüğüm süre sonlu.
+
+Hızlanmış görmem için düşmemem, ufkun hemen üstünde motorla asılı durmam gerekiyor.
+
+## Durursam ne oluyor?
+
+"Düşme, orada dur" deyince motorum beni tutuyor. Uzaktaki saat $dt$ ilerlerken benimki
+
+$$d\tau = \sqrt{1 - \frac{2}{r}}\;dt$$
+
+kadar ilerliyor. Ufukta kök sıfır: orada durmak için ışık hızı gerekiyor. Yörünge ise $r = 3$'e kadar var, $r = 6$'nın içindekiler kararsız. Disk bu yüzden orada bitiyor.
+
+## Bu görüntü nasıl çıkıyor?
+
+Ekrandaki her nokta için ışığı gözümden geriye doğru izliyorum. $u = 1/r$ ile yolun denklemi
 
 $$\frac{d^2u}{d\varphi^2} = -u + 3u^2$$
 
-İlk terim düz çizgi. İkincisi genel göreliliğin eklediği: kütleye yaklaştıkça büyüyor ve yolu içeri kıvırıyor.
+İlk terim düz çizgi, ikincisi genel göreliliğin eklediği. Deliğin üstündeki kemer, diskin arkada kalan parçası; ışığı bükülüp bana geliyor. Disk aslında dümdüz.
 
-$u$ sabit kalsın istersem sağ taraf sıfır olmalı: $3u^2 = u$, yani $r = 3$. Işık orada çember çizebiliyor. Çizgide "ışığın döndüğü yer" dediğim burası.
+<p><button type="button" class="kd-neden" data-neden="bukulme" data-kapat="Işığın bükülmesini kapat" data-ac="Işığı yeniden bük">Işığın bükülmesini kapat</button></p>
 
-## Bir yan neden daha parlak?
-
-Disk dönüyor. İç tarafta gaz ışık hızının yarısı kadar hızlı. Bana doğru gelen yanın ışığı hem maviye kayıyor hem parlıyor. Alınan frekansın çıkan frekansa oranı $g$ ise parlaklık $g^4$ ile değişiyor.
+Diskin bana doğru dönen yanı parlak. Frekans oranı $g$ ise parlaklık $g^4$ ile değişiyor.
 
 <p><button type="button" class="kd-neden" data-neden="doppler" data-kapat="Dönmenin etkisini kapat" data-ac="Dönmenin etkisini aç">Dönmenin etkisini kapat</button></p>
 
-Işık bir de çukurdan çıkarken enerji kaybediyor. Bu, iki yanı birden soluklaştırıyor.
+Işık çukurdan çıkarken de enerji kaybediyor.
 
 <p><button type="button" class="kd-neden" data-neden="cekim" data-kapat="Çekim kaymasını kapat" data-ac="Çekim kaymasını aç">Çekim kaymasını kapat</button></p>
 
 Düşerken bu ikisini ayıramıyorum: ayırmak için yerinde duran birine göre ölçmem gerekiyor, ufukta ise duran kimse yok. O yüzden ikisi birlikte açılıp kapanıyor.
 
-## Nerede durabilirim?
-
-- **Her yerde değil.** Ufuk $r = 2$'de. Orada yerinde kalmak için ışık hızı gerekiyor.
-- **Yörünge** $r = 3$'e kadar var, ama $r = 6$'nın içindekiler kararsız. Disk de bu yüzden orada bitiyor.
-- **Düşmek** her yerde serbest.
-
-## Saatler neden ayrılıyor?
-
-$r$'de duruyorsam uzaktaki saat $dt$ ilerlerken benimki
-
-$$d\tau = \sqrt{1 - \frac{2}{r}}\;dt$$
-
-kadar ilerliyor. Yörüngede hareket de eklendiği için 2'nin yerine 3 geliyor. Ufka yaklaştıkça kök sıfıra gidiyor.
-
-Düşerken kendi saatimde her şey sonlu. Çok uzaktan durgun başlayıp düşen biri için hız her $r$'de $\sqrt{2/r}$. Kendimi bırakınca bu kişinin hızıyla başlıyorum, sıfırdan değil. Bunu integre edince $r_0$'dan $r$'ye geçen süre
-
-$$\tau = \frac{\sqrt 2}{3}\left(r_0^{3/2} - r^{3/2}\right)$$
-
-Formül $r = 2$'de hiç takılmıyor. Uzaktakinin saatine göre ise ufka varmam sonsuz sürüyor: beni hep ufkun biraz önünde, gittikçe kızarıp sönen bir görüntü olarak görüyor.
-
 ## Neyi gerçek, neyi göze göre yaptım?
 
-- **Hesaptan gelen:** ışığın bütün yolları, diskin biçimi, bir yanın parlaklığı, saatler ve uzaklıklar.
-- **Göze göre ayarladığım:** diskin sıcaklığı, gazın topakları ve arkadaki galaksiler. Gerçek bir disk çok daha parlak, çoğu ışığını da göremediğim dalga boylarında veriyor.
+- **Hesaptan gelen:** iki saat, ışıkların varışı, renklerin kayması, ışığın bütün yolları ve uzaklıklar.
+- **Göze göre ayarladığım:** diskin sıcaklığı ve topakları, galaksiler, görüntünün parlaklığı. Arkadaşımın gördüğü saatim gerçekte çok daha çabuk söner; görebileyim diye yavaşlattım. Saati de büyük çizdim.
+- **Çıkardığım:** ışığın arkadaşıma kadar giden sabit yol süresi. İlk ışığımın varışını onun sıfırı saydım.
 - **Bıraktıklarım:** gerçek kara delikler dönüyor, bu dönmüyor. Beni uzatacak gelgit kuvvetini de çizmiyorum. Güneş kadar ağır bir delikte ufka varmadan parçalanırdım; M87* kadar ağırsa ufku geçerken neredeyse hiçbir şey hissetmezdim.
 
 </SahneSayfa>
