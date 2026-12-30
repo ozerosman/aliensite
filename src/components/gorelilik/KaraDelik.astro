@@ -1,0 +1,29 @@
+---
+// KARA DELİĞE İNİŞ (v0.97.0): tek sayfada iki görünüş. Önce serbest simülasyon (Inis), düğmeyle adım adım anlatım (ZamanAnlatimi).
+// Adres #1–#8 ile açılırsa doğrudan anlatımın o adımı gelir. Kapalı olan çizilmez.
+import Inis from './Inis.astro';
+import ZamanAnlatimi from './ZamanAnlatimi.astro';
+---
+<div class="kdl" data-kara-delik>
+  <div data-gorunus="serbest"><Inis /><button type="button" class="kdl-gec" data-gec="anlatim">Zaman burada neden yavaşlıyor? <b>Adım adım anlat</b></button></div>
+  <div data-gorunus="anlatim" hidden><ZamanAnlatimi /><button type="button" class="kdl-don" data-gec="serbest">Kara deliğe dön</button></div>
+</div>
+
+<style is:global>
+  .kdl, .kdl > div { position: absolute; inset: 0; } .kdl > div[hidden] { display: none; }
+  .kdl > div > button { position: absolute; z-index: 3; font: inherit; cursor: pointer; border: 0; } .kdl > div > button:focus-visible { outline: 2px solid var(--sp-renk); outline-offset: 3px; }
+  .kdl .kdl-gec { left: 26px; top: calc(var(--ust, 74px) + 92px); padding: 0.45rem 1.1rem; border-radius: 999px; background: rgba(4, 7, 16, 0.82); color: #fff; font-size: 1.02rem; box-shadow: inset 0 0 0 1.5px #ffffff55; } .kdl-gec b { color: #ffc987; font-weight: 600; } .kdl .kdl-gec:hover { box-shadow: inset 0 0 0 1.5px #ffc987; }
+  .kdl .kdl-don { left: 50%; transform: translateX(-50%); bottom: 7px; padding: 0.25rem 1.1rem; border-radius: 999px; background: rgba(4, 7, 16, 0.82); color: #ffc987; font-size: 1rem; box-shadow: inset 0 0 0 1.5px #ffc98766; }
+  .sp[data-anlatim] .sp-bas h1 { font-size: 1.05rem; font-weight: 500; color: #a8b2c8; } .sp[data-anlatim] .sp-bas { display: flex; gap: 1rem; align-items: baseline; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => {
+    const kok = document.querySelector<HTMLElement>('[data-kara-delik]:not([data-hazir])'); if (!kok) return; kok.dataset.hazir = '';
+    const sayfa = kok.closest('[data-sahne-sayfa]'), g = [...kok.querySelectorAll<HTMLElement>('[data-gorunus]')];
+    const gec = (ad: string, odak: boolean) => { g.forEach((e) => (e.hidden = e.dataset.gorunus !== ad)); sayfa?.toggleAttribute('data-anlatim', ad === 'anlatim'); if (ad === 'anlatim') kok.querySelector('[data-zaman-anlatim]')!.dispatchEvent(new Event('ac')); else history.replaceState(history.state, '', location.pathname); if (odak) g.find((e) => !e.hidden)!.querySelector<HTMLElement>('canvas[tabindex], [data-ileri]')?.focus({ preventScroll: true }); };
+    kok.querySelectorAll<HTMLElement>('[data-gec]').forEach((b) => b.addEventListener('click', () => gec(b.dataset.gec!, true)));
+    if (/^#[1-8]$/.test(location.hash)) gec('anlatim', false);
+  });
+</script>

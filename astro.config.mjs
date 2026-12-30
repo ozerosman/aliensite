@@ -11,7 +11,7 @@ export default defineConfig({
   // surumKontrol: package.json sürümü en yeni Güncellemeler kaydıyla aynı değilse derleme durur.
   integrations: [surumKontrol(), mdx()],
   // taşınan sayfalar
-  redirects: { '/elektronik/laboratuvar/masa-3b': '/elektronik/laboratuvar/masa/' },
+  redirects: { '/elektronik/laboratuvar/masa-3b': '/elektronik/laboratuvar/masa/', '/fizik/genel-gorelilik/kara-deligin-cevresinde': '/fizik/genel-gorelilik/kara-delige-inis/' },
   vite: {
     // 3B görsellerin parçası (Three.js + KaTeX) ~800 kB; sadece 3B kullanan sayfada, ekrana
     // yaklaşınca yükleniyor. Uyarı sınırı buna göre.

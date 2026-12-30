@@ -3,7 +3,7 @@
 Yeni Merkez sohbeti önce bunu okur. `durum.md` uzun; yalnız gereken bölümü arayıp oku.
 
 ## Şu an (27 Aralık 2026)
-- Yayındaki sürüm **v0.96.0**. Sıradaki boş numara 0.97.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
+- Yayındaki sürüm **v0.97.0**. Sıradaki boş numara 0.98.0 (0.75.0 Kuran'da yeni konuya ayrıldı); açık PR'ların numaraları aşağıda ayrılmış.
 - Merkez planlar, denetler, düzeltir, birleştirir, yayınlar. Hesabı ve testi olan işler `docs/isler/` üzerinden Antigravity'ye gider. Görünüşü önemli sahneler, Kuran metinleri ve son denetim Merkez'de kalır.
 - Osman token'ı idareli kullanmak istiyor: küçük işte tek denetim, istenmeden yeni sahne yok, ekran görüntüsü yalnız gerektiğinde.
 
@@ -162,3 +162,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.94.1 | Taşan yazı | `c620590` |
 | v0.95.0 | Kara delik geri geldi | `74f204d` |
 | v0.96.0 | İlk simülasyon kendi sayfasında | `e50f571` |
+| v0.97.0 | Tek kara delik sayfası | (birleşince) |

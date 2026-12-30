@@ -1,6 +1,6 @@
 ---
 baslik: Kara deliğe iniş
-ozet: Kara deliğin yanında zaman neden yavaşlıyor? Dünya'da ölçülen saat farkından başlıyorum, Einstein'ın hızlanan roketinden geçip ufka kadar iniyorum. Sonunda 1 saat bekleyip 7 yıl sonrasına dönüyorum.
+ozet: Kara deliğin çevresinde duruyorum, yörüngeye giriyorum, kendimi bırakıyorum. Zamanın neden yavaşladığını da aynı yerde, Dünya'daki iki saatten başlayıp adım adım anlatıyorum.
 duzen: yuzey
 seviye: giris
 sira: 4
@@ -9,12 +9,48 @@ etiketler: [genel görelilik, zaman genleşmesi, eşdeğerlik ilkesi, kara delik
 ---
 
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
-import ZamanAnlatimi from '@/components/gorelilik/ZamanAnlatimi.astro';
+import KaraDelik from '@/components/gorelilik/KaraDelik.astro';
 
 <SahneSayfa ad="Kara deliğe iniş" geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
-<ZamanAnlatimi slot="sahne" />
+<KaraDelik slot="sahne" />
 
-## Roketten formüle
+## Ne görüyorum?
+
+Önümde dönmeyen bir kara delik, çevresinde ince bir gaz diski var. Diskin arkada kalan parçasını da görüyorum: oradan çıkan ışık deliğin üstünden bükülüp gözüme geliyor. Disk aslında dümdüz.
+
+<p><button type="button" class="kd-neden" data-neden="bukulme" data-kapat="Işığın bükülmesini kapat" data-ac="Işığı yeniden bük">Işığın bükülmesini kapat</button></p>
+
+Sahnede bir noktaya tıklayınca o ışığın hangi yoldan geldiğini görüyorum.
+
+## Işığın yolu
+
+Ekrandaki her nokta için ışığı gözümden geriye doğru izliyorum. $r$ yerine $u = 1/r$ yazınca denklem kısalıyor. Uzunlukları $GM/c^2$ biriminde ölçüyorum:
+
+$$\frac{d^2u}{d\varphi^2} = -u + 3u^2$$
+
+İlk terim düz çizgi. İkincisi genel göreliliğin eklediği: kütleye yaklaştıkça büyüyor ve yolu içeri kıvırıyor.
+
+$u$ sabit kalsın istersem sağ taraf sıfır olmalı: $3u^2 = u$, yani $r = 3$. Işık orada çember çizebiliyor. Çizgide "ışığın döndüğü yer" dediğim burası.
+
+## Bir yan neden daha parlak?
+
+Disk dönüyor. İç tarafta gaz ışık hızının yarısı kadar hızlı. Bana doğru gelen yanın ışığı hem maviye kayıyor hem parlıyor. Alınan frekansın çıkan frekansa oranı $g$ ise parlaklık $g^4$ ile değişiyor.
+
+<p><button type="button" class="kd-neden" data-neden="doppler" data-kapat="Dönmenin etkisini kapat" data-ac="Dönmenin etkisini aç">Dönmenin etkisini kapat</button></p>
+
+Işık bir de çukurdan çıkarken enerji kaybediyor. Bu, iki yanı birden soluklaştırıyor.
+
+<p><button type="button" class="kd-neden" data-neden="cekim" data-kapat="Çekim kaymasını kapat" data-ac="Çekim kaymasını aç">Çekim kaymasını kapat</button></p>
+
+Düşerken bu ikisini ayıramıyorum: ayırmak için yerinde duran birine göre ölçmem gerekiyor, ufukta ise duran kimse yok. O yüzden ikisi birlikte açılıp kapanıyor.
+
+## Nerede durabilirim?
+
+- **Her yerde değil.** Ufuk $r = 2$'de. Orada yerinde kalmak için ışık hızı gerekiyor.
+- **Yörünge** $r = 3$'e kadar var, ama $r = 6$'nın içindekiler kararsız. Disk de bu yüzden orada bitiyor.
+- **Düşmek** her yerde serbest.
+
+## Zaman neden yavaşlıyor: roketten formüle
 
 Roketin tabanı ile tavanı arası $h$, ivmesi $g$ olsun. Işık tavana $h/c$ sürede varıyor. Bu sırada tavan $v = g h / c$ kadar hızlanmış oluyor. Kaçan birine ışıklar $v/c$ oranında seyrek varıyor (Doppler). Yani tavandaki, tabandaki saati şu kadar yavaş görüyor:
 
@@ -32,7 +68,7 @@ Uzakta $a = 1$. Oradan içeri doğru toplayınca
 
 $$a = \sqrt{1 - \frac{2}{r}}$$
 
-Beşinci adımdaki eğri bu. $r = 2$'de sıfır oluyor.
+Anlatımın beşinci adımındaki eğri bu. $r = 2$'de sıfır oluyor.
 
 ## 1 saat = 7 yıl
 
@@ -44,7 +80,7 @@ Zamanı, uzaktan durgun bırakılıp düşen birinin saatiyle ölçersem dışa 
 
 $$\frac{dr}{dT} = 1 - \sqrt{\frac{2}{r}}$$
 
-Uzakta 1'e yakın, yani ışık hızı. Ufukta sıfır: ışık dışa gidiyor ama $r$'si değişmiyor. İçeride eksi: dışa yollanan ışığın bile $r$'si küçülüyor. Yanından geçen biri ışığın hızını yine $c$ ölçer; değişen, merkeze göre nereye vardığı. Yedinci adımdaki üç ışık bu denklemden geliyor.
+Uzakta 1'e yakın, yani ışık hızı. Ufukta sıfır: ışık dışa gidiyor ama $r$'si değişmiyor. İçeride eksi: dışa yollanan ışığın bile $r$'si küçülüyor. Yanından geçen biri ışığın hızını yine $c$ ölçer; değişen, merkeze göre nereye vardığı. Anlatımın yedinci adımındaki üç ışık bu denklemden geliyor.
 
 Hiçbir şey ışığı geçemediği için ufkun içinde ne yaparsam yapayım merkeze gidiyorum. Orada "merkezden kaçayım" demek, dışarıda "yarından kaçayım" demek gibi.
 
@@ -63,8 +99,8 @@ Ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık ona hiç 
 ## Neyi gerçek, neyi göze göre yaptım?
 
 - **Hesaptan gelen:** bütün saatlerin hızı, roketin hareketi ve ışıkların varışı, eğri, süreler, uzaklıklar.
-- **Kara delik görüntüsü:** inerken bakış açımı genişletiyorum, yoksa karanlık ekranı hemen doldururdu. Bunun dışında ışığın yolu, diskin biçimi, bir yanın parlaklığı ve inerken büyümesi hesaptan. Diskin sıcaklığı, topakları ve arkadaki galaksiler göze göre.
-- **Abarttığım:** roketin ivmesi. Gerçek bir rokette fark gözle görülmeyecek kadar küçük. Dördüncü adımda saatlerin farkı da göze göre.
+- **Kara delik görüntüsü:** anlatımda inerken bakış açımı genişletiyorum, yoksa karanlık ekranı hemen doldururdu. Bunun dışında ışığın yolu, diskin biçimi, bir yanın parlaklığı ve inerken büyümesi hesaptan. Diskin sıcaklığı, topakları ve arkadaki galaksiler göze göre.
+- **Abarttığım:** roketin ivmesi. Gerçek bir rokette fark gözle görülmeyecek kadar küçük. Anlatımın dördüncü adımında saatlerin farkı da göze göre.
 - **Kara delik:** M87* kadar ağır, 6,5 milyar Güneş. Dönmüyor; gerçek kara delikler dönüyor.
 - **Uzaklıklar:** ufka kalan yolu $r$ farkı olarak yazdım; oraya cetvel uzatan biri daha büyük bir sayı ölçer.
 - **Yavaşlattığım:** arkadaşımın gördüğü saatimin sönmesi. Gerçekte çok daha çabuk kaybolur.

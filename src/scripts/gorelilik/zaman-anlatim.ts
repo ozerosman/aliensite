@@ -73,6 +73,7 @@ export function kur(kok: HTMLElement): boolean {
       if (r4 < 3) { const a = sol + (W - sol) * 0.42, b = ust + (H - ust) * 0.4; yaz('Karanlık önünü tamamen kapladı.', a, b, { h: 'center', b: 20 }); yaz('Bütün gökyüzü arkanda, küçülen bir dairenin içinde kaldı.', a, b + 30, { h: 'center', r: SOLUK }); }
       const gw = 330, gh = 170, ga = W - gw - 34, gb = rayY() - 90 - gh; x.fillStyle = 'rgba(3,6,14,.84)'; x.beginPath(); x.roundRect(ga - 46, gb - 44, gw + 62, gh + 84, 12); x.fill(); yaz('saatinin hızı', ga, gb - 18, { b: 15, r: SOLUK }); cizgi([[ga, gb], [ga, gb + gh], [ga + gw, gb + gh]], '#ffffff66', 1.6); yaz('1', ga - 12, gb + 6, { h: 'right', b: 14, r: SOLUK }); yaz('0', ga - 12, gb + gh + 5, { h: 'right', b: 14, r: SOLUK }); yaz('uzak', ga, gb + gh + 24, { b: 14, r: SOLUK }); yaz('ufuk', ga + gw, gb + gh + 24, { b: 14, r: KOR, h: 'right' });
       const gx = (q: number) => ga + ((26 - q) / 24) * gw, gy = (q: number) => gb + gh * (1 - yavaslama(q)), p: [number, number][] = []; for (let q = 26; q > 2; q -= q > 3 ? 0.2 : 0.01) p.push([gx(q), gy(q)]); p.push([gx(2), gb + gh]); cizgi(p, '#cfe0ff', 2.6); x.fillStyle = SEN; x.beginPath(); x.arc(gx(r4), gy(r4), 7, 0, 7); x.fill();
+      { const g = x.createLinearGradient(0, rayY() - 70, 0, H); g.addColorStop(0, 'rgba(3,6,14,0)'); g.addColorStop(0.45, 'rgba(3,6,14,.82)'); x.fillStyle = g; x.fillRect(0, rayY() - 70, W, H - rayY() + 70); }
       ray(rayY(), rayA(), rayB(), o4, `merkeze ${kmYaz(r4 * RG_KM)}${r4 < 2.2 ? ', ufkun hemen üstündesin' : ''}`); yaz('ufuk', rayB(), rayY() - 22, { h: 'right', b: 16, r: KOR }); },
     // 6 · Git, bekle, dön
     (dt) => {
@@ -103,7 +104,7 @@ export function kur(kok: HTMLElement): boolean {
   function git(k: number, odak = true) {
     n = Math.min(N - 1, Math.max(0, k)); t = 0; elle = false; sefer = null; T7 = 0; dur7 = false; ciz = true; const g = n === 0 || n === 4 || n === 5; kok.toggleAttribute('data-gercek', g); gozT.hidden = !g || !goz; adimlar.forEach((e, i) => (e.hidden = i !== n)); nok.forEach((e, i) => { e.setAttribute('aria-current', i === n ? 'step' : 'false'); e.toggleAttribute('data-gecti', i < n); });
     geri.disabled = n === 0; ileri.textContent = n === N - 1 ? 'Baştan' : 'İleri';
-    history.replaceState(history.state, '', n ? `#${n + 1}` : location.pathname); if (odak) $('.za-yazi').scrollTop = 0;
+    history.replaceState(history.state, '', `#${n + 1}`); if (odak) $('.za-yazi').scrollTop = 0;
   }
   ileri.addEventListener('click', () => git(n === N - 1 ? 0 : n + 1)); geri.addEventListener('click', () => git(n - 1)); nok.forEach((e, i) => e.addEventListener('click', () => git(i)));
   $('[data-bekle]').addEventListener('click', () => { if (sefer && sefer.t < 1) return; if (sefer) sefer = null; else { sefer = { km: 10 ** us, f: bekle(10 ** us), t: animAcik() ? 0 : 1 }; if (!animAcik()) denemeler.unshift({ km: sefer.km, f: sefer.f }); } ciz = true; });
@@ -116,13 +117,14 @@ export function kur(kok: HTMLElement): boolean {
   tuval.addEventListener('pointerdown', (e) => { if (e.button) return; const [px, py] = yeri(e); if (px < sol) return; tut = neyi(py); if (!tut) return; elle = true; if (tut === 'T7') dur7 = false; tuval.setPointerCapture(e.pointerId); surukle(px, py); });
   tuval.addEventListener('pointermove', (e) => { const [px, py] = yeri(e); if (tut) surukle(px, py); else { const q = px > sol ? neyi(py) : ''; tuval.style.cursor = q === 'yk' ? 'ns-resize' : q ? 'ew-resize' : ''; } });
   for (const q of ['pointerup', 'pointercancel']) tuval.addEventListener(q, () => (tut = ''));
-  const tus = (e: KeyboardEvent) => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, [data-sp-defter]')) return; const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (e.key === 'ArrowRight' && n < N - 1) git(n + 1); else if (e.key === 'ArrowLeft') git(n - 1); else if (d) { if (n === 1) yk = kis(yk + d * 0.2, 0, 7.31); if (n === 4) r4 = kis(r4 * 0.93 ** d, 2.03, 26); if (n === 5 && !sefer) us = kis(us - d * 0.25, -3, 11); if (n === 7) T7 = kis(T7 + d, 0, T_SON); ciz = true; } else return; e.preventDefault(); };
+  const tus = (e: KeyboardEvent) => { if (kok.closest('[hidden]') || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, [data-sp-defter]')) return; const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (e.key === 'ArrowRight' && n < N - 1) git(n + 1); else if (e.key === 'ArrowLeft') git(n - 1); else if (d) { if (n === 1) yk = kis(yk + d * 0.2, 0, 7.31); if (n === 4) r4 = kis(r4 * 0.93 ** d, 2.03, 26); if (n === 5 && !sefer) us = kis(us - d * 0.25, -3, 11); if (n === 7) T7 = kis(T7 + d, 0, T_SON); ciz = true; } else return; e.preventDefault(); };
   window.addEventListener('keydown', tus);
 
   function boyut() { W = tuval.clientWidth || 1; H = tuval.clientHeight || 1; const o = Math.min(2, devicePixelRatio || 1); tuval.width = Math.round(W * o); tuval.height = Math.round(H * o); x.setTransform(o, 0, 0, o, 0, 0); sol = $('.za-yazi').getBoundingClientRect().right - tuval.getBoundingClientRect().left; ust = parseFloat(getComputedStyle(kok).getPropertyValue('--ust')) || 74; ciz = true; }
   const ro = new ResizeObserver(boyut); ro.observe(tuval);
   let top = 0, say = 0;
   function kare(dt: number) { const a = animAcik(); if (!a && !ciz) return; if (a) { t += dt; Td += dt * 3; if (!gozT.hidden && dt > 0) { top += dt; if (++say === 40) { if (top / 40 > 0.027 && olcek > 0.5) olcek *= 0.82; top = say = 0; } } } else if (t === 0) { t = n === 2 ? 9.2 : 7; T7 ||= 16; } ciz = false; x.clearRect(0, 0, W, H); ciziciler[n](a ? dt : 0); }
+  kok.addEventListener('ac', () => { ciz = true; history.replaceState(history.state, '', `#${n + 1}`); });
   boyut(); git(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false); kare(0);
   const dongu = donguKur({ eleman: tuval, adim: kare, otomatik: true }); ayarDegisince(() => { ciz = true; dongu.baslat(); });
   ayrilirkenYap(() => { goz?.birak(); ro.disconnect(); window.removeEventListener('keydown', tus); });

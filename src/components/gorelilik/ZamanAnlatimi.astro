@@ -66,7 +66,6 @@ const adlar = ['Kara delik', 'Dünya’daki iki saat', 'Hızlanan roket', 'Roket
 
 <style is:global>
   .za { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 65% 45%, #0b1226, #04060d 75%); --kor: #ffc987; }
-  .sp:has(.za) .sp-bas h1 { font-size: 1.05rem; font-weight: 500; color: #a8b2c8; } .sp:has(.za) .sp-bas { display: flex; gap: 1rem; align-items: baseline; }
   .za-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   .za-yazi { position: absolute; left: 0; top: calc(var(--ust, 74px) + 66px); bottom: 0; width: 410px; box-sizing: border-box; padding: 0 20px 22px 26px; display: flex; flex-direction: column; overflow: auto; }
   .za-yazi article { flex: 1; } .za-yazi article[hidden] { display: none; } .za-yazi h2 { margin: 0 0 0.8rem; padding: 0; border: 0; font-size: 1.75rem; line-height: 1.2; } .za-yazi p { margin: 0 0 0.85rem; font-size: 1.14rem; line-height: 1.52; color: #e3e8f4; } .za-yazi b { color: #fff; font-weight: 650; }
@@ -81,9 +80,10 @@ const adlar = ['Kara delik', 'Dünya’daki iki saat', 'Hızlanan roket', 'Roket
 
 <script>
   import { sayfada } from '../../scripts/sayfa';
-  sayfada(() => document.querySelectorAll<HTMLElement>('[data-zaman-anlatim]:not([data-hazir])').forEach(async (kok) => {
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-zaman-anlatim]:not([data-hazir])').forEach((kok) => {
     kok.dataset.hazir = '';
-    const { kur } = await import('../../scripts/gorelilik/zaman-anlatim');
-    if (kok.isConnected && !kur(kok)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', '');
+    const baslat = async () => { const { kur } = await import('../../scripts/gorelilik/zaman-anlatim'); if (kok.isConnected && !kur(kok)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', ''); };
+    // KaraDelik içinde kapalı duruyorsa açılınca kurulur
+    if (kok.closest('[data-gorunus]')) kok.addEventListener('ac', baslat, { once: true }); else baslat();
   }));
 </script>
