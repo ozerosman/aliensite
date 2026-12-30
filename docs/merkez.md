@@ -165,4 +165,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.97.0 | Tek kara delik sayfası | `49972ba` |
 | v0.98.0 | Dönen kara delik | `524f5ec` |
 | v0.99.0 | Şu an | `fb5c24b` |
-| v0.100.0 | Zamanın oku | (birleşince) |
+| v0.100.0 | Zamanın oku | `b328ba2` |
