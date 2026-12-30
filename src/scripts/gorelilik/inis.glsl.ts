@@ -8,38 +8,8 @@ export const KOSE = `#version 300 es
 in vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
-export const PIKSEL = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-
-uniform vec2 uRes;
-uniform float uPoz;         // gözün ışığa uyumu
-uniform vec2 uKose;         // çizilen yarının sol alt köşesi (piksel)
-uniform float uTan;
-uniform float uT;
-uniform int uKip;          // 0: dur, 1: yörünge, 2: düşüş (Painlevé-Gullstrand)
-uniform float uR;          // gözlemci yarıçapı (M)
-uniform float uTeta;       // kutup açısı (rad)
-uniform float uPhi;        // azimut açısı (rad)
-uniform mat3 uBak;         // yerel tetrad (e_r, e_θ, e_φ) içinde kamera yön matrisi
-uniform float uBukulme;    // 1.0 açık, 0.0 düz çizgi
-uniform float uDoppler;    // 1.0 açık, 0.0 kapalı
-uniform float uCekim;      // 1.0 açık, 0.0 kapalı
-uniform vec4 uG[14];
-uniform vec4 uH[14];
-uniform sampler2D uKara;   // 256×1 kara cisim renk tablosu (kara-delik-renk.js)
-
-out vec4 cikti;
-
-const float PI = 3.14159265;
-const float DISK_IC = ${DISK_IC.toFixed(1)};
-const float DISK_DIS = ${DISK_DIS.toFixed(1)};
-const float T_MIN = ${TABLO_T_MIN.toFixed(1)};
-const float T_MAX = ${TABLO_T_MAX.toFixed(1)};
-const float DISK_TEPE_R = 49.0 / 36.0 * DISK_IC;
-const float DISK_TEPE_HAM = pow(pow(DISK_TEPE_R, -3.0) * (1.0 - sqrt(DISK_IC / DISK_TEPE_R)), 0.25);
-
-float h1(vec3 p) {
+// Gökyüzü, kara cisim rengi ve gürültü: dönen delik (kerr.glsl.ts) de kullanıyor
+export const ORTAK = `float h1(vec3 p) {
   p = fract(p * 0.1031);
   p += dot(p, p.zyx + 31.32);
   return fract((p.x + p.y) * p.z);
@@ -122,8 +92,40 @@ float deger(vec3 p) {
   vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
+}`;
 
+export const PIKSEL = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+
+uniform vec2 uRes;
+uniform float uPoz;         // gözün ışığa uyumu
+uniform vec2 uKose;         // çizilen yarının sol alt köşesi (piksel)
+uniform float uTan;
+uniform float uT;
+uniform int uKip;          // 0: dur, 1: yörünge, 2: düşüş (Painlevé-Gullstrand)
+uniform float uR;          // gözlemci yarıçapı (M)
+uniform float uTeta;       // kutup açısı (rad)
+uniform float uPhi;        // azimut açısı (rad)
+uniform mat3 uBak;         // yerel tetrad (e_r, e_θ, e_φ) içinde kamera yön matrisi
+uniform float uBukulme;    // 1.0 açık, 0.0 düz çizgi
+uniform float uDoppler;    // 1.0 açık, 0.0 kapalı
+uniform float uCekim;      // 1.0 açık, 0.0 kapalı
+uniform vec4 uG[14];
+uniform vec4 uH[14];
+uniform sampler2D uKara;   // 256×1 kara cisim renk tablosu (kara-delik-renk.js)
+
+out vec4 cikti;
+
+const float PI = 3.14159265;
+const float DISK_IC = ${DISK_IC.toFixed(1)};
+const float DISK_DIS = ${DISK_DIS.toFixed(1)};
+const float T_MIN = ${TABLO_T_MIN.toFixed(1)};
+const float T_MAX = ${TABLO_T_MAX.toFixed(1)};
+const float DISK_TEPE_R = 49.0 / 36.0 * DISK_IC;
+const float DISK_TEPE_HAM = pow(pow(DISK_TEPE_R, -3.0) * (1.0 - sqrt(DISK_IC / DISK_TEPE_R)), 0.25);
+
+${ORTAK}
 vec3 diskRengi(float rDisk, float phiDisk, float g) {
   if (rDisk <= DISK_IC || rDisk > DISK_DIS) return vec3(0.0);
   float prof = pow(pow(rDisk, -3.0) * (1.0 - sqrt(DISK_IC / rDisk)), 0.25) / DISK_TEPE_HAM;
