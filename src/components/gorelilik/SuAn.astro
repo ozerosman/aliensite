@@ -1,0 +1,32 @@
+---
+// ŞU AN (v0.99.0): çizim scripts/gorelilik/su-an.ts, hesap su-an-hesap.ts.
+import Anlatim from '../anlatim/Anlatim.astro';
+---
+<Anlatim id="su-an" adlar={['Andromeda’da şu an', 'Nedeni', 'Sıra ne zaman değişir']} cizim="Eş zamanlılığın çizimi. Yukarı ve aşağı ok tuşları adımdaki değeri değiştirir.">
+  <article data-adim>
+    <h2>Andromeda'da şu an ne oluyor?</h2>
+    <p>İki kişi yan yana. Biri oturuyor, biri yürüyerek önünden geçiyor. İkisi de aynı soruyu soruyor: orada <b>şu an</b> ne oluyor?</p>
+    <p>Cevapları günlerce farklı, ve ikisi de haklı. Yürüyenin "şu an"ı eğiliyor. Yakında fark yok, ama 2,5 milyon ışık yılı ötede birikiyor.</p>
+    <p class="an-yap">Alttan yürüyüşünü değiştir, geri de yürü.</p>
+    <p class="an-kucuk">Filo hikâye, gün farkı hesap. Bunu göremiyorsun: Andromeda'dan gelen ışık 2,5 milyon yıllık. "Şu an", ışığın yolda geçirdiği süreyi düşünce kalan an. Örneği Roger Penrose'dan aldım.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Nedeni tek bir lamba</h2>
+    <p>Vagonun tam ortasında bir lamba yanıyor. İçerideki yolcu için ışık iki duvara <b>aynı anda</b> varıyor.</p>
+    <p>Perondaki için arka duvar ışığa doğru geliyor, ön duvar kaçıyor. Işığın hızı ona göre de aynı olduğu için arkaya <b>önce</b> varıyor.</p>
+    <p>İkisi de yanılmıyor. "Aynı anda" sözü, kimin söylediğine bağlı.</p>
+    <p class="an-yap">Vagonu hızlandır, yavaşlat.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>O zaman sebep sonuca karışır mı?</h2>
+    <p>Karışmıyor. Yatayda uzaklık, yukarıda zaman var. Sarı çizgiler ışığın yolu. Kesikli çizgi, sağa sola giden birinin "şu an"ı.</p>
+    <p>Işığın yetişebildiği bölgede sıra <b>herkes için aynı</b>. Sıra yalnız dışarıda değişiyor, orada da iki olay birbirini etkileyemiyor.</p>
+    <p class="an-yap">Olayı tut, bir bölgeden öbürüne götür.</p>
+    <p class="an-kucuk">Andromeda bu dış bölgede. Orada 5 milyon yıllık bir aralığın her anı, birine göre "şu an".</p>
+  </article>
+</Anlatim>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-anlatim-kok="su-an"]:not([data-hazir])').forEach(async (kok) => { kok.dataset.hazir = ''; const { kur } = await import('../../scripts/gorelilik/su-an'); if (kok.isConnected) kur(kok); }));
+</script>

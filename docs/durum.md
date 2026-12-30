@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 30 Aralık 2026, v0.98.0
+Son güncelleme: 30 Aralık 2026, v0.99.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.99.0 · Şu an.** Özel Görelilik'te yeni sayfa (`su-an.mdx`, `SuAn.astro`): yürüyenin Andromeda'daki şu anı, nedeni olan vagon lambası, sıranın değişmediği ışık konisi.
 - **v0.98.0 · Dönen kara delik.** Kara deliğe iniş sayfasında üçüncü görünüş (`Donen.astro`, `#d1`–`#d4`): elle döndürme, uzayın sürüklenmesi, kararlı yörünge, filmdeki 1 saat = 7 yıl. Kerr ışın izleme `kerr.glsl.ts`, hesap `kerr.ts`. Adım adım sayfaların ortak parçası artık `anlatim/temel.ts` ve `Anlatim.astro`.
 - **v0.97.0 · Tek kara delik sayfası.** `KaraDelik.astro` ilk simülasyonla (Inis) açılıyor, düğmeyle aynı yerde adım adım anlatım (ZamanAnlatimi). `kara-deligin-cevresinde` adresi buraya yönleniyor. İlgili iki şeyi ayrı sayfalara dağıtma, aynı yerde birleştir.
 - **v0.96.0 · İlk simülasyon kendi sayfasında.** v0.90.0'daki kara delik (derinlik çizgisi, iki saat, dur/yörünge/bırak) `/fizik/genel-gorelilik/kara-deligin-cevresinde/` adresinde tek başına; `Inis.astro` + `inis-sahne.ts`. Adım adım anlatım `kara-delige-inis` olduğu gibi duruyor. Osman'ın beğendiği bir şeyi yenisini koyarken kaldırma.
