@@ -1,0 +1,71 @@
+---
+baslik: Geçmişe gitmek
+ozet: Göl kıyısından bir solucan deliğine girip uzaya çıkıyorum. Sonra bir ağzını hızlı bir yolculuğa yollayıp tünelin nasıl zaman makinesine döndüğünü, nerede takıldığını gösteriyorum.
+duzen: yuzey
+seviye: giris
+sira: 5
+etiketler: [genel görelilik, solucan deliği, zaman yolculuğu, Einstein-Rosen köprüsü, negatif enerji, Kip Thorne]
+onceki: fizik/genel-gorelilik/kara-delige-inis
+---
+
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import Solucan from '@/components/gorelilik/Solucan.astro';
+
+<SahneSayfa ad="Geçmişe gitmek" geri={{ ad: 'Genel Görelilik', url: '/fizik/genel-gorelilik/' }}>
+<Solucan slot="sahne" />
+
+## Tünelin biçimi
+
+En basit geçilebilir tüneli kullanıyorum (Ellis, 1973). $l$ tünel boyunca yürüdüğüm yol, ortada 0. $l$ kadar yürüyünce çevremdeki kürenin yarıçapı:
+
+$$r^2 = b^2 + l^2$$
+
+Düz uzayda $r = l$ olurdu, merkeze varınca küre sıfıra inerdi. Burada $l = 0$'da bile $b$ kalıyor, sonra yeniden büyüyor. Yani merkez yok, öbür taraf var.
+
+Işığın yolu için iki korunan şey yetiyor. Dönüklük $h$ ve hız:
+
+$$\frac{d\varphi}{d\lambda} = \frac{h}{r^2} \qquad \left(\frac{dl}{d\lambda}\right)^2 = 1 - \frac{h^2}{r^2}$$
+
+Sağ taraf en küçük $r = b$'de sıfırdan büyükse ($h < b$) ışık geçiyor, değilse geri dönüyor. Kürenin kenarı $h = b$ ışınları: tünelin ağzında defalarca dolandıkları için iki tarafın görüntüsü orada sıkışıyor.
+
+## Neden kapanıyor?
+
+Boş uzaydaki tünelin yarıçapı (Einstein-Rosen köprüsü, Kruskal koordinatlarında, $GM/c^2$ biriminde):
+
+$$\left(\frac{r}{2} - 1\right) e^{r/2} = X^2 - T^2$$
+
+Ortada $X = 0$. $T = 0$'da $r = 2$, en geniş hâli. $T = 1$'de $r = 0$: koptu. Bu çizimde ışık 45 derece gidiyor, $X = X_0 + T$. $X_0$ eksiyse, yani bu taraftan çıktıysa, $T - X$ hep artı kalıyor ve ışık er geç $T^2 - X^2 = 1$'e, $r = 0$'a çarpıyor. Nereden yolladığım fark etmiyor.
+
+Açık tutmak için tünelin duvarı ışınları dağıtmalı. Bildiğimiz bütün maddeler ise ışığı topluyor. Dağıtan maddenin enerji yoğunluğu eksi olmalı. Bunu Morris ve Thorne 1988'de gösterdi.
+
+## Ağızların saati
+
+Gemi $T$ yıl boyunca $v$ hızıyla gidip dönüyor. B ağzının kendi saati:
+
+$$\tau = T \sqrt{1 - v^2/c^2}$$
+
+Tünel kısa olduğu için içinden bakan iki saati hep aynı görüyor. O yüzden B'ye $T$ anında giren, A'dan $\tau$ anında çıkıyor. Kazancı $T - \tau$. Morris, Thorne ve Yurtsever'in 1988'deki fikri bu.
+
+## Sınır nerede?
+
+Geminin yolu bitmeden de döngü kurulabiliyor. Evden çıkıp B'ye ışık hızıyla koşsam $x$ kadar yıl kaybediyorum. Kendi geçmişime dönmem için kaybım kazancımdan küçük olmalı:
+
+$$t - x(t) > \tau(t)$$
+
+Bunun ilk sağlandığı andaki $\tau$, çizimdeki turuncu çizgi. Ondan öncesi hiçbir yoldan açılmıyor.
+
+## Dedemi durdursam?
+
+Kimse cevabı bilmiyor. Üç ayrı görüş var:
+
+- **Tutarlılık** (Novikov): yalnız kendisiyle çelişmeyen olaylar olabiliyor. Geçmişe gidebilirsin ama değiştiremezsin; orada yaptığın zaten olmuş olanın parçası.
+- **Ayrı geçmiş:** gittiğin yer senin geçmişin değil, ona benzeyen bir başkası.
+- **Zaman makinesi hiç kurulamıyor** (Hawking, 1992): döngü kurulurken boşluğun dalgalanmaları tünelde dönüp büyüyor ve onu yıkıyor. Kesin hesap için kuantum kütleçekimi gerekiyor, o da daha yok.
+
+## Neyi göze göre yaptım?
+
+- **Hesaptan gelen:** küredeki bükülme, tünelin kapanması ve ışığın yakalanması, saatler, geri dönülen yıl, turuncu sınır.
+- **Göze göre:** göl, dağlar, uzaydaki galaksiler, geminin biçimi. İkinci adımda negatif enerjili tünelin boyu ve halkaların rengi.
+- **Basitleştirdiğim:** gemi bir anda hızlanıp bir anda dönüyor. Ağızların kendi çekimi yok.
+
+</SahneSayfa>

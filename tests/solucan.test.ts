@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ellis, esik, kazanc, kopru, lambertW, saat, yakalanma, yer } from '../src/scripts/gorelilik/solucan-hesap.ts';
+const yakin = (a: number, b: number, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
+test('Lambert W', () => { for (const w of [-0.9, -0.3, 0, 0.5, 2, 6]) yakin(lambertW(w * Math.exp(w)), w, 1e-8); });
+test('köprü: ortası en geniş anda 2, T = 1’de kapanıyor; ufukta hep 2', () => { yakin(kopru(0, 0), 2); assert.ok(kopru(0, 0.99) < 0.45); assert.equal(kopru(0, 1.01), 0); yakin(kopru(0.7, 0.7), 2); assert.ok(kopru(2, 0) > 2); });
+test('ışık karşıya geçemiyor: nereden yollanırsa yollansın tünel üstüne kapanıyor', () => { for (const x of [-1.6, -0.8, -0.3, -0.05]) { const T = yakalanma(x); yakin(T * T - (x + T) ** 2, 1, 1e-9); } });
+test('B ağzının saati: 10 yıllık yol, ışığın %98’i, 1,99 yıl', () => { const y = { T: 10, v: 0.98 }; yakin(saat(y, 10), 1.98997, 1e-4); yakin(saat(y, 13) - saat(y, 10), 3); yakin(yer(y, 5), 4.9); yakin(yer(y, 11), 0); });
+test('döngü eşiği: ondan önce kendi geçmişine dönülemiyor', () => { const y = { T: 10, v: 0.9 }, e = esik(y)!; assert.ok(e.t > 5 && e.t < 10); yakin(kazanc(y, e.t), 0, 1e-9); assert.ok(kazanc(y, e.t - 0.1) < 0 && kazanc(y, 10) > 5); assert.equal(esik({ T: 10, v: 0 }), null); });
+test('Ellis: dar açıyla giren karşıya geçiyor, geniş açılı geri dönüyor; ortadan giren sapmıyor', () => { assert.equal(ellis(5, 0.1, true).taraf, -1); assert.equal(ellis(5, 0.4, true).taraf, 1); yakin(ellis(5, 0, true).aci, 0); });
