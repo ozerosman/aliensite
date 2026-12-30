@@ -1,0 +1,58 @@
+---
+baslik: Zamanın oku
+ozet: Bardak neden kırılıyor da kendiliğinden toplanmıyor? İki topun filmini ters oynatınca fark etmiyorum, iki yüz topta hemen anlıyorum.
+duzen: yuzey
+seviye: giris
+sira: 1
+etiketler: [istatistik fizik, entropi, zamanın oku, ikinci yasa, Boltzmann, kaos]
+---
+
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import ZamaninOku from '@/components/istatistik/ZamaninOku.astro';
+
+<SahneSayfa ad="Zamanın oku" geri={{ ad: 'İstatistik Fizik', url: '/fizik/istatistik-fizik/' }}>
+<ZamaninOku slot="sahne" />
+
+## Yasalar neden yön bilmiyor?
+
+Newton'un yasasında zaman iki kez türevde duruyor:
+
+$$m \frac{d^2 x}{d t^2} = F(x)$$
+
+$t$ yerine $-t$ yazınca eksi işareti karesinde kayboluyor, denklem aynı kalıyor. Yani her hareketin tersi de geçerli bir hareket. Kuvvetin yalnız konuma bağlı olması yetiyor.
+
+Sürtünme bunu bozuyor gibi görünüyor, ama sürtünme de aslında milyarlarca molekülün çarpışması. Tek tek bakınca onlar da geri sarılabiliyor.
+
+## Toplar gerçekten geri dönüyor mu?
+
+Bilgisayar ondalıklı sayılarla çalışınca her adımda küçük bir yuvarlama hatası bırakıyor. Bu hata tek topu dürtmek gibi davranıyor, geri dönüşü bozuyor. O yüzden konumları tam sayı tuttum, kutunun milyonda biri bir birim. Yeni konumu şöyle buluyorum:
+
+$$x_{yeni} = 2 x - x_{eski} + \mathrm{yuvarla}\left(\frac{F(x)}{m}\, h^2\right)$$
+
+$x_{yeni}$ ile $x_{eski}$ yer değiştirince denklem aynı kalıyor. Yuvarlama da aynı $x$'e bağlı olduğundan iki yönde aynı. 200 top son basamağına kadar aynı yere dönüyor. Yöntem Levesque ve Verlet'nin (1993).
+
+## Dizilişleri saymak
+
+Her top ya solda ya sağda. $n$ top için $2^n$ yerleşim var ve toplar uzun süre karışınca hepsi eşit olası. $k$ tanesinin solda olduğu yerleşim sayısı:
+
+$$\frac{n!}{k!\,(n-k)!}$$
+
+$k = n$ için 1. Yani hepsinin solda çıkma olasılığı $1/2^n$. 100 topta $2^{100}$, yaklaşık $1{,}3 \times 10^{30}$.
+
+Boltzmann bu sayının logaritmasına entropi dedi, $W$ aynı görünen dizilişlerin sayısı:
+
+$$S = k_B \ln W$$
+
+"Entropi artar" demek şu demek: az dizilişli bir durumdan çıkan sistem, rastgele gezinirken çok dizilişli olana varıyor. Yasa zorlamıyor, sayı zorluyor.
+
+## Peki geçmişe doğru?
+
+Aynı sayım geçmiş için de geçerli olmalıydı: şu anki yarı dağınık durumdan geriye bakınca da daha dağınık bir geçmiş beklenirdi. Hatırladığım geçmiş öyle değil, daha düzenli. Bunu açıklamak için evrenin çok düzenli başladığını kabul etmek gerekiyor (past hypothesis). Büyük Patlama'dan hemen sonra maddenin neredeyse dümdüz yayılmış olması, kütleçekimi hesaba katılınca çok düzenli bir durum. Neden öyle başladığı açık bir soru.
+
+## Neyi göze göre yaptım?
+
+- **Toplar yumuşak:** değince yay gibi itiyorlar. Sert bilyede de sonuç aynı.
+- **İlk film:** 2 top kutunun herhangi bir yerinde başlıyor. Öbürlerinde hepsi solda başlıyor, yönü ele veren de bu.
+- **Bekleyiş süresi:** saniyede bir yeni diziliş sayıyorum. Gerçek havada dizilişler çok daha çabuk değişiyor ama molekül sayısının yanında bunun önemi yok.
+
+</SahneSayfa>
