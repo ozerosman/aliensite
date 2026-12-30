@@ -163,4 +163,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.95.0 | Kara delik geri geldi | `74f204d` |
 | v0.96.0 | İlk simülasyon kendi sayfasında | `e50f571` |
 | v0.97.0 | Tek kara delik sayfası | `49972ba` |
-| v0.98.0 | Dönen kara delik | (birleşince) |
+| v0.98.0 | Dönen kara delik | `524f5ec` |
