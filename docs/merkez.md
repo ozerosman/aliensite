@@ -162,4 +162,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.94.1 | Taşan yazı | `c620590` |
 | v0.95.0 | Kara delik geri geldi | `74f204d` |
 | v0.96.0 | İlk simülasyon kendi sayfasında | `e50f571` |
-| v0.97.0 | Tek kara delik sayfası | (birleşince) |
+| v0.97.0 | Tek kara delik sayfası | `49972ba` |
