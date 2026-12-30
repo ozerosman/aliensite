@@ -1,0 +1,40 @@
+---
+// DÖNEN KARA DELİK (v0.98.0): KaraDelik.astro içinde üçüncü görünüş. Çizim scripts/gorelilik/donen.ts, hesap kerr.ts, görüntü kerr.glsl.ts.
+import Anlatim from '../anlatim/Anlatim.astro';
+---
+<Anlatim id="donen" adlar={['Elinle döndür', 'Uzay da dönüyor', 'Nereye kadar dönebilirsin', 'Filmdeki gezegen']} cizim="Dönen kara deliğin çizimi. Yukarı ve aşağı ok tuşları adımdaki değeri değiştirir.">
+  <article data-adim>
+    <h2>Deliği elinle döndür</h2>
+    <p>Kara delikler genelde dönüyor, çünkü içlerine düşen gaz da dönerek geliyor.</p>
+    <p>Hızlandıkça iki şey oluyor. Gaz diski içeri <b>sokuluyor</b>. Karanlık da yana kayıyor, sol kenarı düzleşiyor.</p>
+    <p class="an-yap">Deliği tutup sağa doğru savur.</p>
+    <p class="an-kucuk">Soldaki ışık dönüşle aynı yöne geçiyor, o yüzden deliğe daha çok yaklaşıp yine de kurtulabiliyor. Sağdaki dönüşe karşı geliyor ve daha uzaktan yutuluyor. Uzaklıklar filmdeki kara delik için: 100 milyon Güneş.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Çünkü uzay da dönüyor</h2>
+    <p>Topları dümdüz bırakıyorsun, hiçbirine dönüş vermiyorsun. Yine de deliğin çevresinde <b>dolanıyorlar</b>.</p>
+    <p>Onları iten bir şey yok. Dönen kütle çevresindeki uzay-zamanı da sürüklüyor. Yakında bu o kadar güçlü ki, turuncu bölgede ışık bile geriye doğru gidemiyor.</p>
+    <p class="an-yap">Bir yere tıkla, top bırak. Alttan dönüşü sıfırla, farkı gör.</p>
+    <p class="an-kucuk">Aynı şey Dünya'nın çevresinde de var, çok küçük: Gravity Probe B uydusu 2011'de yılda bir derecenin yüz binde biri kadar ölçtü.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Nereye kadar dönebilirsin?</h2>
+    <p>Motorsuz bir gezegen deliğin çevresinde dönüyor. Kırmızı bölgede yörünge <b>tutmuyor</b>: en küçük itişte düşüyor.</p>
+    <p>Delik dönünce o bölge küçülüyor. Gezegen delikle aynı yöne dönüyor, uzayın sürüklenmesi ona yardım ediyor.</p>
+    <p class="an-yap">Önce gezegeni kırmızıya bırak, düşsün. Sonra deliği hızlandırıp aynı yere yeniden bırak.</p>
+    <p class="an-dugme"><button type="button" class="an-ince" data-hizlan>Deliği hızlandır</button></p>
+  </article>
+  <article data-adim hidden>
+    <h2>Filmdeki gezegen</h2>
+    <p>Yıldızlararası'nda gezegende 1 saat, dışarıda 7 yıl. Motorla asılı durmuyorlar, gezegen kararlı yörüngede. Dönmeyen delikte bu <b>olmuyor</b>: 1 saate en çok 1 saat 25 dakika düşüyor.</p>
+    <p>Mavi nokta en içteki kararlı yörüngede dönen gezegen. Delik hızlandıkça ufka yaklaşıyor, zamanı yavaşlıyor.</p>
+    <p class="an-yap">Alttan deliği hızlandır.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-bekle>1 saat bekle</button> <button type="button" class="an-ince" data-film>Filmdeki hıza çıkar</button></p>
+    <p class="an-kucuk">7 yıl için delik, en yüksek dönüşün yüz trilyonda 1,3 altında olmalı. Bu sayıyı filmin fizikçisi Kip Thorne da hesapladı. Yasak değil, ama gerçek bir gaz diski deliği %99,8'den öteye pek çıkaramıyor. Orada 1 saat 11 saat ediyor.</p>
+  </article>
+</Anlatim>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-anlatim-kok="donen"]:not([data-hazir])').forEach((kok) => { kok.dataset.hazir = ''; kok.addEventListener('ac', async () => { const { kur } = await import('../../scripts/gorelilik/donen'); if (kok.isConnected) { kur(kok, 'd'); kok.dispatchEvent(new Event('ac')); } }, { once: true }); }));
+</script>

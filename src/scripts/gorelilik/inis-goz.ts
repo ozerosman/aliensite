@@ -6,7 +6,7 @@ import { KOSE, PIKSEL } from './inis.glsl';
 const D = Math.PI / 180;
 
 // uzayBuk ile aynı gökyüzü galaksileri [x°, y°, boy°, b/a, konum açısı, renk, sarmal]
-const GAL = [
+export const GAL = [
   [7, 3.5, 0.62, 0.8, 0.4, 0, 0],
   [-12, -6, 1.25, 0.62, 0.9, 1, 1],
   [19, -8, 0.95, 0.3, -0.5, 0.8, 0.8],
@@ -28,13 +28,13 @@ const gokYon = (x: number, y: number): Vek3 => [
   Math.sin(y * D),
   -Math.cos(x * D) * Math.cos(y * D),
 ];
-const GY = GAL.map((g) => gokYon(g[0], g[1]));
+export const GY = GAL.map((g) => gokYon(g[0], g[1]));
 
 /**
  * Yerel tetrad (e_r, e_θ, e_φ) içinde kamera yön matrisi (sütun sütun: sağ, yukarı, geri).
  * yaw = 0, pitch = 0 → doğrudan kara deliğe (-e_r) bakar, üst yön kuzeye (-e_θ), sağ yön +e_φ.
  */
-function bakisMatrisi(yaw: number, pitch: number, hedef: Float32Array): Float32Array {
+export function bakisMatrisi(yaw: number, pitch: number, hedef: Float32Array): Float32Array {
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
   // İleri yön (d_r, d_θ, d_φ): yaw=0, pitch=0 → (-1, 0, 0)

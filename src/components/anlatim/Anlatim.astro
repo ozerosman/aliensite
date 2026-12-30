@@ -1,0 +1,29 @@
+---
+// ADIM ADIM ANLATIM (v0.98.0): solda kısa yazı, sağda elle oynanan çizim. SahneSayfa'nın "sahne" yuvasına konur.
+// İçine her adım için bir <article data-adim> gelir (ilki dışında hidden). Çizimi scripts/anlatim/temel.ts yürütür; sayfa kendi çizicilerini verir.
+interface Props { id: string; adlar: string[]; cizim: string }
+const { id, adlar, cizim } = Astro.props;
+---
+<div class="an" data-anlatim-kok={id}>
+  <canvas class="an-tuval" data-goz hidden aria-hidden="true"></canvas>
+  <canvas class="an-tuval" data-tahta role="img" aria-label={cizim}></canvas>
+  <section class="an-yazi">
+    <slot />
+    <nav class="an-nav"><button type="button" data-geri>Geri</button><ol>{adlar.map((a, i) => <li><button type="button" data-git aria-label={`${i + 1}. ${a}`} title={a}></button></li>)}</ol><button type="button" class="an-ileri" data-ileri>İleri</button></nav>
+  </section>
+</div>
+
+<style is:global>
+  .an { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 65% 45%, #0b1226, #04060d 75%); --kor: #ffc987; }
+  .an-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; } .an-tuval[hidden] { display: none; }
+  .an-yazi { position: absolute; z-index: 2; left: 0; top: calc(var(--ust, 74px) + 66px); bottom: 0; width: 410px; box-sizing: border-box; padding: 0 20px 22px 26px; display: flex; flex-direction: column; overflow: auto; }
+  .an-yazi article { flex: 1; } .an-yazi article[hidden] { display: none; } .an-yazi h2 { margin: 0 0 0.8rem; padding: 0; border: 0; font-size: 1.75rem; line-height: 1.2; } .an-yazi p { margin: 0 0 0.85rem; font-size: 1.14rem; line-height: 1.52; color: #e3e8f4; } .an-yazi b { color: #fff; font-weight: 650; }
+  .an-yazi .an-yap { color: var(--kor); } .an-yazi .an-kucuk { font-size: 0.95rem; color: #a8b2c8; line-height: 1.45; }
+  .an button { font: inherit; cursor: pointer; } .an-yazi button { background: none; border: 0; color: #fff; padding: 0; } .an-yazi button:focus-visible { outline: 2px solid var(--kor); outline-offset: 4px; } .an-yazi button[hidden] { display: none; }
+  .an-yazi .an-dugme { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; align-items: center; } .an-yazi .an-dolu { font-size: 1.1rem; color: #10131c; background: var(--kor); border-radius: 999px; padding: 0.42rem 1.15rem; font-weight: 600; } .an-yazi .an-ince { color: var(--kor); border-bottom: 1px solid currentColor; font-size: 1.02rem; } .an-yazi button:disabled { opacity: 0.35; cursor: default; }
+  .an[data-gercek]::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 470px; background: linear-gradient(to right, rgba(3, 5, 12, 0.92) 74%, transparent); pointer-events: none; } .an[data-gercek] .an-yazi { width: 440px; padding-right: 50px; }
+  .an-nav { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.8rem; padding-top: 0.8rem; font-size: 1.12rem; } .an-nav ol { list-style: none; display: flex; margin: 0; padding: 0; } .an-nav li { margin: 0; padding: 0; } .an-nav li button { display: grid; place-items: center; width: 20px; height: 30px; } .an-nav li button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #4a556e; } .an-nav li button[data-gecti]::before { background: #a9b6d2; } .an-nav li button[aria-current='step']::before { background: var(--kor); width: 13px; height: 13px; }
+  .an-yazi .an-ileri { color: #10131c; background: #fff; border-radius: 999px; padding: 0.4rem 1.1rem; font-weight: 600; white-space: nowrap; }
+  .sp:has(.sp-sahne > .an) .sp-bas h1 { font-size: 1.05rem; font-weight: 500; color: #a8b2c8; } .sp:has(.sp-sahne > .an) .sp-bas { display: flex; gap: 1rem; align-items: baseline; }
+  [data-defter-acik] .an-yazi { width: 375px; } [data-defter-acik] .an-yazi p { font-size: 1.02rem; }
+</style>

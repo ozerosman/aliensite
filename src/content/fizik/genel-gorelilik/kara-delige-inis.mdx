@@ -1,11 +1,11 @@
 ---
 baslik: Kara deliğe iniş
-ozet: Kara deliğin çevresinde duruyorum, yörüngeye giriyorum, kendimi bırakıyorum. Zamanın neden yavaşladığını da aynı yerde, Dünya'daki iki saatten başlayıp adım adım anlatıyorum.
+ozet: Kara deliğin çevresinde duruyorum, yörüngeye giriyorum, kendimi bırakıyorum. Zamanın neden yavaşladığını adım adım anlatıyorum. Sonra deliği elimle döndürüp filmdeki 1 saat = 7 yıl gezegenine gidiyorum.
 duzen: yuzey
 seviye: giris
 sira: 4
 onceki: fizik/genel-gorelilik/uzayi-buk
-etiketler: [genel görelilik, zaman genleşmesi, eşdeğerlik ilkesi, kara delik, olay ufku, Schwarzschild]
+etiketler: [genel görelilik, zaman genleşmesi, eşdeğerlik ilkesi, kara delik, olay ufku, Schwarzschild, Kerr]
 ---
 
 import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
@@ -96,13 +96,36 @@ Ufukta sonsuza gidiyor. Saatimin ufku geçtiği anı taşıyan ışık ona hiç 
 
 Çok söylenen bir şey bu, ama düşen biri için yanlış. Ben arkadaşımın ışığından kaçtığım için onun saatini hızlanmış değil, yavaşlamış görüyorum; ufku geçerken tam yarı hızda. Merkeze kadar gördüğüm süre sonlu. Onu hızlanmış görmem için düşmemem, ufkun üstünde asılı durmam gerekiyor.
 
+## Dönen kara delik
+
+Dönen deliğin çözümünü 1963'te Roy Kerr buldu. Dönüşü $a$ ile ölçüyorum: 0 durgun, 1 en yüksek. 1'i geçseydi ufuk kalmazdı.
+
+Ufkun yeri, yine $GM/c^2$ biriminde:
+
+$$r_u = 1 + \sqrt{1 - a^2}$$
+
+Durgunken 2, en hızlıyken 1. Delik dönünce küçülüyor.
+
+**Uzayın sürüklenmesi** (frame dragging): hiç döndürmeden bıraktığım cisim uzaktan bakana göre şu açısal hızla dolanıyor:
+
+$$\Omega = \frac{2 a r}{(r^2 + a^2)^2 - a^2 (r^2 - 2r + a^2)}$$
+
+$a = 0$ koyunca sıfır, uzakta $2a/r^3$ gibi hızla küçülüyor. Ekvatorda $r = 2$'nin içinde (ergosfer) yerinde durmak için ışıktan hızlı gitmek gerekiyor.
+
+**En içteki kararlı yörünge** (ISCO) durgun delikte $r = 6$, en hızlıda $r = 1$. O yörüngedeki saatin yavaşlığı:
+
+$$\frac{dt}{d\tau} = \frac{1 + a\, r^{-3/2}}{\sqrt{1 - 3/r + 2a\, r^{-3/2}}}$$
+
+$a = 0$, $r = 6$ için 1,41. Paydadaki kök sıfıra yaklaştıkça büyüyor. 1 saatin 7 yıl olması için 61 362 lazım. Bunu veren dönüşü aradım: $1 - a = 1{,}3 \times 10^{-14}$. Kip Thorne'un filmin kitabında verdiği sayı da bu. Gaz diskiyle beslenen bir delik ise 1974'teki hesabına göre 0,998'de takılıyor, çünkü diskin ışığı deliği yavaşlatıyor. Orada oran 10,8.
+
 ## Neyi gerçek, neyi göze göre yaptım?
 
 - **Hesaptan gelen:** bütün saatlerin hızı, roketin hareketi ve ışıkların varışı, eğri, süreler, uzaklıklar.
 - **Kara delik görüntüsü:** anlatımda inerken bakış açımı genişletiyorum, yoksa karanlık ekranı hemen doldururdu. Bunun dışında ışığın yolu, diskin biçimi, bir yanın parlaklığı ve inerken büyümesi hesaptan. Diskin sıcaklığı, topakları ve arkadaki galaksiler göze göre.
 - **Abarttığım:** roketin ivmesi. Gerçek bir rokette fark gözle görülmeyecek kadar küçük. Anlatımın dördüncü adımında saatlerin farkı da göze göre.
-- **Kara delik:** M87* kadar ağır, 6,5 milyar Güneş. Dönmüyor; gerçek kara delikler dönüyor.
+- **Kara delik:** M87* kadar ağır, 6,5 milyar Güneş. İlk simülasyonda ve zaman anlatımında dönmüyor; dönen hâli ayrı.
 - **Uzaklıklar:** ufka kalan yolu $r$ farkı olarak yazdım; oraya cetvel uzatan biri daha büyük bir sayı ölçer.
+- **Dönen delikte:** ışığın yolu, diskin iç kenarı, yörüngeler ve saatler hesaptan. Gezegeni görünsün diye çok büyüttüm, parlaklığını da artırdım. Disk içeri girdikçe çok parladığı için görüntüyü kısıyorum. Görüntüyü 0,998'de durduruyorum, saat ise filmin değerine kadar gidiyor.
 - **Yavaşlattığım:** arkadaşımın gördüğü saatimin sönmesi. Gerçekte çok daha çabuk kaybolur.
 
 </SahneSayfa>
