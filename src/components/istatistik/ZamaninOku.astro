@@ -1,0 +1,32 @@
+---
+// ZAMANIN OKU (v0.100.0): çizim scripts/istatistik/zamanin-oku.ts, geri sarılabilen gaz gaz.ts.
+import Anlatim from '../anlatim/Anlatim.astro';
+---
+<Anlatim id="zamanin-oku" adlar={['Düz mü, ters mi', 'Tam geri sar', 'Say']} cizim="Kutudaki topların çizimi. Yukarı ve aşağı ok tuşları top sayısını değiştirir.">
+  <article data-adim>
+    <h2>Film düz mü oynuyor, ters mi?</h2>
+    <p>Bardak kırılıyor ama kendiliğinden toplanmıyor. Oysa çarpışan iki topun filmini ters oynatsam fark edemezsin.</p>
+    <p>Bilgisayar her filmi yazı tura atıp düz ya da ters oynatıyor. <b>2 topla</b> tahmin etmekten öteye geçemiyorsun. Topları artırdıkça yön ortaya çıkıyor.</p>
+    <p class="an-yap">Tahmin et, sonra alttan top sayısını artır.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-duz>Düz</button> <button type="button" class="an-dolu" data-ters>Ters</button> <button type="button" class="an-ince" data-yeni hidden>Yeni film</button></p>
+  </article>
+  <article data-adim hidden>
+    <h2>Yasalar geri sarmaya izin veriyor</h2>
+    <p>Toplar dağılınca hepsinin hızını ters çevir. Her çarpışma tersinden yaşanıyor, hepsi çıktığı yere <b>dönüyor</b>. Hiçbir yasa bozulmuyor.</p>
+    <p>Şimdi aynısını yap ama tek bir topu kutunun milyonda biri kadar dürt. O top bir sonrakine azıcık yanlış çarpıyor, hata her çarpışmada büyüyor. Dönüş bozuluyor.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-kaldir>Duvarı kaldır</button> <button type="button" class="an-dolu" data-sar hidden>Geri sar</button> <button type="button" class="an-ince" data-durt hidden>Bir topu dürt, öyle geri sar</button> <button type="button" class="an-dolu" data-bas hidden>Baştan</button></p>
+    <p class="an-kucuk">Bardağın toplanması yasak değil. Ama bütün parçaların, havanın ve masanın her molekülünün tam doğru hızla gelmesi gerekiyor.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Yön, kalabalıktan çıkıyor</h2>
+    <p>Toplar her an yeni bir dizilişte. Dağınık dizilişler çok, düzenli olanlar az. Hepsinin solda olduğu <b>tek</b> bir yerleşim var.</p>
+    <p>4 topta hepsi solda sık sık çıkıyor. 100 topta bunu görmeye evrenin yaşı yetmiyor. Bir bardak havada ise milyar kere trilyon molekül var.</p>
+    <p class="an-yap">Top sayısını artır, "hepsi solda"yı bekle.</p>
+    <p class="an-kucuk">Beyaz çizgiler hesap, sütunlar sayılan. Dağınıklığın bu ölçüsüne entropi deniyor. Geriye tek soru kalıyor: başta neden düzen vardı? İz Büyük Patlama'ya gidiyor, orada neden öyle olduğunu kimse bilmiyor.</p>
+  </article>
+</Anlatim>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-anlatim-kok="zamanin-oku"]:not([data-hazir])').forEach(async (kok) => { kok.dataset.hazir = ''; const { kur } = await import('../../scripts/istatistik/zamanin-oku'); if (kok.isConnected) kur(kok); }));
+</script>

@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 30 Aralık 2026, v0.99.0
+Son güncelleme: 30 Aralık 2026, v0.100.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.100.0 · Zamanın oku.** Yeni ders İstatistik Fizik ve ilk sayfası (`zamanin-oku.mdx`): film düz mü ters mi, tam geri sarma, dizilişleri sayma. Gaz tam sayılı Verlet ile hesaplanıyor (`gaz.ts`), son basamağına kadar geri sarılıyor.
 - **v0.99.0 · Şu an.** Özel Görelilik'te yeni sayfa (`su-an.mdx`, `SuAn.astro`): yürüyenin Andromeda'daki şu anı, nedeni olan vagon lambası, sıranın değişmediği ışık konisi.
 - **v0.98.0 · Dönen kara delik.** Kara deliğe iniş sayfasında üçüncü görünüş (`Donen.astro`, `#d1`–`#d4`): elle döndürme, uzayın sürüklenmesi, kararlı yörünge, filmdeki 1 saat = 7 yıl. Kerr ışın izleme `kerr.glsl.ts`, hesap `kerr.ts`. Adım adım sayfaların ortak parçası artık `anlatim/temel.ts` ve `Anlatim.astro`.
 - **v0.97.0 · Tek kara delik sayfası.** `KaraDelik.astro` ilk simülasyonla (Inis) açılıyor, düğmeyle aynı yerde adım adım anlatım (ZamanAnlatimi). `kara-deligin-cevresinde` adresi buraya yönleniyor. İlgili iki şeyi ayrı sayfalara dağıtma, aynı yerde birleştir.

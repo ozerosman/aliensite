@@ -176,6 +176,7 @@ export const bolumler: BolumAyar[] = [
     dersler: [
       { id: 'klasik-mekanik', baslik: 'Klasik Mekanik' },
       { id: 'elektromanyetik-teori', baslik: 'Elektromanyetik Teori' },
+      { id: 'istatistik-fizik', baslik: 'İstatistik Fizik', aciklama: 'Tek tek toplar geri sarılabiliyor, kalabalık sarılamıyor. Zamanın yönü kalabalıktan çıkıyor.' },
       { id: 'ozel-gorelilik', baslik: 'Özel Görelilik', aciklama: 'Işık hızına yaklaşan bir trende ölçülenle görüneni ayırıyorum; ışık saatinden uzay-zaman çizimine ve ikizlere gidiyorum.' },
       { id: 'genel-gorelilik', baslik: 'Genel Görelilik', aciklama: 'Kütle uzay-zamanı büküyor, ışık da o bükülmüş yoldan geliyor. Kütleyi elimle gezdirip kara deliğe kadar büyütüyorum.' },
       { id: 'lazer-ve-optik', baslik: 'Lazer ve Optik', aciklama: 'Lazerin koşullarını, kazancı ve kovuğu yavaş çekimde izlediğim sahneler ve uygulamalar.' },
