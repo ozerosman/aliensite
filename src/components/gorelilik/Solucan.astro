@@ -1,0 +1,40 @@
+---
+// GEÇMİŞE GİTMEK (v0.101.0): çizim scripts/gorelilik/solucan.ts, hesap solucan-hesap.ts, görüntü solucan.glsl.ts.
+import Anlatim from '../anlatim/Anlatim.astro';
+---
+<Anlatim id="solucan" adlar={['İçinden geç', 'Neden kapanıyor', 'Bir ağzı yola çıkar', 'Geçmişe dön']} cizim="Solucan deliğinin çizimi. Yukarı ve aşağı ok tuşları adımdaki değeri değiştirir.">
+  <article data-adim>
+    <h2>Solucan deliğinden geç</h2>
+    <p>Göl kıyısındasın. Önünde havada asılı bir küre var, içinde yıldızlar görünüyor. O küre başka bir yere açılan <b>ağız</b>.</p>
+    <p>Uzayın iki uzak yeri kısa bir tünelle bağlanmış. Ağız delik gibi değil <b>küre</b> gibi, çünkü ona her yönden girebiliyorsun.</p>
+    <p class="an-yap">İçinden geç, sonra dönüp arkana bak.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-gec>İçinden geç</button></p>
+    <p class="an-kucuk">Kürenin kenarındaki bükülmeyi hesapladım: her noktanın ışığı tünelin içinden izleniyor. Böyle bir şeyi kimse görmedi.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Kendi hâline bırakınca kapanıyor</h2>
+    <p>Einstein'ın denklemleri tünele izin veriyor. Einstein ve Rosen 1935'te buldu. Ama içinde bir şey yoksa tünel <b>çöküyor</b>, hem de ışık karşıya varamadan.</p>
+    <p>Açık tutmak için onu içeriden dışa itecek bir şey lazım: <b>negatif enerji</b>. Çok küçük miktarı laboratuvarda var (Casimir etkisi). Tüneli tutacak kadarı bilinmiyor.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-yolla>Işığı yolla</button> <button type="button" class="an-dolu" data-tek hidden>Yeniden</button> <button type="button" class="an-ince" data-madde>Negatif enerjiyle açık tut</button></p>
+    <p class="an-kucuk">Güneş kadar ağır bir tünel, en geniş anından saniyenin yüz binde bir buçuğu kadar sonra kapanıyor.</p>
+  </article>
+  <article data-adim hidden>
+    <h2>Bir ağzı yola çıkar</h2>
+    <p>Diyelim açık tuttun. A ağzı evde, B ağzı gemide. Gemi hızla gidip dönüyor. Hızlı gidenin saati yavaş işlediği için B daha az <b>yaşlanıyor</b>.</p>
+    <p>Ama tünelin içinden bakınca iki ağız hep yan yana, saatleri hep aynı. Dönünce ikisi birden doğru: dışarıda 10 yıl geçmiş, B'nin içinden bakınca ev hâlâ eski yılında.</p>
+    <p class="an-yap">Hızı seç, gemiyi yolla.</p>
+    <p class="an-dugme"><button type="button" class="an-dolu" data-git3>Gemiyi yola çıkar</button></p>
+  </article>
+  <article data-adim hidden>
+    <h2>Geçmişe dön</h2>
+    <p>Bu çizimde zaman yukarı akıyor. Evden çık, B'ye git, içinden geç: A'dan <b>daha eski bir yılda</b> çıkıyorsun.</p>
+    <p>Sınırı da burada. Turuncu çizgiden daha eskisine dönemiyorsun, çünkü iki ağzın saati daha yeterince ayrılmamıştı. Dinozorları görmeye gidemezsin; makine ancak yapıldığı günden sonrasına götürüyor.</p>
+    <p class="an-yap">Beyaz noktayı yukarı aşağı çek, B'ye ne zaman gireceğini seç.</p>
+    <p class="an-kucuk">Bunun gerçekten olabildiğini kimse bilmiyor. Hawking'in tahmini, döngü tam kurulacakken tünelin yıkılacağı. Kanıtlanmadı.</p>
+  </article>
+</Anlatim>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-anlatim-kok="solucan"]:not([data-hazir])').forEach(async (kok) => { kok.dataset.hazir = ''; const { kur } = await import('../../scripts/gorelilik/solucan'); if (kok.isConnected) kur(kok); }));
+</script>
