@@ -1,0 +1,53 @@
+---
+baslik: Şu an
+ozet: Yürüyen biriyle oturan biri, Andromeda'da şu an ne olduğu konusunda günlerce ayrı düşüyor. İkisi de haklı. Nedeni bir vagon lambası.
+duzen: yuzey
+seviye: giris
+sira: 4
+etiketler: [özel görelilik, eş zamanlılık, uzay-zaman, ışık konisi, Andromeda]
+onceki: fizik/ozel-gorelilik/yildizlara-yolculuk
+---
+
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import SuAn from '@/components/gorelilik/SuAn.astro';
+
+<SahneSayfa ad="Şu an" geri={{ ad: 'Özel Görelilik', url: '/fizik/ozel-gorelilik/' }}>
+<SuAn slot="sahne" />
+
+## Lambadan formüle
+
+Vagonun içeriden ölçülen boyu $L$, hızı $v$. Perondaki vagonu kısalmış görüyor: $L \sqrt{1 - v^2/c^2}$. Işık arka duvara doğru giderken duvar da ona geliyor, aradaki mesafe $c + v$ hızıyla kapanıyor. Ön duvarda $c - v$ ile:
+
+$$t_{arka} = \frac{L\sqrt{1 - v^2/c^2}}{2\,(c + v)} \qquad t_{on} = \frac{L\sqrt{1 - v^2/c^2}}{2\,(c - v)}$$
+
+İkisini çıkarınca perondakinin gördüğü fark kalıyor:
+
+$$t_{on} - t_{arka} = \frac{v L / c^2}{\sqrt{1 - v^2/c^2}}$$
+
+Fark hem hızla hem uzaklıkla büyüyor. Vagonda önemsiz, galaksiler arasında değil.
+
+## Yürüyünce neden 4 gün?
+
+Yürüyüş hızında kök 1 sayılır. Geriye çarpım kalıyor, $D$ Andromeda'nın uzaklığı:
+
+$$\Delta t = \frac{v D}{c^2}$$
+
+$v = 1{,}4\ \mathrm{m/s}$, ışık hızının 200 milyonda biri. $D/c$ ise 2,5 milyon yıl. Çarpınca 0,0117 yıl, yani 4,3 gün. Küçücük bir hız, kocaman bir uzaklıkla çarpılıyor.
+
+## Bu fark gerçekten var mı?
+
+Fark gerçek, ama kimse onu doğrudan yaşamıyor. Oturan da yürüyen de Andromeda'dan aynı anda aynı ışığı alıyor. Fark, "bu olay benim hangi anımda oldu" diye geriye hesaplayınca çıkıyor. Yürüyen durduğu an onun hesabı da oturanınkine dönüyor. Yani Andromeda'da bir şey ileri geri gitmiyor; değişen benim çizdiğim "şu an" çizgisi.
+
+Dünya'da küçük bir hâli işe yarıyor: GPS uydularının saatleri tek bir "şu an" anlaşmasına göre ayarlanıyor. Anlaşma olmadan "aynı anda" demek bir şey anlatmıyor.
+
+## Gelecek belli mi demek bu?
+
+Bazı felsefeciler buradan "birinin geleceği başkasının şu anıysa, gelecek zaten var" sonucunu çıkarıyor (blok evren, block universe). Fizik bunu söylemiyor. Fizik yalnızca uzaktaki "şu an"ın kişiye bağlı olduğunu, sebep ve sonucun sırasının ise bozulmadığını söylüyor.
+
+## Neyi göze göre yaptım?
+
+- **Eğim:** ilk adımda yatay ile dikey aynı ölçekte değil. Yatay 2,5 milyon ışık yılı, dikey 40 gün.
+- **Vagonun hızı:** ışık hızının yarısı gibi. Gerçek trende fark saniyenin yüz trilyonda birkaçı.
+- **Galaksi:** çizim. Yeri ve büyüklüğü ölçekli değil.
+
+</SahneSayfa>
