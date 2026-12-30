@@ -1,0 +1,54 @@
+---
+// KARA DELİĞİN ÇEVRESİNDE: ilk iniş simülasyonu, tek başına (v0.90.0, v0.96.0'da geri geldi): SahneSayfa'nın "sahne" yuvasına konur. Kutu yok: sağda tutulup inilen derinlik çizgisi, solda iki saat.
+// Hesap scripts/gorelilik/inis.ts, gölgelendirici inis.glsl.ts, sahne inis-sahne.ts. Defterdeki data-neden düğmelerini de sahne dinler.
+const duraklar = [[20, 'diskin dış kenarı'], [6, 'diskin iç kenarı'], [3, 'ışığın döndüğü yer'], [2, 'ufuk'], [0.22, 'merkez']] as const;
+---
+<div class="kd" data-karadelik-inis>
+  <canvas class="kd-tuval" data-tuval tabindex="0" aria-label="Kara delik ve çevresindeki parlak disk. Ok tuşları başını çevirir, artı ve eksi yaklaştırıp uzaklaştırır, tıklayınca o noktanın ışık yolu çizilir."></canvas>
+  <i class="kd-nisan" data-nisan hidden></i>
+  <div class="kd-inis">
+    <div class="kd-cizgi" data-cizgi>
+      {duraklar.map(([r, ad]) => <button type="button" class="kd-durak" data-durak={r}>{ad}</button>)}
+      <div class="kd-ben" data-ben tabindex="0" role="slider" aria-label="Kara deliğe uzaklık" aria-orientation="vertical" aria-valuemin="0.22" aria-valuemax="30" aria-valuenow="26"><span data-ben-yaz></span></div>
+    </div>
+  </div>
+  <div class="kd-alt">
+    <p class="kd-cumle" data-cumle aria-live="polite"></p>
+    <p class="kd-fiil"><button type="button" data-kip="dur" aria-pressed="true">Dur</button><button type="button" data-kip="yorunge" aria-pressed="false">Yörüngeye gir</button><button type="button" data-kip="dus" aria-pressed="false">Kendini bırak</button><button type="button" data-bastan>Baştan</button></p>
+    <div class="kd-saatler"><canvas data-saat aria-hidden="true"></canvas><p><span>senin saatin</span><b data-saat-ben></b></p><p><span>uzaktakinin saati</span><b data-saat-uzak></b></p></div>
+    <p class="kd-olcek">Kara delik <button type="button" data-kutle>M87* kadar ağır</button>. <span data-olcek></span></p>
+  </div>
+  <figure class="kd-yan" data-yan-kutu hidden><canvas data-yan aria-hidden="true"></canvas><figcaption data-yan-yaz></figcaption></figure>
+</div>
+
+<style is:global>
+  .kd { position: absolute; inset: 0; overflow: hidden; background: #000; --ben: #8fd0ff; --kor: #ffc987; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 2px #000; }
+  .kd-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; } .kd-tuval:active { cursor: grabbing; } .kd-tuval:focus-visible { box-shadow: inset 0 0 0 2px var(--kor); }
+  .kd button { font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-shadow: inherit; } .kd button:focus-visible, .kd-ben:focus-visible { outline: 2px solid var(--kor); outline-offset: 3px; }
+  .kd-inis { position: absolute; right: 0; top: calc(var(--ust, 74px) + 70px); bottom: 40px; width: 250px; }
+  .kd-inis::before { content: ''; position: absolute; inset: -90px 0 -40px -40px; background: linear-gradient(to left, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.4) 55%, transparent); pointer-events: none; }
+  .kd::after { content: ''; position: absolute; left: 0; top: 0; width: 620px; height: 230px; background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0, 0, 0, 0.8) 30%, transparent); pointer-events: none; }
+  .kd-cizgi { position: absolute; right: 34px; top: 14px; bottom: 14px; width: 34px; cursor: ns-resize; touch-action: none; }
+  .kd-cizgi::before { content: ''; position: absolute; right: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(#ffffff59, var(--kor) 55%, #ff6b3d 77%, #ff6b3d00 100%); }
+  .kd-cizgi .kd-durak { position: absolute; right: 26px; transform: translateY(-50%); white-space: nowrap; font-size: 0.98rem; color: #f3e4cd; } .kd-durak::after { content: ''; position: absolute; right: -23px; top: 50%; width: 11px; height: 2px; background: var(--kor); } .kd-durak:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .kd-ben { position: absolute; right: 0; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--ben); box-shadow: 0 0 0 3px #000a, 0 0 14px var(--ben); cursor: grab; z-index: 2; }
+  .kd-ben > * { position: absolute; white-space: nowrap; pointer-events: none; color: var(--ben); right: 30px; padding: 0.1rem 0.45rem; background: rgba(0, 6, 14, 0.86); border-radius: 6px; font-size: 1rem; font-weight: 500; top: 50%; transform: translateY(-50%); }
+  .kd-alt { position: absolute; left: 0; bottom: 0; box-sizing: border-box; width: min(690px, calc(100% - 250px)); padding: 90px 110px 20px 26px; background: radial-gradient(ellipse 100% 100% at 0% 100%, rgba(0, 0, 0, 0.92) 45%, rgba(0, 0, 0, 0.6) 72%, transparent); pointer-events: none; } .kd-alt button { pointer-events: auto; }
+  .kd-cumle { margin: 0; font-size: 1.15rem; line-height: 1.42; min-height: 4.26em; display: flow-root; align-content: end; } .kd-cumle button, .kd-olcek button { color: var(--kor); border-bottom: 1px solid currentColor; }
+  .kd-fiil { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 0.7rem 0 0.8rem; font-size: 1.1rem; } .kd-fiil button { padding: 0.15rem 0; border-bottom: 2px solid transparent; } .kd-fiil button:hover { color: var(--kor); } .kd-fiil [aria-pressed='true'] { color: var(--kor); border-color: var(--kor); } .kd-fiil [data-bastan] { color: #c9c1b6; }
+  .kd-saatler { display: flex; align-items: center; gap: 1.1rem; width: auto; } .kd-saatler canvas { display: block; flex: none; } .kd-saatler p { margin: 0; line-height: 1.35; } .kd-saatler span { display: block; font-size: 0.95rem; color: #d8d0c6; } .kd-saatler b { font-weight: 500; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .kd-saatler p:nth-of-type(1) b { color: var(--ben); } .kd-saatler p:nth-of-type(2) b { color: var(--kor); }
+  .kd-olcek { margin: 0.6rem 0 0; font-size: 0.95rem; color: #d8d0c6; }
+  .kd-nisan { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; border: 2px solid var(--ben); border-radius: 50%; box-shadow: 0 0 0 2px #000a; pointer-events: none; } .kd-nisan[hidden], .kd-yan[hidden] { display: none; }
+  .kd-yan { position: absolute; right: 250px; bottom: 26px; width: 300px; margin: 0; padding: 1.6rem 2.6rem 1.8rem; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.92) 70%, transparent); pointer-events: none; } .kd-yan canvas { display: block; width: 100%; height: 170px; } .kd-yan figcaption { margin: 0.2rem 0 0; font-size: 0.98rem; line-height: 1.4; color: #f3ece2; text-align: center; }
+  [data-defter-acik] .kd-yan { display: none; }
+  .sp-defter .kd-neden { font: inherit; color: var(--sp-renk); background: none; border: 0; border-bottom: 1.5px solid currentColor; padding: 0.1rem 0; cursor: pointer; } .sp-defter .kd-neden[aria-pressed='true'] { color: #8fd0ff; }
+</style>
+
+<script>
+  import { sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('[data-karadelik-inis]:not([data-hazir])').forEach(async (kok) => {
+    kok.dataset.hazir = '';
+    const { kur } = await import('../../scripts/gorelilik/inis-sahne');
+    if (kok.isConnected && !kur(kok)) kok.closest('[data-sahne-sayfa]')?.setAttribute('data-duz', '');
+  }));
+</script>

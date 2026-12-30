@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 30 Aralık 2026, v0.95.0
+Son güncelleme: 30 Aralık 2026, v0.96.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.96.0 · İlk simülasyon kendi sayfasında.** v0.90.0'daki kara delik (derinlik çizgisi, iki saat, dur/yörünge/bırak) `/fizik/genel-gorelilik/kara-deligin-cevresinde/` adresinde tek başına; `Inis.astro` + `inis-sahne.ts`. Adım adım anlatım `kara-delige-inis` olduğu gibi duruyor. Osman'ın beğendiği bir şeyi yenisini koyarken kaldırma.
 - **v0.95.0 · Kara delik geri geldi.** Anlatım ışın izlenen gerçek görüntüyle açılıyor; 5. adımda inerken bulunduğun yerden görünüyor, 6. adımda arkada. `inis-goz.ts` ve `inis.glsl.ts` geri alındı.
 - **v0.94.1 · Taşan yazı.** İlk adımdaki not satırlara bölündü.
 - **v0.94.0 · Akıntı gitti, roket geldi.** Osman akan uzay görüntüsünü bilimsel bulmadı. Anlatım Einstein'ın yolundan: ölçülmüş saat farkı, hızlanan roket (tam hesap), eşdeğerlik, kat kat kara deliğe (eğri), git-bekle-dön, ufuk, son görüntü. Akan uzay, ışık küreleri ve serbest sahnenin kodu silindi; hesap yalnız `zaman-hesap.ts` ve `inis-zaman.ts`. Uzayı nehir gibi çizme.
