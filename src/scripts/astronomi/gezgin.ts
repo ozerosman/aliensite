@@ -983,7 +983,9 @@ export function gezginKur(kok: HTMLElement): void {
       ms += dt * 1000 * hizi * yonu;
       if (ms <= EN_ERKEN || ms >= EN_GEC) { ms = Math.min(EN_GEC, Math.max(EN_ERKEN, ms)); oynat(false); }
       isikAdim();
-      kirli = true;
+      // Gezegenler görünmüyorken zaman yalnız tarihi değiştirir; sahneyi yeniden çizmeye gerek yok
+      if (sonYk.gunes > 0.003 || isik) kirli = true;
+      else if (!kirli && ++hudSayac % 12 === 0) hudGuncelle();
     }
     if (ucus) { ucus.t = Math.min(1, ucus.t + dt / ucusSure); if (ucus.t >= 1) ucus = null; kirli = true; }
     if (hedefAzimut !== null) {
@@ -1121,7 +1123,8 @@ export function gezginKur(kok: HTMLElement): void {
     if (uzPc > 2e7) par.push(`Gözlenebilir evrenin yarıçapı bu anda ${bicim(d.ufukGpc, 1)} Gpc${d.cmbGpc !== null ? `, CMB yüzeyi ${bicim(d.cmbGpc, 1)} Gpc` : ''} (MODEL: düz ΛCDM, ${PLANCK_2018_KAYNAK}). Ufkun merkezinde olman, evrenin merkezinde olduğun anlamına gelmez: yalnız senin ışığın buraya ulaşabildiği yerleri görüyorsun; başka bir galaksiye gidince ufuk onun çevresinde yeniden çizilir. CMB, z ≈ ${bicim(Z_CMB, 0)}’da evrenin ışığa şeffaflaştığı yüzey.`);
     if (uzPc > 5e6) par.push(`Ölçülen: 2MRS galaksileri (turuncu, 300 Mpc içinde) ve grupları. Model: mor noktalar, Zel’dovich yaklaşımıyla üretilmiş bir evren; bizim evrenimiz değil, istatistiksel benzeri. Kesikli turuncu halka ölçümün bittiği 300 Mpc. Kesikli kırmızı çizgiler 2MRS’in göremediği bant: Samanyolu’nun tozu arkadaki galaksileri gizliyor, orada galaksi yok demek değil. Kaynaklar: 2MRS (Huchra ve ark. 2012; Macri ve ark. 2019; özgün adres http://tdc-www.harvard.edu/2mrs/), gruplar Lambert ve ark. 2020, cüce galaksiler Yerel Hacim Veri Tabanı (LVDB, Pace 2025), Andromeda ve Üçgen uzaklıkları McConnachie ve ark. 2005. Ham 2MRS dosyaları bu sitede durmaz; çizim için türetilmiş küçük bir dosya kullanılır.`);
     par.push(`Çizilen ${d.cizilen.toLocaleString('tr-TR')} galaksi; ${d.dusen.toLocaleString('tr-TR')} tanesi uzaklığı güvenilir olmadığından çizilmedi (yakın ve yavaş, ölçülmüş uzaklığı yok); ${d.atilan} tanesi 30 000 km/s üstü aykırı satır olduğundan haritayı bozmasın diye atıldı.${d.parmak ? ' Şu an uzaklık yalnız kırmızıya kaymadan alındığı için kümeler bize doğru uzuyor (Tanrı’nın parmakları): sahte bir uzama, gerçekte küme yuvarlak.' : ''}`);
-    kutu.textContent = par.join(' ');
+    const yazi = par.join(' ');
+    if (kutu.textContent !== yazi) kutu.textContent = yazi;
   }
   dinle(q('[data-eg-on-uzak]'), 'click', () => yakinlas(10));
   dinle(q('[data-eg-on-yakin]'), 'click', () => yakinlas(0.1));
