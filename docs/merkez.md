@@ -167,4 +167,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.99.0 | Şu an | `fb5c24b` |
 | v0.100.0 | Zamanın oku | `b328ba2` |
 | v0.101.0 | Geçmişe gitmek | `8b53157` |
-| v0.101.1 | Yazı düzeltmeleri | (birleşince) |
+| v0.101.1 | Yazı düzeltmeleri | `4044a5e` |
