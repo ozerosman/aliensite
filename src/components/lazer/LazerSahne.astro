@@ -12,150 +12,210 @@ const { sahne } = Astro.props;
 const t = SAHNELER[sahne];
 if (!t) throw new Error(`Lazer sahnesi yok: ${sahne}`);
 const log = (v: number) => Math.log10(v);
+// "γ_ul" → γ altında küçük ul
+const alt = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/_([\p{L}\p{N}]+)/gu, '<sub>$1</sub>');
 ---
 
 <figure class="lz" data-lazer-sahne data-sahne={t.id} data-bag>
-  <div class="lz-ust">
-    <figcaption class="etiket">{t.baslik}</figcaption>
+  <figcaption class="sr">{t.baslik}</figcaption>
+  {/* Solda tek sütun: ne oluyor, hangi aşama, neyi değiştirebiliyorum. Sağda yalnız sahne. Formül ve sayılar kapalı durur. */}
+  <div class="lz-yan">
+    <p class="lz-cumle" data-lz-cumle aria-live="polite" set:html={alt(t.cumle ?? t.kipler?.[0].cumle ?? '')} />
     {
       t.kipler && (
         <div class="lz-kipler" role="group" aria-label="Aşamalar">
           {t.kipler.map((k, i) => (
-            <button class="dugme" type="button" data-lz-kip={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <button type="button" data-lz-kip={k.id} aria-pressed={i === 0 ? 'true' : 'false'}>
               {k.etiket}
             </button>
           ))}
         </div>
       )
     }
-    <p class="lz-cumle" data-lz-cumle>{t.cumle ?? t.kipler?.[0].cumle}</p>
-  </div>
-
-  <div class="lz-govde">
-    <div class="lz-sol">
-      <div class="lz-sahne">
-        <canvas data-lz-tuval aria-label={t.baslik}></canvas>
-        <div class="lz-saat" data-lz-saat>t = 0 s</div>
-      </div>
-      <div class="lz-formul" data-lz-formul aria-live="polite"></div>
-      <div class="hud-kutular" data-lz-hud></div>
-    </div>
-
-    <aside class="lz-yan" aria-label="Ayarlar">
-      <div class="lz-yan-ust">
-        {
-          t.onAyar !== false && (
-            <label class="lz-on">
-              <span>Lazer</span>
-              <select data-lz-on>
-                {LAZERLER.map((l) => (
-                  <option value={l.id}>{l.ad}</option>
-                ))}
-              </select>
-            </label>
-          )
-        }
-        <button class="dugme" type="button" data-lz-tam hidden aria-pressed="false">Tam ekran</button>
-      </div>
-
-      <div class="lz-zaman">
-        <button class="dugme" type="button" data-lz-oynat aria-pressed="true">Durdur</button>
-        <button class="dugme" type="button" data-lz-adim>Adım</button>
-        <label class="lz-yavas">
-          <span>Yavaşlatma: <output data-lz-yavas-cikti></output></span>
-          <input type="range" data-lz-yavas min="6" max="12" step="0.25" value="9" />
-        </label>
-      </div>
-
-      <div class="lz-kontroller">
-        {
-          t.kaydiricilar.map((k) => (
-            <label data-modlar={k.modlar?.join(' ')}>
-              <span>
-                {k.etiket}: <output data-c={k.ad}></output>
-              </span>
-              <input
-                type="range"
-                data-k={k.ad}
-                data-log={k.log ? '1' : undefined}
-                min={k.log ? log(k.min) : k.min}
-                max={k.log ? log(k.max) : k.max}
-                step={k.log ? 0.005 : k.adim}
-                value={k.log ? log(k.deger) : k.deger}
-              />
-            </label>
-          ))
-        }
-      </div>
-
+    <div class="lz-kontroller">
       {
-        t.dugmeler && (
-          <div class="lz-dugmeler">
-            {t.dugmeler.map((d) => (
-              <button class="dugme" type="button" data-lz-dugme={d.ad}>
-                {d.etiket}
-              </button>
-            ))}
-          </div>
+        t.kaydiricilar.map((k) => (
+          <label data-modlar={k.modlar?.join(' ')}>
+            <span>
+              <Fragment set:html={alt(k.etiket)} />: <output data-c={k.ad}></output>
+            </span>
+            <input
+              type="range"
+              data-k={k.ad}
+              data-log={k.log ? '1' : undefined}
+              min={k.log ? log(k.min) : k.min}
+              max={k.log ? log(k.max) : k.max}
+              step={k.log ? 0.005 : k.adim}
+              value={k.log ? log(k.deger) : k.deger}
+            />
+          </label>
+        ))
+      }
+      {
+        t.onAyar !== false && (
+          <label class="lz-on">
+            <span>Lazer</span>
+            <select data-lz-on>
+              {LAZERLER.map((l) => (
+                <option value={l.id}>{l.ad}</option>
+              ))}
+            </select>
+          </label>
         )
       }
-    </aside>
+    </div>
+    <div class="lz-dugmeler">
+      <button type="button" data-lz-oynat aria-pressed="true">Durdur</button>
+      <button type="button" data-lz-adim>Adım</button>
+      {t.dugmeler?.map((d) => (
+        <button type="button" data-lz-dugme={d.ad}>
+          {d.etiket}
+        </button>
+      ))}
+      <button type="button" data-lz-tam hidden aria-pressed="false">Tam ekran</button>
+    </div>
+    <label class="lz-yavas">
+      <span>Yavaşlatma: <output data-lz-yavas-cikti></output></span>
+      <input type="range" data-lz-yavas min="6" max="12" step="0.25" value="9" />
+    </label>
   </div>
 
-  {t.not && <p class="lz-not">{t.not}</p>}
+  <div class="lz-sag">
+    <div class="lz-sahne"><canvas data-lz-tuval aria-label={t.baslik}></canvas></div>
+    <div class="lz-saat" data-lz-saat>t = 0 s</div>
+    <details class="lz-detay">
+      <summary>Formül ve sayılar</summary>
+      <div class="lz-formul" data-lz-formul aria-live="polite"></div>
+      <div class="hud-kutular" data-lz-hud></div>
+      {t.not && <p class="lz-not" set:html={alt(t.not)} />}
+    </details>
+  </div>
 </figure>
 
 <style>
-  /* Sahne, yazı sütunundan geniş açılır: sayfanın genişliğini kullanır. Ayarlar sağda dar bir panelde. */
   .lz {
-    --lz-yuk: clamp(460px, calc(100vh - 290px), 700px);
     position: relative;
     left: 50%;
     width: min(1480px, calc(100vw - 2.4rem));
     transform: translateX(-50%);
     margin: 1.8rem 0;
-    padding: 0.8rem 1rem 0.9rem;
-    border: 1px solid var(--cizgi-parlak);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--zemin) 88%, transparent);
+    padding: 0;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 1.8rem;
+    height: clamp(460px, calc(100vh - 190px), 900px);
     box-sizing: border-box;
+    background: var(--zemin);
   }
-  .lz-ust {
-    margin-bottom: 0.5rem;
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(.sd) .lz {
+    height: calc(100vh - var(--ust, 74px) - 92px);
+  }
+  .lz-yan {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 0.4rem 0.6rem 0.6rem 0.4rem;
+    scrollbar-width: thin;
+  }
+  .lz-cumle {
+    margin: 0;
+    color: var(--metin);
+    font-size: 1.16rem;
+    line-height: 1.5;
+  }
+  button {
+    font: inherit;
+    color: var(--soluk);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--metin);
   }
   .lz-kipler {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin: 0.35rem 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
   }
-  .lz-kipler .dugme {
-    padding: 0.25rem 0.7rem;
-    font-size: 12.5px;
+  .lz-kipler button {
+    font-size: 1.02rem;
+    padding: 0.22rem 0 0.22rem 0.8rem;
+    border-left: 3px solid var(--cizgi-parlak);
+    text-align: left;
   }
-  .lz-kipler .dugme[aria-pressed='true'] {
+  .lz-kipler button[aria-pressed='true'] {
     border-color: var(--vurgu);
-    color: var(--vurgu);
-  }
-  .lz-cumle {
-    margin: 0.3rem 0 0;
-    min-height: 2.9em;
     color: var(--metin);
-    font-size: 0.92rem;
-    line-height: 1.5;
+    font-weight: 600;
   }
-  .lz-govde {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 0.9rem;
-    height: var(--lz-yuk);
-  }
-  .lz-sol {
+  .lz-kontroller {
     display: flex;
     flex-direction: column;
+    gap: 0.8rem;
+  }
+  .lz-kontroller [hidden] {
+    display: none;
+  }
+  label span {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--soluk);
+    line-height: 1.35;
+  }
+  output {
+    color: var(--metin);
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--vurgu);
+    height: 22px;
+    margin: 0;
+  }
+  .lz-on {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  select {
+    font: inherit;
+    color: var(--metin);
+    background: var(--zemin);
+    border: 0;
+    border-bottom: 1px solid var(--cizgi-parlak);
+    padding: 0.2rem 0.3rem;
+  }
+  .lz-dugmeler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+  }
+  .lz-dugmeler button {
+    color: var(--vurgu);
+    border-bottom: 1px solid currentColor;
+  }
+  .lz-yavas {
+    margin-top: auto;
+  }
+  .lz-yavas span {
+    font-size: 0.88rem;
+  }
+  .lz-sag {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     min-width: 0;
     min-height: 0;
-    gap: 0.35rem;
   }
   .lz-sahne {
     position: relative;
@@ -168,117 +228,37 @@ const log = (v: number) => Math.log10(v);
     width: 100%;
     height: 100%;
     display: block;
-    border: 1px solid var(--cizgi);
-    border-radius: 8px;
   }
   .lz-saat {
-    position: absolute;
-    right: 10px;
-    bottom: 8px;
-    font-family: var(--yazi-hud);
-    font-size: 12px;
-    color: var(--metin);
-    background: color-mix(in srgb, var(--zemin) 80%, transparent);
-    border: 1px solid var(--cizgi);
-    border-radius: 999px;
-    padding: 1px 10px;
+    grid-area: 2 / 1;
+    place-self: start end;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.98rem;
+    color: var(--soluk);
     pointer-events: none;
   }
+  .lz-detay {
+    grid-area: 2 / 1;
+    padding: 0.3rem 0 0.2rem;
+  }
+  .lz-detay summary {
+    cursor: pointer;
+    color: var(--vurgu);
+    width: max-content;
+  }
   .lz-formul {
-    flex: none;
     min-height: 3.1em;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.92em;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .hud-kutular {
-    flex: none;
-  }
-  .lz-yan {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 0.3rem;
-    scrollbar-width: thin;
-  }
-  .lz-yan-ust {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .lz-on {
-    display: inline-flex;
-    gap: 0.5rem;
-    align-items: center;
-    font-family: var(--yazi-hud);
-    font-size: 12.5px;
-    color: var(--soluk);
-  }
-  select {
-    font: inherit;
-    color: var(--metin);
-    background: var(--zemin);
-    border: 1px solid var(--cizgi);
-    border-radius: 6px;
-    padding: 0.2rem 0.4rem;
-  }
-  .lz-zaman {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.4rem 0.5rem;
-  }
-  .lz-zaman .dugme,
-  .lz-dugmeler .dugme,
-  .lz-yan-ust .dugme {
-    padding: 0.25rem 0.7rem;
-    font-size: 12.5px;
-  }
-  .lz-yavas {
-    flex: 1 1 100%;
-  }
-  .lz-kontroller {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-  .lz-kontroller [hidden] {
-    display: none;
-  }
-  label span {
-    display: block;
-    font-family: var(--yazi-hud);
-    font-size: 12px;
-    color: var(--soluk);
-    line-height: 1.3;
-  }
-  output {
-    color: var(--metin);
-  }
-  input[type='range'] {
-    width: 100%;
-    accent-color: var(--vurgu);
-    height: 20px;
-    margin: 0;
-  }
-  .lz-dugmeler {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    overflow: auto hidden;
   }
   .lz-not {
     margin: 0.5rem 0 0;
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     color: var(--soluk);
   }
-
-  /* Tam ekran (Matematik Tezgâhı'ndaki gibi): tarayıcı tam ekranı, olmazsa sayfayı kaplayan görünüm. */
+  /* Tam ekran: tarayıcı tam ekranı, olmazsa sayfayı kaplayan görünüm */
   .lz.tam {
     position: fixed;
     inset: 0;
@@ -288,30 +268,13 @@ const log = (v: number) => Math.log10(v);
     height: 100vh;
     transform: none;
     margin: 0;
-    border-radius: 0;
-    border: 0;
-    background: var(--zemin);
-    display: flex;
-    flex-direction: column;
-    padding: 0.7rem 1rem;
+    padding: 1.2rem;
   }
-  .lz.tam .lz-govde {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-  .lz.tam .lz-cumle {
-    min-height: 0;
-  }
-
   @media (max-width: 960px) {
     .lz {
       left: 0;
       width: 100%;
       transform: none;
-    }
-    .lz-govde {
       grid-template-columns: 1fr;
       height: auto;
     }
@@ -319,8 +282,8 @@ const log = (v: number) => Math.log10(v);
       flex: none;
       height: 340px;
     }
-    .lz-yan {
-      overflow: visible;
+    .lz-sag {
+      order: -1;
     }
   }
 </style>

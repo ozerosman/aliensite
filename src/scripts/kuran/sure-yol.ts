@@ -171,7 +171,7 @@ export function sureYolKur(kok: HTMLElement) {
     gozlemci?.disconnect();
     bantta.clear();
     if (!ayetler.length) return;
-    const panelAlt = (ust?.offsetHeight ?? 0) + kok.offsetHeight;
+    const yanYana = kok.closest('.sd-cift'), panelAlt = yanYana ? kok.getBoundingClientRect().top : (ust?.offsetHeight ?? 0) + kok.offsetHeight; // sahne düzeninde ayetler yanda, altta değil
     const ust0 = panelAlt + Math.round(0.3 * Math.max(0, window.innerHeight - panelAlt));
     const alt = Math.max(0, window.innerHeight - ust0 - 24);
     gozlemci = new IntersectionObserver(
@@ -250,7 +250,7 @@ export function sureYolKur(kok: HTMLElement) {
       const cosL = Math.cos(((hedefKutu[1] + hedefKutu[3]) / 2) * Math.PI / 180);
       const oranMax = ((VERI_SINIR[2] - VERI_SINIR[0]) * cosL) / (hedefKutu[3] - hedefKutu[1]);
       let yanW = 0;
-      if (!yanEl.hidden && gW < 8) {
+      if (!yanEl.hidden && gW < 8 && !kok.closest('.sd-cift')) {
         yanW = w > 700 ? Math.round(Math.max(Math.min(w * 0.44, 540), w - h * oranMax)) : 0;
         yanEl.style.width = yanW ? `${yanW}px` : '';
         if (yanW) kok.style.setProperty('--yan-w', `${yanW}px`); else kok.style.removeProperty('--yan-w');

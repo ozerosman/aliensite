@@ -69,6 +69,9 @@ export interface SahneKodu {
   bicim(ad: string, v: number, k: Kabuk): string;
 }
 
+/** "N_u" → N altında küçük u. Metinler sahneler.ts'ten geliyor, yine de HTML işaretleri kaçırılıyor. */
+const altYaz = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/_([\p{L}\p{N}]+)/gu, '<sub>$1</sub>');
+
 export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
   const id = kok.dataset.sahne ?? '';
   const tanim = SAHNELER[id];
@@ -127,7 +130,7 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
       saatEl.textContent = `t = ${zamanYaz(t)}`;
     },
     saatMetin(s) {
-      saatEl.textContent = s;
+      saatEl.innerHTML = altYaz(s);
     },
     formul(tex) {
       if (tex === simdikiFormul) return;
@@ -135,7 +138,7 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
       formulEl.innerHTML = katex.renderToString(tex, formulAyari(true));
     },
     cumle(s) {
-      if (cumleEl) cumleEl.textContent = s;
+      if (cumleEl) cumleEl.innerHTML = altYaz(s);
     },
     yavasHedefle(donguSn, hedefSn = 4) {
       k.yavas = Math.round(Math.log10(hedefSn / Math.max(donguSn, 1e-18)) * 4) / 4;
@@ -147,7 +150,7 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
 
   function cikti(ad: string) {
     const o = kok.querySelector<HTMLElement>(`[data-c="${ad}"]`);
-    if (o) o.textContent = kod.bicim(ad, k.deger(ad), k);
+    if (o) o.innerHTML = altYaz(kod.bicim(ad, k.deger(ad), k));
   }
   function tumCikti() {
     girisler.forEach((_, ad) => cikti(ad));
@@ -164,10 +167,17 @@ export function kabukKur(kok: HTMLElement, kod: SahneKodu): Kabuk {
   // HUD kutuları
   for (const kt of kod.hudKutulari) hudYer.append(hudKutusu(kt.baslik, kt.satirlar, { nokta: kt.nokta ? `var(--r-${kt.nokta})` : undefined }));
 
+  hudYer.querySelectorAll<HTMLElement>('*').forEach((e) => { if (!e.children.length && /_[\p{L}\p{N}]/u.test(e.textContent ?? '')) e.innerHTML = altYaz(e.textContent!); });
+
   function cizBir() {
     const [W, H] = tuvalHazirla(tuval, cx);
     if (!W || !H) return;
-    kod.ciz({ x: cx, W, H, C: sozlukRenkleri(kok), R: renkler(), }, k);
+    // Geniş tuvalde yazılar ve çizgiler birlikte büyür
+    const b = W > 700 ? 1.3 : 1;
+    cx.save();
+    cx.scale(b, b);
+    kod.ciz({ x: cx, W: W / b, H: H / b, C: sozlukRenkleri(kok), R: renkler() }, k);
+    cx.restore();
   }
 
   const dongu: Dongu = donguKur({

@@ -59,7 +59,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
 ---
 
 <!doctype html>
-<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-yuzey-yol={dunya.yuzey?.yol} data-yuzey-yon={dunya.yuzey?.yon} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined} data-ses-liste={dunya.ses ? JSON.stringify(dunya.ses) : undefined}>
+<html lang="tr" data-dunya={dunya.id} data-palet={dunya.palet} data-paletler={paletler.length ? paletler.map((p) => p.id).join(' ') : undefined} data-ses-liste={dunya.ses ? JSON.stringify(dunya.ses) : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
