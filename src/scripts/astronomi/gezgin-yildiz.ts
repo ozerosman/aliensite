@@ -518,7 +518,7 @@ export function yildizKatmaniKur(a: {
       for (const i of secListe) { const d = Math.hypot(P[i * 3] - C[0], P[i * 3 + 1] - C[1], P[i * 3 + 2] - C[2]) / PC_AB; mMin = Math.min(mMin, Mut[i] + 5 * Math.log10(Math.max(d, 1e-7) / 10) - pozlama); }
       ofset = Math.min(14, Math.max(0, mMin + 0.533));
     }
-    if (gorun) {
+    if (gorun && (uzakSon > 0.004 || secListe.length)) { // galaksi ölçeğinde yıldızlar sönük: boşuna hesaplama
       const pa = pos.array as Float32Array, ba = boyA.array as Float32Array;
       const [F0, F1, F2] = g.F, k = g.k;
       for (let i = 0; i < n; i++) {
@@ -553,7 +553,7 @@ export function yildizKatmaniKur(a: {
     }
     // kümeler ve bulutsular
     if (nesnePts && nesneGeo) {
-      nesnePts.visible = gercek > 0.004;
+      nesnePts.visible = gercek > 0.004 && (g.icten || uzPc < 6e6);
       (nesnePts.material as THREE.ShaderMaterial).uniforms.guc.value = gercek;
       if (nesnePts.visible) {
         const pa = nesneGeo.getAttribute('position') as THREE.BufferAttribute, ba = nesneGeo.getAttribute('boy') as THREE.BufferAttribute;
