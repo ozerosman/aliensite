@@ -1,7 +1,7 @@
 // ARAÇ SAYFASI TEK EKRAN (v0.65): /tezgah/<arac>/. Araç ekrana sığdırılır, sayfa aşağı akmaz. Altındaki yazı sağdan açılan deftere geçer:
 // her yaprakta tek konu. Yaprağın başlığı aracın bir modunun adıysa, yaprağı çevirince araç da o moda geçer.
 import { ayrilirkenYap } from '../sayfa';
-import { duzMu } from './yuzey';
+import { duzMu } from './sahne-duzeni';
 import { dene, duzen, genislet, sigdir, type Sigan } from './sigdir';
 import { olcekKur, olcekSok } from './olcek';
 const el = (t: string, s = '', m = '') => { const e = document.createElement(t); if (s) e.className = s; if (m) e.textContent = m; return e; };

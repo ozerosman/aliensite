@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 31 Aralık 2026, v0.101.1
+Son güncelleme: 31 Aralık 2026, v0.102.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.102.0 · Harita gitti, sahne geldi.** Kart haritası bütün siteden kalktı (`yuzey.ts`, `yerlesim.ts` silindi). Yerine sahne düzeni (`yuzey/sahne-duzeni.ts`): araç ekranı doldurur, yazı sağdaki defterde, çok araçlı sayfada üstten sahne seçilir. Lazer sahnesi baştan düzenlendi; surelerde sahne ile ayetler yan yana; Rasatron'da ayarlar sağda.
 - **v0.101.1 · Yazı düzeltmeleri.** PCB yazısı artık tasarımı Osman yapmış gibi anlatmıyor (hazır deseni basıyor), Hakkımda'daki ölçü cümlesi değişti, boş raflar ziyaretçiye iç not göstermiyor.
 - **v0.101.0 · Geçmişe gitmek.** Genel Görelilik'te solucan deliği sayfası (`gecmise-gitmek.mdx`, `Solucan.astro`): gölden uzaya geçiş (Ellis tüneli, ışın izleme), kapanan Einstein-Rosen köprüsü, yola çıkan ağız, döngü ve sınırı. Kullanıcının istediği dört zaman konusu (v0.98–0.101) bitti.
 - **v0.100.0 · Zamanın oku.** Yeni ders İstatistik Fizik ve ilk sayfası (`zamanin-oku.mdx`): film düz mü ters mi, tam geri sarma, dizilişleri sayma. Gaz tam sayılı Verlet ile hesaplanıyor (`gaz.ts`), son basamağına kadar geri sarılıyor.

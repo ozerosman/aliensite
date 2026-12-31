@@ -21,11 +21,6 @@ export interface DunyaAyar {
   sahne: string | null;
   /** true ise köşede Sagittarius A* koordinatı durur (uzay dünyaları). */
   koordinat?: boolean;
-  /**
-   * Konu sayfalarının yüzeyi (v0.63): sayfa aşağı akmaz, parçalar düzlemde gezilir. yol: parçaları bağlayan çizginin ve levhaların dili
-   * (styles/yuzey.css). yon 'sol': sağdan sola dizilir. Yazılmazsa 'yorunge'.
-   */
-  yuzey?: { yol: 'iz' | 'isin' | 'takimyildiz' | 'patika' | 'yol' | 'nakis' | 'yorunge'; yon?: 'sol' };
   /** Renk paleti (varsayılan): src/styles/paletler/<palet>.css */
   palet: string;
   /**
@@ -109,7 +104,6 @@ export const dunyalar: DunyaAyar[] = [
     ad: 'Matematik Tezgâhı',
     // v0.51.1: atlas. Bir fonksiyonun yükselti haritası; kaydırınca fonksiyon değişir, fareden en dik çıkış yolu çizilir.
     sahne: 'atlas',
-    yuzey: { yol: 'patika' },
     palet: 'derin-uzay',
     ses: { havalar: [{ id: 'zaman', agirlik: 2 }, { id: 'karanlik' }, { id: 'sarkac' }, { id: 'tezgah' }] },
     paletler: [
@@ -119,27 +113,27 @@ export const dunyalar: DunyaAyar[] = [
     ],
   },
   // Atölye v0.37'de kendi yüzünü aldı: baskı devre (sahne, palet ve src/sahneler/atolye/Liste.astro). Kütüphane'nin sahnesi kendi aşamasında gelecek; o zamana kadar kara delik.
-  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre', yuzey: { yol: 'iz' },
+  { id: 'atolye', ad: 'Atölye', sahne: 'atolye', palet: 'devre',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Laboratuvar (v0.42): Fizik'in dünyası. Gece laboratuvarında çalışan bir Michelson girişimölçeri; kaydırınca ayna kayar, halkalar doğar.
-  { id: 'laboratuvar', ad: 'Fizik', sahne: 'girisim', palet: 'laboratuvar', yuzey: { yol: 'isin' },
+  { id: 'laboratuvar', ad: 'Fizik', sahne: 'girisim', palet: 'laboratuvar',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Rasat (v0.41): Astronomi'nin dünyası. Sahne, konumdaki gerçek gece göğü; gündüz girilirse o akşamın göğü.
-  { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat', yuzey: { yol: 'takimyildiz' },
+  { id: 'rasat', ad: 'Rasatölye', sahne: 'rasat', palet: 'rasat',
     konum: { ad: 'Ankara', enlem: 39.93, boylam: 32.86 },
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },
   // Jüpiter (v0.68): Astrobiyoloji'nin dünyası. Bulutların içi; canlılar Sagan ve Salpeter'in 1976'daki hayali.
-  { id: 'astrobiyoloji', ad: 'Astrobiyoloji', sahne: 'jupiter', palet: 'jupiter', yuzey: { yol: 'yorunge' },
+  { id: 'astrobiyoloji', ad: 'Astrobiyoloji', sahne: 'jupiter', palet: 'jupiter',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'karanlik' }] } },
   // Atom (v0.69): Kimya'nın dünyası. Bir orbitalden periyodik tabloya uzaklaşma.
-  { id: 'kimya', ad: 'Kimya', sahne: 'atom', palet: 'atom', yuzey: { yol: 'yorunge' },
+  { id: 'kimya', ad: 'Kimya', sahne: 'atom', palet: 'atom',
     ses: { havalar: [{ id: 'sarkac', agirlik: 2 }, { id: 'uzay' }] } },
   // Kadim Dünya (v0.18): aydınlık dünya. Sahne Göbeklitepe'nin gökyüzü: güneş ve yıldızlar o anın gerçek konumunda.
-  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil', yuzey: { yol: 'yol' },
+  { id: 'kadim', ad: 'Kadim Dünya', sahne: 'tapinak', palet: 'aydinlik-yesil',
     konum: { ad: 'Göbeklitepe', enlem: 37.2236, boylam: 38.9217 },
     // Sahnedeki güneş ufkun üstündeyse rüzgâr, altındaysa ateş; taş yapı her vakit
     ses: { havalar: [{ id: 'col', agirlik: 2, vakit: 'gunduz' }, { id: 'ates', agirlik: 2, vakit: 'gece' }, { id: 'tas' }] } },
-  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece', yuzey: { yol: 'nakis', yon: 'sol' },
+  { id: 'kuran', ad: 'Kuran', sahne: 'kuran', palet: 'kum-gece',
     ses: { havalar: [{ id: 'ney', agirlik: 2 }, { id: 'seher' }], varsayilan: 'acik' } },
   { id: 'kutuphane', ad: 'Kütüphane', sahne: 'kara-delik', palet: 'koyu',
     ses: { havalar: [{ id: 'uzay', agirlik: 2 }, { id: 'darbe' }, { id: 'zaman' }, { id: 'sarkac' }] } },

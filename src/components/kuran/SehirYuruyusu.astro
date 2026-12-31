@@ -33,14 +33,14 @@ const veri = {
 ---
 
 <section class="sy" aria-label={`${cfg.ad} sokak yürüyüşü`} data-sehir={sehir}>
-  <p class="sy-uyari">
+  <p class="sy-uyari" data-deftere>
     <b>Önce dürüst olalım.</b>{' '}{yapilar.uyari} Burada gördüklerinin her biri üç etiketten birini taşır: <b class="e-kaynakta-var">Kaynakta var</b>{', '}<b class="e-yorum">Yorum</b>{', '}<b class="e-temsili">Temsilî</b>. "Kaynakları göster" düğmesi yapıları bu etikete göre boyar.
   </p>
-  <p class="sy-uyari">
+  <p class="sy-uyari" data-deftere>
     <b>Sokaktakiler adsızdır.</b>{' '}Şehir halkını ve hayvanlarını sahneyi doldurmak için çizdim; hepsi <b class="e-temsili">Temsilî</b> ve hiçbiri belli bir kişiyi anlatmaz. Hz. Peygamber'i, ailesini, sahabeyi ya da siyerde adı geçen hiç kimseyi çizmiyorum; figür, siluet, gölge ya da ses olarak da yok. Bir olayın anlatılacağı yerlerde ve olayın geçtiği evde kimse durmaz. {sehir === 'mekke' ? 'Putların yeri ise çizilmedi. ' : ''}Çarşıdaki def ve hudâ ritmi için: çalgılar dönemden, ritim ve ezgi temsilîdir; o dönemden nota kalmadı.
   </p>
   {profil?.panayir && (
-    <p class="sy-uyari">
+    <p class="sy-uyari" data-deftere>
       <b>Panayırın kalabalığı adsızdır.</b>{' '}{profil.panayir.aciklama} Çadırların, tezgâhların, ateş başlarının ve şiir dinleyen halkaların yeri ve sayısı <b class="e-temsili">Temsilî</b>dir. Halkanın ortasında duran kişinin kim olduğu bilinmez; ona ad vermiyorum, ne okuduğunu da duyurmuyorum.
     </p>
   )}

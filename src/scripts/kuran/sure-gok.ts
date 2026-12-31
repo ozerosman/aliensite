@@ -203,7 +203,7 @@ export function sureGokKur(kok: HTMLElement) {
     gozlemci?.disconnect();
     bantta.clear();
     if (!ayetler.length) return;
-    const panelAlt = (ust?.offsetHeight ?? 0) + kok.offsetHeight;
+    const yanYana = kok.closest('.sd-cift'), panelAlt = yanYana ? kok.getBoundingClientRect().top : (ust?.offsetHeight ?? 0) + kok.offsetHeight; // sahne düzeninde ayetler yanda, altta değil
     const ust0 = panelAlt + Math.round(0.3 * Math.max(0, window.innerHeight - panelAlt)); // okuma çizgisi: panelin altındaki alanın %30'u
     const alt = Math.max(0, window.innerHeight - ust0 - 24);
     gozlemci = new IntersectionObserver(

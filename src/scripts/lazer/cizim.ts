@@ -46,17 +46,40 @@ export function rastgele(tohum: number): () => number {
   };
 }
 
-const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
+const yaziTipi = (b: number) => `${b}px "Inter Variable", system-ui, sans-serif`;
+/** "N_u / N" → [["N", düz], ["u", alt], [" / N", düz]] */
+const parcala = (s: string): [string, boolean][] => s.split(/(_[\p{L}\p{N}]+)/u).filter(Boolean).map((t) => (t[0] === '_' && t.length > 1 ? [t.slice(1), true] : [t, false]));
+/** Alt indisler küçük yazılınca metnin eni */
+export function yaziEni(x: CanvasRenderingContext2D, s: string, boyut = 11) {
+  let w = 0;
+  for (const [t, alt] of parcala(s)) {
+    x.font = yaziTipi(alt ? boyut * 0.74 : boyut);
+    w += x.measureText(t).width;
+  }
+  return w;
+}
 
 export function yazi(
   x: CanvasRenderingContext2D, s: string, px: number, py: number, renk: string,
   { boyut = 11, hiza = 'left' as CanvasTextAlign, opak = 1, taban = 'middle' as CanvasTextBaseline } = {},
 ) {
-  x.font = `${boyut}px ${MONO}`;
-  x.textAlign = hiza;
   x.textBaseline = taban;
   x.fillStyle = rgba(renk, opak);
-  x.fillText(s, px, py);
+  const p = parcala(s);
+  if (p.length === 1) {
+    x.font = yaziTipi(boyut);
+    x.textAlign = hiza;
+    x.fillText(s, px, py);
+    return;
+  }
+  const w = yaziEni(x, s, boyut);
+  let q = hiza === 'right' || hiza === 'end' ? px - w : hiza === 'center' ? px - w / 2 : px;
+  x.textAlign = 'left';
+  for (const [t, alt] of p) {
+    x.font = yaziTipi(alt ? boyut * 0.74 : boyut);
+    x.fillText(t, q, py + (alt ? boyut * 0.3 : 0));
+    q += x.measureText(t).width;
+  }
 }
 
 export function cizgi(
@@ -156,8 +179,7 @@ export function okBasi(x: CanvasRenderingContext2D, px: number, py: number, yon:
 
 /** Metin kutusu: koyu zeminli küçük rozet. Dönüş: genişlik. */
 export function rozet(x: CanvasRenderingContext2D, s: string, px: number, py: number, renk: string, zemin: string, { boyut = 11, hiza = 'left' as 'left' | 'right' | 'center', dolguOpak = 0.75 } = {}) {
-  x.font = `${boyut}px ${MONO}`;
-  const w = x.measureText(s).width + 14;
+  const w = yaziEni(x, s, boyut) + 14;
   const h = boyut + 10;
   const sol = hiza === 'left' ? px : hiza === 'right' ? px - w : px - w / 2;
   dikdortgen(x, sol, py - h / 2, w, h, { dolgu: zemin, dolguOpak, kenar: renk, kenarOpak: 0.7, yaricap: h / 2, kalin: 1 });
