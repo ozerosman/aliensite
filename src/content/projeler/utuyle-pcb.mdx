@@ -1,7 +1,7 @@
 ---
 baslik: Ütüyle PCB Basmak (Toner Transfer)
 simge: kart
-ozet: Lazer yazıcı, kuşe kâğıt ve ev ütüsüyle tek katlı baskı devre. Tasarımdan lehime bütün adımlar ve sık yapılan hatalar.
+ozet: Lazer yazıcı, kuşe kâğıt ve ev ütüsüyle tek katlı baskı devre. Hazır desenden lehime baskının bütün adımları ve sık yapılan hatalar.
 sira: 1
 etiketler: [pcb, toner transfer, lehim]
 # Yazıyı bitirene kadar yayında gizlemek istersen bunu true yap:
@@ -39,18 +39,16 @@ Sipariş vermeden, birkaç saat içinde tek katlı bir baskı devre kartı (PCB)
 
 ## Adımlar
 
-### 1. Tasarım
+### 1. Desen
 
-Devreyi bir PCB programında (ör. KiCad) çizerim. Bu yöntemin çözünürlüğü fabrika üretimi kadar iyi değildir, bu yüzden tasarımı baştan ona göre yaparım:
+Ben hazır bir deseni basıyorum; burada anlattığım devreyi tasarlamak değil, karta geçirmek. Bu yöntemin çözünürlüğü fabrika üretimi kadar iyi değil. Basmadan önce desende şunlara bakarım:
 
 - Yol kalınlığı en az 0.5 mm, mümkünse 0.8 mm ve üstü.
 - Yollar ve pedler arası boşluk en az 0.4–0.5 mm.
 - Pedler büyük (delik 0.8 mm ise ped çapı en az 2 mm). Küçük ped delme sırasında kopar.
 - Tek katman. Kesişen yollar için tel köprü (jumper) kullanılır.
 - Boş alanları bakır dolguyla (copper pour) kaplamak aşındırma süresini kısaltır ve asidi daha az yorar.
-- Kartın bir köşesine küçük bir yazı koyarım; ayna yönünü kontrol etmek için işe yarıyor.
-
-<Foto aciklama="PCB programında tasarımın ekran görüntüsü" />
+- Kartın bir köşesinde küçük bir yazı olması iyi; ayna yönünü kontrol etmek için işe yarıyor.
 
 ### 2. Çıktı
 
@@ -124,18 +122,6 @@ Delikleri 0.8 mm uçla (kalın bacaklı parçalar için 1.0 mm) delerim. Pedin o
 | Aşındırma hiç ilerlemiyor | Çözelti soğuk ya da doymuş | Çözeltiyi ılıt, yenile |
 | Kâğıt sökülürken toner de kalkıyor | Yeterince suda beklememiş, kâğıt çekilerek sökülmüş | Daha uzun beklet, ovarak dök |
 | Delerken ped kopuyor | Ped küçük, uç kör | Pedi büyüt, yeni uç kullan |
-
-## Sonuç
-
-{/* Kart çalıştı mı? Kaçıncı denemede oldu? En ince yol kaç mm çıktı? Buraya kendi sonucunu yaz. */}
-
-_Bu bölümü kartı bastıktan sonra dolduracağım._
-
-## Öğrendiklerim
-
-{/* Bir dahaki sefere neyi farklı yapardın? */}
-
-_Bu bölümü kartı bastıktan sonra dolduracağım._
 
 ## Fotoğraflar
 

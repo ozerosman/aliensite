@@ -7,7 +7,7 @@ interface Props {
   /** Liste boşsa gösterilecek yazı. */
   bosYazi?: string;
 }
-const { konular, bosYazi = 'Bu sektörde henüz kayıt yok. İlk MDX dosyasını eklediğinde burada görünecek.' } = Astro.props;
+const { konular, bosYazi = 'Burada henüz bir şey yok.' } = Astro.props;
 const seviyeler = [...new Set(konular.map((k) => k.seviye).filter(Boolean))] as string[];
 ---
 
