@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 31 Aralık 2026, v0.102.1
+Son güncelleme: 31 Aralık 2026, v0.103.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.103.0 · Kozmik takvim.** Kozmik takvim (/astronomi/evren/kozmik-takvim/): yıl, gün, dakika, saniye katları; bugünün tatilleri, göğü ve tarayıcıda duran notlar.
 - **v0.102.1 · Rasatron hafifledi.** Rasatron'da Samanyolu ötesi kasması giderildi (etiketlerde her kare yapılan kırmızıya kayma integrali, görünmeyen nokta modeli, boşuna yeniden çizim).
 - **v0.102.0 · Harita gitti, sahne geldi.** Kart haritası bütün siteden kalktı (`yuzey.ts`, `yerlesim.ts` silindi). Yerine sahne düzeni (`yuzey/sahne-duzeni.ts`): araç ekranı doldurur, yazı sağdaki defterde, çok araçlı sayfada üstten sahne seçilir. Lazer sahnesi baştan düzenlendi; surelerde sahne ile ayetler yan yana; Rasatron'da ayarlar sağda.
 - **v0.101.1 · Yazı düzeltmeleri.** PCB yazısı artık tasarımı Osman yapmış gibi anlatmıyor (hazır deseni basıyor), Hakkımda'daki ölçü cümlesi değişti, boş raflar ziyaretçiye iç not göstermiyor.

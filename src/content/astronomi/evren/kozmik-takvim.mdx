@@ -1,0 +1,69 @@
+---
+baslik: Kozmik takvim
+egik: takvim
+ozet: Evrenin 13,8 milyar yılı bu yılın günlerine yayılıyor. Aynı takvimi bugün de kullanıyorum, notumu yazıyorum, göğe bakacağım geceyi buluyorum.
+duzen: yuzey
+seviye: giris
+sira: 1
+etiketler: [evren, zaman, kozmik takvim, büyük patlama, takvim]
+onceki: astronomi/galaksiler/carpisma
+---
+
+import SahneSayfa from '@/components/sahne/SahneSayfa.astro';
+import KozmikTakvim from '@/components/astronomi/KozmikTakvim.astro';
+
+<SahneSayfa ad="Kozmik takvim" geri={{ ad: 'Astronomi', url: '/astronomi/' }}>
+<KozmikTakvim slot="sahne" />
+
+## Aynı kâğıtta iki takvim
+
+Her kare iki şey birden. Biri bu yılın bir günü: hafta sonu, tatil, dolunay, senin notun. Öbürü evrenin yaklaşık 38 milyon yılı. 1 Ocak'ın ilk anı büyük patlama, 31 Aralık gece yarısı bugün.
+
+Yani yıl ilerledikçe evren de seninle yaşlanıyor. Üstteki sayaç bunu gösteriyor: sen bir saniye beklerken evren 437 yıl geçiyor.
+
+Fikri Carl Sagan 1977'de *The Dragons of Eden* kitabında anlattı, sonra *Cosmos*'ta herkes gördü.
+
+## Nasıl kullanılıyor?
+
+- Bir güne tıkla, yaprakta o günü oku.
+- Çift tıkla ya da tekerlekle yaklaş: gün saatlere, saat dakikalara, dakika saniyelere açılıyor. 31 Aralık'ta son dakikaya kadar in, bütün yazılı tarih orada.
+- Üstteki kutuya bir zaman yaz ("66 milyon yıl önce", "MÖ 3200", "1969"), takvimdeki yeri işaretlensin.
+- Güne not yaz. Notlar yalnız bu tarayıcıda durur. Tarayıcının verisini silersen gider, başka cihazda görünmez.
+
+Fareyi bırakırsan ok tuşları, Enter ve Escape de aynı işi yapıyor.
+
+## Bir tarihi takvime nasıl koyuyorum?
+
+Evrenin yaşı $T$, bir olay bugünden $s$ yıl önce. Olay olduğunda evrenin yaşı $T - s$ idi. Bunun yaşa oranı, yılın ne kadarının geçtiğini veriyor:
+
+$$f = \frac{T - s}{T}$$
+
+Güneş Sistemi için $T = 13{,}79$, $s = 4{,}567$ milyar yıl:
+
+$$f = \frac{13{,}79 - 4{,}567}{13{,}79} = 0{,}669$$
+
+365 günle çarpınca 244,1 gün çıkıyor: 2 Eylül. Yılın üçte ikisi biz yokken geçmiş.
+
+## Karelerdeki yıldızlar
+
+Süs değil. Her karedeki nokta sayısı, o sırada evrende bir yılda doğan yıldız kütlesiyle orantılı. $z$ kırmızıya kayma (redshift), yani ışık yola çıktığından beri evrenin ne kadar büyüdüğünün ölçüsü:
+
+$$\psi(z) = 0{,}015\,\frac{(1+z)^{2{,}7}}{1 + \left[(1+z)/2{,}9\right]^{5{,}6}}$$
+
+Ocak'ın ilk günleri boş, çünkü daha yıldız yok. Nisan başında kâğıt en parlak hâlinde. Aralık sönük: yıldız doğumu bugün tepedekinin onda biri kadar. Evrenin en hareketli zamanı geride kalmış.
+
+Formül Madau ve Dickinson'ın 2014'teki derlemesinden. İlk yüz milyon yılı ben boş bıraktım, ilk birkaç yüz milyon yılda ise formül verinin dışına taşıyor, orası tahmin.
+
+## Bugüne ait olanlar nereden?
+
+Dolunay, yeniay, ekinoks, gündönümü ve tutulmaları site kendi hesaplıyor; saatler birkaç dakika kayabilir. Tutulma yazması yeryüzünün bir yerinden görülüyor demek, Türkiye'den görünmeyebilir. Göktaşı yağmurlarının tepesi her yıl bir gün oynayabiliyor.
+
+Dinî bayramlar yok. Onların tarihini tahmin edip yanlış göstermek istemedim.
+
+## Neyi göze göre yaptım?
+
+- **Yaklaşık tarihler:** yaprakta "yaklaşık" yazanların payı var. İlk yıldızlar 100 ile 250 milyon yıl arasında bir yerde, takvimde 3 ile 7 Ocak arası demek.
+- **Evrenin yaşı:** Planck uydusunun sayılarından. Hubble sabiti biraz farklıysa bütün olaylar biraz kayar.
+- **Yıldızların yeri:** kare içinde rastgele. Yalnız sayıları anlamlı.
+
+</SahneSayfa>

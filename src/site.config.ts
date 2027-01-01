@@ -195,6 +195,7 @@ export const bolumler: BolumAyar[] = [
       { id: 'teleskop', baslik: 'Teleskop' },
       { id: 'samanyolu', baslik: 'Yıldızlar ve Samanyolu' },
       { id: 'galaksiler', baslik: 'Galaksiler' },
+      { id: 'evren', baslik: 'Evren', aciklama: 'Evrenin bütün zamanı tek bir yılda.' },
     ],
   },
   {
