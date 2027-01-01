@@ -8,6 +8,7 @@ import '@fontsource/patrick-hand/latin-400.css';
 import '@fontsource/patrick-hand/latin-ext-400.css';
 import '../styles/global.css';
 import '../styles/yuzey.css';
+import '../styles/kozmik-takvim.css';
 import { ClientRouter } from 'astro:transitions';
 import { site, ekSayfalar, menuUst } from '../site.config';
 import { agac, yol, dosya, dunyaBul, adresinBolumu } from '../lib/icerik';
@@ -185,6 +186,7 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
             }
           </div>
         </details>
+        <button type="button" class="kose-takvim" data-kose-takvim aria-label="Kozmik takvimi aç" title="Kozmik takvim"><span aria-hidden="true"></span><b aria-hidden="true"></b></button>
       </div>
       {
         sekmeler.length > 0 && (
@@ -213,9 +215,11 @@ const paylasimGorseli = new URL(dosya('marka/paylasim.png'), Astro.site ?? Astro
     <script>
   import { ayarPaneliKur } from '../scripts/ayarlar.js';
   import { sayfada } from '../scripts/sayfa';
+  import { koseTakvimKur } from '../scripts/kose-takvim';
 
   sayfada(() => {
         ayarPaneliKur();
+        koseTakvimKur();
   });
 </script>
   </body>
