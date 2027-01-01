@@ -170,4 +170,4 @@ Osman "release" yazana kadar bekler. Yazınca hepsi tek mesajda başlık, kısa 
 | v0.101.1 | Yazı düzeltmeleri | `4044a5e` |
 | v0.102.0 | Harita gitti, sahne geldi | `e41c8fd` |
 | v0.102.1 | Rasatron hafifledi | `76a4df3` |
-| v0.103.0 | Kozmik takvim | (birleşince) |
+| v0.103.0 | Kozmik takvim | `30e633e` |
