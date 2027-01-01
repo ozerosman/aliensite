@@ -1,10 +1,11 @@
 # Durum
 
-Son güncelleme: 31 Aralık 2026, v0.103.0
+Son güncelleme: 31 Aralık 2026, v0.104.0
 
 **Yeni Merkez sohbeti önce `docs/merkez.md` okur** (açık işler, kararlar, bekleyen release'ler). Antigravity işleri `docs/isler/`.
 
 ## Sürüm
+- **v0.104.0 · Kozmik takvim baştan.** Kozmik takvim üç boyutlu oldu: on iki canlı pencere, yolculuk, son gün kadranı; her sayfada sağ üst köşeden açılıyor (Base.astro, scripts/kose-takvim.ts).
 - **v0.103.0 · Kozmik takvim.** Kozmik takvim (/astronomi/evren/kozmik-takvim/): yıl, gün, dakika, saniye katları; bugünün tatilleri, göğü ve tarayıcıda duran notlar.
 - **v0.102.1 · Rasatron hafifledi.** Rasatron'da Samanyolu ötesi kasması giderildi (etiketlerde her kare yapılan kırmızıya kayma integrali, görünmeyen nokta modeli, boşuna yeniden çizim).
 - **v0.102.0 · Harita gitti, sahne geldi.** Kart haritası bütün siteden kalktı (`yuzey.ts`, `yerlesim.ts` silindi). Yerine sahne düzeni (`yuzey/sahne-duzeni.ts`): araç ekranı doldurur, yazı sağdaki defterde, çok araçlı sayfada üstten sahne seçilir. Lazer sahnesi baştan düzenlendi; surelerde sahne ile ayetler yan yana; Rasatron'da ayarlar sağda.

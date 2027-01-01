@@ -1,48 +1,12 @@
 ---
-// KOZMİK TAKVİM (v0.103.0): çizim scripts/astronomi/kozmik-takvim.ts, hesap kozmik-takvim-hesap.ts.
+// KOZMİK TAKVİM (v0.104.0), kendi sayfasında. Kurulum scripts/astronomi/kozmik-takvim.ts, görünüş styles/kozmik-takvim.css, köşeden açılışı Base.astro.
 ---
-<div class="kt" data-kt>
-  <div class="kt-ust">
-    <nav class="kt-iz" aria-label="Takvimde neredesin" data-kt-iz></nav>
-    <p class="kt-simdi"><button type="button" data-kt-simdi>Şu an</button> <span data-kt-canli></span></p>
-    <form class="kt-ara" data-kt-ara><input type="text" aria-label="Bir zaman yaz, takvimde yerini göster" placeholder="66 milyon yıl önce, 1969…" autocomplete="off" /><button type="submit">Bul</button></form>
-  </div>
-  <canvas class="kt-tuval" data-kt-tuval tabindex="0" role="application" aria-label="Kozmik takvim. Ok tuşlarıyla gez, Enter ile içine gir, Escape ile geri çık. Seçilen yer yandaki yaprakta yazıyor."></canvas>
-  <p class="kt-olcek" data-kt-olcek></p>
-  <aside class="kt-yaprak" data-kt-yaprak aria-live="polite">
-    <h2 data-kt-baslik></h2>
-    <p class="kt-yas" data-kt-yas></p>
-    <button type="button" class="kt-gir" data-kt-gir></button>
-    <div data-kt-evren></div>
-    <div data-kt-gunluk>
-      <h3>Bu yıl, bu gün</h3>
-      <ul class="kt-gercek" data-kt-gercek></ul>
-      <ul class="kt-notlar" data-kt-notlar></ul>
-      <form class="kt-not" data-kt-not><input type="time" aria-label="Saat (istersen)" /><input type="text" aria-label="Not" placeholder="Bu güne not yaz" maxlength="120" /><button type="submit">Ekle</button></form>
-      <div data-kt-yakin></div>
-    </div>
-  </aside>
-</div>
-
-<style is:global>
-  .kt { position: absolute; inset: 0; overflow: hidden; background: #070914; --isik: #ffcf8f; --benim: #86d3ff; --yan: 350px; color: #e8ecf7; }
-  .kt button { font: inherit; cursor: pointer; background: none; border: 0; color: inherit; padding: 0; } .kt :focus-visible { outline: 2px solid var(--benim); outline-offset: 3px; }
-  .kt-ust { position: absolute; z-index: 2; left: 26px; right: calc(var(--yan) + 44px); top: calc(var(--ust, 74px) + 76px); display: flex; align-items: center; gap: 1.6rem; height: 36px; }
-  .kt-iz { display: flex; align-items: center; gap: 0.55rem; font-size: 1.25rem; white-space: nowrap; } .kt-iz button { color: var(--isik); } .kt-iz b { font-weight: 600; } .kt-iz i { font-style: normal; color: #7b86a3; } .kt-iz .kt-ok { font-size: 1.35rem; padding: 0 0.35rem; }
-  .kt-simdi { margin: 0; font-size: 1rem; color: #b9c2d8; white-space: nowrap; font-variant-numeric: tabular-nums; } .kt-simdi button { color: var(--benim); border-bottom: 1px solid currentColor; margin-right: 0.35rem; }
-  .kt-ara { margin: 0 0 0 auto; display: flex; gap: 0.6rem; min-width: 0; } .kt input { font: inherit; font-size: 1rem; color: #fff; background: #ffffff0d; border: 0; border-bottom: 1.5px solid #ffffff55; padding: 0.3rem 0.5rem; min-width: 0; color-scheme: dark; } .kt input::placeholder { color: #98a3bd; } .kt-ara input { width: 210px; } .kt-ara button, .kt-not button { color: var(--benim); font-weight: 600; }
-  .kt-tuval { position: absolute; left: 0; top: calc(var(--ust, 74px) + 120px); width: calc(100% - var(--yan) - 22px); height: calc(100% - var(--ust, 74px) - 120px - 40px); display: block; outline-offset: -4px !important; }
-  .kt-olcek { position: absolute; left: 26px; bottom: 10px; margin: 0; font-size: 0.98rem; color: #aab4cc; right: calc(var(--yan) + 44px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kt-yaprak { position: absolute; right: 0; top: calc(var(--ust, 74px) + 56px); bottom: 0; width: var(--yan); box-sizing: border-box; padding: 0.4rem 26px 1.4rem 4px; overflow: hidden auto; }
-  .kt-yaprak h2 { margin: 0; padding: 0; border: 0; font-size: 1.7rem; line-height: 1.2; } .kt-yaprak h3 { margin: 1.3rem 0 0.4rem; padding: 0; border: 0; font-size: 1.05rem; color: var(--benim); font-weight: 600; }
-  .kt-yas { margin: 0.4rem 0 0.7rem; font-size: 1.05rem; line-height: 1.45; color: #cdd5e6; } .kt-gir { color: var(--isik) !important; border-bottom: 1px solid currentColor !important; font-size: 1.02rem !important; } .kt-gir[hidden] { display: none; }
-  .kt-olay { margin: 1rem 0 0; } .kt-olay strong { display: block; font-size: 1.15rem; color: var(--isik); font-weight: 600; } .kt-olay span { display: block; font-size: 0.95rem; color: #a8b2c8; font-variant-numeric: tabular-nums; } .kt-olay p { margin: 0.2rem 0 0; font-size: 1.02rem; line-height: 1.45; } .kt-olay small { font-size: 0.85rem; color: #98a3bd; }
-  .kt-yaprak ul { list-style: none; margin: 0; padding: 0; } .kt-yaprak li { margin: 0 0 0.35rem; padding: 0; font-size: 1.02rem; line-height: 1.4; } .kt-yaprak li::before { content: none; } .kt-notlar li { display: flex; gap: 0.5rem; color: #fff; } .kt-notlar li span { flex: 1; overflow-wrap: anywhere; } .kt-notlar li button { color: #98a3bd; font-size: 1.2rem; line-height: 1; }
-  .kt-not { display: flex; gap: 0.5rem; align-items: center; margin: 0.6rem 0 0; } .kt-not input[type='time'] { width: 92px; flex: none; } .kt-not input[type='text'] { flex: 1; } .kt-yaprak li button.kt-git { text-align: left; color: #cdd5e6; font-size: 1rem; line-height: 1.4; }
-  [data-defter-acik] .kt { --yan: 0px; } [data-defter-acik] .kt-yaprak { display: none; } [data-defter-acik] .kt-ara { display: none; } [data-defter-acik] .kt-simdi span { display: none; }
-</style>
+<div class="kt" data-kt></div>
 
 <script>
-  import { sayfada } from '../../scripts/sayfa';
-  sayfada(() => document.querySelectorAll<HTMLElement>('[data-kt]:not([data-hazir])').forEach(async (kok) => { kok.dataset.hazir = ''; const { kur } = await import('../../scripts/astronomi/kozmik-takvim'); if (kok.isConnected) kur(kok); }));
+  import { ayrilirkenYap, sayfada } from '../../scripts/sayfa';
+  sayfada(() => document.querySelectorAll<HTMLElement>('.sp [data-kt]:not([data-hazir])').forEach(async (kok) => {
+    kok.dataset.hazir = ''; const { kur } = await import('../../scripts/astronomi/kozmik-takvim'); if (!kok.isConnected) return; const t = kur(kok), s = new AbortController(); if (!t) return;
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !kok.closest('[data-defter-acik]') && !document.querySelector('dialog[open]')) t.geri(); }, { signal: s.signal }); ayrilirkenYap(() => { s.abort(); t.birak(); });
+  }));
 </script>
